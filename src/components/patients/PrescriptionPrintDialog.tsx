@@ -195,6 +195,13 @@ export function PrescriptionPrintDialog({
               </div>
             </div>
           </div>
+
+          {/* Custom footer */}
+          {profile?.prescription_footer && (
+            <div className="border-t mt-6 pt-3 text-center text-xs whitespace-pre-line text-gray-700">
+              {profile.prescription_footer}
+            </div>
+          )}
           </div>
         </div>
       </DialogContent>
