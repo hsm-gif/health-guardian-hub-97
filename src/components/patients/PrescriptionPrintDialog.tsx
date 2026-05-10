@@ -57,9 +57,9 @@ export function PrescriptionPrintDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-0">
+      <DialogContent className="max-w-3xl max-h-[95vh] overflow-hidden p-0 flex flex-col gap-0">
         {/* Action bar — hidden when printing */}
-        <div className="no-print sticky top-0 z-10 flex items-center justify-between border-b bg-background p-3">
+        <div className="no-print flex items-center justify-between border-b bg-background p-3 shrink-0">
           <h2 className="font-semibold">{t("print_prescription")}</h2>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
@@ -71,8 +71,18 @@ export function PrescriptionPrintDialog({
           </div>
         </div>
 
-        {/* Print area — visible on screen as preview AND on paper */}
-        <div className="print-area p-8 bg-white text-black" dir={dir}>
+        {/* Preview wrapper — gray backdrop + scrollable, mimicking real paper */}
+        <div className="no-print flex-1 overflow-auto bg-muted/40 p-6 flex justify-center">
+          <div
+            className="print-area bg-white text-black shadow-2xl"
+            dir={dir}
+            style={{
+              width: "148mm",
+              minHeight: "210mm",
+              padding: "12mm",
+              fontFamily: lang === "ar" ? "'Cairo', sans-serif" : "'Inter', sans-serif",
+            }}
+          >
           {/* Header */}
           <div className="border-b-2 border-gray-800 pb-3 mb-5">
             <div className="flex items-start justify-between gap-4">
@@ -178,6 +188,7 @@ export function PrescriptionPrintDialog({
                 <p className="text-sm">{t("signature")}</p>
               </div>
             </div>
+          </div>
           </div>
         </div>
       </DialogContent>
