@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Stethoscope, LogOut, Languages, LayoutDashboard, Users, Settings } from "lucide-react";
+import { Stethoscope, LogOut, Languages, LayoutDashboard, Users, Settings, CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
