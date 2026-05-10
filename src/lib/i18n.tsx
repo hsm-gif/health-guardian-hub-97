@@ -222,6 +222,18 @@ const fr: Dict = {
   feature_files_desc: "Radios, analyses, rapports PDF et Word",
   feature_print: "Impression d'ordonnances",
   feature_print_desc: "Format professionnel prêt à imprimer",
+  prescription_settings: "Paramètres d'ordonnance",
+  prescription_settings_desc: "Personnalisez l'en-tête et le pied de l'ordonnance imprimée",
+  doctor_info: "Informations du médecin",
+  clinic_info: "Informations du cabinet",
+  clinic_name: "Nom du cabinet",
+  clinic_address: "Adresse du cabinet",
+  prescription_header: "En-tête (haut de l'ordonnance)",
+  prescription_header_hint: "Texte affiché en haut (logo, n° licence, spécialités...)",
+  prescription_footer: "Pied (bas de l'ordonnance)",
+  prescription_footer_hint: "Texte affiché en bas (horaires, adresse, recommandations...)",
+  preview: "Aperçu",
+  settings: "Paramètres",
 };
 
 const dicts: Record<Lang, Dict> = { ar, fr };
