@@ -14,7 +14,274 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      medical_files: {
+        Row: {
+          category: string | null
+          created_at: string
+          doctor_id: string
+          file_name: string
+          id: string
+          mime_type: string | null
+          patient_id: string
+          size_bytes: number | null
+          storage_path: string
+          visit_id: string | null
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          doctor_id: string
+          file_name: string
+          id?: string
+          mime_type?: string | null
+          patient_id: string
+          size_bytes?: number | null
+          storage_path: string
+          visit_id?: string | null
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          doctor_id?: string
+          file_name?: string
+          id?: string
+          mime_type?: string | null
+          patient_id?: string
+          size_bytes?: number | null
+          storage_path?: string
+          visit_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "medical_files_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "medical_files_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      medical_history: {
+        Row: {
+          created_at: string
+          description: string
+          doctor_id: string
+          id: string
+          occurred_at: string | null
+          patient_id: string
+          type: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          doctor_id: string
+          id?: string
+          occurred_at?: string | null
+          patient_id: string
+          type: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          doctor_id?: string
+          id?: string
+          occurred_at?: string | null
+          patient_id?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "medical_history_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patients: {
+        Row: {
+          address: string | null
+          allergies: string | null
+          blood_type: string | null
+          created_at: string
+          date_of_birth: string | null
+          doctor_id: string
+          full_name: string
+          gender: string | null
+          id: string
+          notes: string | null
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          allergies?: string | null
+          blood_type?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          doctor_id: string
+          full_name: string
+          gender?: string | null
+          id?: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          allergies?: string | null
+          blood_type?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          doctor_id?: string
+          full_name?: string
+          gender?: string | null
+          id?: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      prescriptions: {
+        Row: {
+          created_at: string
+          doctor_id: string
+          dosage: string | null
+          duration: string | null
+          frequency: string | null
+          id: string
+          medication: string
+          notes: string | null
+          patient_id: string
+          visit_id: string
+        }
+        Insert: {
+          created_at?: string
+          doctor_id: string
+          dosage?: string | null
+          duration?: string | null
+          frequency?: string | null
+          id?: string
+          medication: string
+          notes?: string | null
+          patient_id: string
+          visit_id: string
+        }
+        Update: {
+          created_at?: string
+          doctor_id?: string
+          dosage?: string | null
+          duration?: string | null
+          frequency?: string | null
+          id?: string
+          medication?: string
+          notes?: string | null
+          patient_id?: string
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prescriptions_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prescriptions_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          clinic_address: string | null
+          clinic_name: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          language: string
+          phone: string | null
+          specialty: string | null
+          updated_at: string
+        }
+        Insert: {
+          clinic_address?: string | null
+          clinic_name?: string | null
+          created_at?: string
+          full_name?: string | null
+          id: string
+          language?: string
+          phone?: string | null
+          specialty?: string | null
+          updated_at?: string
+        }
+        Update: {
+          clinic_address?: string | null
+          clinic_name?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          language?: string
+          phone?: string | null
+          specialty?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      visits: {
+        Row: {
+          created_at: string
+          diagnosis: string | null
+          doctor_id: string
+          id: string
+          notes: string | null
+          patient_id: string
+          symptoms: string | null
+          visit_date: string
+        }
+        Insert: {
+          created_at?: string
+          diagnosis?: string | null
+          doctor_id: string
+          id?: string
+          notes?: string | null
+          patient_id: string
+          symptoms?: string | null
+          visit_date?: string
+        }
+        Update: {
+          created_at?: string
+          diagnosis?: string | null
+          doctor_id?: string
+          id?: string
+          notes?: string | null
+          patient_id?: string
+          symptoms?: string | null
+          visit_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visits_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
