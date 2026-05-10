@@ -43,6 +43,12 @@ export function AppHeader() {
               </Link>
             </Button>
             <Button asChild variant="ghost" size="sm">
+              <Link to="/appointments">
+                <CalendarDays className="h-4 w-4" />
+                {t("appointments")}
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm">
               <Link to="/settings/prescription">
                 <Settings className="h-4 w-4" />
                 {t("prescription_settings")}
