@@ -114,6 +114,19 @@ const ar: Dict = {
   feature_files_desc: "صور أشعة، تحاليل، تقارير PDF و Word",
   feature_print: "طباعة الوصفات",
   feature_print_desc: "تنسيق احترافي جاهز للطباعة",
+  // Prescription settings
+  prescription_settings: "إعدادات الوصفة",
+  prescription_settings_desc: "خصّص ترويسة وتذييل الوصفة الطبية المطبوعة",
+  doctor_info: "معلومات الطبيب",
+  clinic_info: "معلومات العيادة",
+  clinic_name: "اسم العيادة",
+  clinic_address: "عنوان العيادة",
+  prescription_header: "الترويسة (أعلى الوصفة)",
+  prescription_header_hint: "نص يظهر أعلى الوصفة (مثلاً: شعار، رقم الترخيص، تخصصات...)",
+  prescription_footer: "التذييل (أسفل الوصفة)",
+  prescription_footer_hint: "نص يظهر أسفل الوصفة (مثلاً: ساعات العمل، عنوان، توصيات...)",
+  preview: "معاينة",
+  settings: "الإعدادات",
 };
 
 const fr: Dict = {
