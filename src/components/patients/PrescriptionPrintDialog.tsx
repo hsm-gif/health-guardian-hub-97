@@ -189,6 +189,7 @@ export function PrescriptionPrintDialog({
               </div>
             </div>
           </div>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
