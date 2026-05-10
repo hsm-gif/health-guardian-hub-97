@@ -1,0 +1,249 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { Plus, Trash2, Pill } from "lucide-react";
+import { toast } from "sonner";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/lib/i18n";
+import { formatDateTime } from "@/lib/format";
+
+export function VisitsTab({
+  patientId,
+  doctorId,
+}: {
+  patientId: string;
+  doctorId: string;
+}) {
+  const { t, lang } = useI18n();
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [symptoms, setSymptoms] = useState("");
+  const [diagnosis, setDiagnosis] = useState("");
+  const [notes, setNotes] = useState("");
+  const [meds, setMeds] = useState<
+    { medication: string; dosage: string; frequency: string; duration: string }[]
+  >([]);
+
+  const { data = [] } = useQuery({
+    queryKey: ["visits", patientId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("visits")
+        .select("*, prescriptions(*)")
+        .eq("patient_id", patientId)
+        .order("visit_date", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const reset = () => {
+    setSymptoms("");
+    setDiagnosis("");
+    setNotes("");
+    setMeds([]);
+  };
+
+  const handleAdd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const { data: visit, error } = await supabase
+      .from("visits")
+      .insert({
+        patient_id: patientId,
+        doctor_id: doctorId,
+        symptoms,
+        diagnosis,
+        notes,
+      })
+      .select()
+      .single();
+    if (error || !visit) {
+      toast.error(error?.message ?? t("error"));
+      return;
+    }
+    if (meds.length > 0) {
+      const valid = meds.filter((m) => m.medication.trim());
+      if (valid.length > 0) {
+        await supabase.from("prescriptions").insert(
+          valid.map((m) => ({
+            ...m,
+            visit_id: visit.id,
+            patient_id: patientId,
+            doctor_id: doctorId,
+          }))
+        );
+      }
+    }
+    toast.success(t("saved"));
+    setOpen(false);
+    reset();
+    qc.invalidateQueries({ queryKey: ["visits", patientId] });
+    qc.invalidateQueries({ queryKey: ["prescriptions", patientId] });
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm(t("confirm_delete"))) return;
+    const { error } = await supabase.from("visits").delete().eq("id", id);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    qc.invalidateQueries({ queryKey: ["visits", patientId] });
+  };
+
+  return (
+    <div className="space-y-3 mt-4">
+      <Button onClick={() => setOpen(true)}>
+        <Plus className="h-4 w-4" /> {t("add_visit")}
+      </Button>
+
+      {data.length === 0 ? (
+        <p className="text-center text-sm text-muted-foreground py-8">
+          {t("no_visits")}
+        </p>
+      ) : (
+        data.map((v: any) => (
+          <Card key={v.id} className="p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-muted-foreground">
+                  {formatDateTime(v.visit_date, lang)}
+                </p>
+                {v.diagnosis && (
+                  <p className="mt-2 font-semibold">{v.diagnosis}</p>
+                )}
+                {v.symptoms && (
+                  <p className="mt-1 text-sm">
+                    <span className="text-muted-foreground">{t("symptoms")}:</span>{" "}
+                    {v.symptoms}
+                  </p>
+                )}
+                {v.notes && <p className="mt-1 text-sm">{v.notes}</p>}
+                {v.prescriptions?.length > 0 && (
+                  <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+                    <Pill className="h-3 w-3" />
+                    {v.prescriptions.length} {t("prescriptions")}
+                  </div>
+                )}
+              </div>
+              <Button variant="ghost" size="icon" onClick={() => handleDelete(v.id)}>
+                <Trash2 className="h-4 w-4 text-destructive" />
+              </Button>
+            </div>
+          </Card>
+        ))
+      )}
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{t("add_visit")}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleAdd} className="space-y-3">
+            <div>
+              <Label>{t("symptoms")}</Label>
+              <Textarea
+                rows={2}
+                value={symptoms}
+                onChange={(e) => setSymptoms(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label>{t("diagnosis")}</Label>
+              <Textarea
+                rows={2}
+                value={diagnosis}
+                onChange={(e) => setDiagnosis(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label>{t("notes")}</Label>
+              <Textarea
+                rows={2}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-2 border-t pt-3">
+              <div className="flex items-center justify-between">
+                <Label>{t("prescriptions")}</Label>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    setMeds([
+                      ...meds,
+                      { medication: "", dosage: "", frequency: "", duration: "" },
+                    ])
+                  }
+                >
+                  <Plus className="h-3 w-3" /> {t("add_prescription")}
+                </Button>
+              </div>
+              {meds.map((m, i) => (
+                <div key={i} className="grid grid-cols-2 gap-2 rounded border p-2">
+                  <Input
+                    placeholder={t("medication")}
+                    value={m.medication}
+                    onChange={(e) => {
+                      const c = [...meds];
+                      c[i].medication = e.target.value;
+                      setMeds(c);
+                    }}
+                  />
+                  <Input
+                    placeholder={t("dosage")}
+                    value={m.dosage}
+                    onChange={(e) => {
+                      const c = [...meds];
+                      c[i].dosage = e.target.value;
+                      setMeds(c);
+                    }}
+                  />
+                  <Input
+                    placeholder={t("frequency")}
+                    value={m.frequency}
+                    onChange={(e) => {
+                      const c = [...meds];
+                      c[i].frequency = e.target.value;
+                      setMeds(c);
+                    }}
+                  />
+                  <Input
+                    placeholder={t("duration")}
+                    value={m.duration}
+                    onChange={(e) => {
+                      const c = [...meds];
+                      c[i].duration = e.target.value;
+                      setMeds(c);
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                {t("cancel")}
+              </Button>
+              <Button type="submit">{t("save")}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

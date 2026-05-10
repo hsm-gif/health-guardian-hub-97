@@ -1,0 +1,221 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { Plus, Trash2, Printer } from "lucide-react";
+import { toast } from "sonner";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/lib/i18n";
+import { formatDate } from "@/lib/format";
+import { PrescriptionPrintDialog } from "./PrescriptionPrintDialog";
+
+type Patient = {
+  id: string;
+  full_name: string;
+  date_of_birth?: string | null;
+  gender?: string | null;
+};
+
+export function PrescriptionsTab({
+  patient,
+  doctorId,
+}: {
+  patient: Patient;
+  doctorId: string;
+}) {
+  const { t, lang } = useI18n();
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [printGroup, setPrintGroup] = useState<any[] | null>(null);
+  const [form, setForm] = useState({
+    medication: "",
+    dosage: "",
+    frequency: "",
+    duration: "",
+    notes: "",
+  });
+
+  const { data = [] } = useQuery({
+    queryKey: ["prescriptions", patient.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("prescriptions")
+        .select("*, visits(visit_date)")
+        .eq("patient_id", patient.id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  // Group prescriptions by visit_id
+  const grouped = data.reduce<Record<string, any[]>>((acc, p: any) => {
+    (acc[p.visit_id] = acc[p.visit_id] || []).push(p);
+    return acc;
+  }, {});
+
+  const handleAddStandalone = async (e: React.FormEvent) => {
+    e.preventDefault();
+    // Create a quick visit + prescription
+    const { data: visit, error: vErr } = await supabase
+      .from("visits")
+      .insert({ patient_id: patient.id, doctor_id: doctorId })
+      .select()
+      .single();
+    if (vErr || !visit) {
+      toast.error(vErr?.message ?? t("error"));
+      return;
+    }
+    const { error } = await supabase.from("prescriptions").insert({
+      ...form,
+      visit_id: visit.id,
+      patient_id: patient.id,
+      doctor_id: doctorId,
+    });
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success(t("saved"));
+    setOpen(false);
+    setForm({ medication: "", dosage: "", frequency: "", duration: "", notes: "" });
+    qc.invalidateQueries({ queryKey: ["prescriptions", patient.id] });
+    qc.invalidateQueries({ queryKey: ["visits", patient.id] });
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm(t("confirm_delete"))) return;
+    const { error } = await supabase.from("prescriptions").delete().eq("id", id);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    qc.invalidateQueries({ queryKey: ["prescriptions", patient.id] });
+  };
+
+  return (
+    <div className="space-y-3 mt-4">
+      <Button onClick={() => setOpen(true)}>
+        <Plus className="h-4 w-4" /> {t("add_prescription")}
+      </Button>
+
+      {data.length === 0 ? (
+        <p className="text-center text-sm text-muted-foreground py-8">
+          {t("no_prescriptions")}
+        </p>
+      ) : (
+        Object.entries(grouped).map(([visitId, items]) => (
+          <Card key={visitId} className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-sm text-muted-foreground">
+                {formatDate(items[0].visits?.visit_date, lang)}
+              </p>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setPrintGroup(items)}
+              >
+                <Printer className="h-4 w-4" /> {t("print")}
+              </Button>
+            </div>
+            <ul className="space-y-2">
+              {items.map((p: any) => (
+                <li
+                  key={p.id}
+                  className="flex items-start justify-between gap-2 border-s-4 border-primary ps-3 py-1"
+                >
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium">{p.medication}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {[p.dosage, p.frequency, p.duration].filter(Boolean).join(" · ")}
+                    </p>
+                    {p.notes && <p className="text-xs text-muted-foreground">{p.notes}</p>}
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleDelete(p.id)}
+                  >
+                    <Trash2 className="h-4 w-4 text-destructive" />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ))
+      )}
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("add_prescription")}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleAddStandalone} className="space-y-3">
+            <div>
+              <Label>{t("medication")} *</Label>
+              <Input
+                required
+                value={form.medication}
+                onChange={(e) => setForm({ ...form, medication: e.target.value })}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>{t("dosage")}</Label>
+                <Input
+                  value={form.dosage}
+                  onChange={(e) => setForm({ ...form, dosage: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>{t("frequency")}</Label>
+                <Input
+                  value={form.frequency}
+                  onChange={(e) => setForm({ ...form, frequency: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>{t("duration")}</Label>
+                <Input
+                  value={form.duration}
+                  onChange={(e) => setForm({ ...form, duration: e.target.value })}
+                />
+              </div>
+            </div>
+            <div>
+              <Label>{t("notes")}</Label>
+              <Textarea
+                rows={2}
+                value={form.notes}
+                onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                {t("cancel")}
+              </Button>
+              <Button type="submit">{t("save")}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <PrescriptionPrintDialog
+        open={!!printGroup}
+        onOpenChange={(v) => !v && setPrintGroup(null)}
+        prescriptions={printGroup ?? []}
+        patient={patient}
+      />
+    </div>
+  );
+}
