@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Stethoscope, LogOut, Languages, LayoutDashboard, Users, Settings } from "lucide-react";
+import { Stethoscope, LogOut, Languages, LayoutDashboard, Users, Settings, CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -40,6 +40,12 @@ export function AppHeader() {
               <Link to="/patients">
                 <Users className="h-4 w-4" />
                 {t("patients")}
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/appointments">
+                <CalendarDays className="h-4 w-4" />
+                {t("appointments")}
               </Link>
             </Button>
             <Button asChild variant="ghost" size="sm">
@@ -93,6 +99,13 @@ export function AppHeader() {
           >
             <Users className="h-4 w-4" />
             {t("patients")}
+          </Link>
+          <Link
+            to="/appointments"
+            className="flex flex-1 items-center justify-center gap-2 py-2 text-sm hover:bg-accent"
+          >
+            <CalendarDays className="h-4 w-4" />
+            {t("appointments")}
           </Link>
           <Link
             to="/settings/prescription"
