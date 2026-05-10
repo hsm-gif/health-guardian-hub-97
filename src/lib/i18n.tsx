@@ -114,6 +114,19 @@ const ar: Dict = {
   feature_files_desc: "صور أشعة، تحاليل، تقارير PDF و Word",
   feature_print: "طباعة الوصفات",
   feature_print_desc: "تنسيق احترافي جاهز للطباعة",
+  // Prescription settings
+  prescription_settings: "إعدادات الوصفة",
+  prescription_settings_desc: "خصّص ترويسة وتذييل الوصفة الطبية المطبوعة",
+  doctor_info: "معلومات الطبيب",
+  clinic_info: "معلومات العيادة",
+  clinic_name: "اسم العيادة",
+  clinic_address: "عنوان العيادة",
+  prescription_header: "الترويسة (أعلى الوصفة)",
+  prescription_header_hint: "نص يظهر أعلى الوصفة (مثلاً: شعار، رقم الترخيص، تخصصات...)",
+  prescription_footer: "التذييل (أسفل الوصفة)",
+  prescription_footer_hint: "نص يظهر أسفل الوصفة (مثلاً: ساعات العمل، عنوان، توصيات...)",
+  preview: "معاينة",
+  settings: "الإعدادات",
 };
 
 const fr: Dict = {
@@ -209,6 +222,18 @@ const fr: Dict = {
   feature_files_desc: "Radios, analyses, rapports PDF et Word",
   feature_print: "Impression d'ordonnances",
   feature_print_desc: "Format professionnel prêt à imprimer",
+  prescription_settings: "Paramètres d'ordonnance",
+  prescription_settings_desc: "Personnalisez l'en-tête et le pied de l'ordonnance imprimée",
+  doctor_info: "Informations du médecin",
+  clinic_info: "Informations du cabinet",
+  clinic_name: "Nom du cabinet",
+  clinic_address: "Adresse du cabinet",
+  prescription_header: "En-tête (haut de l'ordonnance)",
+  prescription_header_hint: "Texte affiché en haut (logo, n° licence, spécialités...)",
+  prescription_footer: "Pied (bas de l'ordonnance)",
+  prescription_footer_hint: "Texte affiché en bas (horaires, adresse, recommandations...)",
+  preview: "Aperçu",
+  settings: "Paramètres",
 };
 
 const dicts: Record<Lang, Dict> = { ar, fr };

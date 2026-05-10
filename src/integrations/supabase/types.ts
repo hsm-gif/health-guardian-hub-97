@@ -214,6 +214,8 @@ export type Database = {
           id: string
           language: string
           phone: string | null
+          prescription_footer: string | null
+          prescription_header: string | null
           specialty: string | null
           updated_at: string
         }
@@ -225,6 +227,8 @@ export type Database = {
           id: string
           language?: string
           phone?: string | null
+          prescription_footer?: string | null
+          prescription_header?: string | null
           specialty?: string | null
           updated_at?: string
         }
@@ -236,6 +240,8 @@ export type Database = {
           id?: string
           language?: string
           phone?: string | null
+          prescription_footer?: string | null
+          prescription_header?: string | null
           specialty?: string | null
           updated_at?: string
         }

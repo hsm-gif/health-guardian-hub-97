@@ -83,6 +83,12 @@ export function PrescriptionPrintDialog({
               fontFamily: lang === "ar" ? "'Cairo', sans-serif" : "'Inter', sans-serif",
             }}
           >
+          {/* Custom header */}
+          {profile?.prescription_header && (
+            <div className="text-center text-xs whitespace-pre-line text-gray-700 mb-2">
+              {profile.prescription_header}
+            </div>
+          )}
           {/* Header */}
           <div className="border-b-2 border-gray-800 pb-3 mb-5">
             <div className="flex items-start justify-between gap-4">
@@ -189,6 +195,13 @@ export function PrescriptionPrintDialog({
               </div>
             </div>
           </div>
+
+          {/* Custom footer */}
+          {profile?.prescription_footer && (
+            <div className="border-t mt-6 pt-3 text-center text-xs whitespace-pre-line text-gray-700">
+              {profile.prescription_footer}
+            </div>
+          )}
           </div>
         </div>
       </DialogContent>
