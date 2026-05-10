@@ -57,10 +57,7 @@ export function PrescriptionPrintDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="max-w-2xl max-h-[90vh] overflow-y-auto p-0"
-        showCloseButton={false}
-      >
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-0">
         {/* Action bar — hidden when printing */}
         <div className="no-print sticky top-0 z-10 flex items-center justify-between border-b bg-background p-3">
           <h2 className="font-semibold">{t("print_prescription")}</h2>
