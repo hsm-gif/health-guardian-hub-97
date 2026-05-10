@@ -94,6 +94,13 @@ export function AppHeader() {
             <Users className="h-4 w-4" />
             {t("patients")}
           </Link>
+          <Link
+            to="/settings/prescription"
+            className="flex flex-1 items-center justify-center gap-2 py-2 text-sm hover:bg-accent"
+          >
+            <Settings className="h-4 w-4" />
+            {t("settings")}
+          </Link>
         </nav>
       )}
     </header>
