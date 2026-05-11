@@ -152,6 +152,21 @@ const ar: Dict = {
   upcoming: "القادمة",
   past: "السابقة",
   all: "الكل",
+  ai_analyze: "تحليل بالذكاء الاصطناعي",
+  ai_analyzing: "جارٍ التحليل...",
+  ai_disclaimer: "أداة دعم قرار طبي. لا تغني عن الحكم السريري للطبيب.",
+  severity_safe: "آمن",
+  severity_warning: "تحذير",
+  severity_danger: "خطر",
+  drug_interactions: "تضارب الأدوية",
+  allergy_alerts: "تنبيهات الحساسية",
+  dosage_advice: "نصائح الجرعة",
+  recommendations: "التوصيات",
+  suggested_diagnoses: "تشخيصات مقترحة",
+  ai_summary: "ملخص التحليل",
+  ai_no_issues: "لا توجد ملاحظات.",
+  symptoms_label: "الأعراض (اختياري)",
+  ai_failed: "فشل التحليل",
 };
 
 const fr: Dict = {
