@@ -29,6 +29,7 @@ type Appointment = {
   requested_at: string;
   status: string;
   created_at: string;
+  patient_id: string | null;
 };
 
 type PatientLite = {
@@ -82,20 +83,48 @@ function AppointmentsPage() {
 
   useEffect(() => { load(); }, [user]);
 
-  // Match each appointment to a patient (by normalized phone, fallback to name)
+  // Match each appointment to a patient: explicit patient_id wins, else by phone, then by name
   const matched = useMemo(() => {
+    const byId = new Map<string, PatientLite>();
     const byPhone = new Map<string, PatientLite>();
     const byName = new Map<string, PatientLite>();
     for (const p of patients) {
+      byId.set(p.id, p);
       const n = normalizePhone(p.phone);
       if (n) byPhone.set(n, p);
       byName.set(p.full_name.trim().toLowerCase(), p);
     }
     return items.map((a) => {
+      if (a.patient_id && byId.has(a.patient_id)) return byId.get(a.patient_id)!;
       const n = normalizePhone(a.patient_phone);
       return byPhone.get(n) || byName.get(a.patient_name.trim().toLowerCase()) || null;
     });
   }, [items, patients]);
+
+  const linkPatient = async (apptId: string, patientId: string) => {
+    const { error } = await supabase
+      .from("appointments")
+      .update({ patient_id: patientId })
+      .eq("id", apptId);
+    if (error) return toast.error(error.message);
+    toast.success(t("saved"));
+    setItems((prev) => prev.map((a) => (a.id === apptId ? { ...a, patient_id: patientId } : a)));
+  };
+
+  const unlinkPatient = async (apptId: string) => {
+    const { error } = await supabase
+      .from("appointments")
+      .update({ patient_id: null })
+      .eq("id", apptId);
+    if (error) return toast.error(error.message);
+    toast.success(t("saved"));
+    setItems((prev) => prev.map((a) => (a.id === apptId ? { ...a, patient_id: null } : a)));
+    setEnrichments((prev) => {
+      const n = { ...prev };
+      delete n[apptId];
+      return n;
+    });
+  };
 
   // Lazy-fetch enrichment for an appointment when expanded
   const fetchEnrichment = async (apptId: string, patientId: string) => {
