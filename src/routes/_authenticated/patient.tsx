@@ -1,0 +1,509 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { format } from "date-fns";
+import { toast } from "sonner";
+import {
+  CalendarDays,
+  Pill,
+  FlaskConical,
+  Stethoscope,
+  Download,
+  XCircle,
+  CalendarPlus,
+  User as UserIcon,
+} from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
+import { formatDate } from "@/lib/format";
+import { listDoctorsPublic } from "@/lib/patient-account.functions";
+
+export const Route = createFileRoute("/_authenticated/patient")({
+  component: PatientPortalPage,
+});
+
+const TIME_SLOTS = [
+  "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
+  "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00",
+];
+
+function PatientPortalPage() {
+  const { t, lang, dir } = useI18n();
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const listDoctors = useServerFn(listDoctorsPublic);
+
+  // Patient record (linked by phone)
+  const { data: patient } = useQuery({
+    queryKey: ["patient-self", user?.id],
+    queryFn: async () => {
+      if (!user) return null;
+      const { data } = await supabase
+        .from("patients")
+        .select("*")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  const patientId = patient?.id;
+
+  const { data: appointments = [] } = useQuery({
+    queryKey: ["patient-appointments", patientId],
+    queryFn: async () => {
+      if (!patientId) return [];
+      const { data } = await supabase
+        .from("appointments")
+        .select("*")
+        .eq("patient_id", patientId)
+        .order("requested_at", { ascending: false });
+      return data ?? [];
+    },
+    enabled: !!patientId,
+  });
+
+  const { data: visits = [] } = useQuery({
+    queryKey: ["patient-visits", patientId],
+    queryFn: async () => {
+      if (!patientId) return [];
+      const { data } = await supabase
+        .from("visits")
+        .select("*")
+        .eq("patient_id", patientId)
+        .order("visit_date", { ascending: false });
+      return data ?? [];
+    },
+    enabled: !!patientId,
+  });
+
+  const { data: prescriptions = [] } = useQuery({
+    queryKey: ["patient-prescriptions", patientId],
+    queryFn: async () => {
+      if (!patientId) return [];
+      const { data } = await supabase
+        .from("prescriptions")
+        .select("*, visits(visit_date)")
+        .eq("patient_id", patientId)
+        .order("created_at", { ascending: false });
+      return data ?? [];
+    },
+    enabled: !!patientId,
+  });
+
+  const { data: files = [] } = useQuery({
+    queryKey: ["patient-files", patientId],
+    queryFn: async () => {
+      if (!patientId) return [];
+      const { data } = await supabase
+        .from("medical_files")
+        .select("*")
+        .eq("patient_id", patientId)
+        .order("created_at", { ascending: false });
+      return data ?? [];
+    },
+    enabled: !!patientId,
+  });
+
+  const { data: doctorsData } = useQuery({
+    queryKey: ["public-doctors"],
+    queryFn: () => listDoctors(),
+  });
+  const doctors = doctorsData?.doctors ?? [];
+
+  // Booking form
+  const [doctorId, setDoctorId] = useState("");
+  const [date, setDate] = useState<Date | undefined>();
+  const [time, setTime] = useState("");
+  const [reason, setReason] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const submitBooking = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!doctorId || !date || !time || !patient) {
+      toast.error(t("error"));
+      return;
+    }
+    setSubmitting(true);
+    const [h, m] = time.split(":").map(Number);
+    const requested = new Date(date);
+    requested.setHours(h, m, 0, 0);
+    const { error } = await supabase.from("appointments").insert({
+      doctor_id: doctorId,
+      patient_id: patient.id,
+      patient_name: patient.full_name,
+      patient_phone: patient.phone ?? "",
+      patient_email: user?.email ?? null,
+      reason: reason.trim() || null,
+      requested_at: requested.toISOString(),
+      status: "pending",
+    });
+    setSubmitting(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success(t("request_sent"));
+    setDate(undefined);
+    setTime("");
+    setReason("");
+    qc.invalidateQueries({ queryKey: ["patient-appointments"] });
+  };
+
+  const cancelAppt = async (id: string) => {
+    const { error } = await supabase
+      .from("appointments")
+      .update({ status: "cancelled" })
+      .eq("id", id);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success(t("saved"));
+    qc.invalidateQueries({ queryKey: ["patient-appointments"] });
+  };
+
+  const downloadFile = async (storagePath: string, fileName: string) => {
+    const { data, error } = await supabase.storage
+      .from("medical-files")
+      .download(storagePath);
+    if (error || !data) {
+      toast.error(t("error"));
+      return;
+    }
+    const url = URL.createObjectURL(data);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  if (!patient) {
+    return (
+      <div className="space-y-6" dir={dir}>
+        <div>
+          <h1 className="text-2xl font-bold">{t("patient_portal")}</h1>
+          <p className="text-muted-foreground">
+            {t("welcome")}, {user?.user_metadata?.full_name || user?.email}
+          </p>
+        </div>
+        <Card className="p-6">
+          <p className="mb-4 text-sm">{t("no_linked_record")}</p>
+          <BookSection
+            doctors={doctors}
+            doctorId={doctorId}
+            setDoctorId={setDoctorId}
+            date={date}
+            setDate={setDate}
+            time={time}
+            setTime={setTime}
+            reason={reason}
+            setReason={setReason}
+            submitting={submitting}
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!doctorId || !date || !time) {
+                toast.error(t("error"));
+                return;
+              }
+              setSubmitting(true);
+              const [h, m] = time.split(":").map(Number);
+              const requested = new Date(date);
+              requested.setHours(h, m, 0, 0);
+              const { error } = await supabase.from("appointments").insert({
+                doctor_id: doctorId,
+                patient_name:
+                  user?.user_metadata?.full_name || user?.email || "",
+                patient_phone: user?.user_metadata?.phone ?? "",
+                patient_email: user?.email ?? null,
+                reason: reason.trim() || null,
+                requested_at: requested.toISOString(),
+                status: "pending",
+              });
+              setSubmitting(false);
+              if (error) {
+                toast.error(error.message);
+                return;
+              }
+              toast.success(t("request_sent"));
+              setDate(undefined);
+              setTime("");
+              setReason("");
+            }}
+            t={t}
+            lang={lang}
+          />
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6" dir={dir}>
+      <div>
+        <h1 className="text-2xl font-bold">{t("patient_portal")}</h1>
+        <p className="text-muted-foreground">
+          {t("welcome")}, {patient.full_name}
+        </p>
+      </div>
+
+      <Tabs defaultValue="info">
+        <TabsList className="flex flex-wrap">
+          <TabsTrigger value="info"><UserIcon className="h-4 w-4" /> {t("my_info")}</TabsTrigger>
+          <TabsTrigger value="book"><CalendarPlus className="h-4 w-4" /> {t("book_with_doctor")}</TabsTrigger>
+          <TabsTrigger value="appointments"><CalendarDays className="h-4 w-4" /> {t("my_appointments")}</TabsTrigger>
+          <TabsTrigger value="visits"><Stethoscope className="h-4 w-4" /> {t("my_visits")}</TabsTrigger>
+          <TabsTrigger value="prescriptions"><Pill className="h-4 w-4" /> {t("my_prescriptions")}</TabsTrigger>
+          <TabsTrigger value="files"><FlaskConical className="h-4 w-4" /> {t("my_lab_results")}</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="info">
+          <Card className="grid gap-3 p-6 sm:grid-cols-2">
+            <Field label={t("full_name")} value={patient.full_name} />
+            <Field label={t("phone")} value={patient.phone ?? "—"} />
+            <Field label={t("date_of_birth")} value={patient.date_of_birth ?? "—"} />
+            <Field label={t("gender")} value={patient.gender ? t(patient.gender as any) : "—"} />
+            <Field label={t("blood_type")} value={patient.blood_type ?? "—"} />
+            <Field label={t("allergies")} value={patient.allergies ?? "—"} />
+            <Field label={t("address")} value={patient.address ?? "—"} className="sm:col-span-2" />
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="book">
+          <Card className="p-6">
+            <BookSection
+              doctors={doctors}
+              doctorId={doctorId}
+              setDoctorId={setDoctorId}
+              date={date}
+              setDate={setDate}
+              time={time}
+              setTime={setTime}
+              reason={reason}
+              setReason={setReason}
+              submitting={submitting}
+              onSubmit={submitBooking}
+              t={t}
+              lang={lang}
+            />
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="appointments">
+          {appointments.length === 0 ? (
+            <Card className="p-6 text-center text-muted-foreground">{t("no_appointments")}</Card>
+          ) : (
+            <div className="grid gap-3">
+              {appointments.map((a: any) => (
+                <Card key={a.id} className="flex items-center justify-between p-4">
+                  <div>
+                    <p className="font-medium">{formatDate(a.requested_at, lang)} · {format(new Date(a.requested_at), "HH:mm")}</p>
+                    <p className="text-sm text-muted-foreground">{t(`status_${a.status}` as any)}</p>
+                    {a.reason && <p className="text-sm">{a.reason}</p>}
+                  </div>
+                  {a.status === "pending" && (
+                    <Button variant="outline" size="sm" onClick={() => cancelAppt(a.id)}>
+                      <XCircle className="h-4 w-4" /> {t("cancel_appointment")}
+                    </Button>
+                  )}
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="visits">
+          {visits.length === 0 ? (
+            <Card className="p-6 text-center text-muted-foreground">{t("no_visits")}</Card>
+          ) : (
+            <div className="grid gap-3">
+              {visits.map((v: any) => (
+                <Card key={v.id} className="p-4">
+                  <p className="text-sm text-muted-foreground">{formatDate(v.visit_date, lang)}</p>
+                  {v.diagnosis && <p className="font-medium">{t("diagnosis")}: {v.diagnosis}</p>}
+                  {v.symptoms && <p className="text-sm">{t("symptoms")}: {v.symptoms}</p>}
+                  {v.notes && <p className="text-sm text-muted-foreground">{v.notes}</p>}
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="prescriptions">
+          {prescriptions.length === 0 ? (
+            <Card className="p-6 text-center text-muted-foreground">{t("no_prescriptions")}</Card>
+          ) : (
+            <div className="grid gap-3">
+              {prescriptions.map((p: any) => (
+                <Card key={p.id} className="p-4">
+                  <p className="font-semibold">{p.medication}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {[p.dosage, p.frequency, p.duration].filter(Boolean).join(" · ")}
+                  </p>
+                  {p.notes && <p className="text-sm">{p.notes}</p>}
+                  {p.visits?.visit_date && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {formatDate(p.visits.visit_date, lang)}
+                    </p>
+                  )}
+                </Card>
+              ))}
+              <p className="text-center text-xs text-muted-foreground">
+                {t("no_print_for_patient")}
+              </p>
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="files">
+          {files.length === 0 ? (
+            <Card className="p-6 text-center text-muted-foreground">{t("no_files")}</Card>
+          ) : (
+            <div className="grid gap-3">
+              {files.map((f: any) => (
+                <Card key={f.id} className="flex items-center justify-between p-4">
+                  <div>
+                    <p className="font-medium">{f.file_name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {f.category ?? ""} · {formatDate(f.created_at, lang)}
+                    </p>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={() => downloadFile(f.storage_path, f.file_name)}>
+                    <Download className="h-4 w-4" /> {t("download")}
+                  </Button>
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
+function Field({
+  label,
+  value,
+  className,
+}: {
+  label: string;
+  value: string;
+  className?: string;
+}) {
+  return (
+    <div className={className}>
+      <Label className="text-xs text-muted-foreground">{label}</Label>
+      <p className="font-medium">{value}</p>
+    </div>
+  );
+}
+
+function BookSection(props: {
+  doctors: any[];
+  doctorId: string;
+  setDoctorId: (v: string) => void;
+  date: Date | undefined;
+  setDate: (d: Date | undefined) => void;
+  time: string;
+  setTime: (v: string) => void;
+  reason: string;
+  setReason: (v: string) => void;
+  submitting: boolean;
+  onSubmit: (e: React.FormEvent) => void;
+  t: (k: any) => string;
+  lang: string;
+}) {
+  const { doctors, doctorId, setDoctorId, date, setDate, time, setTime, reason, setReason, submitting, onSubmit, t, lang } = props;
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-4">
+      <div>
+        <Label>{t("choose_doctor")}</Label>
+        <Select value={doctorId} onValueChange={setDoctorId}>
+          <SelectTrigger>
+            <SelectValue placeholder={t("choose_doctor")} />
+          </SelectTrigger>
+          <SelectContent>
+            {doctors.length === 0 && (
+              <div className="px-2 py-1 text-sm text-muted-foreground">{t("no_doctors")}</div>
+            )}
+            {doctors.map((d) => (
+              <SelectItem key={d.id} value={d.id}>
+                {d.full_name || d.id}
+                {d.specialty ? ` — ${d.specialty}` : ""}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <Label>{t("pick_date")}</Label>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                className={cn(
+                  "w-full justify-start font-normal",
+                  !date && "text-muted-foreground",
+                )}
+              >
+                <CalendarDays className="h-4 w-4" />
+                {date ? format(date, "PPP") : t("pick_date")}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0">
+              <Calendar mode="single" selected={date} onSelect={setDate} disabled={(d) => d < new Date(new Date().setHours(0, 0, 0, 0))} />
+            </PopoverContent>
+          </Popover>
+        </div>
+        <div>
+          <Label>{t("pick_time")}</Label>
+          <Select value={time} onValueChange={setTime}>
+            <SelectTrigger>
+              <SelectValue placeholder={t("pick_time")} />
+            </SelectTrigger>
+            <SelectContent>
+              {TIME_SLOTS.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {s}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div>
+        <Label>{t("reason")}</Label>
+        <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} />
+      </div>
+
+      <Button type="submit" disabled={submitting}>
+        {t("submit_request")}
+      </Button>
+    </form>
+  );
+}

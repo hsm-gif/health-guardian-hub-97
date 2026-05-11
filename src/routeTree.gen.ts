@@ -15,10 +15,13 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BookDoctorIdRouteImport } from './routes/book.$doctorId'
 import { Route as AuthenticatedPatientsRouteImport } from './routes/_authenticated/patients'
+import { Route as AuthenticatedPatientRouteImport } from './routes/_authenticated/patient'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedChangePasswordRouteImport } from './routes/_authenticated/change-password'
 import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authenticated/appointments'
 import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/_authenticated/settings.prescription'
 import { Route as AuthenticatedPatientsIdRouteImport } from './routes/_authenticated/patients_.$id'
+import { Route as AuthenticatedAdminDoctorsRouteImport } from './routes/_authenticated/admin.doctors'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -49,11 +52,22 @@ const AuthenticatedPatientsRoute = AuthenticatedPatientsRouteImport.update({
   path: '/patients',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedPatientRoute = AuthenticatedPatientRouteImport.update({
+  id: '/patient',
+  path: '/patient',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedChangePasswordRoute =
+  AuthenticatedChangePasswordRouteImport.update({
+    id: '/change-password',
+    path: '/change-password',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAppointmentsRoute =
   AuthenticatedAppointmentsRouteImport.update({
     id: '/appointments',
@@ -71,15 +85,24 @@ const AuthenticatedPatientsIdRoute = AuthenticatedPatientsIdRouteImport.update({
   path: '/patients/$id',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAdminDoctorsRoute =
+  AuthenticatedAdminDoctorsRouteImport.update({
+    id: '/admin/doctors',
+    path: '/admin/doctors',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/appointments': typeof AuthenticatedAppointmentsRoute
+  '/change-password': typeof AuthenticatedChangePasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/patient': typeof AuthenticatedPatientRoute
   '/patients': typeof AuthenticatedPatientsRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
+  '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
 }
@@ -88,9 +111,12 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/appointments': typeof AuthenticatedAppointmentsRoute
+  '/change-password': typeof AuthenticatedChangePasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/patient': typeof AuthenticatedPatientRoute
   '/patients': typeof AuthenticatedPatientsRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
+  '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
 }
@@ -101,9 +127,12 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/_authenticated/appointments': typeof AuthenticatedAppointmentsRoute
+  '/_authenticated/change-password': typeof AuthenticatedChangePasswordRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/patient': typeof AuthenticatedPatientRoute
   '/_authenticated/patients': typeof AuthenticatedPatientsRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
+  '/_authenticated/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/_authenticated/patients_/$id': typeof AuthenticatedPatientsIdRoute
   '/_authenticated/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
 }
@@ -114,9 +143,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/appointments'
+    | '/change-password'
     | '/dashboard'
+    | '/patient'
     | '/patients'
     | '/book/$doctorId'
+    | '/admin/doctors'
     | '/patients/$id'
     | '/settings/prescription'
   fileRoutesByTo: FileRoutesByTo
@@ -125,9 +157,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/appointments'
+    | '/change-password'
     | '/dashboard'
+    | '/patient'
     | '/patients'
     | '/book/$doctorId'
+    | '/admin/doctors'
     | '/patients/$id'
     | '/settings/prescription'
   id:
@@ -137,9 +172,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/_authenticated/appointments'
+    | '/_authenticated/change-password'
     | '/_authenticated/dashboard'
+    | '/_authenticated/patient'
     | '/_authenticated/patients'
     | '/book/$doctorId'
+    | '/_authenticated/admin/doctors'
     | '/_authenticated/patients_/$id'
     | '/_authenticated/settings/prescription'
   fileRoutesById: FileRoutesById
@@ -196,11 +234,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPatientsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/patient': {
+      id: '/_authenticated/patient'
+      path: '/patient'
+      fullPath: '/patient'
+      preLoaderRoute: typeof AuthenticatedPatientRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/change-password': {
+      id: '/_authenticated/change-password'
+      path: '/change-password'
+      fullPath: '/change-password'
+      preLoaderRoute: typeof AuthenticatedChangePasswordRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/appointments': {
@@ -224,21 +276,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPatientsIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/doctors': {
+      id: '/_authenticated/admin/doctors'
+      path: '/admin/doctors'
+      fullPath: '/admin/doctors'
+      preLoaderRoute: typeof AuthenticatedAdminDoctorsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
 interface AuthenticatedRouteChildren {
   AuthenticatedAppointmentsRoute: typeof AuthenticatedAppointmentsRoute
+  AuthenticatedChangePasswordRoute: typeof AuthenticatedChangePasswordRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedPatientRoute: typeof AuthenticatedPatientRoute
   AuthenticatedPatientsRoute: typeof AuthenticatedPatientsRoute
+  AuthenticatedAdminDoctorsRoute: typeof AuthenticatedAdminDoctorsRoute
   AuthenticatedPatientsIdRoute: typeof AuthenticatedPatientsIdRoute
   AuthenticatedSettingsPrescriptionRoute: typeof AuthenticatedSettingsPrescriptionRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAppointmentsRoute: AuthenticatedAppointmentsRoute,
+  AuthenticatedChangePasswordRoute: AuthenticatedChangePasswordRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedPatientRoute: AuthenticatedPatientRoute,
   AuthenticatedPatientsRoute: AuthenticatedPatientsRoute,
+  AuthenticatedAdminDoctorsRoute: AuthenticatedAdminDoctorsRoute,
   AuthenticatedPatientsIdRoute: AuthenticatedPatientsIdRoute,
   AuthenticatedSettingsPrescriptionRoute:
     AuthenticatedSettingsPrescriptionRoute,

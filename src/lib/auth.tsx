@@ -8,29 +8,73 @@ import {
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
+export type AppRole =
+  | "admin"
+  | "clinic_admin"
+  | "moderator"
+  | "doctor"
+  | "user"
+  | "patient";
+
 type AuthCtx = {
   user: User | null;
   session: Session | null;
   loading: boolean;
+  roles: AppRole[];
+  primaryRole: AppRole | null;
+  mustChangePassword: boolean;
+  refreshRoles: () => Promise<void>;
   signOut: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthCtx | null>(null);
 
+function pickPrimary(roles: AppRole[]): AppRole | null {
+  if (roles.includes("clinic_admin")) return "clinic_admin";
+  if (roles.includes("doctor")) return "doctor";
+  if (roles.includes("patient")) return "patient";
+  return roles[0] ?? null;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [roles, setRoles] = useState<AppRole[]>([]);
+  const [mustChangePassword, setMustChangePassword] = useState(false);
+
+  const loadRoles = async (uid: string | undefined) => {
+    if (!uid) {
+      setRoles([]);
+      setMustChangePassword(false);
+      return;
+    }
+    const [{ data: rolesData }, { data: profile }] = await Promise.all([
+      supabase.from("user_roles").select("role").eq("user_id", uid),
+      supabase
+        .from("profiles")
+        .select("must_change_password")
+        .eq("id", uid)
+        .maybeSingle(),
+    ]);
+    setRoles(((rolesData ?? []) as { role: AppRole }[]).map((r) => r.role));
+    setMustChangePassword(!!profile?.must_change_password);
+  };
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
       setSession(s);
       setUser(s?.user ?? null);
+      // Defer to avoid recursive supabase calls inside callback
+      setTimeout(() => {
+        loadRoles(s?.user?.id);
+      }, 0);
     });
 
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(async ({ data }) => {
       setSession(data.session);
       setUser(data.session?.user ?? null);
+      await loadRoles(data.session?.user?.id);
       setLoading(false);
     });
 
@@ -41,8 +85,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
   };
 
+  const refreshRoles = async () => {
+    await loadRoles(user?.id);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, session, loading, signOut }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        session,
+        loading,
+        roles,
+        primaryRole: pickPrimary(roles),
+        mustChangePassword,
+        refreshRoles,
+        signOut,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

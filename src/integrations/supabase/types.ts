@@ -201,6 +201,7 @@ export type Database = {
           notes: string | null
           phone: string | null
           updated_at: string
+          user_id: string | null
         }
         Insert: {
           address?: string | null
@@ -215,6 +216,7 @@ export type Database = {
           notes?: string | null
           phone?: string | null
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
           address?: string | null
@@ -229,6 +231,7 @@ export type Database = {
           notes?: string | null
           phone?: string | null
           updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -294,6 +297,7 @@ export type Database = {
           full_name: string | null
           id: string
           language: string
+          must_change_password: boolean
           phone: string | null
           prescription_footer: string | null
           prescription_header: string | null
@@ -307,6 +311,7 @@ export type Database = {
           full_name?: string | null
           id: string
           language?: string
+          must_change_password?: boolean
           phone?: string | null
           prescription_footer?: string | null
           prescription_header?: string | null
@@ -320,6 +325,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           language?: string
+          must_change_password?: boolean
           phone?: string | null
           prescription_footer?: string | null
           prescription_header?: string | null
@@ -402,9 +408,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_patient_owner: { Args: { _patient_id: string }; Returns: boolean }
+      link_patient_records_by_phone: {
+        Args: { _phone: string; _user_id: string }
+        Returns: number
+      }
     }
     Enums: {
-      app_role: "clinic_admin" | "doctor" | "assistant"
+      app_role: "clinic_admin" | "doctor" | "assistant" | "patient"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -532,7 +543,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["clinic_admin", "doctor", "assistant"],
+      app_role: ["clinic_admin", "doctor", "assistant", "patient"],
     },
   },
 } as const

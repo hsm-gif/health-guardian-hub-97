@@ -1,5 +1,15 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Stethoscope, LogOut, Languages, LayoutDashboard, Users, Settings, CalendarDays } from "lucide-react";
+import {
+  Stethoscope,
+  LogOut,
+  Languages,
+  LayoutDashboard,
+  Users,
+  Settings,
+  CalendarDays,
+  ShieldCheck,
+  HeartPulse,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -12,13 +22,64 @@ import { useI18n } from "@/lib/i18n";
 
 export function AppHeader() {
   const { t, lang, setLang } = useI18n();
-  const { user, signOut } = useAuth();
+  const { user, signOut, roles, primaryRole } = useAuth();
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
     await signOut();
     navigate({ to: "/" });
   };
+
+  const isDoctor = roles.includes("doctor");
+  const isAdmin = roles.includes("clinic_admin");
+  const isPatient = primaryRole === "patient";
+
+  const doctorLinks = (
+    <>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/dashboard">
+          <LayoutDashboard className="h-4 w-4" />
+          {t("dashboard")}
+        </Link>
+      </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/patients">
+          <Users className="h-4 w-4" />
+          {t("patients")}
+        </Link>
+      </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/appointments">
+          <CalendarDays className="h-4 w-4" />
+          {t("appointments")}
+        </Link>
+      </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/settings/prescription">
+          <Settings className="h-4 w-4" />
+          {t("prescription_settings")}
+        </Link>
+      </Button>
+    </>
+  );
+
+  const patientLinks = (
+    <Button asChild variant="ghost" size="sm">
+      <Link to="/patient">
+        <HeartPulse className="h-4 w-4" />
+        {t("patient_portal")}
+      </Link>
+    </Button>
+  );
+
+  const adminLinks = isAdmin && (
+    <Button asChild variant="ghost" size="sm">
+      <Link to="/admin/doctors">
+        <ShieldCheck className="h-4 w-4" />
+        {t("manage_doctors")}
+      </Link>
+    </Button>
+  );
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur no-print">
@@ -30,30 +91,9 @@ export function AppHeader() {
 
         {user && (
           <nav className="hidden items-center gap-1 md:flex">
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/dashboard">
-                <LayoutDashboard className="h-4 w-4" />
-                {t("dashboard")}
-              </Link>
-            </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/patients">
-                <Users className="h-4 w-4" />
-                {t("patients")}
-              </Link>
-            </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/appointments">
-                <CalendarDays className="h-4 w-4" />
-                {t("appointments")}
-              </Link>
-            </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/settings/prescription">
-                <Settings className="h-4 w-4" />
-                {t("prescription_settings")}
-              </Link>
-            </Button>
+            {isDoctor && doctorLinks}
+            {isPatient && patientLinks}
+            {adminLinks}
           </nav>
         )}
 
@@ -84,36 +124,31 @@ export function AppHeader() {
         </div>
       </div>
 
-      {user && (
-        <nav className="flex items-center justify-around border-t md:hidden">
-          <Link
-            to="/dashboard"
-            className="flex flex-1 items-center justify-center gap-2 py-2 text-sm hover:bg-accent"
-          >
-            <LayoutDashboard className="h-4 w-4" />
-            {t("dashboard")}
-          </Link>
-          <Link
-            to="/patients"
-            className="flex flex-1 items-center justify-center gap-2 py-2 text-sm hover:bg-accent"
-          >
-            <Users className="h-4 w-4" />
-            {t("patients")}
-          </Link>
-          <Link
-            to="/appointments"
-            className="flex flex-1 items-center justify-center gap-2 py-2 text-sm hover:bg-accent"
-          >
-            <CalendarDays className="h-4 w-4" />
-            {t("appointments")}
-          </Link>
-          <Link
-            to="/settings/prescription"
-            className="flex flex-1 items-center justify-center gap-2 py-2 text-sm hover:bg-accent"
-          >
-            <Settings className="h-4 w-4" />
-            {t("settings")}
-          </Link>
+      {user && (isDoctor || isPatient || isAdmin) && (
+        <nav className="flex items-center justify-around overflow-x-auto border-t md:hidden">
+          {isDoctor && (
+            <>
+              <Link to="/dashboard" className="flex flex-1 items-center justify-center gap-2 py-2 text-sm hover:bg-accent">
+                <LayoutDashboard className="h-4 w-4" /> {t("dashboard")}
+              </Link>
+              <Link to="/patients" className="flex flex-1 items-center justify-center gap-2 py-2 text-sm hover:bg-accent">
+                <Users className="h-4 w-4" /> {t("patients")}
+              </Link>
+              <Link to="/appointments" className="flex flex-1 items-center justify-center gap-2 py-2 text-sm hover:bg-accent">
+                <CalendarDays className="h-4 w-4" /> {t("appointments")}
+              </Link>
+            </>
+          )}
+          {isPatient && (
+            <Link to="/patient" className="flex flex-1 items-center justify-center gap-2 py-2 text-sm hover:bg-accent">
+              <HeartPulse className="h-4 w-4" /> {t("patient_portal")}
+            </Link>
+          )}
+          {isAdmin && (
+            <Link to="/admin/doctors" className="flex flex-1 items-center justify-center gap-2 py-2 text-sm hover:bg-accent">
+              <ShieldCheck className="h-4 w-4" /> {t("manage_doctors")}
+            </Link>
+          )}
         </nav>
       )}
     </header>
