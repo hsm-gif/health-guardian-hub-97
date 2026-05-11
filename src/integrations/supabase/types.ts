@@ -57,6 +57,7 @@ export type Database = {
           id: string
           notes: string | null
           patient_email: string | null
+          patient_id: string | null
           patient_name: string
           patient_phone: string
           reason: string | null
@@ -70,6 +71,7 @@ export type Database = {
           id?: string
           notes?: string | null
           patient_email?: string | null
+          patient_id?: string | null
           patient_name: string
           patient_phone: string
           reason?: string | null
@@ -83,6 +85,7 @@ export type Database = {
           id?: string
           notes?: string | null
           patient_email?: string | null
+          patient_id?: string | null
           patient_name?: string
           patient_phone?: string
           reason?: string | null
