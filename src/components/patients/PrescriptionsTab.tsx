@@ -18,6 +18,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import { PrescriptionPrintDialog } from "./PrescriptionPrintDialog";
+import { AiAnalysisPanel } from "./AiAnalysisPanel";
 
 type Patient = {
   id: string;
