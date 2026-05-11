@@ -210,7 +210,19 @@ export function PrescriptionsTab({
               </DialogFooter>
             </div>
             <div className="space-y-3">
-              <AiAnalysisPanel patientId={patient.id} form={form} />
+              <AiAnalysisPanel
+                patientId={patient.id}
+                form={form}
+                onApplyMedication={(m) =>
+                  setForm((f) => ({
+                    ...f,
+                    medication: m.name,
+                    dosage: m.dosage || f.dosage,
+                    frequency: m.frequency || f.frequency,
+                    duration: m.duration || f.duration,
+                  }))
+                }
+              />
               <DialogFooter className="hidden md:flex">
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                   {t("cancel")}

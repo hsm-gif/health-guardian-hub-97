@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Loader2, ShieldCheck, AlertTriangle, ShieldAlert, Sparkles } from "lucide-react";
+import { Loader2, ShieldCheck, AlertTriangle, ShieldAlert, Sparkles, Pill, Check } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,14 @@ import {
 import { useI18n } from "@/lib/i18n";
 import { analyzePrescription } from "@/lib/ai-prescription.functions";
 
+type SuggestedMed = {
+  name: string;
+  dosage?: string;
+  frequency?: string;
+  duration?: string;
+  rationale?: string;
+};
+
 type Result = {
   severity: "safe" | "warning" | "danger";
   summary: string;
@@ -23,6 +31,7 @@ type Result = {
   dosage_advice: string;
   recommendations: string;
   suggested_diagnoses?: string[];
+  suggested_medications?: SuggestedMed[];
 };
 
 const severityMap = {
@@ -31,12 +40,21 @@ const severityMap = {
   danger: { icon: ShieldAlert, color: "bg-destructive/10 text-destructive border-destructive/30", key: "severity_danger" as const },
 };
 
+type FormShape = {
+  medication: string;
+  dosage?: string;
+  frequency?: string;
+  duration?: string;
+};
+
 export function AiAnalysisPanel({
   patientId,
   form,
+  onApplyMedication,
 }: {
   patientId: string;
-  form: { medication: string; dosage?: string; frequency?: string; duration?: string };
+  form: FormShape;
+  onApplyMedication?: (m: SuggestedMed) => void;
 }) {
   const { t, lang } = useI18n();
   const [symptoms, setSymptoms] = useState("");
@@ -45,8 +63,10 @@ export function AiAnalysisPanel({
   const [error, setError] = useState<string | null>(null);
   const fn = useServerFn(analyzePrescription);
 
+  const canRun = !!form.medication.trim() || !!symptoms.trim();
+
   const run = async () => {
-    if (!form.medication.trim()) return;
+    if (!canRun) return;
     setLoading(true);
     setError(null);
     setResult(null);
@@ -54,7 +74,7 @@ export function AiAnalysisPanel({
       const res = await fn({
         data: {
           patient_id: patientId,
-          medication: form.medication,
+          medication: form.medication || undefined,
           dosage: form.dosage || undefined,
           frequency: form.frequency || undefined,
           duration: form.duration || undefined,
@@ -78,16 +98,16 @@ export function AiAnalysisPanel({
     <div className="rounded-lg border bg-muted/30 p-3 space-y-3">
       <div className="flex items-center gap-2">
         <Sparkles className="h-4 w-4 text-primary" />
-        <h4 className="font-medium text-sm">{t("ai_analyze")}</h4>
+        <h4 className="font-medium text-sm">{t("ai_consult")}</h4>
       </div>
 
       <div>
         <Label className="text-xs">{t("symptoms_label")}</Label>
         <Textarea
-          rows={2}
+          rows={3}
           value={symptoms}
           onChange={(e) => setSymptoms(e.target.value)}
-          placeholder=""
+          placeholder={t("symptoms_hint")}
         />
       </div>
 
@@ -95,7 +115,7 @@ export function AiAnalysisPanel({
         type="button"
         size="sm"
         onClick={run}
-        disabled={loading || !form.medication.trim()}
+        disabled={loading || !canRun}
         className="w-full"
       >
         {loading ? (
@@ -121,7 +141,47 @@ export function AiAnalysisPanel({
             </div>
           </div>
 
+          {result.suggested_medications && result.suggested_medications.length > 0 && (
+            <div className="rounded-md border bg-background p-2 space-y-2">
+              <p className="text-xs font-medium flex items-center gap-1">
+                <Pill className="h-3.5 w-3.5 text-primary" /> {t("suggested_medications")}
+              </p>
+              {result.suggested_medications.map((m, i) => (
+                <div key={i} className="rounded border-s-2 border-primary ps-2 py-1 text-xs space-y-0.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-medium">{m.name}</p>
+                    {onApplyMedication && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="h-6 px-2"
+                        onClick={() => onApplyMedication(m)}
+                      >
+                        <Check className="h-3 w-3" /> {t("apply")}
+                      </Button>
+                    )}
+                  </div>
+                  <p className="text-muted-foreground">
+                    {[m.dosage, m.frequency, m.duration].filter(Boolean).join(" · ")}
+                  </p>
+                  {m.rationale && <p className="text-muted-foreground italic">{m.rationale}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+
           <Accordion type="multiple" className="text-xs">
+            {result.suggested_diagnoses && result.suggested_diagnoses.length > 0 && (
+              <AccordionItem value="dx">
+                <AccordionTrigger className="py-2">{t("suggested_diagnoses")}</AccordionTrigger>
+                <AccordionContent>
+                  <ul className="list-disc ps-4 space-y-1">
+                    {result.suggested_diagnoses.map((d, i) => <li key={i}>{d}</li>)}
+                  </ul>
+                </AccordionContent>
+              </AccordionItem>
+            )}
             {result.interactions.length > 0 && (
               <AccordionItem value="int">
                 <AccordionTrigger className="py-2">{t("drug_interactions")} ({result.interactions.length})</AccordionTrigger>
@@ -155,16 +215,6 @@ export function AiAnalysisPanel({
               <AccordionItem value="rec">
                 <AccordionTrigger className="py-2">{t("recommendations")}</AccordionTrigger>
                 <AccordionContent>{result.recommendations}</AccordionContent>
-              </AccordionItem>
-            )}
-            {result.suggested_diagnoses && result.suggested_diagnoses.length > 0 && (
-              <AccordionItem value="dx">
-                <AccordionTrigger className="py-2">{t("suggested_diagnoses")}</AccordionTrigger>
-                <AccordionContent>
-                  <ul className="list-disc ps-4 space-y-1">
-                    {result.suggested_diagnoses.map((d, i) => <li key={i}>{d}</li>)}
-                  </ul>
-                </AccordionContent>
               </AccordionItem>
             )}
           </Accordion>
