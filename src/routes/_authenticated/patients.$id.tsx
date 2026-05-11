@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowRight, Edit, Trash2, Phone, MapPin, Droplet, AlertCircle } from "lucide-react";
+import { ArrowRight, Edit, Trash2, Phone, MapPin, Droplet, AlertCircle, Stethoscope, Pill } from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,13 @@ import { VisitsTab } from "@/components/patients/VisitsTab";
 import { PrescriptionsTab } from "@/components/patients/PrescriptionsTab";
 import { FilesTab } from "@/components/patients/FilesTab";
 
+type SearchParams = { action?: "visit" | "prescription" };
+
 export const Route = createFileRoute("/_authenticated/patients/$id")({
+  validateSearch: (search: Record<string, unknown>): SearchParams => {
+    const a = search.action;
+    return { action: a === "visit" || a === "prescription" ? a : undefined };
+  },
   component: PatientDetail,
 });
 
