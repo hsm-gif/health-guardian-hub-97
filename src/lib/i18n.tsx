@@ -298,6 +298,21 @@ const fr: Dict = {
   upcoming: "À venir",
   past: "Passés",
   all: "Tous",
+  ai_analyze: "Analyser avec l'IA",
+  ai_analyzing: "Analyse en cours...",
+  ai_disclaimer: "Outil d'aide à la décision. Ne remplace pas le jugement clinique.",
+  severity_safe: "Sûr",
+  severity_warning: "Attention",
+  severity_danger: "Danger",
+  drug_interactions: "Interactions médicamenteuses",
+  allergy_alerts: "Alertes d'allergie",
+  dosage_advice: "Conseils de posologie",
+  recommendations: "Recommandations",
+  suggested_diagnoses: "Diagnostics suggérés",
+  ai_summary: "Résumé de l'analyse",
+  ai_no_issues: "Aucun problème détecté.",
+  symptoms_label: "Symptômes (facultatif)",
+  ai_failed: "Échec de l'analyse",
 };
 
 const dicts: Record<Lang, Dict> = { ar, fr };
