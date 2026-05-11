@@ -6,7 +6,7 @@ import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
 
 const InputSchema = z.object({
   patient_id: z.string().uuid(),
-  medication: z.string().min(1).max(300),
+  medication: z.string().max(300).optional(),
   dosage: z.string().max(200).optional(),
   frequency: z.string().max(200).optional(),
   duration: z.string().max(200).optional(),
@@ -28,6 +28,17 @@ const ResultSchema = z.object({
   dosage_advice: z.string(),
   recommendations: z.string(),
   suggested_diagnoses: z.array(z.string()).optional(),
+  suggested_medications: z
+    .array(
+      z.object({
+        name: z.string(),
+        dosage: z.string().optional(),
+        frequency: z.string().optional(),
+        duration: z.string().optional(),
+        rationale: z.string().optional(),
+      })
+    )
+    .optional(),
 });
 
 function ageFromDob(dob?: string | null): number | null {
@@ -82,8 +93,8 @@ export const analyzePrescription = createServerFn({ method: "POST" })
 
     const sys =
       lang === "ar"
-        ? `أنت مساعد صيدلاني سريري. حلّل سلامة الوصفة المقترحة بناءً على بيانات المريض. كن دقيقاً ومحافظاً. أعد JSON فقط مطابقاً للمخطط. اللغة: العربية. هذه أداة دعم قرار وليست بديلاً عن الحكم الطبي.`
-        : `Tu es un assistant pharmacien clinique. Analyse la sécurité de la prescription proposée selon les données du patient. Sois précis et prudent. Retourne uniquement du JSON conforme au schéma. Langue: français. Ceci est un outil d'aide à la décision, pas un substitut au jugement médical.`;
+        ? `أنت مساعد طبي وصيدلاني سريري. إذا تم إعطاؤك وصفة مقترحة فحلّل سلامتها (تضارب، حساسية، جرعات). إذا لم تُعطَ وصفة بل أعراض فقط، اقترح تشخيصات محتملة وأدوية مناسبة في حقل suggested_medications. كن دقيقاً ومحافظاً. أعد JSON فقط مطابقاً للمخطط. اللغة: العربية. أداة دعم قرار وليست بديلاً عن الحكم الطبي.`
+        : `Tu es un assistant médical et pharmacien clinique. Si une prescription est fournie, analyse sa sécurité (interactions, allergies, posologies). Si seuls des symptômes sont fournis, propose des diagnostics probables et des médicaments adaptés dans suggested_medications. Sois précis et prudent. Retourne uniquement du JSON conforme au schéma. Langue: français. Outil d'aide à la décision, pas un substitut au jugement médical.`;
 
     const userPrompt = JSON.stringify(
       {
@@ -123,7 +134,7 @@ export const analyzePrescription = createServerFn({ method: "POST" })
       await supabase.from("ai_prescription_checks").insert({
         doctor_id: userId,
         patient_id: data.patient_id,
-        medication: data.medication,
+        medication: data.medication || "(symptom-based)",
         severity: output.severity,
         warnings: JSON.parse(JSON.stringify({
           interactions: output.interactions,
