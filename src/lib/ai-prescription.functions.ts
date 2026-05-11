@@ -1,0 +1,142 @@
+import { createServerFn } from "@tanstack/react-start";
+import { generateText, Output } from "ai";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
+
+const InputSchema = z.object({
+  patient_id: z.string().uuid(),
+  medication: z.string().min(1).max(300),
+  dosage: z.string().max(200).optional(),
+  frequency: z.string().max(200).optional(),
+  duration: z.string().max(200).optional(),
+  symptoms: z.string().max(2000).optional(),
+  language: z.enum(["ar", "fr"]).default("ar"),
+});
+
+const ResultSchema = z.object({
+  severity: z.enum(["safe", "warning", "danger"]),
+  summary: z.string(),
+  interactions: z.array(
+    z.object({
+      drug: z.string(),
+      risk: z.enum(["low", "moderate", "high"]),
+      explanation: z.string(),
+    })
+  ),
+  allergy_alerts: z.array(z.string()),
+  dosage_advice: z.string(),
+  recommendations: z.string(),
+  suggested_diagnoses: z.array(z.string()).optional(),
+});
+
+function ageFromDob(dob?: string | null): number | null {
+  if (!dob) return null;
+  const d = new Date(dob);
+  if (isNaN(d.getTime())) return null;
+  const diff = Date.now() - d.getTime();
+  return Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25));
+}
+
+export const analyzePrescription = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => InputSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const apiKey = process.env.LOVABLE_API_KEY;
+    if (!apiKey) {
+      return {
+        ok: false as const,
+        error: "LOVABLE_API_KEY missing",
+      };
+    }
+
+    // Load patient
+    const { data: patient, error: pErr } = await supabase
+      .from("patients")
+      .select("full_name, date_of_birth, gender, allergies, blood_type, notes")
+      .eq("id", data.patient_id)
+      .single();
+    if (pErr || !patient) {
+      return { ok: false as const, error: "Patient not found" };
+    }
+
+    // Active prescriptions (last 90 days)
+    const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+    const { data: previous } = await supabase
+      .from("prescriptions")
+      .select("medication, dosage, frequency, duration, created_at")
+      .eq("patient_id", data.patient_id)
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(30);
+
+    const { data: history } = await supabase
+      .from("medical_history")
+      .select("type, description, occurred_at")
+      .eq("patient_id", data.patient_id)
+      .limit(30);
+
+    const age = ageFromDob(patient.date_of_birth);
+    const lang = data.language;
+
+    const sys =
+      lang === "ar"
+        ? `أنت مساعد صيدلاني سريري. حلّل سلامة الوصفة المقترحة بناءً على بيانات المريض. كن دقيقاً ومحافظاً. أعد JSON فقط مطابقاً للمخطط. اللغة: العربية. هذه أداة دعم قرار وليست بديلاً عن الحكم الطبي.`
+        : `Tu es un assistant pharmacien clinique. Analyse la sécurité de la prescription proposée selon les données du patient. Sois précis et prudent. Retourne uniquement du JSON conforme au schéma. Langue: français. Ceci est un outil d'aide à la décision, pas un substitut au jugement médical.`;
+
+    const userPrompt = JSON.stringify(
+      {
+        new_prescription: {
+          medication: data.medication,
+          dosage: data.dosage,
+          frequency: data.frequency,
+          duration: data.duration,
+        },
+        symptoms: data.symptoms,
+        patient: {
+          age,
+          gender: patient.gender,
+          allergies: patient.allergies,
+          blood_type: patient.blood_type,
+          notes: patient.notes,
+        },
+        active_or_recent_medications: previous ?? [],
+        medical_history: history ?? [],
+      },
+      null,
+      2
+    );
+
+    try {
+      const gateway = createLovableAiGatewayProvider(apiKey);
+      const model = gateway("google/gemini-3-flash-preview");
+
+      const { output } = await generateText({
+        model,
+        system: sys,
+        prompt: userPrompt,
+        output: Output.object({ schema: ResultSchema }),
+      });
+
+      // Persist
+      await supabase.from("ai_prescription_checks").insert({
+        doctor_id: userId,
+        patient_id: data.patient_id,
+        medication: data.medication,
+        severity: output.severity,
+        warnings: {
+          interactions: output.interactions,
+          allergy_alerts: output.allergy_alerts,
+        },
+        recommendations: output.recommendations,
+        raw_response: output as unknown as Record<string, unknown>,
+      });
+
+      return { ok: true as const, result: output };
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "AI analysis failed";
+      console.error("[analyzePrescription] error:", message);
+      return { ok: false as const, error: message };
+    }
+  });
