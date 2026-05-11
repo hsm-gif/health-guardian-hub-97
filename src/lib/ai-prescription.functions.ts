@@ -125,12 +125,12 @@ export const analyzePrescription = createServerFn({ method: "POST" })
         patient_id: data.patient_id,
         medication: data.medication,
         severity: output.severity,
-        warnings: {
+        warnings: JSON.parse(JSON.stringify({
           interactions: output.interactions,
           allergy_alerts: output.allergy_alerts,
-        },
+        })),
         recommendations: output.recommendations,
-        raw_response: output as unknown as Record<string, unknown>,
+        raw_response: JSON.parse(JSON.stringify(output)),
       });
 
       return { ok: true as const, result: output };
