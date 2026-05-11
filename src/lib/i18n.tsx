@@ -182,6 +182,8 @@ const ar: Dict = {
   results: "نتيجة",
   past_conditions: "الحالات السابقة",
   no_history: "لا يوجد تاريخ مرضي",
+  link_to_patient: "ربط بمريض...",
+  unlink_patient: "إلغاء الربط",
 };
 
 const fr: Dict = {
@@ -343,6 +345,8 @@ const fr: Dict = {
   results: "résultat(s)",
   past_conditions: "Antécédents médicaux",
   no_history: "Aucun antécédent",
+  link_to_patient: "Lier à un patient...",
+  unlink_patient: "Délier",
 };
 
 const dicts: Record<Lang, Dict> = { ar, fr };
