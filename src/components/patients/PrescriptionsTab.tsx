@@ -18,6 +18,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import { PrescriptionPrintDialog } from "./PrescriptionPrintDialog";
+import { AiAnalysisPanel } from "./AiAnalysisPanel";
 
 type Patient = {
   id: string;
@@ -156,56 +157,67 @@ export function PrescriptionsTab({
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-3xl">
           <DialogHeader>
             <DialogTitle>{t("add_prescription")}</DialogTitle>
           </DialogHeader>
-          <form onSubmit={handleAddStandalone} className="space-y-3">
-            <div>
-              <Label>{t("medication")} *</Label>
-              <Input
-                required
-                value={form.medication}
-                onChange={(e) => setForm({ ...form, medication: e.target.value })}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
+          <form onSubmit={handleAddStandalone} className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-3">
               <div>
-                <Label>{t("dosage")}</Label>
+                <Label>{t("medication")} *</Label>
                 <Input
-                  value={form.dosage}
-                  onChange={(e) => setForm({ ...form, dosage: e.target.value })}
+                  required
+                  value={form.medication}
+                  onChange={(e) => setForm({ ...form, medication: e.target.value })}
                 />
               </div>
-              <div>
-                <Label>{t("frequency")}</Label>
-                <Input
-                  value={form.frequency}
-                  onChange={(e) => setForm({ ...form, frequency: e.target.value })}
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>{t("dosage")}</Label>
+                  <Input
+                    value={form.dosage}
+                    onChange={(e) => setForm({ ...form, dosage: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>{t("frequency")}</Label>
+                  <Input
+                    value={form.frequency}
+                    onChange={(e) => setForm({ ...form, frequency: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>{t("duration")}</Label>
+                  <Input
+                    value={form.duration}
+                    onChange={(e) => setForm({ ...form, duration: e.target.value })}
+                  />
+                </div>
               </div>
               <div>
-                <Label>{t("duration")}</Label>
-                <Input
-                  value={form.duration}
-                  onChange={(e) => setForm({ ...form, duration: e.target.value })}
+                <Label>{t("notes")}</Label>
+                <Textarea
+                  rows={2}
+                  value={form.notes}
+                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
                 />
               </div>
+              <DialogFooter className="md:hidden">
+                <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                  {t("cancel")}
+                </Button>
+                <Button type="submit">{t("save")}</Button>
+              </DialogFooter>
             </div>
-            <div>
-              <Label>{t("notes")}</Label>
-              <Textarea
-                rows={2}
-                value={form.notes}
-                onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              />
+            <div className="space-y-3">
+              <AiAnalysisPanel patientId={patient.id} form={form} />
+              <DialogFooter className="hidden md:flex">
+                <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                  {t("cancel")}
+                </Button>
+                <Button type="submit">{t("save")}</Button>
+              </DialogFooter>
             </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-                {t("cancel")}
-              </Button>
-              <Button type="submit">{t("save")}</Button>
-            </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
