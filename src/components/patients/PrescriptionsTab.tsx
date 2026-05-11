@@ -30,13 +30,18 @@ type Patient = {
 export function PrescriptionsTab({
   patient,
   doctorId,
+  autoOpen,
 }: {
   patient: Patient;
   doctorId: string;
+  autoOpen?: boolean;
 }) {
   const { t, lang } = useI18n();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (autoOpen) setOpen(true);
+  }, [autoOpen]);
   const [printGroup, setPrintGroup] = useState<any[] | null>(null);
   const [form, setForm] = useState({
     medication: "",
