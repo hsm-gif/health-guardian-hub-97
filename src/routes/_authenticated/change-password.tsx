@@ -1,15 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AppHeader } from "@/components/AppHeader";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
-import { changeOwnPassword } from "@/lib/patient-account.functions";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/change-password")({
   component: ChangePasswordPage,
@@ -18,8 +16,7 @@ export const Route = createFileRoute("/_authenticated/change-password")({
 function ChangePasswordPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const { mustChangePassword, refreshRoles, primaryRole } = useAuth();
-  const change = useServerFn(changeOwnPassword);
+  const { user, mustChangePassword, refreshRoles, primaryRole } = useAuth();
 
   const [pwd, setPwd] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -37,12 +34,24 @@ function ChangePasswordPage() {
     }
     setLoading(true);
     try {
-      await change({ data: { newPassword: pwd } });
+      if (!user) throw new Error(t("error"));
+
+      const { error: passwordError } = await supabase.auth.updateUser({
+        password: pwd,
+      });
+      if (passwordError) throw passwordError;
+
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({ must_change_password: false })
+        .eq("id", user.id);
+      if (profileError) throw profileError;
+
       await refreshRoles();
       toast.success(t("password_changed"));
       navigate({ to: primaryRole === "patient" ? "/patient" : "/dashboard" });
     } catch (err) {
-      const msg = err instanceof Response ? await err.text() : String(err);
+      const msg = err instanceof Error ? err.message : String(err);
       toast.error(msg || t("error"));
     } finally {
       setLoading(false);
