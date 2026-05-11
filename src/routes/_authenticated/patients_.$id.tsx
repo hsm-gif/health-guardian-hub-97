@@ -19,7 +19,7 @@ import { FilesTab } from "@/components/patients/FilesTab";
 
 type SearchParams = { action?: "visit" | "prescription" };
 
-export const Route = createFileRoute("/_authenticated/patients/$id")({
+export const Route = createFileRoute("/_authenticated/patients_/$id")({
   validateSearch: (search: Record<string, unknown>): SearchParams => {
     const a = search.action;
     return { action: a === "visit" || a === "prescription" ? a : undefined };
