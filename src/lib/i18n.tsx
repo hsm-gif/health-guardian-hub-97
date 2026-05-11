@@ -166,7 +166,22 @@ const ar: Dict = {
   ai_summary: "ملخص التحليل",
   ai_no_issues: "لا توجد ملاحظات.",
   symptoms_label: "الأعراض (اختياري)",
+  symptoms_hint: "صف أعراض المريض ليقترح الذكاء الاصطناعي تشخيصاً وأدوية مناسبة...",
   ai_failed: "فشل التحليل",
+  ai_consult: "استشارة الذكاء الاصطناعي",
+  suggested_medications: "أدوية مقترحة",
+  apply: "تطبيق",
+  view_file: "عرض الملف",
+  new_prescription: "وصفة / تشخيص جديد",
+  not_in_records: "غير مسجل",
+  add_to_records: "أضف للمرضى",
+  show_summary: "عرض ملخص الحالة",
+  hide_summary: "إخفاء الملخص",
+  last_diagnosis: "آخر تشخيص",
+  lab_results: "نتائج التحاليل",
+  results: "نتيجة",
+  past_conditions: "الحالات السابقة",
+  no_history: "لا يوجد تاريخ مرضي",
 };
 
 const fr: Dict = {
