@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useEffect } from "react";
 import {
   Outlet,
   Link,
@@ -10,7 +11,7 @@ import {
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
 import { I18nProvider } from "@/lib/i18n";
-import "@/integrations/supabase/server-fn-fetch.client";
+
 
 import appCss from "../styles.css?url";
 
@@ -88,6 +89,9 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    import("@/integrations/supabase/server-fn-fetch.client");
+  }, []);
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
