@@ -29,11 +29,15 @@ export const Route = createFileRoute("/_authenticated/patients/$id")({
 
 function PatientDetail() {
   const { id } = Route.useParams();
+  const search = Route.useSearch();
   const { t, lang } = useI18n();
   const { user } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [editOpen, setEditOpen] = useState(false);
+  const [tab, setTab] = useState<string>(
+    search.action === "prescription" ? "prescriptions" : search.action === "visit" ? "visits" : "visits"
+  );
 
   const { data: patient, isLoading } = useQuery({
     queryKey: ["patient", id],
