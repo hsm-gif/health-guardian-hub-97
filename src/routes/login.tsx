@@ -7,7 +7,6 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { AppHeader } from "@/components/AppHeader";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/login")({
@@ -24,24 +23,34 @@ function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    navigate({ to: "/dashboard" });
-  };
-
-  const handleGoogle = async () => {
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin + "/dashboard",
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
     });
-    if (result.error) {
-      toast.error(t("error"));
+    setLoading(false);
+    if (error || !data.user) {
+      toast.error(error?.message ?? t("error"));
       return;
     }
-    if (result.redirected) return;
+    // Resolve role then route
+    const uid = data.user.id;
+    const [{ data: roleRows }, { data: profile }] = await Promise.all([
+      supabase.from("user_roles").select("role").eq("user_id", uid),
+      supabase
+        .from("profiles")
+        .select("must_change_password")
+        .eq("id", uid)
+        .maybeSingle(),
+    ]);
+    const roles = (roleRows ?? []).map((r) => r.role);
+    if (profile?.must_change_password) {
+      navigate({ to: "/change-password" });
+      return;
+    }
+    if (roles.includes("patient") && !roles.includes("doctor")) {
+      navigate({ to: "/patient" });
+      return;
+    }
     navigate({ to: "/dashboard" });
   };
 
@@ -76,18 +85,10 @@ function LoginPage() {
               {t("sign_in")}
             </Button>
           </form>
-          <div className="my-4 flex items-center gap-3">
-            <div className="h-px flex-1 bg-border" />
-            <span className="text-xs text-muted-foreground">—</span>
-            <div className="h-px flex-1 bg-border" />
-          </div>
-          <Button variant="outline" className="w-full" onClick={handleGoogle}>
-            {t("sign_in_google")}
-          </Button>
           <p className="mt-4 text-center text-sm text-muted-foreground">
             {t("no_account")}{" "}
             <Link to="/signup" className="text-primary underline">
-              {t("signup")}
+              {t("patient_signup")}
             </Link>
           </p>
         </Card>
