@@ -240,6 +240,7 @@ const fr: Dict = {
   description: "Description",
   occurred_at: "Date",
   add_visit: "Nouvelle visite",
+  open_file: "Ouvrir le dossier",
   visit_date: "Date de visite",
   symptoms: "Symptômes",
   diagnosis: "Diagnostic",
