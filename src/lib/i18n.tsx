@@ -327,7 +327,22 @@ const fr: Dict = {
   ai_summary: "Résumé de l'analyse",
   ai_no_issues: "Aucun problème détecté.",
   symptoms_label: "Symptômes (facultatif)",
+  symptoms_hint: "Décrivez les symptômes du patient pour que l'IA suggère un diagnostic et des médicaments...",
   ai_failed: "Échec de l'analyse",
+  ai_consult: "Consulter l'IA",
+  suggested_medications: "Médicaments suggérés",
+  apply: "Appliquer",
+  view_file: "Voir le dossier",
+  new_prescription: "Nouvelle ordonnance / diagnostic",
+  not_in_records: "Non enregistré",
+  add_to_records: "Ajouter aux patients",
+  show_summary: "Afficher le résumé",
+  hide_summary: "Masquer le résumé",
+  last_diagnosis: "Dernier diagnostic",
+  lab_results: "Résultats d'analyses",
+  results: "résultat(s)",
+  past_conditions: "Antécédents médicaux",
+  no_history: "Aucun antécédent",
 };
 
 const dicts: Record<Lang, Dict> = { ar, fr };
