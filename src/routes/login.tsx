@@ -85,7 +85,12 @@ function LoginPage() {
               {t("sign_in")}
             </Button>
           </form>
-          <p className="mt-4 text-center text-sm text-muted-foreground">
+          <p className="mt-3 text-center text-sm">
+            <Link to="/forgot-password" className="text-primary underline">
+              {t("forgot_password")}
+            </Link>
+          </p>
+          <p className="mt-2 text-center text-sm text-muted-foreground">
             {t("no_account")}{" "}
             <Link to="/signup" className="text-primary underline">
               {t("patient_signup")}
