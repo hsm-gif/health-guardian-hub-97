@@ -1,6 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarIcon, Check, X, CheckCheck, Trash2, Copy, Phone, Mail } from "lucide-react";
+import {
+  CalendarIcon, Check, X, CheckCheck, Trash2, Copy, Phone, Mail,
+  FileText, FlaskConical, Stethoscope, Pill, ChevronDown, ChevronUp, UserPlus,
+} from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -28,6 +31,21 @@ type Appointment = {
   created_at: string;
 };
 
+type PatientLite = {
+  id: string;
+  full_name: string;
+  phone: string | null;
+};
+
+type Enrichment = {
+  patient_id: string | null;
+  last_diagnosis: string | null;
+  last_visit_date: string | null;
+  history: { type: string; description: string }[];
+  lab_count: number;
+  rx_count: number;
+};
+
 const STATUS_VARIANTS: Record<string, string> = {
   pending: "bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300",
   approved: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
@@ -36,29 +54,91 @@ const STATUS_VARIANTS: Record<string, string> = {
   cancelled: "bg-muted text-muted-foreground",
 };
 
+const normalizePhone = (p: string | null | undefined) =>
+  (p || "").replace(/\D/g, "").replace(/^0+/, "");
+
 function AppointmentsPage() {
   const { t } = useI18n();
   const { user } = useAuth();
   const [items, setItems] = useState<Appointment[]>([]);
+  const [patients, setPatients] = useState<PatientLite[]>([]);
+  const [enrichments, setEnrichments] = useState<Record<string, Enrichment>>({});
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState("upcoming");
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   const load = async () => {
     if (!user) return;
     setLoading(true);
-    const { data } = await supabase
-      .from("appointments")
-      .select("*")
-      .eq("doctor_id", user.id)
-      .order("requested_at", { ascending: true });
-    setItems((data ?? []) as Appointment[]);
+    const [appts, pats] = await Promise.all([
+      supabase.from("appointments").select("*").eq("doctor_id", user.id).order("requested_at"),
+      supabase.from("patients").select("id, full_name, phone").eq("doctor_id", user.id),
+    ]);
+    setItems((appts.data ?? []) as Appointment[]);
+    setPatients((pats.data ?? []) as PatientLite[]);
     setLoading(false);
   };
 
-  useEffect(() => {
-    load();
-  }, [user]);
+  useEffect(() => { load(); }, [user]);
+
+  // Match each appointment to a patient (by normalized phone, fallback to name)
+  const matched = useMemo(() => {
+    const byPhone = new Map<string, PatientLite>();
+    const byName = new Map<string, PatientLite>();
+    for (const p of patients) {
+      const n = normalizePhone(p.phone);
+      if (n) byPhone.set(n, p);
+      byName.set(p.full_name.trim().toLowerCase(), p);
+    }
+    return items.map((a) => {
+      const n = normalizePhone(a.patient_phone);
+      return byPhone.get(n) || byName.get(a.patient_name.trim().toLowerCase()) || null;
+    });
+  }, [items, patients]);
+
+  // Lazy-fetch enrichment for an appointment when expanded
+  const fetchEnrichment = async (apptId: string, patientId: string) => {
+    if (enrichments[apptId]) return;
+    const [visits, hist, labs, rx] = await Promise.all([
+      supabase
+        .from("visits")
+        .select("diagnosis, visit_date")
+        .eq("patient_id", patientId)
+        .order("visit_date", { ascending: false })
+        .limit(1),
+      supabase
+        .from("medical_history")
+        .select("type, description")
+        .eq("patient_id", patientId)
+        .limit(5),
+      supabase
+        .from("medical_files")
+        .select("id", { count: "exact", head: true })
+        .eq("patient_id", patientId)
+        .eq("category", "lab"),
+      supabase
+        .from("prescriptions")
+        .select("id", { count: "exact", head: true })
+        .eq("patient_id", patientId),
+    ]);
+    setEnrichments((prev) => ({
+      ...prev,
+      [apptId]: {
+        patient_id: patientId,
+        last_diagnosis: visits.data?.[0]?.diagnosis ?? null,
+        last_visit_date: visits.data?.[0]?.visit_date ?? null,
+        history: (hist.data ?? []) as Enrichment["history"],
+        lab_count: labs.count ?? 0,
+        rx_count: rx.count ?? 0,
+      },
+    }));
+  };
+
+  const toggle = (a: Appointment, patientId: string | null) => {
+    setExpanded((prev) => ({ ...prev, [a.id]: !prev[a.id] }));
+    if (!expanded[a.id] && patientId) fetchEnrichment(a.id, patientId);
+  };
 
   const bookingUrl = useMemo(() => {
     if (!user || typeof window === "undefined") return "";
@@ -72,10 +152,7 @@ function AppointmentsPage() {
 
   const updateStatus = async (id: string, status: string) => {
     const { error } = await supabase.from("appointments").update({ status }).eq("id", id);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
+    if (error) return toast.error(error.message);
     toast.success(t("saved"));
     load();
   };
@@ -83,31 +160,28 @@ function AppointmentsPage() {
   const remove = async (id: string) => {
     if (!confirm(t("confirm_delete"))) return;
     const { error } = await supabase.from("appointments").delete().eq("id", id);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
+    if (error) return toast.error(error.message);
     toast.success(t("deleted"));
     load();
   };
 
   const now = Date.now();
   const filtered = useMemo(() => {
-    if (tab === "upcoming") return items.filter((a) => new Date(a.requested_at).getTime() >= now);
-    if (tab === "past") return items.filter((a) => new Date(a.requested_at).getTime() < now);
-    return items;
-  }, [items, tab, now]);
+    const indexed = items.map((a, i) => ({ a, patient: matched[i] }));
+    if (tab === "upcoming") return indexed.filter(({ a }) => new Date(a.requested_at).getTime() >= now);
+    if (tab === "past") return indexed.filter(({ a }) => new Date(a.requested_at).getTime() < now);
+    return indexed;
+  }, [items, matched, tab, now]);
 
-  const datesWithAppointments = useMemo(() => {
-    return items.map((a) => new Date(a.requested_at));
-  }, [items]);
+  const datesWithAppointments = useMemo(
+    () => items.map((a) => new Date(a.requested_at)),
+    [items],
+  );
 
   const dayItems = useMemo(() => {
     if (!selectedDate) return [];
     return items.filter(
-      (a) =>
-        format(new Date(a.requested_at), "yyyy-MM-dd") ===
-        format(selectedDate, "yyyy-MM-dd"),
+      (a) => format(new Date(a.requested_at), "yyyy-MM-dd") === format(selectedDate, "yyyy-MM-dd"),
     );
   }, [items, selectedDate]);
 
@@ -167,61 +241,162 @@ function AppointmentsPage() {
               ) : filtered.length === 0 ? (
                 <Card className="p-8 text-center text-muted-foreground">{t("no_appointments")}</Card>
               ) : (
-                filtered.map((a) => (
-                  <Card key={a.id} className="p-4">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <p className="font-semibold">{a.patient_name}</p>
-                          <Badge className={cn("border-0", STATUS_VARIANTS[a.status])}>
-                            {t(`status_${a.status}` as never)}
-                          </Badge>
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          {format(new Date(a.requested_at), "PPP — HH:mm")}
-                        </p>
-                        <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
-                          <span className="flex items-center gap-1">
-                            <Phone className="h-3.5 w-3.5" />
-                            <a href={`tel:${a.patient_phone}`} className="hover:underline">
-                              {a.patient_phone}
-                            </a>
-                          </span>
-                          {a.patient_email && (
+                filtered.map(({ a, patient }) => {
+                  const isOpen = !!expanded[a.id];
+                  const enr = enrichments[a.id];
+                  return (
+                    <Card key={a.id} className="overflow-hidden">
+                      <div className="flex flex-wrap items-start justify-between gap-3 p-4">
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-semibold text-base">{a.patient_name}</p>
+                            <Badge className={cn("border-0", STATUS_VARIANTS[a.status])}>
+                              {t(`status_${a.status}` as never)}
+                            </Badge>
+                            {!patient && (
+                              <Badge variant="outline" className="text-xs">{t("not_in_records")}</Badge>
+                            )}
+                          </div>
+                          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                            <CalendarIcon className="h-3.5 w-3.5" />
+                            {format(new Date(a.requested_at), "PPP — HH:mm")}
+                          </p>
+                          <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
                             <span className="flex items-center gap-1">
-                              <Mail className="h-3.5 w-3.5" />
-                              {a.patient_email}
+                              <Phone className="h-3.5 w-3.5" />
+                              <a href={`tel:${a.patient_phone}`} className="hover:underline">
+                                {a.patient_phone}
+                              </a>
                             </span>
-                          )}
+                            {a.patient_email && (
+                              <span className="flex items-center gap-1">
+                                <Mail className="h-3.5 w-3.5" />
+                                {a.patient_email}
+                              </span>
+                            )}
+                          </div>
+                          {a.reason && <p className="text-sm pt-1">{a.reason}</p>}
                         </div>
-                        {a.reason && <p className="text-sm">{a.reason}</p>}
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {a.status === "pending" && (
-                          <>
-                            <Button size="sm" onClick={() => updateStatus(a.id, "approved")}>
-                              <Check className="me-1 h-4 w-4" />
-                              {t("approve")}
+
+                        <div className="flex flex-wrap gap-2">
+                          {patient ? (
+                            <>
+                              <Button asChild size="sm" variant="outline">
+                                <Link to="/patients/$id" params={{ id: patient.id }}>
+                                  <FileText className="me-1 h-4 w-4" />
+                                  {t("view_file")}
+                                </Link>
+                              </Button>
+                              <Button asChild size="sm">
+                                <Link to="/patients/$id" params={{ id: patient.id }}>
+                                  <Pill className="me-1 h-4 w-4" />
+                                  {t("new_prescription")}
+                                </Link>
+                              </Button>
+                            </>
+                          ) : (
+                            <Button asChild size="sm" variant="outline">
+                              <Link to="/patients">
+                                <UserPlus className="me-1 h-4 w-4" />
+                                {t("add_to_records")}
+                              </Link>
                             </Button>
-                            <Button size="sm" variant="outline" onClick={() => updateStatus(a.id, "rejected")}>
-                              <X className="me-1 h-4 w-4" />
-                              {t("reject")}
+                          )}
+                          {a.status === "pending" && (
+                            <>
+                              <Button size="sm" variant="ghost" onClick={() => updateStatus(a.id, "approved")}>
+                                <Check className="h-4 w-4 text-emerald-600" />
+                              </Button>
+                              <Button size="sm" variant="ghost" onClick={() => updateStatus(a.id, "rejected")}>
+                                <X className="h-4 w-4 text-destructive" />
+                              </Button>
+                            </>
+                          )}
+                          {a.status === "approved" && (
+                            <Button size="sm" variant="ghost" onClick={() => updateStatus(a.id, "completed")}>
+                              <CheckCheck className="h-4 w-4 text-blue-600" />
                             </Button>
-                          </>
-                        )}
-                        {a.status === "approved" && (
-                          <Button size="sm" variant="outline" onClick={() => updateStatus(a.id, "completed")}>
-                            <CheckCheck className="me-1 h-4 w-4" />
-                            {t("mark_completed")}
+                          )}
+                          <Button size="sm" variant="ghost" onClick={() => remove(a.id)}>
+                            <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
-                        )}
-                        <Button size="sm" variant="ghost" onClick={() => remove(a.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        </div>
                       </div>
-                    </div>
-                  </Card>
-                ))
+
+                      {patient && (
+                        <button
+                          type="button"
+                          onClick={() => toggle(a, patient.id)}
+                          className="w-full border-t bg-muted/30 px-4 py-2 text-xs text-muted-foreground hover:bg-muted/50 flex items-center justify-center gap-1"
+                        >
+                          {isOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                          {isOpen ? t("hide_summary") : t("show_summary")}
+                        </button>
+                      )}
+
+                      {isOpen && patient && (
+                        <div className="border-t p-4 grid gap-3 sm:grid-cols-2 text-sm bg-muted/10">
+                          <div className="space-y-2">
+                            <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase">
+                              <Stethoscope className="h-3.5 w-3.5" /> {t("last_diagnosis")}
+                            </p>
+                            {enr ? (
+                              enr.last_diagnosis ? (
+                                <>
+                                  <p>{enr.last_diagnosis}</p>
+                                  {enr.last_visit_date && (
+                                    <p className="text-xs text-muted-foreground">
+                                      {format(new Date(enr.last_visit_date), "PPP")}
+                                    </p>
+                                  )}
+                                </>
+                              ) : (
+                                <p className="text-muted-foreground italic">{t("no_visits")}</p>
+                              )
+                            ) : (
+                              <p className="text-muted-foreground">{t("loading")}</p>
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase">
+                              <FlaskConical className="h-3.5 w-3.5" /> {t("lab_results")}
+                            </p>
+                            {enr ? (
+                              <p>
+                                {enr.lab_count} {t("results")} · {enr.rx_count} {t("prescriptions")}
+                              </p>
+                            ) : (
+                              <p className="text-muted-foreground">{t("loading")}</p>
+                            )}
+                          </div>
+                          <div className="sm:col-span-2 space-y-2">
+                            <p className="text-xs font-medium text-muted-foreground uppercase">
+                              {t("past_conditions")}
+                            </p>
+                            {enr ? (
+                              enr.history.length ? (
+                                <ul className="space-y-1 text-xs">
+                                  {enr.history.map((h, i) => (
+                                    <li key={i} className="flex gap-2">
+                                      <Badge variant="secondary" className="shrink-0 text-[10px]">
+                                        {t(h.type as never) || h.type}
+                                      </Badge>
+                                      <span>{h.description}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : (
+                                <p className="text-muted-foreground italic text-xs">{t("no_history")}</p>
+                              )
+                            ) : (
+                              <p className="text-muted-foreground text-xs">{t("loading")}</p>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </Card>
+                  );
+                })
               )}
             </TabsContent>
           </Tabs>
