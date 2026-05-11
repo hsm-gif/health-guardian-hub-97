@@ -70,6 +70,7 @@ const ar: Dict = {
   occurred_at: "التاريخ",
   // Visits
   add_visit: "زيارة جديدة",
+  open_file: "فتح الملف",
   visit_date: "تاريخ الزيارة",
   symptoms: "الأعراض",
   diagnosis: "التشخيص",
