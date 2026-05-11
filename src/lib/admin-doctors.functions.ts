@@ -62,6 +62,13 @@ export const createDoctor = createServerFn({ method: "POST" })
       .insert({ user_id: newId, role: "doctor" })
       .then(() => {});
 
+    await supabaseAdmin.from("admin_actions").insert({
+      actor_id: context.userId,
+      target_user_id: newId,
+      action: "create_doctor",
+      details: { email: data.email, full_name: data.fullName, specialty: data.specialty },
+    });
+
     return { ok: true, doctorId: newId };
   });
 
@@ -86,6 +93,13 @@ export const resetDoctorPassword = createServerFn({ method: "POST" })
       .from("profiles")
       .update({ must_change_password: true })
       .eq("id", data.doctorId);
+
+    await supabaseAdmin.from("admin_actions").insert({
+      actor_id: context.userId,
+      target_user_id: data.doctorId,
+      action: "reset_doctor_password",
+      details: {},
+    });
 
     return { ok: true };
   });

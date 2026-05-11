@@ -222,6 +222,13 @@ const ar: Dict = {
   patient_register_hint: "تأكد من إدخال نفس رقم الهاتف الذي قدمته للطبيب لربط ملفك الطبي تلقائياً.",
   unauthorized: "غير مصرّح",
   no_print_for_patient: "الطباعة متاحة للأطباء فقط",
+  // Password reset
+  forgot_password: "نسيت كلمة السر؟",
+  forgot_password_hint: "أدخل بريدك وسنرسل لك رابطاً لإعادة تعيين كلمة السر.",
+  send_reset_link: "إرسال رابط الاستعادة",
+  reset_email_sent: "تم إرسال الرابط إلى بريدك إذا كان مسجلاً.",
+  set_new_password: "تعيين كلمة سر جديدة",
+  invalid_or_expired_link: "الرابط غير صالح أو منتهي الصلاحية.",
 };
 
 const fr: Dict = {
@@ -421,6 +428,12 @@ const fr: Dict = {
   patient_register_hint: "Utilisez le même numéro de téléphone communiqué au médecin pour lier votre dossier automatiquement.",
   unauthorized: "Non autorisé",
   no_print_for_patient: "L'impression est réservée aux médecins",
+  forgot_password: "Mot de passe oublié ?",
+  forgot_password_hint: "Entrez votre e-mail et nous vous enverrons un lien de réinitialisation.",
+  send_reset_link: "Envoyer le lien",
+  reset_email_sent: "Si l'adresse existe, un lien a été envoyé.",
+  set_new_password: "Définir un nouveau mot de passe",
+  invalid_or_expired_link: "Lien invalide ou expiré.",
 };
 
 const dicts: Record<Lang, Dict> = { ar, fr };
