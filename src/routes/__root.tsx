@@ -90,7 +90,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => {
-    import("@/integrations/supabase/server-fn-fetch.client");
+    import("@/integrations/supabase/server-fn-fetch");
   }, []);
   return (
     <QueryClientProvider client={queryClient}>
