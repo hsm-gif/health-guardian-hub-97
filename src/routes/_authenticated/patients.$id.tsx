@@ -124,9 +124,30 @@ function PatientDetail() {
             </Button>
           </div>
         </div>
+        <div className="mt-4 flex flex-wrap gap-2 border-t pt-3">
+          <Button
+            size="sm"
+            onClick={() => {
+              setTab("visits");
+              navigate({ to: "/patients/$id", params: { id }, search: { action: "visit" }, replace: true });
+            }}
+          >
+            <Stethoscope className="h-4 w-4" /> {t("add_visit")}
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              setTab("prescriptions");
+              navigate({ to: "/patients/$id", params: { id }, search: { action: "prescription" }, replace: true });
+            }}
+          >
+            <Pill className="h-4 w-4" /> {t("new_prescription")}
+          </Button>
+        </div>
       </Card>
 
-      <Tabs defaultValue="visits">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="visits">{t("visits")}</TabsTrigger>
           <TabsTrigger value="prescriptions">{t("prescriptions")}</TabsTrigger>
@@ -134,10 +155,10 @@ function PatientDetail() {
           <TabsTrigger value="files">{t("files")}</TabsTrigger>
         </TabsList>
         <TabsContent value="visits">
-          <VisitsTab patientId={patient.id} doctorId={user!.id} />
+          <VisitsTab patientId={patient.id} doctorId={user!.id} autoOpen={search.action === "visit"} />
         </TabsContent>
         <TabsContent value="prescriptions">
-          <PrescriptionsTab patient={patient} doctorId={user!.id} />
+          <PrescriptionsTab patient={patient} doctorId={user!.id} autoOpen={search.action === "prescription"} />
         </TabsContent>
         <TabsContent value="history">
           <HistoryTab patientId={patient.id} doctorId={user!.id} />
