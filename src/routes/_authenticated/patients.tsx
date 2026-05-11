@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Plus, Search, User } from "lucide-react";
+import { Plus, Search, User, FolderOpen, Stethoscope, Pill } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -63,25 +63,46 @@ function PatientsPage() {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {patients.map((p) => (
-            <Link key={p.id} to="/patients/$id" params={{ id: p.id }}>
-              <Card className="p-4 transition hover:shadow-md hover:border-primary/40 cursor-pointer">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary font-semibold">
-                    {p.full_name[0]}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold truncate">{p.full_name}</h3>
-                    <p className="text-xs text-muted-foreground">
-                      {p.gender ? t(p.gender as "male" | "female") : ""}
-                      {p.date_of_birth && ` · ${calcAge(p.date_of_birth)} ${t("age")}`}
-                    </p>
-                    {p.phone && (
-                      <p className="text-xs text-muted-foreground mt-1">{p.phone}</p>
-                    )}
-                  </div>
+            <Card key={p.id} className="p-4 transition hover:shadow-md hover:border-primary/40">
+              <Link
+                to="/patients/$id"
+                params={{ id: p.id }}
+                className="flex items-start gap-3 group"
+              >
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary font-semibold">
+                  {p.full_name[0]}
                 </div>
-              </Card>
-            </Link>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-semibold truncate group-hover:text-primary group-hover:underline">
+                    {p.full_name}
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    {p.gender ? t(p.gender as "male" | "female") : ""}
+                    {p.date_of_birth && ` · ${calcAge(p.date_of_birth)} ${t("age")}`}
+                  </p>
+                  {p.phone && (
+                    <p className="text-xs text-muted-foreground mt-1">{p.phone}</p>
+                  )}
+                </div>
+              </Link>
+              <div className="mt-3 flex flex-wrap gap-2 border-t pt-3">
+                <Button asChild size="sm" variant="outline" className="flex-1">
+                  <Link to="/patients/$id" params={{ id: p.id }}>
+                    <FolderOpen className="h-4 w-4" /> {t("open_file")}
+                  </Link>
+                </Button>
+                <Button asChild size="sm" variant="ghost">
+                  <Link to="/patients/$id" params={{ id: p.id }} search={{ action: "visit" }}>
+                    <Stethoscope className="h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button asChild size="sm" variant="ghost">
+                  <Link to="/patients/$id" params={{ id: p.id }} search={{ action: "prescription" }}>
+                    <Pill className="h-4 w-4" />
+                  </Link>
+                </Button>
+              </div>
+            </Card>
           ))}
         </div>
       )}

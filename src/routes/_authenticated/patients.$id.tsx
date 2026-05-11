@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowRight, Edit, Trash2, Phone, MapPin, Droplet, AlertCircle } from "lucide-react";
+import { ArrowRight, Edit, Trash2, Phone, MapPin, Droplet, AlertCircle, Stethoscope, Pill } from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -17,17 +17,27 @@ import { VisitsTab } from "@/components/patients/VisitsTab";
 import { PrescriptionsTab } from "@/components/patients/PrescriptionsTab";
 import { FilesTab } from "@/components/patients/FilesTab";
 
+type SearchParams = { action?: "visit" | "prescription" };
+
 export const Route = createFileRoute("/_authenticated/patients/$id")({
+  validateSearch: (search: Record<string, unknown>): SearchParams => {
+    const a = search.action;
+    return { action: a === "visit" || a === "prescription" ? a : undefined };
+  },
   component: PatientDetail,
 });
 
 function PatientDetail() {
   const { id } = Route.useParams();
+  const search = Route.useSearch();
   const { t, lang } = useI18n();
   const { user } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [editOpen, setEditOpen] = useState(false);
+  const [tab, setTab] = useState<string>(
+    search.action === "prescription" ? "prescriptions" : search.action === "visit" ? "visits" : "visits"
+  );
 
   const { data: patient, isLoading } = useQuery({
     queryKey: ["patient", id],
@@ -114,9 +124,30 @@ function PatientDetail() {
             </Button>
           </div>
         </div>
+        <div className="mt-4 flex flex-wrap gap-2 border-t pt-3">
+          <Button
+            size="sm"
+            onClick={() => {
+              setTab("visits");
+              navigate({ to: "/patients/$id", params: { id }, search: { action: "visit" }, replace: true });
+            }}
+          >
+            <Stethoscope className="h-4 w-4" /> {t("add_visit")}
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              setTab("prescriptions");
+              navigate({ to: "/patients/$id", params: { id }, search: { action: "prescription" }, replace: true });
+            }}
+          >
+            <Pill className="h-4 w-4" /> {t("new_prescription")}
+          </Button>
+        </div>
       </Card>
 
-      <Tabs defaultValue="visits">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="visits">{t("visits")}</TabsTrigger>
           <TabsTrigger value="prescriptions">{t("prescriptions")}</TabsTrigger>
@@ -124,10 +155,10 @@ function PatientDetail() {
           <TabsTrigger value="files">{t("files")}</TabsTrigger>
         </TabsList>
         <TabsContent value="visits">
-          <VisitsTab patientId={patient.id} doctorId={user!.id} />
+          <VisitsTab patientId={patient.id} doctorId={user!.id} autoOpen={search.action === "visit"} />
         </TabsContent>
         <TabsContent value="prescriptions">
-          <PrescriptionsTab patient={patient} doctorId={user!.id} />
+          <PrescriptionsTab patient={patient} doctorId={user!.id} autoOpen={search.action === "prescription"} />
         </TabsContent>
         <TabsContent value="history">
           <HistoryTab patientId={patient.id} doctorId={user!.id} />

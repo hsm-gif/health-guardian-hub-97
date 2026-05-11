@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, Trash2, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
@@ -30,13 +30,18 @@ type Patient = {
 export function PrescriptionsTab({
   patient,
   doctorId,
+  autoOpen,
 }: {
   patient: Patient;
   doctorId: string;
+  autoOpen?: boolean;
 }) {
   const { t, lang } = useI18n();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (autoOpen) setOpen(true);
+  }, [autoOpen]);
   const [printGroup, setPrintGroup] = useState<any[] | null>(null);
   const [form, setForm] = useState({
     medication: "",
