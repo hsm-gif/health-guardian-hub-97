@@ -2,8 +2,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   CalendarIcon, Check, X, CheckCheck, Trash2, Copy, Phone, Mail,
-  FileText, FlaskConical, Stethoscope, Pill, ChevronDown, ChevronUp, UserPlus,
+  FileText, FlaskConical, Stethoscope, Pill, ChevronDown, ChevronUp, UserPlus, Unlink,
 } from "lucide-react";
+import { format } from "date-fns";
+import { toast } from "sonner";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -324,11 +329,40 @@ function AppointmentsPage() {
                               </Button>
                             </>
                           ) : (
-                            <Button asChild size="sm" variant="outline">
-                              <Link to="/patients">
-                                <UserPlus className="me-1 h-4 w-4" />
-                                {t("add_to_records")}
-                              </Link>
+                            <div className="flex items-center gap-2">
+                              <Select onValueChange={(pid) => linkPatient(a.id, pid)}>
+                                <SelectTrigger className="h-9 w-[180px] text-xs">
+                                  <SelectValue placeholder={t("link_to_patient")} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {patients.length === 0 ? (
+                                    <div className="px-2 py-1.5 text-xs text-muted-foreground">
+                                      {t("no_patients")}
+                                    </div>
+                                  ) : (
+                                    patients.map((p) => (
+                                      <SelectItem key={p.id} value={p.id} className="text-xs">
+                                        {p.full_name}{p.phone ? ` · ${p.phone}` : ""}
+                                      </SelectItem>
+                                    ))
+                                  )}
+                                </SelectContent>
+                              </Select>
+                              <Button asChild size="sm" variant="ghost" title={t("add_to_records")}>
+                                <Link to="/patients">
+                                  <UserPlus className="h-4 w-4" />
+                                </Link>
+                              </Button>
+                            </div>
+                          )}
+                          {patient && a.patient_id === patient.id && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              title={t("unlink_patient")}
+                              onClick={() => unlinkPatient(a.id)}
+                            >
+                              <Unlink className="h-4 w-4" />
                             </Button>
                           )}
                           {a.status === "pending" && (
