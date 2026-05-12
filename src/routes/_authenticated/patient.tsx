@@ -458,12 +458,15 @@ function BookSection(props: {
   setTime: (v: string) => void;
   reason: string;
   setReason: (v: string) => void;
+  diseaseId?: string;
+  setDiseaseId?: (v: string) => void;
+  diseases?: any[];
   submitting: boolean;
   onSubmit: (e: React.FormEvent) => void;
   t: (k: any) => string;
   lang: string;
 }) {
-  const { doctors, doctorId, setDoctorId, date, setDate, time, setTime, reason, setReason, submitting, onSubmit, t, lang } = props;
+  const { doctors, doctorId, setDoctorId, date, setDate, time, setTime, reason, setReason, diseaseId, setDiseaseId, diseases, submitting, onSubmit, t, lang } = props;
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
@@ -486,6 +489,24 @@ function BookSection(props: {
           </SelectContent>
         </Select>
       </div>
+
+      {diseases && setDiseaseId && (
+        <div>
+          <Label>{t("disease")} <span className="text-xs text-muted-foreground">({t("optional")})</span></Label>
+          <Select value={diseaseId} onValueChange={setDiseaseId}>
+            <SelectTrigger>
+              <SelectValue placeholder={t("choose_disease")} />
+            </SelectTrigger>
+            <SelectContent>
+              {diseases.map((d: any) => (
+                <SelectItem key={d.id} value={d.id}>
+                  {lang === "ar" ? d.name_ar : d.name_fr}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -527,7 +548,7 @@ function BookSection(props: {
       </div>
 
       <div>
-        <Label>{t("reason")}</Label>
+        <Label>{t("reason")} <span className="text-xs text-muted-foreground">({t("optional")})</span></Label>
         <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} />
       </div>
 
