@@ -169,6 +169,7 @@ function PatientPortalPage() {
       patient_phone: patient.phone ?? "",
       patient_email: user?.email ?? null,
       reason: reason.trim() || null,
+      disease_id: diseaseId || null,
       requested_at: requested.toISOString(),
       status: "pending",
     });
@@ -181,6 +182,7 @@ function PatientPortalPage() {
     setDate(undefined);
     setTime("");
     setReason("");
+    setDiseaseId("");
     qc.invalidateQueries({ queryKey: ["patient-appointments"] });
   };
 
