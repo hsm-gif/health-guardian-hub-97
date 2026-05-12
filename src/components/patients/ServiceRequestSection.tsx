@@ -220,12 +220,22 @@ export function ServiceRequestSection({
                 <SelectValue placeholder={t("choose_doctor")} />
               </SelectTrigger>
               <SelectContent>
-                {doctors.map((d) => (
-                  <SelectItem key={d.id} value={d.id}>
-                    {d.full_name || d.id}
-                    {d.specialty ? ` — ${d.specialty}` : ""}
-                  </SelectItem>
-                ))}
+                {sortedDoctors.map((d) => {
+                  const dist =
+                    location && d.clinic_lat != null && d.clinic_lng != null
+                      ? haversineKm(
+                          { lat: d.clinic_lat, lng: d.clinic_lng },
+                          location,
+                        )
+                      : null;
+                  return (
+                    <SelectItem key={d.id} value={d.id}>
+                      {d.full_name || d.id}
+                      {d.specialty ? ` — ${d.specialty}` : ""}
+                      {dist != null ? ` · ${dist.toFixed(1)} ${t("km")}` : ""}
+                    </SelectItem>
+                  );
+                })}
               </SelectContent>
             </Select>
           </div>
