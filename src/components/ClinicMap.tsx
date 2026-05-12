@@ -45,6 +45,16 @@ function Recenter({ center }: { center: LatLng }) {
   return null;
 }
 
+function FitBounds({ points }: { points: LatLng[] }) {
+  const map = useMap();
+  useEffect(() => {
+    if (points.length < 2) return;
+    const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lng]));
+    map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+  }, [JSON.stringify(points), map]);
+  return null;
+}
+
 export function ClinicMap({
   value,
   onChange,
@@ -53,6 +63,7 @@ export function ClinicMap({
   defaultCenter = { lat: 36.7538, lng: 3.0588 }, // Algiers
   zoom = 12,
   interactive = true,
+  showRouteToFirstMarker = false,
 }: {
   value?: LatLng | null;
   onChange?: (p: LatLng) => void;
@@ -61,6 +72,7 @@ export function ClinicMap({
   defaultCenter?: LatLng;
   zoom?: number;
   interactive?: boolean;
+  showRouteToFirstMarker?: boolean;
 }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -75,6 +87,11 @@ export function ClinicMap({
   }
 
   const center = value ?? defaultCenter;
+  const firstMarker = markers?.[0];
+  const routePoints: LatLng[] =
+    showRouteToFirstMarker && value && firstMarker
+      ? [value, { lat: firstMarker.lat, lng: firstMarker.lng }]
+      : [];
 
   return (
     <div className="rounded-md overflow-hidden border" style={{ height }}>
@@ -88,12 +105,25 @@ export function ClinicMap({
           attribution='&copy; OpenStreetMap'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        {value && <Recenter center={value} />}
+        {value && routePoints.length === 0 && <Recenter center={value} />}
+        {routePoints.length === 2 && <FitBounds points={routePoints} />}
         {interactive && onChange && <ClickHandler onPick={onChange} />}
-        {value && <Marker position={[value.lat, value.lng]} />}
+        {value && (
+          <Marker position={[value.lat, value.lng]}>
+            <Popup>📍</Popup>
+          </Marker>
+        )}
         {markers?.map((m) => (
-          <Marker key={m.id} position={[m.lat, m.lng]} />
+          <Marker key={m.id} position={[m.lat, m.lng]}>
+            {m.label && <Popup>{m.label}</Popup>}
+          </Marker>
         ))}
+        {routePoints.length === 2 && (
+          <Polyline
+            positions={routePoints.map((p) => [p.lat, p.lng])}
+            pathOptions={{ color: "#2563eb", weight: 4, dashArray: "6 8" }}
+          />
+        )}
       </MapContainer>
     </div>
   );
