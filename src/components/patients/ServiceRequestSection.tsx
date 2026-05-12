@@ -75,6 +75,24 @@ export function ServiceRequestSection({
   );
   const [submitting, setSubmitting] = useState(false);
 
+  const sortedDoctors = useMemo(() => {
+    const arr = [...doctors];
+    if (location) {
+      arr.sort((a, b) => {
+        const da =
+          a.clinic_lat != null && a.clinic_lng != null
+            ? haversineKm({ lat: a.clinic_lat, lng: a.clinic_lng }, location)
+            : Infinity;
+        const db =
+          b.clinic_lat != null && b.clinic_lng != null
+            ? haversineKm({ lat: b.clinic_lat, lng: b.clinic_lng }, location)
+            : Infinity;
+        return da - db;
+      });
+    }
+    return arr;
+  }, [doctors, location]);
+
   const doctor = useMemo(
     () => doctors.find((d) => d.id === doctorId),
     [doctors, doctorId],
