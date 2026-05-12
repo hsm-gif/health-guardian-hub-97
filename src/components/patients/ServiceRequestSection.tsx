@@ -310,6 +310,7 @@ export function ServiceRequestSection({
                 <ClinicMap
                   value={location}
                   onChange={setLocation}
+                  showRouteToFirstMarker
                   markers={
                     doctor?.clinic_lat != null && doctor?.clinic_lng != null
                       ? [
@@ -317,7 +318,10 @@ export function ServiceRequestSection({
                             id: "clinic",
                             lat: doctor.clinic_lat,
                             lng: doctor.clinic_lng,
-                            label: doctor.clinic_name ?? "",
+                            label:
+                              doctor.clinic_name ||
+                              doctor.full_name ||
+                              t("clinic_location"),
                           },
                         ]
                       : []
