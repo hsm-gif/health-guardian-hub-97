@@ -120,7 +120,7 @@ export function ClinicMap({
         ))}
         {routePoints.length === 2 && (
           <Polyline
-            positions={routePoints.map((p) => [p.lat, p.lng])}
+            positions={routePoints.map((p) => [p.lat, p.lng] as [number, number])}
             pathOptions={{ color: "#2563eb", weight: 4, dashArray: "6 8" }}
           />
         )}
