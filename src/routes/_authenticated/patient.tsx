@@ -13,6 +13,7 @@ import {
   XCircle,
   CalendarPlus,
   User as UserIcon,
+  Ambulance,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import { listDoctorsPublic } from "@/lib/patient-account.functions";
+import { ServiceRequestSection } from "@/components/patients/ServiceRequestSection";
 
 export const Route = createFileRoute("/_authenticated/patient")({
   component: PatientPortalPage,
