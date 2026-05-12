@@ -569,7 +569,7 @@ function AppointmentCard({
   doctor: any;
   onCancel: () => void;
   t: (k: any) => string;
-  lang: string;
+  lang: any;
 }) {
   const [open, setOpen] = useState(false);
   const patientLoc =
