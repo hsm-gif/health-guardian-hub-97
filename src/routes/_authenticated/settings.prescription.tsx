@@ -16,6 +16,8 @@ export const Route = createFileRoute("/_authenticated/settings/prescription")({
   component: PrescriptionSettingsPage,
 });
 
+import { ClinicMap, getCurrentPosition } from "@/components/ClinicMap";
+
 type FormState = {
   full_name: string;
   specialty: string;
@@ -24,6 +26,8 @@ type FormState = {
   clinic_address: string;
   prescription_header: string;
   prescription_footer: string;
+  clinic_lat: number | null;
+  clinic_lng: number | null;
 };
 
 const empty: FormState = {
@@ -34,6 +38,8 @@ const empty: FormState = {
   clinic_address: "",
   prescription_header: "",
   prescription_footer: "",
+  clinic_lat: null,
+  clinic_lng: null,
 };
 
 function PrescriptionSettingsPage() {
@@ -63,6 +69,8 @@ function PrescriptionSettingsPage() {
         clinic_address: profile.clinic_address || "",
         prescription_header: profile.prescription_header || "",
         prescription_footer: profile.prescription_footer || "",
+        clinic_lat: profile.clinic_lat ?? null,
+        clinic_lng: profile.clinic_lng ?? null,
       });
     }
   }, [profile]);
@@ -131,6 +139,41 @@ function PrescriptionSettingsPage() {
               <div className="space-y-2">
                 <Label>{t("clinic_address")}</Label>
                 <Input value={form.clinic_address} onChange={update("clinic_address")} />
+              <div className="space-y-2">
+                <Label>{t("clinic_address")}</Label>
+                <Input value={form.clinic_address} onChange={update("clinic_address")} />
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label>{t("clinic_location")}</Label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={async () => {
+                      try {
+                        const p = await getCurrentPosition();
+                        setForm((f) => ({ ...f, clinic_lat: p.lat, clinic_lng: p.lng }));
+                      } catch {
+                        toast.error(t("error"));
+                      }
+                    }}
+                  >
+                    {t("use_my_location")}
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground">{t("set_clinic_location")}</p>
+                <ClinicMap
+                  value={
+                    form.clinic_lat != null && form.clinic_lng != null
+                      ? { lat: form.clinic_lat, lng: form.clinic_lng }
+                      : null
+                  }
+                  onChange={(p) =>
+                    setForm((f) => ({ ...f, clinic_lat: p.lat, clinic_lng: p.lng }))
+                  }
+                  height={260}
+                />
               </div>
             </CardContent>
           </Card>
