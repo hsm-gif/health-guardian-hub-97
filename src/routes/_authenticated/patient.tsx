@@ -132,11 +132,24 @@ function PatientPortalPage() {
   });
   const doctors = doctorsData?.doctors ?? [];
 
+  const { data: diseases = [] } = useQuery({
+    queryKey: ["diseases-active"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("diseases")
+        .select("id, name_ar, name_fr")
+        .eq("active", true)
+        .order("sort_order");
+      return data ?? [];
+    },
+  });
+
   // Booking form
   const [doctorId, setDoctorId] = useState("");
   const [date, setDate] = useState<Date | undefined>();
   const [time, setTime] = useState("");
   const [reason, setReason] = useState("");
+  const [diseaseId, setDiseaseId] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const submitBooking = async (e: React.FormEvent) => {
