@@ -80,46 +80,70 @@ export type Database = {
       appointments: {
         Row: {
           created_at: string
+          currency: string | null
           disease_id: string | null
+          distance_km: number | null
           doctor_id: string
+          estimated_minutes: number | null
+          estimated_price: number | null
           id: string
           notes: string | null
+          patient_address: string | null
           patient_email: string | null
           patient_id: string | null
+          patient_lat: number | null
+          patient_lng: number | null
           patient_name: string
           patient_phone: string
           reason: string | null
           requested_at: string
+          service_type: string
           status: string
           updated_at: string
         }
         Insert: {
           created_at?: string
+          currency?: string | null
           disease_id?: string | null
+          distance_km?: number | null
           doctor_id: string
+          estimated_minutes?: number | null
+          estimated_price?: number | null
           id?: string
           notes?: string | null
+          patient_address?: string | null
           patient_email?: string | null
           patient_id?: string | null
+          patient_lat?: number | null
+          patient_lng?: number | null
           patient_name: string
           patient_phone: string
           reason?: string | null
           requested_at: string
+          service_type?: string
           status?: string
           updated_at?: string
         }
         Update: {
           created_at?: string
+          currency?: string | null
           disease_id?: string | null
+          distance_km?: number | null
           doctor_id?: string
+          estimated_minutes?: number | null
+          estimated_price?: number | null
           id?: string
           notes?: string | null
+          patient_address?: string | null
           patient_email?: string | null
           patient_id?: string | null
+          patient_lat?: number | null
+          patient_lng?: number | null
           patient_name?: string
           patient_phone?: string
           reason?: string | null
           requested_at?: string
+          service_type?: string
           status?: string
           updated_at?: string
         }
