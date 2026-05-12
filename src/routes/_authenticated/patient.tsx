@@ -319,12 +319,24 @@ function PatientPortalPage() {
               setTime={setTime}
               reason={reason}
               setReason={setReason}
+              diseaseId={diseaseId}
+              setDiseaseId={setDiseaseId}
+              diseases={diseases}
               submitting={submitting}
               onSubmit={submitBooking}
               t={t}
               lang={lang}
             />
           </Card>
+        </TabsContent>
+
+        <TabsContent value="services">
+          <ServiceRequestSection
+            doctors={doctors}
+            diseases={diseases}
+            patient={patient}
+            user={user}
+          />
         </TabsContent>
 
         <TabsContent value="appointments">
