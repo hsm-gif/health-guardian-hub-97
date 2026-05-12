@@ -80,6 +80,7 @@ export type Database = {
       appointments: {
         Row: {
           created_at: string
+          disease_id: string | null
           doctor_id: string
           id: string
           notes: string | null
@@ -94,6 +95,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          disease_id?: string | null
           doctor_id: string
           id?: string
           notes?: string | null
@@ -108,6 +110,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          disease_id?: string | null
           doctor_id?: string
           id?: string
           notes?: string | null
@@ -118,6 +121,44 @@ export type Database = {
           reason?: string | null
           requested_at?: string
           status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_disease_id_fkey"
+            columns: ["disease_id"]
+            isOneToOne: false
+            referencedRelation: "diseases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      diseases: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name_ar: string
+          name_fr: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name_ar: string
+          name_fr: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name_ar?: string
+          name_fr?: string
+          sort_order?: number
           updated_at?: string
         }
         Relationships: []
@@ -316,9 +357,50 @@ export type Database = {
           },
         ]
       }
+      pricing_rules: {
+        Row: {
+          active: boolean
+          base_fee: number
+          created_at: string
+          currency: string
+          emergency_multiplier: number
+          fee_per_km: number
+          fee_per_minute: number
+          id: string
+          service_type: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          base_fee?: number
+          created_at?: string
+          currency?: string
+          emergency_multiplier?: number
+          fee_per_km?: number
+          fee_per_minute?: number
+          id?: string
+          service_type: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          base_fee?: number
+          created_at?: string
+          currency?: string
+          emergency_multiplier?: number
+          fee_per_km?: number
+          fee_per_minute?: number
+          id?: string
+          service_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           clinic_address: string | null
+          clinic_lat: number | null
+          clinic_lng: number | null
           clinic_name: string | null
           created_at: string
           full_name: string | null
@@ -333,6 +415,8 @@ export type Database = {
         }
         Insert: {
           clinic_address?: string | null
+          clinic_lat?: number | null
+          clinic_lng?: number | null
           clinic_name?: string | null
           created_at?: string
           full_name?: string | null
@@ -347,6 +431,8 @@ export type Database = {
         }
         Update: {
           clinic_address?: string | null
+          clinic_lat?: number | null
+          clinic_lng?: number | null
           clinic_name?: string | null
           created_at?: string
           full_name?: string | null
@@ -360,6 +446,93 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      service_requests: {
+        Row: {
+          created_at: string
+          currency: string | null
+          disease_id: string | null
+          distance_km: number | null
+          doctor_id: string
+          estimated_minutes: number | null
+          estimated_price: number | null
+          id: string
+          notes: string | null
+          patient_address: string | null
+          patient_id: string | null
+          patient_lat: number | null
+          patient_lng: number | null
+          patient_name: string
+          patient_phone: string
+          patient_user_id: string | null
+          reason: string | null
+          scheduled_at: string | null
+          service_type: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string | null
+          disease_id?: string | null
+          distance_km?: number | null
+          doctor_id: string
+          estimated_minutes?: number | null
+          estimated_price?: number | null
+          id?: string
+          notes?: string | null
+          patient_address?: string | null
+          patient_id?: string | null
+          patient_lat?: number | null
+          patient_lng?: number | null
+          patient_name: string
+          patient_phone: string
+          patient_user_id?: string | null
+          reason?: string | null
+          scheduled_at?: string | null
+          service_type: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string | null
+          disease_id?: string | null
+          distance_km?: number | null
+          doctor_id?: string
+          estimated_minutes?: number | null
+          estimated_price?: number | null
+          id?: string
+          notes?: string | null
+          patient_address?: string | null
+          patient_id?: string | null
+          patient_lat?: number | null
+          patient_lng?: number | null
+          patient_name?: string
+          patient_phone?: string
+          patient_user_id?: string | null
+          reason?: string | null
+          scheduled_at?: string | null
+          service_type?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_requests_disease_id_fkey"
+            columns: ["disease_id"]
+            isOneToOne: false
+            referencedRelation: "diseases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_requests_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
