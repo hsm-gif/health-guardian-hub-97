@@ -35,7 +35,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
-import { listDoctorsPublic } from "@/lib/patient-account.functions";
+import { listDoctorsPublic, linkMyPatientRecords } from "@/lib/patient-account.functions";
 import { ServiceRequestSection } from "@/components/patients/ServiceRequestSection";
 import { ClinicMap } from "@/components/ClinicMap";
 import { haversineKm } from "@/lib/distance";
