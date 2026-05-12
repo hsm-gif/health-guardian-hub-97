@@ -75,6 +75,24 @@ export function ServiceRequestSection({
   );
   const [submitting, setSubmitting] = useState(false);
 
+  const sortedDoctors = useMemo(() => {
+    const arr = [...doctors];
+    if (location) {
+      arr.sort((a, b) => {
+        const da =
+          a.clinic_lat != null && a.clinic_lng != null
+            ? haversineKm({ lat: a.clinic_lat, lng: a.clinic_lng }, location)
+            : Infinity;
+        const db =
+          b.clinic_lat != null && b.clinic_lng != null
+            ? haversineKm({ lat: b.clinic_lat, lng: b.clinic_lng }, location)
+            : Infinity;
+        return da - db;
+      });
+    }
+    return arr;
+  }, [doctors, location]);
+
   const doctor = useMemo(
     () => doctors.find((d) => d.id === doctorId),
     [doctors, doctorId],
@@ -202,12 +220,22 @@ export function ServiceRequestSection({
                 <SelectValue placeholder={t("choose_doctor")} />
               </SelectTrigger>
               <SelectContent>
-                {doctors.map((d) => (
-                  <SelectItem key={d.id} value={d.id}>
-                    {d.full_name || d.id}
-                    {d.specialty ? ` — ${d.specialty}` : ""}
-                  </SelectItem>
-                ))}
+                {sortedDoctors.map((d) => {
+                  const dist =
+                    location && d.clinic_lat != null && d.clinic_lng != null
+                      ? haversineKm(
+                          { lat: d.clinic_lat, lng: d.clinic_lng },
+                          location,
+                        )
+                      : null;
+                  return (
+                    <SelectItem key={d.id} value={d.id}>
+                      {d.full_name || d.id}
+                      {d.specialty ? ` — ${d.specialty}` : ""}
+                      {dist != null ? ` · ${dist.toFixed(1)} ${t("km")}` : ""}
+                    </SelectItem>
+                  );
+                })}
               </SelectContent>
             </Select>
           </div>
@@ -282,6 +310,7 @@ export function ServiceRequestSection({
                 <ClinicMap
                   value={location}
                   onChange={setLocation}
+                  showRouteToFirstMarker
                   markers={
                     doctor?.clinic_lat != null && doctor?.clinic_lng != null
                       ? [
@@ -289,7 +318,10 @@ export function ServiceRequestSection({
                             id: "clinic",
                             lat: doctor.clinic_lat,
                             lng: doctor.clinic_lng,
-                            label: doctor.clinic_name ?? "",
+                            label:
+                              doctor.clinic_name ||
+                              doctor.full_name ||
+                              t("clinic_location"),
                           },
                         ]
                       : []
