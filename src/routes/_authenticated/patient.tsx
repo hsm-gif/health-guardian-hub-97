@@ -55,6 +55,27 @@ function PatientPortalPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const listDoctors = useServerFn(listDoctorsPublic);
+  const linkRecords = useServerFn(linkMyPatientRecords);
+
+  // Auto-link any patient records / appointments created by the doctor
+  // after the patient signed up (matched by phone).
+  useEffect(() => {
+    if (!user) return;
+    linkRecords()
+      .then((res) => {
+        if ((res?.linkedPatients ?? 0) + (res?.linkedAppointments ?? 0) > 0) {
+          qc.invalidateQueries({ queryKey: ["patient-self"] });
+          qc.invalidateQueries({ queryKey: ["patient-appointments"] });
+          qc.invalidateQueries({ queryKey: ["patient-visits"] });
+          qc.invalidateQueries({ queryKey: ["patient-prescriptions"] });
+          qc.invalidateQueries({ queryKey: ["patient-files"] });
+        }
+      })
+      .catch(() => {
+        /* non-blocking */
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   // Patient record (linked by phone)
   const { data: patient } = useQuery({
