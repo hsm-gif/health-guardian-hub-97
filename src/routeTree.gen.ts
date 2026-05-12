@@ -23,7 +23,9 @@ import { Route as AuthenticatedChangePasswordRouteImport } from './routes/_authe
 import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authenticated/appointments'
 import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/_authenticated/settings.prescription'
 import { Route as AuthenticatedPatientsIdRouteImport } from './routes/_authenticated/patients_.$id'
+import { Route as AuthenticatedAdminPricingRouteImport } from './routes/_authenticated/admin.pricing'
 import { Route as AuthenticatedAdminDoctorsRouteImport } from './routes/_authenticated/admin.doctors'
+import { Route as AuthenticatedAdminDiseasesRouteImport } from './routes/_authenticated/admin.diseases'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -97,10 +99,22 @@ const AuthenticatedPatientsIdRoute = AuthenticatedPatientsIdRouteImport.update({
   path: '/patients/$id',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAdminPricingRoute =
+  AuthenticatedAdminPricingRouteImport.update({
+    id: '/admin/pricing',
+    path: '/admin/pricing',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminDoctorsRoute =
   AuthenticatedAdminDoctorsRouteImport.update({
     id: '/admin/doctors',
     path: '/admin/doctors',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAdminDiseasesRoute =
+  AuthenticatedAdminDiseasesRouteImport.update({
+    id: '/admin/diseases',
+    path: '/admin/diseases',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 
@@ -116,7 +130,9 @@ export interface FileRoutesByFullPath {
   '/patient': typeof AuthenticatedPatientRoute
   '/patients': typeof AuthenticatedPatientsRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
+  '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
+  '/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
 }
@@ -132,7 +148,9 @@ export interface FileRoutesByTo {
   '/patient': typeof AuthenticatedPatientRoute
   '/patients': typeof AuthenticatedPatientsRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
+  '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
+  '/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
 }
@@ -150,7 +168,9 @@ export interface FileRoutesById {
   '/_authenticated/patient': typeof AuthenticatedPatientRoute
   '/_authenticated/patients': typeof AuthenticatedPatientsRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
+  '/_authenticated/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/_authenticated/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
+  '/_authenticated/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/_authenticated/patients_/$id': typeof AuthenticatedPatientsIdRoute
   '/_authenticated/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
 }
@@ -168,7 +188,9 @@ export interface FileRouteTypes {
     | '/patient'
     | '/patients'
     | '/book/$doctorId'
+    | '/admin/diseases'
     | '/admin/doctors'
+    | '/admin/pricing'
     | '/patients/$id'
     | '/settings/prescription'
   fileRoutesByTo: FileRoutesByTo
@@ -184,7 +206,9 @@ export interface FileRouteTypes {
     | '/patient'
     | '/patients'
     | '/book/$doctorId'
+    | '/admin/diseases'
     | '/admin/doctors'
+    | '/admin/pricing'
     | '/patients/$id'
     | '/settings/prescription'
   id:
@@ -201,7 +225,9 @@ export interface FileRouteTypes {
     | '/_authenticated/patient'
     | '/_authenticated/patients'
     | '/book/$doctorId'
+    | '/_authenticated/admin/diseases'
     | '/_authenticated/admin/doctors'
+    | '/_authenticated/admin/pricing'
     | '/_authenticated/patients_/$id'
     | '/_authenticated/settings/prescription'
   fileRoutesById: FileRoutesById
@@ -316,11 +342,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPatientsIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/pricing': {
+      id: '/_authenticated/admin/pricing'
+      path: '/admin/pricing'
+      fullPath: '/admin/pricing'
+      preLoaderRoute: typeof AuthenticatedAdminPricingRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/doctors': {
       id: '/_authenticated/admin/doctors'
       path: '/admin/doctors'
       fullPath: '/admin/doctors'
       preLoaderRoute: typeof AuthenticatedAdminDoctorsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/admin/diseases': {
+      id: '/_authenticated/admin/diseases'
+      path: '/admin/diseases'
+      fullPath: '/admin/diseases'
+      preLoaderRoute: typeof AuthenticatedAdminDiseasesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
   }
@@ -332,7 +372,9 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedPatientRoute: typeof AuthenticatedPatientRoute
   AuthenticatedPatientsRoute: typeof AuthenticatedPatientsRoute
+  AuthenticatedAdminDiseasesRoute: typeof AuthenticatedAdminDiseasesRoute
   AuthenticatedAdminDoctorsRoute: typeof AuthenticatedAdminDoctorsRoute
+  AuthenticatedAdminPricingRoute: typeof AuthenticatedAdminPricingRoute
   AuthenticatedPatientsIdRoute: typeof AuthenticatedPatientsIdRoute
   AuthenticatedSettingsPrescriptionRoute: typeof AuthenticatedSettingsPrescriptionRoute
 }
@@ -343,7 +385,9 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedPatientRoute: AuthenticatedPatientRoute,
   AuthenticatedPatientsRoute: AuthenticatedPatientsRoute,
+  AuthenticatedAdminDiseasesRoute: AuthenticatedAdminDiseasesRoute,
   AuthenticatedAdminDoctorsRoute: AuthenticatedAdminDoctorsRoute,
+  AuthenticatedAdminPricingRoute: AuthenticatedAdminPricingRoute,
   AuthenticatedPatientsIdRoute: AuthenticatedPatientsIdRoute,
   AuthenticatedSettingsPrescriptionRoute:
     AuthenticatedSettingsPrescriptionRoute,

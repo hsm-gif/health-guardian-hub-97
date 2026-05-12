@@ -99,7 +99,7 @@ export const listDoctorsPublic = createServerFn({ method: "GET" }).handler(
 
     const { data: profiles } = await supabaseAdmin
       .from("profiles")
-      .select("id, full_name, specialty, clinic_name, clinic_address")
+      .select("id, full_name, specialty, clinic_name, clinic_address, phone, clinic_lat, clinic_lng")
       .in("id", ids);
 
     return { doctors: profiles ?? [] };

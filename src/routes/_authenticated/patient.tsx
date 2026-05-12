@@ -13,6 +13,7 @@ import {
   XCircle,
   CalendarPlus,
   User as UserIcon,
+  Ambulance,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import { listDoctorsPublic } from "@/lib/patient-account.functions";
+import { ServiceRequestSection } from "@/components/patients/ServiceRequestSection";
 
 export const Route = createFileRoute("/_authenticated/patient")({
   component: PatientPortalPage,
@@ -130,11 +132,24 @@ function PatientPortalPage() {
   });
   const doctors = doctorsData?.doctors ?? [];
 
+  const { data: diseases = [] } = useQuery({
+    queryKey: ["diseases-active"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("diseases")
+        .select("id, name_ar, name_fr")
+        .eq("active", true)
+        .order("sort_order");
+      return data ?? [];
+    },
+  });
+
   // Booking form
   const [doctorId, setDoctorId] = useState("");
   const [date, setDate] = useState<Date | undefined>();
   const [time, setTime] = useState("");
   const [reason, setReason] = useState("");
+  const [diseaseId, setDiseaseId] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const submitBooking = async (e: React.FormEvent) => {
@@ -154,6 +169,7 @@ function PatientPortalPage() {
       patient_phone: patient.phone ?? "",
       patient_email: user?.email ?? null,
       reason: reason.trim() || null,
+      disease_id: diseaseId || null,
       requested_at: requested.toISOString(),
       status: "pending",
     });
@@ -166,6 +182,7 @@ function PatientPortalPage() {
     setDate(undefined);
     setTime("");
     setReason("");
+    setDiseaseId("");
     qc.invalidateQueries({ queryKey: ["patient-appointments"] });
   };
 
@@ -271,6 +288,7 @@ function PatientPortalPage() {
         <TabsList className="flex flex-wrap">
           <TabsTrigger value="info"><UserIcon className="h-4 w-4" /> {t("my_info")}</TabsTrigger>
           <TabsTrigger value="book"><CalendarPlus className="h-4 w-4" /> {t("book_with_doctor")}</TabsTrigger>
+          <TabsTrigger value="services"><Ambulance className="h-4 w-4" /> {t("services")}</TabsTrigger>
           <TabsTrigger value="appointments"><CalendarDays className="h-4 w-4" /> {t("my_appointments")}</TabsTrigger>
           <TabsTrigger value="visits"><Stethoscope className="h-4 w-4" /> {t("my_visits")}</TabsTrigger>
           <TabsTrigger value="prescriptions"><Pill className="h-4 w-4" /> {t("my_prescriptions")}</TabsTrigger>
@@ -301,12 +319,24 @@ function PatientPortalPage() {
               setTime={setTime}
               reason={reason}
               setReason={setReason}
+              diseaseId={diseaseId}
+              setDiseaseId={setDiseaseId}
+              diseases={diseases}
               submitting={submitting}
               onSubmit={submitBooking}
               t={t}
               lang={lang}
             />
           </Card>
+        </TabsContent>
+
+        <TabsContent value="services">
+          <ServiceRequestSection
+            doctors={doctors}
+            diseases={diseases}
+            patient={patient}
+            user={user}
+          />
         </TabsContent>
 
         <TabsContent value="appointments">
@@ -428,12 +458,15 @@ function BookSection(props: {
   setTime: (v: string) => void;
   reason: string;
   setReason: (v: string) => void;
+  diseaseId?: string;
+  setDiseaseId?: (v: string) => void;
+  diseases?: any[];
   submitting: boolean;
   onSubmit: (e: React.FormEvent) => void;
   t: (k: any) => string;
   lang: string;
 }) {
-  const { doctors, doctorId, setDoctorId, date, setDate, time, setTime, reason, setReason, submitting, onSubmit, t, lang } = props;
+  const { doctors, doctorId, setDoctorId, date, setDate, time, setTime, reason, setReason, diseaseId, setDiseaseId, diseases, submitting, onSubmit, t, lang } = props;
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
@@ -456,6 +489,24 @@ function BookSection(props: {
           </SelectContent>
         </Select>
       </div>
+
+      {diseases && setDiseaseId && (
+        <div>
+          <Label>{t("disease")} <span className="text-xs text-muted-foreground">({t("optional")})</span></Label>
+          <Select value={diseaseId} onValueChange={setDiseaseId}>
+            <SelectTrigger>
+              <SelectValue placeholder={t("choose_disease")} />
+            </SelectTrigger>
+            <SelectContent>
+              {diseases.map((d: any) => (
+                <SelectItem key={d.id} value={d.id}>
+                  {lang === "ar" ? d.name_ar : d.name_fr}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -497,7 +548,7 @@ function BookSection(props: {
       </div>
 
       <div>
-        <Label>{t("reason")}</Label>
+        <Label>{t("reason")} <span className="text-xs text-muted-foreground">({t("optional")})</span></Label>
         <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} />
       </div>
 

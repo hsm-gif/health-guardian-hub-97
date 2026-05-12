@@ -9,6 +9,8 @@ import {
   CalendarDays,
   ShieldCheck,
   HeartPulse,
+  Pill,
+  DollarSign,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -73,12 +75,26 @@ export function AppHeader() {
   );
 
   const adminLinks = isAdmin && (
-    <Button asChild variant="ghost" size="sm">
-      <Link to="/admin/doctors">
-        <ShieldCheck className="h-4 w-4" />
-        {t("manage_doctors")}
-      </Link>
-    </Button>
+    <>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/admin/doctors">
+          <ShieldCheck className="h-4 w-4" />
+          {t("manage_doctors")}
+        </Link>
+      </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/admin/diseases">
+          <Pill className="h-4 w-4" />
+          {t("admin_diseases")}
+        </Link>
+      </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/admin/pricing">
+          <DollarSign className="h-4 w-4" />
+          {t("admin_pricing")}
+        </Link>
+      </Button>
+    </>
   );
 
   return (
