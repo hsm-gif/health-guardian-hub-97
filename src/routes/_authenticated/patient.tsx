@@ -348,18 +348,14 @@ function PatientPortalPage() {
           ) : (
             <div className="grid gap-3">
               {appointments.map((a: any) => (
-                <Card key={a.id} className="flex items-center justify-between p-4">
-                  <div>
-                    <p className="font-medium">{formatDate(a.requested_at, lang)} · {format(new Date(a.requested_at), "HH:mm")}</p>
-                    <p className="text-sm text-muted-foreground">{t(`status_${a.status}` as any)}</p>
-                    {a.reason && <p className="text-sm">{a.reason}</p>}
-                  </div>
-                  {a.status === "pending" && (
-                    <Button variant="outline" size="sm" onClick={() => cancelAppt(a.id)}>
-                      <XCircle className="h-4 w-4" /> {t("cancel_appointment")}
-                    </Button>
-                  )}
-                </Card>
+                <AppointmentCard
+                  key={a.id}
+                  appointment={a}
+                  doctor={doctors.find((d: any) => d.id === a.doctor_id)}
+                  onCancel={() => cancelAppt(a.id)}
+                  t={t}
+                  lang={lang}
+                />
               ))}
             </div>
           )}
