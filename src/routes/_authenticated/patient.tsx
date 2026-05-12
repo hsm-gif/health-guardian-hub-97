@@ -37,6 +37,9 @@ import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import { listDoctorsPublic } from "@/lib/patient-account.functions";
 import { ServiceRequestSection } from "@/components/patients/ServiceRequestSection";
+import { ClinicMap } from "@/components/ClinicMap";
+import { haversineKm } from "@/lib/distance";
+import { MapPin, ChevronDown, ChevronUp } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/patient")({
   component: PatientPortalPage,
@@ -345,18 +348,14 @@ function PatientPortalPage() {
           ) : (
             <div className="grid gap-3">
               {appointments.map((a: any) => (
-                <Card key={a.id} className="flex items-center justify-between p-4">
-                  <div>
-                    <p className="font-medium">{formatDate(a.requested_at, lang)} · {format(new Date(a.requested_at), "HH:mm")}</p>
-                    <p className="text-sm text-muted-foreground">{t(`status_${a.status}` as any)}</p>
-                    {a.reason && <p className="text-sm">{a.reason}</p>}
-                  </div>
-                  {a.status === "pending" && (
-                    <Button variant="outline" size="sm" onClick={() => cancelAppt(a.id)}>
-                      <XCircle className="h-4 w-4" /> {t("cancel_appointment")}
-                    </Button>
-                  )}
-                </Card>
+                <AppointmentCard
+                  key={a.id}
+                  appointment={a}
+                  doctor={doctors.find((d: any) => d.id === a.doctor_id)}
+                  onCancel={() => cancelAppt(a.id)}
+                  t={t}
+                  lang={lang}
+                />
               ))}
             </div>
           )}
@@ -556,5 +555,115 @@ function BookSection(props: {
         {t("submit_request")}
       </Button>
     </form>
+  );
+}
+
+function AppointmentCard({
+  appointment,
+  doctor,
+  onCancel,
+  t,
+  lang,
+}: {
+  appointment: any;
+  doctor: any;
+  onCancel: () => void;
+  t: (k: any) => string;
+  lang: any;
+}) {
+  const [open, setOpen] = useState(false);
+  const patientLoc =
+    appointment.patient_lat != null && appointment.patient_lng != null
+      ? { lat: appointment.patient_lat, lng: appointment.patient_lng }
+      : null;
+  const clinicLoc =
+    doctor?.clinic_lat != null && doctor?.clinic_lng != null
+      ? { lat: doctor.clinic_lat, lng: doctor.clinic_lng }
+      : null;
+  const distance =
+    patientLoc && clinicLoc ? haversineKm(patientLoc, clinicLoc) : null;
+  const hasMap = !!(patientLoc || clinicLoc);
+
+  return (
+    <Card className="p-4">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="font-medium">
+            {formatDate(appointment.requested_at, lang)} ·{" "}
+            {format(new Date(appointment.requested_at), "HH:mm")}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            {t(`status_${appointment.status}` as any)}
+            {appointment.service_type &&
+              ` · ${t(`service_${appointment.service_type}` as any)}`}
+          </p>
+          {doctor?.full_name && (
+            <p className="text-sm">{doctor.full_name}</p>
+          )}
+          {appointment.reason && (
+            <p className="text-sm">{appointment.reason}</p>
+          )}
+          {appointment.patient_address && (
+            <p className="text-xs text-muted-foreground">
+              <MapPin className="me-1 inline h-3 w-3" />
+              {appointment.patient_address}
+            </p>
+          )}
+        </div>
+        <div className="flex flex-col items-end gap-2">
+          {appointment.status === "pending" && (
+            <Button variant="outline" size="sm" onClick={onCancel}>
+              <XCircle className="h-4 w-4" /> {t("cancel_appointment")}
+            </Button>
+          )}
+          {hasMap && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setOpen((v) => !v)}
+            >
+              {open ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
+              {t("show_on_map")}
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {open && hasMap && (
+        <div className="mt-3 space-y-2">
+          <ClinicMap
+            value={patientLoc}
+            interactive={false}
+            showRouteToFirstMarker={!!(patientLoc && clinicLoc)}
+            markers={
+              clinicLoc
+                ? [
+                    {
+                      id: "clinic",
+                      lat: clinicLoc.lat,
+                      lng: clinicLoc.lng,
+                      label:
+                        doctor?.clinic_name ||
+                        doctor?.full_name ||
+                        t("clinic_location"),
+                    },
+                  ]
+                : []
+            }
+            defaultCenter={clinicLoc ?? undefined}
+            height={260}
+          />
+          {distance != null && (
+            <p className="text-xs text-muted-foreground">
+              {t("distance")}: {distance.toFixed(1)} {t("km")}
+            </p>
+          )}
+        </div>
+      )}
+    </Card>
   );
 }
