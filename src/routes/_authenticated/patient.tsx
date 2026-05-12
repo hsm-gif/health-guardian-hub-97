@@ -14,6 +14,7 @@ import {
   CalendarPlus,
   User as UserIcon,
   Ambulance,
+  Home,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -35,7 +36,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
-import { listDoctorsPublic } from "@/lib/patient-account.functions";
+import { listDoctorsPublic, linkMyPatientRecords } from "@/lib/patient-account.functions";
 import { ServiceRequestSection } from "@/components/patients/ServiceRequestSection";
 import { ClinicMap } from "@/components/ClinicMap";
 import { haversineKm } from "@/lib/distance";
@@ -55,6 +56,27 @@ function PatientPortalPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const listDoctors = useServerFn(listDoctorsPublic);
+  const linkRecords = useServerFn(linkMyPatientRecords);
+
+  // Auto-link any patient records / appointments created by the doctor
+  // after the patient signed up (matched by phone).
+  useEffect(() => {
+    if (!user) return;
+    linkRecords()
+      .then((res) => {
+        if ((res?.linkedPatients ?? 0) + (res?.linkedAppointments ?? 0) > 0) {
+          qc.invalidateQueries({ queryKey: ["patient-self"] });
+          qc.invalidateQueries({ queryKey: ["patient-appointments"] });
+          qc.invalidateQueries({ queryKey: ["patient-visits"] });
+          qc.invalidateQueries({ queryKey: ["patient-prescriptions"] });
+          qc.invalidateQueries({ queryKey: ["patient-files"] });
+        }
+      })
+      .catch(() => {
+        /* non-blocking */
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   // Patient record (linked by phone)
   const { data: patient } = useQuery({
@@ -469,6 +491,15 @@ function BookSection(props: {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
+      <div className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm flex items-start gap-2">
+        <Home className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+        <div>
+          {lang === "ar"
+            ? "هذا الحجز للزيارة في العيادة. لطلب فحص منزلي، نقل، أو أخذ عينات، استخدم تبويب «الخدمات»."
+            : "Cette réservation est pour une visite en cabinet. Pour une consultation à domicile, un transport ou un prélèvement, utilisez l'onglet « Services »."}
+        </div>
+      </div>
+
       <div>
         <Label>{t("choose_doctor")}</Label>
         <Select value={doctorId} onValueChange={setDoctorId}>

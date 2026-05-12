@@ -86,6 +86,54 @@ export const changeOwnPassword = createServerFn({ method: "POST" })
   });
 
 /**
+ * Links any unlinked patient records and appointments that share the current
+ * user's phone (read from their profile). Safe to call on every portal load.
+ */
+export const linkMyPatientRecords = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const uid = context.userId;
+
+    const { data: profile } = await supabaseAdmin
+      .from("profiles")
+      .select("phone")
+      .eq("id", uid)
+      .maybeSingle();
+
+    const phone = profile?.phone?.trim();
+    if (!phone) return { linkedPatients: 0, linkedAppointments: 0 };
+
+    const { data: linkedPatients } = await supabaseAdmin
+      .from("patients")
+      .update({ user_id: uid })
+      .eq("phone", phone)
+      .is("user_id", null)
+      .select("id");
+
+    // Now link appointments by phone to the patient_id of the matching patient row
+    const { data: myPatients } = await supabaseAdmin
+      .from("patients")
+      .select("id")
+      .eq("user_id", uid);
+
+    let linkedAppointments = 0;
+    for (const p of myPatients ?? []) {
+      const { data: updated } = await supabaseAdmin
+        .from("appointments")
+        .update({ patient_id: p.id })
+        .eq("patient_phone", phone)
+        .is("patient_id", null)
+        .select("id");
+      linkedAppointments += updated?.length ?? 0;
+    }
+
+    return {
+      linkedPatients: linkedPatients?.length ?? 0,
+      linkedAppointments,
+    };
+  });
+
+/**
  * Returns public info about doctors so a logged-in patient can pick one when booking.
  */
 export const listDoctorsPublic = createServerFn({ method: "GET" }).handler(
