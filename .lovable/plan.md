@@ -1,82 +1,99 @@
-# خطة "الوصول إلى الكمال" — منصة العيادة
+# Prompt de reconstruction complète du projet
 
-## 1. تحليل الوضع الحالي
+Voici un prompt prêt à copier-coller dans une nouvelle session Lovable pour régénérer ce projet de A à Z. Il décrit la stack, les rôles, le schéma de base, les routes, les fonctionnalités et la charte UX/i18n. Adapte les sections marquées « optionnel » selon tes besoins.
 
-**الموجود:**
-- TanStack Start + Lovable Cloud (Supabase) + RLS + i18n (ع/فر)
-- 3 أدوار: `clinic_admin`, `doctor`, `patient`
-- صفحات الطبيب: dashboard, patients, appointments, prescription settings
-- صفحات المريض: `/patient` (بوابة)
-- صفحات الإدارة: `/admin/doctors`
-- حجز عام: `/book/$doctorId`
-- ميزة AI لفحص الوصفات
+---
 
-**نقاط الضعف المرصودة:**
-1. **استقرار التشغيل**: مشاكل متكررة مع server functions بسبب SSR/import boundaries — يجب تبسيط المعمارية
-2. **تجربة المريض**: بوابة المريض موجودة لكن بسيطة، لا يوجد إشعارات، لا تأكيد بريد، لا استرجاع كلمة سر
-3. **تجربة الطبيب**: لا يوجد لوحة تحكم بإحصائيات، لا بحث متقدم، لا تصدير
-4. **الإدارة**: قائمة الأطباء بسيطة، لا تعطيل/حذف، لا تدقيق (audit)
-5. **الأمان**: فحص HIBP غير مفعّل، إعدادات auth لم تُتحقق، لا تحقق بريد للمريض
-6. **الـ UX/التصميم**: صفحات تستخدم ألوان مباشرة بدلاً من design tokens في عدة مواضع، لا dark mode متناسق، RTL غير مكتمل في بعض المكونات
-7. **SEO/Meta**: meta tags ناقصة لكثير من الصفحات
-8. **لا يوجد اختبارات أو error monitoring واضح**
+## PROMPT À COPIER
 
-## 2. خطة العمل (مرتبة حسب الأولوية)
+> **Construis une plateforme médicale multi-cliniques bilingue (Arabe RTL + Français) sur la stack Lovable Cloud.**
+>
+> ### 1. Stack technique
+> - TanStack Start v1 + React 19 + Vite 7 + TypeScript strict
+> - Tailwind v4 (tokens sémantiques en `oklch` dans `src/styles.css`, jamais de couleurs en dur)
+> - shadcn/ui + lucide-react
+> - Lovable Cloud (Supabase) pour DB + Auth + Storage + Edge Functions
+> - Lovable AI Gateway (modèle `google/gemini-2.5-flash` par défaut) pour la vérification IA des prescriptions
+> - Leaflet + OpenStreetMap pour les cartes (pas de Google Maps)
+> - i18n maison (`src/lib/i18n.tsx`) avec bascule AR/FR et direction RTL automatique
+>
+> ### 2. Rôles (table `user_roles` séparée + enum `app_role`)
+> - `clinic_admin` : gère les médecins, les maladies, les tarifs, voit les audits
+> - `doctor` : gère ses patients, RDV, ordonnances, paramètres de cabinet (incluant la position GPS)
+> - `patient` : portail self-service (RDV, dossier, demandes de service, carte)
+>
+> Sécurité : helper SQL `has_role(uid, role)` en `SECURITY DEFINER`. RLS activé partout. **Jamais** de rôle stocké sur `profiles`. Pas d'inscription anonyme. Confirmation email activée. Récupération mot de passe (`/forgot-password`, `/reset-password`). Forçage `must_change_password` au premier login pour les comptes créés par l'admin.
+>
+> ### 3. Schéma base de données
+> Tables :
+> - `profiles` (id, full_name, phone, specialty, clinic_lat, clinic_lng, must_change_password, …)
+> - `user_roles` (user_id, role enum)
+> - `patients` (rattachés à un doctor_id, infos démographiques, allergies)
+> - `medical_history`, `visits`, `prescriptions`, `medical_files` (storage signed URLs)
+> - `appointments` (patient/doctor/date/status)
+> - `ai_prescription_checks` (résultat IA : severity, warnings JSON, recommandations)
+> - `diseases` (catalogue géré par l'admin, libellés AR + FR)
+> - `pricing_rules` (service_type, base_fee, per_km, per_minute, emergency_multiplier, currency=DZD)
+> - `service_requests` (patient_id, type: home_visit | sample_collection | ambulance_emergency | ambulance_regular, disease_id, reason, patient_lat/lng, target lat/lng, distance_km, estimated_price, status)
+> - `admin_actions` (audit : actor_id, action, target_user_id, details JSONB)
+>
+> Fonctions/triggers : `has_role`, `link_patient_records_by_phone` (rattache un patient existant à son compte au signup).
+>
+> ### 4. Routes (file-based dans `src/routes/`)
+> Publiques : `/`, `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/book/$doctorId`
+> Layout `_authenticated` (redirige sinon vers `/login`) :
+> - `/dashboard` (médecin : KPIs)
+> - `/patients`, `/patients_/$id` (dossier patient avec onglets : Visits, Prescriptions, Files, History, AI)
+> - `/appointments`
+> - `/patient` (portail patient avec onglets Profil + Demandes de service + Carte)
+> - `/change-password`
+> - `/settings/prescription` (médecin : entête ordonnance + position GPS du cabinet sur carte)
+> - `/admin/doctors`, `/admin/diseases`, `/admin/pricing`
+>
+> ### 5. Fonctionnalités clés
+> - **Portail patient** : sélection maladie depuis catalogue (dropdown), motif optionnel libre, carte Leaflet interactive, géolocalisation navigateur, liste des médecins triés par distance (Haversine) avec affichage km, tracé en pointillés vers la cible, demandes de visite à domicile / prélèvement / ambulance urgence ou ordinaire.
+> - **Tarification automatique** (`src/lib/distance.ts`) : `estimatePrice = base_fee + per_km*distance + per_minute*duration` × multiplicateur urgence, en DZD. Distance calculée par Haversine côté client + persistée dans `service_requests`.
+> - **IA prescriptions** : composant `AiAnalysisPanel` qui appelle une server function utilisant le Lovable AI Gateway, retour structuré (severity / warnings / recommendations) sauvegardé dans `ai_prescription_checks`.
+> - **Admin** : CRUD diseases, CRUD pricing_rules, gestion médecins (création de compte avec mot de passe temporaire, reset, désactivation, audit log).
+> - **Impression ordonnance** via `PrescriptionPrintDialog` avec entête personnalisé du médecin.
+>
+> ### 6. UX / Design system
+> - Mobile-first, responsive, RTL natif quand AR
+> - Tous les composants utilisent les tokens `--primary`, `--background`, `--foreground`, `--muted`, `--accent`, `--destructive` (jamais `bg-blue-500`, `text-white`, etc.)
+> - Skeleton loaders au lieu de spinners, empty states soignés
+> - Toasts via `sonner`
+> - SEO : `head()` par route avec title < 60 chars + meta description < 160 chars
+>
+> ### 7. Server functions (TanStack `createServerFn`)
+> Convention : fichiers `*.functions.ts` dans `src/lib/` (pas dans `src/server/`), middleware `requireSupabaseAuth` pour tout ce qui est privé. Lecture des `process.env` **dans** `.handler()`. Validation Zod via `.inputValidator()`.
+>
+> ### 8. Configuration auth Cloud
+> - Email + mot de passe + Google OAuth
+> - Confirmation email activée
+> - HIBP password check activé
+> - Pas d'auto-confirm
+>
+> ### 9. Livraison
+> Construis par lots, valide chaque lot avant le suivant :
+> 1. Fondations : auth + rôles + RLS + récupération mot de passe + audit
+> 2. Espace médecin (dashboard, patients, RDV, ordonnances + IA, impression)
+> 3. Espace patient (dossier, RDV, fichiers signés)
+> 4. Espace admin (médecins, diseases, pricing, audit)
+> 5. Cartes + demandes de service + tarification distance
+> 6. Polish : design tokens, RTL complet, SEO, dark mode, perf
+>
+> Démarre par le lot 1 et attends ma validation avant chaque lot suivant.
 
-### المرحلة أ — استقرار وأمان (Foundation)
-1. **مراجعة auth flow كاملاً**: تأكيد أن جميع server functions تستخدم `requireSupabaseAuth` بشكل صحيح، إزالة أي patches مؤقتة (`server-fn-fetch.ts`) إن لم تعد ضرورية، اختبار end-to-end لكل دور
-2. **تفعيل أمان قاعدة البيانات**: تشغيل Supabase linter وإصلاح كل التحذيرات، تفعيل HIBP password check، تفعيل تأكيد البريد للمرضى
-3. **إضافة استرجاع كلمة السر** (`/forgot-password` + `/reset-password`) — ناقصة حالياً
-4. **Audit log** بسيط: جدول `admin_actions` يسجل إنشاء/تعطيل أطباء + إعادة تعيين كلمات السر
+---
 
-### المرحلة ب — تجربة الطبيب
-5. **Dashboard محسّن**: بطاقات إحصائية (مرضى اليوم، مواعيد معلقة، آخر زيارات)، رسم بياني أسبوعي
-6. **بحث وفلترة** في قائمة المرضى والمواعيد + ترقيم صفحات
-7. **تصدير PDF/CSV** للوصفات وتقارير المرضى
-8. **ملف المريض**: timeline موحّد للزيارات/الوصفات/الملفات بدل التبويبات المنفصلة
-9. **إشعارات داخل التطبيق** (toast + bell) للمواعيد الجديدة
+## Notes d'utilisation
 
-### المرحلة ج — تجربة المريض
-10. **تحسين `/patient`**: dashboard ترحيبي، الموعد القادم بارز، آخر وصفة
-11. **حجز ذكي**: عرض الأوقات المتاحة فعلياً (نحتاج جدول `doctor_availability` بسيط)
-12. **تنزيل ملفاته** بأمان (signed URLs من storage)
-13. **ملف شخصي قابل للتعديل**: تحديث الهاتف، العنوان، الحساسية
+- Colle ce prompt dans une **nouvelle conversation Lovable** avec Lovable Cloud activé.
+- Le prompt déclenche un projet « équivalent fonctionnel », pas un clone bit-à-bit. Les IDs UUID, les libellés exacts et le contenu seed seront régénérés.
+- Si tu veux préserver des données réelles (médecins, patients, ordonnances), exporte d'abord les tables depuis Lovable Cloud → Database et importe-les après reconstruction.
+- Si tu veux figer la charte visuelle exacte (couleurs `oklch`, polices), ajoute une section **« Tokens exacts »** avec le contenu de `src/styles.css` actuel.
 
-### المرحلة د — الإدارة
-14. **صفحة `/admin/doctors` كاملة**: تعطيل/تفعيل، تعديل التخصص، عرض إحصائيات لكل طبيب
-15. **صفحة `/admin/audit`**: عرض سجل العمليات الإدارية
-16. **إعدادات العيادة**: اسم، شعار، عنوان، ساعات عمل (تُستخدم في الحجز)
-
-### المرحلة هـ — التصميم والـ UX
-17. **توحيد design tokens**: مراجعة كل المكونات وإزالة `text-white`, `bg-blue-500`، استخدام `--primary`, `--muted` فقط
-18. **إكمال RTL**: مراجعة كل مكونات shadcn، أيقونات الاتجاه، الحوارات
-19. **Dark mode** متناسق + toggle في الهيدر
-20. **Skeleton loaders** بدل spinners في كل مكان
-21. **Empty states** أنيقة (illustration + CTA) لكل قائمة فارغة
-
-### المرحلة و — الجودة الفنية
-22. **Meta tags + SEO**: head() لكل route مع og:image
-23. **Error boundaries** على مستوى الـ root + لكل route loader
-24. **Performance**: lazy load للصفحات الثقيلة، تحسين الصور
-25. **توثيق README** مع شرح الأدوار وكيفية إنشاء أول clinic_admin
-
-## 3. تنفيذ مقترح بالمراحل
-
-نعمل **مرحلة كل دفعة** (ليس كل شيء معاً) لكي تستطيع المراجعة:
-
-```
-دفعة 1: مرحلة أ (استقرار + أمان + استرجاع كلمة السر)
-دفعة 2: مرحلة ب (تجربة الطبيب)
-دفعة 3: مرحلة ج (تجربة المريض)
-دفعة 4: مرحلة د (الإدارة + audit)
-دفعة 5: مرحلة هـ (تصميم موحّد + RTL + dark mode)
-دفعة 6: مرحلة و (SEO + أداء + توثيق)
-```
-
-## 4. ما أحتاج قراره منك قبل البدء
-
-- هل أبدأ بـ **دفعة 1 (استقرار وأمان)** مباشرة؟ هذه أهم دفعة لأن باقي العمل يعتمد على قاعدة مستقرة.
-- أو تريد التركيز على **دفعة محددة** الآن (مثلاً تجربة المريض أو التصميم)؟
-- هل لديك **هوية بصرية** (ألوان، شعار) تريد اعتمادها قبل المرحلة هـ؟
-
-أخبرني وأبدأ التنفيذ.
+Veux-tu que je :
+1. Génère ce prompt sous forme de fichier `.md` téléchargeable dans `/mnt/documents/` ?
+2. Enrichisse le prompt avec les tokens exacts de `src/styles.css` et les libellés i18n complets ?
+3. Ajoute une section « seed data » (maladies + règles tarifaires de démarrage) ?
