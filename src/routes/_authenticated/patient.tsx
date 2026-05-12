@@ -37,6 +37,9 @@ import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import { listDoctorsPublic } from "@/lib/patient-account.functions";
 import { ServiceRequestSection } from "@/components/patients/ServiceRequestSection";
+import { ClinicMap } from "@/components/ClinicMap";
+import { haversineKm } from "@/lib/distance";
+import { MapPin, ChevronDown, ChevronUp } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/patient")({
   component: PatientPortalPage,
