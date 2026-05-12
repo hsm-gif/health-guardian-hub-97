@@ -139,9 +139,6 @@ function PrescriptionSettingsPage() {
               <div className="space-y-2">
                 <Label>{t("clinic_address")}</Label>
                 <Input value={form.clinic_address} onChange={update("clinic_address")} />
-              <div className="space-y-2">
-                <Label>{t("clinic_address")}</Label>
-                <Input value={form.clinic_address} onChange={update("clinic_address")} />
               </div>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
