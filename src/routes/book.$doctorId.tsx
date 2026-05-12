@@ -1,6 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { CalendarIcon, Stethoscope, CheckCircle2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  CalendarIcon,
+  Stethoscope,
+  CheckCircle2,
+  Home,
+  FlaskConical,
+  Ambulance,
+  Truck,
+  MapPin,
+} from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -12,6 +21,14 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
+import { ClinicMap, getCurrentPosition } from "@/components/ClinicMap";
+import {
+  haversineKm,
+  estimateMinutes,
+  estimatePrice,
+  formatMoney,
+  type PricingRule,
+} from "@/lib/distance";
 
 export const Route = createFileRoute("/book/$doctorId")({
   component: BookPage,
@@ -23,7 +40,24 @@ type DoctorInfo = {
   clinic_name: string | null;
   clinic_address: string | null;
   phone: string | null;
+  clinic_lat: number | null;
+  clinic_lng: number | null;
 };
+
+type ServiceType =
+  | "clinic_visit"
+  | "home_visit"
+  | "sample_collection"
+  | "ambulance_emergency"
+  | "ambulance_regular";
+
+const SERVICE_OPTIONS: { value: ServiceType; icon: any }[] = [
+  { value: "clinic_visit", icon: Stethoscope },
+  { value: "home_visit", icon: Home },
+  { value: "sample_collection", icon: FlaskConical },
+  { value: "ambulance_emergency", icon: Ambulance },
+  { value: "ambulance_regular", icon: Truck },
+];
 
 const TIME_SLOTS = [
   "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
@@ -34,33 +68,68 @@ function BookPage() {
   const { doctorId } = Route.useParams();
   const { t, dir } = useI18n();
   const [doctor, setDoctor] = useState<DoctorInfo | null>(null);
+  const [rules, setRules] = useState<PricingRule[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
 
+  const [serviceType, setServiceType] = useState<ServiceType>("clinic_visit");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [reason, setReason] = useState("");
+  const [address, setAddress] = useState("");
+  const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [date, setDate] = useState<Date | undefined>();
   const [time, setTime] = useState<string>("");
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("full_name, specialty, clinic_name, clinic_address, phone")
-        .eq("id", doctorId)
-        .maybeSingle();
-      setDoctor(data);
+      const [{ data: prof }, { data: pr }] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("full_name, specialty, clinic_name, clinic_address, phone, clinic_lat, clinic_lng")
+          .eq("id", doctorId)
+          .maybeSingle(),
+        supabase.from("pricing_rules").select("*").eq("active", true),
+      ]);
+      setDoctor(prof as DoctorInfo);
+      setRules((pr ?? []) as PricingRule[]);
       setLoading(false);
     })();
   }, [doctorId]);
+
+  const rule = useMemo(
+    () => rules.find((r) => r.service_type === serviceType),
+    [rules, serviceType],
+  );
+
+  const distanceKm = useMemo(() => {
+    if (
+      !location ||
+      !doctor ||
+      doctor.clinic_lat == null ||
+      doctor.clinic_lng == null
+    )
+      return 0;
+    return haversineKm(
+      { lat: doctor.clinic_lat, lng: doctor.clinic_lng },
+      location,
+    );
+  }, [location, doctor]);
+
+  const minutes = estimateMinutes(distanceKm);
+  const price = estimatePrice(rule, distanceKm, minutes);
+  const needsLocation = serviceType !== "clinic_visit";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!date || !time || !name.trim() || !phone.trim()) {
       toast.error(t("error"));
+      return;
+    }
+    if (needsLocation && !location) {
+      toast.error(t("pick_location_on_map"));
       return;
     }
     setSubmitting(true);
@@ -76,6 +145,14 @@ function BookPage() {
       reason: reason.trim() || null,
       requested_at: requested.toISOString(),
       status: "pending",
+      service_type: serviceType,
+      patient_address: needsLocation ? address.trim() || null : null,
+      patient_lat: needsLocation ? location?.lat ?? null : null,
+      patient_lng: needsLocation ? location?.lng ?? null : null,
+      distance_km: needsLocation && distanceKm ? distanceKm : null,
+      estimated_minutes: needsLocation && minutes ? minutes : null,
+      estimated_price: needsLocation && price.total ? price.total : null,
+      currency: price.currency,
     });
     setSubmitting(false);
     if (error) {
@@ -152,6 +229,27 @@ function BookPage() {
           >
             <h2 className="text-lg font-semibold">{t("request_appointment")}</h2>
 
+            <div>
+              <Label className="mb-2 block">{t("request_service")}</Label>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                {SERVICE_OPTIONS.map(({ value, icon: Icon }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setServiceType(value)}
+                    className={`flex flex-col items-center gap-2 rounded-lg border p-3 text-center text-xs transition ${
+                      serviceType === value
+                        ? "border-primary bg-primary-soft text-primary"
+                        : "hover:bg-accent"
+                    }`}
+                  >
+                    <Icon className="h-5 w-5" />
+                    <span>{t(`service_${value}` as any)}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label>{t("patient_name")} *</Label>
@@ -220,6 +318,83 @@ function BookPage() {
               <Label>{t("reason")}</Label>
               <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} rows={3} />
             </div>
+
+            {needsLocation && (
+              <>
+                <div className="space-y-2">
+                  <Label>{t("patient_address")}</Label>
+                  <Input value={address} onChange={(e) => setAddress(e.target.value)} maxLength={200} />
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label>{t("pick_location_on_map")} *</Label>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={async () => {
+                        try {
+                          const p = await getCurrentPosition();
+                          setLocation(p);
+                        } catch {
+                          toast.error(t("error"));
+                        }
+                      }}
+                    >
+                      <MapPin className="h-4 w-4" />
+                      {t("use_my_location")}
+                    </Button>
+                  </div>
+                  <ClinicMap
+                    value={location}
+                    onChange={setLocation}
+                    showRouteToFirstMarker
+                    markers={
+                      doctor.clinic_lat != null && doctor.clinic_lng != null
+                        ? [
+                            {
+                              id: "clinic",
+                              lat: doctor.clinic_lat,
+                              lng: doctor.clinic_lng,
+                              label: doctor.clinic_name || doctor.full_name || t("clinic_location"),
+                            },
+                          ]
+                        : []
+                    }
+                    defaultCenter={
+                      doctor.clinic_lat != null && doctor.clinic_lng != null
+                        ? { lat: doctor.clinic_lat, lng: doctor.clinic_lng }
+                        : undefined
+                    }
+                    height={280}
+                  />
+                  {doctor.clinic_lat == null && (
+                    <p className="text-xs text-destructive">{t("no_clinic_location")}</p>
+                  )}
+                </div>
+
+                {rule ? (
+                  <div className="rounded-md border bg-muted/30 p-4 grid gap-2 sm:grid-cols-3">
+                    <div>
+                      <p className="text-xs text-muted-foreground">{t("distance")}</p>
+                      <p className="font-semibold">{distanceKm.toFixed(1)} {t("km")}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">{t("estimated_duration")}</p>
+                      <p className="font-semibold">{minutes} {t("minutes")}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">{t("estimated_price")}</p>
+                      <p className="font-semibold text-primary text-lg">
+                        {formatMoney(price.total, price.currency)}
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">{t("no_pricing")}</p>
+                )}
+              </>
+            )}
 
             <Button type="submit" className="w-full" disabled={submitting}>
               {submitting ? t("loading") : t("submit_request")}
