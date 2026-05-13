@@ -60,6 +60,15 @@ function AuthLayout() {
       return;
     }
 
+    // Lab technicians: restricted to /lab/*
+    if (primaryRole === "lab_technician" && !roles.includes("clinic_admin") && !roles.includes("doctor")) {
+      const allowed = LAB_TECH_ALLOWED.some((p) => pathname.startsWith(p));
+      if (!allowed) {
+        navigate({ to: "/lab/samples" });
+      }
+      return;
+    }
+
     // Doctors / admin should not land on /patient
     if (pathname.startsWith("/patient") && !pathname.startsWith("/patients")) {
       navigate({ to: "/dashboard" });
