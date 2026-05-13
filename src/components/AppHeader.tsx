@@ -160,6 +160,7 @@ export function AppHeader() {
             {isDoctor && doctorLinks}
             {isPatient && patientLinks}
             {labLinks}
+            {suppliersLink}
             {adminLinks}
           </nav>
         )}
