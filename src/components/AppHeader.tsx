@@ -11,6 +11,10 @@ import {
   HeartPulse,
   Pill,
   DollarSign,
+  TestTube,
+  FileText,
+  Tag,
+  Code2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,6 +39,24 @@ export function AppHeader() {
   const isDoctor = roles.includes("doctor");
   const isAdmin = roles.includes("clinic_admin");
   const isPatient = primaryRole === "patient";
+  const isLab = roles.includes("lab_technician");
+
+  const labLinks = (isLab || isAdmin) && (
+    <>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/lab/samples">
+          <TestTube className="h-4 w-4" />
+          {t("lab_samples")}
+        </Link>
+      </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/lab/invoices">
+          <FileText className="h-4 w-4" />
+          {t("lab_invoices")}
+        </Link>
+      </Button>
+    </>
+  );
 
   const doctorLinks = (
     <>
@@ -94,6 +116,18 @@ export function AppHeader() {
           {t("admin_pricing")}
         </Link>
       </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/admin/billing-codes">
+          <Code2 className="h-4 w-4" />
+          {t("billing_codes")}
+        </Link>
+      </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/admin/label-templates">
+          <Tag className="h-4 w-4" />
+          {t("label_templates")}
+        </Link>
+      </Button>
     </>
   );
 
@@ -109,6 +143,7 @@ export function AppHeader() {
           <nav className="hidden items-center gap-1 md:flex">
             {isDoctor && doctorLinks}
             {isPatient && patientLinks}
+            {labLinks}
             {adminLinks}
           </nav>
         )}

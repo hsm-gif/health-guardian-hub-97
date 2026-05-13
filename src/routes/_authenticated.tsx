@@ -18,6 +18,11 @@ const PATIENT_ALLOWED = [
   "/change-password",
 ];
 
+const LAB_TECH_ALLOWED = [
+  "/lab",
+  "/change-password",
+];
+
 const DOCTOR_ONLY_PREFIXES = [
   "/dashboard",
   "/patients",
@@ -51,6 +56,15 @@ function AuthLayout() {
       const allowed = PATIENT_ALLOWED.some((p) => pathname.startsWith(p));
       if (!allowed) {
         navigate({ to: "/patient" });
+      }
+      return;
+    }
+
+    // Lab technicians: restricted to /lab/*
+    if (primaryRole === "lab_technician" && !roles.includes("clinic_admin") && !roles.includes("doctor")) {
+      const allowed = LAB_TECH_ALLOWED.some((p) => pathname.startsWith(p));
+      if (!allowed) {
+        navigate({ to: "/lab/samples" });
       }
       return;
     }

@@ -157,6 +157,45 @@ export type Database = {
           },
         ]
       }
+      billing_codes: {
+        Row: {
+          active: boolean
+          category: string | null
+          code: string
+          created_at: string
+          currency: string
+          id: string
+          label_ar: string | null
+          label_fr: string
+          unit_price: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          category?: string | null
+          code: string
+          created_at?: string
+          currency?: string
+          id?: string
+          label_ar?: string | null
+          label_fr: string
+          unit_price?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category?: string | null
+          code?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          label_ar?: string | null
+          label_fr?: string
+          unit_price?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       diseases: {
         Row: {
           active: boolean
@@ -184,6 +223,203 @@ export type Database = {
           name_fr?: string
           sort_order?: number
           updated_at?: string
+        }
+        Relationships: []
+      }
+      invoice_items: {
+        Row: {
+          billing_code_id: string | null
+          code: string
+          created_at: string
+          id: string
+          invoice_id: string
+          label: string
+          line_total: number
+          quantity: number
+          unit_price: number
+        }
+        Insert: {
+          billing_code_id?: string | null
+          code: string
+          created_at?: string
+          id?: string
+          invoice_id: string
+          label: string
+          line_total?: number
+          quantity?: number
+          unit_price?: number
+        }
+        Update: {
+          billing_code_id?: string | null
+          code?: string
+          created_at?: string
+          id?: string
+          invoice_id?: string
+          label?: string
+          line_total?: number
+          quantity?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_items_billing_code_id_fkey"
+            columns: ["billing_code_id"]
+            isOneToOne: false
+            referencedRelation: "billing_codes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoice_items_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invoices: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          currency: string
+          id: string
+          invoice_number: string
+          notes: string | null
+          patient_id: string | null
+          patient_name: string
+          patient_phone: string | null
+          sample_id: string | null
+          status: string
+          subtotal: number
+          tax: number
+          total: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          id?: string
+          invoice_number: string
+          notes?: string | null
+          patient_id?: string | null
+          patient_name: string
+          patient_phone?: string | null
+          sample_id?: string | null
+          status?: string
+          subtotal?: number
+          tax?: number
+          total?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          id?: string
+          invoice_number?: string
+          notes?: string | null
+          patient_id?: string | null
+          patient_name?: string
+          patient_phone?: string | null
+          sample_id?: string | null
+          status?: string
+          subtotal?: number
+          tax?: number
+          total?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_sample_id_fkey"
+            columns: ["sample_id"]
+            isOneToOne: false
+            referencedRelation: "lab_samples"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lab_samples: {
+        Row: {
+          collected_at: string
+          created_at: string
+          id: string
+          notes: string | null
+          patient_id: string | null
+          patient_name: string
+          sample_code: string
+          status: string
+          technician_id: string | null
+          test_type: string
+          tube_color: string | null
+          updated_at: string
+          urgency: string
+        }
+        Insert: {
+          collected_at?: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          patient_id?: string | null
+          patient_name: string
+          sample_code: string
+          status?: string
+          technician_id?: string | null
+          test_type: string
+          tube_color?: string | null
+          updated_at?: string
+          urgency?: string
+        }
+        Update: {
+          collected_at?: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          patient_id?: string | null
+          patient_name?: string
+          sample_code?: string
+          status?: string
+          technician_id?: string | null
+          test_type?: string
+          tube_color?: string | null
+          updated_at?: string
+          urgency?: string
+        }
+        Relationships: []
+      }
+      label_templates: {
+        Row: {
+          active: boolean
+          created_at: string
+          fields: Json
+          height_mm: number
+          id: string
+          is_default: boolean
+          name: string
+          updated_at: string
+          width_mm: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          fields?: Json
+          height_mm?: number
+          id?: string
+          is_default?: boolean
+          name: string
+          updated_at?: string
+          width_mm?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          fields?: Json
+          height_mm?: number
+          id?: string
+          is_default?: boolean
+          name?: string
+          updated_at?: string
+          width_mm?: number
         }
         Relationships: []
       }
@@ -326,6 +562,56 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      payments: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          invoice_id: string
+          method: string
+          notes: string | null
+          paid_at: string
+          recorded_by: string | null
+          reference: string | null
+          status: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string
+          id?: string
+          invoice_id: string
+          method?: string
+          notes?: string | null
+          paid_at?: string
+          recorded_by?: string | null
+          reference?: string | null
+          status?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          invoice_id?: string
+          method?: string
+          notes?: string | null
+          paid_at?: string
+          recorded_by?: string | null
+          reference?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       prescriptions: {
         Row: {
@@ -639,7 +925,12 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "clinic_admin" | "doctor" | "assistant" | "patient"
+      app_role:
+        | "clinic_admin"
+        | "doctor"
+        | "assistant"
+        | "patient"
+        | "lab_technician"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -767,7 +1058,13 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["clinic_admin", "doctor", "assistant", "patient"],
+      app_role: [
+        "clinic_admin",
+        "doctor",
+        "assistant",
+        "patient",
+        "lab_technician",
+      ],
     },
   },
 } as const
