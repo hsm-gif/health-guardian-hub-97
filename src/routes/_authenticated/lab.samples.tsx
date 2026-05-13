@@ -305,10 +305,42 @@ function LabSamplesPage() {
           <div className="space-y-3">
             <div>
               <Label>{t("patient_name")}</Label>
-              <Input
-                value={form.patient_name}
-                onChange={(e) => setForm({ ...form, patient_name: e.target.value })}
-              />
+              <div className="flex gap-2">
+                <Select
+                  value={form.patient_id}
+                  onValueChange={(v) => {
+                    const p = patients.find((p) => p.id === v);
+                    setForm({ ...form, patient_id: v, patient_name: p?.full_name ?? "" });
+                  }}
+                >
+                  <SelectTrigger className="flex-1">
+                    <SelectValue placeholder="-- Sélectionner un patient --" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {patients.length === 0 ? (
+                      <div className="px-2 py-3 text-center text-xs text-muted-foreground">
+                        Aucun patient enregistré
+                      </div>
+                    ) : (
+                      patients.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.full_name}
+                          {p.phone ? ` — ${p.phone}` : ""}
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
+                </Select>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setNewPatientOpen(true)}
+                  title="Nouveau patient"
+                >
+                  <UserPlus className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
