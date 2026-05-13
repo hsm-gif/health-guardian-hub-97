@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { TestTube, QrCode, Printer, Plus, Loader2 } from "lucide-react";
+import { TestTube, QrCode, Printer, Plus, Loader2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -65,17 +65,36 @@ const STATUS_VARIANT: Record<string, "default" | "secondary" | "outline" | "dest
   rejected: "destructive",
 };
 
+type PatientLite = {
+  id: string;
+  full_name: string;
+  phone: string | null;
+  date_of_birth: string | null;
+  gender: string | null;
+};
+
 function LabSamplesPage() {
   const { t } = useI18n();
   const { user } = useAuth();
   const [samples, setSamples] = useState<Sample[]>([]);
   const [templates, setTemplates] = useState<LabelTemplate[]>([]);
+  const [patients, setPatients] = useState<PatientLite[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [qrFor, setQrFor] = useState<Sample | null>(null);
   const [qrImage, setQrImage] = useState<string>("");
+  const [newPatientOpen, setNewPatientOpen] = useState(false);
+  const [savingPatient, setSavingPatient] = useState(false);
+  const [newPatient, setNewPatient] = useState({
+    full_name: "",
+    phone: "",
+    date_of_birth: "",
+    gender: "",
+    address: "",
+  });
 
   const [form, setForm] = useState({
+    patient_id: "",
     patient_name: "",
     test_type: "Biochimie",
     tube_color: "Rouge",
@@ -86,12 +105,14 @@ function LabSamplesPage() {
 
   const load = async () => {
     setLoading(true);
-    const [{ data: s }, { data: tpl }] = await Promise.all([
+    const [{ data: s }, { data: tpl }, { data: p }] = await Promise.all([
       supabase.from("lab_samples").select("*").order("created_at", { ascending: false }).limit(200),
       supabase.from("label_templates").select("*").eq("active", true),
+      supabase.from("patients").select("id, full_name, phone, date_of_birth, gender").order("full_name"),
     ]);
     setSamples((s ?? []) as Sample[]);
     setTemplates((tpl ?? []) as unknown as LabelTemplate[]);
+    setPatients((p ?? []) as PatientLite[]);
     setLoading(false);
   };
 
@@ -104,15 +125,56 @@ function LabSamplesPage() {
     [templates],
   );
 
+  const createPatient = async () => {
+    if (!newPatient.full_name.trim()) {
+      toast.error("Nom du patient requis");
+      return;
+    }
+    if (!user?.id) {
+      toast.error("Utilisateur non identifié");
+      return;
+    }
+    setSavingPatient(true);
+    const { data, error } = await supabase
+      .from("patients")
+      .insert({
+        full_name: newPatient.full_name.trim(),
+        phone: newPatient.phone.trim() || null,
+        date_of_birth: newPatient.date_of_birth || null,
+        gender: newPatient.gender || null,
+        address: newPatient.address.trim() || null,
+        doctor_id: user.id,
+      })
+      .select("id, full_name, phone, date_of_birth, gender")
+      .single();
+    setSavingPatient(false);
+    if (error || !data) {
+      toast.error(error?.message ?? "Erreur");
+      return;
+    }
+    toast.success("Patient enregistré");
+    setPatients((prev) =>
+      [...prev, data as PatientLite].sort((a, b) => a.full_name.localeCompare(b.full_name)),
+    );
+    setForm((f) => ({ ...f, patient_id: data.id, patient_name: data.full_name }));
+    setNewPatient({ full_name: "", phone: "", date_of_birth: "", gender: "", address: "" });
+    setNewPatientOpen(false);
+  };
+
   const create = async () => {
-    if (!form.patient_name.trim() || !form.test_type.trim()) {
-      toast.error("Patient et type d'analyse requis");
+    if (!form.patient_id || !form.patient_name) {
+      toast.error("Sélectionnez un patient enregistré");
+      return;
+    }
+    if (!form.test_type.trim()) {
+      toast.error("Type d'analyse requis");
       return;
     }
     setSaving(true);
     const { error } = await supabase.from("lab_samples").insert({
       sample_code: newSampleCode(),
-      patient_name: form.patient_name.trim(),
+      patient_id: form.patient_id,
+      patient_name: form.patient_name,
       test_type: form.test_type,
       tube_color: form.tube_color,
       urgency: form.urgency,
@@ -126,7 +188,14 @@ function LabSamplesPage() {
     }
     toast.success("Prélèvement enregistré");
     setOpen(false);
-    setForm({ patient_name: "", test_type: "Biochimie", tube_color: "Rouge", urgency: "normal", notes: "" });
+    setForm({
+      patient_id: "",
+      patient_name: "",
+      test_type: "Biochimie",
+      tube_color: "Rouge",
+      urgency: "normal",
+      notes: "",
+    });
     load();
   };
 
@@ -236,10 +305,42 @@ function LabSamplesPage() {
           <div className="space-y-3">
             <div>
               <Label>{t("patient_name")}</Label>
-              <Input
-                value={form.patient_name}
-                onChange={(e) => setForm({ ...form, patient_name: e.target.value })}
-              />
+              <div className="flex gap-2">
+                <Select
+                  value={form.patient_id}
+                  onValueChange={(v) => {
+                    const p = patients.find((p) => p.id === v);
+                    setForm({ ...form, patient_id: v, patient_name: p?.full_name ?? "" });
+                  }}
+                >
+                  <SelectTrigger className="flex-1">
+                    <SelectValue placeholder="-- Sélectionner un patient --" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {patients.length === 0 ? (
+                      <div className="px-2 py-3 text-center text-xs text-muted-foreground">
+                        Aucun patient enregistré
+                      </div>
+                    ) : (
+                      patients.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.full_name}
+                          {p.phone ? ` — ${p.phone}` : ""}
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
+                </Select>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setNewPatientOpen(true)}
+                  title="Nouveau patient"
+                >
+                  <UserPlus className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -304,6 +405,71 @@ function LabSamplesPage() {
           <p className="text-center text-sm text-muted-foreground">
             {qrFor?.patient_name} — {qrFor?.test_type}
           </p>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={newPatientOpen} onOpenChange={setNewPatientOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Nouveau patient</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>Nom complet *</Label>
+              <Input
+                value={newPatient.full_name}
+                onChange={(e) => setNewPatient({ ...newPatient, full_name: e.target.value })}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Téléphone</Label>
+                <Input
+                  value={newPatient.phone}
+                  onChange={(e) => setNewPatient({ ...newPatient, phone: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Date de naissance</Label>
+                <Input
+                  type="date"
+                  value={newPatient.date_of_birth}
+                  onChange={(e) => setNewPatient({ ...newPatient, date_of_birth: e.target.value })}
+                />
+              </div>
+            </div>
+            <div>
+              <Label>Genre</Label>
+              <Select
+                value={newPatient.gender}
+                onValueChange={(v) => setNewPatient({ ...newPatient, gender: v })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="--" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="male">Homme</SelectItem>
+                  <SelectItem value="female">Femme</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Adresse</Label>
+              <Textarea
+                value={newPatient.address}
+                onChange={(e) => setNewPatient({ ...newPatient, address: e.target.value })}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setNewPatientOpen(false)}>
+              {t("cancel")}
+            </Button>
+            <Button onClick={createPatient} disabled={savingPatient}>
+              {savingPatient && <Loader2 className="h-4 w-4 animate-spin" />}
+              {t("save")}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
