@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AppHeader } from "@/components/AppHeader";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -39,6 +40,203 @@ export const Route = createFileRoute("/")({
 });
 
 const PLATFORM_NAME = "MediLink";
+
+type Lang = "ar" | "fr";
+
+const STR = {
+  fr: {
+    hero_badge: "La santé connectée, simplifiée",
+    hero_title_1: "Toute votre santé,",
+    hero_title_2: "réunie en un seul endroit",
+    hero_desc:
+      "MediLink connecte patients, médecins et laboratoires : réseau santé, prise de rendez-vous, soins à domicile, transport médical et gestion de laboratoire — sécurisé et accessible 24/7.",
+    cta_patient: "Rejoindre comme patient",
+    cta_partner: "Devenir partenaire de santé",
+    badge_hipaa: "Conforme HIPAA",
+    badge_encrypted: "Données chiffrées",
+    badge_support: "Support 24/7",
+    stat_patients: "Patients suivis",
+    stat_pros: "Professionnels",
+    stat_labs: "Laboratoires",
+    stat_emergency: "Urgences & support",
+    feat_eyebrow: "Comment ça marche",
+    feat_title: "Une plateforme, tous vos besoins de santé",
+    feat_subtitle:
+      "Cinq piliers conçus pour fluidifier le parcours patient et l'opération des cabinets médicaux.",
+    f1_t: "Réseau santé social",
+    f1_d: "Un fil sécurisé pour les médecins et patients : conseils, vidéos éducatives et actualités santé vérifiées.",
+    f2_t: "Rendez-vous intelligents",
+    f2_d: "Réservez consultations en cabinet et analyses de laboratoire en quelques secondes, avec rappels automatiques.",
+    f3_t: "Soins à domicile",
+    f3_d: "Demandez un médecin chez vous à la demande, pour un suivi confortable et personnalisé.",
+    f4_t: "Transport médical",
+    f4_d: "Transport patient et urgences intégrés : du domicile à la clinique, en toute sécurité.",
+    f5_t: "Gestion de laboratoire",
+    f5_d: "Catalogue d'analyses, tarification transparente, QR-codes d'échantillons et facturation automatisée.",
+    f6_t: "Messagerie sécurisée",
+    f6_d: "Échangez avec votre équipe de soins via une messagerie chiffrée bout-en-bout.",
+    dv_eyebrow: "Pour vous, pour eux",
+    dv_title: "Pensé pour les patients et les professionnels",
+    dv_p_title: "Pour les patients",
+    dv_p_tag: "Plus simple. Plus rapide. Plus rassurant.",
+    dv_p_1: "Réservation en ligne 24/7 pour consultations et analyses",
+    dv_p_2: "Tarifs de laboratoire transparents avant réservation",
+    dv_p_3: "Soins à domicile et transport médical d'urgence",
+    dv_p_4: "Accès à votre dossier médical et ordonnances en un clic",
+    dv_p_5: "Communauté santé pour apprendre et poser vos questions",
+    dv_p_cta: "Créer mon compte patient",
+    dv_pro_title: "Pour les professionnels",
+    dv_pro_tag: "Digitalisez votre pratique sans complexité.",
+    dv_pro_1: "Agenda unifié, dossiers patients et ordonnances assistées par IA",
+    dv_pro_2: "Module laboratoire complet : échantillons, QR-codes, étiquettes",
+    dv_pro_3: "Facturation professionnelle et registre de paiements",
+    dv_pro_4: "Engagement patient via le réseau social santé",
+    dv_pro_5: "Tableaux de bord et statistiques en temps réel",
+    dv_pro_cta: "Devenir partenaire",
+    pr_eyebrow: "Tarifs transparents",
+    pr_title: "Voyez le prix avant de réserver",
+    pr_subtitle:
+      "Notre catalogue d'analyses est consultable publiquement, avec délais de rendu et conditions claires.",
+    pr_col_code: "Code",
+    pr_col_name: "Analyse",
+    pr_col_time: "Délai",
+    pr_col_price: "Prix",
+    pr_note: "Tarifs indicatifs — votre laboratoire partenaire affiche ses prix définitifs.",
+    pr_cta: "Voir le catalogue complet",
+    sp_eyebrow: "Ils nous font confiance",
+    sp_title: "La voix des patients et des soignants",
+    sp_q1: "MediLink a transformé l'organisation de mon cabinet : agenda, dossiers et facturation laboratoire dans un seul outil. Je gagne au moins 5 heures par semaine.",
+    sp_n1: "Dr. Amina K.",
+    sp_r1: "Médecin généraliste",
+    sp_q2: "J'ai pu réserver une analyse, voir le prix et recevoir mes résultats sans me déplacer. Et un transport a été organisé pour ma mère en quelques minutes.",
+    sp_n2: "Yacine B.",
+    sp_r2: "Patient",
+    tb_uptime: "Disponibilité 99,9%",
+    fo_emergency: "Urgences 24/7",
+    fo_call: "Appeler le 14 — SAMU",
+    fo_tagline: "La plateforme de santé tout-en-un pour patients, médecins et laboratoires.",
+    fo_platform: "Plateforme",
+    fo_company: "Société",
+    fo_legal: "Légal",
+    fo_l_features: "Fonctionnalités",
+    fo_l_pricing: "Tarifs labo",
+    fo_l_doctors: "Pour médecins",
+    fo_l_labs: "Pour laboratoires",
+    fo_l_about: "À propos",
+    fo_l_careers: "Carrières",
+    fo_l_blog: "Blog santé",
+    fo_l_contact: "Contact",
+    fo_l_privacy: "Confidentialité",
+    fo_l_tos: "CGU",
+    fo_l_security: "Sécurité",
+    fo_l_cookies: "Cookies",
+    fo_rights: "Tous droits réservés.",
+    test_name_full: "Numération formule sanguine",
+    test_name_gly: "Glycémie à jeun",
+    test_name_tsh: "Bilan thyroïdien (TSH)",
+    test_name_pcr: "Test PCR",
+    test_name_cho: "Bilan lipidique complet",
+    test_name_uro: "Examen cytobactériologique",
+  },
+  ar: {
+    hero_badge: "صحة متصلة وأكثر بساطة",
+    hero_title_1: "كل ما يخص صحتك،",
+    hero_title_2: "في مكان واحد",
+    hero_desc:
+      "تربط منصة MediLink بين المرضى والأطباء والمخابر: شبكة صحية، حجز المواعيد، الرعاية المنزلية، النقل الطبي وإدارة المخبر — بأمان وعلى مدار الساعة.",
+    cta_patient: "انضم كمريض",
+    cta_partner: "كن شريكًا صحيًا",
+    badge_hipaa: "متوافق مع HIPAA",
+    badge_encrypted: "بيانات مشفّرة",
+    badge_support: "دعم 24/7",
+    stat_patients: "مريض متابع",
+    stat_pros: "مهني صحي",
+    stat_labs: "مخبر",
+    stat_emergency: "طوارئ ودعم",
+    feat_eyebrow: "كيف تعمل",
+    feat_title: "منصة واحدة لكل احتياجاتك الصحية",
+    feat_subtitle: "خمس ركائز لتسهيل رحلة المريض وعمل العيادات الطبية.",
+    f1_t: "شبكة صحية اجتماعية",
+    f1_d: "فضاء آمن للأطباء والمرضى: نصائح، فيديوهات تثقيفية وأخبار صحية موثوقة.",
+    f2_t: "مواعيد ذكية",
+    f2_d: "احجز استشارات وتحاليل المخبر في ثوانٍ، مع تذكيرات تلقائية.",
+    f3_t: "الرعاية في المنزل",
+    f3_d: "اطلب طبيبًا إلى منزلك عند الحاجة، لمتابعة مريحة وشخصية.",
+    f4_t: "النقل الطبي",
+    f4_d: "نقل المرضى والطوارئ مدمج: من المنزل إلى العيادة بأمان تام.",
+    f5_t: "إدارة المخبر",
+    f5_d: "كاتالوج التحاليل، تسعير شفاف، رموز QR للعينات وفوترة آلية.",
+    f6_t: "مراسلة آمنة",
+    f6_d: "تواصل مع فريقك الطبي عبر مراسلة مشفّرة من طرف إلى طرف.",
+    dv_eyebrow: "لكم ولهم",
+    dv_title: "مصمّمة للمرضى والمهنيين الصحيين",
+    dv_p_title: "للمرضى",
+    dv_p_tag: "أبسط. أسرع. أكثر طمأنينة.",
+    dv_p_1: "حجز إلكتروني 24/7 للاستشارات والتحاليل",
+    dv_p_2: "أسعار المخبر شفافة قبل الحجز",
+    dv_p_3: "رعاية منزلية ونقل طبي طارئ",
+    dv_p_4: "الوصول إلى ملفك الطبي ووصفاتك بنقرة واحدة",
+    dv_p_5: "مجتمع صحي للتعلم وطرح الأسئلة",
+    dv_p_cta: "إنشاء حساب مريض",
+    dv_pro_title: "للمهنيين الصحيين",
+    dv_pro_tag: "رقمنوا ممارستكم بدون تعقيد.",
+    dv_pro_1: "أجندة موحدة، ملفات المرضى ووصفات بمساعدة الذكاء الاصطناعي",
+    dv_pro_2: "وحدة مخبر متكاملة: عينات، رموز QR، ملصقات",
+    dv_pro_3: "فوترة احترافية وسجل المدفوعات",
+    dv_pro_4: "تفاعل المرضى عبر الشبكة الصحية",
+    dv_pro_5: "لوحات قيادة وإحصائيات لحظية",
+    dv_pro_cta: "كن شريكًا",
+    pr_eyebrow: "أسعار شفافة",
+    pr_title: "اطّلع على السعر قبل الحجز",
+    pr_subtitle: "كاتالوج التحاليل متاح للعموم، مع آجال التسليم والشروط الواضحة.",
+    pr_col_code: "الرمز",
+    pr_col_name: "التحليل",
+    pr_col_time: "الأجل",
+    pr_col_price: "السعر",
+    pr_note: "أسعار إرشادية — يعرض المخبر الشريك أسعاره النهائية.",
+    pr_cta: "عرض الكاتالوج الكامل",
+    sp_eyebrow: "يثقون بنا",
+    sp_title: "صوت المرضى ومقدّمي الرعاية",
+    sp_q1: "غيّرت MediLink تنظيم عيادتي: الأجندة، الملفات وفوترة المخبر في أداة واحدة. أوفّر 5 ساعات على الأقل أسبوعيًا.",
+    sp_n1: "د. أمينة ك.",
+    sp_r1: "طبيبة عامة",
+    sp_q2: "حجزت تحليلًا، اطلعت على السعر وتلقيت نتائجي دون تنقل. كما تم تنظيم نقل لوالدتي خلال دقائق.",
+    sp_n2: "ياسين ب.",
+    sp_r2: "مريض",
+    tb_uptime: "توفّر 99.9%",
+    fo_emergency: "طوارئ 24/7",
+    fo_call: "اتصل بـ 14 — الإسعاف",
+    fo_tagline: "منصة الصحة المتكاملة للمرضى والأطباء والمخابر.",
+    fo_platform: "المنصة",
+    fo_company: "الشركة",
+    fo_legal: "قانوني",
+    fo_l_features: "الميزات",
+    fo_l_pricing: "أسعار التحاليل",
+    fo_l_doctors: "للأطباء",
+    fo_l_labs: "للمخابر",
+    fo_l_about: "من نحن",
+    fo_l_careers: "وظائف",
+    fo_l_blog: "مدونة الصحة",
+    fo_l_contact: "اتصل بنا",
+    fo_l_privacy: "الخصوصية",
+    fo_l_tos: "شروط الاستخدام",
+    fo_l_security: "الأمان",
+    fo_l_cookies: "الكوكيز",
+    fo_rights: "جميع الحقوق محفوظة.",
+    test_name_full: "تعداد الدم الكامل",
+    test_name_gly: "سكر الدم على الريق",
+    test_name_tsh: "فحص الغدة الدرقية (TSH)",
+    test_name_pcr: "فحص PCR",
+    test_name_cho: "فحص الدهون الكامل",
+    test_name_uro: "الفحص الجرثومي للبول",
+  },
+} as const;
+
+function useStr() {
+  const { lang } = useI18n();
+  const l: Lang = lang === "ar" ? "ar" : "fr";
+  return STR[l];
+}
 
 function Index() {
   const { user } = useAuth();
@@ -60,6 +258,7 @@ function Index() {
 
 /* ---------------------------- HERO ---------------------------- */
 function Hero({ user }: { user: unknown }) {
+  const s = useStr();
   return (
     <section className="relative overflow-hidden border-b">
       <div
@@ -73,39 +272,37 @@ function Hero({ user }: { user: unknown }) {
         <div className="mx-auto max-w-4xl text-center">
           <Badge variant="secondary" className="mb-5 inline-flex items-center gap-1.5">
             <Activity className="h-3.5 w-3.5 text-primary" />
-            La santé connectée, simplifiée
+            {s.hero_badge}
           </Badge>
           <h1 className="text-balance text-4xl font-bold leading-tight tracking-tight md:text-6xl">
-            Toute votre santé,{" "}
+            {s.hero_title_1}{" "}
             <span className="bg-gradient-to-r from-primary to-[oklch(0.65_0.15_180)] bg-clip-text text-transparent">
-              réunie en un seul endroit
+              {s.hero_title_2}
             </span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-pretty text-lg text-muted-foreground md:text-xl">
-            {PLATFORM_NAME} connecte patients, médecins et laboratoires :
-            réseau santé, prise de rendez-vous, soins à domicile, transport
-            médical et gestion de laboratoire — sécurisé et accessible 24/7.
+            {s.hero_desc}
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild size="lg" className="w-full sm:w-auto">
               <Link to={user ? "/dashboard" : "/signup"}>
-                Rejoindre comme patient
+                {s.cta_patient}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
-              <Link to="/signup">Devenir partenaire de santé</Link>
+              <Link to="/signup">{s.cta_partner}</Link>
             </Button>
           </div>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-success" /> Conforme HIPAA
+              <ShieldCheck className="h-4 w-4 text-success" /> {s.badge_hipaa}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Lock className="h-4 w-4 text-success" /> Données chiffrées
+              <Lock className="h-4 w-4 text-success" /> {s.badge_encrypted}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Clock className="h-4 w-4 text-success" /> Support 24/7
+              <Clock className="h-4 w-4 text-success" /> {s.badge_support}
             </span>
           </div>
         </div>
@@ -113,17 +310,17 @@ function Hero({ user }: { user: unknown }) {
         {/* Stats strip */}
         <div className="mx-auto mt-14 grid max-w-4xl grid-cols-2 gap-4 md:grid-cols-4">
           {[
-            { k: "10k+", v: "Patients suivis" },
-            { k: "500+", v: "Professionnels" },
-            { k: "120+", v: "Laboratoires" },
-            { k: "24/7", v: "Urgences & support" },
-          ].map((s) => (
+            { k: "10k+", v: s.stat_patients },
+            { k: "500+", v: s.stat_pros },
+            { k: "120+", v: s.stat_labs },
+            { k: "24/7", v: s.stat_emergency },
+          ].map((st) => (
             <div
-              key={s.v}
+              key={st.v}
               className="rounded-xl border bg-card p-4 text-center shadow-sm"
             >
-              <div className="text-2xl font-bold text-primary">{s.k}</div>
-              <div className="mt-1 text-xs text-muted-foreground">{s.v}</div>
+              <div className="text-2xl font-bold text-primary">{st.k}</div>
+              <div className="mt-1 text-xs text-muted-foreground">{st.v}</div>
             </div>
           ))}
         </div>
@@ -133,46 +330,22 @@ function Hero({ user }: { user: unknown }) {
 }
 
 /* -------------------------- FEATURES -------------------------- */
-const FEATURES = [
-  {
-    icon: Users,
-    title: "Réseau santé social",
-    desc: "Un fil sécurisé pour les médecins et patients : conseils, vidéos éducatives et actualités santé vérifiées.",
-  },
-  {
-    icon: Calendar,
-    title: "Rendez-vous intelligents",
-    desc: "Réservez consultations en cabinet et analyses de laboratoire en quelques secondes, avec rappels automatiques.",
-  },
-  {
-    icon: Home,
-    title: "Soins à domicile",
-    desc: "Demandez un médecin chez vous à la demande, pour un suivi confortable et personnalisé.",
-  },
-  {
-    icon: Ambulance,
-    title: "Transport médical",
-    desc: "Transport patient et urgences intégrés : du domicile à la clinique, en toute sécurité.",
-  },
-  {
-    icon: FlaskConical,
-    title: "Gestion de laboratoire",
-    desc: "Catalogue d'analyses, tarification transparente, QR-codes d'échantillons et facturation automatisée.",
-  },
-  {
-    icon: MessageCircle,
-    title: "Messagerie sécurisée",
-    desc: "Échangez avec votre équipe de soins via une messagerie chiffrée bout-en-bout.",
-  },
-];
-
 function Features() {
+  const s = useStr();
+  const FEATURES = [
+    { icon: Users, title: s.f1_t, desc: s.f1_d },
+    { icon: Calendar, title: s.f2_t, desc: s.f2_d },
+    { icon: Home, title: s.f3_t, desc: s.f3_d },
+    { icon: Ambulance, title: s.f4_t, desc: s.f4_d },
+    { icon: FlaskConical, title: s.f5_t, desc: s.f5_d },
+    { icon: MessageCircle, title: s.f6_t, desc: s.f6_d },
+  ];
   return (
     <section className="container mx-auto px-4 py-20">
       <SectionHeader
-        eyebrow="Comment ça marche"
-        title="Une plateforme, tous vos besoins de santé"
-        subtitle="Cinq piliers conçus pour fluidifier le parcours patient et l'opération des cabinets médicaux."
+        eyebrow={s.feat_eyebrow}
+        title={s.feat_title}
+        subtitle={s.feat_subtitle}
       />
       <div className="mx-auto mt-12 grid max-w-6xl gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {FEATURES.map((f) => (
@@ -196,41 +369,27 @@ function Features() {
 
 /* ------------------------ DUAL VALUE -------------------------- */
 function DualValue() {
+  const s = useStr();
   return (
     <section className="border-y bg-muted/40">
       <div className="container mx-auto px-4 py-20">
-        <SectionHeader
-          eyebrow="Pour vous, pour eux"
-          title="Pensé pour les patients et les professionnels"
-        />
+        <SectionHeader eyebrow={s.dv_eyebrow} title={s.dv_title} />
         <div className="mx-auto mt-12 grid max-w-6xl gap-6 lg:grid-cols-2">
           <ValueCard
             tone="primary"
             icon={Heart}
-            title="Pour les patients"
-            tagline="Plus simple. Plus rapide. Plus rassurant."
-            items={[
-              "Réservation en ligne 24/7 pour consultations et analyses",
-              "Tarifs de laboratoire transparents avant réservation",
-              "Soins à domicile et transport médical d'urgence",
-              "Accès à votre dossier médical et ordonnances en un clic",
-              "Communauté santé pour apprendre et poser vos questions",
-            ]}
-            cta={{ to: "/signup", label: "Créer mon compte patient" }}
+            title={s.dv_p_title}
+            tagline={s.dv_p_tag}
+            items={[s.dv_p_1, s.dv_p_2, s.dv_p_3, s.dv_p_4, s.dv_p_5]}
+            cta={{ to: "/signup", label: s.dv_p_cta }}
           />
           <ValueCard
             tone="success"
             icon={Stethoscope}
-            title="Pour les professionnels"
-            tagline="Digitalisez votre pratique sans complexité."
-            items={[
-              "Agenda unifié, dossiers patients et ordonnances assistées par IA",
-              "Module laboratoire complet : échantillons, QR-codes, étiquettes",
-              "Facturation professionnelle et registre de paiements",
-              "Engagement patient via le réseau social santé",
-              "Tableaux de bord et statistiques en temps réel",
-            ]}
-            cta={{ to: "/signup", label: "Devenir partenaire" }}
+            title={s.dv_pro_title}
+            tagline={s.dv_pro_tag}
+            items={[s.dv_pro_1, s.dv_pro_2, s.dv_pro_3, s.dv_pro_4, s.dv_pro_5]}
+            cta={{ to: "/signup", label: s.dv_pro_cta }}
           />
         </div>
       </div>
@@ -287,29 +446,29 @@ function ValueCard({
 }
 
 /* --------------------- PRICING SNAPSHOT ----------------------- */
-const SAMPLE_TESTS = [
-  { code: "NFS", name: "Numération formule sanguine", price: "1 200 DZD", time: "24h" },
-  { code: "GLY", name: "Glycémie à jeun", price: "600 DZD", time: "2h" },
-  { code: "TSH", name: "Bilan thyroïdien (TSH)", price: "1 800 DZD", time: "48h" },
-  { code: "PCR", name: "Test PCR", price: "4 500 DZD", time: "24h" },
-  { code: "CHO", name: "Bilan lipidique complet", price: "1 500 DZD", time: "24h" },
-  { code: "URO", name: "Examen cytobactériologique", price: "1 100 DZD", time: "48h" },
-];
-
 function PricingSnapshot() {
+  const s = useStr();
+  const SAMPLE_TESTS = [
+    { code: "NFS", name: s.test_name_full, price: "1 200 DZD", time: "24h" },
+    { code: "GLY", name: s.test_name_gly, price: "600 DZD", time: "2h" },
+    { code: "TSH", name: s.test_name_tsh, price: "1 800 DZD", time: "48h" },
+    { code: "PCR", name: s.test_name_pcr, price: "4 500 DZD", time: "24h" },
+    { code: "CHO", name: s.test_name_cho, price: "1 500 DZD", time: "24h" },
+    { code: "URO", name: s.test_name_uro, price: "1 100 DZD", time: "48h" },
+  ];
   return (
     <section className="container mx-auto px-4 py-20">
       <SectionHeader
-        eyebrow="Tarifs transparents"
-        title="Voyez le prix avant de réserver"
-        subtitle="Notre catalogue d'analyses est consultable publiquement, avec délais de rendu et conditions claires."
+        eyebrow={s.pr_eyebrow}
+        title={s.pr_title}
+        subtitle={s.pr_subtitle}
       />
       <div className="mx-auto mt-10 max-w-5xl overflow-hidden rounded-2xl border bg-card shadow-sm">
         <div className="hidden grid-cols-12 gap-4 border-b bg-muted/50 px-6 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground md:grid">
-          <div className="col-span-2">Code</div>
-          <div className="col-span-6">Analyse</div>
-          <div className="col-span-2">Délai</div>
-          <div className="col-span-2 text-end">Prix</div>
+          <div className="col-span-2">{s.pr_col_code}</div>
+          <div className="col-span-6">{s.pr_col_name}</div>
+          <div className="col-span-2">{s.pr_col_time}</div>
+          <div className="col-span-2 text-end">{s.pr_col_price}</div>
         </div>
         <ul className="divide-y">
           {SAMPLE_TESTS.map((t) => (
@@ -329,12 +488,9 @@ function PricingSnapshot() {
           ))}
         </ul>
         <div className="flex items-center justify-between gap-4 border-t bg-muted/30 px-6 py-4">
-          <p className="text-sm text-muted-foreground">
-            Tarifs indicatifs — votre laboratoire partenaire affiche ses prix
-            définitifs.
-          </p>
+          <p className="text-sm text-muted-foreground">{s.pr_note}</p>
           <Button asChild variant="outline" size="sm">
-            <Link to="/signup">Voir le catalogue complet</Link>
+            <Link to="/signup">{s.pr_cta}</Link>
           </Button>
         </div>
       </div>
@@ -344,31 +500,21 @@ function PricingSnapshot() {
 
 /* ------------------------ SOCIAL PROOF ------------------------ */
 function SocialProof() {
+  const s = useStr();
   return (
     <section className="border-t bg-muted/40">
       <div className="container mx-auto px-4 py-20">
-        <SectionHeader
-          eyebrow="Ils nous font confiance"
-          title="La voix des patients et des soignants"
-        />
+        <SectionHeader eyebrow={s.sp_eyebrow} title={s.sp_title} />
         <div className="mx-auto mt-12 grid max-w-5xl gap-6 md:grid-cols-2">
-          <Testimonial
-            quote="MediLink a transformé l'organisation de mon cabinet : agenda, dossiers et facturation laboratoire dans un seul outil. Je gagne au moins 5 heures par semaine."
-            name="Dr. Amina K."
-            role="Médecin généraliste"
-          />
-          <Testimonial
-            quote="J'ai pu réserver une analyse, voir le prix et recevoir mes résultats sans me déplacer. Et un transport a été organisé pour ma mère en quelques minutes."
-            name="Yacine B."
-            role="Patient"
-          />
+          <Testimonial quote={s.sp_q1} name={s.sp_n1} role={s.sp_r1} />
+          <Testimonial quote={s.sp_q2} name={s.sp_n2} role={s.sp_r2} />
         </div>
 
         <div className="mx-auto mt-12 grid max-w-5xl grid-cols-2 gap-4 md:grid-cols-4">
-          <TrustBadge icon={ShieldCheck} label="Conforme HIPAA" />
-          <TrustBadge icon={Lock} label="Données chiffrées" />
-          <TrustBadge icon={Clock} label="Support 24/7" />
-          <TrustBadge icon={Activity} label="Disponibilité 99,9%" />
+          <TrustBadge icon={ShieldCheck} label={s.badge_hipaa} />
+          <TrustBadge icon={Lock} label={s.badge_encrypted} />
+          <TrustBadge icon={Clock} label={s.badge_support} />
+          <TrustBadge icon={Activity} label={s.tb_uptime} />
         </div>
       </div>
     </section>
@@ -416,6 +562,7 @@ function TrustBadge({
 
 /* ---------------------------- FOOTER -------------------------- */
 function SiteFooter() {
+  const s = useStr();
   return (
     <footer className="border-t bg-card">
       {/* Emergency band */}
@@ -423,14 +570,14 @@ function SiteFooter() {
         <div className="container mx-auto flex flex-col items-center justify-between gap-3 px-4 py-3 text-sm sm:flex-row">
           <div className="inline-flex items-center gap-2 font-semibold">
             <Ambulance className="h-4 w-4" />
-            Urgences 24/7
+            {s.fo_emergency}
           </div>
           <a
             href="tel:14"
             className="inline-flex items-center gap-2 rounded-md bg-background/10 px-3 py-1.5 font-semibold transition hover:bg-background/20"
           >
             <Phone className="h-4 w-4" />
-            Appeler le 14 — SAMU
+            {s.fo_call}
           </a>
         </div>
       </div>
@@ -443,10 +590,7 @@ function SiteFooter() {
             </div>
             <span className="text-lg font-semibold">{PLATFORM_NAME}</span>
           </div>
-          <p className="mt-3 text-sm text-muted-foreground">
-            La plateforme de santé tout-en-un pour patients, médecins et
-            laboratoires.
-          </p>
+          <p className="mt-3 text-sm text-muted-foreground">{s.fo_tagline}</p>
           <div className="mt-5 flex flex-col gap-2">
             <a
               href="#"
@@ -464,37 +608,37 @@ function SiteFooter() {
         </div>
 
         <FooterCol
-          title="Plateforme"
+          title={s.fo_platform}
           links={[
-            { label: "Fonctionnalités", href: "#" },
-            { label: "Tarifs labo", href: "#" },
-            { label: "Pour médecins", href: "/signup" },
-            { label: "Pour laboratoires", href: "/signup" },
+            { label: s.fo_l_features, href: "#" },
+            { label: s.fo_l_pricing, href: "#" },
+            { label: s.fo_l_doctors, href: "/signup" },
+            { label: s.fo_l_labs, href: "/signup" },
           ]}
         />
         <FooterCol
-          title="Société"
+          title={s.fo_company}
           links={[
-            { label: "À propos", href: "#" },
-            { label: "Carrières", href: "#" },
-            { label: "Blog santé", href: "#" },
-            { label: "Contact", href: "#" },
+            { label: s.fo_l_about, href: "#" },
+            { label: s.fo_l_careers, href: "#" },
+            { label: s.fo_l_blog, href: "#" },
+            { label: s.fo_l_contact, href: "#" },
           ]}
         />
         <FooterCol
-          title="Légal"
+          title={s.fo_legal}
           links={[
-            { label: "Confidentialité", href: "#" },
-            { label: "CGU", href: "#" },
-            { label: "Sécurité", href: "#" },
-            { label: "Cookies", href: "#" },
+            { label: s.fo_l_privacy, href: "#" },
+            { label: s.fo_l_tos, href: "#" },
+            { label: s.fo_l_security, href: "#" },
+            { label: s.fo_l_cookies, href: "#" },
           ]}
         />
       </div>
 
       <div className="border-t">
         <div className="container mx-auto flex flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-muted-foreground sm:flex-row">
-          <span>© {new Date().getFullYear()} {PLATFORM_NAME}. Tous droits réservés.</span>
+          <span>© {new Date().getFullYear()} {PLATFORM_NAME}. {s.fo_rights}</span>
           <span>العربية / Français</span>
         </div>
       </div>
