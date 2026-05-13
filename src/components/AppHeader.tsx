@@ -15,6 +15,7 @@ import {
   FileText,
   Tag,
   Code2,
+  Truck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -56,6 +57,15 @@ export function AppHeader() {
         </Link>
       </Button>
     </>
+  );
+
+  const suppliersLink = (isLab || isAdmin || isDoctor) && (
+    <Button asChild variant="ghost" size="sm">
+      <Link to="/suppliers">
+        <Truck className="h-4 w-4" />
+        {t("suppliers")}
+      </Link>
+    </Button>
   );
 
   const doctorLinks = (
@@ -128,6 +138,12 @@ export function AppHeader() {
           {t("label_templates")}
         </Link>
       </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/admin/suppliers">
+          <Truck className="h-4 w-4" />
+          {t("manage_suppliers")}
+        </Link>
+      </Button>
     </>
   );
 
@@ -144,6 +160,7 @@ export function AppHeader() {
             {isDoctor && doctorLinks}
             {isPatient && patientLinks}
             {labLinks}
+            {suppliersLink}
             {adminLinks}
           </nav>
         )}
