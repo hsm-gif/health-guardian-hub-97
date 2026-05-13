@@ -116,6 +116,18 @@ export function AppHeader() {
           {t("admin_pricing")}
         </Link>
       </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/admin/billing-codes">
+          <Code2 className="h-4 w-4" />
+          {t("billing_codes")}
+        </Link>
+      </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/admin/label-templates">
+          <Tag className="h-4 w-4" />
+          {t("label_templates")}
+        </Link>
+      </Button>
     </>
   );
 
