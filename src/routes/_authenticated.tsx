@@ -18,6 +18,11 @@ const PATIENT_ALLOWED = [
   "/change-password",
 ];
 
+const LAB_TECH_ALLOWED = [
+  "/lab",
+  "/change-password",
+];
+
 const DOCTOR_ONLY_PREFIXES = [
   "/dashboard",
   "/patients",
