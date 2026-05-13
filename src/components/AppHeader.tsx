@@ -138,6 +138,12 @@ export function AppHeader() {
           {t("label_templates")}
         </Link>
       </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/admin/suppliers">
+          <Truck className="h-4 w-4" />
+          {t("manage_suppliers")}
+        </Link>
+      </Button>
     </>
   );
 
