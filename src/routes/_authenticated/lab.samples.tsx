@@ -407,6 +407,71 @@ function LabSamplesPage() {
           </p>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={newPatientOpen} onOpenChange={setNewPatientOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Nouveau patient</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>Nom complet *</Label>
+              <Input
+                value={newPatient.full_name}
+                onChange={(e) => setNewPatient({ ...newPatient, full_name: e.target.value })}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Téléphone</Label>
+                <Input
+                  value={newPatient.phone}
+                  onChange={(e) => setNewPatient({ ...newPatient, phone: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Date de naissance</Label>
+                <Input
+                  type="date"
+                  value={newPatient.date_of_birth}
+                  onChange={(e) => setNewPatient({ ...newPatient, date_of_birth: e.target.value })}
+                />
+              </div>
+            </div>
+            <div>
+              <Label>Genre</Label>
+              <Select
+                value={newPatient.gender}
+                onValueChange={(v) => setNewPatient({ ...newPatient, gender: v })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="--" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="male">Homme</SelectItem>
+                  <SelectItem value="female">Femme</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Adresse</Label>
+              <Textarea
+                value={newPatient.address}
+                onChange={(e) => setNewPatient({ ...newPatient, address: e.target.value })}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setNewPatientOpen(false)}>
+              {t("cancel")}
+            </Button>
+            <Button onClick={createPatient} disabled={savingPatient}>
+              {savingPatient && <Loader2 className="h-4 w-4 animate-spin" />}
+              {t("save")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
