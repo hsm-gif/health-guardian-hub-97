@@ -59,6 +59,15 @@ export function AppHeader() {
     </>
   );
 
+  const suppliersLink = (isLab || isAdmin || isDoctor) && (
+    <Button asChild variant="ghost" size="sm">
+      <Link to="/suppliers">
+        <Truck className="h-4 w-4" />
+        {t("suppliers")}
+      </Link>
+    </Button>
+  );
+
   const doctorLinks = (
     <>
       <Button asChild variant="ghost" size="sm">
