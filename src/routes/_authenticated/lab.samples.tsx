@@ -1,0 +1,311 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { TestTube, QrCode, Printer, Plus, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
+import {
+  generateLabelPdf,
+  qrDataUrl,
+  downloadBlob,
+  newSampleCode,
+  type LabelTemplate,
+} from "@/lib/lab-pdf";
+
+export const Route = createFileRoute("/_authenticated/lab/samples")({
+  component: LabSamplesPage,
+});
+
+type Sample = {
+  id: string;
+  sample_code: string;
+  patient_name: string;
+  patient_id: string | null;
+  test_type: string;
+  tube_color: string | null;
+  urgency: string;
+  status: string;
+  collected_at: string;
+  notes: string | null;
+};
+
+const STATUS_VARIANT: Record<string, "default" | "secondary" | "outline" | "destructive"> = {
+  collected: "secondary",
+  processing: "default",
+  completed: "outline",
+  rejected: "destructive",
+};
+
+function LabSamplesPage() {
+  const { t } = useI18n();
+  const { user } = useAuth();
+  const [samples, setSamples] = useState<Sample[]>([]);
+  const [templates, setTemplates] = useState<LabelTemplate[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [qrFor, setQrFor] = useState<Sample | null>(null);
+  const [qrImage, setQrImage] = useState<string>("");
+
+  const [form, setForm] = useState({
+    patient_name: "",
+    test_type: "Biochimie",
+    tube_color: "Rouge",
+    urgency: "normal",
+    notes: "",
+  });
+  const [saving, setSaving] = useState(false);
+
+  const load = async () => {
+    setLoading(true);
+    const [{ data: s }, { data: tpl }] = await Promise.all([
+      supabase.from("lab_samples").select("*").order("created_at", { ascending: false }).limit(200),
+      supabase.from("label_templates").select("*").eq("active", true),
+    ]);
+    setSamples((s ?? []) as Sample[]);
+    setTemplates((tpl ?? []) as unknown as LabelTemplate[]);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const defaultTemplate = useMemo(
+    () => templates.find((t) => (t as any).is_default) ?? templates[0],
+    [templates],
+  );
+
+  const create = async () => {
+    if (!form.patient_name.trim() || !form.test_type.trim()) {
+      toast.error("Patient et type d'analyse requis");
+      return;
+    }
+    setSaving(true);
+    const { error } = await supabase.from("lab_samples").insert({
+      sample_code: newSampleCode(),
+      patient_name: form.patient_name.trim(),
+      test_type: form.test_type,
+      tube_color: form.tube_color,
+      urgency: form.urgency,
+      notes: form.notes || null,
+      technician_id: user?.id ?? null,
+    });
+    setSaving(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Prélèvement enregistré");
+    setOpen(false);
+    setForm({ patient_name: "", test_type: "Biochimie", tube_color: "Rouge", urgency: "normal", notes: "" });
+    load();
+  };
+
+  const printLabel = async (s: Sample) => {
+    if (!defaultTemplate) {
+      toast.error("Aucun modèle d'étiquette actif");
+      return;
+    }
+    const blob = await generateLabelPdf(defaultTemplate, s);
+    downloadBlob(blob, `label-${s.sample_code}.pdf`);
+  };
+
+  const showQr = async (s: Sample) => {
+    setQrFor(s);
+    setQrImage(await qrDataUrl(s.sample_code, 300));
+  };
+
+  const updateStatus = async (id: string, status: string) => {
+    const { error } = await supabase.from("lab_samples").update({ status }).eq("id", id);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    load();
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="flex items-center gap-2 text-2xl font-bold">
+            <TestTube className="h-6 w-6 text-primary" /> {t("lab_samples")}
+          </h1>
+          <p className="text-sm text-muted-foreground">Prélèvements & QR codes</p>
+        </div>
+        <Button onClick={() => setOpen(true)}>
+          <Plus className="h-4 w-4" /> {t("new_sample")}
+        </Button>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">{samples.length} prélèvement(s)</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
+          ) : samples.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">{t("no_samples")}</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("sample_code")}</TableHead>
+                  <TableHead>{t("patient_name")}</TableHead>
+                  <TableHead>{t("test_type")}</TableHead>
+                  <TableHead>{t("urgency")}</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {samples.map((s) => (
+                  <TableRow key={s.id}>
+                    <TableCell className="font-mono text-xs">{s.sample_code}</TableCell>
+                    <TableCell>{s.patient_name}</TableCell>
+                    <TableCell>{s.test_type}</TableCell>
+                    <TableCell>
+                      <Badge variant={s.urgency === "urgent" ? "destructive" : "secondary"}>
+                        {t(s.urgency as any)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Select value={s.status} onValueChange={(v) => updateStatus(s.id, v)}>
+                        <SelectTrigger className="h-8 w-32">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="collected">{t("collected")}</SelectItem>
+                          <SelectItem value="processing">{t("processing")}</SelectItem>
+                          <SelectItem value="completed">{t("completed")}</SelectItem>
+                          <SelectItem value="rejected">{t("rejected")}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </TableCell>
+                    <TableCell className="space-x-1 text-right">
+                      <Button size="sm" variant="ghost" onClick={() => showQr(s)}>
+                        <QrCode className="h-4 w-4" />
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => printLabel(s)}>
+                        <Printer className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("new_sample")}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>{t("patient_name")}</Label>
+              <Input
+                value={form.patient_name}
+                onChange={(e) => setForm({ ...form, patient_name: e.target.value })}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>{t("test_type")}</Label>
+                <Select value={form.test_type} onValueChange={(v) => setForm({ ...form, test_type: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Biochimie">Biochimie</SelectItem>
+                    <SelectItem value="Hématologie">Hématologie</SelectItem>
+                    <SelectItem value="Sérologie">Sérologie</SelectItem>
+                    <SelectItem value="PCR">PCR</SelectItem>
+                    <SelectItem value="Hormonologie">Hormonologie</SelectItem>
+                    <SelectItem value="Microbiologie">Microbiologie</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>{t("tube_color")}</Label>
+                <Select value={form.tube_color} onValueChange={(v) => setForm({ ...form, tube_color: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Rouge">Rouge (sec)</SelectItem>
+                    <SelectItem value="Violet">Violet (EDTA)</SelectItem>
+                    <SelectItem value="Vert">Vert (Héparine)</SelectItem>
+                    <SelectItem value="Bleu">Bleu (Citrate)</SelectItem>
+                    <SelectItem value="Gris">Gris (Fluorure)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div>
+              <Label>{t("urgency")}</Label>
+              <Select value={form.urgency} onValueChange={(v) => setForm({ ...form, urgency: v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="normal">{t("normal")}</SelectItem>
+                  <SelectItem value="urgent">{t("urgent")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>{t("notes")}</Label>
+              <Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setOpen(false)}>{t("cancel")}</Button>
+            <Button onClick={create} disabled={saving}>
+              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+              {t("save")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!qrFor} onOpenChange={(o) => !o && setQrFor(null)}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{qrFor?.sample_code}</DialogTitle>
+          </DialogHeader>
+          {qrImage && <img src={qrImage} alt="QR" className="mx-auto" />}
+          <p className="text-center text-sm text-muted-foreground">
+            {qrFor?.patient_name} — {qrFor?.test_type}
+          </p>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
