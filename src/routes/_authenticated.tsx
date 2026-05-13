@@ -20,6 +20,7 @@ const PATIENT_ALLOWED = [
 
 const LAB_TECH_ALLOWED = [
   "/lab",
+  "/suppliers",
   "/change-password",
 ];
 
