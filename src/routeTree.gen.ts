@@ -28,6 +28,7 @@ import { Route as AuthenticatedLabInvoicesRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAdminPricingRouteImport } from './routes/_authenticated/admin.pricing'
 import { Route as AuthenticatedAdminDoctorsRouteImport } from './routes/_authenticated/admin.doctors'
 import { Route as AuthenticatedAdminDiseasesRouteImport } from './routes/_authenticated/admin.diseases'
+import { Route as AuthenticatedAdminBillingCodesRouteImport } from './routes/_authenticated/admin.billing-codes'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -130,6 +131,12 @@ const AuthenticatedAdminDiseasesRoute =
     path: '/admin/diseases',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminBillingCodesRoute =
+  AuthenticatedAdminBillingCodesRouteImport.update({
+    id: '/admin/billing-codes',
+    path: '/admin/billing-codes',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/patient': typeof AuthenticatedPatientRoute
   '/patients': typeof AuthenticatedPatientsRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
+  '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
@@ -163,6 +171,7 @@ export interface FileRoutesByTo {
   '/patient': typeof AuthenticatedPatientRoute
   '/patients': typeof AuthenticatedPatientsRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
+  '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
@@ -185,6 +194,7 @@ export interface FileRoutesById {
   '/_authenticated/patient': typeof AuthenticatedPatientRoute
   '/_authenticated/patients': typeof AuthenticatedPatientsRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
+  '/_authenticated/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/_authenticated/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/_authenticated/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/_authenticated/admin/pricing': typeof AuthenticatedAdminPricingRoute
@@ -207,6 +217,7 @@ export interface FileRouteTypes {
     | '/patient'
     | '/patients'
     | '/book/$doctorId'
+    | '/admin/billing-codes'
     | '/admin/diseases'
     | '/admin/doctors'
     | '/admin/pricing'
@@ -227,6 +238,7 @@ export interface FileRouteTypes {
     | '/patient'
     | '/patients'
     | '/book/$doctorId'
+    | '/admin/billing-codes'
     | '/admin/diseases'
     | '/admin/doctors'
     | '/admin/pricing'
@@ -248,6 +260,7 @@ export interface FileRouteTypes {
     | '/_authenticated/patient'
     | '/_authenticated/patients'
     | '/book/$doctorId'
+    | '/_authenticated/admin/billing-codes'
     | '/_authenticated/admin/diseases'
     | '/_authenticated/admin/doctors'
     | '/_authenticated/admin/pricing'
@@ -402,6 +415,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminDiseasesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/billing-codes': {
+      id: '/_authenticated/admin/billing-codes'
+      path: '/admin/billing-codes'
+      fullPath: '/admin/billing-codes'
+      preLoaderRoute: typeof AuthenticatedAdminBillingCodesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
@@ -411,6 +431,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedPatientRoute: typeof AuthenticatedPatientRoute
   AuthenticatedPatientsRoute: typeof AuthenticatedPatientsRoute
+  AuthenticatedAdminBillingCodesRoute: typeof AuthenticatedAdminBillingCodesRoute
   AuthenticatedAdminDiseasesRoute: typeof AuthenticatedAdminDiseasesRoute
   AuthenticatedAdminDoctorsRoute: typeof AuthenticatedAdminDoctorsRoute
   AuthenticatedAdminPricingRoute: typeof AuthenticatedAdminPricingRoute
@@ -426,6 +447,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedPatientRoute: AuthenticatedPatientRoute,
   AuthenticatedPatientsRoute: AuthenticatedPatientsRoute,
+  AuthenticatedAdminBillingCodesRoute: AuthenticatedAdminBillingCodesRoute,
   AuthenticatedAdminDiseasesRoute: AuthenticatedAdminDiseasesRoute,
   AuthenticatedAdminDoctorsRoute: AuthenticatedAdminDoctorsRoute,
   AuthenticatedAdminPricingRoute: AuthenticatedAdminPricingRoute,
