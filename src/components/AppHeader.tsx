@@ -143,6 +143,7 @@ export function AppHeader() {
           <nav className="hidden items-center gap-1 md:flex">
             {isDoctor && doctorLinks}
             {isPatient && patientLinks}
+            {labLinks}
             {adminLinks}
           </nav>
         )}
