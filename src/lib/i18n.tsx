@@ -321,7 +321,7 @@ const ar: Dict = {
   height_mm: "الارتفاع (مم)",
   default_template: "نموذج افتراضي",
   fields: "الحقول",
-  preview: "معاينة",
+  label_preview: "معاينة الملصق",
   patient_unlinked: "بدون ربط مريض",
 };
 
