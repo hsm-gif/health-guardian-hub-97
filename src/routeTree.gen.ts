@@ -16,6 +16,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BookDoctorIdRouteImport } from './routes/book.$doctorId'
+import { Route as AuthenticatedSuppliersRouteImport } from './routes/_authenticated/suppliers'
 import { Route as AuthenticatedPatientsRouteImport } from './routes/_authenticated/patients'
 import { Route as AuthenticatedPatientRouteImport } from './routes/_authenticated/patient'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -25,6 +26,7 @@ import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/
 import { Route as AuthenticatedPatientsIdRouteImport } from './routes/_authenticated/patients_.$id'
 import { Route as AuthenticatedLabSamplesRouteImport } from './routes/_authenticated/lab.samples'
 import { Route as AuthenticatedLabInvoicesRouteImport } from './routes/_authenticated/lab.invoices'
+import { Route as AuthenticatedAdminSuppliersRouteImport } from './routes/_authenticated/admin.suppliers'
 import { Route as AuthenticatedAdminPricingRouteImport } from './routes/_authenticated/admin.pricing'
 import { Route as AuthenticatedAdminLabelTemplatesRouteImport } from './routes/_authenticated/admin.label-templates'
 import { Route as AuthenticatedAdminDoctorsRouteImport } from './routes/_authenticated/admin.doctors'
@@ -64,6 +66,11 @@ const BookDoctorIdRoute = BookDoctorIdRouteImport.update({
   id: '/book/$doctorId',
   path: '/book/$doctorId',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedSuppliersRoute = AuthenticatedSuppliersRouteImport.update({
+  id: '/suppliers',
+  path: '/suppliers',
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedPatientsRoute = AuthenticatedPatientsRouteImport.update({
   id: '/patients',
@@ -114,6 +121,12 @@ const AuthenticatedLabInvoicesRoute =
     path: '/lab/invoices',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminSuppliersRoute =
+  AuthenticatedAdminSuppliersRouteImport.update({
+    id: '/admin/suppliers',
+    path: '/admin/suppliers',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminPricingRoute =
   AuthenticatedAdminPricingRouteImport.update({
     id: '/admin/pricing',
@@ -156,12 +169,14 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/patient': typeof AuthenticatedPatientRoute
   '/patients': typeof AuthenticatedPatientsRoute
+  '/suppliers': typeof AuthenticatedSuppliersRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
+  '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
@@ -178,12 +193,14 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/patient': typeof AuthenticatedPatientRoute
   '/patients': typeof AuthenticatedPatientsRoute
+  '/suppliers': typeof AuthenticatedSuppliersRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
+  '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
@@ -202,12 +219,14 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/patient': typeof AuthenticatedPatientRoute
   '/_authenticated/patients': typeof AuthenticatedPatientsRoute
+  '/_authenticated/suppliers': typeof AuthenticatedSuppliersRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/_authenticated/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/_authenticated/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/_authenticated/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/_authenticated/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/_authenticated/admin/pricing': typeof AuthenticatedAdminPricingRoute
+  '/_authenticated/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/_authenticated/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/_authenticated/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/_authenticated/patients_/$id': typeof AuthenticatedPatientsIdRoute
@@ -226,12 +245,14 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/patient'
     | '/patients'
+    | '/suppliers'
     | '/book/$doctorId'
     | '/admin/billing-codes'
     | '/admin/diseases'
     | '/admin/doctors'
     | '/admin/label-templates'
     | '/admin/pricing'
+    | '/admin/suppliers'
     | '/lab/invoices'
     | '/lab/samples'
     | '/patients/$id'
@@ -248,12 +269,14 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/patient'
     | '/patients'
+    | '/suppliers'
     | '/book/$doctorId'
     | '/admin/billing-codes'
     | '/admin/diseases'
     | '/admin/doctors'
     | '/admin/label-templates'
     | '/admin/pricing'
+    | '/admin/suppliers'
     | '/lab/invoices'
     | '/lab/samples'
     | '/patients/$id'
@@ -271,12 +294,14 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/patient'
     | '/_authenticated/patients'
+    | '/_authenticated/suppliers'
     | '/book/$doctorId'
     | '/_authenticated/admin/billing-codes'
     | '/_authenticated/admin/diseases'
     | '/_authenticated/admin/doctors'
     | '/_authenticated/admin/label-templates'
     | '/_authenticated/admin/pricing'
+    | '/_authenticated/admin/suppliers'
     | '/_authenticated/lab/invoices'
     | '/_authenticated/lab/samples'
     | '/_authenticated/patients_/$id'
@@ -344,6 +369,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookDoctorIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/suppliers': {
+      id: '/_authenticated/suppliers'
+      path: '/suppliers'
+      fullPath: '/suppliers'
+      preLoaderRoute: typeof AuthenticatedSuppliersRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/patients': {
       id: '/_authenticated/patients'
       path: '/patients'
@@ -407,6 +439,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLabInvoicesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/suppliers': {
+      id: '/_authenticated/admin/suppliers'
+      path: '/admin/suppliers'
+      fullPath: '/admin/suppliers'
+      preLoaderRoute: typeof AuthenticatedAdminSuppliersRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/pricing': {
       id: '/_authenticated/admin/pricing'
       path: '/admin/pricing'
@@ -451,11 +490,13 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedPatientRoute: typeof AuthenticatedPatientRoute
   AuthenticatedPatientsRoute: typeof AuthenticatedPatientsRoute
+  AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRoute
   AuthenticatedAdminBillingCodesRoute: typeof AuthenticatedAdminBillingCodesRoute
   AuthenticatedAdminDiseasesRoute: typeof AuthenticatedAdminDiseasesRoute
   AuthenticatedAdminDoctorsRoute: typeof AuthenticatedAdminDoctorsRoute
   AuthenticatedAdminLabelTemplatesRoute: typeof AuthenticatedAdminLabelTemplatesRoute
   AuthenticatedAdminPricingRoute: typeof AuthenticatedAdminPricingRoute
+  AuthenticatedAdminSuppliersRoute: typeof AuthenticatedAdminSuppliersRoute
   AuthenticatedLabInvoicesRoute: typeof AuthenticatedLabInvoicesRoute
   AuthenticatedLabSamplesRoute: typeof AuthenticatedLabSamplesRoute
   AuthenticatedPatientsIdRoute: typeof AuthenticatedPatientsIdRoute
@@ -468,11 +509,13 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedPatientRoute: AuthenticatedPatientRoute,
   AuthenticatedPatientsRoute: AuthenticatedPatientsRoute,
+  AuthenticatedSuppliersRoute: AuthenticatedSuppliersRoute,
   AuthenticatedAdminBillingCodesRoute: AuthenticatedAdminBillingCodesRoute,
   AuthenticatedAdminDiseasesRoute: AuthenticatedAdminDiseasesRoute,
   AuthenticatedAdminDoctorsRoute: AuthenticatedAdminDoctorsRoute,
   AuthenticatedAdminLabelTemplatesRoute: AuthenticatedAdminLabelTemplatesRoute,
   AuthenticatedAdminPricingRoute: AuthenticatedAdminPricingRoute,
+  AuthenticatedAdminSuppliersRoute: AuthenticatedAdminSuppliersRoute,
   AuthenticatedLabInvoicesRoute: AuthenticatedLabInvoicesRoute,
   AuthenticatedLabSamplesRoute: AuthenticatedLabSamplesRoute,
   AuthenticatedPatientsIdRoute: AuthenticatedPatientsIdRoute,
@@ -496,3 +539,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
