@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Public read social media" ON storage.objects;

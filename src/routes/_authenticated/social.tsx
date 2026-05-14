@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import {
@@ -13,6 +13,9 @@ import {
   ShieldCheck,
   EyeOff,
   Loader2,
+  ImagePlus,
+  X,
+  MessageCircle,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -31,6 +34,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -52,6 +56,7 @@ type Post = {
   treated_at: string | null;
   tags: string[];
   parent_id: string | null;
+  image_url: string | null;
   created_at: string;
 };
 
@@ -69,6 +74,18 @@ const REACTIONS = [
   { key: "treated", icon: CheckCircle2, color: "text-emerald-500", label: "Treated" },
 ] as const;
 
+async function uploadImage(userId: string, file: File): Promise<string> {
+  const ext = file.name.split(".").pop() || "jpg";
+  const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+  const { error } = await supabase.storage.from("social-media").upload(path, file, {
+    cacheControl: "3600",
+    upsert: false,
+  });
+  if (error) throw error;
+  const { data } = supabase.storage.from("social-media").getPublicUrl(path);
+  return data.publicUrl;
+}
+
 function SocialFeedPage() {
   const { lang } = useI18n();
   const { user, roles } = useAuth();
@@ -79,6 +96,10 @@ function SocialFeedPage() {
   const [audience, setAudience] = useState<Audience>("public");
   const [anonymous, setAnonymous] = useState(false);
   const [sickSeverity, setSickSeverity] = useState(0);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [openComments, setOpenComments] = useState<Record<string, boolean>>({});
 
   const postsQuery = useQuery({
     queryKey: ["social_posts"],
@@ -112,19 +133,35 @@ function SocialFeedPage() {
     },
   });
 
-  const authorIds = useMemo(
-    () => Array.from(new Set((postsQuery.data ?? []).map((p) => p.author_id))),
-    [postsQuery.data],
-  );
+  const commentsQuery = useQuery({
+    queryKey: ["social_comments", postIds],
+    enabled: postIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("social_posts")
+        .select("*")
+        .in("parent_id", postIds)
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as Post[];
+    },
+  });
+
+  const allAuthorIds = useMemo(() => {
+    const set = new Set<string>();
+    for (const p of postsQuery.data ?? []) set.add(p.author_id);
+    for (const c of commentsQuery.data ?? []) set.add(c.author_id);
+    return Array.from(set);
+  }, [postsQuery.data, commentsQuery.data]);
 
   const profilesQuery = useQuery({
-    queryKey: ["social_profiles", authorIds],
-    enabled: authorIds.length > 0,
+    queryKey: ["social_profiles", allAuthorIds],
+    enabled: allAuthorIds.length > 0,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
         .select("id, full_name, specialty")
-        .in("id", authorIds);
+        .in("id", allAuthorIds);
       if (error) throw error;
       const map: Record<string, { full_name: string | null; specialty: string | null }> = {};
       for (const p of data ?? []) map[p.id] = { full_name: p.full_name, specialty: p.specialty };
@@ -132,23 +169,47 @@ function SocialFeedPage() {
     },
   });
 
+  const onPickImage = (file: File | null) => {
+    if (!file) {
+      setImageFile(null);
+      setImagePreview(null);
+      return;
+    }
+    if (!file.type.startsWith("image/")) {
+      toast.error(lang === "ar" ? "يجب أن تكون صورة" : "Must be an image");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error(lang === "ar" ? "الحد الأقصى 5 ميجا" : "Max size 5MB");
+      return;
+    }
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  };
+
   const createPost = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error("Not signed in");
       const trimmed = content.trim();
-      if (!trimmed) throw new Error("Empty");
+      if (!trimmed && !imageFile) throw new Error("Empty");
+      let image_url: string | null = null;
+      if (imageFile) image_url = await uploadImage(user.id, imageFile);
       const { error } = await supabase.from("social_posts").insert({
         author_id: user.id,
         content: trimmed,
         audience,
         is_anonymous: anonymous,
         sick_severity: sickSeverity,
+        image_url,
       });
       if (error) throw error;
     },
     onSuccess: () => {
       setContent("");
       setSickSeverity(0);
+      setImageFile(null);
+      setImagePreview(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
       qc.invalidateQueries({ queryKey: ["social_posts"] });
       toast.success(lang === "ar" ? "تم النشر" : "Posted");
     },
@@ -201,6 +262,25 @@ function SocialFeedPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const addComment = useMutation({
+    mutationFn: async ({ postId, text }: { postId: string; text: string }) => {
+      if (!user) throw new Error("Not signed in");
+      const trimmed = text.trim();
+      if (!trimmed) throw new Error("Empty");
+      const { error } = await supabase.from("social_posts").insert({
+        author_id: user.id,
+        content: trimmed,
+        audience: "public",
+        is_anonymous: false,
+        sick_severity: 0,
+        parent_id: postId,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["social_comments"] }),
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const reactionsByPost = useMemo(() => {
     const map: Record<string, Reaction[]> = {};
     for (const r of reactionsQuery.data ?? []) {
@@ -208,6 +288,14 @@ function SocialFeedPage() {
     }
     return map;
   }, [reactionsQuery.data]);
+
+  const commentsByPost = useMemo(() => {
+    const map: Record<string, Post[]> = {};
+    for (const c of commentsQuery.data ?? []) {
+      if (c.parent_id) (map[c.parent_id] ||= []).push(c);
+    }
+    return map;
+  }, [commentsQuery.data]);
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
@@ -225,7 +313,43 @@ function SocialFeedPage() {
             maxLength={1000}
             rows={3}
           />
+
+          {imagePreview && (
+            <div className="relative inline-block">
+              <img
+                src={imagePreview}
+                alt="preview"
+                className="max-h-64 rounded-lg border"
+              />
+              <button
+                type="button"
+                onClick={() => onPickImage(null)}
+                className="absolute right-2 top-2 rounded-full bg-background/90 p-1 shadow"
+                aria-label="remove"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center gap-3">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => onPickImage(e.target.files?.[0] ?? null)}
+            />
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <ImagePlus className="h-4 w-4" />
+              {lang === "ar" ? "صورة" : "Image"}
+            </Button>
+
             <Select value={audience} onValueChange={(v) => setAudience(v as Audience)}>
               <SelectTrigger className="h-8 w-auto gap-1 border-dashed text-xs">
                 <SelectValue />
@@ -279,7 +403,7 @@ function SocialFeedPage() {
             <Button
               size="sm"
               onClick={() => createPost.mutate()}
-              disabled={!content.trim() || createPost.isPending}
+              disabled={(!content.trim() && !imageFile) || createPost.isPending}
             >
               {createPost.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -313,6 +437,8 @@ function SocialFeedPage() {
           .slice(0, 2)
           .toUpperCase();
         const reactions = reactionsByPost[post.id] ?? [];
+        const comments = commentsByPost[post.id] ?? [];
+        const showComments = openComments[post.id];
 
         return (
           <Card key={post.id} className={cn(post.treated && "border-emerald-500/50")}>
@@ -355,7 +481,24 @@ function SocialFeedPage() {
                       {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
                     </span>
                   </div>
-                  <p className="mt-2 whitespace-pre-wrap text-sm">{post.content}</p>
+                  {post.content && (
+                    <p className="mt-2 whitespace-pre-wrap text-sm">{post.content}</p>
+                  )}
+                  {post.image_url && (
+                    <a
+                      href={post.image_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-2 block"
+                    >
+                      <img
+                        src={post.image_url}
+                        alt="post"
+                        className="max-h-96 w-full rounded-lg border object-cover"
+                        loading="lazy"
+                      />
+                    </a>
+                  )}
                 </div>
               </div>
 
@@ -388,6 +531,19 @@ function SocialFeedPage() {
                     </button>
                   );
                 })}
+
+                <button
+                  onClick={() =>
+                    setOpenComments((o) => ({ ...o, [post.id]: !o[post.id] }))
+                  }
+                  className="flex items-center gap-1 rounded-full px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  {comments.length > 0 && (
+                    <span className="tabular-nums">{comments.length}</span>
+                  )}
+                </button>
+
                 {isDoctor && !post.treated && post.sick_severity > 0 && (
                   <Button
                     size="sm"
@@ -399,6 +555,52 @@ function SocialFeedPage() {
                   </Button>
                 )}
               </div>
+
+              {/* Comments */}
+              {showComments && (
+                <div className="space-y-3 border-t pt-3">
+                  {comments.map((c) => {
+                    const cp = profilesQuery.data?.[c.author_id];
+                    const cname = cp?.full_name || "Member";
+                    const cinit = cname
+                      .split(" ")
+                      .map((s) => s[0])
+                      .join("")
+                      .slice(0, 2)
+                      .toUpperCase();
+                    return (
+                      <div key={c.id} className="flex items-start gap-2">
+                        <Avatar className="h-7 w-7">
+                          <AvatarFallback className="text-xs">{cinit}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 rounded-lg bg-muted px-3 py-2">
+                          <div className="flex items-center gap-2 text-xs">
+                            <span className="font-semibold">{cname}</span>
+                            <span className="text-muted-foreground">
+                              {formatDistanceToNow(new Date(c.created_at), {
+                                addSuffix: true,
+                              })}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 whitespace-pre-wrap text-sm">{c.content}</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  <CommentComposer
+                    onSubmit={(text) =>
+                      addComment.mutate(
+                        { postId: post.id, text },
+                        { onSuccess: () => undefined },
+                      )
+                    }
+                    pending={addComment.isPending}
+                    placeholder={
+                      lang === "ar" ? "اكتب تعليقاً..." : "Write a comment..."
+                    }
+                  />
+                </div>
+              )}
             </CardContent>
           </Card>
         );
@@ -409,6 +611,42 @@ function SocialFeedPage() {
           {lang === "ar" ? "لا توجد منشورات بعد." : "No posts yet — be the first."}
         </p>
       )}
+    </div>
+  );
+}
+
+function CommentComposer({
+  onSubmit,
+  pending,
+  placeholder,
+}: {
+  onSubmit: (text: string) => void;
+  pending: boolean;
+  placeholder: string;
+}) {
+  const [text, setText] = useState("");
+  const submit = () => {
+    if (!text.trim()) return;
+    onSubmit(text);
+    setText("");
+  };
+  return (
+    <div className="flex items-center gap-2">
+      <Input
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={placeholder}
+        maxLength={500}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            submit();
+          }
+        }}
+      />
+      <Button size="sm" onClick={submit} disabled={!text.trim() || pending}>
+        {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+      </Button>
     </div>
   );
 }

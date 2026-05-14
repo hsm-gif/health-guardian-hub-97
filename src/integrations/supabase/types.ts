@@ -1005,6 +1005,7 @@ export type Database = {
           content: string
           created_at: string
           id: string
+          image_url: string | null
           is_anonymous: boolean
           parent_id: string | null
           sick_severity: number | null
@@ -1020,6 +1021,7 @@ export type Database = {
           content: string
           created_at?: string
           id?: string
+          image_url?: string | null
           is_anonymous?: boolean
           parent_id?: string | null
           sick_severity?: number | null
@@ -1035,6 +1037,7 @@ export type Database = {
           content?: string
           created_at?: string
           id?: string
+          image_url?: string | null
           is_anonymous?: boolean
           parent_id?: string | null
           sick_severity?: number | null
