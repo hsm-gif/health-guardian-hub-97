@@ -223,6 +223,8 @@ function PatientPortalPage() {
     a.click();
     URL.revokeObjectURL(url);
   };
+
+  const { data: doctorsData } = useQuery({
     queryKey: ["public-doctors"],
     queryFn: () => listDoctors(),
   });
