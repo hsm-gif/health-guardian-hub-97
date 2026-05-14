@@ -610,8 +610,8 @@ function SiteFooter() {
         <FooterCol
           title={s.fo_platform}
           links={[
-            { label: s.fo_l_features, href: "#" },
-            { label: s.fo_l_pricing, href: "#" },
+            { label: s.fo_l_features, href: "/#features" },
+            { label: s.fo_l_pricing, href: "/pricing" },
             { label: s.fo_l_doctors, href: "/signup" },
             { label: s.fo_l_labs, href: "/signup" },
           ]}
@@ -619,19 +619,19 @@ function SiteFooter() {
         <FooterCol
           title={s.fo_company}
           links={[
-            { label: s.fo_l_about, href: "#" },
-            { label: s.fo_l_careers, href: "#" },
-            { label: s.fo_l_blog, href: "#" },
-            { label: s.fo_l_contact, href: "#" },
+            { label: s.fo_l_about, href: "/about" },
+            { label: s.fo_l_careers, href: "/about" },
+            { label: s.fo_l_blog, href: "/about" },
+            { label: s.fo_l_contact, href: "/contact" },
           ]}
         />
         <FooterCol
           title={s.fo_legal}
           links={[
-            { label: s.fo_l_privacy, href: "#" },
-            { label: s.fo_l_tos, href: "#" },
-            { label: s.fo_l_security, href: "#" },
-            { label: s.fo_l_cookies, href: "#" },
+            { label: s.fo_l_privacy, href: "/legal/privacy" },
+            { label: s.fo_l_tos, href: "/legal/terms" },
+            { label: s.fo_l_security, href: "/legal/privacy" },
+            { label: s.fo_l_cookies, href: "/legal/privacy" },
           ]}
         />
       </div>
