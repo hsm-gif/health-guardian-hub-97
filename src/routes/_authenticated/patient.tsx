@@ -500,6 +500,110 @@ function PatientPortalPage() {
           )}
         </TabsContent>
 
+        <TabsContent value="lab">
+          {labSamples.length === 0 ? (
+            <Card className="p-6 text-center text-muted-foreground">{t("no_lab_samples")}</Card>
+          ) : (
+            <div className="grid gap-3">
+              {labSamples.map((s: any) => {
+                const statusKey = `status_${s.status}` as any;
+                const statusLabel = t(statusKey) === statusKey ? s.status : t(statusKey);
+                return (
+                  <Card key={s.id} className="p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-semibold">{s.test_type}</p>
+                          <Badge variant="outline">{s.sample_code}</Badge>
+                          <Badge
+                            variant={
+                              s.status === "completed"
+                                ? "default"
+                                : s.status === "rejected"
+                                  ? "destructive"
+                                  : "secondary"
+                            }
+                          >
+                            {statusLabel}
+                          </Badge>
+                          {s.urgency === "urgent" && (
+                            <Badge variant="destructive">{t("urgent")}</Badge>
+                          )}
+                        </div>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {formatDate(s.collected_at, lang)}
+                        </p>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSelectedSample(s)}
+                        >
+                          {t("view_details")}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => downloadSampleReport(s)}
+                        >
+                          <Download className="h-4 w-4" /> {t("download_report")}
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+
+          <Dialog
+            open={!!selectedSample}
+            onOpenChange={(o) => !o && setSelectedSample(null)}
+          >
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{t("sample_details")}</DialogTitle>
+              </DialogHeader>
+              {selectedSample && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label={t("sample_code")} value={selectedSample.sample_code} />
+                  <Field label={t("test_type")} value={selectedSample.test_type} />
+                  <Field label={t("tube_color")} value={selectedSample.tube_color ?? "—"} />
+                  <Field label={t("urgency")} value={t((selectedSample.urgency ?? "normal") as any)} />
+                  <Field
+                    label="Status"
+                    value={
+                      t(`status_${selectedSample.status}` as any) ===
+                      `status_${selectedSample.status}`
+                        ? selectedSample.status
+                        : t(`status_${selectedSample.status}` as any)
+                    }
+                  />
+                  <Field
+                    label={t("collected")}
+                    value={formatDate(selectedSample.collected_at, lang)}
+                  />
+                  {selectedSample.notes && (
+                    <div className="sm:col-span-2">
+                      <Label className="text-xs text-muted-foreground">{t("notes")}</Label>
+                      <p className="font-medium whitespace-pre-wrap">{selectedSample.notes}</p>
+                    </div>
+                  )}
+                  <div className="sm:col-span-2">
+                    <Button
+                      className="w-full"
+                      onClick={() => downloadSampleReport(selectedSample)}
+                    >
+                      <Download className="h-4 w-4" /> {t("download_report")}
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </DialogContent>
+          </Dialog>
+        </TabsContent>
+
         <TabsContent value="files">
           {files.length === 0 ? (
             <Card className="p-6 text-center text-muted-foreground">{t("no_files")}</Card>
