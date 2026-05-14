@@ -390,7 +390,8 @@ function PatientPortalPage() {
           <TabsTrigger value="appointments"><CalendarDays className="h-4 w-4" /> {t("my_appointments")}</TabsTrigger>
           <TabsTrigger value="visits"><Stethoscope className="h-4 w-4" /> {t("my_visits")}</TabsTrigger>
           <TabsTrigger value="prescriptions"><Pill className="h-4 w-4" /> {t("my_prescriptions")}</TabsTrigger>
-          <TabsTrigger value="files"><FlaskConical className="h-4 w-4" /> {t("my_lab_results")}</TabsTrigger>
+          <TabsTrigger value="lab"><FlaskConical className="h-4 w-4" /> {t("my_lab_samples")}</TabsTrigger>
+          <TabsTrigger value="files"><Download className="h-4 w-4" /> {t("documents")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="info">
