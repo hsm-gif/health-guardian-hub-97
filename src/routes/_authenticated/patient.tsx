@@ -18,6 +18,13 @@ import {
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,6 +48,7 @@ import { ServiceRequestSection } from "@/components/patients/ServiceRequestSecti
 import { ClinicMap } from "@/components/ClinicMap";
 import { haversineKm } from "@/lib/distance";
 import { MapPin, ChevronDown, ChevronUp } from "lucide-react";
+import jsPDF from "jspdf";
 
 export const Route = createFileRoute("/_authenticated/patient")({
   component: PatientPortalPage,
@@ -150,6 +158,71 @@ function PatientPortalPage() {
     },
     enabled: !!patientId,
   });
+
+  const { data: labSamples = [] } = useQuery({
+    queryKey: ["patient-lab-samples", patientId],
+    queryFn: async () => {
+      if (!patientId) return [];
+      const { data } = await supabase
+        .from("lab_samples")
+        .select("*")
+        .eq("patient_id", patientId)
+        .order("collected_at", { ascending: false });
+      return data ?? [];
+    },
+    enabled: !!patientId,
+  });
+
+  const [selectedSample, setSelectedSample] = useState<any | null>(null);
+
+  const downloadSampleReport = (s: any) => {
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    const m = 15;
+    let y = m;
+    doc.setFontSize(16);
+    doc.setFont("helvetica", "bold");
+    doc.text("Rapport de Prélèvement / تقرير العينة", m, y);
+    y += 10;
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "normal");
+    const rows: [string, string][] = [
+      [t("sample_code"), s.sample_code ?? "—"],
+      [t("patient_name"), s.patient_name ?? patient?.full_name ?? "—"],
+      [t("test_type"), s.test_type ?? "—"],
+      [t("tube_color"), s.tube_color ?? "—"],
+      [t("urgency"), s.urgency ?? "—"],
+      ["Status", s.status ?? "—"],
+      [
+        t("collected") + " (date)",
+        s.collected_at
+          ? new Date(s.collected_at).toLocaleString("fr-FR")
+          : "—",
+      ],
+    ];
+    for (const [k, v] of rows) {
+      doc.setFont("helvetica", "bold");
+      doc.text(`${k} :`, m, y);
+      doc.setFont("helvetica", "normal");
+      doc.text(String(v), m + 55, y);
+      y += 7;
+    }
+    if (s.notes) {
+      y += 4;
+      doc.setFont("helvetica", "bold");
+      doc.text("Notes :", m, y);
+      y += 6;
+      doc.setFont("helvetica", "normal");
+      const lines = doc.splitTextToSize(s.notes, 180);
+      doc.text(lines, m, y);
+    }
+    const blob = doc.output("blob");
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${s.sample_code || "sample"}.pdf`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const { data: doctorsData } = useQuery({
     queryKey: ["public-doctors"],
@@ -317,7 +390,8 @@ function PatientPortalPage() {
           <TabsTrigger value="appointments"><CalendarDays className="h-4 w-4" /> {t("my_appointments")}</TabsTrigger>
           <TabsTrigger value="visits"><Stethoscope className="h-4 w-4" /> {t("my_visits")}</TabsTrigger>
           <TabsTrigger value="prescriptions"><Pill className="h-4 w-4" /> {t("my_prescriptions")}</TabsTrigger>
-          <TabsTrigger value="files"><FlaskConical className="h-4 w-4" /> {t("my_lab_results")}</TabsTrigger>
+          <TabsTrigger value="lab"><FlaskConical className="h-4 w-4" /> {t("my_lab_samples")}</TabsTrigger>
+          <TabsTrigger value="files"><Download className="h-4 w-4" /> {t("documents")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="info">
@@ -424,6 +498,110 @@ function PatientPortalPage() {
               </p>
             </div>
           )}
+        </TabsContent>
+
+        <TabsContent value="lab">
+          {labSamples.length === 0 ? (
+            <Card className="p-6 text-center text-muted-foreground">{t("no_lab_samples")}</Card>
+          ) : (
+            <div className="grid gap-3">
+              {labSamples.map((s: any) => {
+                const statusKey = `status_${s.status}` as any;
+                const statusLabel = t(statusKey) === statusKey ? s.status : t(statusKey);
+                return (
+                  <Card key={s.id} className="p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-semibold">{s.test_type}</p>
+                          <Badge variant="outline">{s.sample_code}</Badge>
+                          <Badge
+                            variant={
+                              s.status === "completed"
+                                ? "default"
+                                : s.status === "rejected"
+                                  ? "destructive"
+                                  : "secondary"
+                            }
+                          >
+                            {statusLabel}
+                          </Badge>
+                          {s.urgency === "urgent" && (
+                            <Badge variant="destructive">{t("urgent")}</Badge>
+                          )}
+                        </div>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {formatDate(s.collected_at, lang)}
+                        </p>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSelectedSample(s)}
+                        >
+                          {t("view_details")}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => downloadSampleReport(s)}
+                        >
+                          <Download className="h-4 w-4" /> {t("download_report")}
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+
+          <Dialog
+            open={!!selectedSample}
+            onOpenChange={(o) => !o && setSelectedSample(null)}
+          >
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{t("sample_details")}</DialogTitle>
+              </DialogHeader>
+              {selectedSample && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label={t("sample_code")} value={selectedSample.sample_code} />
+                  <Field label={t("test_type")} value={selectedSample.test_type} />
+                  <Field label={t("tube_color")} value={selectedSample.tube_color ?? "—"} />
+                  <Field label={t("urgency")} value={t((selectedSample.urgency ?? "normal") as any)} />
+                  <Field
+                    label="Status"
+                    value={
+                      t(`status_${selectedSample.status}` as any) ===
+                      `status_${selectedSample.status}`
+                        ? selectedSample.status
+                        : t(`status_${selectedSample.status}` as any)
+                    }
+                  />
+                  <Field
+                    label={t("collected")}
+                    value={formatDate(selectedSample.collected_at, lang)}
+                  />
+                  {selectedSample.notes && (
+                    <div className="sm:col-span-2">
+                      <Label className="text-xs text-muted-foreground">{t("notes")}</Label>
+                      <p className="font-medium whitespace-pre-wrap">{selectedSample.notes}</p>
+                    </div>
+                  )}
+                  <div className="sm:col-span-2">
+                    <Button
+                      className="w-full"
+                      onClick={() => downloadSampleReport(selectedSample)}
+                    >
+                      <Download className="h-4 w-4" /> {t("download_report")}
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </DialogContent>
+          </Dialog>
         </TabsContent>
 
         <TabsContent value="files">
