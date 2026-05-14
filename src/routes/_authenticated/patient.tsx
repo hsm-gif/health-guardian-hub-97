@@ -48,6 +48,7 @@ import { ServiceRequestSection } from "@/components/patients/ServiceRequestSecti
 import { ClinicMap } from "@/components/ClinicMap";
 import { haversineKm } from "@/lib/distance";
 import { MapPin, ChevronDown, ChevronUp } from "lucide-react";
+import jsPDF from "jspdf";
 
 export const Route = createFileRoute("/_authenticated/patient")({
   component: PatientPortalPage,
