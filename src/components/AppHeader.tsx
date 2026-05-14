@@ -19,6 +19,7 @@ import {
   UserCircle2,
   Bell,
   KeyRound,
+  MessagesSquare,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -166,6 +167,12 @@ export function AppHeader() {
             {labLinks}
             {suppliersLink}
             {adminLinks}
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/social">
+                <MessagesSquare className="h-4 w-4" />
+                {t("social_feed") || "Social"}
+              </Link>
+            </Button>
           </nav>
         )}
 
