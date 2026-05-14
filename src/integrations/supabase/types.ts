@@ -226,6 +226,24 @@ export type Database = {
         }
         Relationships: []
       }
+      follows: {
+        Row: {
+          created_at: string
+          followee_id: string
+          follower_id: string
+        }
+        Insert: {
+          created_at?: string
+          followee_id: string
+          follower_id: string
+        }
+        Update: {
+          created_at?: string
+          followee_id?: string
+          follower_id?: string
+        }
+        Relationships: []
+      }
       invoice_items: {
         Row: {
           billing_code_id: string | null
@@ -613,6 +631,38 @@ export type Database = {
           },
         ]
       }
+      post_reactions: {
+        Row: {
+          created_at: string
+          id: string
+          post_id: string
+          reaction: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          post_id: string
+          reaction: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          post_id?: string
+          reaction?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_reactions_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "social_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       prescriptions: {
         Row: {
           created_at: string
@@ -944,6 +994,62 @@ export type Database = {
             columns: ["patient_id"]
             isOneToOne: false
             referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_posts: {
+        Row: {
+          audience: string
+          author_id: string
+          content: string
+          created_at: string
+          id: string
+          is_anonymous: boolean
+          parent_id: string | null
+          sick_severity: number | null
+          tags: string[]
+          treated: boolean
+          treated_at: string | null
+          treated_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          audience?: string
+          author_id: string
+          content: string
+          created_at?: string
+          id?: string
+          is_anonymous?: boolean
+          parent_id?: string | null
+          sick_severity?: number | null
+          tags?: string[]
+          treated?: boolean
+          treated_at?: string | null
+          treated_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          audience?: string
+          author_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          is_anonymous?: boolean
+          parent_id?: string | null
+          sick_severity?: number | null
+          tags?: string[]
+          treated?: boolean
+          treated_at?: string | null
+          treated_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_posts_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "social_posts"
             referencedColumns: ["id"]
           },
         ]
