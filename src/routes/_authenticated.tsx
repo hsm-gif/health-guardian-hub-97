@@ -15,12 +15,16 @@ export const Route = createFileRoute("/_authenticated")({
 
 const PATIENT_ALLOWED = [
   "/patient",
+  "/profile",
+  "/notifications",
   "/change-password",
 ];
 
 const LAB_TECH_ALLOWED = [
   "/lab",
   "/suppliers",
+  "/profile",
+  "/notifications",
   "/change-password",
 ];
 
