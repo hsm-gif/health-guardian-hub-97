@@ -302,8 +302,9 @@ function SocialFeedPage() {
   }, [commentsQuery.data]);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      {/* Composer */}
+    <div className="mx-auto flex w-full max-w-6xl gap-6">
+      <div className="flex-1 min-w-0 space-y-4">
+
       <Card>
         <CardContent className="space-y-3 p-4">
           <Textarea
