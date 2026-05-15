@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
@@ -16,6 +16,10 @@ import {
   ImagePlus,
   X,
   MessageCircle,
+  Search,
+  MapPin,
+  Package,
+  Users,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -24,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Select,
   SelectContent,
@@ -298,8 +302,9 @@ function SocialFeedPage() {
   }, [commentsQuery.data]);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      {/* Composer */}
+    <div className="mx-auto flex w-full max-w-6xl gap-6">
+      <div className="flex-1 min-w-0 space-y-4">
+
       <Card>
         <CardContent className="space-y-3 p-4">
           <Textarea
@@ -611,9 +616,184 @@ function SocialFeedPage() {
           {lang === "ar" ? "لا توجد منشورات بعد." : "No posts yet — be the first."}
         </p>
       )}
+      </div>
+      <DirectorySidebar />
     </div>
   );
 }
+
+function DirectorySidebar() {
+  const { lang } = useI18n();
+  const ar = lang === "ar";
+  const [tab, setTab] = useState<"doctors" | "providers">("doctors");
+  const [q, setQ] = useState("");
+
+  const directoryQuery = useQuery({
+    queryKey: ["directory", tab],
+    queryFn: async () => {
+      // Doctors = users with role doctor or clinic_admin
+      // Providers = users with role lab_technician or admin
+      const targetRoles =
+        tab === "doctors" ? ["doctor", "clinic_admin"] : ["lab_technician", "admin"];
+      const { data: roleRows, error: e1 } = await supabase
+        .from("user_roles")
+        .select("user_id, role")
+        .in("role", targetRoles as never);
+      if (e1) throw e1;
+      const ids = Array.from(new Set((roleRows ?? []).map((r) => r.user_id)));
+      if (ids.length === 0) return [];
+      const { data, error } = await supabase
+        .from("profiles")
+        .select(
+          "id, full_name, avatar_url, specialty, region, specialties, products",
+        )
+        .in("id", ids)
+        .limit(50);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const filtered = useMemo(() => {
+    const list = directoryQuery.data ?? [];
+    const needle = q.trim().toLowerCase();
+    if (!needle) return list;
+    return list.filter((p) => {
+      const hay = [
+        p.full_name,
+        p.specialty,
+        p.region,
+        ...(p.specialties ?? []),
+        ...(p.products ?? []),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(needle);
+    });
+  }, [directoryQuery.data, q]);
+
+  return (
+    <aside className="hidden lg:block w-72 shrink-0">
+      <div className="sticky top-4 space-y-3">
+        <Card>
+          <CardContent className="space-y-3 p-3">
+            <div className="flex items-center gap-2 text-sm font-semibold">
+              <Users className="h-4 w-4 text-primary" />
+              {ar ? "الدليل الطبي" : "Medical directory"}
+            </div>
+
+            <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-xs">
+              <button
+                onClick={() => setTab("doctors")}
+                className={cn(
+                  "rounded-md py-1.5 transition-colors",
+                  tab === "doctors" ? "bg-background shadow-sm font-medium" : "text-muted-foreground",
+                )}
+              >
+                <Stethoscope className="me-1 inline h-3.5 w-3.5" />
+                {ar ? "أطباء" : "Doctors"}
+              </button>
+              <button
+                onClick={() => setTab("providers")}
+                className={cn(
+                  "rounded-md py-1.5 transition-colors",
+                  tab === "providers" ? "bg-background shadow-sm font-medium" : "text-muted-foreground",
+                )}
+              >
+                <Package className="me-1 inline h-3.5 w-3.5" />
+                {ar ? "موردون" : "Providers"}
+              </button>
+            </div>
+
+            <div className="relative">
+              <Search className="pointer-events-none absolute start-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder={
+                  tab === "doctors"
+                    ? ar
+                      ? "بحث بالتخصص أو المنطقة..."
+                      : "Search specialty or region..."
+                    : ar
+                      ? "بحث بالمنتج أو المنطقة..."
+                      : "Search product or region..."
+                }
+                className="ps-7 h-8 text-xs"
+              />
+            </div>
+
+            {directoryQuery.isLoading && (
+              <div className="flex justify-center py-4">
+                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+              </div>
+            )}
+
+            <div className="-mx-1 max-h-[60vh] space-y-1 overflow-y-auto">
+              {filtered.map((p) => {
+                const initials = (p.full_name || "U")
+                  .split(" ")
+                  .map((s) => s[0])
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase();
+                const tags =
+                  tab === "doctors"
+                    ? (p.specialties ?? []).slice(0, 2)
+                    : (p.products ?? []).slice(0, 2);
+                return (
+                  <Link
+                    key={p.id}
+                    to="/u/$id"
+                    params={{ id: p.id }}
+                    className="flex items-start gap-2 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-accent"
+                  >
+                    <Avatar className="h-9 w-9">
+                      {p.avatar_url && <AvatarImage src={p.avatar_url} alt="" />}
+                      <AvatarFallback className="text-xs">{initials}</AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate font-medium">
+                        {p.full_name || (ar ? "عضو" : "Member")}
+                      </div>
+                      {p.specialty && (
+                        <div className="truncate text-xs text-muted-foreground">
+                          {p.specialty}
+                        </div>
+                      )}
+                      {p.region && (
+                        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                          <MapPin className="h-3 w-3" />
+                          {p.region}
+                        </div>
+                      )}
+                      {tags.length > 0 && (
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          {tags.map((t) => (
+                            <Badge key={t} variant="outline" className="text-[10px]">
+                              {t}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </Link>
+                );
+              })}
+              {!directoryQuery.isLoading && filtered.length === 0 && (
+                <p className="py-6 text-center text-xs text-muted-foreground">
+                  {ar ? "لا نتائج" : "No matches"}
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </aside>
+  );
+}
+
 
 function CommentComposer({
   onSubmit,

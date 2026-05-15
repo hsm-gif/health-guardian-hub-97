@@ -758,52 +758,85 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_url: string | null
+          bio: string | null
+          certifications: string[]
           clinic_address: string | null
           clinic_lat: number | null
           clinic_lng: number | null
           clinic_name: string | null
           created_at: string
+          equipment: string[]
           full_name: string | null
           id: string
           language: string
+          languages: string[]
           must_change_password: boolean
           phone: string | null
           prescription_footer: string | null
           prescription_header: string | null
+          products: string[]
+          region: string | null
+          services: string[]
+          specialties: string[]
           specialty: string | null
           updated_at: string
+          website: string | null
+          years_experience: number | null
         }
         Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          certifications?: string[]
           clinic_address?: string | null
           clinic_lat?: number | null
           clinic_lng?: number | null
           clinic_name?: string | null
           created_at?: string
+          equipment?: string[]
           full_name?: string | null
           id: string
           language?: string
+          languages?: string[]
           must_change_password?: boolean
           phone?: string | null
           prescription_footer?: string | null
           prescription_header?: string | null
+          products?: string[]
+          region?: string | null
+          services?: string[]
+          specialties?: string[]
           specialty?: string | null
           updated_at?: string
+          website?: string | null
+          years_experience?: number | null
         }
         Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          certifications?: string[]
           clinic_address?: string | null
           clinic_lat?: number | null
           clinic_lng?: number | null
           clinic_name?: string | null
           created_at?: string
+          equipment?: string[]
           full_name?: string | null
           id?: string
           language?: string
+          languages?: string[]
           must_change_password?: boolean
           phone?: string | null
           prescription_footer?: string | null
           prescription_header?: string | null
+          products?: string[]
+          region?: string | null
+          services?: string[]
+          specialties?: string[]
           specialty?: string | null
           updated_at?: string
+          website?: string | null
+          years_experience?: number | null
         }
         Relationships: []
       }
