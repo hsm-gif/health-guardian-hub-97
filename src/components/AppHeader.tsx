@@ -164,6 +164,12 @@ export function AppHeader() {
           {t("manage_suppliers")}
         </Link>
       </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/admin/ads">
+          <Megaphone className="h-4 w-4" />
+          Publicités
+        </Link>
+      </Button>
     </>
   );
 
