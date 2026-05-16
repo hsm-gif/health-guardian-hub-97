@@ -23,6 +23,7 @@ import {
   MessagesSquare,
   Megaphone,
   ListOrdered,
+  Package,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -106,6 +107,12 @@ export function AppHeader() {
         <Link to="/clinic/queue">
           <ListOrdered className="h-4 w-4" />
           File d'attente
+        </Link>
+      </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/clinic/inventory">
+          <Package className="h-4 w-4" />
+          Stock
         </Link>
       </Button>
       <Button asChild variant="ghost" size="sm">
