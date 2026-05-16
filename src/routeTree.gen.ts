@@ -38,6 +38,7 @@ import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/
 import { Route as AuthenticatedPatientsIdRouteImport } from './routes/_authenticated/patients_.$id'
 import { Route as AuthenticatedLabSamplesRouteImport } from './routes/_authenticated/lab.samples'
 import { Route as AuthenticatedLabInvoicesRouteImport } from './routes/_authenticated/lab.invoices'
+import { Route as AuthenticatedClinicQueueRouteImport } from './routes/_authenticated/clinic.queue'
 import { Route as AuthenticatedClinicManageRouteImport } from './routes/_authenticated/clinic.manage'
 import { Route as AuthenticatedAdminSuppliersRouteImport } from './routes/_authenticated/admin.suppliers'
 import { Route as AuthenticatedAdminPricingRouteImport } from './routes/_authenticated/admin.pricing'
@@ -196,6 +197,12 @@ const AuthenticatedLabInvoicesRoute =
     path: '/lab/invoices',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedClinicQueueRoute =
+  AuthenticatedClinicQueueRouteImport.update({
+    id: '/clinic/queue',
+    path: '/clinic/queue',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedClinicManageRoute =
   AuthenticatedClinicManageRouteImport.update({
     id: '/clinic/manage',
@@ -269,6 +276,7 @@ export interface FileRoutesByFullPath {
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/clinic/manage': typeof AuthenticatedClinicManageRoute
+  '/clinic/queue': typeof AuthenticatedClinicQueueRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
@@ -306,6 +314,7 @@ export interface FileRoutesByTo {
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/clinic/manage': typeof AuthenticatedClinicManageRoute
+  '/clinic/queue': typeof AuthenticatedClinicQueueRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
@@ -345,6 +354,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/_authenticated/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/_authenticated/clinic/manage': typeof AuthenticatedClinicManageRoute
+  '/_authenticated/clinic/queue': typeof AuthenticatedClinicQueueRoute
   '/_authenticated/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/_authenticated/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/_authenticated/patients_/$id': typeof AuthenticatedPatientsIdRoute
@@ -384,6 +394,7 @@ export interface FileRouteTypes {
     | '/admin/pricing'
     | '/admin/suppliers'
     | '/clinic/manage'
+    | '/clinic/queue'
     | '/lab/invoices'
     | '/lab/samples'
     | '/patients/$id'
@@ -421,6 +432,7 @@ export interface FileRouteTypes {
     | '/admin/pricing'
     | '/admin/suppliers'
     | '/clinic/manage'
+    | '/clinic/queue'
     | '/lab/invoices'
     | '/lab/samples'
     | '/patients/$id'
@@ -459,6 +471,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/pricing'
     | '/_authenticated/admin/suppliers'
     | '/_authenticated/clinic/manage'
+    | '/_authenticated/clinic/queue'
     | '/_authenticated/lab/invoices'
     | '/_authenticated/lab/samples'
     | '/_authenticated/patients_/$id'
@@ -689,6 +702,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLabInvoicesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/clinic/queue': {
+      id: '/_authenticated/clinic/queue'
+      path: '/clinic/queue'
+      fullPath: '/clinic/queue'
+      preLoaderRoute: typeof AuthenticatedClinicQueueRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/clinic/manage': {
       id: '/_authenticated/clinic/manage'
       path: '/clinic/manage'
@@ -772,6 +792,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminPricingRoute: typeof AuthenticatedAdminPricingRoute
   AuthenticatedAdminSuppliersRoute: typeof AuthenticatedAdminSuppliersRoute
   AuthenticatedClinicManageRoute: typeof AuthenticatedClinicManageRoute
+  AuthenticatedClinicQueueRoute: typeof AuthenticatedClinicQueueRoute
   AuthenticatedLabInvoicesRoute: typeof AuthenticatedLabInvoicesRoute
   AuthenticatedLabSamplesRoute: typeof AuthenticatedLabSamplesRoute
   AuthenticatedPatientsIdRoute: typeof AuthenticatedPatientsIdRoute
@@ -795,6 +816,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminPricingRoute: AuthenticatedAdminPricingRoute,
   AuthenticatedAdminSuppliersRoute: AuthenticatedAdminSuppliersRoute,
   AuthenticatedClinicManageRoute: AuthenticatedClinicManageRoute,
+  AuthenticatedClinicQueueRoute: AuthenticatedClinicQueueRoute,
   AuthenticatedLabInvoicesRoute: AuthenticatedLabInvoicesRoute,
   AuthenticatedLabSamplesRoute: AuthenticatedLabSamplesRoute,
   AuthenticatedPatientsIdRoute: AuthenticatedPatientsIdRoute,
