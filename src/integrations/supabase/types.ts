@@ -196,6 +196,77 @@ export type Database = {
         }
         Relationships: []
       }
+      clinic_inventory: {
+        Row: {
+          active: boolean
+          batch_number: string | null
+          category: string | null
+          clinic_id: string
+          created_at: string
+          currency: string
+          expiry_date: string | null
+          id: string
+          min_quantity: number
+          name: string
+          notes: string | null
+          purchase_price: number
+          quantity: number
+          sale_price: number
+          sku: string | null
+          supplier_name: string | null
+          unit: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          batch_number?: string | null
+          category?: string | null
+          clinic_id: string
+          created_at?: string
+          currency?: string
+          expiry_date?: string | null
+          id?: string
+          min_quantity?: number
+          name: string
+          notes?: string | null
+          purchase_price?: number
+          quantity?: number
+          sale_price?: number
+          sku?: string | null
+          supplier_name?: string | null
+          unit?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          batch_number?: string | null
+          category?: string | null
+          clinic_id?: string
+          created_at?: string
+          currency?: string
+          expiry_date?: string | null
+          id?: string
+          min_quantity?: number
+          name?: string
+          notes?: string | null
+          purchase_price?: number
+          quantity?: number
+          sale_price?: number
+          sku?: string | null
+          supplier_name?: string | null
+          unit?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinic_inventory_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clinic_members: {
         Row: {
           clinic_id: string
@@ -403,6 +474,60 @@ export type Database = {
           follower_id?: string
         }
         Relationships: []
+      }
+      inventory_alerts: {
+        Row: {
+          acknowledged: boolean
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          alert_type: string
+          clinic_id: string
+          created_at: string
+          id: string
+          inventory_id: string
+          message: string
+          severity: string
+        }
+        Insert: {
+          acknowledged?: boolean
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type: string
+          clinic_id: string
+          created_at?: string
+          id?: string
+          inventory_id: string
+          message: string
+          severity?: string
+        }
+        Update: {
+          acknowledged?: boolean
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type?: string
+          clinic_id?: string
+          created_at?: string
+          id?: string
+          inventory_id?: string
+          message?: string
+          severity?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_alerts_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_alerts_inventory_id_fkey"
+            columns: ["inventory_id"]
+            isOneToOne: false
+            referencedRelation: "clinic_inventory"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       invoice_items: {
         Row: {
@@ -1543,6 +1668,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      generate_inventory_alerts: { Args: never; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
