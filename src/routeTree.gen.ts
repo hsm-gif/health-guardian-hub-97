@@ -19,6 +19,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UIdRouteImport } from './routes/u.$id'
+import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as ClinicSlugRouteImport } from './routes/clinic.$slug'
@@ -29,11 +30,14 @@ import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedPatientsRouteImport } from './routes/_authenticated/patients'
 import { Route as AuthenticatedPatientRouteImport } from './routes/_authenticated/patient'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
+import { Route as AuthenticatedMyOrdersRouteImport } from './routes/_authenticated/my-orders'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedChangePasswordRouteImport } from './routes/_authenticated/change-password'
+import { Route as AuthenticatedCartRouteImport } from './routes/_authenticated/cart'
 import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authenticated/appointments'
 import { Route as ClinicSlugWaitingRoomRouteImport } from './routes/clinic.$slug.waiting-room'
 import { Route as AuthenticatedSuppliersOrdersRouteImport } from './routes/_authenticated/suppliers.orders'
+import { Route as AuthenticatedShopManageRouteImport } from './routes/_authenticated/shop.manage'
 import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/_authenticated/settings.prescription'
 import { Route as AuthenticatedPatientsIdRouteImport } from './routes/_authenticated/patients_.$id'
 import { Route as AuthenticatedLabSamplesRouteImport } from './routes/_authenticated/lab.samples'
@@ -99,6 +103,11 @@ const UIdRoute = UIdRouteImport.update({
   path: '/u/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopSlugRoute = ShopSlugRouteImport.update({
+  id: '/shop/$slug',
+  path: '/shop/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LegalTermsRoute = LegalTermsRouteImport.update({
   id: '/legal/terms',
   path: '/legal/terms',
@@ -150,6 +159,11 @@ const AuthenticatedNotificationsRoute =
     path: '/notifications',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedMyOrdersRoute = AuthenticatedMyOrdersRouteImport.update({
+  id: '/my-orders',
+  path: '/my-orders',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -161,6 +175,11 @@ const AuthenticatedChangePasswordRoute =
     path: '/change-password',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedCartRoute = AuthenticatedCartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedAppointmentsRoute =
   AuthenticatedAppointmentsRouteImport.update({
     id: '/appointments',
@@ -178,6 +197,11 @@ const AuthenticatedSuppliersOrdersRoute =
     path: '/orders',
     getParentRoute: () => AuthenticatedSuppliersRoute,
   } as any)
+const AuthenticatedShopManageRoute = AuthenticatedShopManageRouteImport.update({
+  id: '/shop/manage',
+  path: '/shop/manage',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedSettingsPrescriptionRoute =
   AuthenticatedSettingsPrescriptionRouteImport.update({
     id: '/settings/prescription',
@@ -276,8 +300,10 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/appointments': typeof AuthenticatedAppointmentsRoute
+  '/cart': typeof AuthenticatedCartRoute
   '/change-password': typeof AuthenticatedChangePasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/my-orders': typeof AuthenticatedMyOrdersRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/patient': typeof AuthenticatedPatientRoute
   '/patients': typeof AuthenticatedPatientsRoute
@@ -288,6 +314,7 @@ export interface FileRoutesByFullPath {
   '/clinic/$slug': typeof ClinicSlugRouteWithChildren
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRoute
   '/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
@@ -304,6 +331,7 @@ export interface FileRoutesByFullPath {
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
+  '/shop/manage': typeof AuthenticatedShopManageRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
   '/clinic/$slug/waiting-room': typeof ClinicSlugWaitingRoomRoute
 }
@@ -317,8 +345,10 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/appointments': typeof AuthenticatedAppointmentsRoute
+  '/cart': typeof AuthenticatedCartRoute
   '/change-password': typeof AuthenticatedChangePasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/my-orders': typeof AuthenticatedMyOrdersRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/patient': typeof AuthenticatedPatientRoute
   '/patients': typeof AuthenticatedPatientsRoute
@@ -329,6 +359,7 @@ export interface FileRoutesByTo {
   '/clinic/$slug': typeof ClinicSlugRouteWithChildren
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRoute
   '/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
@@ -345,6 +376,7 @@ export interface FileRoutesByTo {
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
+  '/shop/manage': typeof AuthenticatedShopManageRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
   '/clinic/$slug/waiting-room': typeof ClinicSlugWaitingRoomRoute
 }
@@ -360,8 +392,10 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/_authenticated/appointments': typeof AuthenticatedAppointmentsRoute
+  '/_authenticated/cart': typeof AuthenticatedCartRoute
   '/_authenticated/change-password': typeof AuthenticatedChangePasswordRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/my-orders': typeof AuthenticatedMyOrdersRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/patient': typeof AuthenticatedPatientRoute
   '/_authenticated/patients': typeof AuthenticatedPatientsRoute
@@ -372,6 +406,7 @@ export interface FileRoutesById {
   '/clinic/$slug': typeof ClinicSlugRouteWithChildren
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRoute
   '/_authenticated/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/_authenticated/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
@@ -388,6 +423,7 @@ export interface FileRoutesById {
   '/_authenticated/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/_authenticated/patients_/$id': typeof AuthenticatedPatientsIdRoute
   '/_authenticated/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
+  '/_authenticated/shop/manage': typeof AuthenticatedShopManageRoute
   '/_authenticated/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
   '/clinic/$slug/waiting-room': typeof ClinicSlugWaitingRoomRoute
 }
@@ -403,8 +439,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/appointments'
+    | '/cart'
     | '/change-password'
     | '/dashboard'
+    | '/my-orders'
     | '/notifications'
     | '/patient'
     | '/patients'
@@ -415,6 +453,7 @@ export interface FileRouteTypes {
     | '/clinic/$slug'
     | '/legal/privacy'
     | '/legal/terms'
+    | '/shop/$slug'
     | '/u/$id'
     | '/admin/ads'
     | '/admin/billing-codes'
@@ -431,6 +470,7 @@ export interface FileRouteTypes {
     | '/lab/samples'
     | '/patients/$id'
     | '/settings/prescription'
+    | '/shop/manage'
     | '/suppliers/orders'
     | '/clinic/$slug/waiting-room'
   fileRoutesByTo: FileRoutesByTo
@@ -444,8 +484,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/appointments'
+    | '/cart'
     | '/change-password'
     | '/dashboard'
+    | '/my-orders'
     | '/notifications'
     | '/patient'
     | '/patients'
@@ -456,6 +498,7 @@ export interface FileRouteTypes {
     | '/clinic/$slug'
     | '/legal/privacy'
     | '/legal/terms'
+    | '/shop/$slug'
     | '/u/$id'
     | '/admin/ads'
     | '/admin/billing-codes'
@@ -472,6 +515,7 @@ export interface FileRouteTypes {
     | '/lab/samples'
     | '/patients/$id'
     | '/settings/prescription'
+    | '/shop/manage'
     | '/suppliers/orders'
     | '/clinic/$slug/waiting-room'
   id:
@@ -486,8 +530,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/_authenticated/appointments'
+    | '/_authenticated/cart'
     | '/_authenticated/change-password'
     | '/_authenticated/dashboard'
+    | '/_authenticated/my-orders'
     | '/_authenticated/notifications'
     | '/_authenticated/patient'
     | '/_authenticated/patients'
@@ -498,6 +544,7 @@ export interface FileRouteTypes {
     | '/clinic/$slug'
     | '/legal/privacy'
     | '/legal/terms'
+    | '/shop/$slug'
     | '/u/$id'
     | '/_authenticated/admin/ads'
     | '/_authenticated/admin/billing-codes'
@@ -514,6 +561,7 @@ export interface FileRouteTypes {
     | '/_authenticated/lab/samples'
     | '/_authenticated/patients_/$id'
     | '/_authenticated/settings/prescription'
+    | '/_authenticated/shop/manage'
     | '/_authenticated/suppliers/orders'
     | '/clinic/$slug/waiting-room'
   fileRoutesById: FileRoutesById
@@ -532,6 +580,7 @@ export interface RootRouteChildren {
   ClinicSlugRoute: typeof ClinicSlugRouteWithChildren
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalTermsRoute: typeof LegalTermsRoute
+  ShopSlugRoute: typeof ShopSlugRoute
   UIdRoute: typeof UIdRoute
 }
 
@@ -607,6 +656,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shop/$slug': {
+      id: '/shop/$slug'
+      path: '/shop/$slug'
+      fullPath: '/shop/$slug'
+      preLoaderRoute: typeof ShopSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/legal/terms': {
       id: '/legal/terms'
       path: '/legal/terms'
@@ -677,6 +733,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/my-orders': {
+      id: '/_authenticated/my-orders'
+      path: '/my-orders'
+      fullPath: '/my-orders'
+      preLoaderRoute: typeof AuthenticatedMyOrdersRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -689,6 +752,13 @@ declare module '@tanstack/react-router' {
       path: '/change-password'
       fullPath: '/change-password'
       preLoaderRoute: typeof AuthenticatedChangePasswordRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/cart': {
+      id: '/_authenticated/cart'
+      path: '/cart'
+      fullPath: '/cart'
+      preLoaderRoute: typeof AuthenticatedCartRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/appointments': {
@@ -711,6 +781,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/suppliers/orders'
       preLoaderRoute: typeof AuthenticatedSuppliersOrdersRouteImport
       parentRoute: typeof AuthenticatedSuppliersRoute
+    }
+    '/_authenticated/shop/manage': {
+      id: '/_authenticated/shop/manage'
+      path: '/shop/manage'
+      fullPath: '/shop/manage'
+      preLoaderRoute: typeof AuthenticatedShopManageRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/settings/prescription': {
       id: '/_authenticated/settings/prescription'
@@ -836,8 +913,10 @@ const AuthenticatedSuppliersRouteWithChildren =
 
 interface AuthenticatedRouteChildren {
   AuthenticatedAppointmentsRoute: typeof AuthenticatedAppointmentsRoute
+  AuthenticatedCartRoute: typeof AuthenticatedCartRoute
   AuthenticatedChangePasswordRoute: typeof AuthenticatedChangePasswordRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedMyOrdersRoute: typeof AuthenticatedMyOrdersRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedPatientRoute: typeof AuthenticatedPatientRoute
   AuthenticatedPatientsRoute: typeof AuthenticatedPatientsRoute
@@ -859,12 +938,15 @@ interface AuthenticatedRouteChildren {
   AuthenticatedLabSamplesRoute: typeof AuthenticatedLabSamplesRoute
   AuthenticatedPatientsIdRoute: typeof AuthenticatedPatientsIdRoute
   AuthenticatedSettingsPrescriptionRoute: typeof AuthenticatedSettingsPrescriptionRoute
+  AuthenticatedShopManageRoute: typeof AuthenticatedShopManageRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAppointmentsRoute: AuthenticatedAppointmentsRoute,
+  AuthenticatedCartRoute: AuthenticatedCartRoute,
   AuthenticatedChangePasswordRoute: AuthenticatedChangePasswordRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedMyOrdersRoute: AuthenticatedMyOrdersRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedPatientRoute: AuthenticatedPatientRoute,
   AuthenticatedPatientsRoute: AuthenticatedPatientsRoute,
@@ -887,6 +969,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedPatientsIdRoute: AuthenticatedPatientsIdRoute,
   AuthenticatedSettingsPrescriptionRoute:
     AuthenticatedSettingsPrescriptionRoute,
+  AuthenticatedShopManageRoute: AuthenticatedShopManageRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
@@ -919,6 +1002,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClinicSlugRoute: ClinicSlugRouteWithChildren,
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalTermsRoute: LegalTermsRoute,
+  ShopSlugRoute: ShopSlugRoute,
   UIdRoute: UIdRoute,
 }
 export const routeTree = rootRouteImport

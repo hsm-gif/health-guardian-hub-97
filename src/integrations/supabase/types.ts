@@ -196,6 +196,39 @@ export type Database = {
         }
         Relationships: []
       }
+      cart_items: {
+        Row: {
+          created_at: string
+          id: string
+          product_id: string
+          quantity: number
+          supplier_id: string
+          updated_at: string
+          user_id: string
+          variant_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          product_id: string
+          quantity?: number
+          supplier_id: string
+          updated_at?: string
+          user_id: string
+          variant_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          product_id?: string
+          quantity?: number
+          supplier_id?: string
+          updated_at?: string
+          user_id?: string
+          variant_id?: string | null
+        }
+        Relationships: []
+      }
       clinic_expenses: {
         Row: {
           amount: number
@@ -1191,6 +1224,45 @@ export type Database = {
         }
         Relationships: []
       }
+      product_variants: {
+        Row: {
+          active: boolean
+          attributes: Json
+          created_at: string
+          id: string
+          name: string
+          price: number
+          product_id: string
+          sku: string | null
+          stock: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          attributes?: Json
+          created_at?: string
+          id?: string
+          name: string
+          price?: number
+          product_id: string
+          sku?: string | null
+          stock?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          attributes?: Json
+          created_at?: string
+          id?: string
+          name?: string
+          price?: number
+          product_id?: string
+          sku?: string | null
+          stock?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -1534,6 +1606,111 @@ export type Database = {
           },
         ]
       }
+      supplier_order_items: {
+        Row: {
+          created_at: string
+          id: string
+          line_total: number
+          order_id: string
+          product_id: string | null
+          product_name: string
+          quantity: number
+          unit_price: number
+          variant_id: string | null
+          variant_name: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          line_total?: number
+          order_id: string
+          product_id?: string | null
+          product_name: string
+          quantity?: number
+          unit_price?: number
+          variant_id?: string | null
+          variant_name?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          line_total?: number
+          order_id?: string
+          product_id?: string | null
+          product_name?: string
+          quantity?: number
+          unit_price?: number
+          variant_id?: string | null
+          variant_name?: string | null
+        }
+        Relationships: []
+      }
+      supplier_orders: {
+        Row: {
+          buyer_email: string | null
+          buyer_id: string
+          buyer_name: string
+          buyer_phone: string
+          created_at: string
+          currency: string
+          id: string
+          notes: string | null
+          order_number: string
+          payment_method: string
+          shipping_address: string
+          shipping_city: string | null
+          shipping_country: string | null
+          shipping_fee: number
+          status: string
+          subtotal: number
+          supplier_id: string
+          total: number
+          updated_at: string
+        }
+        Insert: {
+          buyer_email?: string | null
+          buyer_id: string
+          buyer_name: string
+          buyer_phone: string
+          created_at?: string
+          currency?: string
+          id?: string
+          notes?: string | null
+          order_number: string
+          payment_method?: string
+          shipping_address: string
+          shipping_city?: string | null
+          shipping_country?: string | null
+          shipping_fee?: number
+          status?: string
+          subtotal?: number
+          supplier_id: string
+          total?: number
+          updated_at?: string
+        }
+        Update: {
+          buyer_email?: string | null
+          buyer_id?: string
+          buyer_name?: string
+          buyer_phone?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          notes?: string | null
+          order_number?: string
+          payment_method?: string
+          shipping_address?: string
+          shipping_city?: string | null
+          shipping_country?: string | null
+          shipping_fee?: number
+          status?: string
+          subtotal?: number
+          supplier_id?: string
+          total?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       supplier_products: {
         Row: {
           active: boolean
@@ -1541,8 +1718,11 @@ export type Database = {
           created_at: string
           currency: string
           description: string | null
+          featured: boolean
           id: string
+          images: string[]
           name: string
+          shop_category: string | null
           sku: string | null
           stock: number
           supplier_id: string
@@ -1556,8 +1736,11 @@ export type Database = {
           created_at?: string
           currency?: string
           description?: string | null
+          featured?: boolean
           id?: string
+          images?: string[]
           name: string
+          shop_category?: string | null
           sku?: string | null
           stock?: number
           supplier_id: string
@@ -1571,8 +1754,11 @@ export type Database = {
           created_at?: string
           currency?: string
           description?: string | null
+          featured?: boolean
           id?: string
+          images?: string[]
           name?: string
+          shop_category?: string | null
           sku?: string | null
           stock?: number
           supplier_id?: string
@@ -1589,6 +1775,51 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      supplier_storefronts: {
+        Row: {
+          active: boolean
+          banner_url: string | null
+          bio: string | null
+          created_at: string
+          currency: string
+          id: string
+          logo_url: string | null
+          owner_id: string
+          shop_name: string
+          slug: string
+          supplier_id: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          banner_url?: string | null
+          bio?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          logo_url?: string | null
+          owner_id: string
+          shop_name: string
+          slug: string
+          supplier_id: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          banner_url?: string | null
+          bio?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          logo_url?: string | null
+          owner_id?: string
+          shop_name?: string
+          slug?: string
+          supplier_id?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       suppliers: {
         Row: {
