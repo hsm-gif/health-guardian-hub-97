@@ -30,6 +30,15 @@ const LAB_TECH_ALLOWED = [
   "/change-password",
 ];
 
+const SUPPLIER_ALLOWED = [
+  "/shop",
+  "/my-orders",
+  "/social",
+  "/profile",
+  "/notifications",
+  "/change-password",
+];
+
 const DOCTOR_ONLY_PREFIXES = [
   "/dashboard",
   "/patients",
