@@ -211,6 +211,24 @@ export function AppHeader() {
                 {t("social_feed") || "Social"}
               </Link>
             </Button>
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/shop/manage">
+                <Store className="h-4 w-4" />
+                Ma boutique
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/cart">
+                <ShoppingCart className="h-4 w-4" />
+                Panier
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/my-orders">
+                <ShoppingBag className="h-4 w-4" />
+                Commandes
+              </Link>
+            </Button>
           </nav>
         )}
 
