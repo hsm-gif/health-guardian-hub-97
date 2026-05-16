@@ -103,6 +103,12 @@ export function AppHeader() {
         </Link>
       </Button>
       <Button asChild variant="ghost" size="sm">
+        <Link to="/clinic/queue">
+          <ListOrdered className="h-4 w-4" />
+          File d'attente
+        </Link>
+      </Button>
+      <Button asChild variant="ghost" size="sm">
         <Link to="/settings/prescription">
           <Settings className="h-4 w-4" />
           {t("prescription_settings")}
