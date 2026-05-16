@@ -1,0 +1,347 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Switch } from "@/components/ui/switch";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog";
+import { Loader2, Plus, Trash2, Upload, ExternalLink, Store, Package } from "lucide-react";
+
+export const Route = createFileRoute("/_authenticated/shop/manage")({
+  component: ShopManagePage,
+});
+
+type Supplier = { id: string; name: string };
+type Storefront = {
+  id: string; supplier_id: string; slug: string; shop_name: string;
+  bio: string | null; logo_url: string | null; banner_url: string | null;
+  currency: string; active: boolean;
+};
+type Product = {
+  id: string; supplier_id: string; name: string; description: string | null;
+  unit_price: number; currency: string; stock: number; images: string[];
+  shop_category: string | null; featured: boolean; active: boolean; sku: string | null;
+};
+type Order = {
+  id: string; order_number: string; buyer_name: string; buyer_phone: string;
+  shipping_address: string; total: number; currency: string; status: string;
+  created_at: string;
+};
+
+const emptyProduct = (): Partial<Product> => ({
+  name: "", description: "", unit_price: 0, currency: "DZD",
+  stock: 0, images: [], shop_category: "", featured: false, active: true,
+});
+
+function ShopManagePage() {
+  const { user } = useAuth();
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [shop, setShop] = useState<Storefront | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [newShop, setNewShop] = useState({ supplier_id: "", slug: "", shop_name: "", bio: "" });
+  const [products, setProducts] = useState<Product[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [pDialog, setPDialog] = useState(false);
+  const [pForm, setPForm] = useState<Partial<Product>>(emptyProduct());
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      setLoading(true);
+      const { data: s } = await supabase.from("supplier_storefronts")
+        .select("*").eq("owner_id", user.id).maybeSingle();
+      if (s) {
+        setShop(s as Storefront);
+        const [pRes, oRes] = await Promise.all([
+          supabase.from("supplier_products").select("*").eq("supplier_id", s.supplier_id).order("created_at", { ascending: false }),
+          supabase.from("supplier_orders").select("*").eq("supplier_id", s.supplier_id).order("created_at", { ascending: false }).limit(50),
+        ]);
+        setProducts((pRes.data || []) as Product[]);
+        setOrders((oRes.data || []) as Order[]);
+      } else {
+        const { data: sup } = await supabase.from("suppliers").select("id, name").eq("active", true);
+        setSuppliers((sup || []) as Supplier[]);
+      }
+      setLoading(false);
+    })();
+  }, [user]);
+
+  const createShop = async () => {
+    if (!user || !newShop.supplier_id || !newShop.slug || !newShop.shop_name) {
+      toast.error("Tous les champs sont requis"); return;
+    }
+    setCreating(true);
+    const { data, error } = await supabase.from("supplier_storefronts").insert({
+      supplier_id: newShop.supplier_id, owner_id: user.id,
+      slug: newShop.slug.toLowerCase().replace(/[^a-z0-9-]/g, "-"),
+      shop_name: newShop.shop_name, bio: newShop.bio || null,
+    }).select().single();
+    setCreating(false);
+    if (error) { toast.error(error.message); return; }
+    setShop(data as Storefront);
+    toast.success("Boutique créée");
+  };
+
+  const saveShop = async () => {
+    if (!shop) return;
+    const { error } = await supabase.from("supplier_storefronts").update({
+      shop_name: shop.shop_name, bio: shop.bio, logo_url: shop.logo_url,
+      banner_url: shop.banner_url, currency: shop.currency, active: shop.active,
+    }).eq("id", shop.id);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Enregistré");
+  };
+
+  const uploadImg = async (file: File, prefix: string) => {
+    if (!user) return null;
+    const path = `${user.id}/${prefix}-${Date.now()}-${file.name}`;
+    const { error } = await supabase.storage.from("social-media").upload(path, file);
+    if (error) { toast.error(error.message); return null; }
+    return supabase.storage.from("social-media").getPublicUrl(path).data.publicUrl;
+  };
+
+  const onLogo = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]; if (!f || !shop) return;
+    const url = await uploadImg(f, "logo"); if (!url) return;
+    setShop({ ...shop, logo_url: url });
+  };
+  const onBanner = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]; if (!f || !shop) return;
+    const url = await uploadImg(f, "banner"); if (!url) return;
+    setShop({ ...shop, banner_url: url });
+  };
+  const onProdImg = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    const url = await uploadImg(f, "prod"); if (!url) return;
+    setPForm({ ...pForm, images: [...(pForm.images || []), url] });
+  };
+
+  const saveProduct = async () => {
+    if (!shop || !pForm.name) { toast.error("Nom requis"); return; }
+    const payload = {
+      supplier_id: shop.supplier_id, name: pForm.name!,
+      description: pForm.description || null, unit_price: Number(pForm.unit_price || 0),
+      currency: pForm.currency || "DZD", stock: Number(pForm.stock || 0),
+      images: pForm.images || [], shop_category: pForm.shop_category || null,
+      featured: !!pForm.featured, active: pForm.active !== false,
+      sku: pForm.sku || null, unit: "unit",
+    };
+    const { error } = editingId
+      ? await supabase.from("supplier_products").update(payload).eq("id", editingId)
+      : await supabase.from("supplier_products").insert(payload);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Enregistré");
+    setPDialog(false); setEditingId(null); setPForm(emptyProduct());
+    const { data } = await supabase.from("supplier_products").select("*").eq("supplier_id", shop.supplier_id).order("created_at", { ascending: false });
+    setProducts((data || []) as Product[]);
+  };
+
+  const deleteProduct = async (id: string) => {
+    if (!confirm("Supprimer ?")) return;
+    const { error } = await supabase.from("supplier_products").delete().eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    setProducts(products.filter((p) => p.id !== id));
+  };
+
+  const updateOrderStatus = async (id: string, status: string) => {
+    const { error } = await supabase.from("supplier_orders").update({ status }).eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    setOrders(orders.map((o) => o.id === id ? { ...o, status } : o));
+    toast.success("Statut mis à jour");
+  };
+
+  if (loading) return <div className="container mx-auto py-20 text-center"><Loader2 className="mx-auto h-8 w-8 animate-spin" /></div>;
+
+  if (!shop) {
+    return (
+      <div className="container mx-auto max-w-xl px-4 py-10">
+        <Card>
+          <CardHeader><CardTitle>Créer ma boutique</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label>Profil fournisseur *</Label>
+              <Select value={newShop.supplier_id} onValueChange={(v) => setNewShop({ ...newShop, supplier_id: v })}>
+                <SelectTrigger><SelectValue placeholder="Choisir" /></SelectTrigger>
+                <SelectContent>
+                  {suppliers.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              {!suppliers.length && <p className="text-xs text-muted-foreground mt-1">Demandez à l'admin de créer votre profil fournisseur.</p>}
+            </div>
+            <div><Label>Nom boutique *</Label><Input value={newShop.shop_name} onChange={(e) => setNewShop({ ...newShop, shop_name: e.target.value })} /></div>
+            <div><Label>Slug (URL) *</Label><Input value={newShop.slug} onChange={(e) => setNewShop({ ...newShop, slug: e.target.value })} placeholder="ma-boutique" /></div>
+            <div><Label>Bio</Label><Textarea value={newShop.bio} onChange={(e) => setNewShop({ ...newShop, bio: e.target.value })} /></div>
+            <Button onClick={createShop} disabled={creating} className="w-full">
+              {creating && <Loader2 className="h-4 w-4 animate-spin mr-1" />} Créer
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-6 space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Store className="h-6 w-6 text-primary" />
+          <h1 className="text-2xl font-bold">{shop.shop_name}</h1>
+        </div>
+        <Button asChild variant="outline"><Link to="/shop/$slug" params={{ slug: shop.slug }} target="_blank"><ExternalLink className="h-4 w-4 mr-1" /> Voir la boutique</Link></Button>
+      </div>
+
+      <Tabs defaultValue="products">
+        <TabsList>
+          <TabsTrigger value="products">Produits ({products.length})</TabsTrigger>
+          <TabsTrigger value="orders">Commandes ({orders.length})</TabsTrigger>
+          <TabsTrigger value="settings">Paramètres</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="products">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-base">Catalogue</CardTitle>
+              <Dialog open={pDialog} onOpenChange={(o) => { setPDialog(o); if (!o) { setEditingId(null); setPForm(emptyProduct()); } }}>
+                <DialogTrigger asChild><Button size="sm"><Plus className="h-4 w-4 mr-1" /> Produit</Button></DialogTrigger>
+                <DialogContent className="max-w-2xl">
+                  <DialogHeader><DialogTitle>{editingId ? "Modifier" : "Nouveau"} produit</DialogTitle></DialogHeader>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="sm:col-span-2"><Label>Nom *</Label><Input value={pForm.name || ""} onChange={(e) => setPForm({ ...pForm, name: e.target.value })} /></div>
+                    <div className="sm:col-span-2"><Label>Description</Label><Textarea value={pForm.description || ""} onChange={(e) => setPForm({ ...pForm, description: e.target.value })} /></div>
+                    <div><Label>Prix</Label><Input type="number" value={pForm.unit_price || 0} onChange={(e) => setPForm({ ...pForm, unit_price: Number(e.target.value) })} /></div>
+                    <div><Label>Stock</Label><Input type="number" value={pForm.stock || 0} onChange={(e) => setPForm({ ...pForm, stock: Number(e.target.value) })} /></div>
+                    <div><Label>SKU</Label><Input value={pForm.sku || ""} onChange={(e) => setPForm({ ...pForm, sku: e.target.value })} /></div>
+                    <div><Label>Catégorie</Label><Input value={pForm.shop_category || ""} onChange={(e) => setPForm({ ...pForm, shop_category: e.target.value })} /></div>
+                    <div className="sm:col-span-2">
+                      <Label>Images</Label>
+                      <div className="flex gap-2 flex-wrap mt-1">
+                        {(pForm.images || []).map((url, i) => (
+                          <div key={i} className="relative">
+                            <img src={url} className="h-16 w-16 object-cover rounded border" alt="" />
+                            <button onClick={() => setPForm({ ...pForm, images: pForm.images!.filter((_, x) => x !== i) })} className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full p-0.5"><Trash2 className="h-3 w-3" /></button>
+                          </div>
+                        ))}
+                        <label className="h-16 w-16 flex items-center justify-center rounded border-2 border-dashed cursor-pointer hover:bg-accent">
+                          <Upload className="h-5 w-5" />
+                          <input type="file" accept="image/*" className="hidden" onChange={onProdImg} />
+                        </label>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2"><Switch checked={!!pForm.featured} onCheckedChange={(v) => setPForm({ ...pForm, featured: v })} /><Label>Mise en avant</Label></div>
+                    <div className="flex items-center gap-2"><Switch checked={pForm.active !== false} onCheckedChange={(v) => setPForm({ ...pForm, active: v })} /><Label>Actif</Label></div>
+                  </div>
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setPDialog(false)}>Annuler</Button>
+                    <Button onClick={saveProduct}>Enregistrer</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader><TableRow>
+                  <TableHead></TableHead><TableHead>Nom</TableHead><TableHead>Catégorie</TableHead>
+                  <TableHead>Prix</TableHead><TableHead>Stock</TableHead><TableHead>Statut</TableHead><TableHead></TableHead>
+                </TableRow></TableHeader>
+                <TableBody>
+                  {products.map((p) => (
+                    <TableRow key={p.id}>
+                      <TableCell>{p.images?.[0] ? <img src={p.images[0]} className="h-10 w-10 object-cover rounded" alt="" /> : <Package className="h-6 w-6 text-muted-foreground" />}</TableCell>
+                      <TableCell className="font-medium">{p.name}</TableCell>
+                      <TableCell>{p.shop_category || "—"}</TableCell>
+                      <TableCell>{Number(p.unit_price).toLocaleString()} {p.currency}</TableCell>
+                      <TableCell>{p.stock}</TableCell>
+                      <TableCell>{p.active ? <Badge>Actif</Badge> : <Badge variant="outline">Inactif</Badge>}</TableCell>
+                      <TableCell>
+                        <Button size="sm" variant="ghost" onClick={() => { setEditingId(p.id); setPForm(p); setPDialog(true); }}>Modifier</Button>
+                        <Button size="icon" variant="ghost" onClick={() => deleteProduct(p.id)}><Trash2 className="h-4 w-4 text-red-600" /></Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {products.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">Aucun produit</TableCell></TableRow>}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="orders">
+          <Card>
+            <CardHeader><CardTitle className="text-base">Commandes reçues</CardTitle></CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader><TableRow>
+                  <TableHead>N°</TableHead><TableHead>Date</TableHead><TableHead>Client</TableHead>
+                  <TableHead>Adresse</TableHead><TableHead>Total</TableHead><TableHead>Statut</TableHead>
+                </TableRow></TableHeader>
+                <TableBody>
+                  {orders.map((o) => (
+                    <TableRow key={o.id}>
+                      <TableCell className="font-mono text-xs">{o.order_number}</TableCell>
+                      <TableCell>{new Date(o.created_at).toLocaleDateString()}</TableCell>
+                      <TableCell><div>{o.buyer_name}</div><div className="text-xs text-muted-foreground">{o.buyer_phone}</div></TableCell>
+                      <TableCell className="text-xs">{o.shipping_address}</TableCell>
+                      <TableCell className="font-medium">{Number(o.total).toLocaleString()} {o.currency}</TableCell>
+                      <TableCell>
+                        <Select value={o.status} onValueChange={(v) => updateOrderStatus(o.id, v)}>
+                          <SelectTrigger className="w-[140px] h-8"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pending">En attente</SelectItem>
+                            <SelectItem value="confirmed">Confirmée</SelectItem>
+                            <SelectItem value="shipped">Expédiée</SelectItem>
+                            <SelectItem value="delivered">Livrée</SelectItem>
+                            <SelectItem value="cancelled">Annulée</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {orders.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">Aucune commande</TableCell></TableRow>}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="settings">
+          <Card>
+            <CardHeader><CardTitle className="text-base">Paramètres boutique</CardTitle></CardHeader>
+            <CardContent className="grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2"><Label>Nom</Label><Input value={shop.shop_name} onChange={(e) => setShop({ ...shop, shop_name: e.target.value })} /></div>
+              <div className="sm:col-span-2"><Label>Bio</Label><Textarea value={shop.bio || ""} onChange={(e) => setShop({ ...shop, bio: e.target.value })} /></div>
+              <div>
+                <Label>Logo</Label>
+                {shop.logo_url && <img src={shop.logo_url} alt="" className="h-20 w-20 rounded-full object-cover my-2" />}
+                <Input type="file" accept="image/*" onChange={onLogo} />
+              </div>
+              <div>
+                <Label>Bannière</Label>
+                {shop.banner_url && <img src={shop.banner_url} alt="" className="h-20 w-full object-cover rounded my-2" />}
+                <Input type="file" accept="image/*" onChange={onBanner} />
+              </div>
+              <div className="flex items-center gap-2"><Switch checked={shop.active} onCheckedChange={(v) => setShop({ ...shop, active: v })} /><Label>Boutique active</Label></div>
+              <div className="sm:col-span-2"><Button onClick={saveShop}>Enregistrer</Button></div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
