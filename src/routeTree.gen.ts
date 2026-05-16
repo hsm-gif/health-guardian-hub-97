@@ -21,6 +21,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as UIdRouteImport } from './routes/u.$id'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
+import { Route as ClinicSlugRouteImport } from './routes/clinic.$slug'
 import { Route as BookDoctorIdRouteImport } from './routes/book.$doctorId'
 import { Route as AuthenticatedSuppliersRouteImport } from './routes/_authenticated/suppliers'
 import { Route as AuthenticatedSocialRouteImport } from './routes/_authenticated/social'
@@ -36,6 +37,7 @@ import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/
 import { Route as AuthenticatedPatientsIdRouteImport } from './routes/_authenticated/patients_.$id'
 import { Route as AuthenticatedLabSamplesRouteImport } from './routes/_authenticated/lab.samples'
 import { Route as AuthenticatedLabInvoicesRouteImport } from './routes/_authenticated/lab.invoices'
+import { Route as AuthenticatedClinicManageRouteImport } from './routes/_authenticated/clinic.manage'
 import { Route as AuthenticatedAdminSuppliersRouteImport } from './routes/_authenticated/admin.suppliers'
 import { Route as AuthenticatedAdminPricingRouteImport } from './routes/_authenticated/admin.pricing'
 import { Route as AuthenticatedAdminLabelTemplatesRouteImport } from './routes/_authenticated/admin.label-templates'
@@ -100,6 +102,11 @@ const LegalTermsRoute = LegalTermsRouteImport.update({
 const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
   id: '/legal/privacy',
   path: '/legal/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClinicSlugRoute = ClinicSlugRouteImport.update({
+  id: '/clinic/$slug',
+  path: '/clinic/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BookDoctorIdRoute = BookDoctorIdRouteImport.update({
@@ -183,6 +190,12 @@ const AuthenticatedLabInvoicesRoute =
     path: '/lab/invoices',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedClinicManageRoute =
+  AuthenticatedClinicManageRouteImport.update({
+    id: '/clinic/manage',
+    path: '/clinic/manage',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminSuppliersRoute =
   AuthenticatedAdminSuppliersRouteImport.update({
     id: '/admin/suppliers',
@@ -239,6 +252,7 @@ export interface FileRoutesByFullPath {
   '/social': typeof AuthenticatedSocialRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/book/$doctorId': typeof BookDoctorIdRoute
+  '/clinic/$slug': typeof ClinicSlugRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/u/$id': typeof UIdRoute
@@ -248,6 +262,7 @@ export interface FileRoutesByFullPath {
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
+  '/clinic/manage': typeof AuthenticatedClinicManageRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
@@ -273,6 +288,7 @@ export interface FileRoutesByTo {
   '/social': typeof AuthenticatedSocialRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/book/$doctorId': typeof BookDoctorIdRoute
+  '/clinic/$slug': typeof ClinicSlugRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/u/$id': typeof UIdRoute
@@ -282,6 +298,7 @@ export interface FileRoutesByTo {
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
+  '/clinic/manage': typeof AuthenticatedClinicManageRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
@@ -309,6 +326,7 @@ export interface FileRoutesById {
   '/_authenticated/social': typeof AuthenticatedSocialRoute
   '/_authenticated/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/book/$doctorId': typeof BookDoctorIdRoute
+  '/clinic/$slug': typeof ClinicSlugRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/u/$id': typeof UIdRoute
@@ -318,6 +336,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/_authenticated/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/_authenticated/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
+  '/_authenticated/clinic/manage': typeof AuthenticatedClinicManageRoute
   '/_authenticated/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/_authenticated/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/_authenticated/patients_/$id': typeof AuthenticatedPatientsIdRoute
@@ -345,6 +364,7 @@ export interface FileRouteTypes {
     | '/social'
     | '/suppliers'
     | '/book/$doctorId'
+    | '/clinic/$slug'
     | '/legal/privacy'
     | '/legal/terms'
     | '/u/$id'
@@ -354,6 +374,7 @@ export interface FileRouteTypes {
     | '/admin/label-templates'
     | '/admin/pricing'
     | '/admin/suppliers'
+    | '/clinic/manage'
     | '/lab/invoices'
     | '/lab/samples'
     | '/patients/$id'
@@ -379,6 +400,7 @@ export interface FileRouteTypes {
     | '/social'
     | '/suppliers'
     | '/book/$doctorId'
+    | '/clinic/$slug'
     | '/legal/privacy'
     | '/legal/terms'
     | '/u/$id'
@@ -388,6 +410,7 @@ export interface FileRouteTypes {
     | '/admin/label-templates'
     | '/admin/pricing'
     | '/admin/suppliers'
+    | '/clinic/manage'
     | '/lab/invoices'
     | '/lab/samples'
     | '/patients/$id'
@@ -414,6 +437,7 @@ export interface FileRouteTypes {
     | '/_authenticated/social'
     | '/_authenticated/suppliers'
     | '/book/$doctorId'
+    | '/clinic/$slug'
     | '/legal/privacy'
     | '/legal/terms'
     | '/u/$id'
@@ -423,6 +447,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/label-templates'
     | '/_authenticated/admin/pricing'
     | '/_authenticated/admin/suppliers'
+    | '/_authenticated/clinic/manage'
     | '/_authenticated/lab/invoices'
     | '/_authenticated/lab/samples'
     | '/_authenticated/patients_/$id'
@@ -441,6 +466,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   BookDoctorIdRoute: typeof BookDoctorIdRoute
+  ClinicSlugRoute: typeof ClinicSlugRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalTermsRoute: typeof LegalTermsRoute
   UIdRoute: typeof UIdRoute
@@ -530,6 +556,13 @@ declare module '@tanstack/react-router' {
       path: '/legal/privacy'
       fullPath: '/legal/privacy'
       preLoaderRoute: typeof LegalPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clinic/$slug': {
+      id: '/clinic/$slug'
+      path: '/clinic/$slug'
+      fullPath: '/clinic/$slug'
+      preLoaderRoute: typeof ClinicSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/book/$doctorId': {
@@ -637,6 +670,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLabInvoicesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/clinic/manage': {
+      id: '/_authenticated/clinic/manage'
+      path: '/clinic/manage'
+      fullPath: '/clinic/manage'
+      preLoaderRoute: typeof AuthenticatedClinicManageRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/suppliers': {
       id: '/_authenticated/admin/suppliers'
       path: '/admin/suppliers'
@@ -712,6 +752,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminLabelTemplatesRoute: typeof AuthenticatedAdminLabelTemplatesRoute
   AuthenticatedAdminPricingRoute: typeof AuthenticatedAdminPricingRoute
   AuthenticatedAdminSuppliersRoute: typeof AuthenticatedAdminSuppliersRoute
+  AuthenticatedClinicManageRoute: typeof AuthenticatedClinicManageRoute
   AuthenticatedLabInvoicesRoute: typeof AuthenticatedLabInvoicesRoute
   AuthenticatedLabSamplesRoute: typeof AuthenticatedLabSamplesRoute
   AuthenticatedPatientsIdRoute: typeof AuthenticatedPatientsIdRoute
@@ -734,6 +775,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminLabelTemplatesRoute: AuthenticatedAdminLabelTemplatesRoute,
   AuthenticatedAdminPricingRoute: AuthenticatedAdminPricingRoute,
   AuthenticatedAdminSuppliersRoute: AuthenticatedAdminSuppliersRoute,
+  AuthenticatedClinicManageRoute: AuthenticatedClinicManageRoute,
   AuthenticatedLabInvoicesRoute: AuthenticatedLabInvoicesRoute,
   AuthenticatedLabSamplesRoute: AuthenticatedLabSamplesRoute,
   AuthenticatedPatientsIdRoute: AuthenticatedPatientsIdRoute,
@@ -756,6 +798,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   BookDoctorIdRoute: BookDoctorIdRoute,
+  ClinicSlugRoute: ClinicSlugRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalTermsRoute: LegalTermsRoute,
   UIdRoute: UIdRoute,
