@@ -791,6 +791,54 @@ export type Database = {
           },
         ]
       }
+      platform_ads: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string
+          description: string | null
+          ends_at: string | null
+          id: string
+          link_url: string | null
+          media_type: string
+          media_url: string
+          starts_at: string | null
+          title: string
+          updated_at: string
+          weight: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by: string
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          link_url?: string | null
+          media_type?: string
+          media_url: string
+          starts_at?: string | null
+          title: string
+          updated_at?: string
+          weight?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          link_url?: string | null
+          media_type?: string
+          media_url?: string
+          starts_at?: string | null
+          title?: string
+          updated_at?: string
+          weight?: number
+        }
+        Relationships: []
+      }
       post_reactions: {
         Row: {
           created_at: string
@@ -1427,6 +1475,60 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      waiting_room_queue: {
+        Row: {
+          appointment_id: string | null
+          called_at: string | null
+          clinic_id: string
+          created_at: string
+          done_at: string | null
+          id: string
+          notes: string | null
+          patient_name: string
+          patient_phone: string | null
+          priority: number
+          served_at: string | null
+          status: string
+          ticket_date: string
+          ticket_number: number
+          updated_at: string
+        }
+        Insert: {
+          appointment_id?: string | null
+          called_at?: string | null
+          clinic_id: string
+          created_at?: string
+          done_at?: string | null
+          id?: string
+          notes?: string | null
+          patient_name: string
+          patient_phone?: string | null
+          priority?: number
+          served_at?: string | null
+          status?: string
+          ticket_date?: string
+          ticket_number: number
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string | null
+          called_at?: string | null
+          clinic_id?: string
+          created_at?: string
+          done_at?: string | null
+          id?: string
+          notes?: string | null
+          patient_name?: string
+          patient_phone?: string | null
+          priority?: number
+          served_at?: string | null
+          status?: string
+          ticket_date?: string
+          ticket_number?: number
+          updated_at?: string
+        }
+        Relationships: []
       }
     }
     Views: {

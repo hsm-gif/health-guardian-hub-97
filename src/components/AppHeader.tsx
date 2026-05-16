@@ -21,6 +21,8 @@ import {
   Bell,
   KeyRound,
   MessagesSquare,
+  Megaphone,
+  ListOrdered,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -101,6 +103,12 @@ export function AppHeader() {
         </Link>
       </Button>
       <Button asChild variant="ghost" size="sm">
+        <Link to="/clinic/queue">
+          <ListOrdered className="h-4 w-4" />
+          File d'attente
+        </Link>
+      </Button>
+      <Button asChild variant="ghost" size="sm">
         <Link to="/settings/prescription">
           <Settings className="h-4 w-4" />
           {t("prescription_settings")}
@@ -154,6 +162,12 @@ export function AppHeader() {
         <Link to="/admin/suppliers">
           <Truck className="h-4 w-4" />
           {t("manage_suppliers")}
+        </Link>
+      </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/admin/ads">
+          <Megaphone className="h-4 w-4" />
+          Publicités
         </Link>
       </Button>
     </>
