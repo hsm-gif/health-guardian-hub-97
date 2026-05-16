@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useLocation } from "@tanstack/react-router";
 import {
   Stethoscope,
   LogOut,
@@ -28,7 +28,11 @@ import {
   Store,
   ShoppingCart,
   ShoppingBag,
+  Menu,
+  Home,
+  MoreHorizontal,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -37,13 +41,27 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+  SheetClose,
+} from "@/components/ui/sheet";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+import { useState } from "react";
+
+type NavItem = { to: string; label: string; icon: LucideIcon };
 
 export function AppHeader() {
   const { t, lang, setLang } = useI18n();
   const { user, signOut, roles, primaryRole } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const handleSignOut = async () => {
     await signOut();
@@ -55,265 +73,286 @@ export function AppHeader() {
   const isPatient = primaryRole === "patient";
   const isLab = roles.includes("lab_technician");
 
-  const labLinks = (isLab || isAdmin) && (
-    <>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/lab/samples">
-          <TestTube className="h-4 w-4" />
-          {t("lab_samples")}
-        </Link>
-      </Button>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/lab/invoices">
-          <FileText className="h-4 w-4" />
-          {t("lab_invoices")}
-        </Link>
-      </Button>
-    </>
-  );
+  // Build a single list of nav items based on role
+  const navItems: NavItem[] = [];
+  if (isDoctor) {
+    navItems.push(
+      { to: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
+      { to: "/patients", label: t("patients"), icon: Users },
+      { to: "/appointments", label: t("appointments"), icon: CalendarDays },
+      { to: "/clinic/manage", label: t("my_clinic") || "Ma clinique", icon: Building2 },
+      { to: "/clinic/queue", label: "File d'attente", icon: ListOrdered },
+      { to: "/clinic/inventory", label: "Stock", icon: Package },
+      { to: "/clinic/analytics", label: "KPIs", icon: BarChart3 },
+      { to: "/settings/prescription", label: t("prescription_settings"), icon: Settings },
+    );
+  }
+  if (isPatient) {
+    navItems.push({ to: "/patient", label: t("patient_portal"), icon: HeartPulse });
+  }
+  if (isLab || isAdmin) {
+    navItems.push(
+      { to: "/lab/samples", label: t("lab_samples"), icon: TestTube },
+      { to: "/lab/invoices", label: t("lab_invoices"), icon: FileText },
+    );
+  }
+  if (isLab || isAdmin || isDoctor) {
+    navItems.push({ to: "/suppliers", label: t("suppliers"), icon: Truck });
+  }
+  if (isAdmin) {
+    navItems.push(
+      { to: "/admin/doctors", label: t("manage_doctors"), icon: ShieldCheck },
+      { to: "/admin/diseases", label: t("admin_diseases"), icon: Pill },
+      { to: "/admin/pricing", label: t("admin_pricing"), icon: DollarSign },
+      { to: "/admin/billing-codes", label: t("billing_codes"), icon: Code2 },
+      { to: "/admin/label-templates", label: t("label_templates"), icon: Tag },
+      { to: "/admin/suppliers", label: t("manage_suppliers"), icon: Truck },
+      { to: "/admin/ads", label: "Publicités", icon: Megaphone },
+    );
+  }
+  if (user) {
+    navItems.push(
+      { to: "/social", label: t("social_feed") || "Social", icon: MessagesSquare },
+      { to: "/shop/manage", label: "Ma boutique", icon: Store },
+      { to: "/cart", label: "Panier", icon: ShoppingCart },
+      { to: "/my-orders", label: "Commandes", icon: ShoppingBag },
+    );
+  }
 
-  const suppliersLink = (isLab || isAdmin || isDoctor) && (
-    <Button asChild variant="ghost" size="sm">
-      <Link to="/suppliers">
-        <Truck className="h-4 w-4" />
-        {t("suppliers")}
-      </Link>
-    </Button>
-  );
+  // Bottom tab bar: pick 4 most important + "More"
+  const primaryTabs: NavItem[] = user
+    ? isDoctor
+      ? [
+          { to: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
+          { to: "/patients", label: t("patients"), icon: Users },
+          { to: "/appointments", label: "RDV", icon: CalendarDays },
+          { to: "/clinic/queue", label: "File", icon: ListOrdered },
+        ]
+      : isPatient
+        ? [
+            { to: "/patient", label: t("patient_portal"), icon: HeartPulse },
+            { to: "/appointments", label: "RDV", icon: CalendarDays },
+            { to: "/social", label: "Social", icon: MessagesSquare },
+            { to: "/my-orders", label: "Cmd", icon: ShoppingBag },
+          ]
+        : isLab
+          ? [
+              { to: "/lab/samples", label: "Échant.", icon: TestTube },
+              { to: "/lab/invoices", label: "Factures", icon: FileText },
+              { to: "/suppliers", label: "Fourn.", icon: Truck },
+              { to: "/social", label: "Social", icon: MessagesSquare },
+            ]
+          : isAdmin
+            ? [
+                { to: "/admin/doctors", label: "Médecins", icon: ShieldCheck },
+                { to: "/admin/pricing", label: "Tarifs", icon: DollarSign },
+                { to: "/admin/ads", label: "Pubs", icon: Megaphone },
+                { to: "/social", label: "Social", icon: MessagesSquare },
+              ]
+            : [
+                { to: "/social", label: "Social", icon: MessagesSquare },
+                { to: "/shop/manage", label: "Boutique", icon: Store },
+                { to: "/cart", label: "Panier", icon: ShoppingCart },
+                { to: "/my-orders", label: "Cmd", icon: ShoppingBag },
+              ]
+    : [
+        { to: "/", label: "Accueil", icon: Home },
+        { to: "/pricing", label: "Tarifs", icon: DollarSign },
+        { to: "/about", label: "À propos", icon: UserCircle2 },
+        { to: "/contact", label: "Contact", icon: MessagesSquare },
+      ];
 
-  const doctorLinks = (
-    <>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/dashboard">
-          <LayoutDashboard className="h-4 w-4" />
-          {t("dashboard")}
-        </Link>
-      </Button>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/patients">
-          <Users className="h-4 w-4" />
-          {t("patients")}
-        </Link>
-      </Button>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/appointments">
-          <CalendarDays className="h-4 w-4" />
-          {t("appointments")}
-        </Link>
-      </Button>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/clinic/manage">
-          <Building2 className="h-4 w-4" />
-          {t("my_clinic") || "Ma clinique"}
-        </Link>
-      </Button>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/clinic/queue">
-          <ListOrdered className="h-4 w-4" />
-          File d'attente
-        </Link>
-      </Button>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/clinic/inventory">
-          <Package className="h-4 w-4" />
-          Stock
-        </Link>
-      </Button>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/clinic/analytics">
-          <BarChart3 className="h-4 w-4" />
-          KPIs
-        </Link>
-      </Button>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/settings/prescription">
-          <Settings className="h-4 w-4" />
-          {t("prescription_settings")}
-        </Link>
-      </Button>
-    </>
-  );
-
-  const patientLinks = (
-    <Button asChild variant="ghost" size="sm">
-      <Link to="/patient">
-        <HeartPulse className="h-4 w-4" />
-        {t("patient_portal")}
-      </Link>
-    </Button>
-  );
-
-  const adminLinks = isAdmin && (
-    <>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/admin/doctors">
-          <ShieldCheck className="h-4 w-4" />
-          {t("manage_doctors")}
-        </Link>
-      </Button>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/admin/diseases">
-          <Pill className="h-4 w-4" />
-          {t("admin_diseases")}
-        </Link>
-      </Button>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/admin/pricing">
-          <DollarSign className="h-4 w-4" />
-          {t("admin_pricing")}
-        </Link>
-      </Button>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/admin/billing-codes">
-          <Code2 className="h-4 w-4" />
-          {t("billing_codes")}
-        </Link>
-      </Button>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/admin/label-templates">
-          <Tag className="h-4 w-4" />
-          {t("label_templates")}
-        </Link>
-      </Button>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/admin/suppliers">
-          <Truck className="h-4 w-4" />
-          {t("manage_suppliers")}
-        </Link>
-      </Button>
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/admin/ads">
-          <Megaphone className="h-4 w-4" />
-          Publicités
-        </Link>
-      </Button>
-    </>
-  );
+  const isActive = (to: string) =>
+    to === "/" ? location.pathname === "/" : location.pathname.startsWith(to);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur no-print">
-      <div className="container mx-auto flex h-14 items-center justify-between px-4">
-        <Link to="/" className="flex items-center gap-2 font-semibold">
-          <Stethoscope className="h-5 w-5 text-primary" />
-          <span>{t("app_name")}</span>
-        </Link>
+    <>
+      <header
+        className="sticky top-0 z-40 w-full border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70 no-print"
+        style={{ paddingTop: "env(safe-area-inset-top)" }}
+      >
+        <div className="container mx-auto flex h-14 items-center justify-between gap-2 px-3 sm:px-4">
+          {/* Mobile menu button */}
+          {user && (
+            <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="md:hidden" aria-label="Menu">
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent
+                side={lang === "ar" ? "right" : "left"}
+                className="w-[85vw] max-w-sm overflow-y-auto p-0"
+              >
+                <SheetHeader className="border-b p-4">
+                  <SheetTitle className="flex items-center gap-2">
+                    <Stethoscope className="h-5 w-5 text-primary" />
+                    {t("app_name")}
+                  </SheetTitle>
+                </SheetHeader>
+                <nav className="flex flex-col p-2">
+                  {navItems.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <SheetClose asChild key={item.to}>
+                        <Link
+                          to={item.to}
+                          className={cn(
+                            "flex items-center gap-3 rounded-md px-3 py-3 text-sm transition-colors",
+                            isActive(item.to)
+                              ? "bg-primary/10 text-primary font-medium"
+                              : "hover:bg-accent",
+                          )}
+                        >
+                          <Icon className="h-4 w-4" />
+                          {item.label}
+                        </Link>
+                      </SheetClose>
+                    );
+                  })}
+                </nav>
+                <div className="border-t p-2">
+                  <SheetClose asChild>
+                    <Link to="/profile" className="flex items-center gap-3 rounded-md px-3 py-3 text-sm hover:bg-accent">
+                      <UserCircle2 className="h-4 w-4" /> {t("profile") || "Profil"}
+                    </Link>
+                  </SheetClose>
+                  <SheetClose asChild>
+                    <Link to="/notifications" className="flex items-center gap-3 rounded-md px-3 py-3 text-sm hover:bg-accent">
+                      <Bell className="h-4 w-4" /> Notifications
+                    </Link>
+                  </SheetClose>
+                  <SheetClose asChild>
+                    <Link to="/change-password" className="flex items-center gap-3 rounded-md px-3 py-3 text-sm hover:bg-accent">
+                      <KeyRound className="h-4 w-4" /> {t("change_password") || "Mot de passe"}
+                    </Link>
+                  </SheetClose>
+                  <button
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      handleSignOut();
+                    }}
+                    className="flex w-full items-center gap-3 rounded-md px-3 py-3 text-start text-sm text-destructive hover:bg-destructive/10"
+                  >
+                    <LogOut className="h-4 w-4" /> {t("logout")}
+                  </button>
+                </div>
+              </SheetContent>
+            </Sheet>
+          )}
 
-        {user && (
-          <nav className="hidden items-center gap-1 md:flex">
-            {isDoctor && doctorLinks}
-            {isPatient && patientLinks}
-            {labLinks}
-            {suppliersLink}
-            {adminLinks}
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/social">
-                <MessagesSquare className="h-4 w-4" />
-                {t("social_feed") || "Social"}
-              </Link>
-            </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/shop/manage">
-                <Store className="h-4 w-4" />
-                Ma boutique
-              </Link>
-            </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/cart">
-                <ShoppingCart className="h-4 w-4" />
-                Panier
-              </Link>
-            </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/my-orders">
-                <ShoppingBag className="h-4 w-4" />
-                Commandes
-              </Link>
-            </Button>
-          </nav>
-        )}
+          <Link to="/" className="flex items-center gap-2 font-semibold">
+            <Stethoscope className="h-5 w-5 text-primary" />
+            <span className="text-sm sm:text-base">{t("app_name")}</span>
+          </Link>
 
-        <div className="flex items-center gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm">
-                <Languages className="h-4 w-4" />
-                <span className="uppercase">{lang}</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => setLang("ar")}>العربية</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setLang("fr")}>Français</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {user && (
+            <nav className="hidden flex-1 items-center justify-center gap-1 md:flex flex-wrap">
+              {navItems.slice(0, 10).map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Button key={item.to} asChild variant="ghost" size="sm">
+                    <Link to={item.to}>
+                      <Icon className="h-4 w-4" />
+                      {item.label}
+                    </Link>
+                  </Button>
+                );
+              })}
+            </nav>
+          )}
 
-          {user ? (
+          <div className="flex items-center gap-1 sm:gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm">
-                  <UserCircle2 className="h-5 w-5" />
-                  <span className="hidden max-w-[120px] truncate sm:inline">
-                    {user.email}
-                  </span>
+                <Button variant="ghost" size="sm" className="px-2">
+                  <Languages className="h-4 w-4" />
+                  <span className="hidden sm:inline uppercase">{lang}</span>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuItem asChild>
-                  <Link to="/profile">
-                    <UserCircle2 className="h-4 w-4" /> {t("profile") || "Profil"}
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/notifications">
-                    <Bell className="h-4 w-4" /> Notifications
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/change-password">
-                    <KeyRound className="h-4 w-4" />{" "}
-                    {t("change_password") || "Mot de passe"}
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleSignOut}>
-                  <LogOut className="h-4 w-4" /> {t("logout")}
-                </DropdownMenuItem>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setLang("ar")}>العربية</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLang("fr")}>Français</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          ) : (
-            <Button asChild size="sm">
-              <Link to="/login">{t("login")}</Link>
-            </Button>
-          )}
-        </div>
-      </div>
 
-      {user && (isDoctor || isPatient || isAdmin) && (
-        <nav className="flex items-center justify-around overflow-x-auto border-t md:hidden">
-          {isDoctor && (
-            <>
-              <Link to="/dashboard" className="flex flex-1 items-center justify-center gap-2 py-2 text-sm hover:bg-accent">
-                <LayoutDashboard className="h-4 w-4" /> {t("dashboard")}
-              </Link>
-              <Link to="/patients" className="flex flex-1 items-center justify-center gap-2 py-2 text-sm hover:bg-accent">
-                <Users className="h-4 w-4" /> {t("patients")}
-              </Link>
-              <Link to="/appointments" className="flex flex-1 items-center justify-center gap-2 py-2 text-sm hover:bg-accent">
-                <CalendarDays className="h-4 w-4" /> {t("appointments")}
-              </Link>
-            </>
-          )}
-          {isPatient && (
-            <Link to="/patient" className="flex flex-1 items-center justify-center gap-2 py-2 text-sm hover:bg-accent">
-              <HeartPulse className="h-4 w-4" /> {t("patient_portal")}
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="px-2">
+                    <UserCircle2 className="h-5 w-5" />
+                    <span className="hidden max-w-[120px] truncate lg:inline">
+                      {user.email}
+                    </span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuItem asChild>
+                    <Link to="/profile">
+                      <UserCircle2 className="h-4 w-4" /> {t("profile") || "Profil"}
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/notifications">
+                      <Bell className="h-4 w-4" /> Notifications
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/change-password">
+                      <KeyRound className="h-4 w-4" />{" "}
+                      {t("change_password") || "Mot de passe"}
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleSignOut}>
+                    <LogOut className="h-4 w-4" /> {t("logout")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button asChild size="sm">
+                <Link to="/login">{t("login")}</Link>
+              </Button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* App-style bottom tab bar on mobile */}
+      <nav
+        className="fixed bottom-0 left-0 right-0 z-40 flex items-stretch border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:hidden no-print"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
+        {primaryTabs.map((item) => {
+          const Icon = item.icon;
+          const active = isActive(item.to);
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={cn(
+                "flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium transition-colors",
+                active ? "text-primary" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Icon className={cn("h-5 w-5", active && "scale-110 transition-transform")} />
+              <span className="truncate max-w-[60px]">{item.label}</span>
             </Link>
-          )}
-          {isAdmin && (
-            <Link to="/admin/doctors" className="flex flex-1 items-center justify-center gap-2 py-2 text-sm hover:bg-accent">
-              <ShieldCheck className="h-4 w-4" /> {t("manage_doctors")}
-            </Link>
-          )}
-        </nav>
-      )}
-    </header>
+          );
+        })}
+        {user && (
+          <button
+            onClick={() => setDrawerOpen(true)}
+            className="flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium text-muted-foreground hover:text-foreground"
+          >
+            <MoreHorizontal className="h-5 w-5" />
+            <span>Plus</span>
+          </button>
+        )}
+      </nav>
+
+      {/* Spacer so content isn't hidden behind bottom nav on mobile */}
+      <div className="h-16 md:hidden no-print" aria-hidden="true" />
+    </>
   );
 }
