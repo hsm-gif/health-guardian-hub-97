@@ -15,7 +15,8 @@ export type AppRole =
   | "doctor"
   | "user"
   | "patient"
-  | "lab_technician";
+  | "lab_technician"
+  | "supplier";
 
 type AuthCtx = {
   user: User | null;

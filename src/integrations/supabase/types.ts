@@ -1834,6 +1834,7 @@ export type Database = {
           id: string
           name: string
           notes: string | null
+          owner_id: string | null
           phone: string | null
           updated_at: string
           website: string | null
@@ -1850,6 +1851,7 @@ export type Database = {
           id?: string
           name: string
           notes?: string | null
+          owner_id?: string | null
           phone?: string | null
           updated_at?: string
           website?: string | null
@@ -1866,6 +1868,7 @@ export type Database = {
           id?: string
           name?: string
           notes?: string | null
+          owner_id?: string | null
           phone?: string | null
           updated_at?: string
           website?: string | null
@@ -2026,6 +2029,7 @@ export type Database = {
         | "assistant"
         | "patient"
         | "lab_technician"
+        | "supplier"
       clinic_member_role: "super_admin" | "admin" | "manager" | "staff"
     }
     CompositeTypes: {
@@ -2160,6 +2164,7 @@ export const Constants = {
         "assistant",
         "patient",
         "lab_technician",
+        "supplier",
       ],
       clinic_member_role: ["super_admin", "admin", "manager", "staff"],
     },

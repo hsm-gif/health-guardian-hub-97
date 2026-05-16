@@ -30,6 +30,15 @@ const LAB_TECH_ALLOWED = [
   "/change-password",
 ];
 
+const SUPPLIER_ALLOWED = [
+  "/shop",
+  "/my-orders",
+  "/social",
+  "/profile",
+  "/notifications",
+  "/change-password",
+];
+
 const DOCTOR_ONLY_PREFIXES = [
   "/dashboard",
   "/patients",
@@ -72,6 +81,20 @@ function AuthLayout() {
       const allowed = LAB_TECH_ALLOWED.some((p) => pathname.startsWith(p));
       if (!allowed) {
         navigate({ to: "/lab/samples" });
+      }
+      return;
+    }
+
+    // Suppliers: restricted to /shop/*, /my-orders, profile
+    if (
+      roles.includes("supplier") &&
+      !roles.includes("clinic_admin") &&
+      !roles.includes("doctor") &&
+      !roles.includes("lab_technician")
+    ) {
+      const allowed = SUPPLIER_ALLOWED.some((p) => pathname.startsWith(p));
+      if (!allowed) {
+        navigate({ to: "/shop/manage" });
       }
       return;
     }

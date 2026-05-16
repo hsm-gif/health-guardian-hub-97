@@ -51,6 +51,10 @@ function LoginPage() {
       navigate({ to: "/patient" });
       return;
     }
+    if (roles.includes("supplier") && !roles.includes("doctor") && !roles.includes("clinic_admin")) {
+      navigate({ to: "/shop/manage" });
+      return;
+    }
     navigate({ to: "/dashboard" });
   };
 
@@ -94,6 +98,11 @@ function LoginPage() {
             {t("no_account")}{" "}
             <Link to="/signup" className="text-primary underline">
               {t("patient_signup")}
+            </Link>
+          </p>
+          <p className="mt-1 text-center text-sm text-muted-foreground">
+            <Link to="/supplier-signup" className="text-primary underline">
+              Inscription fournisseur pharmaceutique
             </Link>
           </p>
         </Card>
