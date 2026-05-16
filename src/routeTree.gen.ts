@@ -32,6 +32,7 @@ import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authen
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedChangePasswordRouteImport } from './routes/_authenticated/change-password'
 import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authenticated/appointments'
+import { Route as ClinicSlugWaitingRoomRouteImport } from './routes/clinic.$slug.waiting-room'
 import { Route as AuthenticatedSuppliersOrdersRouteImport } from './routes/_authenticated/suppliers.orders'
 import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/_authenticated/settings.prescription'
 import { Route as AuthenticatedPatientsIdRouteImport } from './routes/_authenticated/patients_.$id'
@@ -162,6 +163,11 @@ const AuthenticatedAppointmentsRoute =
     path: '/appointments',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const ClinicSlugWaitingRoomRoute = ClinicSlugWaitingRoomRouteImport.update({
+  id: '/waiting-room',
+  path: '/waiting-room',
+  getParentRoute: () => ClinicSlugRoute,
+} as any)
 const AuthenticatedSuppliersOrdersRoute =
   AuthenticatedSuppliersOrdersRouteImport.update({
     id: '/orders',
@@ -252,7 +258,7 @@ export interface FileRoutesByFullPath {
   '/social': typeof AuthenticatedSocialRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/book/$doctorId': typeof BookDoctorIdRoute
-  '/clinic/$slug': typeof ClinicSlugRoute
+  '/clinic/$slug': typeof ClinicSlugRouteWithChildren
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/u/$id': typeof UIdRoute
@@ -268,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
+  '/clinic/$slug/waiting-room': typeof ClinicSlugWaitingRoomRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -288,7 +295,7 @@ export interface FileRoutesByTo {
   '/social': typeof AuthenticatedSocialRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/book/$doctorId': typeof BookDoctorIdRoute
-  '/clinic/$slug': typeof ClinicSlugRoute
+  '/clinic/$slug': typeof ClinicSlugRouteWithChildren
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/u/$id': typeof UIdRoute
@@ -304,6 +311,7 @@ export interface FileRoutesByTo {
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
+  '/clinic/$slug/waiting-room': typeof ClinicSlugWaitingRoomRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -326,7 +334,7 @@ export interface FileRoutesById {
   '/_authenticated/social': typeof AuthenticatedSocialRoute
   '/_authenticated/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/book/$doctorId': typeof BookDoctorIdRoute
-  '/clinic/$slug': typeof ClinicSlugRoute
+  '/clinic/$slug': typeof ClinicSlugRouteWithChildren
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/u/$id': typeof UIdRoute
@@ -342,6 +350,7 @@ export interface FileRoutesById {
   '/_authenticated/patients_/$id': typeof AuthenticatedPatientsIdRoute
   '/_authenticated/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/_authenticated/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
+  '/clinic/$slug/waiting-room': typeof ClinicSlugWaitingRoomRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -380,6 +389,7 @@ export interface FileRouteTypes {
     | '/patients/$id'
     | '/settings/prescription'
     | '/suppliers/orders'
+    | '/clinic/$slug/waiting-room'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -416,6 +426,7 @@ export interface FileRouteTypes {
     | '/patients/$id'
     | '/settings/prescription'
     | '/suppliers/orders'
+    | '/clinic/$slug/waiting-room'
   id:
     | '__root__'
     | '/'
@@ -453,6 +464,7 @@ export interface FileRouteTypes {
     | '/_authenticated/patients_/$id'
     | '/_authenticated/settings/prescription'
     | '/_authenticated/suppliers/orders'
+    | '/clinic/$slug/waiting-room'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -466,7 +478,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   BookDoctorIdRoute: typeof BookDoctorIdRoute
-  ClinicSlugRoute: typeof ClinicSlugRoute
+  ClinicSlugRoute: typeof ClinicSlugRouteWithChildren
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalTermsRoute: typeof LegalTermsRoute
   UIdRoute: typeof UIdRoute
@@ -635,6 +647,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppointmentsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/clinic/$slug/waiting-room': {
+      id: '/clinic/$slug/waiting-room'
+      path: '/waiting-room'
+      fullPath: '/clinic/$slug/waiting-room'
+      preLoaderRoute: typeof ClinicSlugWaitingRoomRouteImport
+      parentRoute: typeof ClinicSlugRoute
+    }
     '/_authenticated/suppliers/orders': {
       id: '/_authenticated/suppliers/orders'
       path: '/orders'
@@ -787,6 +806,18 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
   AuthenticatedRouteChildren,
 )
 
+interface ClinicSlugRouteChildren {
+  ClinicSlugWaitingRoomRoute: typeof ClinicSlugWaitingRoomRoute
+}
+
+const ClinicSlugRouteChildren: ClinicSlugRouteChildren = {
+  ClinicSlugWaitingRoomRoute: ClinicSlugWaitingRoomRoute,
+}
+
+const ClinicSlugRouteWithChildren = ClinicSlugRoute._addFileChildren(
+  ClinicSlugRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
@@ -798,7 +829,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   BookDoctorIdRoute: BookDoctorIdRoute,
-  ClinicSlugRoute: ClinicSlugRoute,
+  ClinicSlugRoute: ClinicSlugRouteWithChildren,
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalTermsRoute: LegalTermsRoute,
   UIdRoute: UIdRoute,
@@ -806,3 +837,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
