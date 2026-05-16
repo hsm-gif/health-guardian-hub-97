@@ -24,6 +24,7 @@ import {
   Megaphone,
   ListOrdered,
   Package,
+  BarChart3,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -113,6 +114,12 @@ export function AppHeader() {
         <Link to="/clinic/inventory">
           <Package className="h-4 w-4" />
           Stock
+        </Link>
+      </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/clinic/analytics">
+          <BarChart3 className="h-4 w-4" />
+          KPIs
         </Link>
       </Button>
       <Button asChild variant="ghost" size="sm">

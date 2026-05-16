@@ -196,6 +196,57 @@ export type Database = {
         }
         Relationships: []
       }
+      clinic_expenses: {
+        Row: {
+          amount: number
+          category: string
+          clinic_id: string
+          created_at: string
+          created_by: string
+          currency: string
+          expense_date: string
+          id: string
+          label: string
+          notes: string | null
+          payment_method: string
+          reference: string | null
+          supplier_name: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          category?: string
+          clinic_id: string
+          created_at?: string
+          created_by: string
+          currency?: string
+          expense_date?: string
+          id?: string
+          label: string
+          notes?: string | null
+          payment_method?: string
+          reference?: string | null
+          supplier_name?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          clinic_id?: string
+          created_at?: string
+          created_by?: string
+          currency?: string
+          expense_date?: string
+          id?: string
+          label?: string
+          notes?: string | null
+          payment_method?: string
+          reference?: string | null
+          supplier_name?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       clinic_inventory: {
         Row: {
           active: boolean
@@ -298,6 +349,57 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      clinic_revenues: {
+        Row: {
+          amount: number
+          category: string
+          clinic_id: string
+          created_at: string
+          created_by: string
+          currency: string
+          id: string
+          label: string
+          notes: string | null
+          patient_name: string | null
+          payment_method: string
+          reference: string | null
+          revenue_date: string
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          category?: string
+          clinic_id: string
+          created_at?: string
+          created_by: string
+          currency?: string
+          id?: string
+          label: string
+          notes?: string | null
+          patient_name?: string | null
+          payment_method?: string
+          reference?: string | null
+          revenue_date?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          clinic_id?: string
+          created_at?: string
+          created_by?: string
+          currency?: string
+          id?: string
+          label?: string
+          notes?: string | null
+          patient_name?: string | null
+          payment_method?: string
+          reference?: string | null
+          revenue_date?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       clinic_services: {
         Row: {

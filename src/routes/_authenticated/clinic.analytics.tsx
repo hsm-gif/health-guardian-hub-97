@@ -1,0 +1,583 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Loader2, Plus, Trash2, TrendingUp, TrendingDown, Users, DollarSign, Wallet, ReceiptText,
+} from "lucide-react";
+import {
+  ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend,
+  BarChart, Bar,
+} from "recharts";
+
+export const Route = createFileRoute("/_authenticated/clinic/analytics")({
+  component: ClinicAnalyticsPage,
+});
+
+type Clinic = { id: string; slug: string; name: string };
+
+type Revenue = {
+  id: string;
+  clinic_id: string;
+  category: string;
+  label: string;
+  amount: number;
+  currency: string;
+  revenue_date: string;
+  payment_method: string;
+  patient_name: string | null;
+  reference: string | null;
+  notes: string | null;
+};
+
+type Expense = {
+  id: string;
+  clinic_id: string;
+  category: string;
+  label: string;
+  amount: number;
+  currency: string;
+  expense_date: string;
+  payment_method: string;
+  supplier_name: string | null;
+  reference: string | null;
+  notes: string | null;
+};
+
+const today = () => new Date().toISOString().slice(0, 10);
+const daysAgo = (n: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d.toISOString().slice(0, 10);
+};
+
+const fmt = (n: number) => new Intl.NumberFormat("fr-DZ").format(Math.round(n));
+
+function ClinicAnalyticsPage() {
+  const { user } = useAuth();
+  const [clinics, setClinics] = useState<Clinic[]>([]);
+  const [clinicId, setClinicId] = useState<string>("");
+  const [from, setFrom] = useState(daysAgo(29));
+  const [to, setTo] = useState(today());
+  const [loading, setLoading] = useState(false);
+  const [revenues, setRevenues] = useState<Revenue[]>([]);
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [patientsCount, setPatientsCount] = useState(0);
+  const [revOpen, setRevOpen] = useState(false);
+  const [expOpen, setExpOpen] = useState(false);
+  const [revForm, setRevForm] = useState<Partial<Revenue>>({
+    category: "consultation", label: "", amount: 0, currency: "DZD",
+    revenue_date: today(), payment_method: "cash",
+  });
+  const [expForm, setExpForm] = useState<Partial<Expense>>({
+    category: "supply", label: "", amount: 0, currency: "DZD",
+    expense_date: today(), payment_method: "cash",
+  });
+
+  // Load clinics where current user has access
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const { data: owned } = await supabase
+        .from("clinics").select("id, slug, name").eq("owner_id", user.id);
+      const { data: memberOf } = await supabase
+        .from("clinic_members").select("clinic_id, clinics(id, slug, name)")
+        .eq("user_id", user.id);
+      const map = new Map<string, Clinic>();
+      (owned || []).forEach((c) => map.set(c.id, c));
+      (memberOf || []).forEach((m: any) => {
+        if (m.clinics) map.set(m.clinics.id, m.clinics);
+      });
+      const list = Array.from(map.values());
+      setClinics(list);
+      if (list.length && !clinicId) setClinicId(list[0].id);
+    })();
+  }, [user]);
+
+  const loadData = async () => {
+    if (!clinicId) return;
+    setLoading(true);
+    try {
+      const [rRes, eRes, pRes] = await Promise.all([
+        supabase.from("clinic_revenues").select("*")
+          .eq("clinic_id", clinicId)
+          .gte("revenue_date", from).lte("revenue_date", to)
+          .order("revenue_date", { ascending: false }),
+        supabase.from("clinic_expenses").select("*")
+          .eq("clinic_id", clinicId)
+          .gte("expense_date", from).lte("expense_date", to)
+          .order("expense_date", { ascending: false }),
+        supabase.from("waiting_room_queue").select("id", { count: "exact", head: true })
+          .eq("clinic_id", clinicId)
+          .gte("ticket_date", from).lte("ticket_date", to)
+          .in("status", ["done", "serving"]),
+      ]);
+      if (rRes.error) throw rRes.error;
+      if (eRes.error) throw eRes.error;
+      setRevenues(rRes.data as Revenue[]);
+      setExpenses(eRes.data as Expense[]);
+      setPatientsCount(pRes.count ?? 0);
+    } catch (e: any) {
+      toast.error(e.message || "Erreur de chargement");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { loadData(); /* eslint-disable-next-line */ }, [clinicId, from, to]);
+
+  const stats = useMemo(() => {
+    const totalRevenue = revenues.reduce((s, r) => s + Number(r.amount || 0), 0);
+    const totalExpense = expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+    const profit = totalRevenue - totalExpense;
+    const margin = totalRevenue > 0 ? (profit / totalRevenue) * 100 : 0;
+    return { totalRevenue, totalExpense, profit, margin };
+  }, [revenues, expenses]);
+
+  const chartData = useMemo(() => {
+    const map = new Map<string, { date: string; revenue: number; expense: number }>();
+    const start = new Date(from);
+    const end = new Date(to);
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+      const k = d.toISOString().slice(0, 10);
+      map.set(k, { date: k, revenue: 0, expense: 0 });
+    }
+    revenues.forEach((r) => {
+      const cur = map.get(r.revenue_date);
+      if (cur) cur.revenue += Number(r.amount || 0);
+    });
+    expenses.forEach((e) => {
+      const cur = map.get(e.expense_date);
+      if (cur) cur.expense += Number(e.amount || 0);
+    });
+    return Array.from(map.values());
+  }, [revenues, expenses, from, to]);
+
+  const categoryData = useMemo(() => {
+    const m = new Map<string, number>();
+    expenses.forEach((e) => {
+      m.set(e.category, (m.get(e.category) || 0) + Number(e.amount || 0));
+    });
+    return Array.from(m.entries()).map(([category, amount]) => ({ category, amount }));
+  }, [expenses]);
+
+  const saveRevenue = async () => {
+    if (!clinicId || !user) return;
+    if (!revForm.label || !revForm.amount) {
+      toast.error("Libellé et montant requis");
+      return;
+    }
+    const { error } = await supabase.from("clinic_revenues").insert({
+      clinic_id: clinicId,
+      category: revForm.category || "consultation",
+      label: revForm.label,
+      amount: Number(revForm.amount),
+      currency: revForm.currency || "DZD",
+      revenue_date: revForm.revenue_date || today(),
+      payment_method: revForm.payment_method || "cash",
+      patient_name: revForm.patient_name || null,
+      reference: revForm.reference || null,
+      notes: revForm.notes || null,
+      created_by: user.id,
+    });
+    if (error) { toast.error(error.message); return; }
+    toast.success("Recette ajoutée");
+    setRevOpen(false);
+    setRevForm({ category: "consultation", label: "", amount: 0, currency: "DZD", revenue_date: today(), payment_method: "cash" });
+    loadData();
+  };
+
+  const saveExpense = async () => {
+    if (!clinicId || !user) return;
+    if (!expForm.label || !expForm.amount) {
+      toast.error("Libellé et montant requis");
+      return;
+    }
+    const { error } = await supabase.from("clinic_expenses").insert({
+      clinic_id: clinicId,
+      category: expForm.category || "supply",
+      label: expForm.label,
+      amount: Number(expForm.amount),
+      currency: expForm.currency || "DZD",
+      expense_date: expForm.expense_date || today(),
+      payment_method: expForm.payment_method || "cash",
+      supplier_name: expForm.supplier_name || null,
+      reference: expForm.reference || null,
+      notes: expForm.notes || null,
+      created_by: user.id,
+    });
+    if (error) { toast.error(error.message); return; }
+    toast.success("Dépense ajoutée");
+    setExpOpen(false);
+    setExpForm({ category: "supply", label: "", amount: 0, currency: "DZD", expense_date: today(), payment_method: "cash" });
+    loadData();
+  };
+
+  const deleteRevenue = async (id: string) => {
+    if (!confirm("Supprimer cette recette ?")) return;
+    const { error } = await supabase.from("clinic_revenues").delete().eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    loadData();
+  };
+
+  const deleteExpense = async (id: string) => {
+    if (!confirm("Supprimer cette dépense ?")) return;
+    const { error } = await supabase.from("clinic_expenses").delete().eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    loadData();
+  };
+
+  if (!clinics.length) {
+    return (
+      <div className="container mx-auto px-4 py-10">
+        <Card>
+          <CardContent className="py-10 text-center text-muted-foreground">
+            Aucune clinique. Créez votre clinique pour accéder aux KPIs.
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto space-y-6 px-4 py-6">
+      <div className="flex flex-wrap items-end gap-3">
+        <div>
+          <Label className="text-xs">Clinique</Label>
+          <Select value={clinicId} onValueChange={setClinicId}>
+            <SelectTrigger className="w-[220px]"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {clinics.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label className="text-xs">Du</Label>
+          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        </div>
+        <div>
+          <Label className="text-xs">Au</Label>
+          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        </div>
+        <Button variant="outline" onClick={loadData} disabled={loading}>
+          {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+          Actualiser
+        </Button>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Recettes</CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-green-600">{fmt(stats.totalRevenue)} DZD</div>
+            <p className="text-xs text-muted-foreground">{revenues.length} entrées</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Dépenses</CardTitle>
+            <Wallet className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-red-600">{fmt(stats.totalExpense)} DZD</div>
+            <p className="text-xs text-muted-foreground">{expenses.length} entrées</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Bénéfice net</CardTitle>
+            {stats.profit >= 0
+              ? <TrendingUp className="h-4 w-4 text-green-600" />
+              : <TrendingDown className="h-4 w-4 text-red-600" />}
+          </CardHeader>
+          <CardContent>
+            <div className={`text-2xl font-bold ${stats.profit >= 0 ? "text-green-600" : "text-red-600"}`}>
+              {fmt(stats.profit)} DZD
+            </div>
+            <p className="text-xs text-muted-foreground">Marge {stats.margin.toFixed(1)}%</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Patients servis</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{patientsCount}</div>
+            <p className="text-xs text-muted-foreground">période sélectionnée</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader><CardTitle className="text-base">Évolution recettes / dépenses</CardTitle></CardHeader>
+          <CardContent className="h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={chartData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+                <YAxis tick={{ fontSize: 11 }} />
+                <Tooltip />
+                <Legend />
+                <Line type="monotone" dataKey="revenue" name="Recettes" stroke="hsl(142 76% 36%)" strokeWidth={2} />
+                <Line type="monotone" dataKey="expense" name="Dépenses" stroke="hsl(0 84% 60%)" strokeWidth={2} />
+              </LineChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader><CardTitle className="text-base">Dépenses par catégorie</CardTitle></CardHeader>
+          <CardContent className="h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={categoryData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="category" tick={{ fontSize: 11 }} />
+                <YAxis tick={{ fontSize: 11 }} />
+                <Tooltip />
+                <Bar dataKey="amount" name="Montant" fill="hsl(var(--primary))" />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Tabs defaultValue="revenues">
+        <TabsList>
+          <TabsTrigger value="revenues"><ReceiptText className="mr-2 h-4 w-4" /> Recettes</TabsTrigger>
+          <TabsTrigger value="expenses"><Wallet className="mr-2 h-4 w-4" /> Dépenses</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="revenues">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-base">Recettes</CardTitle>
+              <Dialog open={revOpen} onOpenChange={setRevOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm"><Plus className="mr-1 h-4 w-4" /> Ajouter</Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader><DialogTitle>Nouvelle recette</DialogTitle></DialogHeader>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="sm:col-span-2">
+                      <Label>Libellé *</Label>
+                      <Input value={revForm.label || ""} onChange={(e) => setRevForm({ ...revForm, label: e.target.value })} />
+                    </div>
+                    <div>
+                      <Label>Catégorie</Label>
+                      <Select value={revForm.category} onValueChange={(v) => setRevForm({ ...revForm, category: v })}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="consultation">Consultation</SelectItem>
+                          <SelectItem value="procedure">Procédure</SelectItem>
+                          <SelectItem value="sale">Vente</SelectItem>
+                          <SelectItem value="other">Autre</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label>Montant (DZD) *</Label>
+                      <Input type="number" value={revForm.amount || 0} onChange={(e) => setRevForm({ ...revForm, amount: Number(e.target.value) })} />
+                    </div>
+                    <div>
+                      <Label>Date</Label>
+                      <Input type="date" value={revForm.revenue_date || today()} onChange={(e) => setRevForm({ ...revForm, revenue_date: e.target.value })} />
+                    </div>
+                    <div>
+                      <Label>Mode</Label>
+                      <Select value={revForm.payment_method} onValueChange={(v) => setRevForm({ ...revForm, payment_method: v })}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="cash">Espèces</SelectItem>
+                          <SelectItem value="card">Carte</SelectItem>
+                          <SelectItem value="transfer">Virement</SelectItem>
+                          <SelectItem value="check">Chèque</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <Label>Patient</Label>
+                      <Input value={revForm.patient_name || ""} onChange={(e) => setRevForm({ ...revForm, patient_name: e.target.value })} />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <Label>Notes</Label>
+                      <Textarea value={revForm.notes || ""} onChange={(e) => setRevForm({ ...revForm, notes: e.target.value })} />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setRevOpen(false)}>Annuler</Button>
+                    <Button onClick={saveRevenue}>Enregistrer</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Catégorie</TableHead>
+                    <TableHead>Libellé</TableHead>
+                    <TableHead>Patient</TableHead>
+                    <TableHead>Mode</TableHead>
+                    <TableHead className="text-right">Montant</TableHead>
+                    <TableHead></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {revenues.length === 0 && (
+                    <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">Aucune recette</TableCell></TableRow>
+                  )}
+                  {revenues.map((r) => (
+                    <TableRow key={r.id}>
+                      <TableCell>{r.revenue_date}</TableCell>
+                      <TableCell><Badge variant="outline">{r.category}</Badge></TableCell>
+                      <TableCell>{r.label}</TableCell>
+                      <TableCell>{r.patient_name || "—"}</TableCell>
+                      <TableCell>{r.payment_method}</TableCell>
+                      <TableCell className="text-right font-medium text-green-600">{fmt(Number(r.amount))} {r.currency}</TableCell>
+                      <TableCell>
+                        <Button size="icon" variant="ghost" onClick={() => deleteRevenue(r.id)}>
+                          <Trash2 className="h-4 w-4 text-red-600" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="expenses">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-base">Dépenses</CardTitle>
+              <Dialog open={expOpen} onOpenChange={setExpOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm"><Plus className="mr-1 h-4 w-4" /> Ajouter</Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader><DialogTitle>Nouvelle dépense</DialogTitle></DialogHeader>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="sm:col-span-2">
+                      <Label>Libellé *</Label>
+                      <Input value={expForm.label || ""} onChange={(e) => setExpForm({ ...expForm, label: e.target.value })} />
+                    </div>
+                    <div>
+                      <Label>Catégorie</Label>
+                      <Select value={expForm.category} onValueChange={(v) => setExpForm({ ...expForm, category: v })}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="supply">Fournitures</SelectItem>
+                          <SelectItem value="rent">Loyer</SelectItem>
+                          <SelectItem value="salary">Salaires</SelectItem>
+                          <SelectItem value="utilities">Charges</SelectItem>
+                          <SelectItem value="equipment">Équipement</SelectItem>
+                          <SelectItem value="marketing">Marketing</SelectItem>
+                          <SelectItem value="tax">Taxes</SelectItem>
+                          <SelectItem value="other">Autre</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label>Montant (DZD) *</Label>
+                      <Input type="number" value={expForm.amount || 0} onChange={(e) => setExpForm({ ...expForm, amount: Number(e.target.value) })} />
+                    </div>
+                    <div>
+                      <Label>Date</Label>
+                      <Input type="date" value={expForm.expense_date || today()} onChange={(e) => setExpForm({ ...expForm, expense_date: e.target.value })} />
+                    </div>
+                    <div>
+                      <Label>Mode</Label>
+                      <Select value={expForm.payment_method} onValueChange={(v) => setExpForm({ ...expForm, payment_method: v })}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="cash">Espèces</SelectItem>
+                          <SelectItem value="card">Carte</SelectItem>
+                          <SelectItem value="transfer">Virement</SelectItem>
+                          <SelectItem value="check">Chèque</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <Label>Fournisseur</Label>
+                      <Input value={expForm.supplier_name || ""} onChange={(e) => setExpForm({ ...expForm, supplier_name: e.target.value })} />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <Label>Référence</Label>
+                      <Input value={expForm.reference || ""} onChange={(e) => setExpForm({ ...expForm, reference: e.target.value })} />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <Label>Notes</Label>
+                      <Textarea value={expForm.notes || ""} onChange={(e) => setExpForm({ ...expForm, notes: e.target.value })} />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setExpOpen(false)}>Annuler</Button>
+                    <Button onClick={saveExpense}>Enregistrer</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Catégorie</TableHead>
+                    <TableHead>Libellé</TableHead>
+                    <TableHead>Fournisseur</TableHead>
+                    <TableHead>Mode</TableHead>
+                    <TableHead className="text-right">Montant</TableHead>
+                    <TableHead></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {expenses.length === 0 && (
+                    <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">Aucune dépense</TableCell></TableRow>
+                  )}
+                  {expenses.map((e) => (
+                    <TableRow key={e.id}>
+                      <TableCell>{e.expense_date}</TableCell>
+                      <TableCell><Badge variant="outline">{e.category}</Badge></TableCell>
+                      <TableCell>{e.label}</TableCell>
+                      <TableCell>{e.supplier_name || "—"}</TableCell>
+                      <TableCell>{e.payment_method}</TableCell>
+                      <TableCell className="text-right font-medium text-red-600">{fmt(Number(e.amount))} {e.currency}</TableCell>
+                      <TableCell>
+                        <Button size="icon" variant="ghost" onClick={() => deleteExpense(e.id)}>
+                          <Trash2 className="h-4 w-4 text-red-600" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
