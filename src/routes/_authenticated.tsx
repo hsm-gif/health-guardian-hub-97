@@ -85,6 +85,20 @@ function AuthLayout() {
       return;
     }
 
+    // Suppliers: restricted to /shop/*, /my-orders, profile
+    if (
+      roles.includes("supplier") &&
+      !roles.includes("clinic_admin") &&
+      !roles.includes("doctor") &&
+      !roles.includes("lab_technician")
+    ) {
+      const allowed = SUPPLIER_ALLOWED.some((p) => pathname.startsWith(p));
+      if (!allowed) {
+        navigate({ to: "/shop/manage" });
+      }
+      return;
+    }
+
     // Doctors / admin should not land on /patient
     if (pathname.startsWith("/patient") && !pathname.startsWith("/patients")) {
       navigate({ to: "/dashboard" });
