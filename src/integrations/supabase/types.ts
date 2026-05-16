@@ -761,10 +761,12 @@ export type Database = {
           avatar_url: string | null
           bio: string | null
           certifications: string[]
+          city: string | null
           clinic_address: string | null
           clinic_lat: number | null
           clinic_lng: number | null
           clinic_name: string | null
+          country: string | null
           created_at: string
           equipment: string[]
           full_name: string | null
@@ -773,6 +775,7 @@ export type Database = {
           languages: string[]
           must_change_password: boolean
           phone: string | null
+          phone_country_code: string | null
           prescription_footer: string | null
           prescription_header: string | null
           products: string[]
@@ -788,10 +791,12 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           certifications?: string[]
+          city?: string | null
           clinic_address?: string | null
           clinic_lat?: number | null
           clinic_lng?: number | null
           clinic_name?: string | null
+          country?: string | null
           created_at?: string
           equipment?: string[]
           full_name?: string | null
@@ -800,6 +805,7 @@ export type Database = {
           languages?: string[]
           must_change_password?: boolean
           phone?: string | null
+          phone_country_code?: string | null
           prescription_footer?: string | null
           prescription_header?: string | null
           products?: string[]
@@ -815,10 +821,12 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           certifications?: string[]
+          city?: string | null
           clinic_address?: string | null
           clinic_lat?: number | null
           clinic_lng?: number | null
           clinic_name?: string | null
+          country?: string | null
           created_at?: string
           equipment?: string[]
           full_name?: string | null
@@ -827,6 +835,7 @@ export type Database = {
           languages?: string[]
           must_change_password?: boolean
           phone?: string | null
+          phone_country_code?: string | null
           prescription_footer?: string | null
           prescription_header?: string | null
           products?: string[]

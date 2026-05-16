@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import QRCode from "qrcode";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
+import { COUNTRIES, CITIES } from "@/lib/locations";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,7 +13,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { ImagePlus, X, ExternalLink, Loader2 } from "lucide-react";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ImagePlus, X, ExternalLink, Loader2, Share2, QrCode, Copy, Download } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   component: ProfilePage,
@@ -19,11 +25,13 @@ export const Route = createFileRoute("/_authenticated/profile")({
 
 type ProfileForm = {
   full_name: string;
+  phone_country_code: string;
   phone: string;
   specialty: string;
   clinic_name: string;
   clinic_address: string;
-  region: string;
+  country: string;
+  city: string;
   website: string;
   bio: string;
   years_experience: string;
@@ -37,22 +45,10 @@ type ProfileForm = {
 };
 
 const empty: ProfileForm = {
-  full_name: "",
-  phone: "",
-  specialty: "",
-  clinic_name: "",
-  clinic_address: "",
-  region: "",
-  website: "",
-  bio: "",
-  years_experience: "",
-  avatar_url: "",
-  specialties: [],
-  equipment: [],
-  certifications: [],
-  products: [],
-  services: [],
-  languages: [],
+  full_name: "", phone_country_code: "", phone: "", specialty: "", clinic_name: "",
+  clinic_address: "", country: "", city: "", website: "", bio: "",
+  years_experience: "", avatar_url: "", specialties: [], equipment: [],
+  certifications: [], products: [], services: [], languages: [],
 };
 
 function ProfilePage() {
@@ -62,11 +58,15 @@ function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<ProfileForm>(empty);
+  const [qrOpen, setQrOpen] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
   const isDoctor = roles.includes("doctor") || roles.includes("clinic_admin");
   const isLab = roles.includes("lab_technician");
   const isPatient = roles.includes("patient") && !isDoctor && !isLab;
+
+  const profileUrl = user && typeof window !== "undefined" ? `${window.location.origin}/u/${user.id}` : "";
 
   useEffect(() => {
     if (!user) return;
@@ -74,22 +74,24 @@ function ProfilePage() {
       const { data } = await supabase
         .from("profiles")
         .select(
-          "full_name, phone, specialty, clinic_name, clinic_address, region, website, bio, years_experience, avatar_url, specialties, equipment, certifications, products, services, languages",
+          "full_name, phone, phone_country_code, specialty, clinic_name, clinic_address, country, city, region, website, bio, years_experience, avatar_url, specialties, equipment, certifications, products, services, languages",
         )
         .eq("id", user.id)
         .maybeSingle();
       if (data) {
         setForm({
           full_name: data.full_name ?? "",
+          phone_country_code: data.phone_country_code ?? "",
           phone: data.phone ?? "",
           specialty: data.specialty ?? "",
           clinic_name: data.clinic_name ?? "",
           clinic_address: data.clinic_address ?? "",
-          region: data.region ?? "",
+          country: data.country ?? "",
+          // Backfill city from legacy region if city is empty
+          city: data.city ?? data.region ?? "",
           website: data.website ?? "",
           bio: data.bio ?? "",
-          years_experience:
-            data.years_experience != null ? String(data.years_experience) : "",
+          years_experience: data.years_experience != null ? String(data.years_experience) : "",
           avatar_url: data.avatar_url ?? "",
           specialties: data.specialties ?? [],
           equipment: data.equipment ?? [],
@@ -118,13 +120,8 @@ function ProfilePage() {
     }
     const ext = file.name.split(".").pop() || "jpg";
     const path = `${user.id}/avatar-${Date.now()}.${ext}`;
-    const { error } = await supabase.storage
-      .from("social-media")
-      .upload(path, file, { cacheControl: "3600", upsert: false });
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
+    const { error } = await supabase.storage.from("social-media").upload(path, file, { cacheControl: "3600", upsert: false });
+    if (error) { toast.error(error.message); return; }
     const { data } = supabase.storage.from("social-media").getPublicUrl(path);
     set("avatar_url", data.publicUrl);
     toast.success(ar ? "تم رفع الصورة" : "Avatar uploaded");
@@ -138,15 +135,16 @@ function ProfilePage() {
       .update({
         full_name: form.full_name.trim() || null,
         phone: form.phone.trim() || null,
+        phone_country_code: form.phone_country_code || null,
         specialty: form.specialty.trim() || null,
         clinic_name: form.clinic_name.trim() || null,
         clinic_address: form.clinic_address.trim() || null,
-        region: form.region.trim() || null,
+        country: form.country || null,
+        city: form.city.trim() || null,
+        region: form.city.trim() || null, // keep legacy column in sync
         website: form.website.trim() || null,
         bio: form.bio.trim() || null,
-        years_experience: form.years_experience
-          ? Number(form.years_experience)
-          : null,
+        years_experience: form.years_experience ? Number(form.years_experience) : null,
         avatar_url: form.avatar_url || null,
         specialties: form.specialties,
         equipment: form.equipment,
@@ -161,20 +159,32 @@ function ProfilePage() {
     else toast.success(t("save"));
   };
 
+  const copyLink = async () => {
+    if (!profileUrl) return;
+    await navigator.clipboard.writeText(profileUrl);
+    toast.success(ar ? "تم نسخ الرابط" : "Link copied");
+  };
+
+  const shareLink = async () => {
+    if (!profileUrl) return;
+    if (navigator.share) {
+      try { await navigator.share({ title: "MedPulse", url: profileUrl }); return; } catch { /* */ }
+    }
+    await copyLink();
+  };
+
+  const openQr = async () => {
+    if (!profileUrl) return;
+    const url = await QRCode.toDataURL(profileUrl, { width: 512, margin: 2 });
+    setQrDataUrl(url);
+    setQrOpen(true);
+  };
+
   if (loading) {
-    return (
-      <div className="flex justify-center p-8">
-        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <div className="flex justify-center p-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
   }
 
-  const initials = (form.full_name || user?.email || "U")
-    .split(" ")
-    .map((s) => s[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+  const initials = (form.full_name || user?.email || "U").split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
@@ -182,11 +192,7 @@ function ProfilePage() {
         <h1 className="text-2xl font-bold">{ar ? "ملفي الشخصي" : "My profile"}</h1>
         {user && (
           <Button asChild variant="outline" size="sm">
-            <Link
-              to="/u/$id"
-              params={{ id: user.id }}
-              className="inline-flex items-center gap-1"
-            >
+            <Link to="/u/$id" params={{ id: user.id }} className="inline-flex items-center gap-1">
               {ar ? "عرض عام" : "View public"}
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
@@ -194,14 +200,34 @@ function ProfilePage() {
         )}
       </div>
 
+      {/* Share + QR */}
+      {user && (
+        <Card>
+          <CardContent className="space-y-3 p-4">
+            <div className="text-sm font-semibold">{ar ? "شارك ملفك" : "Share your profile"}</div>
+            <div className="flex items-center gap-2">
+              <Input value={profileUrl} readOnly className="font-mono text-xs" />
+              <Button size="sm" variant="outline" onClick={copyLink}><Copy className="h-4 w-4" /></Button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" onClick={shareLink}><Share2 className="h-4 w-4" />{ar ? "مشاركة" : "Share"}</Button>
+              <Button size="sm" variant="outline" onClick={openQr}><QrCode className="h-4 w-4" />{ar ? "رمز QR" : "QR code"}</Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {ar
+                ? "عند مشاركة الرابط على الشبكات الاجتماعية، يظهر اسمك وصورتك وتخصصك ونبذتك تلقائياً."
+                : "Sharing this link on social networks shows your photo, name, specialty and bio automatically."}
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Avatar + bio */}
       <Card>
         <CardContent className="space-y-4 p-4">
           <div className="flex items-center gap-4">
             <Avatar className="h-20 w-20">
-              {form.avatar_url && (
-                <AvatarImage src={form.avatar_url} alt={form.full_name} />
-              )}
+              {form.avatar_url && <AvatarImage src={form.avatar_url} alt={form.full_name} />}
               <AvatarFallback className="text-xl">{initials}</AvatarFallback>
             </Avatar>
             <div className="space-y-1">
@@ -210,28 +236,16 @@ function ProfilePage() {
                 type="file"
                 accept="image/*"
                 className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) onAvatarPick(f);
-                }}
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) onAvatarPick(f); }}
               />
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => fileRef.current?.click()}
-              >
+              <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()}>
                 <ImagePlus className="h-4 w-4" />
                 {ar ? "تغيير الصورة" : "Change avatar"}
               </Button>
               <p className="text-xs text-muted-foreground">{user?.email}</p>
               <div className="flex flex-wrap gap-1">
                 {roles.map((r) => (
-                  <span
-                    key={r}
-                    className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
-                  >
-                    {r}
-                  </span>
+                  <span key={r} className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{r}</span>
                 ))}
               </div>
             </div>
@@ -244,11 +258,7 @@ function ProfilePage() {
               onChange={(e) => set("bio", e.target.value)}
               rows={3}
               maxLength={400}
-              placeholder={
-                ar
-                  ? "عرّف بنفسك وخبرتك في سطر أو سطرين..."
-                  : "Tell others about yourself in one or two lines..."
-              }
+              placeholder={ar ? "عرّف بنفسك وخبرتك في سطر أو سطرين..." : "Tell others about yourself in one or two lines..."}
             />
           </div>
         </CardContent>
@@ -258,12 +268,57 @@ function ProfilePage() {
       <Card>
         <CardContent className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
           <Field label={t("full_name")} value={form.full_name} onChange={(v) => set("full_name", v)} />
-          <Field label={t("phone")} value={form.phone} onChange={(v) => set("phone", v)} />
-          <Field
-            label={ar ? "المنطقة / المدينة" : "Region / city"}
-            value={form.region}
-            onChange={(v) => set("region", v)}
+
+          {/* Phone with int. dial code */}
+          <div>
+            <Label>{t("phone")}</Label>
+            <div className="flex gap-2">
+              <Select value={form.phone_country_code} onValueChange={(v) => set("phone_country_code", v)}>
+                <SelectTrigger className="w-[140px]">
+                  <SelectValue placeholder={ar ? "المفتاح" : "Code"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {COUNTRIES.map((c) => (
+                    <SelectItem key={`${c.code}-${c.dial}`} value={c.dial}>
+                      {c.flag} {c.dial} {ar ? c.nameAr : c.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input
+                value={form.phone}
+                onChange={(e) => set("phone", e.target.value.replace(/[^0-9\s-]/g, ""))}
+                placeholder="555 123 456"
+                maxLength={20}
+                className="flex-1"
+              />
+            </div>
+          </div>
+
+          {/* Country */}
+          <CountryField
+            label={ar ? "البلد" : "Country"}
+            value={form.country}
+            onChange={(v) => {
+              set("country", v);
+              // reset city if country changes and current city isn't in new list
+              const list = CITIES[v] ?? [];
+              if (form.city && !list.includes(form.city)) {
+                // keep typed value but no-op
+              }
+            }}
+            ar={ar}
           />
+
+          {/* City */}
+          <CityField
+            label={ar ? "المدينة" : "City"}
+            country={form.country}
+            value={form.city}
+            onChange={(v) => set("city", v)}
+            ar={ar}
+          />
+
           <Field
             label={ar ? "الموقع الإلكتروني" : "Website"}
             value={form.website}
@@ -283,101 +338,37 @@ function ProfilePage() {
       {isDoctor && (
         <Card>
           <CardContent className="space-y-3 p-4">
-            <h2 className="text-sm font-semibold text-primary">
-              {ar ? "بيانات الطبيب" : "Doctor details"}
-            </h2>
+            <h2 className="text-sm font-semibold text-primary">{ar ? "بيانات الطبيب" : "Doctor details"}</h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Field
-                label={ar ? "التخصص الرئيسي" : "Primary specialty"}
-                value={form.specialty}
-                onChange={(v) => set("specialty", v)}
-              />
-              <Field
-                label={ar ? "سنوات الخبرة" : "Years of experience"}
-                value={form.years_experience}
-                onChange={(v) => set("years_experience", v.replace(/[^0-9]/g, ""))}
-              />
-              <Field
-                label={ar ? "اسم العيادة" : "Clinic name"}
-                value={form.clinic_name}
-                onChange={(v) => set("clinic_name", v)}
-              />
-              <Field
-                label={ar ? "عنوان العيادة" : "Clinic address"}
-                value={form.clinic_address}
-                onChange={(v) => set("clinic_address", v)}
-              />
+              <Field label={ar ? "التخصص الرئيسي" : "Primary specialty"} value={form.specialty} onChange={(v) => set("specialty", v)} />
+              <Field label={ar ? "سنوات الخبرة" : "Years of experience"} value={form.years_experience} onChange={(v) => set("years_experience", v.replace(/[^0-9]/g, ""))} />
+              <Field label={ar ? "اسم العيادة" : "Clinic name"} value={form.clinic_name} onChange={(v) => set("clinic_name", v)} />
+              <Field label={ar ? "عنوان العيادة" : "Clinic address"} value={form.clinic_address} onChange={(v) => set("clinic_address", v)} />
             </div>
-            <TagsField
-              label={ar ? "التخصصات / الأمراض المعالجة" : "Specialties / conditions treated"}
-              items={form.specialties}
-              onChange={(arr) => set("specialties", arr)}
-              placeholder={ar ? "مثال: أمراض القلب" : "e.g. Cardiology"}
-            />
-            <TagsField
-              label={ar ? "الأجهزة والمعدات" : "Equipment & devices"}
-              items={form.equipment}
-              onChange={(arr) => set("equipment", arr)}
-              placeholder={ar ? "مثال: جهاز ECG" : "e.g. Portable ECG"}
-            />
-            <TagsField
-              label={ar ? "الشهادات" : "Certifications"}
-              items={form.certifications}
-              onChange={(arr) => set("certifications", arr)}
-              placeholder={ar ? "مثال: ACLS" : "e.g. ACLS"}
-            />
-            <TagsField
-              label={ar ? "الخدمات المقدمة" : "Services offered"}
-              items={form.services}
-              onChange={(arr) => set("services", arr)}
-              placeholder={ar ? "مثال: زيارة منزلية" : "e.g. Home visit"}
-            />
+            <TagsField label={ar ? "التخصصات / الأمراض المعالجة" : "Specialties / conditions treated"} items={form.specialties} onChange={(arr) => set("specialties", arr)} placeholder={ar ? "مثال: أمراض القلب" : "e.g. Cardiology"} />
+            <TagsField label={ar ? "الأجهزة والمعدات" : "Equipment & devices"} items={form.equipment} onChange={(arr) => set("equipment", arr)} placeholder={ar ? "مثال: جهاز ECG" : "e.g. Portable ECG"} />
+            <TagsField label={ar ? "الشهادات" : "Certifications"} items={form.certifications} onChange={(arr) => set("certifications", arr)} placeholder={ar ? "مثال: ACLS" : "e.g. ACLS"} />
+            <TagsField label={ar ? "الخدمات المقدمة" : "Services offered"} items={form.services} onChange={(arr) => set("services", arr)} placeholder={ar ? "مثال: زيارة منزلية" : "e.g. Home visit"} />
           </CardContent>
         </Card>
       )}
 
-      {/* Patient section */}
       {isPatient && (
         <Card>
           <CardContent className="space-y-3 p-4">
-            <h2 className="text-sm font-semibold text-primary">
-              {ar ? "بيانات المريض" : "Patient details"}
-            </h2>
-            <TagsField
-              label={ar ? "الحالات الصحية المتابعة" : "Conditions monitored"}
-              items={form.specialties}
-              onChange={(arr) => set("specialties", arr)}
-              placeholder={ar ? "مثال: السكري" : "e.g. Diabetes"}
-            />
+            <h2 className="text-sm font-semibold text-primary">{ar ? "بيانات المريض" : "Patient details"}</h2>
+            <TagsField label={ar ? "الحالات الصحية المتابعة" : "Conditions monitored"} items={form.specialties} onChange={(arr) => set("specialties", arr)} placeholder={ar ? "مثال: السكري" : "e.g. Diabetes"} />
           </CardContent>
         </Card>
       )}
 
-      {/* Provider/Lab section */}
       {(isLab || roles.includes("admin")) && (
         <Card>
           <CardContent className="space-y-3 p-4">
-            <h2 className="text-sm font-semibold text-primary">
-              {ar ? "بيانات المورد / المخبر" : "Provider / lab details"}
-            </h2>
-            <TagsField
-              label={ar ? "المنتجات والمواد" : "Products & supplies"}
-              items={form.products}
-              onChange={(arr) => set("products", arr)}
-              placeholder={ar ? "مثال: محاقن" : "e.g. Syringes"}
-            />
-            <TagsField
-              label={ar ? "تخصصات البيع" : "Sales specialties"}
-              items={form.specialties}
-              onChange={(arr) => set("specialties", arr)}
-              placeholder={ar ? "مثال: مستلزمات مخبرية" : "e.g. Lab supplies"}
-            />
-            <TagsField
-              label={ar ? "الشهادات والاعتمادات" : "Certifications"}
-              items={form.certifications}
-              onChange={(arr) => set("certifications", arr)}
-              placeholder={ar ? "مثال: ISO 13485" : "e.g. ISO 13485"}
-            />
+            <h2 className="text-sm font-semibold text-primary">{ar ? "بيانات المورد / المخبر" : "Provider / lab details"}</h2>
+            <TagsField label={ar ? "المنتجات والمواد" : "Products & supplies"} items={form.products} onChange={(arr) => set("products", arr)} placeholder={ar ? "مثال: محاقن" : "e.g. Syringes"} />
+            <TagsField label={ar ? "تخصصات البيع" : "Sales specialties"} items={form.specialties} onChange={(arr) => set("specialties", arr)} placeholder={ar ? "مثال: مستلزمات مخبرية" : "e.g. Lab supplies"} />
+            <TagsField label={ar ? "الشهادات والاعتمادات" : "Certifications"} items={form.certifications} onChange={(arr) => set("certifications", arr)} placeholder={ar ? "مثال: ISO 13485" : "e.g. ISO 13485"} />
           </CardContent>
         </Card>
       )}
@@ -387,53 +378,123 @@ function ProfilePage() {
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : t("save")}
         </Button>
       </div>
+
+      <Dialog open={qrOpen} onOpenChange={setQrOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{ar ? "رمز QR للملف" : "Profile QR code"}</DialogTitle>
+          </DialogHeader>
+          {qrDataUrl && (
+            <div className="space-y-3">
+              <img src={qrDataUrl} alt="QR" className="mx-auto h-64 w-64 rounded-lg border" />
+              <p className="break-all text-center text-xs text-muted-foreground">{profileUrl}</p>
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => {
+                  const a = document.createElement("a");
+                  a.href = qrDataUrl;
+                  a.download = "medpulse-profile-qr.png";
+                  a.click();
+                }}
+              >
+                <Download className="h-4 w-4" />{ar ? "تحميل الصورة" : "Download PNG"}
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
 function Field({
-  label,
-  value,
-  onChange,
-  placeholder,
+  label, value, onChange, placeholder,
 }: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder?: string;
+  label: string; value: string; onChange: (v: string) => void; placeholder?: string;
 }) {
+  return (
+    <div>
+      <Label>{label}</Label>
+      <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} maxLength={200} />
+    </div>
+  );
+}
+
+function CountryField({
+  label, value, onChange, ar,
+}: { label: string; value: string; onChange: (v: string) => void; ar: boolean }) {
+  const [query, setQuery] = useState("");
+  const list = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return COUNTRIES;
+    return COUNTRIES.filter((c) =>
+      c.name.toLowerCase().includes(q) || c.nameAr.includes(query) || c.code.toLowerCase().includes(q),
+    );
+  }, [query]);
+  return (
+    <div>
+      <Label>{label}</Label>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger>
+          <SelectValue placeholder={ar ? "اختر البلد..." : "Select country..."} />
+        </SelectTrigger>
+        <SelectContent>
+          <div className="p-2">
+            <Input
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={ar ? "ابحث..." : "Search..."}
+              className="h-8"
+            />
+          </div>
+          {list.map((c) => (
+            <SelectItem key={c.code} value={c.code}>
+              {c.flag} {ar ? c.nameAr : c.name}
+            </SelectItem>
+          ))}
+          {list.length === 0 && (
+            <p className="px-3 py-2 text-xs text-muted-foreground">{ar ? "لا نتائج" : "No results"}</p>
+          )}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+function CityField({
+  label, country, value, onChange, ar,
+}: { label: string; country: string; value: string; onChange: (v: string) => void; ar: boolean }) {
+  const listId = `cities-${country || "any"}`;
+  const cities = CITIES[country] ?? [];
   return (
     <div>
       <Label>{label}</Label>
       <Input
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        maxLength={200}
+        placeholder={ar ? "ابدأ الكتابة..." : "Start typing..."}
+        list={listId}
+        maxLength={120}
       />
+      <datalist id={listId}>
+        {cities.map((c) => <option key={c} value={c} />)}
+      </datalist>
     </div>
   );
 }
 
 function TagsField({
-  label,
-  items,
-  onChange,
-  placeholder,
+  label, items, onChange, placeholder,
 }: {
-  label: string;
-  items: string[];
-  onChange: (arr: string[]) => void;
-  placeholder?: string;
+  label: string; items: string[]; onChange: (arr: string[]) => void; placeholder?: string;
 }) {
   const [draft, setDraft] = useState("");
   const add = () => {
     const v = draft.trim();
     if (!v) return;
-    if (items.includes(v)) {
-      setDraft("");
-      return;
-    }
+    if (items.includes(v)) { setDraft(""); return; }
     onChange([...items, v]);
     setDraft("");
   };
@@ -447,27 +508,16 @@ function TagsField({
           onChange={(e) => setDraft(e.target.value)}
           placeholder={placeholder}
           maxLength={80}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              add();
-            }
-          }}
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }}
         />
-        <Button type="button" variant="outline" onClick={add}>
-          +
-        </Button>
+        <Button type="button" variant="outline" onClick={add}>+</Button>
       </div>
       {items.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {items.map((it) => (
             <Badge key={it} variant="secondary" className="gap-1 text-xs">
               {it}
-              <button
-                onClick={() => remove(it)}
-                className="rounded-full hover:bg-background/50"
-                aria-label="remove"
-              >
+              <button onClick={() => remove(it)} className="rounded-full hover:bg-background/50" aria-label="remove">
                 <X className="h-3 w-3" />
               </button>
             </Badge>
