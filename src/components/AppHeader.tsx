@@ -25,6 +25,9 @@ import {
   ListOrdered,
   Package,
   BarChart3,
+  Store,
+  ShoppingCart,
+  ShoppingBag,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
