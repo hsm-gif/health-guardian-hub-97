@@ -7,6 +7,7 @@ import {
   Users,
   Settings,
   CalendarDays,
+  Building2,
   ShieldCheck,
   HeartPulse,
   Pill,
@@ -91,6 +92,12 @@ export function AppHeader() {
         <Link to="/appointments">
           <CalendarDays className="h-4 w-4" />
           {t("appointments")}
+        </Link>
+      </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/clinic/manage">
+          <Building2 className="h-4 w-4" />
+          {t("my_clinic") || "Ma clinique"}
         </Link>
       </Button>
       <Button asChild variant="ghost" size="sm">
