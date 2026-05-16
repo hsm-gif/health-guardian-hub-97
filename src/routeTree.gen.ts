@@ -46,6 +46,7 @@ import { Route as AuthenticatedAdminLabelTemplatesRouteImport } from './routes/_
 import { Route as AuthenticatedAdminDoctorsRouteImport } from './routes/_authenticated/admin.doctors'
 import { Route as AuthenticatedAdminDiseasesRouteImport } from './routes/_authenticated/admin.diseases'
 import { Route as AuthenticatedAdminBillingCodesRouteImport } from './routes/_authenticated/admin.billing-codes'
+import { Route as AuthenticatedAdminAdsRouteImport } from './routes/_authenticated/admin.ads'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -245,6 +246,11 @@ const AuthenticatedAdminBillingCodesRoute =
     path: '/admin/billing-codes',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminAdsRoute = AuthenticatedAdminAdsRouteImport.update({
+  id: '/admin/ads',
+  path: '/admin/ads',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -269,6 +275,7 @@ export interface FileRoutesByFullPath {
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/u/$id': typeof UIdRoute
+  '/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
@@ -307,6 +314,7 @@ export interface FileRoutesByTo {
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/u/$id': typeof UIdRoute
+  '/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
@@ -347,6 +355,7 @@ export interface FileRoutesById {
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/u/$id': typeof UIdRoute
+  '/_authenticated/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/_authenticated/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/_authenticated/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/_authenticated/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
@@ -387,6 +396,7 @@ export interface FileRouteTypes {
     | '/legal/privacy'
     | '/legal/terms'
     | '/u/$id'
+    | '/admin/ads'
     | '/admin/billing-codes'
     | '/admin/diseases'
     | '/admin/doctors'
@@ -425,6 +435,7 @@ export interface FileRouteTypes {
     | '/legal/privacy'
     | '/legal/terms'
     | '/u/$id'
+    | '/admin/ads'
     | '/admin/billing-codes'
     | '/admin/diseases'
     | '/admin/doctors'
@@ -464,6 +475,7 @@ export interface FileRouteTypes {
     | '/legal/privacy'
     | '/legal/terms'
     | '/u/$id'
+    | '/_authenticated/admin/ads'
     | '/_authenticated/admin/billing-codes'
     | '/_authenticated/admin/diseases'
     | '/_authenticated/admin/doctors'
@@ -758,6 +770,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminBillingCodesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/ads': {
+      id: '/_authenticated/admin/ads'
+      path: '/admin/ads'
+      fullPath: '/admin/ads'
+      preLoaderRoute: typeof AuthenticatedAdminAdsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
@@ -785,6 +804,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedSocialRoute: typeof AuthenticatedSocialRoute
   AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRouteWithChildren
+  AuthenticatedAdminAdsRoute: typeof AuthenticatedAdminAdsRoute
   AuthenticatedAdminBillingCodesRoute: typeof AuthenticatedAdminBillingCodesRoute
   AuthenticatedAdminDiseasesRoute: typeof AuthenticatedAdminDiseasesRoute
   AuthenticatedAdminDoctorsRoute: typeof AuthenticatedAdminDoctorsRoute
@@ -809,6 +829,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedSocialRoute: AuthenticatedSocialRoute,
   AuthenticatedSuppliersRoute: AuthenticatedSuppliersRouteWithChildren,
+  AuthenticatedAdminAdsRoute: AuthenticatedAdminAdsRoute,
   AuthenticatedAdminBillingCodesRoute: AuthenticatedAdminBillingCodesRoute,
   AuthenticatedAdminDiseasesRoute: AuthenticatedAdminDiseasesRoute,
   AuthenticatedAdminDoctorsRoute: AuthenticatedAdminDoctorsRoute,

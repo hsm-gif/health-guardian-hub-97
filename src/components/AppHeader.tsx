@@ -21,6 +21,8 @@ import {
   Bell,
   KeyRound,
   MessagesSquare,
+  Megaphone,
+  ListOrdered,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
