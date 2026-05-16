@@ -196,6 +196,166 @@ export type Database = {
         }
         Relationships: []
       }
+      clinic_members: {
+        Row: {
+          clinic_id: string
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["clinic_member_role"]
+          user_id: string
+        }
+        Insert: {
+          clinic_id: string
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["clinic_member_role"]
+          user_id: string
+        }
+        Update: {
+          clinic_id?: string
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["clinic_member_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinic_members_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clinic_services: {
+        Row: {
+          active: boolean
+          clinic_id: string
+          created_at: string
+          currency: string
+          description: string | null
+          duration_minutes: number | null
+          id: string
+          name: string
+          price: number
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          clinic_id: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          duration_minutes?: number | null
+          id?: string
+          name: string
+          price?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          clinic_id?: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          duration_minutes?: number | null
+          id?: string
+          name?: string
+          price?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinic_services_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clinics: {
+        Row: {
+          active: boolean
+          address: string | null
+          bio: string | null
+          city: string | null
+          country: string | null
+          cover_image: string | null
+          created_at: string
+          email: string | null
+          equipment: string[]
+          hours: Json
+          id: string
+          images: string[]
+          lat: number | null
+          lng: number | null
+          logo_url: string | null
+          name: string
+          owner_id: string
+          phone: string | null
+          phone_country_code: string | null
+          slug: string
+          specialties: string[]
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          active?: boolean
+          address?: string | null
+          bio?: string | null
+          city?: string | null
+          country?: string | null
+          cover_image?: string | null
+          created_at?: string
+          email?: string | null
+          equipment?: string[]
+          hours?: Json
+          id?: string
+          images?: string[]
+          lat?: number | null
+          lng?: number | null
+          logo_url?: string | null
+          name: string
+          owner_id: string
+          phone?: string | null
+          phone_country_code?: string | null
+          slug: string
+          specialties?: string[]
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          active?: boolean
+          address?: string | null
+          bio?: string | null
+          city?: string | null
+          country?: string | null
+          cover_image?: string | null
+          created_at?: string
+          email?: string | null
+          equipment?: string[]
+          hours?: Json
+          id?: string
+          images?: string[]
+          lat?: number | null
+          lng?: number | null
+          logo_url?: string | null
+          name?: string
+          owner_id?: string
+          phone?: string | null
+          phone_country_code?: string | null
+          slug?: string
+          specialties?: string[]
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
       diseases: {
         Row: {
           active: boolean
@@ -1273,11 +1433,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      clinic_member_has_role: {
+        Args: {
+          _clinic_id: string
+          _roles: Database["public"]["Enums"]["clinic_member_role"][]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      is_clinic_member: {
+        Args: { _clinic_id: string; _user_id: string }
         Returns: boolean
       }
       is_patient_owner: { Args: { _patient_id: string }; Returns: boolean }
@@ -1293,6 +1465,7 @@ export type Database = {
         | "assistant"
         | "patient"
         | "lab_technician"
+      clinic_member_role: "super_admin" | "admin" | "manager" | "staff"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1427,6 +1600,7 @@ export const Constants = {
         "patient",
         "lab_technician",
       ],
+      clinic_member_role: ["super_admin", "admin", "manager", "staff"],
     },
   },
 } as const
