@@ -100,6 +100,11 @@ function LoginPage() {
               {t("patient_signup")}
             </Link>
           </p>
+          <p className="mt-1 text-center text-sm text-muted-foreground">
+            <Link to="/supplier-signup" className="text-primary underline">
+              Inscription fournisseur pharmaceutique
+            </Link>
+          </p>
         </Card>
       </main>
     </div>
