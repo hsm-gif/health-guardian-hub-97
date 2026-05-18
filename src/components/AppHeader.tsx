@@ -62,6 +62,7 @@ export function AppHeader() {
   const navigate = useNavigate();
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
 
   const handleSignOut = async () => {
     await signOut();
@@ -72,6 +73,60 @@ export function AppHeader() {
   const isAdmin = roles.includes("clinic_admin");
   const isPatient = primaryRole === "patient";
   const isLab = roles.includes("lab_technician");
+
+  // Unread messages counter (across all conversations)
+  useEffect(() => {
+    if (!user) {
+      setUnread(0);
+      return;
+    }
+    let cancelled = false;
+    const refresh = async () => {
+      const { data: parts } = await supabase
+        .from("conversation_participants")
+        .select("conversation_id, last_read_at")
+        .eq("user_id", user.id);
+      const ids = (parts ?? []).map((p) => p.conversation_id);
+      if (ids.length === 0) {
+        if (!cancelled) setUnread(0);
+        return;
+      }
+      const readMap = new Map<string, string | null>(
+        (parts ?? []).map((p) => [p.conversation_id, p.last_read_at as string | null]),
+      );
+      const { data: recent } = await supabase
+        .from("messages")
+        .select("conversation_id, sender_id, created_at")
+        .in("conversation_id", ids)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      let count = 0;
+      (recent ?? []).forEach((m) => {
+        if (m.sender_id === user.id) return;
+        const lr = readMap.get(m.conversation_id);
+        if (!lr || new Date(m.created_at) > new Date(lr)) count += 1;
+      });
+      if (!cancelled) setUnread(count);
+    };
+    refresh();
+    const ch = supabase
+      .channel("header-unread")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages" },
+        () => refresh(),
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "conversation_participants" },
+        () => refresh(),
+      )
+      .subscribe();
+    return () => {
+      cancelled = true;
+      supabase.removeChannel(ch);
+    };
+  }, [user?.id]);
 
   // Build a single list of nav items based on role
   const navItems: NavItem[] = [];
