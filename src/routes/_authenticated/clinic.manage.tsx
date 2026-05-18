@@ -932,7 +932,40 @@ function ClinicManagePage() {
             </CardContent>
           </Card>
         </TabsContent>
+
+        {/* Codes d'actes (plateforme) */}
+        <TabsContent value="billing" className="space-y-4">
+          <AdminBillingCodes />
+        </TabsContent>
+
+        {/* Tarifs services (plateforme) */}
+        <TabsContent value="pricing" className="space-y-4">
+          <AdminPricingPage />
+        </TabsContent>
+
+        {/* Maladies (plateforme) */}
+        <TabsContent value="diseases" className="space-y-4">
+          <AdminDiseasesPage />
+        </TabsContent>
+
+        {/* Étiquettes (plateforme) */}
+        <TabsContent value="labels" className="space-y-4">
+          <AdminLabelTemplates />
+        </TabsContent>
       </Tabs>
+
+      {/* Floating back-to-menu button (visible on scroll) */}
+      {showBackTop && (
+        <Button
+          onClick={scrollToMenu}
+          size="icon"
+          className="fixed bottom-24 end-4 z-50 h-12 w-12 rounded-full shadow-lg md:bottom-8"
+          aria-label="Retour au menu principal"
+        >
+          <ArrowUp className="h-5 w-5" />
+        </Button>
+      )}
     </div>
   );
 }
+
