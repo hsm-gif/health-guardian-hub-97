@@ -118,7 +118,7 @@ export function AppHeader() {
     ? isDoctor
       ? [
           { to: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
-          { to: "/patients", label: t("patients"), icon: Users },
+          { to: "/clinic/manage", label: "Clinique", icon: Building2 },
           { to: "/appointments", label: "RDV", icon: CalendarDays },
           { to: "/clinic/queue", label: "File", icon: ListOrdered },
         ]
