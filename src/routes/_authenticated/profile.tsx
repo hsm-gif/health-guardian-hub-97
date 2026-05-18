@@ -103,6 +103,7 @@ function ProfilePage() {
           services: data.services ?? [],
           languages: data.languages ?? [],
         });
+        setAcceptMessages(data.accept_messages !== false);
       }
       setLoading(false);
     })();
