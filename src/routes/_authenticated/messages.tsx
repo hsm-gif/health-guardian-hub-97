@@ -306,12 +306,18 @@ function MessagesPage() {
         <div className="rounded-xl bg-primary/10 p-2 text-primary">
           <MessageSquare className="h-5 w-5" />
         </div>
-        <div>
+        <div className="flex-1">
           <h1 className="text-xl font-bold">Messages</h1>
           <p className="text-xs text-muted-foreground">
             {totalUnread > 0 ? `${totalUnread} non lu(s)` : "Aucun message non lu"}
           </p>
         </div>
+        {isDoctor && (
+          <Button size="sm" onClick={() => setComposeOpen(true)}>
+            <PenSquare className="h-4 w-4" />
+            Nouveau message
+          </Button>
+        )}
       </div>
 
       <div className="grid h-[calc(100vh-12rem)] gap-3 md:grid-cols-[320px_1fr]">
