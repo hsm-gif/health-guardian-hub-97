@@ -326,7 +326,7 @@ export function AppHeader() {
             {user && (
               <Button asChild variant="ghost" size="sm" className="relative px-2">
                 <Link to="/messages">
-                  <MessageSquare className="h-5 w-5" />
+                  <MessagesSquare className="h-5 w-5" />
                   {unread > 0 && (
                     <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-primary px-1 py-0.5 text-[10px] font-semibold leading-none text-primary-foreground">
                       {unread > 99 ? "99+" : unread}
