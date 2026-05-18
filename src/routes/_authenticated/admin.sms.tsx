@@ -1,0 +1,138 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { MessageSquareText, ShieldCheck, Loader2 } from "lucide-react";
+
+export const Route = createFileRoute("/_authenticated/admin/sms")({
+  component: AdminSmsPage,
+});
+
+type Row = {
+  id: string;
+  clinic_id: string;
+  status: "pending" | "active" | "suspended" | "rejected";
+  billing_mode: "per_message" | "subscription";
+  monthly_quota: number;
+  used_this_month: number;
+  unit_cost: number;
+  currency: string;
+  sender_name: string | null;
+  requested_at: string;
+  approved_at: string | null;
+  clinic?: { name: string; slug: string } | null;
+};
+
+function AdminSmsPage() {
+  const { roles, loading: authLoading, user } = useAuth();
+  const navigate = useNavigate();
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!authLoading && !roles.includes("clinic_admin")) navigate({ to: "/dashboard" });
+  }, [authLoading, roles, navigate]);
+
+  useEffect(() => { load(); }, []);
+
+  async function load() {
+    setLoading(true);
+    const { data } = await (supabase as any)
+      .from("clinic_sms_settings")
+      .select("*")
+      .order("requested_at", { ascending: false });
+    const list = (data as Row[]) ?? [];
+    const ids = [...new Set(list.map((r) => r.clinic_id))];
+    if (ids.length) {
+      const { data: cs } = await supabase.from("clinics").select("id,name,slug").in("id", ids);
+      const map = new Map((cs ?? []).map((c: any) => [c.id, c]));
+      list.forEach((r) => { r.clinic = map.get(r.clinic_id) || null; });
+    }
+    setRows(list);
+    setLoading(false);
+  }
+
+  async function decide(row: Row, status: Row["status"], patch: Partial<Row> = {}) {
+    const { error } = await (supabase as any)
+      .from("clinic_sms_settings")
+      .update({
+        status,
+        approved_by: user?.id,
+        approved_at: new Date().toISOString(),
+        ...patch,
+      })
+      .eq("id", row.id);
+    if (error) return toast.error(error.message);
+    toast.success("Mis à jour");
+    load();
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <div className="rounded-xl bg-primary/10 p-2 text-primary"><MessageSquareText className="h-6 w-6" /></div>
+        <div>
+          <h1 className="text-2xl font-bold">Activations SMS</h1>
+          <p className="text-sm text-muted-foreground">Approuvez ou refusez les demandes des cliniques.</p>
+        </div>
+      </div>
+
+      {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : (
+        <div className="grid gap-3">
+          {rows.length === 0 && <p className="text-sm text-muted-foreground">Aucune demande.</p>}
+          {rows.map((r) => <SmsRow key={r.id} row={r} onDecide={decide} />)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SmsRow({ row, onDecide }: { row: Row; onDecide: (r: Row, s: Row["status"], p?: Partial<Row>) => void }) {
+  const [quota, setQuota] = useState(row.monthly_quota || 200);
+  const [unitCost, setUnitCost] = useState(row.unit_cost || 8);
+  const [billing, setBilling] = useState(row.billing_mode);
+
+  return (
+    <Card>
+      <CardContent className="space-y-3 p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="font-semibold">{row.clinic?.name || row.clinic_id}</p>
+            <p className="text-xs text-muted-foreground">Demandé le {new Date(row.requested_at).toLocaleString("fr-FR")} • Expéditeur: <strong>{row.sender_name || "—"}</strong></p>
+            <p className="text-xs text-muted-foreground">Utilisé : {row.used_this_month}/{row.monthly_quota} ce mois</p>
+          </div>
+          <Badge variant={row.status === "active" ? "default" : row.status === "pending" ? "outline" : "destructive"}>{row.status}</Badge>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-3">
+          <div><Label className="text-xs">Quota mensuel</Label><Input type="number" value={quota} onChange={(e) => setQuota(Number(e.target.value))} /></div>
+          <div><Label className="text-xs">Prix unitaire</Label><Input type="number" value={unitCost} onChange={(e) => setUnitCost(Number(e.target.value))} /></div>
+          <div><Label className="text-xs">Facturation</Label>
+            <Select value={billing} onValueChange={(v) => setBilling(v as Row["billing_mode"])}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="per_message">Au message</SelectItem>
+                <SelectItem value="subscription">Abonnement</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" onClick={() => onDecide(row, "active", { monthly_quota: quota, unit_cost: unitCost, billing_mode: billing })}>
+            <ShieldCheck className="h-4 w-4" /> Approuver
+          </Button>
+          {row.status !== "suspended" && <Button size="sm" variant="outline" onClick={() => onDecide(row, "suspended")}>Suspendre</Button>}
+          {row.status !== "rejected" && <Button size="sm" variant="destructive" onClick={() => onDecide(row, "rejected")}>Refuser</Button>}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
