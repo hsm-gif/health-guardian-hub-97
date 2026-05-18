@@ -939,6 +939,21 @@ function ClinicManagePage() {
           </Card>
         </TabsContent>
 
+        {/* Tâches d'équipe */}
+        <TabsContent value="tasks" className="space-y-4">
+          <TasksManager clinicId={clinic.id} members={members} />
+        </TabsContent>
+
+        {/* Bloc opératoire / salles */}
+        <TabsContent value="rooms" className="space-y-4">
+          <RoomsManager clinicId={clinic.id} />
+        </TabsContent>
+
+        {/* SMS notifications */}
+        <TabsContent value="sms" className="space-y-4">
+          <SmsManager clinicId={clinic.id} clinicName={clinic.name} />
+        </TabsContent>
+
         {/* Codes d'actes (plateforme) */}
         <TabsContent value="billing" className="space-y-4">
           <AdminBillingCodes />
