@@ -498,7 +498,14 @@ function MessagesPage() {
                               {sender?.full_name ?? "Membre"}
                             </p>
                           )}
-                          <p className="whitespace-pre-wrap break-words">{m.body}</p>
+                          {Array.isArray(m.attachments) && m.attachments.length > 0 && (
+                            <div className="mb-1 space-y-1">
+                              {m.attachments.map((a, i) => (
+                                <AttachmentView key={i} a={a} mine={mine} />
+                              ))}
+                            </div>
+                          )}
+                          {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
                           <p className={cn("mt-1 text-[10px]", mine ? "opacity-80" : "text-muted-foreground")}>
                             {new Date(m.created_at).toLocaleTimeString([], {
                               hour: "2-digit",
@@ -512,6 +519,30 @@ function MessagesPage() {
                 )}
               </div>
 
+              {pending.length > 0 && (
+                <div className="flex flex-wrap gap-2 border-t p-2">
+                  {pending.map((a, i) => (
+                    <div key={i} className="flex items-center gap-2 rounded-md border bg-muted px-2 py-1 text-xs">
+                      {a.kind === "image" ? (
+                        <img src={a.url} alt="" className="h-8 w-8 rounded object-cover" />
+                      ) : a.kind === "audio" ? (
+                        <Mic className="h-4 w-4" />
+                      ) : (
+                        <FileText className="h-4 w-4" />
+                      )}
+                      <span className="max-w-[140px] truncate">{a.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => setPending((p) => p.filter((_, j) => j !== i))}
+                        className="text-muted-foreground hover:text-foreground"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -519,13 +550,45 @@ function MessagesPage() {
                 }}
                 className="flex items-center gap-2 border-t p-2"
               >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  accept="image/*,audio/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"
+                  className="hidden"
+                  onChange={(e) => handleFiles(e.target.files)}
+                />
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  disabled={uploading || sending}
+                  onClick={() => fileInputRef.current?.click()}
+                  title="Joindre un fichier"
+                >
+                  {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
+                </Button>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant={recording ? "destructive" : "ghost"}
+                  disabled={sending}
+                  onClick={recording ? stopRecording : startRecording}
+                  title={recording ? "Arrêter l'enregistrement" : "Message vocal"}
+                >
+                  {recording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                </Button>
                 <Input
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  placeholder="Écrire un message…"
+                  placeholder={recording ? "Enregistrement en cours…" : "Écrire un message…"}
                   disabled={sending}
                 />
-                <Button type="submit" size="icon" disabled={sending || !draft.trim()}>
+                <Button
+                  type="submit"
+                  size="icon"
+                  disabled={sending || (!draft.trim() && pending.length === 0)}
+                >
                   {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                 </Button>
               </form>
