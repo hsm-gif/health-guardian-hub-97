@@ -17,7 +17,8 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ImagePlus, X, ExternalLink, Loader2, Share2, QrCode, Copy, Download } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { ImagePlus, X, ExternalLink, Loader2, Share2, QrCode, Copy, Download, MessageSquare } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   component: ProfilePage,
