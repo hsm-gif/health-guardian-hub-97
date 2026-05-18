@@ -75,7 +75,15 @@ export function AppHeader() {
 
   // Build a single list of nav items based on role
   const navItems: NavItem[] = [];
-  if (isDoctor) {
+  if (isDoctor && !isAdmin) {
+    // Simplified doctor landing nav: only essentials
+    navItems.push(
+      { to: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
+      { to: "/clinic/manage", label: t("my_clinic") || "Ma clinique", icon: Building2 },
+      { to: "/social", label: t("social_feed") || "Social", icon: MessagesSquare },
+      { to: "/profile", label: t("profile") || "Profil", icon: UserCircle2 },
+    );
+  } else if (isDoctor) {
     navItems.push(
       { to: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
       { to: "/clinic/manage", label: t("my_clinic") || "Ma clinique", icon: Building2 },
@@ -90,21 +98,18 @@ export function AppHeader() {
       { to: "/lab/invoices", label: t("lab_invoices"), icon: FileText },
     );
   }
-  if (isLab || isAdmin || isDoctor) {
+  if (isLab || isAdmin) {
     navItems.push({ to: "/suppliers", label: t("suppliers"), icon: Truck });
   }
   if (isAdmin) {
     navItems.push(
+      { to: "/admin", label: "Admin plateforme", icon: ShieldCheck },
       { to: "/admin/doctors", label: t("manage_doctors"), icon: ShieldCheck },
-      { to: "/admin/diseases", label: t("admin_diseases"), icon: Pill },
-      { to: "/admin/pricing", label: t("admin_pricing"), icon: DollarSign },
-      { to: "/admin/billing-codes", label: t("billing_codes"), icon: Code2 },
-      { to: "/admin/label-templates", label: t("label_templates"), icon: Tag },
       { to: "/admin/suppliers", label: t("manage_suppliers"), icon: Truck },
       { to: "/admin/ads", label: "Publicités", icon: Megaphone },
     );
   }
-  if (user) {
+  if (user && !(isDoctor && !isAdmin)) {
     navItems.push(
       { to: "/social", label: t("social_feed") || "Social", icon: MessagesSquare },
       { to: "/shop/manage", label: "Ma boutique", icon: Store },
@@ -115,34 +120,41 @@ export function AppHeader() {
 
   // Bottom tab bar: pick 4 most important + "More"
   const primaryTabs: NavItem[] = user
-    ? isDoctor
+    ? isDoctor && !isAdmin
       ? [
           { to: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
           { to: "/clinic/manage", label: "Clinique", icon: Building2 },
-          { to: "/appointments", label: "RDV", icon: CalendarDays },
-          { to: "/clinic/queue", label: "File", icon: ListOrdered },
+          { to: "/social", label: "Social", icon: MessagesSquare },
+          { to: "/profile", label: "Profil", icon: UserCircle2 },
         ]
-      : isPatient
+      : isDoctor
         ? [
-            { to: "/patient", label: t("patient_portal"), icon: HeartPulse },
+            { to: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
+            { to: "/clinic/manage", label: "Clinique", icon: Building2 },
             { to: "/appointments", label: "RDV", icon: CalendarDays },
-            { to: "/social", label: "Social", icon: MessagesSquare },
-            { to: "/my-orders", label: "Cmd", icon: ShoppingBag },
+            { to: "/clinic/queue", label: "File", icon: ListOrdered },
           ]
-        : isLab
+        : isPatient
           ? [
-              { to: "/lab/samples", label: "Échant.", icon: TestTube },
-              { to: "/lab/invoices", label: "Factures", icon: FileText },
-              { to: "/suppliers", label: "Fourn.", icon: Truck },
+              { to: "/patient", label: t("patient_portal"), icon: HeartPulse },
+              { to: "/appointments", label: "RDV", icon: CalendarDays },
               { to: "/social", label: "Social", icon: MessagesSquare },
+              { to: "/my-orders", label: "Cmd", icon: ShoppingBag },
             ]
-          : isAdmin
+          : isLab
             ? [
-                { to: "/admin/doctors", label: "Médecins", icon: ShieldCheck },
-                { to: "/admin/pricing", label: "Tarifs", icon: DollarSign },
-                { to: "/admin/ads", label: "Pubs", icon: Megaphone },
+                { to: "/lab/samples", label: "Échant.", icon: TestTube },
+                { to: "/lab/invoices", label: "Factures", icon: FileText },
+                { to: "/suppliers", label: "Fourn.", icon: Truck },
                 { to: "/social", label: "Social", icon: MessagesSquare },
               ]
+            : isAdmin
+              ? [
+                  { to: "/admin", label: "Admin", icon: ShieldCheck },
+                  { to: "/admin/doctors", label: "Médecins", icon: Users },
+                  { to: "/admin/ads", label: "Pubs", icon: Megaphone },
+                  { to: "/social", label: "Social", icon: MessagesSquare },
+                ]
             : [
                 { to: "/social", label: "Social", icon: MessagesSquare },
                 { to: "/shop/manage", label: "Boutique", icon: Store },

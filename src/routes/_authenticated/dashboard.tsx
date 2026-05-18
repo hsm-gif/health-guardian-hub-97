@@ -1,86 +1,71 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { Users, Activity } from "lucide-react";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { Building2, MessagesSquare, UserCircle2 } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
-import { formatDate } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
 });
 
 function Dashboard() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const { user } = useAuth();
 
-  const { data: stats } = useQuery({
-    queryKey: ["dashboard-stats"],
-    queryFn: async () => {
-      const [{ count: patientCount }, { data: visits }] = await Promise.all([
-        supabase.from("patients").select("*", { count: "exact", head: true }),
-        supabase
-          .from("visits")
-          .select("id, visit_date, diagnosis, patients(full_name, id)")
-          .order("visit_date", { ascending: false })
-          .limit(5),
-      ]);
-      return { patientCount: patientCount ?? 0, visits: visits ?? [] };
+  const tiles = [
+    {
+      to: "/clinic/manage",
+      label: t("my_clinic") || "Ma clinique",
+      desc: "Gérer mon mini-site, équipe, RDV, stock, facturation, analyses…",
+      icon: Building2,
+      color: "from-primary/20 to-primary/5",
     },
-  });
+    {
+      to: "/social",
+      label: t("social_feed") || "Réseaux sociaux",
+      desc: "Publier, échanger avec la communauté médicale et patients.",
+      icon: MessagesSquare,
+      color: "from-accent/20 to-accent/5",
+    },
+    {
+      to: "/profile",
+      label: t("profile") || "Modifier mon profil",
+      desc: "Mes informations, spécialités, langues, coordonnées.",
+      icon: UserCircle2,
+      color: "from-secondary/30 to-secondary/10",
+    },
+  ] as const;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">
+        <h1 className="text-2xl font-bold sm:text-3xl">
           {t("welcome")}, {user?.user_metadata?.full_name || user?.email}
         </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Accès rapide à votre espace.
+        </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card className="p-6">
-          <div className="flex items-center gap-4">
-            <div className="rounded-xl bg-primary-soft p-3 text-primary">
-              <Users className="h-6 w-6" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">{t("total_patients")}</p>
-              <p className="text-3xl font-bold">{stats?.patientCount ?? 0}</p>
-            </div>
-          </div>
-          <Button asChild variant="link" className="mt-2 px-0">
-            <Link to="/patients">{t("view_all")} →</Link>
-          </Button>
-        </Card>
-
-        <Card className="p-6">
-          <div className="mb-4 flex items-center gap-2">
-            <Activity className="h-5 w-5 text-primary" />
-            <h2 className="font-semibold">{t("recent_visits")}</h2>
-          </div>
-          {stats?.visits.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("no_visits")}</p>
-          ) : (
-            <ul className="space-y-2">
-              {stats?.visits.map((v: any) => (
-                <li key={v.id} className="flex items-center justify-between text-sm">
-                  <Link
-                    to="/patients/$id"
-                    params={{ id: v.patients?.id }}
-                    className="font-medium hover:underline"
-                  >
-                    {v.patients?.full_name}
-                  </Link>
-                  <span className="text-muted-foreground">
-                    {formatDate(v.visit_date, lang)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
+      <div className="grid gap-4 md:grid-cols-3">
+        {tiles.map((tile) => (
+          <Link key={tile.to} to={tile.to} className="group">
+            <Card className="h-full transition-all hover:-translate-y-0.5 hover:shadow-lg">
+              <CardContent
+                className={`flex h-full flex-col gap-3 rounded-lg bg-gradient-to-br ${tile.color} p-6`}
+              >
+                <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-background/80 text-primary shadow-sm">
+                  <tile.icon className="h-6 w-6" />
+                </div>
+                <h2 className="text-lg font-semibold">{tile.label}</h2>
+                <p className="text-sm text-muted-foreground">{tile.desc}</p>
+                <span className="mt-auto text-sm font-medium text-primary opacity-0 transition-opacity group-hover:opacity-100">
+                  Ouvrir →
+                </span>
+              </CardContent>
+            </Card>
+          </Link>
+        ))}
       </div>
     </div>
   );

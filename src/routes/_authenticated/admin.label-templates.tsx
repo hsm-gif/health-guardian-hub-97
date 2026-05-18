@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/admin/label-templates")({
   component: AdminLabelTemplates,
 });
 
-function AdminLabelTemplates() {
+export function AdminLabelTemplates() {
   const { t } = useI18n();
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);

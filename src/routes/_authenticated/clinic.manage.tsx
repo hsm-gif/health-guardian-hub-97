@@ -22,8 +22,13 @@ import {
 } from "@/components/ui/select";
 import {
   ImagePlus, X, Loader2, ExternalLink, Plus, Trash2, Save, MapPin,
-  CalendarDays, ListOrdered, Users, Package, FileText, BarChart3, Settings, FileSignature,
+  CalendarDays, ListOrdered, Users, Package, FileText, BarChart3, FileSignature,
+  Code2, DollarSign, Pill, Tag, ArrowUp,
 } from "lucide-react";
+import { AdminBillingCodes } from "./admin.billing-codes";
+import { AdminPricingPage } from "./admin.pricing";
+import { AdminDiseasesPage } from "./admin.diseases";
+import { AdminLabelTemplates } from "./admin.label-templates";
 
 export const Route = createFileRoute("/_authenticated/clinic/manage")({
   component: ClinicManagePage,
@@ -284,6 +289,16 @@ function ClinicManagePage() {
     loadClinic();
   }
 
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const [showBackTop, setShowBackTop] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShowBackTop(window.scrollY > 400);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const scrollToMenu = () =>
+    menuRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -333,7 +348,7 @@ function ClinicManagePage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" ref={menuRef}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">{clinic.name}</h1>
@@ -387,6 +402,10 @@ function ClinicManagePage() {
           <TabsTrigger value="hours">Horaires</TabsTrigger>
           <TabsTrigger value="location">Localisation</TabsTrigger>
           <TabsTrigger value="members">Équipe</TabsTrigger>
+          <TabsTrigger value="billing"><Code2 className="h-3.5 w-3.5" />Codes d'actes</TabsTrigger>
+          <TabsTrigger value="pricing"><DollarSign className="h-3.5 w-3.5" />Tarifs</TabsTrigger>
+          <TabsTrigger value="diseases"><Pill className="h-3.5 w-3.5" />Maladies</TabsTrigger>
+          <TabsTrigger value="labels"><Tag className="h-3.5 w-3.5" />Étiquettes</TabsTrigger>
         </TabsList>
 
         {/* Infos */}
@@ -913,7 +932,40 @@ function ClinicManagePage() {
             </CardContent>
           </Card>
         </TabsContent>
+
+        {/* Codes d'actes (plateforme) */}
+        <TabsContent value="billing" className="space-y-4">
+          <AdminBillingCodes />
+        </TabsContent>
+
+        {/* Tarifs services (plateforme) */}
+        <TabsContent value="pricing" className="space-y-4">
+          <AdminPricingPage />
+        </TabsContent>
+
+        {/* Maladies (plateforme) */}
+        <TabsContent value="diseases" className="space-y-4">
+          <AdminDiseasesPage />
+        </TabsContent>
+
+        {/* Étiquettes (plateforme) */}
+        <TabsContent value="labels" className="space-y-4">
+          <AdminLabelTemplates />
+        </TabsContent>
       </Tabs>
+
+      {/* Floating back-to-menu button (visible on scroll) */}
+      {showBackTop && (
+        <Button
+          onClick={scrollToMenu}
+          size="icon"
+          className="fixed bottom-24 end-4 z-50 h-12 w-12 rounded-full shadow-lg md:bottom-8"
+          aria-label="Retour au menu principal"
+        >
+          <ArrowUp className="h-5 w-5" />
+        </Button>
+      )}
     </div>
   );
 }
+

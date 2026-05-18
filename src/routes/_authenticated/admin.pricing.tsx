@@ -33,7 +33,7 @@ type Rule = {
   active: boolean;
 };
 
-function AdminPricingPage() {
+export function AdminPricingPage() {
   const { t } = useI18n();
   const qc = useQueryClient();
   const [rules, setRules] = useState<Record<string, Rule>>({});
