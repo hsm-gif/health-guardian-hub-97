@@ -171,7 +171,7 @@ export async function sendMessage(
       conversation_id: conversationId,
       sender_id: userId,
       body: trimmed || (attachments[0]?.name ?? ""),
-      attachments: attachments as unknown as object[],
+      attachments: attachments as unknown as never,
     });
   if (error) throw error;
 }
