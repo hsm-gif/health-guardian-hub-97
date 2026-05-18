@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import {
   ImagePlus, X, Loader2, ExternalLink, Plus, Trash2, Save, MapPin,
+  CalendarDays, ListOrdered, Users, Package, FileText, BarChart3, Settings, FileSignature,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/clinic/manage")({
@@ -246,19 +247,27 @@ function ClinicManagePage() {
 
   async function addMember() {
     if (!clinic || !memberEmail.trim()) return;
-    // Lookup user by email in profiles? profiles has no email. Use auth admin? Not available client-side.
-    // Practical: search by full_name not viable. We'll require user_id (UUID).
+    const input = memberEmail.trim();
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (!uuidRegex.test(memberEmail.trim())) {
-      toast.error("Veuillez fournir l'ID utilisateur (UUID). L'invitation par email viendra dans une prochaine étape.");
-      return;
+    if (uuidRegex.test(input)) {
+      const { error } = await supabase.from("clinic_members").insert({
+        clinic_id: clinic.id,
+        user_id: input,
+        role: memberRole,
+      });
+      if (error) return toast.error(error.message);
+    } else {
+      const { error } = await supabase.rpc("add_clinic_member_by_email", {
+        _clinic_id: clinic.id,
+        _email: input,
+        _role: memberRole,
+      });
+      if (error) {
+        if (error.message?.includes("user_not_found"))
+          return toast.error("Aucun utilisateur trouvé avec cet email");
+        return toast.error(error.message);
+      }
     }
-    const { error } = await supabase.from("clinic_members").insert({
-      clinic_id: clinic.id,
-      user_id: memberEmail.trim(),
-      role: memberRole,
-    });
-    if (error) return toast.error(error.message);
     toast.success("Membre ajouté");
     setMemberOpen(false);
     setMemberEmail("");
@@ -338,6 +347,36 @@ function ClinicManagePage() {
           </Link>
         </Button>
       </div>
+
+      {/* Opérations de la clinique — accès rapide */}
+      <Card>
+        <CardContent className="p-4">
+          <h3 className="mb-3 text-sm font-semibold text-muted-foreground">
+            Opérations
+          </h3>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+            {[
+              { to: "/clinic/analytics", label: "KPIs", icon: BarChart3 },
+              { to: "/appointments", label: "Rendez-vous", icon: CalendarDays },
+              { to: "/clinic/queue", label: "File d'attente", icon: ListOrdered },
+              { to: "/patients", label: "Patients", icon: Users },
+              { to: "/clinic/inventory", label: "Stock", icon: Package },
+              { to: "/settings/prescription", label: "Ordonnances", icon: FileSignature },
+              { to: "/lab/invoices", label: "Factures", icon: FileText },
+              { to: "/clinic/analytics", label: "Analyses", icon: BarChart3 },
+            ].map((op) => (
+              <Link
+                key={op.label}
+                to={op.to}
+                className="flex flex-col items-center gap-1 rounded-lg border bg-card p-3 text-center text-xs font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <op.icon className="h-5 w-5" />
+                <span>{op.label}</span>
+              </Link>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
 
       <Tabs defaultValue="info">
         <TabsList className="flex-wrap">
@@ -815,14 +854,14 @@ function ClinicManagePage() {
                     </DialogHeader>
                     <div className="space-y-3">
                       <div>
-                        <Label>ID utilisateur (UUID)</Label>
+                        <Label>Email ou ID utilisateur</Label>
                         <Input
                           value={memberEmail}
                           onChange={(e) => setMemberEmail(e.target.value)}
-                          placeholder="00000000-0000-0000-0000-000000000000"
+                          placeholder="membre@exemple.com"
                         />
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Demandez à l'utilisateur son ID depuis sa page profil.
+                          L'utilisateur doit déjà avoir un compte sur la plateforme.
                         </p>
                       </div>
                       <div>

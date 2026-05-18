@@ -1996,6 +1996,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_clinic_member_by_email: {
+        Args: {
+          _clinic_id: string
+          _email: string
+          _role: Database["public"]["Enums"]["clinic_member_role"]
+        }
+        Returns: string
+      }
       clinic_member_has_role: {
         Args: {
           _clinic_id: string
@@ -2012,10 +2020,16 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_clinic_member: {
-        Args: { _clinic_id: string; _user_id: string }
-        Returns: boolean
-      }
+      is_clinic_member:
+        | { Args: { _clinic_id: string; _user_id: string }; Returns: boolean }
+        | {
+            Args: {
+              _clinic_id: string
+              _min_role?: Database["public"]["Enums"]["clinic_member_role"]
+              _user_id: string
+            }
+            Returns: boolean
+          }
       is_patient_owner: { Args: { _patient_id: string }; Returns: boolean }
       link_patient_records_by_phone: {
         Args: { _phone: string; _user_id: string }

@@ -78,13 +78,7 @@ export function AppHeader() {
   if (isDoctor) {
     navItems.push(
       { to: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
-      { to: "/patients", label: t("patients"), icon: Users },
-      { to: "/appointments", label: t("appointments"), icon: CalendarDays },
       { to: "/clinic/manage", label: t("my_clinic") || "Ma clinique", icon: Building2 },
-      { to: "/clinic/queue", label: "File d'attente", icon: ListOrdered },
-      { to: "/clinic/inventory", label: "Stock", icon: Package },
-      { to: "/clinic/analytics", label: "KPIs", icon: BarChart3 },
-      { to: "/settings/prescription", label: t("prescription_settings"), icon: Settings },
     );
   }
   if (isPatient) {
@@ -124,7 +118,7 @@ export function AppHeader() {
     ? isDoctor
       ? [
           { to: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
-          { to: "/patients", label: t("patients"), icon: Users },
+          { to: "/clinic/manage", label: "Clinique", icon: Building2 },
           { to: "/appointments", label: "RDV", icon: CalendarDays },
           { to: "/clinic/queue", label: "File", icon: ListOrdered },
         ]
