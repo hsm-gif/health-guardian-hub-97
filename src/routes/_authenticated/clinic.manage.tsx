@@ -246,19 +246,27 @@ function ClinicManagePage() {
 
   async function addMember() {
     if (!clinic || !memberEmail.trim()) return;
-    // Lookup user by email in profiles? profiles has no email. Use auth admin? Not available client-side.
-    // Practical: search by full_name not viable. We'll require user_id (UUID).
+    const input = memberEmail.trim();
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (!uuidRegex.test(memberEmail.trim())) {
-      toast.error("Veuillez fournir l'ID utilisateur (UUID). L'invitation par email viendra dans une prochaine étape.");
-      return;
+    if (uuidRegex.test(input)) {
+      const { error } = await supabase.from("clinic_members").insert({
+        clinic_id: clinic.id,
+        user_id: input,
+        role: memberRole,
+      });
+      if (error) return toast.error(error.message);
+    } else {
+      const { error } = await supabase.rpc("add_clinic_member_by_email", {
+        _clinic_id: clinic.id,
+        _email: input,
+        _role: memberRole,
+      });
+      if (error) {
+        if (error.message?.includes("user_not_found"))
+          return toast.error("Aucun utilisateur trouvé avec cet email");
+        return toast.error(error.message);
+      }
     }
-    const { error } = await supabase.from("clinic_members").insert({
-      clinic_id: clinic.id,
-      user_id: memberEmail.trim(),
-      role: memberRole,
-    });
-    if (error) return toast.error(error.message);
     toast.success("Membre ajouté");
     setMemberOpen(false);
     setMemberEmail("");
