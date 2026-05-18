@@ -43,10 +43,11 @@ type Msg = {
 };
 
 function MessagesPage() {
-  const { user } = useAuth();
+  const { user, roles } = useAuth();
   const navigate = useNavigate();
   const search = Route.useSearch();
   const activeId = search.c ?? null;
+  const isDoctor = roles.includes("doctor") || roles.includes("clinic_admin");
 
   const [convos, setConvos] = useState<Convo[]>([]);
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -56,6 +57,13 @@ function MessagesPage() {
   const [sending, setSending] = useState(false);
   const [profileMap, setProfileMap] = useState<Record<string, { full_name: string | null; avatar_url: string | null }>>({});
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // New-message dialog (doctors only)
+  const [composeOpen, setComposeOpen] = useState(false);
+  const [composeQuery, setComposeQuery] = useState("");
+  const [composeResults, setComposeResults] = useState<Array<{ id: string; full_name: string | null; avatar_url: string | null; specialty: string | null }>>([]);
+  const [composeSearching, setComposeSearching] = useState(false);
+  const [composeStarting, setComposeStarting] = useState(false);
 
   const loadConvos = async () => {
     if (!user) return;
