@@ -13,8 +13,10 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   MapPin, Stethoscope, Award, Wrench, Package, Languages, Globe, Phone,
-  Building2, CalendarDays, Loader2, ArrowLeft, Share2, QrCode, UserPlus, Download, Copy, MessageSquare,
+  Building2, CalendarDays, Loader2, ArrowLeft, QrCode, UserPlus, Download, Copy,
 } from "lucide-react";
+import { ShareProfileButton } from "@/components/ShareProfileButton";
+import { MessageUserButton } from "@/components/MessageUserButton";
 
 export const Route = createFileRoute("/u/$id")({
   component: PublicProfilePage,
