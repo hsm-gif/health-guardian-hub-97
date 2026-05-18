@@ -240,6 +240,26 @@ function ProfilePage() {
         </Card>
       )}
 
+      {/* Messaging preferences */}
+      {user && (
+        <Card>
+          <CardContent className="flex items-start justify-between gap-4 p-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-sm font-semibold">
+                <MessageSquare className="h-4 w-4 text-primary" />
+                {ar ? "الرسائل الواردة" : "Messages reçus"}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {ar
+                  ? "اسمح للمستخدمين الآخرين (أطباء، مرضى، موردون) بإرسال رسائل خاصة إليك."
+                  : "Autoriser les autres utilisateurs (médecins, patients, fournisseurs) à vous envoyer des messages privés."}
+              </p>
+            </div>
+            <Switch checked={acceptMessages} disabled={savingMsg} onCheckedChange={toggleAcceptMessages} />
+          </CardContent>
+        </Card>
+      )}
+
       {/* Avatar + bio */}
       <Card>
         <CardContent className="space-y-4 p-4">
