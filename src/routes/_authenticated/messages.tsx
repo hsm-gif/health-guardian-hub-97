@@ -661,3 +661,33 @@ function MessagesPage() {
     </div>
   );
 }
+
+function AttachmentView({ a, mine }: { a: Attachment; mine: boolean }) {
+  if (a.kind === "image") {
+    return (
+      <a href={a.url} target="_blank" rel="noreferrer" className="block">
+        <img src={a.url} alt={a.name} className="max-h-60 max-w-full rounded-md object-cover" />
+      </a>
+    );
+  }
+  if (a.kind === "audio") {
+    return <audio src={a.url} controls className="w-full max-w-[260px]" />;
+  }
+  if (a.kind === "video") {
+    return <video src={a.url} controls className="max-h-60 max-w-full rounded-md" />;
+  }
+  return (
+    <a
+      href={a.url}
+      target="_blank"
+      rel="noreferrer"
+      className={cn(
+        "flex items-center gap-2 rounded-md border px-2 py-1 text-xs underline-offset-2 hover:underline",
+        mine ? "border-primary-foreground/30" : "border-border",
+      )}
+    >
+      <FileText className="h-4 w-4 shrink-0" />
+      <span className="max-w-[200px] truncate">{a.name}</span>
+    </a>
+  );
+}
