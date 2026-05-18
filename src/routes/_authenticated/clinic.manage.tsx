@@ -299,6 +299,54 @@ function ClinicManagePage() {
   const scrollToMenu = () =>
     menuRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (!clinic) {
+    return (
+      <div className="mx-auto max-w-md">
+        <Card>
+          <CardContent className="space-y-4 p-6">
+            <h1 className="text-xl font-semibold">Créer votre clinique</h1>
+            <p className="text-sm text-muted-foreground">
+              Configurez votre page publique pour permettre aux patients de vous trouver et prendre rendez-vous.
+            </p>
+            <div className="space-y-2">
+              <Label>Nom de la clinique</Label>
+              <Input
+                value={newName}
+                onChange={(e) => {
+                  setNewName(e.target.value);
+                  if (!newSlug) setNewSlug(slugify(e.target.value));
+                }}
+                placeholder="Cabinet Dr. Ahmed"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Lien public (slug)</Label>
+              <div className="flex items-center gap-1 text-sm">
+                <span className="text-muted-foreground">/clinic/</span>
+                <Input
+                  value={newSlug}
+                  onChange={(e) => setNewSlug(slugify(e.target.value))}
+                  placeholder="cabinet-ahmed"
+                />
+              </div>
+            </div>
+            <Button onClick={createClinic} disabled={saving || !newName.trim()} className="w-full">
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Créer"}
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6" ref={menuRef}>
       <div className="flex flex-wrap items-center justify-between gap-3">
