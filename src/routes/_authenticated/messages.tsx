@@ -286,14 +286,83 @@ function MessagesPage() {
     }
   };
 
+  // Pending attachments (selected but not yet sent)
+  const [pending, setPending] = useState<Attachment[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Voice recording
+  const [recording, setRecording] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
+
+  const handleFiles = async (files: FileList | null) => {
+    if (!files || !activeId) return;
+    setUploading(true);
+    try {
+      const uploaded: Attachment[] = [];
+      for (const f of Array.from(files)) {
+        if (f.size > 20 * 1024 * 1024) {
+          toast.error(`${f.name}: max 20 Mo`);
+          continue;
+        }
+        uploaded.push(await uploadChatAttachment(activeId, f));
+      }
+      setPending((p) => [...p, ...uploaded]);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Échec de l'envoi du fichier");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const startRecording = async () => {
+    if (!activeId) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mr = new MediaRecorder(stream);
+      recordedChunksRef.current = [];
+      mr.ondataavailable = (e) => {
+        if (e.data.size > 0) recordedChunksRef.current.push(e.data);
+      };
+      mr.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(recordedChunksRef.current, { type: "audio/webm" });
+        const file = new File([blob], `vocal-${Date.now()}.webm`, { type: "audio/webm" });
+        setUploading(true);
+        try {
+          const att = await uploadChatAttachment(activeId, file);
+          setPending((p) => [...p, att]);
+        } catch (e) {
+          toast.error(e instanceof Error ? e.message : "Échec de l'enregistrement");
+        } finally {
+          setUploading(false);
+        }
+      };
+      mr.start();
+      mediaRecorderRef.current = mr;
+      setRecording(true);
+    } catch {
+      toast.error("Microphone non disponible");
+    }
+  };
+
+  const stopRecording = () => {
+    mediaRecorderRef.current?.stop();
+    mediaRecorderRef.current = null;
+    setRecording(false);
+  };
+
   const handleSend = async () => {
-    if (!activeId || !draft.trim()) return;
+    if (!activeId || (!draft.trim() && pending.length === 0)) return;
     setSending(true);
     try {
-      await sendMessage(activeId, draft);
+      await sendMessage(activeId, draft, pending);
       setDraft("");
+      setPending([]);
     } catch {
-      // silent
+      toast.error("Échec de l'envoi");
     } finally {
       setSending(false);
     }
