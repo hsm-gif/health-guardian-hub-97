@@ -25,35 +25,25 @@ export function ClinicAffiliatedDoctors({ clinicId }: { clinicId: string }) {
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase
+      const { data: base } = await supabase
         .from("clinic_doctors")
-        .select("id, specialty, is_owner, doctor_id, doctor:profiles!clinic_doctors_doctor_id_fkey(id,full_name,specialty,avatar_url)")
+        .select("id, specialty, is_owner, doctor_id")
         .eq("clinic_id", clinicId)
         .eq("status", "active")
         .order("is_owner", { ascending: false });
-      // Fallback without FK alias (no FK constraint declared between clinic_doctors.doctor_id and profiles)
-      let final = (data as unknown as Row[]) ?? [];
-      if (!data) {
-        const { data: base } = await supabase
-          .from("clinic_doctors")
-          .select("id, specialty, is_owner, doctor_id")
-          .eq("clinic_id", clinicId)
-          .eq("status", "active")
-          .order("is_owner", { ascending: false });
-        const ids = (base ?? []).map((r) => r.doctor_id);
-        let profiles: Row["doctor"][] = [];
-        if (ids.length) {
-          const { data: profs } = await supabase
-            .from("profiles")
-            .select("id,full_name,specialty,avatar_url")
-            .in("id", ids);
-          profiles = (profs as Row["doctor"][]) ?? [];
-        }
-        final = (base ?? []).map((r) => ({
-          ...r,
-          doctor: profiles.find((p) => p?.id === r.doctor_id) ?? null,
-        }));
+      const ids = (base ?? []).map((r) => r.doctor_id);
+      let profiles: NonNullable<Row["doctor"]>[] = [];
+      if (ids.length) {
+        const { data: profs } = await supabase
+          .from("profiles")
+          .select("id,full_name,specialty,avatar_url")
+          .in("id", ids);
+        profiles = (profs as NonNullable<Row["doctor"]>[]) ?? [];
       }
+      const final: Row[] = (base ?? []).map((r) => ({
+        ...r,
+        doctor: profiles.find((p) => p.id === r.doctor_id) ?? null,
+      }));
       setRows(final);
       setLoading(false);
     })();
