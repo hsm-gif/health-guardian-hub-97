@@ -83,26 +83,24 @@ export function AppHeader() {
     }
     let cancelled = false;
     const refresh = async () => {
-      const { data: parts } = await supabase
-        .from("conversation_participants")
-        .select("conversation_id, last_read_at")
-        .eq("user_id", user.id);
-      const ids = (parts ?? []).map((p) => p.conversation_id);
+      const parts = (partsRaw ?? []) as Array<{ conversation_id: string; last_read_at: string | null }>;
+      const ids = parts.map((p) => p.conversation_id);
       if (ids.length === 0) {
         if (!cancelled) setUnread(0);
         return;
       }
       const readMap = new Map<string, string | null>(
-        (parts ?? []).map((p) => [p.conversation_id, p.last_read_at as string | null]),
+        parts.map((p) => [p.conversation_id, p.last_read_at]),
       );
-      const { data: recent } = await supabase
+      const { data: recentRaw } = await supabase
         .from("messages")
         .select("conversation_id, sender_id, created_at")
         .in("conversation_id", ids)
         .order("created_at", { ascending: false })
         .limit(200);
+      const recent = (recentRaw ?? []) as Array<{ conversation_id: string; sender_id: string; created_at: string }>;
       let count = 0;
-      (recent ?? []).forEach((m) => {
+      recent.forEach((m) => {
         if (m.sender_id === user.id) return;
         const lr = readMap.get(m.conversation_id);
         if (!lr || new Date(m.created_at) > new Date(lr)) count += 1;
