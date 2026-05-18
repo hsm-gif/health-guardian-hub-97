@@ -50,6 +50,7 @@ import { Route as AuthenticatedClinicManageRouteImport } from './routes/_authent
 import { Route as AuthenticatedClinicInventoryRouteImport } from './routes/_authenticated/clinic.inventory'
 import { Route as AuthenticatedClinicAnalyticsRouteImport } from './routes/_authenticated/clinic.analytics'
 import { Route as AuthenticatedAdminSuppliersRouteImport } from './routes/_authenticated/admin.suppliers'
+import { Route as AuthenticatedAdminSmsRouteImport } from './routes/_authenticated/admin.sms'
 import { Route as AuthenticatedAdminPricingRouteImport } from './routes/_authenticated/admin.pricing'
 import { Route as AuthenticatedAdminLabelTemplatesRouteImport } from './routes/_authenticated/admin.label-templates'
 import { Route as AuthenticatedAdminDoctorsRouteImport } from './routes/_authenticated/admin.doctors'
@@ -272,6 +273,11 @@ const AuthenticatedAdminSuppliersRoute =
     path: '/admin/suppliers',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminSmsRoute = AuthenticatedAdminSmsRouteImport.update({
+  id: '/admin/sms',
+  path: '/admin/sms',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedAdminPricingRoute =
   AuthenticatedAdminPricingRouteImport.update({
     id: '/admin/pricing',
@@ -342,6 +348,7 @@ export interface FileRoutesByFullPath {
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
+  '/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
@@ -390,6 +397,7 @@ export interface FileRoutesByTo {
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
+  '/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
@@ -440,6 +448,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/_authenticated/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/_authenticated/admin/pricing': typeof AuthenticatedAdminPricingRoute
+  '/_authenticated/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/_authenticated/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/_authenticated/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/_authenticated/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
@@ -490,6 +499,7 @@ export interface FileRouteTypes {
     | '/admin/doctors'
     | '/admin/label-templates'
     | '/admin/pricing'
+    | '/admin/sms'
     | '/admin/suppliers'
     | '/clinic/analytics'
     | '/clinic/inventory'
@@ -538,6 +548,7 @@ export interface FileRouteTypes {
     | '/admin/doctors'
     | '/admin/label-templates'
     | '/admin/pricing'
+    | '/admin/sms'
     | '/admin/suppliers'
     | '/clinic/analytics'
     | '/clinic/inventory'
@@ -587,6 +598,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/doctors'
     | '/_authenticated/admin/label-templates'
     | '/_authenticated/admin/pricing'
+    | '/_authenticated/admin/sms'
     | '/_authenticated/admin/suppliers'
     | '/_authenticated/clinic/analytics'
     | '/_authenticated/clinic/inventory'
@@ -910,6 +922,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminSuppliersRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/sms': {
+      id: '/_authenticated/admin/sms'
+      path: '/admin/sms'
+      fullPath: '/admin/sms'
+      preLoaderRoute: typeof AuthenticatedAdminSmsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/pricing': {
       id: '/_authenticated/admin/pricing'
       path: '/admin/pricing'
@@ -988,6 +1007,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminDoctorsRoute: typeof AuthenticatedAdminDoctorsRoute
   AuthenticatedAdminLabelTemplatesRoute: typeof AuthenticatedAdminLabelTemplatesRoute
   AuthenticatedAdminPricingRoute: typeof AuthenticatedAdminPricingRoute
+  AuthenticatedAdminSmsRoute: typeof AuthenticatedAdminSmsRoute
   AuthenticatedAdminSuppliersRoute: typeof AuthenticatedAdminSuppliersRoute
   AuthenticatedClinicAnalyticsRoute: typeof AuthenticatedClinicAnalyticsRoute
   AuthenticatedClinicInventoryRoute: typeof AuthenticatedClinicInventoryRoute
@@ -1020,6 +1040,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminDoctorsRoute: AuthenticatedAdminDoctorsRoute,
   AuthenticatedAdminLabelTemplatesRoute: AuthenticatedAdminLabelTemplatesRoute,
   AuthenticatedAdminPricingRoute: AuthenticatedAdminPricingRoute,
+  AuthenticatedAdminSmsRoute: AuthenticatedAdminSmsRoute,
   AuthenticatedAdminSuppliersRoute: AuthenticatedAdminSuppliersRoute,
   AuthenticatedClinicAnalyticsRoute: AuthenticatedClinicAnalyticsRoute,
   AuthenticatedClinicInventoryRoute: AuthenticatedClinicInventoryRoute,

@@ -475,6 +475,39 @@ export type Database = {
         }
         Relationships: []
       }
+      clinic_rooms: {
+        Row: {
+          active: boolean
+          capacity: number
+          clinic_id: string
+          created_at: string
+          id: string
+          name: string
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          capacity?: number
+          clinic_id: string
+          created_at?: string
+          id?: string
+          name: string
+          type?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          capacity?: number
+          clinic_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       clinic_services: {
         Row: {
           active: boolean
@@ -524,6 +557,117 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      clinic_sms_settings: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          billing_mode: string
+          clinic_id: string
+          created_at: string
+          currency: string
+          id: string
+          monthly_quota: number
+          notes: string | null
+          requested_at: string
+          requested_by: string | null
+          sender_name: string | null
+          status: string
+          unit_cost: number
+          updated_at: string
+          used_this_month: number
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          billing_mode?: string
+          clinic_id: string
+          created_at?: string
+          currency?: string
+          id?: string
+          monthly_quota?: number
+          notes?: string | null
+          requested_at?: string
+          requested_by?: string | null
+          sender_name?: string | null
+          status?: string
+          unit_cost?: number
+          updated_at?: string
+          used_this_month?: number
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          billing_mode?: string
+          clinic_id?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          monthly_quota?: number
+          notes?: string | null
+          requested_at?: string
+          requested_by?: string | null
+          sender_name?: string | null
+          status?: string
+          unit_cost?: number
+          updated_at?: string
+          used_this_month?: number
+        }
+        Relationships: []
+      }
+      clinic_tasks: {
+        Row: {
+          assigned_to: string | null
+          clinic_id: string
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          due_at: string | null
+          id: string
+          patient_id: string | null
+          priority: string
+          recurrence: string
+          status: string
+          title: string
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          clinic_id: string
+          completed_at?: string | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          due_at?: string | null
+          id?: string
+          patient_id?: string | null
+          priority?: string
+          recurrence?: string
+          status?: string
+          title: string
+          type?: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          clinic_id?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          due_at?: string | null
+          id?: string
+          patient_id?: string | null
+          priority?: string
+          recurrence?: string
+          status?: string
+          title?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       clinics: {
         Row: {
@@ -1090,6 +1234,39 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          kind: string
+          link: string | null
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          link?: string | null
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          link?: string | null
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       patients: {
         Row: {
           address: string | null
@@ -1600,6 +1777,65 @@ export type Database = {
           },
         ]
       }
+      room_bookings: {
+        Row: {
+          clinic_id: string
+          created_at: string
+          created_by: string
+          doctor_id: string | null
+          ends_at: string
+          id: string
+          notes: string | null
+          patient_id: string | null
+          patient_name: string | null
+          purpose: string | null
+          room_id: string
+          starts_at: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          clinic_id: string
+          created_at?: string
+          created_by: string
+          doctor_id?: string | null
+          ends_at: string
+          id?: string
+          notes?: string | null
+          patient_id?: string | null
+          patient_name?: string | null
+          purpose?: string | null
+          room_id: string
+          starts_at: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          clinic_id?: string
+          created_at?: string
+          created_by?: string
+          doctor_id?: string | null
+          ends_at?: string
+          id?: string
+          notes?: string | null
+          patient_id?: string | null
+          patient_name?: string | null
+          purpose?: string | null
+          room_id?: string
+          starts_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_bookings_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "clinic_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_requests: {
         Row: {
           created_at: string
@@ -1686,6 +1922,90 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      sms_messages: {
+        Row: {
+          body: string
+          clinic_id: string
+          cost_estimate: number
+          created_at: string
+          created_by: string
+          currency: string
+          error: string | null
+          id: string
+          kind: string
+          related_id: string | null
+          related_type: string | null
+          sent_at: string | null
+          status: string
+          to_name: string | null
+          to_phone: string
+        }
+        Insert: {
+          body: string
+          clinic_id: string
+          cost_estimate?: number
+          created_at?: string
+          created_by: string
+          currency?: string
+          error?: string | null
+          id?: string
+          kind?: string
+          related_id?: string | null
+          related_type?: string | null
+          sent_at?: string | null
+          status?: string
+          to_name?: string | null
+          to_phone: string
+        }
+        Update: {
+          body?: string
+          clinic_id?: string
+          cost_estimate?: number
+          created_at?: string
+          created_by?: string
+          currency?: string
+          error?: string | null
+          id?: string
+          kind?: string
+          related_id?: string | null
+          related_type?: string | null
+          sent_at?: string | null
+          status?: string
+          to_name?: string | null
+          to_phone?: string
+        }
+        Relationships: []
+      }
+      sms_templates: {
+        Row: {
+          active: boolean
+          body: string
+          clinic_id: string
+          created_at: string
+          id: string
+          kind: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          body: string
+          clinic_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          body?: string
+          clinic_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       social_posts: {
         Row: {

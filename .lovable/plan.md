@@ -1,143 +1,102 @@
-# Plan — Profil médecin vs profil cabinet + partage social + messagerie
+# Plan : Tâches d'équipe & Notifications SMS
 
-## 1. Distinction des profils
+Ajouter au mini-site **My Clinic** deux modules majeurs : (1) la répartition et le suivi des tâches entre membres de l'équipe (secrétaire, médecin, bloc opératoire), et (2) un système de SMS facturé, activé par l'administrateur de la plateforme sur demande du médecin, avec validation manuelle de chaque envoi.
 
-**Profil médecin (personnel)** — `/u/$id` (déjà existant, à enrichir)
-- Identité : nom, photo, spécialité, langues, années d'expérience, diplômes/certifications, bio
-- Source : table `profiles` (déjà en place)
-- URL publique partageable : `/u/{userId}`
+---
 
-**Profil cabinet (mini-site clinique)** — `/clinic/$slug` (déjà existant)
-- Identité : nom du cabinet, logo, photos, adresse, horaires, équipements, services, équipe
-- Source : table `clinics` + `clinic_services` + `clinic_members`
-- URL publique partageable : `/clinic/{slug}`
+## 1. Module Tâches & Planning d'équipe
 
-**Édition** dans `/profile` :
-- Onglet **« Mon profil médecin »** → édite `profiles`
-- Onglet **« Mon cabinet »** → édite la clinique dont je suis owner (lien vers `/clinic/manage` pour la gestion complète)
+### Fonctionnalités
+- **Tâches assignables** à un membre de l'équipe (secrétaire, infirmière, médecin) liées éventuellement à un patient.
+  - Types : `phone_call`, `follow_up`, `reminder`, `lab_result`, `surgery_prep`, `other`.
+  - Champs : titre, description, priorité, échéance (`due_at`), patient lié, assigné à, statut (`pending`, `in_progress`, `done`, `cancelled`).
+  - Rappels récurrents (ex. suivi hebdomadaire) via `recurrence` (`none`, `daily`, `weekly`, `monthly`).
+- **Notifications in-app** : badge en haut + page Notifications listant les tâches affectées à l'utilisateur courant (échues, à venir).
+- **Bloc opératoire / Salles** :
+  - Table `clinic_rooms` (type : `consultation`, `operating_room`, autre) + planning `room_bookings` (room, médecin, patient, créneau).
+  - Vue calendrier simple par salle + indicateur de disponibilité (libre / occupé).
 
-## 2. Partage sur réseaux sociaux externes
+### UI
+- Nouvel onglet **« Équipe & Tâches »** dans `/clinic/manage` :
+  - Liste filtrable (par assigné, statut, date) + bouton « Nouvelle tâche ».
+  - Vue Kanban simplifiée (3 colonnes : À faire / En cours / Terminé).
+- Nouvel onglet **« Bloc opératoire »** dans `/clinic/manage` :
+  - Calendrier hebdomadaire des salles avec créneaux cliquables.
+- Cloche de notifications (header) : badge + dropdown listant les tâches échues/proches.
 
-Composant réutilisable `<ShareProfileButton kind="doctor"|"clinic" url="..." title="..." />` :
-- Web Share API si dispo (mobile)
-- Sinon menu : Facebook, X/Twitter, LinkedIn, WhatsApp, Telegram, Email, Copier le lien
-- Métadonnées OG (`head()` du route) avec titre, description, image (avatar médecin / cover cabinet) pour un aperçu propre
+---
 
-Boutons ajoutés sur :
-- `/u/$id` (profil médecin public)
-- `/clinic/$slug` (mini-site cabinet)
-- `/profile` (raccourcis « Partager mon profil » + « Partager mon cabinet »)
-- `/clinic/manage` onglet Site
+## 2. Module Notifications SMS
 
-## 3. Messagerie interne (entre utilisateurs inscrits)
+### Modèle d'approbation
+- Le médecin demande l'activation SMS depuis son profil clinique (formulaire : volume estimé, type d'abonnement souhaité).
+- L'admin plateforme reçoit la demande dans `/admin/sms-requests` et peut **Approuver / Refuser / Suspendre**, en fixant un quota (`monthly_quota`) et un mode de facturation (`per_message` ou `subscription`).
+- Tant que non approuvé, l'UI d'envoi est désactivée avec un message clair.
 
-Nouveaux écrans :
-- `/messages` — liste des conversations (sidebar) + thread sélectionné
-- Bouton **« Envoyer un message »** sur `/u/$id` et `/clinic/$slug`
-- Icône cloche/messages dans `AppHeader` avec compteur non-lus
+### Types de SMS gérés
+- **Confirmation de RDV** (à la création de l'appointment).
+- **Rappel de RDV** (J-1 / H-2 configurable).
+- **Disponibilité de résultats d'analyses** (depuis `lab_samples` → status `ready`).
 
-Cible d'un message :
-- **Médecin** (cible = `recipient_user_id`)
-- **Cabinet** (cible = `recipient_clinic_id` → distribué à tous les membres avec rôle ≥ manager)
-- Démarrage 1-1, support multi-destinataires dans la version cabinet (thread partagé entre membres)
+### Validation & coût
+- Pour chaque envoi : un **dialog de validation** affiche :
+  - Le contenu exact du SMS (éditable, avec variables `{patient}`, `{date}`, `{heure}`, `{clinic}`).
+  - La liste des patients destinataires avec une **case à cocher** devant chaque nom (cochée par défaut, décochable pour limiter les coûts).
+  - Compteur : « X SMS sélectionnés ≈ Y DZD ».
+- Bouton « Envoyer » → enregistre l'envoi dans `sms_messages` (statut `queued`), décrémente le quota.
 
-Permissions : tout utilisateur authentifié (médecin, patient, fournisseur, laborantin) peut envoyer ; le destinataire peut bloquer (toggle dans `/profile` → « Accepter les messages »).
+### Intégration technique
+- Connecteur **Twilio** (gateway Lovable) pour l'envoi réel — appelé via un server function avec `requireSupabaseAuth` + vérification du quota + vérification de l'approbation admin.
+- Si Twilio n'est pas encore connecté : afficher un état « connecteur à configurer » côté admin ; le bouton d'envoi reste désactivé mais l'UI de validation/sélection fonctionne (mode aperçu).
 
-## Détails techniques
+---
 
-### Migration base de données
+## 3. Base de données (migration)
 
-```sql
--- Préférences messagerie sur profiles
-alter table public.profiles
-  add column if not exists accept_messages boolean not null default true;
+Nouvelles tables :
+- `clinic_tasks` (clinic_id, assigned_to, created_by, patient_id?, title, description, type, priority, due_at, status, recurrence, completed_at).
+- `clinic_rooms` (clinic_id, name, type, capacity, active).
+- `room_bookings` (clinic_id, room_id, doctor_id, patient_id?, starts_at, ends_at, purpose, status).
+- `clinic_sms_settings` (clinic_id, status `pending|active|suspended|rejected`, billing_mode, monthly_quota, used_this_month, sender_name, requested_at, approved_at, approved_by).
+- `sms_templates` (clinic_id, kind `appointment_confirm|appointment_reminder|lab_ready|custom`, body, active).
+- `sms_messages` (clinic_id, to_phone, body, kind, related_id?, status `queued|sent|failed`, cost_estimate, sent_at, error, created_by).
+- `notifications` (user_id, kind, title, body, link, read_at, created_at).
 
--- Conversations
-create table public.conversations (
-  id uuid primary key default gen_random_uuid(),
-  kind text not null check (kind in ('direct','clinic')),
-  clinic_id uuid references public.clinics(id) on delete cascade,
-  created_by uuid not null,
-  created_at timestamptz not null default now(),
-  last_message_at timestamptz not null default now()
-);
+RLS :
+- Tâches/rooms/bookings : staff/manager de la clinique (via `clinic_member_has_role`).
+- SMS settings : lecture par membres de la clinique, écriture par admin plateforme (`clinic_admin`).
+- SMS messages : lecture/insert par managers de la clinique liée.
+- Notifications : lecture/update par l'utilisateur destinataire uniquement.
 
-create table public.conversation_participants (
-  conversation_id uuid not null references public.conversations(id) on delete cascade,
-  user_id uuid not null,
-  last_read_at timestamptz,
-  primary key (conversation_id, user_id)
-);
+---
 
-create table public.messages (
-  id uuid primary key default gen_random_uuid(),
-  conversation_id uuid not null references public.conversations(id) on delete cascade,
-  sender_id uuid not null,
-  body text not null check (length(body) between 1 and 4000),
-  attachments jsonb not null default '[]'::jsonb,
-  created_at timestamptz not null default now()
-);
+## 4. Server functions
 
-create index on public.messages (conversation_id, created_at desc);
-create index on public.conversation_participants (user_id);
+- `requestSmsActivation` (médecin) — crée/maj `clinic_sms_settings` en `pending`.
+- `decideSmsActivation` (admin) — approuve/refuse, set quota.
+- `sendSmsBatch` (manager clinique) — boucle Twilio gateway, respecte quota + statut `active`, insère `sms_messages`, retourne récap.
+- `generateUpcomingReminders` (server route + cron quotidien) — crée notifications + suggestions d'envoi SMS pour RDV J-1.
 
--- RLS
-alter table public.conversations enable row level security;
-alter table public.conversation_participants enable row level security;
-alter table public.messages enable row level security;
+---
 
-create or replace function public.is_conversation_participant(_conv uuid, _user uuid)
-returns boolean language sql stable security definer set search_path=public as $$
-  select exists(select 1 from public.conversation_participants
-                where conversation_id=_conv and user_id=_user)
-$$;
+## 5. Détails techniques
 
-create policy "participants read conv" on public.conversations for select
-  using (is_conversation_participant(id, auth.uid()));
-create policy "creator inserts conv" on public.conversations for insert
-  with check (created_by = auth.uid());
+- **Bibliothèques** : aucune nouvelle dépendance lourde. Réutilise `date-fns`, `shadcn/ui`, `lucide-react`.
+- **Notifications temps réel** : Realtime Postgres sur `notifications` (déjà disponible).
+- **Cron** : `pg_cron` + `pg_net` vers `/api/public/cron/sms-reminders` (anon key auth).
+- **Twilio** : à connecter via `standard_connectors`. Avant connexion, le code détecte l'absence de `TWILIO_API_KEY` et marque les envois en `failed` avec message « connecteur non configuré ».
+- **Admin UI** : nouvelle page `/admin/sms-requests` listant les demandes + actions.
 
-create policy "participants read membership" on public.conversation_participants
-  for select using (is_conversation_participant(conversation_id, auth.uid()));
-create policy "participants self-insert" on public.conversation_participants
-  for insert with check (user_id = auth.uid()
-    or is_conversation_participant(conversation_id, auth.uid()));
-create policy "self update read" on public.conversation_participants
-  for update using (user_id = auth.uid());
+---
 
-create policy "participants read msgs" on public.messages for select
-  using (is_conversation_participant(conversation_id, auth.uid()));
-create policy "participants send msgs" on public.messages for insert
-  with check (sender_id = auth.uid()
-    and is_conversation_participant(conversation_id, auth.uid()));
+## 6. Livraison (ordre d'implémentation)
 
--- Realtime
-alter publication supabase_realtime add table public.messages;
-alter publication supabase_realtime add table public.conversations;
-```
+1. Migration DB (tâches, rooms, bookings, sms_*, notifications) + RLS.
+2. UI Tâches dans `/clinic/manage` (onglet + dialog création).
+3. UI Bloc opératoire (calendrier salles).
+4. Cloche notifications + page liste.
+5. Demande activation SMS + page admin de validation.
+6. Templates SMS + dialog de validation/envoi avec cases à cocher patient.
+7. Cron rappels J-1 + intégration Twilio (server fn + gateway).
 
-### Fichiers
-
-**Nouveaux :**
-- `src/lib/messaging.functions.ts` — `listConversations`, `openOrCreateDirect({recipientId})`, `openOrCreateClinic({clinicId})`, `sendMessage`, `markAsRead`
-- `src/routes/_authenticated/messages.tsx` — UI conversations/threads
-- `src/components/ShareProfileButton.tsx` — menu de partage social
-- `src/components/MessageUserButton.tsx` — bouton « Envoyer un message »
-
-**Modifiés :**
-- `src/routes/u.$id.tsx` — `head()` OG enrichi, `ShareProfileButton`, `MessageUserButton`
-- `src/routes/clinic.$slug.tsx` — idem
-- `src/routes/_authenticated/profile.tsx` — onglets « Médecin » / « Cabinet », switch `accept_messages`, raccourcis partage
-- `src/components/AppHeader.tsx` — icône messages + badge non-lus (en + de « Ma clinique » / « Social »)
-- `src/integrations/supabase/types.ts` — auto-régénéré
-
-### Realtime
-Abonnement Postgres changes sur `messages` filtré par `conversation_id` pour le thread ouvert, et sur `conversation_participants` pour rafraîchir le compteur global.
-
-## Hors scope (à confirmer)
-- Notifications email/push à la réception d'un message
-- Pièces jointes (la colonne `attachments` est prête, mais l'UI upload sera ajoutée plus tard)
-- Modération / signalement de messages
-- Messages de groupe libres (autres que conversation cabinet)
-
-Confirmer pour lancer la migration puis l'implémentation.
+**Validation finale** : seed d'un scénario démo (1 tâche secrétaire, 1 booking bloc, 1 demande SMS approuvée, 1 envoi simulé).
