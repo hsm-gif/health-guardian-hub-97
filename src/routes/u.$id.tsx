@@ -13,8 +13,10 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   MapPin, Stethoscope, Award, Wrench, Package, Languages, Globe, Phone,
-  Building2, CalendarDays, Loader2, ArrowLeft, Share2, QrCode, UserPlus, Download, Copy, MessageSquare,
+  Building2, CalendarDays, Loader2, ArrowLeft, QrCode, UserPlus, Download, Copy,
 } from "lucide-react";
+import { ShareProfileButton } from "@/components/ShareProfileButton";
+import { MessageUserButton } from "@/components/MessageUserButton";
 
 export const Route = createFileRoute("/u/$id")({
   component: PublicProfilePage,
@@ -259,13 +261,14 @@ function PublicProfilePage() {
               </Button>
             )}
             {user && !isOwner && (
-              <Button asChild size="sm" variant="outline">
-                <Link to="/social"><MessageSquare className="h-4 w-4" />{ar ? "تواصل" : "Message"}</Link>
-              </Button>
+              <MessageUserButton target="user" userId={p.id} variant="outline" label={ar ? "تواصل" : "Message"} />
             )}
-            <Button size="sm" variant="outline" onClick={shareLink}>
-              <Share2 className="h-4 w-4" />{ar ? "مشاركة" : "Share"}
-            </Button>
+            <ShareProfileButton
+              url={profileUrl}
+              title={p.full_name || "MedPulse"}
+              description={p.bio ?? `${p.full_name ?? "Profil"} sur MedPulse`}
+              label={ar ? "مشاركة" : "Partager"}
+            />
             <Button size="sm" variant="outline" onClick={openQr}>
               <QrCode className="h-4 w-4" />{ar ? "رمز QR" : "QR code"}
             </Button>

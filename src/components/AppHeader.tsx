@@ -52,7 +52,8 @@ import {
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 type NavItem = { to: string; label: string; icon: LucideIcon };
 
@@ -62,6 +63,7 @@ export function AppHeader() {
   const navigate = useNavigate();
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
 
   const handleSignOut = async () => {
     await signOut();
@@ -72,6 +74,62 @@ export function AppHeader() {
   const isAdmin = roles.includes("clinic_admin");
   const isPatient = primaryRole === "patient";
   const isLab = roles.includes("lab_technician");
+
+  // Unread messages counter (across all conversations)
+  useEffect(() => {
+    if (!user) {
+      setUnread(0);
+      return;
+    }
+    let cancelled = false;
+    const refresh = async () => {
+      const { data: partsRaw } = await supabase
+        .from("conversation_participants")
+        .select("conversation_id, last_read_at")
+        .eq("user_id", user.id);
+      const parts = (partsRaw ?? []) as Array<{ conversation_id: string; last_read_at: string | null }>;
+      const ids = parts.map((p) => p.conversation_id);
+      if (ids.length === 0) {
+        if (!cancelled) setUnread(0);
+        return;
+      }
+      const readMap = new Map<string, string | null>(
+        parts.map((p) => [p.conversation_id, p.last_read_at]),
+      );
+      const { data: recentRaw } = await supabase
+        .from("messages")
+        .select("conversation_id, sender_id, created_at")
+        .in("conversation_id", ids)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      const recent = (recentRaw ?? []) as Array<{ conversation_id: string; sender_id: string; created_at: string }>;
+      let count = 0;
+      recent.forEach((m) => {
+        if (m.sender_id === user.id) return;
+        const lr = readMap.get(m.conversation_id);
+        if (!lr || new Date(m.created_at) > new Date(lr)) count += 1;
+      });
+      if (!cancelled) setUnread(count);
+    };
+    refresh();
+    const ch = supabase
+      .channel("header-unread")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages" },
+        () => refresh(),
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "conversation_participants" },
+        () => refresh(),
+      )
+      .subscribe();
+    return () => {
+      cancelled = true;
+      supabase.removeChannel(ch);
+    };
+  }, [user?.id]);
 
   // Build a single list of nav items based on role
   const navItems: NavItem[] = [];
@@ -264,6 +322,19 @@ export function AppHeader() {
                 <DropdownMenuItem onClick={() => setLang("fr")}>Français</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+
+            {user && (
+              <Button asChild variant="ghost" size="sm" className="relative px-2">
+                <Link to="/messages">
+                  <MessagesSquare className="h-5 w-5" />
+                  {unread > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-primary px-1 py-0.5 text-[10px] font-semibold leading-none text-primary-foreground">
+                      {unread > 99 ? "99+" : unread}
+                    </span>
+                  )}
+                </Link>
+              </Button>
+            )}
 
             {user ? (
               <DropdownMenu>
