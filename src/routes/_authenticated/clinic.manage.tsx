@@ -823,14 +823,14 @@ function ClinicManagePage() {
                     </DialogHeader>
                     <div className="space-y-3">
                       <div>
-                        <Label>ID utilisateur (UUID)</Label>
+                        <Label>Email ou ID utilisateur</Label>
                         <Input
                           value={memberEmail}
                           onChange={(e) => setMemberEmail(e.target.value)}
-                          placeholder="00000000-0000-0000-0000-000000000000"
+                          placeholder="membre@exemple.com"
                         />
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Demandez à l'utilisateur son ID depuis sa page profil.
+                          L'utilisateur doit déjà avoir un compte sur la plateforme.
                         </p>
                       </div>
                       <div>
