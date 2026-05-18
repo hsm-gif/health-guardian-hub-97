@@ -59,6 +59,8 @@ function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<ProfileForm>(empty);
+  const [acceptMessages, setAcceptMessages] = useState(true);
+  const [savingMsg, setSavingMsg] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
