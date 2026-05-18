@@ -122,15 +122,57 @@ export async function openOrCreateClinicConversation(clinicId: string) {
   return conv.id;
 }
 
-export async function sendMessage(conversationId: string, body: string) {
+export type Attachment = {
+  url: string;
+  name: string;
+  mime: string;
+  size: number;
+  kind: "image" | "audio" | "video" | "file";
+};
+
+export async function uploadChatAttachment(
+  conversationId: string,
+  file: File,
+): Promise<Attachment> {
+  const { data: me } = await supabase.auth.getUser();
+  const userId = me.user?.id;
+  if (!userId) throw new Error("not_authenticated");
+  const ext = (file.name.split(".").pop() || "bin").toLowerCase();
+  const path = `${userId}/${conversationId}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage
+    .from("chat-attachments")
+    .upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
+  if (error) throw error;
+  const { data: pub } = supabase.storage.from("chat-attachments").getPublicUrl(path);
+  const mime = file.type || "application/octet-stream";
+  const kind: Attachment["kind"] = mime.startsWith("image/")
+    ? "image"
+    : mime.startsWith("audio/")
+      ? "audio"
+      : mime.startsWith("video/")
+        ? "video"
+        : "file";
+  return { url: pub.publicUrl, name: file.name, mime, size: file.size, kind };
+}
+
+export async function sendMessage(
+  conversationId: string,
+  body: string,
+  attachments: Attachment[] = [],
+) {
   const { data: me } = await supabase.auth.getUser();
   const userId = me.user?.id;
   if (!userId) throw new Error("not_authenticated");
   const trimmed = body.trim();
-  if (!trimmed) return;
+  if (!trimmed && attachments.length === 0) return;
   const { error } = await supabase
     .from("messages")
-    .insert({ conversation_id: conversationId, sender_id: userId, body: trimmed });
+    .insert({
+      conversation_id: conversationId,
+      sender_id: userId,
+      body: trimmed || (attachments[0]?.name ?? ""),
+      attachments: attachments as unknown as never,
+    });
   if (error) throw error;
 }
 

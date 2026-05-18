@@ -1,11 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
-import { Loader2, Send, MessageSquare, Building2, User, PenSquare, Search } from "lucide-react";
+import { Loader2, Send, MessageSquare, Building2, User, PenSquare, Search, Paperclip, Mic, Square, FileText, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { markConversationRead, sendMessage, openOrCreateDirectConversation } from "@/lib/messaging";
+import { markConversationRead, sendMessage, openOrCreateDirectConversation, uploadChatAttachment, type Attachment } from "@/lib/messaging";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +40,7 @@ type Msg = {
   sender_id: string;
   body: string;
   created_at: string;
+  attachments?: Attachment[] | null;
 };
 
 function MessagesPage() {
@@ -285,14 +286,83 @@ function MessagesPage() {
     }
   };
 
+  // Pending attachments (selected but not yet sent)
+  const [pending, setPending] = useState<Attachment[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Voice recording
+  const [recording, setRecording] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
+
+  const handleFiles = async (files: FileList | null) => {
+    if (!files || !activeId) return;
+    setUploading(true);
+    try {
+      const uploaded: Attachment[] = [];
+      for (const f of Array.from(files)) {
+        if (f.size > 20 * 1024 * 1024) {
+          toast.error(`${f.name}: max 20 Mo`);
+          continue;
+        }
+        uploaded.push(await uploadChatAttachment(activeId, f));
+      }
+      setPending((p) => [...p, ...uploaded]);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Échec de l'envoi du fichier");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const startRecording = async () => {
+    if (!activeId) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mr = new MediaRecorder(stream);
+      recordedChunksRef.current = [];
+      mr.ondataavailable = (e) => {
+        if (e.data.size > 0) recordedChunksRef.current.push(e.data);
+      };
+      mr.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(recordedChunksRef.current, { type: "audio/webm" });
+        const file = new File([blob], `vocal-${Date.now()}.webm`, { type: "audio/webm" });
+        setUploading(true);
+        try {
+          const att = await uploadChatAttachment(activeId, file);
+          setPending((p) => [...p, att]);
+        } catch (e) {
+          toast.error(e instanceof Error ? e.message : "Échec de l'enregistrement");
+        } finally {
+          setUploading(false);
+        }
+      };
+      mr.start();
+      mediaRecorderRef.current = mr;
+      setRecording(true);
+    } catch {
+      toast.error("Microphone non disponible");
+    }
+  };
+
+  const stopRecording = () => {
+    mediaRecorderRef.current?.stop();
+    mediaRecorderRef.current = null;
+    setRecording(false);
+  };
+
   const handleSend = async () => {
-    if (!activeId || !draft.trim()) return;
+    if (!activeId || (!draft.trim() && pending.length === 0)) return;
     setSending(true);
     try {
-      await sendMessage(activeId, draft);
+      await sendMessage(activeId, draft, pending);
       setDraft("");
+      setPending([]);
     } catch {
-      // silent
+      toast.error("Échec de l'envoi");
     } finally {
       setSending(false);
     }
@@ -428,7 +498,14 @@ function MessagesPage() {
                               {sender?.full_name ?? "Membre"}
                             </p>
                           )}
-                          <p className="whitespace-pre-wrap break-words">{m.body}</p>
+                          {Array.isArray(m.attachments) && m.attachments.length > 0 && (
+                            <div className="mb-1 space-y-1">
+                              {m.attachments.map((a, i) => (
+                                <AttachmentView key={i} a={a} mine={mine} />
+                              ))}
+                            </div>
+                          )}
+                          {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
                           <p className={cn("mt-1 text-[10px]", mine ? "opacity-80" : "text-muted-foreground")}>
                             {new Date(m.created_at).toLocaleTimeString([], {
                               hour: "2-digit",
@@ -442,6 +519,30 @@ function MessagesPage() {
                 )}
               </div>
 
+              {pending.length > 0 && (
+                <div className="flex flex-wrap gap-2 border-t p-2">
+                  {pending.map((a, i) => (
+                    <div key={i} className="flex items-center gap-2 rounded-md border bg-muted px-2 py-1 text-xs">
+                      {a.kind === "image" ? (
+                        <img src={a.url} alt="" className="h-8 w-8 rounded object-cover" />
+                      ) : a.kind === "audio" ? (
+                        <Mic className="h-4 w-4" />
+                      ) : (
+                        <FileText className="h-4 w-4" />
+                      )}
+                      <span className="max-w-[140px] truncate">{a.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => setPending((p) => p.filter((_, j) => j !== i))}
+                        className="text-muted-foreground hover:text-foreground"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -449,13 +550,45 @@ function MessagesPage() {
                 }}
                 className="flex items-center gap-2 border-t p-2"
               >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  accept="image/*,audio/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"
+                  className="hidden"
+                  onChange={(e) => handleFiles(e.target.files)}
+                />
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  disabled={uploading || sending}
+                  onClick={() => fileInputRef.current?.click()}
+                  title="Joindre un fichier"
+                >
+                  {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
+                </Button>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant={recording ? "destructive" : "ghost"}
+                  disabled={sending}
+                  onClick={recording ? stopRecording : startRecording}
+                  title={recording ? "Arrêter l'enregistrement" : "Message vocal"}
+                >
+                  {recording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                </Button>
                 <Input
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  placeholder="Écrire un message…"
+                  placeholder={recording ? "Enregistrement en cours…" : "Écrire un message…"}
                   disabled={sending}
                 />
-                <Button type="submit" size="icon" disabled={sending || !draft.trim()}>
+                <Button
+                  type="submit"
+                  size="icon"
+                  disabled={sending || (!draft.trim() && pending.length === 0)}
+                >
                   {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                 </Button>
               </form>
@@ -526,5 +659,35 @@ function MessagesPage() {
         </Dialog>
       )}
     </div>
+  );
+}
+
+function AttachmentView({ a, mine }: { a: Attachment; mine: boolean }) {
+  if (a.kind === "image") {
+    return (
+      <a href={a.url} target="_blank" rel="noreferrer" className="block">
+        <img src={a.url} alt={a.name} className="max-h-60 max-w-full rounded-md object-cover" />
+      </a>
+    );
+  }
+  if (a.kind === "audio") {
+    return <audio src={a.url} controls className="w-full max-w-[260px]" />;
+  }
+  if (a.kind === "video") {
+    return <video src={a.url} controls className="max-h-60 max-w-full rounded-md" />;
+  }
+  return (
+    <a
+      href={a.url}
+      target="_blank"
+      rel="noreferrer"
+      className={cn(
+        "flex items-center gap-2 rounded-md border px-2 py-1 text-xs underline-offset-2 hover:underline",
+        mine ? "border-primary-foreground/30" : "border-border",
+      )}
+    >
+      <FileText className="h-4 w-4 shrink-0" />
+      <span className="max-w-[200px] truncate">{a.name}</span>
+    </a>
   );
 }
