@@ -36,6 +36,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedChangePasswordRouteImport } from './routes/_authenticated/change-password'
 import { Route as AuthenticatedCartRouteImport } from './routes/_authenticated/cart'
 import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authenticated/appointments'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as ClinicSlugWaitingRoomRouteImport } from './routes/clinic.$slug.waiting-room'
 import { Route as AuthenticatedSuppliersOrdersRouteImport } from './routes/_authenticated/suppliers.orders'
 import { Route as AuthenticatedShopManageRouteImport } from './routes/_authenticated/shop.manage'
@@ -192,6 +193,11 @@ const AuthenticatedAppointmentsRoute =
     path: '/appointments',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const ClinicSlugWaitingRoomRoute = ClinicSlugWaitingRoomRouteImport.update({
   id: '/waiting-room',
   path: '/waiting-room',
@@ -341,6 +347,7 @@ export interface FileRoutesByFullPath {
   '/shop/manage': typeof AuthenticatedShopManageRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
   '/clinic/$slug/waiting-room': typeof ClinicSlugWaitingRoomRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -387,6 +394,7 @@ export interface FileRoutesByTo {
   '/shop/manage': typeof AuthenticatedShopManageRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
   '/clinic/$slug/waiting-room': typeof ClinicSlugWaitingRoomRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -435,6 +443,7 @@ export interface FileRoutesById {
   '/_authenticated/shop/manage': typeof AuthenticatedShopManageRoute
   '/_authenticated/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
   '/clinic/$slug/waiting-room': typeof ClinicSlugWaitingRoomRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -483,6 +492,7 @@ export interface FileRouteTypes {
     | '/shop/manage'
     | '/suppliers/orders'
     | '/clinic/$slug/waiting-room'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -529,6 +539,7 @@ export interface FileRouteTypes {
     | '/shop/manage'
     | '/suppliers/orders'
     | '/clinic/$slug/waiting-room'
+    | '/admin'
   id:
     | '__root__'
     | '/'
@@ -576,6 +587,7 @@ export interface FileRouteTypes {
     | '/_authenticated/shop/manage'
     | '/_authenticated/suppliers/orders'
     | '/clinic/$slug/waiting-room'
+    | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -788,6 +800,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppointmentsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/clinic/$slug/waiting-room': {
       id: '/clinic/$slug/waiting-room'
       path: '/waiting-room'
@@ -959,6 +978,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedPatientsIdRoute: typeof AuthenticatedPatientsIdRoute
   AuthenticatedSettingsPrescriptionRoute: typeof AuthenticatedSettingsPrescriptionRoute
   AuthenticatedShopManageRoute: typeof AuthenticatedShopManageRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -990,6 +1010,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedSettingsPrescriptionRoute:
     AuthenticatedSettingsPrescriptionRoute,
   AuthenticatedShopManageRoute: AuthenticatedShopManageRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

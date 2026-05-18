@@ -27,7 +27,7 @@ type Code = {
   active: boolean;
 };
 
-function AdminBillingCodes() {
+export function AdminBillingCodes() {
   const { t } = useI18n();
   const [items, setItems] = useState<Code[]>([]);
   const [loading, setLoading] = useState(true);

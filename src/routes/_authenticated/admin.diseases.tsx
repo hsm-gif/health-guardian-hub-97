@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_authenticated/admin/diseases")({
   component: AdminDiseasesPage,
 });
 
-function AdminDiseasesPage() {
+export function AdminDiseasesPage() {
   const { t, lang } = useI18n();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
