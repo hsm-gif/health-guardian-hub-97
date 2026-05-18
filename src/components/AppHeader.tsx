@@ -112,21 +112,12 @@ export function AppHeader() {
 
   // Bottom tab bar: pick 4 most important + "More"
   const primaryTabs: NavItem[] = user
-    ? isDoctor && !isAdmin
+    ? isDoctor
       ? [
-          { to: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
           { to: "/clinic/manage", label: "Clinique", icon: Building2 },
           { to: "/social", label: "Social", icon: MessagesSquare },
-          { to: "/profile", label: "Profil", icon: UserCircle2 },
         ]
-      : isDoctor
-        ? [
-            { to: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
-            { to: "/clinic/manage", label: "Clinique", icon: Building2 },
-            { to: "/appointments", label: "RDV", icon: CalendarDays },
-            { to: "/clinic/queue", label: "File", icon: ListOrdered },
-          ]
-        : isPatient
+      : isPatient
           ? [
               { to: "/patient", label: t("patient_portal"), icon: HeartPulse },
               { to: "/appointments", label: "RDV", icon: CalendarDays },
