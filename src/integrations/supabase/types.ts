@@ -562,6 +562,67 @@ export type Database = {
         }
         Relationships: []
       }
+      conversation_participants: {
+        Row: {
+          conversation_id: string
+          last_read_at: string | null
+          user_id: string
+        }
+        Insert: {
+          conversation_id: string
+          last_read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          conversation_id?: string
+          last_read_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_participants_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversations: {
+        Row: {
+          clinic_id: string | null
+          created_at: string
+          created_by: string
+          id: string
+          kind: string
+          last_message_at: string
+        }
+        Insert: {
+          clinic_id?: string | null
+          created_at?: string
+          created_by: string
+          id?: string
+          kind: string
+          last_message_at?: string
+        }
+        Update: {
+          clinic_id?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          last_message_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       diseases: {
         Row: {
           active: boolean
@@ -953,6 +1014,41 @@ export type Database = {
           },
         ]
       }
+      messages: {
+        Row: {
+          attachments: Json
+          body: string
+          conversation_id: string
+          created_at: string
+          id: string
+          sender_id: string
+        }
+        Insert: {
+          attachments?: Json
+          body: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          sender_id: string
+        }
+        Update: {
+          attachments?: Json
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       patients: {
         Row: {
           address: string | null
@@ -1265,6 +1361,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          accept_messages: boolean
           avatar_url: string | null
           bio: string | null
           certifications: string[]
@@ -1295,6 +1392,7 @@ export type Database = {
           years_experience: number | null
         }
         Insert: {
+          accept_messages?: boolean
           avatar_url?: string | null
           bio?: string | null
           certifications?: string[]
@@ -1325,6 +1423,7 @@ export type Database = {
           years_experience?: number | null
         }
         Update: {
+          accept_messages?: boolean
           avatar_url?: string | null
           bio?: string | null
           certifications?: string[]
@@ -2030,6 +2129,10 @@ export type Database = {
             }
             Returns: boolean
           }
+      is_conversation_participant: {
+        Args: { _conv: string; _user: string }
+        Returns: boolean
+      }
       is_patient_owner: { Args: { _patient_id: string }; Returns: boolean }
       link_patient_records_by_phone: {
         Args: { _phone: string; _user_id: string }
