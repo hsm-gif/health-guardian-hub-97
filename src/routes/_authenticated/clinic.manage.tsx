@@ -22,8 +22,13 @@ import {
 } from "@/components/ui/select";
 import {
   ImagePlus, X, Loader2, ExternalLink, Plus, Trash2, Save, MapPin,
-  CalendarDays, ListOrdered, Users, Package, FileText, BarChart3, Settings, FileSignature,
+  CalendarDays, ListOrdered, Users, Package, FileText, BarChart3, FileSignature,
+  Code2, DollarSign, Pill, Tag, ArrowUp,
 } from "lucide-react";
+import { AdminBillingCodes } from "./admin.billing-codes";
+import { AdminPricingPage } from "./admin.pricing";
+import { AdminDiseasesPage } from "./admin.diseases";
+import { AdminLabelTemplates } from "./admin.label-templates";
 
 export const Route = createFileRoute("/_authenticated/clinic/manage")({
   component: ClinicManagePage,
