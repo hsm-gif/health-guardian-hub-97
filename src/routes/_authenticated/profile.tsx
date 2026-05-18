@@ -17,7 +17,8 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ImagePlus, X, ExternalLink, Loader2, Share2, QrCode, Copy, Download } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { ImagePlus, X, ExternalLink, Loader2, Share2, QrCode, Copy, Download, MessageSquare } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   component: ProfilePage,
@@ -58,6 +59,8 @@ function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<ProfileForm>(empty);
+  const [acceptMessages, setAcceptMessages] = useState(true);
+  const [savingMsg, setSavingMsg] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -74,7 +77,7 @@ function ProfilePage() {
       const { data } = await supabase
         .from("profiles")
         .select(
-          "full_name, phone, phone_country_code, specialty, clinic_name, clinic_address, country, city, region, website, bio, years_experience, avatar_url, specialties, equipment, certifications, products, services, languages",
+          "full_name, phone, phone_country_code, specialty, clinic_name, clinic_address, country, city, region, website, bio, years_experience, avatar_url, specialties, equipment, certifications, products, services, languages, accept_messages",
         )
         .eq("id", user.id)
         .maybeSingle();
@@ -100,6 +103,7 @@ function ProfilePage() {
           services: data.services ?? [],
           languages: data.languages ?? [],
         });
+        setAcceptMessages(data.accept_messages !== false);
       }
       setLoading(false);
     })();
@@ -180,6 +184,20 @@ function ProfilePage() {
     setQrOpen(true);
   };
 
+  const toggleAcceptMessages = async (val: boolean) => {
+    if (!user) return;
+    setAcceptMessages(val);
+    setSavingMsg(true);
+    const { error } = await supabase.from("profiles").update({ accept_messages: val }).eq("id", user.id);
+    setSavingMsg(false);
+    if (error) {
+      toast.error(error.message);
+      setAcceptMessages(!val);
+    } else {
+      toast.success(t("save"));
+    }
+  };
+
   if (loading) {
     return <div className="flex justify-center p-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
   }
@@ -218,6 +236,26 @@ function ProfilePage() {
                 ? "عند مشاركة الرابط على الشبكات الاجتماعية، يظهر اسمك وصورتك وتخصصك ونبذتك تلقائياً."
                 : "Sharing this link on social networks shows your photo, name, specialty and bio automatically."}
             </p>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Messaging preferences */}
+      {user && (
+        <Card>
+          <CardContent className="flex items-start justify-between gap-4 p-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-sm font-semibold">
+                <MessageSquare className="h-4 w-4 text-primary" />
+                {ar ? "الرسائل الواردة" : "Messages reçus"}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {ar
+                  ? "اسمح للمستخدمين الآخرين (أطباء، مرضى، موردون) بإرسال رسائل خاصة إليك."
+                  : "Autoriser les autres utilisateurs (médecins, patients, fournisseurs) à vous envoyer des messages privés."}
+              </p>
+            </div>
+            <Switch checked={acceptMessages} disabled={savingMsg} onCheckedChange={toggleAcceptMessages} />
           </CardContent>
         </Card>
       )}

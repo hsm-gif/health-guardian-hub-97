@@ -5,6 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { ShareProfileButton } from "@/components/ShareProfileButton";
+import { MessageUserButton } from "@/components/MessageUserButton";
 import {
   MapPin,
   Phone,
@@ -162,11 +164,19 @@ function ClinicPublicPage() {
               )}
             </div>
           </div>
-          <Button asChild>
-            <Link to="/u/$id" params={{ id: clinic.owner_id }}>
-              <Calendar className="h-4 w-4" /> Prendre rendez-vous
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild>
+              <Link to="/u/$id" params={{ id: clinic.owner_id }}>
+                <Calendar className="h-4 w-4" /> Prendre rendez-vous
+              </Link>
+            </Button>
+            <MessageUserButton target="clinic" clinicId={clinic.id} label="Contacter la clinique" variant="outline" />
+            <ShareProfileButton
+              url={typeof window !== "undefined" ? `${window.location.origin}/clinic/${clinic.slug}` : ""}
+              title={clinic.name}
+              description={clinic.bio ?? `${clinic.name} — MedPulse`}
+            />
+          </div>
         </div>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-3">
