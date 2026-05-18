@@ -1,14 +1,16 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
-import { Loader2, Send, MessageSquare, Building2, User } from "lucide-react";
+import { Loader2, Send, MessageSquare, Building2, User, PenSquare, Search } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { markConversationRead, sendMessage } from "@/lib/messaging";
+import { markConversationRead, sendMessage, openOrCreateDirectConversation } from "@/lib/messaging";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 const searchSchema = z.object({ c: z.string().optional() });
@@ -41,10 +43,11 @@ type Msg = {
 };
 
 function MessagesPage() {
-  const { user } = useAuth();
+  const { user, roles } = useAuth();
   const navigate = useNavigate();
   const search = Route.useSearch();
   const activeId = search.c ?? null;
+  const isDoctor = roles.includes("doctor") || roles.includes("clinic_admin");
 
   const [convos, setConvos] = useState<Convo[]>([]);
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -54,6 +57,13 @@ function MessagesPage() {
   const [sending, setSending] = useState(false);
   const [profileMap, setProfileMap] = useState<Record<string, { full_name: string | null; avatar_url: string | null }>>({});
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // New-message dialog (doctors only)
+  const [composeOpen, setComposeOpen] = useState(false);
+  const [composeQuery, setComposeQuery] = useState("");
+  const [composeResults, setComposeResults] = useState<Array<{ id: string; full_name: string | null; avatar_url: string | null; specialty: string | null }>>([]);
+  const [composeSearching, setComposeSearching] = useState(false);
+  const [composeStarting, setComposeStarting] = useState(false);
 
   const loadConvos = async () => {
     if (!user) return;
@@ -229,6 +239,52 @@ function MessagesPage() {
 
   const active = useMemo(() => convos.find((c) => c.id === activeId) ?? null, [convos, activeId]);
 
+  // Search profiles for the compose dialog (doctors only)
+  useEffect(() => {
+    if (!composeOpen || !isDoctor) return;
+    const q = composeQuery.trim();
+    let cancel = false;
+    setComposeSearching(true);
+    const t = setTimeout(async () => {
+      let req = supabase
+        .from("profiles")
+        .select("id, full_name, avatar_url, specialty")
+        .neq("id", user?.id ?? "")
+        .limit(20);
+      if (q.length > 0) req = req.ilike("full_name", `%${q}%`);
+      else req = req.order("full_name", { ascending: true });
+      const { data } = await req;
+      if (cancel) return;
+      setComposeResults((data ?? []) as typeof composeResults);
+      setComposeSearching(false);
+    }, 250);
+    return () => {
+      cancel = true;
+      clearTimeout(t);
+    };
+  }, [composeOpen, composeQuery, isDoctor, user?.id]);
+
+  const startConversationWith = async (otherUserId: string) => {
+    setComposeStarting(true);
+    try {
+      const convId = await openOrCreateDirectConversation(otherUserId);
+      setComposeOpen(false);
+      setComposeQuery("");
+      navigate({ to: "/messages", search: { c: convId } });
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Erreur";
+      if (msg === "recipient_blocks_messages") {
+        toast.error("Ce destinataire n'accepte pas les messages.");
+      } else if (msg === "cannot_message_self") {
+        toast.error("Vous ne pouvez pas vous envoyer un message.");
+      } else {
+        toast.error("Impossible d'ouvrir la conversation");
+      }
+    } finally {
+      setComposeStarting(false);
+    }
+  };
+
   const handleSend = async () => {
     if (!activeId || !draft.trim()) return;
     setSending(true);
@@ -250,12 +306,18 @@ function MessagesPage() {
         <div className="rounded-xl bg-primary/10 p-2 text-primary">
           <MessageSquare className="h-5 w-5" />
         </div>
-        <div>
+        <div className="flex-1">
           <h1 className="text-xl font-bold">Messages</h1>
           <p className="text-xs text-muted-foreground">
             {totalUnread > 0 ? `${totalUnread} non lu(s)` : "Aucun message non lu"}
           </p>
         </div>
+        {isDoctor && (
+          <Button size="sm" onClick={() => setComposeOpen(true)}>
+            <PenSquare className="h-4 w-4" />
+            Nouveau message
+          </Button>
+        )}
       </div>
 
       <div className="grid h-[calc(100vh-12rem)] gap-3 md:grid-cols-[320px_1fr]">
@@ -406,6 +468,63 @@ function MessagesPage() {
           )}
         </Card>
       </div>
+
+      {isDoctor && (
+        <Dialog open={composeOpen} onOpenChange={setComposeOpen}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Nouveau message</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3">
+              <div className="relative">
+                <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  autoFocus
+                  className="pl-8"
+                  value={composeQuery}
+                  onChange={(e) => setComposeQuery(e.target.value)}
+                  placeholder="Rechercher un utilisateur par nom…"
+                />
+              </div>
+              <div className="max-h-80 overflow-y-auto rounded-md border">
+                {composeSearching ? (
+                  <div className="flex items-center justify-center p-6">
+                    <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                  </div>
+                ) : composeResults.length === 0 ? (
+                  <p className="p-6 text-center text-sm text-muted-foreground">Aucun utilisateur trouvé.</p>
+                ) : (
+                  <ul className="divide-y">
+                    {composeResults.map((p) => (
+                      <li key={p.id}>
+                        <button
+                          disabled={composeStarting}
+                          onClick={() => startConversationWith(p.id)}
+                          className="flex w-full items-center gap-3 p-3 text-start hover:bg-accent disabled:opacity-60"
+                        >
+                          <Avatar className="h-9 w-9">
+                            {p.avatar_url && <AvatarImage src={p.avatar_url} alt="" />}
+                            <AvatarFallback>{(p.full_name ?? "?")[0]?.toUpperCase()}</AvatarFallback>
+                          </Avatar>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-medium">{p.full_name ?? "Utilisateur"}</p>
+                            {p.specialty && (
+                              <p className="truncate text-xs text-muted-foreground">{p.specialty}</p>
+                            )}
+                          </div>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Les utilisateurs ayant désactivé les messages ne pourront pas être contactés.
+              </p>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
