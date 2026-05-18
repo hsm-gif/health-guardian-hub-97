@@ -405,6 +405,9 @@ function ClinicManagePage() {
           <TabsTrigger value="hours">Horaires</TabsTrigger>
           <TabsTrigger value="location">Localisation</TabsTrigger>
           <TabsTrigger value="members">Équipe</TabsTrigger>
+          <TabsTrigger value="tasks">Tâches</TabsTrigger>
+          <TabsTrigger value="rooms">Bloc / Salles</TabsTrigger>
+          <TabsTrigger value="sms">SMS</TabsTrigger>
           <TabsTrigger value="billing"><Code2 className="h-3.5 w-3.5" />Codes d'actes</TabsTrigger>
           <TabsTrigger value="pricing"><DollarSign className="h-3.5 w-3.5" />Tarifs</TabsTrigger>
           <TabsTrigger value="diseases"><Pill className="h-3.5 w-3.5" />Maladies</TabsTrigger>
