@@ -83,6 +83,10 @@ export function AppHeader() {
     }
     let cancelled = false;
     const refresh = async () => {
+      const { data: partsRaw } = await supabase
+        .from("conversation_participants")
+        .select("conversation_id, last_read_at")
+        .eq("user_id", user.id);
       const parts = (partsRaw ?? []) as Array<{ conversation_id: string; last_read_at: string | null }>;
       const ids = parts.map((p) => p.conversation_id);
       if (ids.length === 0) {
