@@ -239,6 +239,52 @@ function MessagesPage() {
 
   const active = useMemo(() => convos.find((c) => c.id === activeId) ?? null, [convos, activeId]);
 
+  // Search profiles for the compose dialog (doctors only)
+  useEffect(() => {
+    if (!composeOpen || !isDoctor) return;
+    const q = composeQuery.trim();
+    let cancel = false;
+    setComposeSearching(true);
+    const t = setTimeout(async () => {
+      let req = supabase
+        .from("profiles")
+        .select("id, full_name, avatar_url, specialty")
+        .neq("id", user?.id ?? "")
+        .limit(20);
+      if (q.length > 0) req = req.ilike("full_name", `%${q}%`);
+      else req = req.order("full_name", { ascending: true });
+      const { data } = await req;
+      if (cancel) return;
+      setComposeResults((data ?? []) as typeof composeResults);
+      setComposeSearching(false);
+    }, 250);
+    return () => {
+      cancel = true;
+      clearTimeout(t);
+    };
+  }, [composeOpen, composeQuery, isDoctor, user?.id]);
+
+  const startConversationWith = async (otherUserId: string) => {
+    setComposeStarting(true);
+    try {
+      const convId = await openOrCreateDirectConversation(otherUserId);
+      setComposeOpen(false);
+      setComposeQuery("");
+      navigate({ to: "/messages", search: { c: convId } });
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Erreur";
+      if (msg === "recipient_blocks_messages") {
+        toast.error("Ce destinataire n'accepte pas les messages.");
+      } else if (msg === "cannot_message_self") {
+        toast.error("Vous ne pouvez pas vous envoyer un message.");
+      } else {
+        toast.error("Impossible d'ouvrir la conversation");
+      }
+    } finally {
+      setComposeStarting(false);
+    }
+  };
+
   const handleSend = async () => {
     if (!activeId || !draft.trim()) return;
     setSending(true);
