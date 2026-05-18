@@ -23,6 +23,7 @@ import { Route as UIdRouteImport } from './routes/u.$id'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
+import { Route as DisplaySlugRouteImport } from './routes/display.$slug'
 import { Route as ClinicSlugRouteImport } from './routes/clinic.$slug'
 import { Route as BookDoctorIdRouteImport } from './routes/book.$doctorId'
 import { Route as AuthenticatedSuppliersRouteImport } from './routes/_authenticated/suppliers'
@@ -38,7 +39,6 @@ import { Route as AuthenticatedChangePasswordRouteImport } from './routes/_authe
 import { Route as AuthenticatedCartRouteImport } from './routes/_authenticated/cart'
 import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authenticated/appointments'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
-import { Route as ClinicSlugWaitingRoomRouteImport } from './routes/clinic.$slug.waiting-room'
 import { Route as AuthenticatedSuppliersOrdersRouteImport } from './routes/_authenticated/suppliers.orders'
 import { Route as AuthenticatedShopManageRouteImport } from './routes/_authenticated/shop.manage'
 import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/_authenticated/settings.prescription'
@@ -127,6 +127,11 @@ const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
   path: '/legal/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DisplaySlugRoute = DisplaySlugRouteImport.update({
+  id: '/display/$slug',
+  path: '/display/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ClinicSlugRoute = ClinicSlugRouteImport.update({
   id: '/clinic/$slug',
   path: '/clinic/$slug',
@@ -204,11 +209,6 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
   getParentRoute: () => AuthenticatedRoute,
-} as any)
-const ClinicSlugWaitingRoomRoute = ClinicSlugWaitingRoomRouteImport.update({
-  id: '/waiting-room',
-  path: '/waiting-room',
-  getParentRoute: () => ClinicSlugRoute,
 } as any)
 const AuthenticatedSuppliersOrdersRoute =
   AuthenticatedSuppliersOrdersRouteImport.update({
@@ -337,7 +337,8 @@ export interface FileRoutesByFullPath {
   '/social': typeof AuthenticatedSocialRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/book/$doctorId': typeof BookDoctorIdRoute
-  '/clinic/$slug': typeof ClinicSlugRouteWithChildren
+  '/clinic/$slug': typeof ClinicSlugRoute
+  '/display/$slug': typeof DisplaySlugRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/shop/$slug': typeof ShopSlugRoute
@@ -360,7 +361,6 @@ export interface FileRoutesByFullPath {
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
-  '/clinic/$slug/waiting-room': typeof ClinicSlugWaitingRoomRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesByTo {
@@ -386,7 +386,8 @@ export interface FileRoutesByTo {
   '/social': typeof AuthenticatedSocialRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/book/$doctorId': typeof BookDoctorIdRoute
-  '/clinic/$slug': typeof ClinicSlugRouteWithChildren
+  '/clinic/$slug': typeof ClinicSlugRoute
+  '/display/$slug': typeof DisplaySlugRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/shop/$slug': typeof ShopSlugRoute
@@ -409,7 +410,6 @@ export interface FileRoutesByTo {
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
-  '/clinic/$slug/waiting-room': typeof ClinicSlugWaitingRoomRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesById {
@@ -437,7 +437,8 @@ export interface FileRoutesById {
   '/_authenticated/social': typeof AuthenticatedSocialRoute
   '/_authenticated/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/book/$doctorId': typeof BookDoctorIdRoute
-  '/clinic/$slug': typeof ClinicSlugRouteWithChildren
+  '/clinic/$slug': typeof ClinicSlugRoute
+  '/display/$slug': typeof DisplaySlugRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/shop/$slug': typeof ShopSlugRoute
@@ -460,7 +461,6 @@ export interface FileRoutesById {
   '/_authenticated/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/_authenticated/shop/manage': typeof AuthenticatedShopManageRoute
   '/_authenticated/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
-  '/clinic/$slug/waiting-room': typeof ClinicSlugWaitingRoomRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -489,6 +489,7 @@ export interface FileRouteTypes {
     | '/suppliers'
     | '/book/$doctorId'
     | '/clinic/$slug'
+    | '/display/$slug'
     | '/legal/privacy'
     | '/legal/terms'
     | '/shop/$slug'
@@ -511,7 +512,6 @@ export interface FileRouteTypes {
     | '/settings/prescription'
     | '/shop/manage'
     | '/suppliers/orders'
-    | '/clinic/$slug/waiting-room'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -538,6 +538,7 @@ export interface FileRouteTypes {
     | '/suppliers'
     | '/book/$doctorId'
     | '/clinic/$slug'
+    | '/display/$slug'
     | '/legal/privacy'
     | '/legal/terms'
     | '/shop/$slug'
@@ -560,7 +561,6 @@ export interface FileRouteTypes {
     | '/settings/prescription'
     | '/shop/manage'
     | '/suppliers/orders'
-    | '/clinic/$slug/waiting-room'
     | '/admin'
   id:
     | '__root__'
@@ -588,6 +588,7 @@ export interface FileRouteTypes {
     | '/_authenticated/suppliers'
     | '/book/$doctorId'
     | '/clinic/$slug'
+    | '/display/$slug'
     | '/legal/privacy'
     | '/legal/terms'
     | '/shop/$slug'
@@ -610,7 +611,6 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/prescription'
     | '/_authenticated/shop/manage'
     | '/_authenticated/suppliers/orders'
-    | '/clinic/$slug/waiting-room'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -626,7 +626,8 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   SupplierSignupRoute: typeof SupplierSignupRoute
   BookDoctorIdRoute: typeof BookDoctorIdRoute
-  ClinicSlugRoute: typeof ClinicSlugRouteWithChildren
+  ClinicSlugRoute: typeof ClinicSlugRoute
+  DisplaySlugRoute: typeof DisplaySlugRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalTermsRoute: typeof LegalTermsRoute
   ShopSlugRoute: typeof ShopSlugRoute
@@ -733,6 +734,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LegalPrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/display/$slug': {
+      id: '/display/$slug'
+      path: '/display/$slug'
+      fullPath: '/display/$slug'
+      preLoaderRoute: typeof DisplaySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/clinic/$slug': {
       id: '/clinic/$slug'
       path: '/clinic/$slug'
@@ -837,13 +845,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
-    }
-    '/clinic/$slug/waiting-room': {
-      id: '/clinic/$slug/waiting-room'
-      path: '/waiting-room'
-      fullPath: '/clinic/$slug/waiting-room'
-      preLoaderRoute: typeof ClinicSlugWaitingRoomRouteImport
-      parentRoute: typeof ClinicSlugRoute
     }
     '/_authenticated/suppliers/orders': {
       id: '/_authenticated/suppliers/orders'
@@ -1059,18 +1060,6 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
   AuthenticatedRouteChildren,
 )
 
-interface ClinicSlugRouteChildren {
-  ClinicSlugWaitingRoomRoute: typeof ClinicSlugWaitingRoomRoute
-}
-
-const ClinicSlugRouteChildren: ClinicSlugRouteChildren = {
-  ClinicSlugWaitingRoomRoute: ClinicSlugWaitingRoomRoute,
-}
-
-const ClinicSlugRouteWithChildren = ClinicSlugRoute._addFileChildren(
-  ClinicSlugRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
@@ -1083,7 +1072,8 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   SupplierSignupRoute: SupplierSignupRoute,
   BookDoctorIdRoute: BookDoctorIdRoute,
-  ClinicSlugRoute: ClinicSlugRouteWithChildren,
+  ClinicSlugRoute: ClinicSlugRoute,
+  DisplaySlugRoute: DisplaySlugRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalTermsRoute: LegalTermsRoute,
   ShopSlugRoute: ShopSlugRoute,
