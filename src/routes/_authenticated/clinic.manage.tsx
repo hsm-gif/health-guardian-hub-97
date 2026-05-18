@@ -348,6 +348,36 @@ function ClinicManagePage() {
         </Button>
       </div>
 
+      {/* Opérations de la clinique — accès rapide */}
+      <Card>
+        <CardContent className="p-4">
+          <h3 className="mb-3 text-sm font-semibold text-muted-foreground">
+            Opérations
+          </h3>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+            {[
+              { to: "/clinic/analytics", label: "KPIs", icon: BarChart3 },
+              { to: "/appointments", label: "Rendez-vous", icon: CalendarDays },
+              { to: "/clinic/queue", label: "File d'attente", icon: ListOrdered },
+              { to: "/patients", label: "Patients", icon: Users },
+              { to: "/clinic/inventory", label: "Stock", icon: Package },
+              { to: "/settings/prescription", label: "Ordonnances", icon: FileSignature },
+              { to: "/lab/invoices", label: "Factures", icon: FileText },
+              { to: "/clinic/analytics", label: "Analyses", icon: BarChart3 },
+            ].map((op) => (
+              <Link
+                key={op.label}
+                to={op.to}
+                className="flex flex-col items-center gap-1 rounded-lg border bg-card p-3 text-center text-xs font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <op.icon className="h-5 w-5" />
+                <span>{op.label}</span>
+              </Link>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
       <Tabs defaultValue="info">
         <TabsList className="flex-wrap">
           <TabsTrigger value="info">Infos</TabsTrigger>
