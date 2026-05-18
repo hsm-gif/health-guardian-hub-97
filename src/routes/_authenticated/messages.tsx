@@ -468,6 +468,63 @@ function MessagesPage() {
           )}
         </Card>
       </div>
+
+      {isDoctor && (
+        <Dialog open={composeOpen} onOpenChange={setComposeOpen}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Nouveau message</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3">
+              <div className="relative">
+                <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  autoFocus
+                  className="pl-8"
+                  value={composeQuery}
+                  onChange={(e) => setComposeQuery(e.target.value)}
+                  placeholder="Rechercher un utilisateur par nom…"
+                />
+              </div>
+              <div className="max-h-80 overflow-y-auto rounded-md border">
+                {composeSearching ? (
+                  <div className="flex items-center justify-center p-6">
+                    <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                  </div>
+                ) : composeResults.length === 0 ? (
+                  <p className="p-6 text-center text-sm text-muted-foreground">Aucun utilisateur trouvé.</p>
+                ) : (
+                  <ul className="divide-y">
+                    {composeResults.map((p) => (
+                      <li key={p.id}>
+                        <button
+                          disabled={composeStarting}
+                          onClick={() => startConversationWith(p.id)}
+                          className="flex w-full items-center gap-3 p-3 text-start hover:bg-accent disabled:opacity-60"
+                        >
+                          <Avatar className="h-9 w-9">
+                            {p.avatar_url && <AvatarImage src={p.avatar_url} alt="" />}
+                            <AvatarFallback>{(p.full_name ?? "?")[0]?.toUpperCase()}</AvatarFallback>
+                          </Avatar>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-medium">{p.full_name ?? "Utilisateur"}</p>
+                            {p.specialty && (
+                              <p className="truncate text-xs text-muted-foreground">{p.specialty}</p>
+                            )}
+                          </div>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Les utilisateurs ayant désactivé les messages ne pourront pas être contactés.
+              </p>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
