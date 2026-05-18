@@ -75,7 +75,15 @@ export function AppHeader() {
 
   // Build a single list of nav items based on role
   const navItems: NavItem[] = [];
-  if (isDoctor) {
+  if (isDoctor && !isAdmin) {
+    // Simplified doctor landing nav: only essentials
+    navItems.push(
+      { to: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
+      { to: "/clinic/manage", label: t("my_clinic") || "Ma clinique", icon: Building2 },
+      { to: "/social", label: t("social_feed") || "Social", icon: MessagesSquare },
+      { to: "/profile", label: t("profile") || "Profil", icon: UserCircle2 },
+    );
+  } else if (isDoctor) {
     navItems.push(
       { to: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
       { to: "/clinic/manage", label: t("my_clinic") || "Ma clinique", icon: Building2 },
@@ -90,21 +98,18 @@ export function AppHeader() {
       { to: "/lab/invoices", label: t("lab_invoices"), icon: FileText },
     );
   }
-  if (isLab || isAdmin || isDoctor) {
+  if (isLab || isAdmin) {
     navItems.push({ to: "/suppliers", label: t("suppliers"), icon: Truck });
   }
   if (isAdmin) {
     navItems.push(
+      { to: "/admin", label: "Admin plateforme", icon: ShieldCheck },
       { to: "/admin/doctors", label: t("manage_doctors"), icon: ShieldCheck },
-      { to: "/admin/diseases", label: t("admin_diseases"), icon: Pill },
-      { to: "/admin/pricing", label: t("admin_pricing"), icon: DollarSign },
-      { to: "/admin/billing-codes", label: t("billing_codes"), icon: Code2 },
-      { to: "/admin/label-templates", label: t("label_templates"), icon: Tag },
       { to: "/admin/suppliers", label: t("manage_suppliers"), icon: Truck },
       { to: "/admin/ads", label: "Publicités", icon: Megaphone },
     );
   }
-  if (user) {
+  if (user && !(isDoctor && !isAdmin)) {
     navItems.push(
       { to: "/social", label: t("social_feed") || "Social", icon: MessagesSquare },
       { to: "/shop/manage", label: "Ma boutique", icon: Store },
