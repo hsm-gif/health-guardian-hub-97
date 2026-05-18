@@ -29,6 +29,9 @@ import { AdminBillingCodes } from "./admin.billing-codes";
 import { AdminPricingPage } from "./admin.pricing";
 import { AdminDiseasesPage } from "./admin.diseases";
 import { AdminLabelTemplates } from "./admin.label-templates";
+import { TasksManager } from "@/components/clinic/TasksManager";
+import { RoomsManager } from "@/components/clinic/RoomsManager";
+import { SmsManager } from "@/components/clinic/SmsManager";
 
 export const Route = createFileRoute("/_authenticated/clinic/manage")({
   component: ClinicManagePage,
