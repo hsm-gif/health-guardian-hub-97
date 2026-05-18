@@ -951,7 +951,7 @@ function ClinicManagePage() {
 
         {/* SMS notifications */}
         <TabsContent value="sms" className="space-y-4">
-          <SmsManager clinicId={clinic.id} />
+          <SmsManager clinicId={clinic.id} clinicName={clinic.name} />
         </TabsContent>
 
         {/* Codes d'actes (plateforme) */}
