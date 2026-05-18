@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import {
   ImagePlus, X, Loader2, ExternalLink, Plus, Trash2, Save, MapPin,
+  CalendarDays, ListOrdered, Users, Package, FileText, BarChart3, Settings, FileSignature,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/clinic/manage")({
