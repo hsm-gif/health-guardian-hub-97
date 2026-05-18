@@ -40,6 +40,7 @@ type Msg = {
   sender_id: string;
   body: string;
   created_at: string;
+  attachments?: Attachment[] | null;
 };
 
 function MessagesPage() {
