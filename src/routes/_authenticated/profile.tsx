@@ -19,6 +19,7 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { ImagePlus, X, ExternalLink, Loader2, Share2, QrCode, Copy, Download, MessageSquare } from "lucide-react";
+import { DoctorClinicAffiliations } from "@/components/DoctorClinicAffiliations";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   component: ProfilePage,
@@ -390,6 +391,8 @@ function ProfilePage() {
           </CardContent>
         </Card>
       )}
+
+      {isDoctor && user && <DoctorClinicAffiliations doctorId={user.id} />}
 
       {isPatient && (
         <Card>
