@@ -174,7 +174,7 @@ function QueueManagementPage() {
           {clinic && (
             <Button asChild variant="outline">
               <a
-                href={`/clinic/${clinic.slug}/waiting-room`}
+                href={`/display/${clinic.slug}`}
                 target="_blank"
                 rel="noreferrer"
               >
