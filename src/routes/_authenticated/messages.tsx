@@ -1,0 +1,411 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { z } from "zod";
+import { Loader2, Send, MessageSquare, Building2, User } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
+import { markConversationRead, sendMessage } from "@/lib/messaging";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
+
+const searchSchema = z.object({ c: z.string().optional() });
+
+export const Route = createFileRoute("/_authenticated/messages")({
+  component: MessagesPage,
+  validateSearch: (s) => searchSchema.parse(s),
+});
+
+type Convo = {
+  id: string;
+  kind: "direct" | "clinic";
+  clinic_id: string | null;
+  created_by: string;
+  last_message_at: string;
+  // joined
+  title: string;
+  subtitle: string;
+  avatarUrl: string | null;
+  unread: number;
+  last_read_at: string | null;
+};
+
+type Msg = {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+};
+
+function MessagesPage() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const search = Route.useSearch();
+  const activeId = search.c ?? null;
+
+  const [convos, setConvos] = useState<Convo[]>([]);
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [loadingConvos, setLoadingConvos] = useState(true);
+  const [loadingMsgs, setLoadingMsgs] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
+  const [profileMap, setProfileMap] = useState<Record<string, { full_name: string | null; avatar_url: string | null }>>({});
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const loadConvos = async () => {
+    if (!user) return;
+    setLoadingConvos(true);
+    const { data: parts } = await supabase
+      .from("conversation_participants")
+      .select("conversation_id, last_read_at")
+      .eq("user_id", user.id);
+    const ids = (parts ?? []).map((p) => p.conversation_id);
+    if (ids.length === 0) {
+      setConvos([]);
+      setLoadingConvos(false);
+      return;
+    }
+    const readMap = new Map<string, string | null>(
+      (parts ?? []).map((p) => [p.conversation_id, p.last_read_at as string | null]),
+    );
+
+    const [{ data: rawConvos }, { data: otherParts }, { data: clinics }, { data: lastMsgs }] = await Promise.all([
+      supabase.from("conversations").select("*").in("id", ids).order("last_message_at", { ascending: false }),
+      supabase.from("conversation_participants").select("conversation_id, user_id").in("conversation_id", ids),
+      supabase.from("clinics").select("id, name, logo_url, slug").in("id", ids.length ? ids : [""]),
+      supabase.from("messages").select("conversation_id, body, created_at, sender_id").in("conversation_id", ids).order("created_at", { ascending: false }),
+    ]);
+
+    // For direct convos, find the other user. For clinic convos, find clinic info.
+    const otherByConv = new Map<string, string[]>();
+    (otherParts ?? []).forEach((p) => {
+      if (p.user_id === user.id) return;
+      const arr = otherByConv.get(p.conversation_id) ?? [];
+      arr.push(p.user_id);
+      otherByConv.set(p.conversation_id, arr);
+    });
+
+    const allOtherUserIds = Array.from(new Set([...otherByConv.values()].flat()));
+    let profiles: Record<string, { full_name: string | null; avatar_url: string | null }> = {};
+    if (allOtherUserIds.length > 0) {
+      const { data: profs } = await supabase
+        .from("profiles")
+        .select("id, full_name, avatar_url")
+        .in("id", allOtherUserIds);
+      profiles = Object.fromEntries(
+        (profs ?? []).map((p) => [p.id, { full_name: p.full_name, avatar_url: p.avatar_url }]),
+      );
+    }
+    setProfileMap(profiles);
+
+    // Clinic lookup
+    const clinicById = new Map<string, { name: string; logo_url: string | null }>();
+    const clinicConvIds = (rawConvos ?? []).filter((c) => c.kind === "clinic" && c.clinic_id).map((c) => c.clinic_id as string);
+    if (clinicConvIds.length > 0) {
+      const { data: cl } = await supabase.from("clinics").select("id, name, logo_url").in("id", clinicConvIds);
+      (cl ?? []).forEach((c) => clinicById.set(c.id, { name: c.name, logo_url: c.logo_url }));
+    }
+
+    // Last message snippet per conv
+    const snippet = new Map<string, { body: string; created_at: string; sender_id: string }>();
+    (lastMsgs ?? []).forEach((m) => {
+      if (!snippet.has(m.conversation_id)) {
+        snippet.set(m.conversation_id, {
+          body: m.body,
+          created_at: m.created_at,
+          sender_id: m.sender_id,
+        });
+      }
+    });
+    // Unread count
+    const unreadCount = new Map<string, number>();
+    (lastMsgs ?? []).forEach((m) => {
+      const lr = readMap.get(m.conversation_id);
+      if (m.sender_id !== user.id && (!lr || new Date(m.created_at) > new Date(lr))) {
+        unreadCount.set(m.conversation_id, (unreadCount.get(m.conversation_id) ?? 0) + 1);
+      }
+    });
+
+    const enriched: Convo[] = (rawConvos ?? []).map((c) => {
+      let title = "Conversation";
+      let subtitle = "";
+      let avatarUrl: string | null = null;
+      if (c.kind === "clinic" && c.clinic_id) {
+        const cl = clinicById.get(c.clinic_id);
+        title = cl?.name ?? "Cabinet";
+        subtitle = "Cabinet médical";
+        avatarUrl = cl?.logo_url ?? null;
+      } else {
+        const others = otherByConv.get(c.id) ?? [];
+        const otherProf = others[0] ? profiles[others[0]] : undefined;
+        title = otherProf?.full_name || "Utilisateur";
+        avatarUrl = otherProf?.avatar_url ?? null;
+        const s = snippet.get(c.id);
+        subtitle = s?.body?.slice(0, 60) ?? "";
+      }
+      return {
+        id: c.id,
+        kind: c.kind as "direct" | "clinic",
+        clinic_id: c.clinic_id,
+        created_by: c.created_by,
+        last_message_at: c.last_message_at,
+        title,
+        subtitle,
+        avatarUrl,
+        unread: unreadCount.get(c.id) ?? 0,
+        last_read_at: readMap.get(c.id) ?? null,
+      };
+    });
+
+    setConvos(enriched);
+    setLoadingConvos(false);
+  };
+
+  useEffect(() => {
+    loadConvos();
+    if (!user) return;
+    // Subscribe to all messages to refresh list
+    const channel = supabase
+      .channel("messages-list")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages" },
+        () => {
+          loadConvos();
+        },
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  // Load messages for the active conversation
+  useEffect(() => {
+    if (!activeId || !user) {
+      setMsgs([]);
+      return;
+    }
+    let cancel = false;
+    setLoadingMsgs(true);
+    (async () => {
+      const { data } = await supabase
+        .from("messages")
+        .select("*")
+        .eq("conversation_id", activeId)
+        .order("created_at", { ascending: true });
+      if (cancel) return;
+      setMsgs((data ?? []) as Msg[]);
+      setLoadingMsgs(false);
+      await markConversationRead(activeId);
+    })();
+    const channel = supabase
+      .channel(`messages-${activeId}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${activeId}` },
+        (payload) => {
+          setMsgs((prev) => [...prev, payload.new as Msg]);
+          markConversationRead(activeId);
+        },
+      )
+      .subscribe();
+    return () => {
+      cancel = true;
+      supabase.removeChannel(channel);
+    };
+  }, [activeId, user?.id]);
+
+  // Scroll to bottom when messages change
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [msgs.length]);
+
+  const active = useMemo(() => convos.find((c) => c.id === activeId) ?? null, [convos, activeId]);
+
+  const handleSend = async () => {
+    if (!activeId || !draft.trim()) return;
+    setSending(true);
+    try {
+      await sendMessage(activeId, draft);
+      setDraft("");
+    } catch {
+      // silent
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const totalUnread = convos.reduce((s, c) => s + c.unread, 0);
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-3">
+        <div className="rounded-xl bg-primary/10 p-2 text-primary">
+          <MessageSquare className="h-5 w-5" />
+        </div>
+        <div>
+          <h1 className="text-xl font-bold">Messages</h1>
+          <p className="text-xs text-muted-foreground">
+            {totalUnread > 0 ? `${totalUnread} non lu(s)` : "Aucun message non lu"}
+          </p>
+        </div>
+      </div>
+
+      <div className="grid h-[calc(100vh-12rem)] gap-3 md:grid-cols-[320px_1fr]">
+        {/* Conversations list */}
+        <Card className={cn("flex flex-col overflow-hidden", activeId && "hidden md:flex")}>
+          <div className="border-b p-3 text-sm font-semibold">Conversations</div>
+          <div className="flex-1 overflow-y-auto">
+            {loadingConvos ? (
+              <div className="flex h-full items-center justify-center">
+                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+              </div>
+            ) : convos.length === 0 ? (
+              <p className="p-6 text-center text-sm text-muted-foreground">
+                Aucune conversation. Visitez un profil ou un cabinet pour démarrer un message.
+              </p>
+            ) : (
+              <ul className="divide-y">
+                {convos.map((c) => (
+                  <li key={c.id}>
+                    <button
+                      onClick={() => navigate({ to: "/messages", search: { c: c.id } })}
+                      className={cn(
+                        "flex w-full items-start gap-3 p-3 text-start hover:bg-accent",
+                        activeId === c.id && "bg-accent",
+                      )}
+                    >
+                      <Avatar className="h-9 w-9">
+                        {c.avatarUrl && <AvatarImage src={c.avatarUrl} alt="" />}
+                        <AvatarFallback>
+                          {c.kind === "clinic" ? <Building2 className="h-4 w-4" /> : <User className="h-4 w-4" />}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate text-sm font-medium">{c.title}</span>
+                          {c.unread > 0 && (
+                            <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">
+                              {c.unread}
+                            </span>
+                          )}
+                        </div>
+                        <p className="truncate text-xs text-muted-foreground">{c.subtitle || "—"}</p>
+                      </div>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </Card>
+
+        {/* Active thread */}
+        <Card className={cn("flex flex-col overflow-hidden", !activeId && "hidden md:flex")}>
+          {active ? (
+            <>
+              <div className="flex items-center gap-3 border-b p-3">
+                <button
+                  className="rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-accent md:hidden"
+                  onClick={() => navigate({ to: "/messages", search: {} })}
+                >
+                  ←
+                </button>
+                <Avatar className="h-8 w-8">
+                  {active.avatarUrl && <AvatarImage src={active.avatarUrl} alt="" />}
+                  <AvatarFallback>
+                    {active.kind === "clinic" ? <Building2 className="h-4 w-4" /> : <User className="h-4 w-4" />}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">{active.title}</p>
+                  <p className="truncate text-[11px] text-muted-foreground">
+                    {active.kind === "clinic" ? "Cabinet — équipe" : "Conversation privée"}
+                  </p>
+                </div>
+              </div>
+
+              <div ref={scrollRef} className="flex-1 space-y-2 overflow-y-auto p-3">
+                {loadingMsgs ? (
+                  <div className="flex h-full items-center justify-center">
+                    <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                  </div>
+                ) : msgs.length === 0 ? (
+                  <p className="py-12 text-center text-sm text-muted-foreground">
+                    Aucun message. Envoyez le premier !
+                  </p>
+                ) : (
+                  msgs.map((m) => {
+                    const mine = m.sender_id === user?.id;
+                    const sender = profileMap[m.sender_id];
+                    return (
+                      <div key={m.id} className={cn("flex gap-2", mine ? "justify-end" : "justify-start")}>
+                        {!mine && (
+                          <Avatar className="h-7 w-7">
+                            {sender?.avatar_url && <AvatarImage src={sender.avatar_url} alt="" />}
+                            <AvatarFallback>{(sender?.full_name ?? "?")[0]}</AvatarFallback>
+                          </Avatar>
+                        )}
+                        <div
+                          className={cn(
+                            "max-w-[78%] rounded-2xl px-3 py-2 text-sm",
+                            mine
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-muted text-foreground",
+                          )}
+                        >
+                          {!mine && active.kind === "clinic" && (
+                            <p className="mb-0.5 text-[10px] font-medium opacity-80">
+                              {sender?.full_name ?? "Membre"}
+                            </p>
+                          )}
+                          <p className="whitespace-pre-wrap break-words">{m.body}</p>
+                          <p className={cn("mt-1 text-[10px]", mine ? "opacity-80" : "text-muted-foreground")}>
+                            {new Date(m.created_at).toLocaleTimeString([], {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSend();
+                }}
+                className="flex items-center gap-2 border-t p-2"
+              >
+                <Input
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  placeholder="Écrire un message…"
+                  disabled={sending}
+                />
+                <Button type="submit" size="icon" disabled={sending || !draft.trim()}>
+                  {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                </Button>
+              </form>
+            </>
+          ) : (
+            <CardContent className="flex h-full flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
+              <MessageSquare className="h-8 w-8 opacity-50" />
+              <p>Sélectionnez une conversation à gauche.</p>
+            </CardContent>
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+}
