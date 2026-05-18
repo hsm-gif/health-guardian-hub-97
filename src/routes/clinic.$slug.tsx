@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ShareProfileButton } from "@/components/ShareProfileButton";
 import { MessageUserButton } from "@/components/MessageUserButton";
+import { ClinicAffiliatedDoctors } from "@/components/ClinicAffiliatedDoctors";
 import {
   MapPin,
   Phone,
@@ -249,6 +250,9 @@ function ClinicPublicPage() {
                 </CardContent>
               </Card>
             )}
+
+            {/* Affiliated doctors */}
+            <ClinicAffiliatedDoctors clinicId={clinic.id} />
 
             {/* Services */}
             {services.length > 0 && (
