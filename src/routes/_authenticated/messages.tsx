@@ -1,11 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
-import { Loader2, Send, MessageSquare, Building2, User, PenSquare, Search } from "lucide-react";
+import { Loader2, Send, MessageSquare, Building2, User, PenSquare, Search, Paperclip, Mic, Square, FileText, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { markConversationRead, sendMessage, openOrCreateDirectConversation } from "@/lib/messaging";
+import { markConversationRead, sendMessage, openOrCreateDirectConversation, uploadChatAttachment, type Attachment } from "@/lib/messaging";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
