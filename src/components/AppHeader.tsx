@@ -75,66 +75,49 @@ export function AppHeader() {
 
   // Build a single list of nav items based on role
   const navItems: NavItem[] = [];
-  if (isDoctor && !isAdmin) {
-    // Simplified doctor landing nav: only essentials
+  if (isDoctor) {
+    // Doctor view: only Ma clinique + Social (acts as back-to-home)
     navItems.push(
-      { to: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
       { to: "/clinic/manage", label: t("my_clinic") || "Ma clinique", icon: Building2 },
       { to: "/social", label: t("social_feed") || "Social", icon: MessagesSquare },
-      { to: "/profile", label: t("profile") || "Profil", icon: UserCircle2 },
     );
-  } else if (isDoctor) {
-    navItems.push(
-      { to: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
-      { to: "/clinic/manage", label: t("my_clinic") || "Ma clinique", icon: Building2 },
-    );
-  }
-  if (isPatient) {
-    navItems.push({ to: "/patient", label: t("patient_portal"), icon: HeartPulse });
-  }
-  if (isLab || isAdmin) {
-    navItems.push(
-      { to: "/lab/samples", label: t("lab_samples"), icon: TestTube },
-      { to: "/lab/invoices", label: t("lab_invoices"), icon: FileText },
-    );
-  }
-  if (isLab || isAdmin) {
-    navItems.push({ to: "/suppliers", label: t("suppliers"), icon: Truck });
-  }
-  if (isAdmin) {
-    navItems.push(
-      { to: "/admin", label: "Admin plateforme", icon: ShieldCheck },
-      { to: "/admin/doctors", label: t("manage_doctors"), icon: ShieldCheck },
-      { to: "/admin/suppliers", label: t("manage_suppliers"), icon: Truck },
-      { to: "/admin/ads", label: "Publicités", icon: Megaphone },
-    );
-  }
-  if (user && !(isDoctor && !isAdmin)) {
-    navItems.push(
-      { to: "/social", label: t("social_feed") || "Social", icon: MessagesSquare },
-      { to: "/shop/manage", label: "Ma boutique", icon: Store },
-      { to: "/cart", label: "Panier", icon: ShoppingCart },
-      { to: "/my-orders", label: "Commandes", icon: ShoppingBag },
-    );
+  } else {
+    if (isPatient) {
+      navItems.push({ to: "/patient", label: t("patient_portal"), icon: HeartPulse });
+    }
+    if (isLab || isAdmin) {
+      navItems.push(
+        { to: "/lab/samples", label: t("lab_samples"), icon: TestTube },
+        { to: "/lab/invoices", label: t("lab_invoices"), icon: FileText },
+        { to: "/suppliers", label: t("suppliers"), icon: Truck },
+      );
+    }
+    if (isAdmin) {
+      navItems.push(
+        { to: "/admin", label: "Admin plateforme", icon: ShieldCheck },
+        { to: "/admin/doctors", label: t("manage_doctors"), icon: ShieldCheck },
+        { to: "/admin/suppliers", label: t("manage_suppliers"), icon: Truck },
+        { to: "/admin/ads", label: "Publicités", icon: Megaphone },
+      );
+    }
+    if (user) {
+      navItems.push(
+        { to: "/social", label: t("social_feed") || "Social", icon: MessagesSquare },
+        { to: "/shop/manage", label: "Ma boutique", icon: Store },
+        { to: "/cart", label: "Panier", icon: ShoppingCart },
+        { to: "/my-orders", label: "Commandes", icon: ShoppingBag },
+      );
+    }
   }
 
   // Bottom tab bar: pick 4 most important + "More"
   const primaryTabs: NavItem[] = user
-    ? isDoctor && !isAdmin
+    ? isDoctor
       ? [
-          { to: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
           { to: "/clinic/manage", label: "Clinique", icon: Building2 },
           { to: "/social", label: "Social", icon: MessagesSquare },
-          { to: "/profile", label: "Profil", icon: UserCircle2 },
         ]
-      : isDoctor
-        ? [
-            { to: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
-            { to: "/clinic/manage", label: "Clinique", icon: Building2 },
-            { to: "/appointments", label: "RDV", icon: CalendarDays },
-            { to: "/clinic/queue", label: "File", icon: ListOrdered },
-          ]
-        : isPatient
+      : isPatient
           ? [
               { to: "/patient", label: t("patient_portal"), icon: HeartPulse },
               { to: "/appointments", label: "RDV", icon: CalendarDays },
