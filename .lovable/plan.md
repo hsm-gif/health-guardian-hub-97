@@ -1,75 +1,70 @@
-## نظرة عامة
+## Objectif
 
-بناء نظام شامل لإدارة العيادات والموردين داخل المنصة، يتضمن:
-- صفحة عيادة عامة (Mini-site) لكل طبيب
-- نظام إدارة المواعيد وقاعة الانتظار
-- مخزون الأدوية مع تنبيهات الصلاحية
-- KPIs ومحاسبة شاملة
-- متجر للموردين على غرار Shopify
+Regrouper toutes les fonctionnalités de gestion (KPIs, stock, file d'attente, rendez-vous, patients, ordonnances, factures, analyses) à l'intérieur du **mini-site clinique** (`/clinic/manage`) sous forme d'onglets unifiés, et permettre au médecin propriétaire de désigner des gestionnaires (clinic_members) avec droits dédiés.
 
-نظراً لحجم العمل (نظام كامل = ~15-20 جدول جديد + ~25 صفحة)، سأقسّمه إلى **5 مراحل**. اقترح تنفيذ **المرحلة 1 الآن** ثم التحقق قبل الانتقال.
+## Structure cible
 
----
+Refonte de `src/routes/_authenticated/clinic.manage.tsx` en hub à onglets :
 
-## المرحلة 1 — صفحة العيادة العامة (Clinic Mini-Site)
+```text
+/clinic/manage
+├── Aperçu (KPIs)           ← extrait de clinic.analytics
+├── Rendez-vous             ← extrait de appointments
+├── File d'attente          ← extrait de clinic.queue
+├── Patients                ← extrait de patients
+├── Stock                   ← extrait de clinic.inventory
+├── Ordonnances (paramètres)← extrait de settings.prescription
+├── Factures                ← extrait de lab.invoices
+├── Analyses                ← extrait de clinic.analytics (graphes détaillés)
+├── Mini-site (profil clinique, vitrine actuelle)
+└── Équipe                  ← NOUVEAU : gestion des membres
+```
 
-**جداول جديدة:**
-- `clinics` — اسم، slug، bio، تخصصات، أجهزة، صور (array)، إحداثيات، عنوان، ساعات العمل، هاتف
-- `clinic_members` — ربط الأطباء/المسيّرين بالعيادة + دور (super_admin, admin, manager, staff)
-- `clinic_services` — قائمة الخدمات + الأسعار
+Les anciennes routes (`/appointments`, `/clinic/queue`, `/patients`, `/clinic/inventory`, `/settings/prescription`, `/lab/invoices`, `/clinic/analytics`) restent accessibles mais le menu principal renvoie désormais vers `/clinic/manage?tab=…`.
 
-**صفحات جديدة:**
-- `/clinic/$slug` — صفحة عامة (public) تعرض معرض صور، خريطة Google Maps، تخصصات، خدمات/أسعار، زر "حجز موعد"
-- `/_authenticated/clinic/manage` — لوحة تحكم الطبيب (تحرير المعلومات، رفع الصور، إدارة المسيّرين)
+## Onglet Équipe (nouveau)
 
-**التقنية:** استخدام Google Maps connector الموجود + bucket تخزين `clinic-media`.
+Le médecin propriétaire peut :
+- inviter un utilisateur existant par email
+- lui assigner un rôle clinic_members : `admin`, `manager`, `staff`
+- modifier/retirer un membre
+- voir la liste des membres actifs
 
----
+Permissions appliquées via la table `clinic_members` déjà existante (enum `clinic_member_role: super_admin | admin | manager | staff`) :
+- **super_admin / owner** : tout, y compris gérer l'équipe
+- **admin** : tout sauf gérer l'équipe et supprimer la clinique
+- **manager** : RDV, file, patients, stock, factures, analyses (lecture+écriture)
+- **staff** : RDV, file, patients (lecture+écriture limitée), stock (lecture)
 
-## المرحلة 2 — قاعة الانتظار + إدارة المواعيد المتقدمة
+## Détails techniques
 
-- جدول `waiting_room_queue` (رقم الموعد، الحالة، وقت الاستدعاء)
-- صفحة `/clinic/$slug/waiting-room` — شاشة عرض كبيرة (TV display) تظهر الرقم الحالي + الوقت + منطقة إعلانات تديرها المنصة
-- جدول `platform_ads` يديره admin فقط
+1. **Refactor `clinic.manage.tsx`** en shell à onglets (`<Tabs>` shadcn) avec query param `?tab=` pour deep-link. Chaque onglet importe un composant extrait dans `src/components/clinic/`:
+   - `OverviewTab.tsx`, `AppointmentsTab.tsx`, `QueueTab.tsx`, `PatientsTab.tsx`, `InventoryTab.tsx`, `PrescriptionSettingsTab.tsx`, `InvoicesTab.tsx`, `AnalyticsTab.tsx`, `SiteTab.tsx`, `TeamTab.tsx`.
+   - Logique extraite des pages existantes (pas de réécriture fonctionnelle).
 
----
+2. **Hook `useClinicAccess(clinicId)`** : renvoie `{ role, can: { manageTeam, manageInventory, manageBilling, … } }` en lisant `clinic_members` + `clinics.owner_id`.
 
-## المرحلة 3 — مخزون الأدوية والتنبيهات
+3. **Server functions** dans `src/lib/clinic-team.functions.ts` :
+   - `listClinicMembers({ clinicId })`
+   - `inviteClinicMember({ clinicId, email, role })` (lookup user par email, insert dans clinic_members)
+   - `updateClinicMemberRole({ memberId, role })`
+   - `removeClinicMember({ memberId })`
+   Toutes protégées par `requireSupabaseAuth` + vérification owner/super_admin.
 
-- جدول `clinic_inventory` (دواء، كمية، سعر شراء، تاريخ صلاحية، حد أدنى)
-- جدول `inventory_alerts` + cron job يومي عبر pg_cron يفحص الصلاحية والكميات
-- صفحة `/clinic/inventory` لإدارة المخزون
+4. **Migration SQL** :
+   - Policies RLS sur `clinic_members` : owner peut tout, membres peuvent lire la liste de leur clinique.
+   - Mise à jour des RLS de `clinic_inventory`, `appointments`, `clinic_revenues`, etc. pour autoriser les `clinic_members` selon leur rôle via une fonction `public.clinic_user_role(_clinic_id uuid, _user_id uuid) returns clinic_member_role`.
 
----
+5. **Navigation (`AppHeader.tsx`)** : pour les rôles `doctor`/`clinic_admin`, remplacer les entrées séparées (Patients, RDV, File, Stock, Analyses, Factures, Ordonnances) par une seule entrée **"Ma clinique"** → `/clinic/manage`. Garder Dashboard et Social.
 
-## المرحلة 4 — KPIs والمحاسبة الشاملة
+6. Les routes individuelles existantes ne sont pas supprimées (rétrocompatibilité liens existants) mais déclassées du menu.
 
-- توسعة جدول `invoices` و `payments` الموجودين
-- جدول `clinic_expenses` (مصاريف، رواتب، إيجار، إلخ)
-- لوحة `/clinic/analytics` — عدد المرضى يومياً، المداخيل، المصاريف، الربح الصافي، رسوم بيانية
+## Hors-scope
 
----
+- Pas de changement de logique métier dans les écrans extraits.
+- Pas d'invitation par email externe (l'utilisateur doit déjà avoir un compte).
+- Pas de refonte visuelle des écrans existants au-delà de l'intégration en onglets.
 
-## المرحلة 5 — متجر المورد (Shopify-like)
+## Question
 
-- توسعة `supplier_products` (متغيرات، صور متعددة، فئات)
-- جدول `supplier_storefronts` + `supplier_orders` + `cart_items`
-- صفحات: `/supplier/$slug` (واجهة المتجر)، `/supplier/manage` (لوحة تحكم)، سلة شراء، checkout
-
----
-
-## أسئلة قبل البدء
-
-1. **التأكيد على البدء بالمرحلة 1 فقط** ثم المراجعة، أم تفضل خطة مختلفة؟
-2. **المسيّرون (managers):** هل يجب أن يكون لهم حساب منفصل ينشئه الطبيب من لوحة التحكم؟
-3. **الإعلانات على شاشة قاعة الانتظار** (المرحلة 2): هل المنصة تختار إعلانات عشوائياً، أم نظام استهداف؟
-4. **الدفع الإلكتروني للمتجر** (المرحلة 5): هل نفعّل Stripe/Paddle، أم الطلبيات فقط بدون دفع online حالياً؟
-
----
-
-## ملاحظات تقنية
-
-- جميع الجداول الجديدة ستحتوي RLS صارم: super_admin يدير كل شيء، المسيّرون حسب الدور، العموم يقرأون فقط الصفحات العامة.
-- صور العيادة في bucket عام `clinic-media`.
-- صفحة `/clinic/$slug` ستكون SSR-friendly مع OG tags لمشاركة الرابط على وسائل التواصل.
-- استخدام `createServerFn` لكل المنطق الخادم، لا edge functions.
+Confirmez-vous les **4 rôles** proposés (owner, admin, manager, staff) avec la répartition de permissions ci-dessus, ou souhaitez-vous une matrice différente ?
