@@ -184,6 +184,20 @@ function ProfilePage() {
     setQrOpen(true);
   };
 
+  const toggleAcceptMessages = async (val: boolean) => {
+    if (!user) return;
+    setAcceptMessages(val);
+    setSavingMsg(true);
+    const { error } = await supabase.from("profiles").update({ accept_messages: val }).eq("id", user.id);
+    setSavingMsg(false);
+    if (error) {
+      toast.error(error.message);
+      setAcceptMessages(!val);
+    } else {
+      toast.success(t("save"));
+    }
+  };
+
   if (loading) {
     return <div className="flex justify-center p-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
   }
