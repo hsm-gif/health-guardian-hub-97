@@ -1,92 +1,122 @@
-# Plan — Corriger les rôles et les accès
 
-## Constat (problèmes identifiés)
+# Plan — Vérification d'identité & badge bleu
 
-En auditant les contrôles d'accès, deux problèmes principaux apparaissent :
+## 1. Principes
 
-### 1. Confusion entre `clinic_admin` et "admin plateforme"
-L'enum `app_role` en base contient : `clinic_admin, doctor, assistant, patient, lab_technician, supplier`. Il n'existe **aucun rôle "admin plateforme"**. Pourtant les pages sous `/admin/*` (publicités, codes de facturation, maladies, validation des médecins, modèles d'étiquettes, tarifs, fournisseurs) sont des fonctions **plateforme** (gérer tous les cabinets), pas des fonctions d'un cabinet précis.
+- Inspiration : Twitter/Meta verified — un **badge bleu** sur le profil après vérification d'identité.
+- **Médecin** : ne peut **pas accéder aux dossiers patients** tant que son identité (documents + visage) n'est pas vérifiée. Compte créé = statut `pending`, accès limité à `/verification` et `/profile`.
+- **Autres rôles** (patient, laboratoire, fournisseur, clinic_admin) : accès normal dès l'inscription. Vérification **optionnelle** pour obtenir le badge bleu, mais **face match obligatoire** s'ils la demandent.
+- **Admin plateforme** : page dédiée pour réviser les demandes, avec pré-analyse IA (OCR + comparaison visage/document) qui pré-classe `auto_approved / needs_review / auto_rejected`.
 
-Aujourd'hui le garde de `_authenticated.tsx` fait :
-```ts
-ADMIN_ONLY_PREFIXES = ["/admin"] // exige roles.includes("clinic_admin")
+## 2. Modèle de données (migration)
+
+```text
+profiles
+  + verification_status  text  default 'unverified'
+       -- unverified | pending | in_review | verified | rejected
+  + verified_at          timestamptz
+  + verified_badge       boolean default false
+
+identity_verifications  (nouvelle table)
+  id, user_id, role_at_submission, status
+  id_document_type        (cni | passport | medical_license | business_license)
+  id_document_front_url   (storage: verification-docs, privé)
+  id_document_back_url
+  selfie_url              (privé)
+  liveness_video_url      (privé, optionnel)
+  face_match_score        numeric    -- 0..1, calculé par l'IA
+  ocr_extracted           jsonb      -- nom, n°, date de naissance extraits
+  ai_recommendation       text       -- approve | review | reject
+  ai_reasoning            text
+  reviewer_id             uuid
+  reviewer_notes          text
+  rejection_reason        text
+  submitted_at, reviewed_at, expires_at
+
+verification_audit_log
+  id, verification_id, actor_id, action, details jsonb, created_at
 ```
-→ **n'importe quel propriétaire de cabinet** voit le back-office plateforme.
 
-De plus, le trigger `handle_new_user_roles` donne au tout premier utilisateur **à la fois** `clinic_admin` ET `doctor`, ce qui mélange les deux casquettes dans tous les tests UI (`isDoctor` est vrai, `isAdmin` aussi).
+RLS :
+- L'utilisateur voit/insère **uniquement ses propres** vérifications.
+- `platform_admin` voit/modifie tout.
+- Documents stockés dans un **bucket privé** `verification-docs` avec policies par `user_id` dans le préfixe du chemin.
 
-### 2. Les pages `/clinic/*` ne sont pas protégées
-`clinic.manage`, `clinic.queue`, `clinic.inventory`, `clinic.analytics`, `clinic.*` n'ont **aucun garde de rôle** (ni dans le layout `_authenticated.tsx`, ni en tête de fichier). Un médecin sans droits d'administration du cabinet peut ouvrir « Gérer le cabinet », inventaire, analytics, etc.
+## 3. Logique d'accès (gardes)
 
-### 3. Références mortes / incohérentes à un rôle `admin`
-- `src/routes/u.$id.tsx:321`, `src/routes/_authenticated/profile.tsx:406`, `src/routes/_authenticated/social.tsx:637` testent `roles.includes("admin")` — ce rôle n'existe pas en base, le code est mort.
-- `src/lib/auth.tsx` déclare `"admin"` dans le type `AppRole` mais il n'est jamais attribué.
+Mise à jour de `src/routes/_authenticated.tsx` :
 
-## Cible
-
-| Rôle | Périmètre | Accès |
-|---|---|---|
-| `platform_admin` (nouveau) | Plateforme entière | `/admin/*` uniquement (+ pages publiques) |
-| `clinic_admin` | Son/ses cabinets | `/dashboard`, `/clinic/*`, `/patients`, `/appointments`, `/settings`, `/messages`, `/social`, `/profile` |
-| `doctor` | Son/ses cabinets en tant que praticien | `/dashboard`, `/patients`, `/appointments`, `/settings`, `/messages`, `/social`, `/profile`. **Pas** `/clinic/manage`, `/clinic/inventory`, `/clinic/analytics`. Lecture seule de `/clinic/queue` autorisée. **Aucun** accès à `/admin/*` |
-| `lab_technician` | Labo | `/lab/*`, `/suppliers`, `/messages`, `/profile` |
-| `supplier` | Boutique | `/shop/*`, `/my-orders`, `/suppliers/orders`, `/profile` |
-| `patient` | Espace patient | `/patient`, `/messages`, `/profile`, `/notifications`, `/change-password` |
-
-Règle de base : **`clinic_admin` n'implique plus jamais `platform_admin`**.
-
-## Travaux
-
-### A. Base de données (une seule migration)
-1. Ajouter la valeur `platform_admin` à l'enum `app_role`.
-2. Mettre à jour `handle_new_user_roles` : si **aucun** utilisateur n'a `platform_admin`, donner `platform_admin` au tout premier inscrit (et seulement celui-là). Ne plus auto-attribuer `clinic_admin` + `doctor` au premier compte.
-3. Backfill ciblé : promouvoir explicitement le compte demandé par le propriétaire (ex. `houssam` / `lam.choubane@gmail.com`) en `platform_admin`. Garder son `clinic_admin` s'il l'a déjà.
-4. Vérifier les politiques RLS qui s'appuient sur `has_role(uid,'clinic_admin')` pour des données globales (publicités, codes de facturation, maladies, label_templates, pricing, supplier admin) et les basculer sur `has_role(uid,'platform_admin')`.
-
-### B. Front — types et helpers d'auth (`src/lib/auth.tsx`)
-- Étendre `AppRole` avec `platform_admin`, retirer le `"admin"` mort.
-- Exposer des helpers explicites : `isPlatformAdmin`, `isClinicAdmin`, `isDoctor`, `isLab`, `isSupplier`, `isPatient`. Tous les composants doivent passer par ces helpers — fin des `roles.includes(...)` éparpillés.
-- `pickPrimary` : prioriser `platform_admin > clinic_admin > doctor > lab_technician > supplier > patient`.
-
-### C. Garde de routes (`src/routes/_authenticated.tsx`)
-Refondre les listes de préfixes :
+```text
+si roles.includes('doctor') ET profile.verification_status != 'verified'
+  → autoriser uniquement : /verification, /profile, /messages, /change-password
+  → toute autre route médecin redirige vers /verification avec bannière explicative
 ```
-PLATFORM_ADMIN_PREFIXES   = ["/admin"]
-CLINIC_ADMIN_PREFIXES     = ["/clinic/manage", "/clinic/inventory", "/clinic/analytics"]
-DOCTOR_OR_ADMIN_PREFIXES  = ["/dashboard","/patients","/appointments","/settings","/clinic/queue"]
-```
-- `/admin/*` → exige `platform_admin`, sinon redirection `/dashboard` (ou `/patient` selon rôle).
-- `/clinic/manage|inventory|analytics` → exige `clinic_admin`.
-- `/clinic/queue` → autorisé à `doctor` et `clinic_admin`.
-- Conserver les redirections existantes pour patient / lab_technician / supplier.
 
-### D. Gardes locaux dans les pages
-- `src/routes/_authenticated/admin.*` : remplacer tous les `roles.includes("clinic_admin")` par `isPlatformAdmin`.
-- `src/routes/_authenticated/clinic.manage.tsx`, `clinic.inventory.tsx`, `clinic.analytics.tsx` : ajouter un garde `isClinicAdmin` (équivalent à ce que fait déjà `admin.sms.tsx`).
-- `src/routes/_authenticated/clinic.queue.tsx` : autoriser doctor + clinic_admin; masquer les actions destructrices (reset file, supprimer service) aux non clinic_admin.
-- Nettoyer les références mortes à `"admin"` dans `u.$id.tsx`, `profile.tsx`, `social.tsx` → utiliser `isPlatformAdmin`.
+Pour les autres rôles : pas de blocage, mais bannière "Obtenir le badge bleu" sur dashboard tant que `verified_badge = false`.
 
-### E. Navigation (`src/components/AppHeader.tsx`)
-- Calculer `isPlatformAdmin` et `isClinicAdmin` séparément.
-- L'onglet/section **"Admin plateforme"** n'apparaît que si `isPlatformAdmin`.
-- Les tuiles **"Gérer cabinet / Inventaire / Analytics"** n'apparaissent que si `isClinicAdmin`.
-- Un médecin pur ne voit ni l'un ni l'autre — uniquement Dashboard, Patients, RDV, File d'attente (lecture), Messages, Social, Profil.
-- Recalculer les `primaryTabs` mobiles pour chaque rôle en conséquence.
+## 4. Parcours utilisateur
 
-### F. Redirections post-login (`src/routes/login.tsx`)
-Ordre de redirection :
-1. `platform_admin` → `/admin`
-2. `clinic_admin` ou `doctor` → `/dashboard`
-3. `lab_technician` → `/lab`
-4. `supplier` → `/shop`
-5. `patient` → `/patient`
+### A. Soumission (`/verification`)
+Wizard en 4 étapes :
+1. **Type de document** (CNI / passeport / licence médicale obligatoire pour médecin).
+2. **Capture documents** — upload depuis fichier OU caméra mobile (input `capture="environment"`).
+3. **Selfie + liveness** — capture via `getUserMedia` ; pour les médecins, court enregistrement (tourner la tête) ; pour les autres demandant le badge, simple selfie.
+4. **Récap & soumission** → statut `pending`, déclenche la pré-analyse IA.
 
-### G. Vérification
-- Créer 5 comptes de test (un par rôle), parcourir chaque section, confirmer les redirections / 403.
-- Lancer le linter Supabase pour détecter les RLS qui resteraient sur l'ancien `clinic_admin` pour des tables globales.
-- Vérifier visuellement la navbar pour chaque rôle.
+### B. Analyse IA (server function)
+`src/lib/verification.functions.ts` — `runVerificationAi(verificationId)` :
+- OCR du document via **Lovable AI Gateway** (modèle vision `google/gemini-2.5-pro` ou `google/gemini-3-flash-preview`).
+- Extraction : nom, prénom, date de naissance, n° pièce.
+- Comparaison **document ↔ selfie** : prompt vision multimodal renvoyant `face_match_score` + `ai_recommendation` structuré (`Output.object` de l'AI SDK).
+- Vérification cohérence nom OCR ↔ `profiles.full_name`.
+- Règles :
+  - score ≥ 0.85 + noms concordants + doc lisible → `ai_recommendation = approve` (toujours revu par admin pour les médecins).
+  - score 0.6–0.85 ou incohérence mineure → `needs_review`.
+  - score < 0.6 ou doc illisible → `reject` proposé.
+- Stocke résultat + raisonnement dans `ai_reasoning`.
 
-## Hors périmètre
-- Pas de refonte visuelle.
-- Pas de modification du modèle `clinic_members` (rôles internes à un cabinet : super_admin/admin/manager/staff) — c'est un sujet distinct.
-- Pas de changement aux fonctionnalités elles-mêmes, seulement aux droits d'accès.
+### C. Console admin (`/admin/verifications`)
+Nouvelle route `src/routes/_authenticated/admin.verifications.tsx` :
+- File d'attente filtrable (pending / in_review / approved / rejected, par rôle).
+- Détail : documents (signed URLs temporaires), selfie, score IA, OCR extrait, recommandation, historique.
+- Actions : **Approuver** / **Rejeter (avec motif)** / **Demander un complément**.
+- À l'approbation → `profiles.verification_status = 'verified'`, `verified_badge = true`, notification à l'utilisateur, accès débloqué pour les médecins.
+- Audit log de chaque action.
+
+### D. Affichage badge
+- Composant `<VerifiedBadge />` (icône check bleue) ajouté à côté du nom dans : `profile.tsx`, `u.$id.tsx`, `social.tsx` (posts/commentaires), `clinic.$slug.tsx`, en-tête `AppHeader`.
+
+## 5. Stockage & sécurité
+
+- Bucket `verification-docs` **privé**, chemin `{user_id}/{verification_id}/{front|back|selfie|liveness}.jpg`.
+- URLs signées (5 min) générées côté serveur pour l'admin.
+- Les fichiers ne sont **jamais** servis aux autres utilisateurs.
+- Purge auto après 90 jours suivant approbation/rejet (cron pg_cron).
+
+## 6. Navigation
+
+- `AppHeader.tsx` : ajouter lien "Vérification" pour médecins non vérifiés (bannière rouge persistante).
+- `admin.index.tsx` : nouvelle tuile "Vérifications d'identité" avec badge du nombre en attente.
+
+## 7. Détails techniques
+
+| Élément | Implémentation |
+|---|---|
+| Backend | `createServerFn` dans `src/lib/verification.functions.ts` (submit, listMine, adminList, adminDecision, getSignedUrl) |
+| IA | Lovable AI Gateway, `google/gemini-2.5-pro` (vision), sortie structurée via `Output.object` Zod |
+| Caméra | `navigator.mediaDevices.getUserMedia` + `<input type="file" capture>` en fallback mobile |
+| Liveness | Capture vidéo 3 s (consignes : "tournez la tête"), envoyée à l'IA pour détecter mouvement |
+| RLS | Owner = self, admin = `platform_admin` |
+| Stockage | Bucket privé `verification-docs` |
+| Notifications | Insert dans `notifications` à chaque transition de statut |
+
+## 8. Ordre d'exécution
+
+1. Migration BDD (table, colonnes profile, bucket + policies, enum statut).
+2. Server functions `verification.functions.ts` (+ wiring `attachSupabaseAuth` si manquant).
+3. Page `/verification` (wizard utilisateur).
+4. Garde médecin dans `_authenticated.tsx`.
+5. Console `/admin/verifications` + tuile dans `admin.index.tsx`.
+6. Composant `<VerifiedBadge />` + intégration profils/social.
+7. Bannières contextuelles dans dashboards.
+8. Job IA + tests sur les 3 chemins (approve / review / reject).
