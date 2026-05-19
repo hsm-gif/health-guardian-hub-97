@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Switch } from "@/components/ui/switch";
 import { ImagePlus, X, ExternalLink, Loader2, Share2, QrCode, Copy, Download, MessageSquare } from "lucide-react";
 import { DoctorClinicAffiliations } from "@/components/DoctorClinicAffiliations";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   component: ProfilePage,
