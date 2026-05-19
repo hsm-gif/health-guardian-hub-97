@@ -639,8 +639,14 @@ function SocialFeedPage() {
           {lang === "ar" ? "لا توجد منشورات بعد." : "No posts yet — be the first."}
         </p>
       )}
+      <AdSlot surface="feed" count={1} className="my-4" />
       </div>
       <DirectorySidebar />
+      <SponsorPostDialog
+        open={!!sponsorPostId}
+        onOpenChange={(v) => !v && setSponsorPostId(null)}
+        postId={sponsorPostId ?? ""}
+      />
     </div>
   );
 }
