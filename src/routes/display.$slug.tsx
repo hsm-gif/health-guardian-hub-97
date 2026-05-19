@@ -56,13 +56,8 @@ function WaitingRoomDisplay() {
       };
       await reload();
 
-      const { data: a } = await supabase
-        .from("platform_ads")
-        .select("id,title,description,media_url,media_type,link_url")
-        .eq("active", true)
-        .order("weight", { ascending: false });
-      setAds((a ?? []) as Ad[]);
       setLoading(false);
+
 
       channel = supabase
         .channel(`wr-${c.id}`)
