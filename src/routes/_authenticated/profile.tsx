@@ -65,6 +65,7 @@ function ProfilePage() {
   const [savingMsg, setSavingMsg] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState("");
+  const [verifiedBadge, setVerifiedBadge] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const isDoctor = roles.includes("doctor") || roles.includes("clinic_admin");
