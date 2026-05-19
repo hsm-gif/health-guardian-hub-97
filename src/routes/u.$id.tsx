@@ -210,7 +210,10 @@ function PublicProfilePage() {
               <AvatarFallback className="text-2xl">{initials}</AvatarFallback>
             </Avatar>
             <div className="flex-1">
-              <h1 className="text-2xl font-bold">{p.full_name || (ar ? "عضو" : "Member")}</h1>
+              <h1 className="flex items-center gap-2 text-2xl font-bold">
+                {p.full_name || (ar ? "عضو" : "Member")}
+                <VerifiedBadge verified={p.verified_badge} size={20} />
+              </h1>
               <div className="mt-1 flex flex-wrap gap-1">
                 {roles.map((r) => (
                   <Badge key={r} variant="secondary" className="text-xs">{roleLabel(r)}</Badge>
