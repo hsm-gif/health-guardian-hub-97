@@ -208,7 +208,10 @@ function ProfilePage() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{ar ? "ملفي الشخصي" : "My profile"}</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-bold">
+          {ar ? "ملفي الشخصي" : "My profile"}
+          <VerifiedBadge verified={verifiedBadge} size={20} />
+        </h1>
         {user && (
           <Button asChild variant="outline" size="sm">
             <Link to="/u/$id" params={{ id: user.id }} className="inline-flex items-center gap-1">
@@ -218,6 +221,29 @@ function ProfilePage() {
           </Button>
         )}
       </div>
+
+      {/* Verification CTA */}
+      {user && !verifiedBadge && (
+        <Card className="border-sky-500/30 bg-sky-500/5">
+          <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+              <div className="text-sm font-semibold">
+                {ar ? "احصل على الشارة الزرقاء" : "Obtenir le badge bleu"}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {ar
+                  ? "أرسل وثيقة هوية وصورة شخصية لتأكيد حسابك."
+                  : "Envoyez une pièce d'identité et un selfie pour vérifier votre compte."}
+              </p>
+            </div>
+            <Button asChild size="sm">
+              <Link to="/verification">
+                {ar ? "بدء التحقق" : "Démarrer la vérification"}
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Share + QR */}
       {user && (
