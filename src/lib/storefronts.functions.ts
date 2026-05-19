@@ -186,24 +186,67 @@ export const deleteStorefront = createServerFn({ method: "POST" })
   });
 
 // ---------- Public read ----------
+type StorefrontPublic = {
+  id: string;
+  owner_id: string;
+  owner_role: string;
+  kind: string;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  description_md: string | null;
+  benefits: string[];
+  faq: Array<{ q: string; a: string }>;
+  hero_image_url: string | null;
+  gallery: string[];
+  video_url: string | null;
+  template: string;
+  theme: Record<string, string | number | boolean | null>;
+  price_cents: number;
+  compare_at_cents: number | null;
+  currency: string;
+  stock: number | null;
+  availability: string;
+  service_duration_minutes: number | null;
+  service_location: string | null;
+  audience: string[];
+  payment_methods: string[];
+  seo: { meta_title?: string; meta_description?: string };
+  status: string;
+  featured: boolean;
+};
+type StorefrontOwner = {
+  id: string;
+  full_name: string | null;
+  avatar_url: string | null;
+  city: string | null;
+  specialty: string | null;
+  verified_badge: boolean | null;
+};
+type StorefrontReview = {
+  id: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+  reviewer_id: string;
+};
+
 export const getStorefrontBySlug = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ slug: z.string().max(80) }).parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({
+    data,
+  }): Promise<{
+    storefront: StorefrontPublic | null;
+    owner: StorefrontOwner | null;
+    reviews: StorefrontReview[];
+  }> => {
     const { data: row } = await supabaseAdmin
       .from("storefronts")
-      .select(
-        "id, owner_id, owner_role, kind, slug, title, subtitle, description_md, benefits, faq, hero_image_url, gallery, video_url, template, theme, price_cents, compare_at_cents, currency, stock, availability, service_duration_minutes, service_location, audience, payment_methods, seo, status, featured",
-      )
+      .select("*")
       .eq("slug", data.slug)
       .eq("status", "published")
       .maybeSingle();
-    if (!row) {
-      return {
-        storefront: null as null | Record<string, unknown>,
-        owner: null as null | Record<string, unknown>,
-        reviews: [] as Array<Record<string, unknown>>,
-      };
-    }
+    if (!row) return { storefront: null, owner: null, reviews: [] };
 
     const [{ data: owner }, { data: reviews }] = await Promise.all([
       supabaseAdmin
@@ -220,7 +263,6 @@ export const getStorefrontBySlug = createServerFn({ method: "POST" })
         .limit(20),
     ]);
 
-    // best-effort view count increment
     await supabaseAdmin
       .from("storefronts")
       .update({ views_count: ((row as { views_count?: number }).views_count ?? 0) + 1 } as never)
@@ -228,9 +270,9 @@ export const getStorefrontBySlug = createServerFn({ method: "POST" })
       .then(() => undefined, () => undefined);
 
     return {
-      storefront: row as unknown as Record<string, unknown>,
-      owner: (owner ?? null) as Record<string, unknown> | null,
-      reviews: (reviews ?? []) as Array<Record<string, unknown>>,
+      storefront: row as unknown as StorefrontPublic,
+      owner: (owner ?? null) as StorefrontOwner | null,
+      reviews: (reviews ?? []) as StorefrontReview[],
     };
   });
 
