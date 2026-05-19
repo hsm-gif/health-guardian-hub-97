@@ -569,6 +569,16 @@ function SocialFeedPage() {
                     <CheckCircle2 className="h-4 w-4" /> Mark treated
                   </Button>
                 )}
+                {canSponsor && user && post.author_id === user.id && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className={cn("h-7 text-xs text-primary", !(isDoctor && !post.treated && post.sick_severity > 0) && "ms-auto")}
+                    onClick={() => setSponsorPostId(post.id)}
+                  >
+                    <Sparkles className="h-4 w-4" /> Sponsoriser
+                  </Button>
+                )}
               </div>
 
               {/* Comments */}
