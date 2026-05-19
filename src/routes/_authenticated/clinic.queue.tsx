@@ -17,6 +17,7 @@ import {
 import {
   Loader2, Plus, ExternalLink, Phone, CheckCircle2, SkipForward, Megaphone, Trash2,
 } from "lucide-react";
+import { AdsCarousel } from "@/components/ads/AdsCarousel";
 
 export const Route = createFileRoute("/_authenticated/clinic/queue")({
   component: QueueManagementPage,
