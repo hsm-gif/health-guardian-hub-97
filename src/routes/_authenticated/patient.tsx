@@ -382,16 +382,16 @@ function PatientPortalPage() {
         </p>
       </div>
 
-      <Tabs defaultValue="info">
+      <Tabs defaultValue="appointments">
         <TabsList className="flex flex-wrap">
-          <TabsTrigger value="info"><UserIcon className="h-4 w-4" /> {t("my_info")}</TabsTrigger>
+          <TabsTrigger value="appointments"><CalendarDays className="h-4 w-4" /> {t("my_appointments")}</TabsTrigger>
           <TabsTrigger value="book"><CalendarPlus className="h-4 w-4" /> {t("book_with_doctor")}</TabsTrigger>
           <TabsTrigger value="services"><Ambulance className="h-4 w-4" /> {t("services")}</TabsTrigger>
-          <TabsTrigger value="appointments"><CalendarDays className="h-4 w-4" /> {t("my_appointments")}</TabsTrigger>
           <TabsTrigger value="visits"><Stethoscope className="h-4 w-4" /> {t("my_visits")}</TabsTrigger>
           <TabsTrigger value="prescriptions"><Pill className="h-4 w-4" /> {t("my_prescriptions")}</TabsTrigger>
           <TabsTrigger value="lab"><FlaskConical className="h-4 w-4" /> {t("my_lab_samples")}</TabsTrigger>
           <TabsTrigger value="files"><Download className="h-4 w-4" /> {t("documents")}</TabsTrigger>
+          <TabsTrigger value="info"><UserIcon className="h-4 w-4" /> {t("my_info")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="info">
