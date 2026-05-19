@@ -1,153 +1,165 @@
-# Plan — Landing pages générées par IA (style Shopify médical)
 
-Permettre à un médecin, une clinique, un laboratoire ou un fournisseur de créer en quelques minutes une mini-boutique mono-page pour un service ou un produit : il fournit un brief + une image, l'IA améliore l'image, rédige la copie, choisit un template, et publie la page sur une URL publique. Les visiteurs (patients ou autres pros) peuvent commander ou réserver, avec paiement choisi par le créateur (sur place, virement, ou Stripe).
+# Plan — Quotas IA & Plans d'abonnement
 
-Inspirations : Shopify (générateur de boutique IA + Magic), Practo et Doctolib (pages praticien & services), Babylon Health et Hims (landing pages de services médicaux), Mediclinic shop (e-commerce médical).
+## Objectif
 
-## 1. Modèle de données
+Contrôler la consommation IA (images, vidéos, texte/tokens) par utilisateur via un système de plans inspiré des leaders du marché (OpenAI ChatGPT Free/Plus/Pro, Midjourney Basic/Standard/Pro/Mega, Runway Standard/Pro/Unlimited, Anthropic Claude Free/Pro/Max, Leonardo Apprentice/Artisan/Maestro).
 
-Nouvelle famille `storefronts` (séparée des `social_posts` et des `clinic`).
+## Étude de marché (référence)
 
-- `storefronts` — une page = une ligne.
-  - `owner_id`, `owner_role` (doctor / clinic_owner / lab_technician / supplier)
-  - `kind` : `product` ou `service`
-  - `slug` unique (URL `/p/{slug}`) + `profile_slug` optionnel (`/u/{id}/{slug}`)
-  - `title`, `subtitle`, `description_md`, `benefits[]`, `faq` (jsonb)
-  - `hero_image_url`, `gallery[]`, `video_url`
-  - `template` (`classic`, `bold`, `clinical`, `pharma`, `minimal`)
-  - `theme` (jsonb : couleurs, font, radius)
-  - `price_cents`, `currency` (`DZD` par défaut), `compare_at_cents`
-  - `stock` (null pour service), `availability` (`in_stock`, `preorder`, `out_of_stock`)
-  - `service_duration_minutes`, `service_location` (`in_clinic`, `home_visit`, `online`)
-  - `audience[]` (`patient`, `doctor`, `clinic`, `lab`)
-  - `payment_methods[]` (`on_site`, `bank_transfer`, `stripe`)
-  - `seo` (jsonb : meta_title, meta_description, og_image)
-  - `status` (`draft`, `published`, `archived`)
-  - `views_count`, `orders_count` (cache)
-  - `ai_brief` (jsonb : prompt + réponses de génération, pour régénérations)
-- `storefront_orders`
-  - `storefront_id`, `buyer_id` (nullable pour invité)
-  - `buyer_role` (`patient`, `doctor`, `clinic`, `lab`, `guest`)
-  - `buyer_name`, `buyer_phone`, `buyer_email`, `delivery_address`
-  - `quantity`, `unit_price_cents`, `total_cents`
-  - `scheduled_at` (services) + `notes`
-  - `status` (`pending`, `confirmed`, `paid`, `fulfilled`, `cancelled`, `refunded`)
-  - `payment_method`, `payment_proof_url` (bucket privé)
-  - `stripe_session_id`, `stripe_payment_intent`
-- `storefront_reviews` — note 1-5 + commentaire, modération admin.
-- Bucket privé `storefront-media` (images uploadées) + `storefront-proofs` (preuves de virement).
+| Plateforme | Free | Mid | Top |
+|---|---|---|---|
+| ChatGPT | limite messages GPT-5 | Plus ~$20 (limites élargies) | Pro ~$200 (quasi-illimité) |
+| Midjourney | — | Basic $10 (200 img), Standard $30 (15h fast + relax illimité) | Pro $60, Mega $120 |
+| Runway | 125 crédits one-shot | Standard $15 (625 cr/mois) | Unlimited $95 (illimité relax) |
+| Claude | limites msg | Pro $20 (5×) | Max $100-$200 (20×) |
+| Leonardo | 150 tokens/jour | $10-$24/mois | $48/mois |
 
-RLS :
-- Lecture publique des storefronts `status = 'published'`.
-- Écriture restreinte au `owner_id`.
-- `storefront_orders` : créateur lit toutes les commandes de ses pages, acheteur lit les siennes, admin lit tout.
-- Pas d'`auth.uid()` dans CHECK, on utilise des politiques classiques `USING`.
+**Modèle retenu** : crédits mensuels + compteurs par type (texte tokens, image count, vidéo secondes), reset mensuel, mode "relax/queue" optionnel pour Max.
 
-## 2. Génération IA (Lovable AI Gateway)
+## 1. Plans proposés
 
-Server functions dans `src/lib/storefronts.functions.ts` — modèle texte `google/gemini-3-flash-preview`, image `google/gemini-3.1-flash-image-preview`.
+| Plan | Prix/mois | Tokens texte | Images IA | Vidéos IA | Storefronts | Modèles dispo |
+|---|---|---|---|---|---|---|
+| **Free** | 0 DZD | 20 000 | 10 | 0 | 1 | Gemini Flash Lite uniquement |
+| **Pro** | 2 500 DZD | 500 000 | 200 | 30 sec | 10 | + Gemini Pro, GPT-5 mini |
+| **Max** | 8 000 DZD | Illimité (fair-use 5M) | Illimité (fair-use 2000) | 10 min | Illimité | Tous (GPT-5, Gemini 3 Pro, image preview) |
 
-- `enhanceProductImage({ storefrontId, imageUrl, instructions })`
-  - Téléverse l'image originale dans `storefront-media`.
-  - Appelle l'API d'édition image : nettoyage de fond, éclairage produit, upscale, variantes (3 versions hero + 2 mockups d'ambiance).
-  - Stocke les résultats et retourne les URLs ; l'utilisateur valide celle qu'il garde.
-- `generateCopy({ kind, brief, audience, language })`
-  - Sortie structurée (`Output.object` zod) : `title`, `subtitle`, `description_md`, `benefits[]`, `faq[]`, `cta_label`, `seo.meta_title`, `seo.meta_description`.
-  - Prompt système qui rappelle : ton médical conforme (pas de promesses thérapeutiques), Algérie/Maghreb, FR par défaut + variante AR.
-- `suggestTemplate({ kind, audience, hasGallery })` — choisit template + palette, renvoie aussi un thème (couleurs OKLCH dérivées de l'image hero via une simple analyse côté serveur).
-- `regenerateSection({ storefrontId, section })` — relance uniquement le bloc demandé (titre, FAQ, etc.).
-- Suivi : chaque appel IA stocke prompt + réponse dans `storefront_ai_logs` (pour rejouer, débuguer, et facturer).
+Paiement : réutilise pattern existant (virement bancaire avec preuve + sur place) ; Stripe activable plus tard.
 
-## 3. Éditeur (`/storefronts` + `/storefronts/$id/edit`)
+## 2. Modèle de données
 
-Composant `StorefrontEditor` en 5 étapes wizard :
-
-1. **Brief** — kind (produit/service), titre rapide, audience cible, langue, prix.
-2. **Visuels** — upload image, lance `enhanceProductImage`, choix de la variante, ajout de galerie.
-3. **Contenu** — bouton « Générer avec l'IA » → remplit titre/sous-titre/description/benefits/FAQ ; chaque champ éditable + bouton « Régénérer ».
-4. **Template & thème** — sélection visuelle de 5 templates, ajustement couleur primaire/police.
-5. **Paiement & livraison** — moyens activés (toggles : `on_site`, `bank_transfer`, `stripe` désactivé si Stripe non activé), zone de livraison (services : durée, lieu), RIB si virement.
-
-Prévisualisation live (desktop/mobile) à droite. Publication → slug auto suggéré + édition.
-
-## 4. Pages publiques
-
-- `/p/{slug}` (route TanStack `routes/p.$slug.tsx`) — SSR avec `head()` rempli depuis `seo` + og:image = `hero_image_url`. Sections : hero, bénéfices, galerie, description longue, FAQ, témoignages, CTA fixe.
-- `/u/{id}/{slug}` — alias rattaché au profil (utilise un `loader` qui résout vers le même composant).
-- `routes/u.$id.tsx` : ajouter une grille « Boutique » listant les storefronts publiés du user.
-
-Composant `StorefrontView` partagé entre les deux routes. Tracking : `recordSignal` (réutilise le système publicitaire) sur les vues pour enrichir le profil d'intérêt.
-
-## 5. Commande / réservation
-
-Bouton CTA contextuel :
-- Produit → `OrderProductDialog` (quantité, adresse, mode paiement, note).
-- Service → `BookServiceDialog` (créneau via `appointments` si médecin/clinique, sinon date+heure libre, lieu).
-
-Server functions :
-- `createStorefrontOrder({ storefrontId, quantity, schedule, payment_method, buyer })`
-  - Valide stock et créneau.
-  - Crée `storefront_orders` (`pending`).
-  - Si `payment_method = stripe` : appelle `createStorefrontCheckout` (réutilise pattern Stripe du système ads, à activer si l'utilisateur dit oui plus tard).
-  - Si `bank_transfer` : retourne RIB + permet upload preuve.
-  - Si `on_site` : confirme immédiatement (`status = confirmed`).
-- `ownerDecideOrder({ orderId, decision, reason })` — confirme / refuse / marque payé / livré ; notifie l'acheteur via `notifications` et message privé.
-- Webhook Stripe `/api/public/storefronts-stripe-webhook` (uniquement si Stripe activé).
-
-Page `_authenticated/storefronts.orders.tsx` (créateur) et `_authenticated/my-orders.tsx` (acheteur — déjà existante, on ajoute l'onglet « Boutiques »).
-
-## 6. Modération admin
-
-Onglet supplémentaire dans `/admin` (ou page dédiée `/admin/storefronts`) :
-- Liste des storefronts publiés, filtres rôle/statut.
-- Actions : suspendre, demander modification, mettre en avant (`featured = true` pour push sur la home).
-- Lecture des `storefront_ai_logs` en cas de signalement (contenu médical douteux).
-
-## 7. Découverte côté plateforme
-
-- Carrousel « Boutiques médicales » sur `/social` et `/dashboard` (filtré par rôle/ville comme les pubs).
-- Les storefronts publiés deviennent éligibles au système publicitaire existant (un créateur peut sponsoriser sa propre landing : nouveau type d'ad `storefront` dans `platform_ads`).
-- Page index `/p` (catalogue) avec recherche, filtres (kind, audience, ville, prix), tri.
-
-## 8. Architecture des fichiers
-
+### Table `subscription_plans` (gérée par admin)
 ```
-src/
-  components/storefronts/
-    StorefrontEditor.tsx
-    StepBrief.tsx, StepVisuals.tsx, StepContent.tsx, StepTemplate.tsx, StepPayment.tsx
-    StorefrontView.tsx
-    templates/{Classic,Bold,Clinical,Pharma,Minimal}.tsx
-    OrderProductDialog.tsx
-    BookServiceDialog.tsx
-  lib/
-    storefronts.functions.ts     (CRUD + IA + commandes)
-    storefronts-templates.ts     (registre)
-  routes/
-    p.$slug.tsx                  (page publique)
-    _authenticated/
-      storefronts.tsx            (mes pages)
-      storefronts.new.tsx        (éditeur)
-      storefronts_.$id.edit.tsx
-      storefronts.orders.tsx     (commandes reçues)
-      admin.storefronts.tsx      (modération)
-    api/public/
-      storefronts-stripe-webhook.ts (optionnel)
+id, code (free|pro|max), name, name_ar, price_cents, currency,
+text_tokens_monthly (null=illimité), image_count_monthly, video_seconds_monthly,
+max_storefronts, allowed_models (text[]), features (jsonb),
+active, sort_order
 ```
 
-## 9. Ordre d'exécution
+### Table `user_subscriptions`
+```
+id, user_id (unique), plan_code, status (active|past_due|cancelled|trialing),
+current_period_start, current_period_end, cancel_at_period_end,
+payment_method, last_payment_proof_url
+```
+Trigger : à la création d'un profil → INSERT auto plan `free`.
 
-1. Migration : tables `storefronts`, `storefront_orders`, `storefront_reviews`, `storefront_ai_logs` + buckets + RLS.
-2. `storefronts.functions.ts` : CRUD basique + `generateCopy` + `enhanceProductImage`.
-3. `StorefrontEditor` wizard + un seul template `Classic`.
-4. Route publique `/p/$slug` + SSR meta.
-5. Dialogues commande / réservation + page `storefronts.orders.tsx`.
-6. Tracking vues + intégration avec le profil d'intérêt et la régie publicitaire.
-7. Templates additionnels + thème dérivé image.
-8. Modération admin + featured.
-9. Stripe (si activé) + webhook + bouton « Payer maintenant ».
-10. Découverte (catalogue `/p`, carrousel home).
+### Table `ai_usage_counters` (compteur courant du cycle)
+```
+id, user_id, period_start, period_end,
+text_tokens_used, image_count_used, video_seconds_used,
+PRIMARY KEY (user_id, period_start)
+```
 
-## Question avant de démarrer
+### Table `ai_usage_logs` (audit détaillé)
+```
+id, user_id, feature (storefront_copy|storefront_image|prescription_ai|...),
+model, tokens_in, tokens_out, image_count, video_seconds,
+cost_estimate_cents, created_at, metadata (jsonb)
+```
 
-**Stripe Lovable Payments** : on l'active maintenant pour offrir le paiement en ligne aux storefronts dès la v1, ou on garde uniquement `sur place` + `virement manuel` (comme les pubs) et on branche Stripe plus tard ?
+### Table `subscription_payments`
+```
+id, user_id, plan_code, amount_cents, currency,
+payment_method, proof_url, status (pending|approved|rejected),
+reviewed_by, period_granted_start, period_granted_end
+```
+
+### Table `platform_ai_settings` (admin) — déjà partiellement géré via secrets
+```
+id, provider (lovable|openai|gemini), model_code,
+input_cost_per_1k_cents, output_cost_per_1k_cents,
+image_cost_cents, video_cost_per_sec_cents,
+active, default_for_plan (free|pro|max)
+```
+
+RLS : user voit son propre abonnement/usage ; admin gère plans + settings + paiements.
+
+## 3. Server Functions
+
+`src/lib/subscriptions.functions.ts` :
+- `getMyPlan()` → plan + usage courant + % restant
+- `requestPlanUpgrade({ planCode, paymentMethod, proofUrl })` → crée `subscription_payments` pending
+- `cancelSubscription()` → flag cancel_at_period_end
+- `adminApprovePayment(id)` → met à jour `user_subscriptions`, étend période
+- `adminListPayments(filters)`
+- `adminUpsertPlan(plan)` / `adminUpsertAiSetting(setting)`
+
+`src/lib/ai-quota.ts` (helper serveur, pas un serverFn) :
+- `assertQuota(userId, { tokens?, images?, videoSec? })` → throw 402-like si dépassé
+- `recordUsage(userId, payload)` → INSERT log + UPDATE counter atomic
+- `getAllowedModels(userId)` → liste selon plan
+- Reset auto si `period_end < now()` (lazy reset à chaque check)
+
+**Intégration dans serverFns existantes** : chaque appel IA (`generateCopy`, `enhanceProductImage`, `ai-prescription`, futurs vidéos) :
+```ts
+await assertQuota(userId, { images: 3 });
+const model = await pickModel(userId, 'image');
+// ... appel IA ...
+await recordUsage(userId, { feature, model, image_count: 3, cost_estimate_cents });
+```
+
+## 4. UI utilisateur
+
+### `/billing` (nouvelle route `_authenticated/billing.tsx`)
+- Card "Mon plan actuel" : nom, prochain renouvellement, bouton "Changer de plan"
+- 3 cards comparatives Free / Pro / Max avec features et CTA "Passer à Pro/Max"
+- Barres de progression : Texte (X/Y tokens), Images (X/Y), Vidéos (X/Y sec) — composant `<QuotaBar>` (Progress de shadcn)
+- Historique paiements + statut (pending/approved/rejected)
+
+### Dialogue d'upgrade
+- Choix méthode paiement (virement / sur place)
+- Upload preuve de virement → bucket `subscription-proofs` (privé)
+- Toast "En attente de validation admin"
+
+### Lien dans `/profile`
+- Bouton "Mon abonnement & quotas" → `/billing` (FR/AR)
+- Badge plan actuel à côté du nom
+
+### Garde-fou global
+- Composant `<QuotaGuard feature="image">` qui désactive le bouton "Générer" + tooltip "Quota atteint, passer à Pro"
+- Toast d'erreur 402 → CTA "Voir les plans"
+
+## 5. UI Admin
+
+### `/admin/plans` (nouvelle route)
+- CRUD `subscription_plans` (prix, quotas, modèles autorisés)
+- Toggle actif
+
+### `/admin/ai-settings` (nouvelle route)
+- CRUD `platform_ai_settings` : modèles disponibles, coûts, modèle par défaut par plan
+- Lecture de la consommation globale (graphique par jour/feature)
+
+### `/admin/subscriptions` (nouvelle route)
+- Liste paiements en attente → Approve/Reject + extension période
+- Liste abonnements actifs, recherche par user, override manuel (offrir Pro gratuit)
+- Stats : MRR estimé, répartition Free/Pro/Max
+
+## 6. Sélection automatique du modèle
+
+`pickModel(userId, kind: 'text'|'image'|'video')` :
+- Lit `allowed_models` du plan
+- Lit `default_for_plan` dans `platform_ai_settings`
+- Retourne le meilleur modèle autorisé (ex: Free → `gemini-2.5-flash-lite`, Pro → `gemini-3-flash-preview`, Max → `gemini-3.1-pro-preview` / `gpt-5`)
+- Permet à l'admin de basculer un modèle sans redéploiement
+
+## 7. Ordre d'exécution
+
+1. **Migration** : tables `subscription_plans`, `user_subscriptions`, `ai_usage_counters`, `ai_usage_logs`, `subscription_payments`, `platform_ai_settings`, bucket `subscription-proofs`, RLS, trigger auto-free.
+2. **Seed** : 3 plans (free, pro, max) + 4-5 settings IA initiaux.
+3. **Helper `ai-quota.ts`** + `subscriptions.functions.ts`.
+4. **Intégration quotas** dans `storefronts.functions.ts` (generateCopy, enhanceProductImage) et `ai-prescription.functions.ts`.
+5. **Route `/billing`** + composants `QuotaBar`, `PlanCard`, `UpgradeDialog`.
+6. **Lien dans `/profile`** (FR/AR) + badge plan.
+7. **Routes admin** `/admin/plans`, `/admin/ai-settings`, `/admin/subscriptions`.
+8. **i18n** : clés FR/AR pour billing, quotas, plans.
+9. **QuotaGuard** appliqué aux boutons IA existants.
+
+## 8. Points à confirmer
+
+- **Prix DZD proposés** (2 500 / 8 000) ou autres montants ?
+- **Activer Stripe maintenant** ou rester sur virement+sur-place (cohérent avec storefronts) ?
+- **Quotas suggérés** dans le tableau §1 OK ou à ajuster ?
+- **Reset des compteurs** : strict mensuel (date d'abonnement) ou calendaire (1er du mois) ?
+
