@@ -2458,6 +2458,285 @@ export type Database = {
           },
         ]
       }
+      storefront_ai_logs: {
+        Row: {
+          created_at: string
+          duration_ms: number | null
+          id: string
+          kind: string
+          model: string | null
+          owner_id: string
+          prompt: Json | null
+          response: Json | null
+          storefront_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          duration_ms?: number | null
+          id?: string
+          kind: string
+          model?: string | null
+          owner_id: string
+          prompt?: Json | null
+          response?: Json | null
+          storefront_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          duration_ms?: number | null
+          id?: string
+          kind?: string
+          model?: string | null
+          owner_id?: string
+          prompt?: Json | null
+          response?: Json | null
+          storefront_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storefront_ai_logs_storefront_id_fkey"
+            columns: ["storefront_id"]
+            isOneToOne: false
+            referencedRelation: "storefronts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      storefront_orders: {
+        Row: {
+          buyer_email: string | null
+          buyer_id: string | null
+          buyer_name: string
+          buyer_phone: string
+          buyer_role: string | null
+          created_at: string
+          currency: string
+          decision_reason: string | null
+          delivery_address: string | null
+          id: string
+          notes: string | null
+          owner_id: string
+          payment_method: Database["public"]["Enums"]["storefront_payment_method"]
+          payment_proof_path: string | null
+          quantity: number
+          scheduled_at: string | null
+          service_location: string | null
+          status: Database["public"]["Enums"]["storefront_order_status"]
+          storefront_id: string
+          stripe_payment_intent: string | null
+          stripe_session_id: string | null
+          total_cents: number
+          unit_price_cents: number
+          updated_at: string
+        }
+        Insert: {
+          buyer_email?: string | null
+          buyer_id?: string | null
+          buyer_name: string
+          buyer_phone: string
+          buyer_role?: string | null
+          created_at?: string
+          currency?: string
+          decision_reason?: string | null
+          delivery_address?: string | null
+          id?: string
+          notes?: string | null
+          owner_id: string
+          payment_method?: Database["public"]["Enums"]["storefront_payment_method"]
+          payment_proof_path?: string | null
+          quantity?: number
+          scheduled_at?: string | null
+          service_location?: string | null
+          status?: Database["public"]["Enums"]["storefront_order_status"]
+          storefront_id: string
+          stripe_payment_intent?: string | null
+          stripe_session_id?: string | null
+          total_cents: number
+          unit_price_cents: number
+          updated_at?: string
+        }
+        Update: {
+          buyer_email?: string | null
+          buyer_id?: string | null
+          buyer_name?: string
+          buyer_phone?: string
+          buyer_role?: string | null
+          created_at?: string
+          currency?: string
+          decision_reason?: string | null
+          delivery_address?: string | null
+          id?: string
+          notes?: string | null
+          owner_id?: string
+          payment_method?: Database["public"]["Enums"]["storefront_payment_method"]
+          payment_proof_path?: string | null
+          quantity?: number
+          scheduled_at?: string | null
+          service_location?: string | null
+          status?: Database["public"]["Enums"]["storefront_order_status"]
+          storefront_id?: string
+          stripe_payment_intent?: string | null
+          stripe_session_id?: string | null
+          total_cents?: number
+          unit_price_cents?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storefront_orders_storefront_id_fkey"
+            columns: ["storefront_id"]
+            isOneToOne: false
+            referencedRelation: "storefronts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      storefront_reviews: {
+        Row: {
+          approved: boolean
+          comment: string | null
+          created_at: string
+          id: string
+          rating: number
+          reviewer_id: string
+          storefront_id: string
+        }
+        Insert: {
+          approved?: boolean
+          comment?: string | null
+          created_at?: string
+          id?: string
+          rating: number
+          reviewer_id: string
+          storefront_id: string
+        }
+        Update: {
+          approved?: boolean
+          comment?: string | null
+          created_at?: string
+          id?: string
+          rating?: number
+          reviewer_id?: string
+          storefront_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storefront_reviews_storefront_id_fkey"
+            columns: ["storefront_id"]
+            isOneToOne: false
+            referencedRelation: "storefronts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      storefronts: {
+        Row: {
+          ai_brief: Json
+          audience: string[]
+          availability: string
+          bank_details: Json | null
+          benefits: Json
+          compare_at_cents: number | null
+          created_at: string
+          currency: string
+          description_md: string | null
+          faq: Json
+          featured: boolean
+          gallery: Json
+          hero_image_url: string | null
+          id: string
+          kind: Database["public"]["Enums"]["storefront_kind"]
+          orders_count: number
+          owner_id: string
+          owner_role: string
+          payment_methods: Database["public"]["Enums"]["storefront_payment_method"][]
+          price_cents: number
+          seo: Json
+          service_duration_minutes: number | null
+          service_location: string | null
+          slug: string
+          status: Database["public"]["Enums"]["storefront_status"]
+          stock: number | null
+          subtitle: string | null
+          template: string
+          theme: Json
+          title: string
+          updated_at: string
+          video_url: string | null
+          views_count: number
+        }
+        Insert: {
+          ai_brief?: Json
+          audience?: string[]
+          availability?: string
+          bank_details?: Json | null
+          benefits?: Json
+          compare_at_cents?: number | null
+          created_at?: string
+          currency?: string
+          description_md?: string | null
+          faq?: Json
+          featured?: boolean
+          gallery?: Json
+          hero_image_url?: string | null
+          id?: string
+          kind: Database["public"]["Enums"]["storefront_kind"]
+          orders_count?: number
+          owner_id: string
+          owner_role: string
+          payment_methods?: Database["public"]["Enums"]["storefront_payment_method"][]
+          price_cents?: number
+          seo?: Json
+          service_duration_minutes?: number | null
+          service_location?: string | null
+          slug: string
+          status?: Database["public"]["Enums"]["storefront_status"]
+          stock?: number | null
+          subtitle?: string | null
+          template?: string
+          theme?: Json
+          title: string
+          updated_at?: string
+          video_url?: string | null
+          views_count?: number
+        }
+        Update: {
+          ai_brief?: Json
+          audience?: string[]
+          availability?: string
+          bank_details?: Json | null
+          benefits?: Json
+          compare_at_cents?: number | null
+          created_at?: string
+          currency?: string
+          description_md?: string | null
+          faq?: Json
+          featured?: boolean
+          gallery?: Json
+          hero_image_url?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["storefront_kind"]
+          orders_count?: number
+          owner_id?: string
+          owner_role?: string
+          payment_methods?: Database["public"]["Enums"]["storefront_payment_method"][]
+          price_cents?: number
+          seo?: Json
+          service_duration_minutes?: number | null
+          service_location?: string | null
+          slug?: string
+          status?: Database["public"]["Enums"]["storefront_status"]
+          stock?: number | null
+          subtitle?: string | null
+          template?: string
+          theme?: Json
+          title?: string
+          updated_at?: string
+          video_url?: string | null
+          views_count?: number
+        }
+        Relationships: []
+      }
       supplier_order_items: {
         Row: {
           created_at: string
@@ -3048,6 +3327,16 @@ export type Database = {
         | "supplier"
         | "platform_admin"
       clinic_member_role: "super_admin" | "admin" | "manager" | "staff"
+      storefront_kind: "product" | "service"
+      storefront_order_status:
+        | "pending"
+        | "confirmed"
+        | "paid"
+        | "fulfilled"
+        | "cancelled"
+        | "refunded"
+      storefront_payment_method: "on_site" | "bank_transfer" | "stripe"
+      storefront_status: "draft" | "published" | "archived" | "suspended"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -3185,6 +3474,17 @@ export const Constants = {
         "platform_admin",
       ],
       clinic_member_role: ["super_admin", "admin", "manager", "staff"],
+      storefront_kind: ["product", "service"],
+      storefront_order_status: [
+        "pending",
+        "confirmed",
+        "paid",
+        "fulfilled",
+        "cancelled",
+        "refunded",
+      ],
+      storefront_payment_method: ["on_site", "bank_transfer", "stripe"],
+      storefront_status: ["draft", "published", "archived", "suspended"],
     },
   },
 } as const
