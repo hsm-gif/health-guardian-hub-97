@@ -80,7 +80,7 @@ function ProfilePage() {
       const { data } = await supabase
         .from("profiles")
         .select(
-          "full_name, phone, phone_country_code, specialty, clinic_name, clinic_address, country, city, region, website, bio, years_experience, avatar_url, specialties, equipment, certifications, products, services, languages, accept_messages",
+          "full_name, phone, phone_country_code, specialty, clinic_name, clinic_address, country, city, region, website, bio, years_experience, avatar_url, specialties, equipment, certifications, products, services, languages, accept_messages, verified_badge",
         )
         .eq("id", user.id)
         .maybeSingle();
