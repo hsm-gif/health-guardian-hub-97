@@ -21,6 +21,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UIdRouteImport } from './routes/u.$id'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
+import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as DisplaySlugRouteImport } from './routes/display.$slug'
@@ -122,6 +123,11 @@ const UIdRoute = UIdRouteImport.update({
 const ShopSlugRoute = ShopSlugRouteImport.update({
   id: '/shop/$slug',
   path: '/shop/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PSlugRoute = PSlugRouteImport.update({
+  id: '/p/$slug',
+  path: '/p/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LegalTermsRoute = LegalTermsRouteImport.update({
@@ -389,6 +395,7 @@ export interface FileRoutesByFullPath {
   '/display/$slug': typeof DisplaySlugRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/p/$slug': typeof PSlugRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRoute
   '/admin/ads': typeof AuthenticatedAdminAdsRoute
@@ -445,6 +452,7 @@ export interface FileRoutesByTo {
   '/display/$slug': typeof DisplaySlugRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/p/$slug': typeof PSlugRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRoute
   '/admin/ads': typeof AuthenticatedAdminAdsRoute
@@ -503,6 +511,7 @@ export interface FileRoutesById {
   '/display/$slug': typeof DisplaySlugRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/p/$slug': typeof PSlugRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRoute
   '/_authenticated/admin/ads': typeof AuthenticatedAdminAdsRoute
@@ -561,6 +570,7 @@ export interface FileRouteTypes {
     | '/display/$slug'
     | '/legal/privacy'
     | '/legal/terms'
+    | '/p/$slug'
     | '/shop/$slug'
     | '/u/$id'
     | '/admin/ads'
@@ -617,6 +627,7 @@ export interface FileRouteTypes {
     | '/display/$slug'
     | '/legal/privacy'
     | '/legal/terms'
+    | '/p/$slug'
     | '/shop/$slug'
     | '/u/$id'
     | '/admin/ads'
@@ -674,6 +685,7 @@ export interface FileRouteTypes {
     | '/display/$slug'
     | '/legal/privacy'
     | '/legal/terms'
+    | '/p/$slug'
     | '/shop/$slug'
     | '/u/$id'
     | '/_authenticated/admin/ads'
@@ -718,6 +730,7 @@ export interface RootRouteChildren {
   DisplaySlugRoute: typeof DisplaySlugRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalTermsRoute: typeof LegalTermsRoute
+  PSlugRoute: typeof PSlugRoute
   ShopSlugRoute: typeof ShopSlugRoute
   UIdRoute: typeof UIdRoute
 }
@@ -806,6 +819,13 @@ declare module '@tanstack/react-router' {
       path: '/shop/$slug'
       fullPath: '/shop/$slug'
       preLoaderRoute: typeof ShopSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/p/$slug': {
+      id: '/p/$slug'
+      path: '/p/$slug'
+      fullPath: '/p/$slug'
+      preLoaderRoute: typeof PSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/legal/terms': {
@@ -1227,6 +1247,7 @@ const rootRouteChildren: RootRouteChildren = {
   DisplaySlugRoute: DisplaySlugRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalTermsRoute: LegalTermsRoute,
+  PSlugRoute: PSlugRoute,
   ShopSlugRoute: ShopSlugRoute,
   UIdRoute: UIdRoute,
 }
