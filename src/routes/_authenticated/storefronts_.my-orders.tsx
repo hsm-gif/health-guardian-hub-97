@@ -7,7 +7,7 @@ import { Loader2, Package } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { listOrdersForBuyer } from "@/lib/storefronts.functions";
 
-export const Route = createFileRoute("/_authenticated/storefronts/my-orders")({
+export const Route = createFileRoute("/_authenticated/storefronts_/my-orders")({
   component: BuyerOrdersPage,
 });
 
