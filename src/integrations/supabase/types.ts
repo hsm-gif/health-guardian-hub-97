@@ -14,6 +14,198 @@ export type Database = {
   }
   public: {
     Tables: {
+      ad_clicks: {
+        Row: {
+          ad_id: string
+          clicked_at: string
+          id: string
+          impression_id: string | null
+          link_url: string | null
+          user_id: string | null
+        }
+        Insert: {
+          ad_id: string
+          clicked_at?: string
+          id?: string
+          impression_id?: string | null
+          link_url?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          ad_id?: string
+          clicked_at?: string
+          id?: string
+          impression_id?: string | null
+          link_url?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_clicks_impression_id_fkey"
+            columns: ["impression_id"]
+            isOneToOne: false
+            referencedRelation: "ad_impressions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_impressions: {
+        Row: {
+          ad_id: string
+          ad_kind: string
+          click_at: string | null
+          id: string
+          session_id: string | null
+          shown_at: string
+          surface: string
+          user_id: string | null
+          was_clicked: boolean
+        }
+        Insert: {
+          ad_id: string
+          ad_kind?: string
+          click_at?: string | null
+          id?: string
+          session_id?: string | null
+          shown_at?: string
+          surface?: string
+          user_id?: string | null
+          was_clicked?: boolean
+        }
+        Update: {
+          ad_id?: string
+          ad_kind?: string
+          click_at?: string | null
+          id?: string
+          session_id?: string | null
+          shown_at?: string
+          surface?: string
+          user_id?: string | null
+          was_clicked?: boolean
+        }
+        Relationships: []
+      }
+      ad_orders: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          package_id: string | null
+          paid_at: string | null
+          payment_proof_path: string | null
+          platform_ad_id: string | null
+          provider: string
+          provider_ref: string | null
+          reviewer_id: string | null
+          reviewer_notes: string | null
+          sponsored_post_id: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          package_id?: string | null
+          paid_at?: string | null
+          payment_proof_path?: string | null
+          platform_ad_id?: string | null
+          provider?: string
+          provider_ref?: string | null
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          sponsored_post_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          package_id?: string | null
+          paid_at?: string | null
+          payment_proof_path?: string | null
+          platform_ad_id?: string | null
+          provider?: string
+          provider_ref?: string | null
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          sponsored_post_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_orders_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "ad_packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_orders_platform_ad_id_fkey"
+            columns: ["platform_ad_id"]
+            isOneToOne: false
+            referencedRelation: "platform_ads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_orders_sponsored_post_id_fkey"
+            columns: ["sponsored_post_id"]
+            isOneToOne: false
+            referencedRelation: "sponsored_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_packages: {
+        Row: {
+          active: boolean
+          created_at: string
+          currency: string
+          description: string | null
+          duration_days: number
+          id: string
+          impressions: number
+          name: string
+          price: number
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          currency?: string
+          description?: string | null
+          duration_days?: number
+          id?: string
+          impressions?: number
+          name: string
+          price?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          currency?: string
+          description?: string | null
+          duration_days?: number
+          id?: string
+          impressions?: number
+          name?: string
+          price?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       admin_actions: {
         Row: {
           action: string
@@ -1440,46 +1632,88 @@ export type Database = {
       platform_ads: {
         Row: {
           active: boolean
+          ad_type: string
+          cost_per_click: number
+          cost_per_view: number
           created_at: string
           created_by: string
+          daily_budget: number | null
           description: string | null
+          display_seconds: number
           ends_at: string | null
           id: string
           link_url: string | null
           media_type: string
           media_url: string
+          priority: number
+          sponsored_post_id: string | null
           starts_at: string | null
+          status: string
+          target_cities: string[]
+          target_interests: string[]
+          target_keywords: string[]
+          target_roles: string[]
+          target_specialties: string[]
           title: string
+          total_budget: number | null
           updated_at: string
           weight: number
         }
         Insert: {
           active?: boolean
+          ad_type?: string
+          cost_per_click?: number
+          cost_per_view?: number
           created_at?: string
           created_by: string
+          daily_budget?: number | null
           description?: string | null
+          display_seconds?: number
           ends_at?: string | null
           id?: string
           link_url?: string | null
           media_type?: string
           media_url: string
+          priority?: number
+          sponsored_post_id?: string | null
           starts_at?: string | null
+          status?: string
+          target_cities?: string[]
+          target_interests?: string[]
+          target_keywords?: string[]
+          target_roles?: string[]
+          target_specialties?: string[]
           title: string
+          total_budget?: number | null
           updated_at?: string
           weight?: number
         }
         Update: {
           active?: boolean
+          ad_type?: string
+          cost_per_click?: number
+          cost_per_view?: number
           created_at?: string
           created_by?: string
+          daily_budget?: number | null
           description?: string | null
+          display_seconds?: number
           ends_at?: string | null
           id?: string
           link_url?: string | null
           media_type?: string
           media_url?: string
+          priority?: number
+          sponsored_post_id?: string | null
           starts_at?: string | null
+          status?: string
+          target_cities?: string[]
+          target_interests?: string[]
+          target_keywords?: string[]
+          target_roles?: string[]
+          target_specialties?: string[]
           title?: string
+          total_budget?: number | null
           updated_at?: string
           weight?: number
         }
@@ -2147,6 +2381,83 @@ export type Database = {
           },
         ]
       }
+      sponsored_posts: {
+        Row: {
+          budget_amount: number
+          clicks: number
+          created_at: string
+          currency: string
+          ends_at: string | null
+          id: string
+          impressions_paid: number
+          impressions_served: number
+          owner_id: string
+          package_id: string | null
+          post_id: string
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewer_id: string | null
+          starts_at: string | null
+          status: string
+          target_cities: string[]
+          target_keywords: string[]
+          target_roles: string[]
+          updated_at: string
+        }
+        Insert: {
+          budget_amount?: number
+          clicks?: number
+          created_at?: string
+          currency?: string
+          ends_at?: string | null
+          id?: string
+          impressions_paid?: number
+          impressions_served?: number
+          owner_id: string
+          package_id?: string | null
+          post_id: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          starts_at?: string | null
+          status?: string
+          target_cities?: string[]
+          target_keywords?: string[]
+          target_roles?: string[]
+          updated_at?: string
+        }
+        Update: {
+          budget_amount?: number
+          clicks?: number
+          created_at?: string
+          currency?: string
+          ends_at?: string | null
+          id?: string
+          impressions_paid?: number
+          impressions_served?: number
+          owner_id?: string
+          package_id?: string | null
+          post_id?: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          starts_at?: string | null
+          status?: string
+          target_cities?: string[]
+          target_keywords?: string[]
+          target_roles?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sponsored_posts_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "ad_packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       supplier_order_items: {
         Row: {
           created_at: string
@@ -2416,6 +2727,36 @@ export type Database = {
         }
         Relationships: []
       }
+      user_interest_profile: {
+        Row: {
+          interests: Json
+          last_searches: string[]
+          last_viewed_posts: string[]
+          personalization_enabled: boolean
+          top_specialties: string[]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          interests?: Json
+          last_searches?: string[]
+          last_viewed_posts?: string[]
+          personalization_enabled?: boolean
+          top_specialties?: string[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          interests?: Json
+          last_searches?: string[]
+          last_viewed_posts?: string[]
+          personalization_enabled?: boolean
+          top_specialties?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -2512,6 +2853,87 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      waiting_room_playlist_items: {
+        Row: {
+          ad_id: string
+          created_at: string
+          duration_seconds: number
+          id: string
+          playlist_id: string
+          position: number
+        }
+        Insert: {
+          ad_id: string
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          playlist_id: string
+          position?: number
+        }
+        Update: {
+          ad_id?: string
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          playlist_id?: string
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "waiting_room_playlist_items_ad_id_fkey"
+            columns: ["ad_id"]
+            isOneToOne: false
+            referencedRelation: "platform_ads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waiting_room_playlist_items_playlist_id_fkey"
+            columns: ["playlist_id"]
+            isOneToOne: false
+            referencedRelation: "waiting_room_playlists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      waiting_room_playlists: {
+        Row: {
+          active: boolean
+          clinic_id: string | null
+          created_at: string
+          created_by: string
+          id: string
+          loop: boolean
+          name: string
+          slug: string | null
+          transition: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          clinic_id?: string | null
+          created_at?: string
+          created_by: string
+          id?: string
+          loop?: boolean
+          name: string
+          slug?: string | null
+          transition?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          clinic_id?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          loop?: boolean
+          name?: string
+          slug?: string | null
+          transition?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       waiting_room_queue: {
         Row: {
