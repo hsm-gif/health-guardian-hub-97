@@ -48,8 +48,8 @@ const PLAN_ICONS: Record<string, typeof Sparkles> = {
 };
 
 function BillingPage() {
-  const { language } = useI18n();
-  const ar = language === "ar";
+  const { lang } = useI18n();
+  const ar = lang === "ar";
   const qc = useQueryClient();
   const getMyPlanFn = useServerFn(getMyPlan);
   const listPlansFn = useServerFn(listPlans);
