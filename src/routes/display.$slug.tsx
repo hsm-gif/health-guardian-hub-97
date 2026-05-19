@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
+import { AdsCarousel } from "@/components/ads/AdsCarousel";
 
 export const Route = createFileRoute("/display/$slug")({
   component: WaitingRoomDisplay,
@@ -15,21 +16,11 @@ type Queue = {
   status: string;
   called_at: string | null;
 };
-type Ad = {
-  id: string;
-  title: string;
-  description: string | null;
-  media_url: string;
-  media_type: string;
-  link_url: string | null;
-};
 
 function WaitingRoomDisplay() {
   const { slug } = Route.useParams();
   const [clinic, setClinic] = useState<Clinic | null>(null);
   const [queue, setQueue] = useState<Queue[]>([]);
-  const [ads, setAds] = useState<Ad[]>([]);
-  const [adIdx, setAdIdx] = useState(0);
   const [now, setNow] = useState(new Date());
   const [loading, setLoading] = useState(true);
 
@@ -38,11 +29,7 @@ function WaitingRoomDisplay() {
     return () => clearInterval(t);
   }, []);
 
-  useEffect(() => {
-    if (ads.length < 2) return;
-    const t = setInterval(() => setAdIdx((i) => (i + 1) % ads.length), 8000);
-    return () => clearInterval(t);
-  }, [ads.length]);
+
 
   useEffect(() => {
     let channel: ReturnType<typeof supabase.channel> | null = null;
