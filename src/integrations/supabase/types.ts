@@ -269,6 +269,78 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_usage_counters: {
+        Row: {
+          image_count_used: number
+          period_end: string
+          period_start: string
+          text_tokens_used: number
+          updated_at: string
+          user_id: string
+          video_seconds_used: number
+        }
+        Insert: {
+          image_count_used?: number
+          period_end: string
+          period_start: string
+          text_tokens_used?: number
+          updated_at?: string
+          user_id: string
+          video_seconds_used?: number
+        }
+        Update: {
+          image_count_used?: number
+          period_end?: string
+          period_start?: string
+          text_tokens_used?: number
+          updated_at?: string
+          user_id?: string
+          video_seconds_used?: number
+        }
+        Relationships: []
+      }
+      ai_usage_logs: {
+        Row: {
+          cost_estimate_cents: number
+          created_at: string
+          feature: string
+          id: string
+          image_count: number
+          metadata: Json
+          model: string | null
+          tokens_in: number
+          tokens_out: number
+          user_id: string
+          video_seconds: number
+        }
+        Insert: {
+          cost_estimate_cents?: number
+          created_at?: string
+          feature: string
+          id?: string
+          image_count?: number
+          metadata?: Json
+          model?: string | null
+          tokens_in?: number
+          tokens_out?: number
+          user_id: string
+          video_seconds?: number
+        }
+        Update: {
+          cost_estimate_cents?: number
+          created_at?: string
+          feature?: string
+          id?: string
+          image_count?: number
+          metadata?: Json
+          model?: string | null
+          tokens_in?: number
+          tokens_out?: number
+          user_id?: string
+          video_seconds?: number
+        }
+        Relationships: []
+      }
       appointments: {
         Row: {
           created_at: string
@@ -1719,6 +1791,57 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_ai_settings: {
+        Row: {
+          active: boolean
+          created_at: string
+          default_for_plan: string | null
+          display_name: string | null
+          id: string
+          image_cost_cents: number | null
+          input_cost_per_1k_cents: number | null
+          kind: string
+          model_code: string
+          output_cost_per_1k_cents: number | null
+          provider: string
+          sort_order: number
+          updated_at: string
+          video_cost_per_sec_cents: number | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          default_for_plan?: string | null
+          display_name?: string | null
+          id?: string
+          image_cost_cents?: number | null
+          input_cost_per_1k_cents?: number | null
+          kind?: string
+          model_code: string
+          output_cost_per_1k_cents?: number | null
+          provider: string
+          sort_order?: number
+          updated_at?: string
+          video_cost_per_sec_cents?: number | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          default_for_plan?: string | null
+          display_name?: string | null
+          id?: string
+          image_cost_cents?: number | null
+          input_cost_per_1k_cents?: number | null
+          kind?: string
+          model_code?: string
+          output_cost_per_1k_cents?: number | null
+          provider?: string
+          sort_order?: number
+          updated_at?: string
+          video_cost_per_sec_cents?: number | null
+        }
+        Relationships: []
+      }
       post_reactions: {
         Row: {
           created_at: string
@@ -2737,6 +2860,131 @@ export type Database = {
         }
         Relationships: []
       }
+      subscription_payments: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          id: string
+          notes: string | null
+          payment_method: string
+          period_granted_end: string | null
+          period_granted_start: string | null
+          plan_code: string
+          proof_url: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          currency?: string
+          id?: string
+          notes?: string | null
+          payment_method: string
+          period_granted_end?: string | null
+          period_granted_start?: string | null
+          plan_code: string
+          proof_url?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          notes?: string | null
+          payment_method?: string
+          period_granted_end?: string | null
+          period_granted_start?: string | null
+          plan_code?: string
+          proof_url?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_payments_plan_code_fkey"
+            columns: ["plan_code"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      subscription_plans: {
+        Row: {
+          active: boolean
+          allowed_models: string[]
+          code: string
+          created_at: string
+          currency: string
+          description: string | null
+          description_ar: string | null
+          features: Json
+          id: string
+          image_count_monthly: number | null
+          max_storefronts: number | null
+          name: string
+          name_ar: string | null
+          price_cents: number
+          sort_order: number
+          text_tokens_monthly: number | null
+          updated_at: string
+          video_seconds_monthly: number | null
+        }
+        Insert: {
+          active?: boolean
+          allowed_models?: string[]
+          code: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          description_ar?: string | null
+          features?: Json
+          id?: string
+          image_count_monthly?: number | null
+          max_storefronts?: number | null
+          name: string
+          name_ar?: string | null
+          price_cents?: number
+          sort_order?: number
+          text_tokens_monthly?: number | null
+          updated_at?: string
+          video_seconds_monthly?: number | null
+        }
+        Update: {
+          active?: boolean
+          allowed_models?: string[]
+          code?: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          description_ar?: string | null
+          features?: Json
+          id?: string
+          image_count_monthly?: number | null
+          max_storefronts?: number | null
+          name?: string
+          name_ar?: string | null
+          price_cents?: number
+          sort_order?: number
+          text_tokens_monthly?: number | null
+          updated_at?: string
+          video_seconds_monthly?: number | null
+        }
+        Relationships: []
+      }
       supplier_order_items: {
         Row: {
           created_at: string
@@ -3056,6 +3304,56 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      user_subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean
+          created_at: string
+          current_period_end: string
+          current_period_start: string
+          id: string
+          last_payment_proof_url: string | null
+          payment_method: string | null
+          plan_code: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string
+          current_period_start?: string
+          id?: string
+          last_payment_proof_url?: string | null
+          payment_method?: string | null
+          plan_code?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string
+          current_period_start?: string
+          id?: string
+          last_payment_proof_url?: string | null
+          payment_method?: string | null
+          plan_code?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_subscriptions_plan_code_fkey"
+            columns: ["plan_code"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
+            referencedColumns: ["code"]
+          },
+        ]
       }
       verification_audit_log: {
         Row: {
