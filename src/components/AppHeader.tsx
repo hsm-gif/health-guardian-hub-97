@@ -396,6 +396,11 @@ export function AppHeader() {
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
+                    <Link to="/verification">
+                      <BadgeCheck className="h-4 w-4" /> Vérification
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
                     <Link to="/notifications">
                       <Bell className="h-4 w-4" /> Notifications
                     </Link>
