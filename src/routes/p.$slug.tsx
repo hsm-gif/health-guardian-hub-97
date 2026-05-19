@@ -20,7 +20,7 @@ type Data = Awaited<ReturnType<typeof getStorefrontBySlug>>;
 function PublicStorefrontPage() {
   const { slug } = Route.useParams();
   const get = useServerFn(getStorefrontBySlug);
-  const nav = useNavigate();
+  
   const [data, setData] = useState<Data | null>(null);
   const [loading, setLoading] = useState(true);
 
