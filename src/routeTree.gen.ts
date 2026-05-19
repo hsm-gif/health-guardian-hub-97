@@ -38,6 +38,8 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedChangePasswordRouteImport } from './routes/_authenticated/change-password'
 import { Route as AuthenticatedCartRouteImport } from './routes/_authenticated/cart'
 import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authenticated/appointments'
+import { Route as AuthenticatedShopIndexRouteImport } from './routes/_authenticated/shop.index'
+import { Route as AuthenticatedLabIndexRouteImport } from './routes/_authenticated/lab.index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedSuppliersOrdersRouteImport } from './routes/_authenticated/suppliers.orders'
 import { Route as AuthenticatedShopManageRouteImport } from './routes/_authenticated/shop.manage'
@@ -205,6 +207,16 @@ const AuthenticatedAppointmentsRoute =
     path: '/appointments',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedShopIndexRoute = AuthenticatedShopIndexRouteImport.update({
+  id: '/shop/',
+  path: '/shop/',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedLabIndexRoute = AuthenticatedLabIndexRouteImport.update({
+  id: '/lab/',
+  path: '/lab/',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
@@ -362,6 +374,8 @@ export interface FileRoutesByFullPath {
   '/shop/manage': typeof AuthenticatedShopManageRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/lab/': typeof AuthenticatedLabIndexRoute
+  '/shop/': typeof AuthenticatedShopIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -411,6 +425,8 @@ export interface FileRoutesByTo {
   '/shop/manage': typeof AuthenticatedShopManageRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/lab': typeof AuthenticatedLabIndexRoute
+  '/shop': typeof AuthenticatedShopIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -462,6 +478,8 @@ export interface FileRoutesById {
   '/_authenticated/shop/manage': typeof AuthenticatedShopManageRoute
   '/_authenticated/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/lab/': typeof AuthenticatedLabIndexRoute
+  '/_authenticated/shop/': typeof AuthenticatedShopIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -513,6 +531,8 @@ export interface FileRouteTypes {
     | '/shop/manage'
     | '/suppliers/orders'
     | '/admin/'
+    | '/lab/'
+    | '/shop/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -562,6 +582,8 @@ export interface FileRouteTypes {
     | '/shop/manage'
     | '/suppliers/orders'
     | '/admin'
+    | '/lab'
+    | '/shop'
   id:
     | '__root__'
     | '/'
@@ -612,6 +634,8 @@ export interface FileRouteTypes {
     | '/_authenticated/shop/manage'
     | '/_authenticated/suppliers/orders'
     | '/_authenticated/admin/'
+    | '/_authenticated/lab/'
+    | '/_authenticated/shop/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -839,6 +863,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppointmentsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/shop/': {
+      id: '/_authenticated/shop/'
+      path: '/shop'
+      fullPath: '/shop/'
+      preLoaderRoute: typeof AuthenticatedShopIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/lab/': {
+      id: '/_authenticated/lab/'
+      path: '/lab'
+      fullPath: '/lab/'
+      preLoaderRoute: typeof AuthenticatedLabIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/admin'
@@ -1020,6 +1058,8 @@ interface AuthenticatedRouteChildren {
   AuthenticatedSettingsPrescriptionRoute: typeof AuthenticatedSettingsPrescriptionRoute
   AuthenticatedShopManageRoute: typeof AuthenticatedShopManageRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+  AuthenticatedLabIndexRoute: typeof AuthenticatedLabIndexRoute
+  AuthenticatedShopIndexRoute: typeof AuthenticatedShopIndexRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -1054,6 +1094,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
     AuthenticatedSettingsPrescriptionRoute,
   AuthenticatedShopManageRoute: AuthenticatedShopManageRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+  AuthenticatedLabIndexRoute: AuthenticatedLabIndexRoute,
+  AuthenticatedShopIndexRoute: AuthenticatedShopIndexRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

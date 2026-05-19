@@ -20,7 +20,7 @@ function ShopHome() {
       const { data } = await supabase
         .from("suppliers")
         .select("id")
-        .eq("user_id", user.id);
+        .eq("owner_id", user.id);
       return (data ?? []).map((s: any) => s.id);
     },
     enabled: !!user,

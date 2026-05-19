@@ -60,7 +60,7 @@ function Dashboard() {
           supabase
             .from("inventory_alerts")
             .select("id", { count: "exact", head: true })
-            .eq("resolved", false),
+            .eq("acknowledged", false),
         ]);
       const queueWaiting = (queueRows ?? []).filter(
         (q: any) => q.status === "waiting" || q.status === "called",
@@ -136,7 +136,7 @@ function Dashboard() {
           label={isAdmin ? "Alertes stock" : "Services en attente"}
           value={isAdmin ? (kpis?.alerts ?? 0) : pendingServices}
           icon={AlertTriangle}
-          accent={(isAdmin ? kpis?.alerts : pendingServices) > 0}
+          accent={((isAdmin ? kpis?.alerts : pendingServices) ?? 0) > 0}
         />
       </div>
 
