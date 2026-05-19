@@ -109,6 +109,8 @@ function SocialFeedPage() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [openComments, setOpenComments] = useState<Record<string, boolean>>({});
+  const [sponsorPostId, setSponsorPostId] = useState<string | null>(null);
+  const canSponsor = roles.some((r) => ["doctor", "clinic_admin", "lab_technician", "supplier"].includes(r));
 
   const postsQuery = useQuery({
     queryKey: ["social_posts"],
