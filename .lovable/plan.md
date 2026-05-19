@@ -1,122 +1,165 @@
 
-# Plan — Vérification d'identité & badge bleu
+# Plan — Système publicitaire (type Facebook)
 
-## 1. Principes
+## 1. État actuel
 
-- Inspiration : Twitter/Meta verified — un **badge bleu** sur le profil après vérification d'identité.
-- **Médecin** : ne peut **pas accéder aux dossiers patients** tant que son identité (documents + visage) n'est pas vérifiée. Compte créé = statut `pending`, accès limité à `/verification` et `/profile`.
-- **Autres rôles** (patient, laboratoire, fournisseur, clinic_admin) : accès normal dès l'inscription. Vérification **optionnelle** pour obtenir le badge bleu, mais **face match obligatoire** s'ils la demandent.
-- **Admin plateforme** : page dédiée pour réviser les demandes, avec pré-analyse IA (OCR + comparaison visage/document) qui pré-classe `auto_approved / needs_review / auto_rejected`.
+- Table `platform_ads` existante (admin only): `title, description, media_url, link_url, active, weight, starts_at, ends_at`.
+- Page admin `/admin/ads` permet déjà de créer/lister des annonces basiques.
+- Page publique `display.$slug` (salle d'attente) et `clinic.queue` existent — point d'intégration du carrousel.
+- Réseau social interne (`social.tsx`) avec des publications → cible naturelle pour la sponsorisation.
 
-## 2. Modèle de données (migration)
+## 2. Objectifs
 
-```text
-profiles
-  + verification_status  text  default 'unverified'
-       -- unverified | pending | in_review | verified | rejected
-  + verified_at          timestamptz
-  + verified_badge       boolean default false
+1. **Ciblage intelligent** : afficher les bonnes pubs au bon utilisateur selon ses recherches, posts consultés, spécialité, rôle, localisation.
+2. **Sponsorisation de publications** par tout utilisateur après paiement (boost d'un post `social_posts`).
+3. **Carrousel d'attente** : l'admin compose une playlist d'annonces qui défilent en continu (image/vidéo, durée, ordre, mode plein écran) sur `/display/:slug`.
 
-identity_verifications  (nouvelle table)
-  id, user_id, role_at_submission, status
-  id_document_type        (cni | passport | medical_license | business_license)
-  id_document_front_url   (storage: verification-docs, privé)
-  id_document_back_url
-  selfie_url              (privé)
-  liveness_video_url      (privé, optionnel)
-  face_match_score        numeric    -- 0..1, calculé par l'IA
-  ocr_extracted           jsonb      -- nom, n°, date de naissance extraits
-  ai_recommendation       text       -- approve | review | reject
-  ai_reasoning            text
-  reviewer_id             uuid
-  reviewer_notes          text
-  rejection_reason        text
-  submitted_at, reviewed_at, expires_at
+## 3. Modèle de données (migration)
 
-verification_audit_log
-  id, verification_id, actor_id, action, details jsonb, created_at
+### Extension `platform_ads`
+```
++ ad_type          text  default 'platform'   -- platform | sponsored_post | waiting_room
++ target_roles     text[] default '{}'        -- ['doctor','patient',...]  vide = tous
++ target_specialties text[] default '{}'
++ target_cities    text[] default '{}'
++ target_keywords  text[] default '{}'        -- alimenté par IA ou admin
++ target_interests text[] default '{}'        -- catégories dérivées (cardio, pédiatrie...)
++ display_seconds  integer default 8          -- pour carrousel
++ priority         integer default 0          -- carrousel ordering
++ daily_budget     numeric                    -- optionnel (sponsorisé)
++ total_budget     numeric
++ cost_per_view    numeric default 0
++ cost_per_click   numeric default 0
++ status           text default 'active'      -- draft | pending_review | active | paused | exhausted | rejected
 ```
 
-RLS :
-- L'utilisateur voit/insère **uniquement ses propres** vérifications.
-- `platform_admin` voit/modifie tout.
-- Documents stockés dans un **bucket privé** `verification-docs` avec policies par `user_id` dans le préfixe du chemin.
+### Nouvelles tables
 
-## 3. Logique d'accès (gardes)
+```
+sponsored_posts                 -- demandes de boost
+  id, post_id (→ social_posts), owner_id (user), package_id,
+  status (draft|pending_payment|pending_review|active|paused|finished|rejected),
+  budget_amount, currency, impressions_paid, impressions_served, clicks,
+  target_roles[], target_cities[], target_keywords[],
+  starts_at, ends_at, rejection_reason, created_at, updated_at
 
-Mise à jour de `src/routes/_authenticated.tsx` :
+ad_packages                     -- forfaits configurés par l'admin
+  id, name, description, duration_days, impressions, price, currency, active
 
-```text
-si roles.includes('doctor') ET profile.verification_status != 'verified'
-  → autoriser uniquement : /verification, /profile, /messages, /change-password
-  → toute autre route médecin redirige vers /verification avec bannière explicative
+ad_orders                       -- paiements
+  id, user_id, sponsored_post_id | platform_ad_id, package_id,
+  amount, currency, status (pending|paid|refunded|failed),
+  provider, provider_ref, paid_at, created_at
+
+ad_impressions                  -- log léger pour ciblage & facturation
+  id, ad_id, ad_kind (platform|sponsored), user_id (nullable), surface
+  (feed|waiting_room|sidebar|search), session_id, shown_at,
+  was_clicked bool, click_at
+
+ad_clicks                       -- détail clics
+  id, impression_id, ad_id, user_id, link_url, clicked_at
+
+user_interest_profile           -- vecteur d'intérêts dérivé IA
+  user_id PK, interests jsonb (keyword→score), top_specialties text[],
+  last_searches text[], last_viewed_posts uuid[], updated_at
+
+waiting_room_playlists          -- carrousels par clinique / écran
+  id, clinic_id (nullable = global), slug, name, transition (fade|slide),
+  loop bool default true, active bool, created_by, created_at
+
+waiting_room_playlist_items
+  id, playlist_id, ad_id, position, duration_seconds
 ```
 
-Pour les autres rôles : pas de blocage, mais bannière "Obtenir le badge bleu" sur dashboard tant que `verified_badge = false`.
+### RLS
+- `platform_ads`, `ad_packages`, `waiting_room_playlists*` : géré par `platform_admin`; lecture publique des actifs.
+- `sponsored_posts` : propriétaire (insert/update tant que `draft|pending_payment`) ; admin (review/approve/reject); lecture publique des `active`.
+- `ad_orders` : propriétaire en lecture, insert via server function.
+- `ad_impressions`, `ad_clicks` : insert ouvert authenticated, lecture admin + propriétaire de l'annonce.
+- `user_interest_profile` : self-only, mise à jour par server fn.
 
-## 4. Parcours utilisateur
+## 4. Ciblage IA
 
-### A. Soumission (`/verification`)
-Wizard en 4 étapes :
-1. **Type de document** (CNI / passeport / licence médicale obligatoire pour médecin).
-2. **Capture documents** — upload depuis fichier OU caméra mobile (input `capture="environment"`).
-3. **Selfie + liveness** — capture via `getUserMedia` ; pour les médecins, court enregistrement (tourner la tête) ; pour les autres demandant le badge, simple selfie.
-4. **Récap & soumission** → statut `pending`, déclenche la pré-analyse IA.
+Server function `src/lib/ads.functions.ts` :
 
-### B. Analyse IA (server function)
-`src/lib/verification.functions.ts` — `runVerificationAi(verificationId)` :
-- OCR du document via **Lovable AI Gateway** (modèle vision `google/gemini-2.5-pro` ou `google/gemini-3-flash-preview`).
-- Extraction : nom, prénom, date de naissance, n° pièce.
-- Comparaison **document ↔ selfie** : prompt vision multimodal renvoyant `face_match_score` + `ai_recommendation` structuré (`Output.object` de l'AI SDK).
-- Vérification cohérence nom OCR ↔ `profiles.full_name`.
-- Règles :
-  - score ≥ 0.85 + noms concordants + doc lisible → `ai_recommendation = approve` (toujours revu par admin pour les médecins).
-  - score 0.6–0.85 ou incohérence mineure → `needs_review`.
-  - score < 0.6 ou doc illisible → `reject` proposé.
-- Stocke résultat + raisonnement dans `ai_reasoning`.
+- **`recordSignal`** : appelé sur recherche, ouverture de post, visite profil médecin/clinique → enrichit `user_interest_profile` (debounced, server-side).
+- **`refreshInterests(userId)`** : appel batch IA via Lovable AI Gateway (`google/gemini-2.5-flash`) qui transforme `last_searches + last_viewed_posts.titles` en `{interests: {keyword: score}, top_specialties: []}`. Output structuré Zod.
+- **`pickAdsFor({surface, count})`** : sélectionne les annonces actives selon :
+  1. matching `target_roles ∩ user.roles`, `target_cities`, `target_specialties`.
+  2. score = Σ (interest[kw] * 1) pour kw ∈ `target_keywords` + `weight` admin + `priority`.
+  3. fallback rotation pondérée si aucun signal.
+  4. budget restant > 0 si sponsorisé.
+- **Cache** côté client (TanStack Query, staleTime 60 s) + log impression à l'affichage.
 
-### C. Console admin (`/admin/verifications`)
-Nouvelle route `src/routes/_authenticated/admin.verifications.tsx` :
-- File d'attente filtrable (pending / in_review / approved / rejected, par rôle).
-- Détail : documents (signed URLs temporaires), selfie, score IA, OCR extrait, recommandation, historique.
-- Actions : **Approuver** / **Rejeter (avec motif)** / **Demander un complément**.
-- À l'approbation → `profiles.verification_status = 'verified'`, `verified_badge = true`, notification à l'utilisateur, accès débloqué pour les médecins.
-- Audit log de chaque action.
+## 5. Sponsorisation de publications (parcours utilisateur)
 
-### D. Affichage badge
-- Composant `<VerifiedBadge />` (icône check bleue) ajouté à côté du nom dans : `profile.tsx`, `u.$id.tsx`, `social.tsx` (posts/commentaires), `clinic.$slug.tsx`, en-tête `AppHeader`.
+Sur chaque carte de `social.tsx` (propriétaire uniquement) → bouton **"Sponsoriser"** :
+1. Modal : choix d'un `ad_package` (3 forfaits par défaut), ciblage léger (rôles, villes), durée, aperçu coût.
+2. Création d'un `sponsored_post` `draft` + `ad_order` `pending`.
+3. Paiement via l'intégration Lovable Payments (Stripe — à proposer si le user accepte ; sinon mode "validation manuelle admin"). Hook/webhook → `ad_order.status='paid'` → `sponsored_post.status='pending_review'`.
+4. Admin valide depuis **`/admin/ads/sponsored`** (file de modération) → `active`, dates et `impressions_paid` calculés.
+5. Le post sponsorisé est mixé dans le feed via `pickAdsFor({surface:'feed'})` (badge "Sponsorisé").
+6. Décompte temps réel des impressions/clics ; passage `finished` quand budget épuisé.
 
-## 5. Stockage & sécurité
+## 6. Carrousel "Salle d'attente"
 
-- Bucket `verification-docs` **privé**, chemin `{user_id}/{verification_id}/{front|back|selfie|liveness}.jpg`.
-- URLs signées (5 min) générées côté serveur pour l'admin.
-- Les fichiers ne sont **jamais** servis aux autres utilisateurs.
-- Purge auto après 90 jours suivant approbation/rejet (cron pg_cron).
+- Route admin **`/admin/ads/waiting-room`** : CRUD playlists, drag-and-drop des items, choix de transition, durée par item, prévisualisation plein écran.
+- Composant `<AdsCarousel playlistId surface="waiting_room" />` :
+  - Charge la playlist + items (image/video).
+  - Boucle infinie, transitions fade/slide (CSS).
+  - Préchargement de l'item suivant.
+  - Vidéos en `autoplay muted loop` ; pour images `display_seconds` par item.
+  - Log impression à chaque rotation via `recordImpression`.
+- Intégration dans `display.$slug.tsx` (clinique) en plein écran et `clinic.queue.tsx` (panneau latéral).
+- Repli : si aucune playlist active pour la clinique → playlist `global`.
 
-## 6. Navigation
+## 7. Console admin
 
-- `AppHeader.tsx` : ajouter lien "Vérification" pour médecins non vérifiés (bannière rouge persistante).
-- `admin.index.tsx` : nouvelle tuile "Vérifications d'identité" avec badge du nombre en attente.
+Nouvel index `/admin/ads` (refacto) avec onglets :
+- **Annonces plateforme** (existant, enrichi : ciblage, statistiques).
+- **Posts sponsorisés** : file `pending_review`, détails, approuver/rejeter, voir KPI.
+- **Forfaits** : CRUD `ad_packages`.
+- **Salle d'attente** : playlists + items.
+- **Statistiques** : impressions, CTR, top annonces (lecture sur `ad_impressions`).
 
-## 7. Détails techniques
+Tuile dans `admin.index.tsx` avec compteur de sponsos en attente.
 
-| Élément | Implémentation |
-|---|---|
-| Backend | `createServerFn` dans `src/lib/verification.functions.ts` (submit, listMine, adminList, adminDecision, getSignedUrl) |
-| IA | Lovable AI Gateway, `google/gemini-2.5-pro` (vision), sortie structurée via `Output.object` Zod |
-| Caméra | `navigator.mediaDevices.getUserMedia` + `<input type="file" capture>` en fallback mobile |
-| Liveness | Capture vidéo 3 s (consignes : "tournez la tête"), envoyée à l'IA pour détecter mouvement |
-| RLS | Owner = self, admin = `platform_admin` |
-| Stockage | Bucket privé `verification-docs` |
-| Notifications | Insert dans `notifications` à chaque transition de statut |
+## 8. Surfaces d'affichage
 
-## 8. Ordre d'exécution
+| Surface | Source | Composant |
+|---|---|---|
+| Feed social | `pickAdsFor('feed')` toutes les N posts | `<SponsoredCard />` injecté dans `social.tsx` |
+| Sidebar dashboard | `pickAdsFor('sidebar', 1)` | `<AdSlot />` |
+| Recherche / résultats | `pickAdsFor('search', 1)` keywords = requête | `<AdSlot />` |
+| Salle d'attente | Playlist | `<AdsCarousel />` |
 
-1. Migration BDD (table, colonnes profile, bucket + policies, enum statut).
-2. Server functions `verification.functions.ts` (+ wiring `attachSupabaseAuth` si manquant).
-3. Page `/verification` (wizard utilisateur).
-4. Garde médecin dans `_authenticated.tsx`.
-5. Console `/admin/verifications` + tuile dans `admin.index.tsx`.
-6. Composant `<VerifiedBadge />` + intégration profils/social.
-7. Bannières contextuelles dans dashboards.
-8. Job IA + tests sur les 3 chemins (approve / review / reject).
+## 9. Paiement
+
+- Si l'utilisateur l'accepte : activer **Lovable Payments (Stripe)** (`enable_stripe_payments`) + créer 3 produits `ad_packages`. Webhook `/api/public/ads-webhook` met `ad_order.status='paid'`.
+- Sinon mode "preuve de virement" : upload reçu → admin valide manuellement.
+
+## 10. Sécurité & vie privée
+
+- `user_interest_profile` strictement self ; jamais exposé.
+- IA ne reçoit que titres/recherches anonymisés (pas d'email, pas de téléphone).
+- Bannière "Pourquoi cette pub ?" expliquant les critères de ciblage.
+- Toggle "Désactiver la personnalisation" dans `/profile` → fallback rotation neutre.
+- Rate-limit serveur sur `recordSignal` et `recordImpression`.
+
+## 11. Ordre d'exécution
+
+1. Migration BDD (extension `platform_ads` + nouvelles tables + RLS).
+2. Server functions `ads.functions.ts` (`pickAdsFor`, `recordSignal`, `recordImpression`, `recordClick`, `refreshInterests`, sponsor CRUD, admin actions).
+3. Composants `<AdSlot />`, `<SponsoredCard />`, `<AdsCarousel />`.
+4. Console admin (onglets ads / sponsored / packages / waiting-room / stats).
+5. Bouton "Sponsoriser" + wizard sur `social.tsx`.
+6. Intégration paiement (au choix utilisateur).
+7. Intégration carrousel dans `display.$slug` et `clinic.queue`.
+8. Toggle privacy + bannière "Pourquoi cette pub".
+9. Job IA `refreshInterests` (cron pg_cron quotidien + déclenchement on-demand).
+
+## 12. Questions ouvertes (à confirmer après approbation du plan)
+
+- Activer Lovable Payments (Stripe) maintenant, ou démarrer en mode "validation manuelle" ?
+- Devise et fourchette de prix des forfaits par défaut (DZD ? EUR ?) ?
+- Doit-on permettre aux cliniques (et pas seulement aux médecins) de sponsoriser ?
