@@ -9,10 +9,11 @@ import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
 export type AppRole =
-  | "admin"
+  | "platform_admin"
   | "clinic_admin"
   | "moderator"
   | "doctor"
+  | "assistant"
   | "user"
   | "patient"
   | "lab_technician"
@@ -25,6 +26,13 @@ type AuthCtx = {
   roles: AppRole[];
   primaryRole: AppRole | null;
   mustChangePassword: boolean;
+  // Convenience role helpers — prefer these over roles.includes(...)
+  isPlatformAdmin: boolean;
+  isClinicAdmin: boolean;
+  isDoctor: boolean;
+  isLab: boolean;
+  isSupplier: boolean;
+  isPatient: boolean;
   refreshRoles: () => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -32,8 +40,11 @@ type AuthCtx = {
 const AuthContext = createContext<AuthCtx | null>(null);
 
 function pickPrimary(roles: AppRole[]): AppRole | null {
+  if (roles.includes("platform_admin")) return "platform_admin";
   if (roles.includes("clinic_admin")) return "clinic_admin";
   if (roles.includes("doctor")) return "doctor";
+  if (roles.includes("lab_technician")) return "lab_technician";
+  if (roles.includes("supplier")) return "supplier";
   if (roles.includes("patient")) return "patient";
   return roles[0] ?? null;
 }
@@ -100,6 +111,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         roles,
         primaryRole: pickPrimary(roles),
         mustChangePassword,
+        isPlatformAdmin: roles.includes("platform_admin"),
+        isClinicAdmin: roles.includes("clinic_admin"),
+        isDoctor: roles.includes("doctor"),
+        isLab: roles.includes("lab_technician"),
+        isSupplier: roles.includes("supplier"),
+        isPatient: roles.includes("patient"),
         refreshRoles,
         signOut,
       }}
