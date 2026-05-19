@@ -143,6 +143,7 @@ export function AppHeader() {
     // Plateforme : back-office uniquement (peut aussi voir le reste si autres rôles)
     navItems.push(
       { to: "/admin", label: "Admin plateforme", icon: ShieldCheck },
+      { to: "/admin/verifications", label: "Vérifications", icon: BadgeCheck },
     );
   }
   if (isClinicAdmin) {
