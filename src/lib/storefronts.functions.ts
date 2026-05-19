@@ -453,13 +453,19 @@ export const enhanceProductImage = createServerFn({ method: "POST" })
       variants.push(pub.publicUrl);
     }
 
+    await recordUsage(context.userId, {
+      feature: "storefront_image",
+      model: imgModel,
+      image_count: variants.length,
+    });
+
     await logAi({
       ownerId: context.userId,
       storefrontId: data.storefrontId,
       kind: "enhance_image",
       prompt: { source: data.imageUrl, instructions: data.instructions, variants: data.variants },
       response: { variants },
-      model: IMAGE_MODEL,
+      model: imgModel,
       duration_ms: Date.now() - t0,
     });
 
