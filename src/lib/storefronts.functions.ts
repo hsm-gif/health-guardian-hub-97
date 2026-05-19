@@ -292,6 +292,8 @@ export const generateCopy = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
+    await assertQuota(context.userId, { tokens: 4000 });
+    const model = await pickModel(context.userId, "text", TEXT_MODEL);
     const gateway = createLovableAiGatewayProvider(apiKey);
     const t0 = Date.now();
 
