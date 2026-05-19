@@ -272,23 +272,17 @@ export const recordImpression = createServerFn({ method: "POST" })
 
     // Increment served count for sponsored
     if (data.ad_kind === "sponsored") {
-      await supabaseAdmin.rpc("increment_sponsored_served", { _id: data.ad_id }).then(
-        () => undefined,
-        async () => {
-          // Fallback when RPC doesn't exist
-          const { data: sp } = await supabaseAdmin
-            .from("sponsored_posts")
-            .select("impressions_served")
-            .eq("id", data.ad_id)
-            .single();
-          if (sp) {
-            await supabaseAdmin
-              .from("sponsored_posts")
-              .update({ impressions_served: (sp.impressions_served as number) + 1 })
-              .eq("id", data.ad_id);
-          }
-        },
-      );
+      const { data: sp } = await supabaseAdmin
+        .from("sponsored_posts")
+        .select("impressions_served")
+        .eq("id", data.ad_id)
+        .single();
+      if (sp) {
+        await supabaseAdmin
+          .from("sponsored_posts")
+          .update({ impressions_served: (sp.impressions_served as number) + 1 })
+          .eq("id", data.ad_id);
+      }
     }
 
     return { impression_id: imp?.id ?? null };
