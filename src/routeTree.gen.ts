@@ -26,6 +26,7 @@ import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as DisplaySlugRouteImport } from './routes/display.$slug'
 import { Route as ClinicSlugRouteImport } from './routes/clinic.$slug'
 import { Route as BookDoctorIdRouteImport } from './routes/book.$doctorId'
+import { Route as AuthenticatedVerificationRouteImport } from './routes/_authenticated/verification'
 import { Route as AuthenticatedSuppliersRouteImport } from './routes/_authenticated/suppliers'
 import { Route as AuthenticatedSocialRouteImport } from './routes/_authenticated/social'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
@@ -51,6 +52,7 @@ import { Route as AuthenticatedClinicQueueRouteImport } from './routes/_authenti
 import { Route as AuthenticatedClinicManageRouteImport } from './routes/_authenticated/clinic.manage'
 import { Route as AuthenticatedClinicInventoryRouteImport } from './routes/_authenticated/clinic.inventory'
 import { Route as AuthenticatedClinicAnalyticsRouteImport } from './routes/_authenticated/clinic.analytics'
+import { Route as AuthenticatedAdminVerificationsRouteImport } from './routes/_authenticated/admin.verifications'
 import { Route as AuthenticatedAdminSuppliersRouteImport } from './routes/_authenticated/admin.suppliers'
 import { Route as AuthenticatedAdminSmsRouteImport } from './routes/_authenticated/admin.sms'
 import { Route as AuthenticatedAdminPricingRouteImport } from './routes/_authenticated/admin.pricing'
@@ -144,6 +146,12 @@ const BookDoctorIdRoute = BookDoctorIdRouteImport.update({
   path: '/book/$doctorId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedVerificationRoute =
+  AuthenticatedVerificationRouteImport.update({
+    id: '/verification',
+    path: '/verification',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedSuppliersRoute = AuthenticatedSuppliersRouteImport.update({
   id: '/suppliers',
   path: '/suppliers',
@@ -279,6 +287,12 @@ const AuthenticatedClinicAnalyticsRoute =
     path: '/clinic/analytics',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminVerificationsRoute =
+  AuthenticatedAdminVerificationsRouteImport.update({
+    id: '/admin/verifications',
+    path: '/admin/verifications',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminSuppliersRoute =
   AuthenticatedAdminSuppliersRouteImport.update({
     id: '/admin/suppliers',
@@ -348,6 +362,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/social': typeof AuthenticatedSocialRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
+  '/verification': typeof AuthenticatedVerificationRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
@@ -363,6 +378,7 @@ export interface FileRoutesByFullPath {
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
+  '/admin/verifications': typeof AuthenticatedAdminVerificationsRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/clinic/manage': typeof AuthenticatedClinicManageRoute
@@ -399,6 +415,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/social': typeof AuthenticatedSocialRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
+  '/verification': typeof AuthenticatedVerificationRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
@@ -414,6 +431,7 @@ export interface FileRoutesByTo {
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
+  '/admin/verifications': typeof AuthenticatedAdminVerificationsRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/clinic/manage': typeof AuthenticatedClinicManageRoute
@@ -452,6 +470,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/social': typeof AuthenticatedSocialRoute
   '/_authenticated/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
+  '/_authenticated/verification': typeof AuthenticatedVerificationRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
@@ -467,6 +486,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/_authenticated/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/_authenticated/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
+  '/_authenticated/admin/verifications': typeof AuthenticatedAdminVerificationsRoute
   '/_authenticated/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/_authenticated/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/_authenticated/clinic/manage': typeof AuthenticatedClinicManageRoute
@@ -505,6 +525,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/social'
     | '/suppliers'
+    | '/verification'
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
@@ -520,6 +541,7 @@ export interface FileRouteTypes {
     | '/admin/pricing'
     | '/admin/sms'
     | '/admin/suppliers'
+    | '/admin/verifications'
     | '/clinic/analytics'
     | '/clinic/inventory'
     | '/clinic/manage'
@@ -556,6 +578,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/social'
     | '/suppliers'
+    | '/verification'
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
@@ -571,6 +594,7 @@ export interface FileRouteTypes {
     | '/admin/pricing'
     | '/admin/sms'
     | '/admin/suppliers'
+    | '/admin/verifications'
     | '/clinic/analytics'
     | '/clinic/inventory'
     | '/clinic/manage'
@@ -608,6 +632,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/social'
     | '/_authenticated/suppliers'
+    | '/_authenticated/verification'
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
@@ -623,6 +648,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/pricing'
     | '/_authenticated/admin/sms'
     | '/_authenticated/admin/suppliers'
+    | '/_authenticated/admin/verifications'
     | '/_authenticated/clinic/analytics'
     | '/_authenticated/clinic/inventory'
     | '/_authenticated/clinic/manage'
@@ -778,6 +804,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/book/$doctorId'
       preLoaderRoute: typeof BookDoctorIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/verification': {
+      id: '/_authenticated/verification'
+      path: '/verification'
+      fullPath: '/verification'
+      preLoaderRoute: typeof AuthenticatedVerificationRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/suppliers': {
       id: '/_authenticated/suppliers'
@@ -954,6 +987,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClinicAnalyticsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/verifications': {
+      id: '/_authenticated/admin/verifications'
+      path: '/admin/verifications'
+      fullPath: '/admin/verifications'
+      preLoaderRoute: typeof AuthenticatedAdminVerificationsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/suppliers': {
       id: '/_authenticated/admin/suppliers'
       path: '/admin/suppliers'
@@ -1040,6 +1080,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedSocialRoute: typeof AuthenticatedSocialRoute
   AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRouteWithChildren
+  AuthenticatedVerificationRoute: typeof AuthenticatedVerificationRoute
   AuthenticatedAdminAdsRoute: typeof AuthenticatedAdminAdsRoute
   AuthenticatedAdminBillingCodesRoute: typeof AuthenticatedAdminBillingCodesRoute
   AuthenticatedAdminDiseasesRoute: typeof AuthenticatedAdminDiseasesRoute
@@ -1048,6 +1089,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminPricingRoute: typeof AuthenticatedAdminPricingRoute
   AuthenticatedAdminSmsRoute: typeof AuthenticatedAdminSmsRoute
   AuthenticatedAdminSuppliersRoute: typeof AuthenticatedAdminSuppliersRoute
+  AuthenticatedAdminVerificationsRoute: typeof AuthenticatedAdminVerificationsRoute
   AuthenticatedClinicAnalyticsRoute: typeof AuthenticatedClinicAnalyticsRoute
   AuthenticatedClinicInventoryRoute: typeof AuthenticatedClinicInventoryRoute
   AuthenticatedClinicManageRoute: typeof AuthenticatedClinicManageRoute
@@ -1075,6 +1117,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedSocialRoute: AuthenticatedSocialRoute,
   AuthenticatedSuppliersRoute: AuthenticatedSuppliersRouteWithChildren,
+  AuthenticatedVerificationRoute: AuthenticatedVerificationRoute,
   AuthenticatedAdminAdsRoute: AuthenticatedAdminAdsRoute,
   AuthenticatedAdminBillingCodesRoute: AuthenticatedAdminBillingCodesRoute,
   AuthenticatedAdminDiseasesRoute: AuthenticatedAdminDiseasesRoute,
@@ -1083,6 +1126,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminPricingRoute: AuthenticatedAdminPricingRoute,
   AuthenticatedAdminSmsRoute: AuthenticatedAdminSmsRoute,
   AuthenticatedAdminSuppliersRoute: AuthenticatedAdminSuppliersRoute,
+  AuthenticatedAdminVerificationsRoute: AuthenticatedAdminVerificationsRoute,
   AuthenticatedClinicAnalyticsRoute: AuthenticatedClinicAnalyticsRoute,
   AuthenticatedClinicInventoryRoute: AuthenticatedClinicInventoryRoute,
   AuthenticatedClinicManageRoute: AuthenticatedClinicManageRoute,

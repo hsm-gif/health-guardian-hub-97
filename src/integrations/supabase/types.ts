@@ -856,6 +856,78 @@ export type Database = {
         }
         Relationships: []
       }
+      identity_verifications: {
+        Row: {
+          ai_reasoning: string | null
+          ai_recommendation: string | null
+          created_at: string
+          expires_at: string | null
+          face_match_score: number | null
+          id: string
+          id_document_back_path: string | null
+          id_document_front_path: string | null
+          id_document_type: string
+          liveness_video_path: string | null
+          ocr_extracted: Json | null
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewer_id: string | null
+          reviewer_notes: string | null
+          role_at_submission: string
+          selfie_path: string | null
+          status: string
+          submitted_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ai_reasoning?: string | null
+          ai_recommendation?: string | null
+          created_at?: string
+          expires_at?: string | null
+          face_match_score?: number | null
+          id?: string
+          id_document_back_path?: string | null
+          id_document_front_path?: string | null
+          id_document_type: string
+          liveness_video_path?: string | null
+          ocr_extracted?: Json | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          role_at_submission: string
+          selfie_path?: string | null
+          status?: string
+          submitted_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ai_reasoning?: string | null
+          ai_recommendation?: string | null
+          created_at?: string
+          expires_at?: string | null
+          face_match_score?: number | null
+          id?: string
+          id_document_back_path?: string | null
+          id_document_front_path?: string | null
+          id_document_type?: string
+          liveness_video_path?: string | null
+          ocr_extracted?: Json | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          role_at_submission?: string
+          selfie_path?: string | null
+          status?: string
+          submitted_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       inventory_alerts: {
         Row: {
           acknowledged: boolean
@@ -1606,6 +1678,9 @@ export type Database = {
           specialties: string[]
           specialty: string | null
           updated_at: string
+          verification_status: string
+          verified_at: string | null
+          verified_badge: boolean
           website: string | null
           years_experience: number | null
         }
@@ -1637,6 +1712,9 @@ export type Database = {
           specialties?: string[]
           specialty?: string | null
           updated_at?: string
+          verification_status?: string
+          verified_at?: string | null
+          verified_badge?: boolean
           website?: string | null
           years_experience?: number | null
         }
@@ -1668,6 +1746,9 @@ export type Database = {
           specialties?: string[]
           specialty?: string | null
           updated_at?: string
+          verification_status?: string
+          verified_at?: string | null
+          verified_badge?: boolean
           website?: string | null
           years_experience?: number | null
         }
@@ -2355,6 +2436,41 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      verification_audit_log: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          details: Json | null
+          id: string
+          verification_id: string
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          verification_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          verification_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "verification_audit_log_verification_id_fkey"
+            columns: ["verification_id"]
+            isOneToOne: false
+            referencedRelation: "identity_verifications"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       visits: {
         Row: {
