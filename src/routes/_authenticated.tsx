@@ -199,6 +199,7 @@ function AuthLayout() {
     isSupplier,
     pathname,
     navigate,
+    verificationStatus,
   ]);
 
   if (loading || !user) {
