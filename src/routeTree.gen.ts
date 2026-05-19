@@ -44,6 +44,7 @@ import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authent
 import { Route as AuthenticatedShopIndexRouteImport } from './routes/_authenticated/shop.index'
 import { Route as AuthenticatedLabIndexRouteImport } from './routes/_authenticated/lab.index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as UIdSlugRouteImport } from './routes/u.$id.$slug'
 import { Route as AuthenticatedSuppliersOrdersRouteImport } from './routes/_authenticated/suppliers.orders'
 import { Route as AuthenticatedShopManageRouteImport } from './routes/_authenticated/shop.manage'
 import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/_authenticated/settings.prescription'
@@ -245,6 +246,11 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const UIdSlugRoute = UIdSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => UIdRoute,
+} as any)
 const AuthenticatedSuppliersOrdersRoute =
   AuthenticatedSuppliersOrdersRouteImport.update({
     id: '/orders',
@@ -397,7 +403,7 @@ export interface FileRoutesByFullPath {
   '/legal/terms': typeof LegalTermsRoute
   '/p/$slug': typeof PSlugRoute
   '/shop/$slug': typeof ShopSlugRoute
-  '/u/$id': typeof UIdRoute
+  '/u/$id': typeof UIdRouteWithChildren
   '/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
@@ -418,6 +424,7 @@ export interface FileRoutesByFullPath {
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
+  '/u/$id/$slug': typeof UIdSlugRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/lab/': typeof AuthenticatedLabIndexRoute
   '/shop/': typeof AuthenticatedShopIndexRoute
@@ -454,7 +461,7 @@ export interface FileRoutesByTo {
   '/legal/terms': typeof LegalTermsRoute
   '/p/$slug': typeof PSlugRoute
   '/shop/$slug': typeof ShopSlugRoute
-  '/u/$id': typeof UIdRoute
+  '/u/$id': typeof UIdRouteWithChildren
   '/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
@@ -475,6 +482,7 @@ export interface FileRoutesByTo {
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
+  '/u/$id/$slug': typeof UIdSlugRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/lab': typeof AuthenticatedLabIndexRoute
   '/shop': typeof AuthenticatedShopIndexRoute
@@ -513,7 +521,7 @@ export interface FileRoutesById {
   '/legal/terms': typeof LegalTermsRoute
   '/p/$slug': typeof PSlugRoute
   '/shop/$slug': typeof ShopSlugRoute
-  '/u/$id': typeof UIdRoute
+  '/u/$id': typeof UIdRouteWithChildren
   '/_authenticated/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/_authenticated/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/_authenticated/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
@@ -534,6 +542,7 @@ export interface FileRoutesById {
   '/_authenticated/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/_authenticated/shop/manage': typeof AuthenticatedShopManageRoute
   '/_authenticated/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
+  '/u/$id/$slug': typeof UIdSlugRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/lab/': typeof AuthenticatedLabIndexRoute
   '/_authenticated/shop/': typeof AuthenticatedShopIndexRoute
@@ -593,6 +602,7 @@ export interface FileRouteTypes {
     | '/settings/prescription'
     | '/shop/manage'
     | '/suppliers/orders'
+    | '/u/$id/$slug'
     | '/admin/'
     | '/lab/'
     | '/shop/'
@@ -650,6 +660,7 @@ export interface FileRouteTypes {
     | '/settings/prescription'
     | '/shop/manage'
     | '/suppliers/orders'
+    | '/u/$id/$slug'
     | '/admin'
     | '/lab'
     | '/shop'
@@ -708,6 +719,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/prescription'
     | '/_authenticated/shop/manage'
     | '/_authenticated/suppliers/orders'
+    | '/u/$id/$slug'
     | '/_authenticated/admin/'
     | '/_authenticated/lab/'
     | '/_authenticated/shop/'
@@ -732,7 +744,7 @@ export interface RootRouteChildren {
   LegalTermsRoute: typeof LegalTermsRoute
   PSlugRoute: typeof PSlugRoute
   ShopSlugRoute: typeof ShopSlugRoute
-  UIdRoute: typeof UIdRoute
+  UIdRoute: typeof UIdRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -981,6 +993,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
+    }
+    '/u/$id/$slug': {
+      id: '/u/$id/$slug'
+      path: '/$slug'
+      fullPath: '/u/$id/$slug'
+      preLoaderRoute: typeof UIdSlugRouteImport
+      parentRoute: typeof UIdRoute
     }
     '/_authenticated/suppliers/orders': {
       id: '/_authenticated/suppliers/orders'
@@ -1231,6 +1250,16 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
   AuthenticatedRouteChildren,
 )
 
+interface UIdRouteChildren {
+  UIdSlugRoute: typeof UIdSlugRoute
+}
+
+const UIdRouteChildren: UIdRouteChildren = {
+  UIdSlugRoute: UIdSlugRoute,
+}
+
+const UIdRouteWithChildren = UIdRoute._addFileChildren(UIdRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
@@ -1249,8 +1278,18 @@ const rootRouteChildren: RootRouteChildren = {
   LegalTermsRoute: LegalTermsRoute,
   PSlugRoute: PSlugRoute,
   ShopSlugRoute: ShopSlugRoute,
-  UIdRoute: UIdRoute,
+  UIdRoute: UIdRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
