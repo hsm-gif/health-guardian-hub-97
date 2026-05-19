@@ -10,7 +10,7 @@ import {
   listOrdersForOwner, ownerDecideOrder, getProofSignedUrl,
 } from "@/lib/storefronts.functions";
 
-export const Route = createFileRoute("/_authenticated/storefronts/orders")({
+export const Route = createFileRoute("/_authenticated/storefronts_/orders")({
   component: OrdersPage,
 });
 
