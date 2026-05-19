@@ -20,7 +20,11 @@ import {
   MapPin,
   Package,
   Users,
+  Sparkles,
 } from "lucide-react";
+import { AdSlot } from "@/components/ads/AdSlot";
+import { SponsorPostDialog } from "@/components/ads/SponsorPostDialog";
+import React from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
