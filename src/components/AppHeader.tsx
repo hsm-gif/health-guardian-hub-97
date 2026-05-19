@@ -308,6 +308,11 @@ export function AppHeader() {
                     </Link>
                   </SheetClose>
                   <SheetClose asChild>
+                    <Link to="/verification" className="flex items-center gap-3 rounded-md px-3 py-3 text-sm hover:bg-accent">
+                      <BadgeCheck className="h-4 w-4" /> Vérification
+                    </Link>
+                  </SheetClose>
+                  <SheetClose asChild>
                     <Link to="/notifications" className="flex items-center gap-3 rounded-md px-3 py-3 text-sm hover:bg-accent">
                       <Bell className="h-4 w-4" /> Notifications
                     </Link>
