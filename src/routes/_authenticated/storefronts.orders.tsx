@@ -1,0 +1,175 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Loader2, FileText, Check, X, Truck, RotateCcw } from "lucide-react";
+import {
+  listOrdersForOwner, ownerDecideOrder, getProofSignedUrl,
+} from "@/lib/storefronts.functions";
+
+export const Route = createFileRoute("/_authenticated/storefronts/orders")({
+  component: OrdersPage,
+});
+
+type Row = Awaited<ReturnType<typeof listOrdersForOwner>>["orders"][number];
+
+const colors: Record<string, string> = {
+  pending: "bg-yellow-500",
+  confirmed: "bg-blue-500",
+  paid: "bg-emerald-500",
+  fulfilled: "bg-green-600",
+  cancelled: "bg-red-500",
+  refunded: "bg-gray-500",
+};
+
+function OrdersPage() {
+  const list = useServerFn(listOrdersForOwner);
+  const decide = useServerFn(ownerDecideOrder);
+  const proof = useServerFn(getProofSignedUrl);
+  const [orders, setOrders] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const refresh = () => {
+    setLoading(true);
+    list({})
+      .then((r) => setOrders(r.orders as Row[]))
+      .finally(() => setLoading(false));
+  };
+  useEffect(refresh, []);
+
+  const act = async (
+    id: string,
+    d: "confirm" | "mark_paid" | "fulfill" | "cancel" | "refund",
+  ) => {
+    try {
+      await decide({ data: { order_id: id, decision: d } });
+      toast.success("Mise à jour");
+      refresh();
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  const viewProof = async (id: string) => {
+    try {
+      const { url } = await proof({ data: { order_id: id } });
+      if (url) window.open(url, "_blank");
+      else toast.error("Aucune preuve");
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  if (loading)
+    return (
+      <div className="container mx-auto py-20 text-center">
+        <Loader2 className="mx-auto h-8 w-8 animate-spin" />
+      </div>
+    );
+
+  return (
+    <div className="container mx-auto max-w-4xl space-y-3 p-4">
+      <h1 className="text-2xl font-bold">Commandes reçues</h1>
+      {orders.length === 0 && (
+        <Card>
+          <CardContent className="py-12 text-center text-muted-foreground">
+            Aucune commande pour l'instant.
+          </CardContent>
+        </Card>
+      )}
+      {orders.map((o) => {
+        const sf = (o as Row & { storefronts?: { title?: string; kind?: string } }).storefronts;
+        return (
+          <Card key={o.id}>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0">
+              <div>
+                <CardTitle className="text-base">{sf?.title ?? "Boutique"}</CardTitle>
+                <p className="text-xs text-muted-foreground">
+                  {new Date(o.created_at).toLocaleString("fr-FR")}
+                </p>
+              </div>
+              <Badge className={colors[o.status] || "bg-gray-500"}>{o.status}</Badge>
+            </CardHeader>
+            <CardContent className="space-y-2 text-sm">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <span className="text-muted-foreground">Client :</span> {o.buyer_name}
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Tél :</span> {o.buyer_phone}
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Quantité :</span> {o.quantity}
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Total :</span>{" "}
+                  <span className="font-semibold">
+                    {(Number(o.total_cents) / 100).toLocaleString()} {o.currency}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Paiement :</span> {o.payment_method}
+                </div>
+                {o.scheduled_at && (
+                  <div>
+                    <span className="text-muted-foreground">RDV :</span>{" "}
+                    {new Date(o.scheduled_at).toLocaleString("fr-FR")}
+                  </div>
+                )}
+              </div>
+              {o.delivery_address && (
+                <div className="text-xs text-muted-foreground">
+                  Livraison : {o.delivery_address}
+                </div>
+              )}
+              {o.notes && <div className="text-xs italic">"{o.notes}"</div>}
+
+              <div className="flex flex-wrap gap-2 pt-2">
+                {o.payment_proof_path && (
+                  <Button size="sm" variant="outline" onClick={() => viewProof(o.id)}>
+                    <FileText className="h-4 w-4" /> Preuve
+                  </Button>
+                )}
+                {o.status === "pending" && (
+                  <>
+                    <Button size="sm" onClick={() => act(o.id, "confirm")}>
+                      <Check className="h-4 w-4" /> Confirmer
+                    </Button>
+                    <Button size="sm" variant="destructive" onClick={() => act(o.id, "cancel")}>
+                      <X className="h-4 w-4" /> Refuser
+                    </Button>
+                  </>
+                )}
+                {o.status === "confirmed" && (
+                  <>
+                    {o.payment_method !== "on_site" && (
+                      <Button size="sm" onClick={() => act(o.id, "mark_paid")}>
+                        <Check className="h-4 w-4" /> Marquer payé
+                      </Button>
+                    )}
+                    <Button size="sm" variant="outline" onClick={() => act(o.id, "fulfill")}>
+                      <Truck className="h-4 w-4" /> Honorer
+                    </Button>
+                  </>
+                )}
+                {o.status === "paid" && (
+                  <Button size="sm" variant="outline" onClick={() => act(o.id, "fulfill")}>
+                    <Truck className="h-4 w-4" /> Honorer
+                  </Button>
+                )}
+                {(o.status === "paid" || o.status === "fulfilled") && (
+                  <Button size="sm" variant="ghost" onClick={() => act(o.id, "refund")}>
+                    <RotateCcw className="h-4 w-4" /> Rembourser
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        );
+      })}
+    </div>
+  );
+}
