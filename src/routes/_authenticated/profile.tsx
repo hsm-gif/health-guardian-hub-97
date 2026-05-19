@@ -18,9 +18,11 @@ import {
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
-import { ImagePlus, X, ExternalLink, Loader2, Share2, QrCode, Copy, Download, MessageSquare } from "lucide-react";
+import { ImagePlus, X, ExternalLink, Loader2, Share2, QrCode, Copy, Download, MessageSquare, Megaphone } from "lucide-react";
 import { DoctorClinicAffiliations } from "@/components/DoctorClinicAffiliations";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { useServerFn } from "@tanstack/react-start";
+import { getAdPersonalization, setAdPersonalization, clearAdInterests } from "@/lib/ads.functions";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   component: ProfilePage,
