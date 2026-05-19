@@ -603,17 +603,18 @@ export const getPlaylist = createServerFn({ method: "POST" })
     if (!p) return { playlist: null };
     const items = ((p.waiting_room_playlist_items as Array<Record<string, unknown>>) ?? [])
       .sort((a, b) => (a.position as number) - (b.position as number));
+    type AdRow = { id: string; title: string; description: string | null; media_url: string; media_type: string; link_url: string | null };
     return {
       playlist: {
-        id: p.id,
-        name: p.name,
-        transition: p.transition,
-        loop: p.loop,
+        id: p.id as string,
+        name: p.name as string,
+        transition: p.transition as string,
+        loop: p.loop as boolean,
         items: items.map((it) => ({
           id: it.id as string,
           ad_id: it.ad_id as string,
           duration_seconds: it.duration_seconds as number,
-          ad: it.platform_ads as Record<string, unknown> | null,
+          ad: (it.platform_ads as AdRow | null) ?? null,
         })),
       },
     };
