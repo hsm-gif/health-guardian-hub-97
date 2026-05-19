@@ -535,10 +535,10 @@ export const createStorefrontOrder = createServerFn({ method: "POST" })
     // Notification to the owner
     await supabaseAdmin.from("notifications").insert({
       user_id: sf.owner_id,
-      type: "storefront_order",
+      kind: "storefront_order",
       title: "Nouvelle commande",
       body: `${data.buyer_name} — ${data.quantity} × ${(unit / 100).toLocaleString()} ${sf.currency}`,
-      data: { order_id: order.id, storefront_id: sf.id },
+      link: `/storefronts/orders`,
     }).then(() => undefined, () => undefined);
 
     return { order };
