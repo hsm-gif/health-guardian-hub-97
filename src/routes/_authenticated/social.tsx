@@ -20,7 +20,11 @@ import {
   MapPin,
   Package,
   Users,
+  Sparkles,
 } from "lucide-react";
+import { AdSlot } from "@/components/ads/AdSlot";
+import { SponsorPostDialog } from "@/components/ads/SponsorPostDialog";
+import React from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -105,6 +109,8 @@ function SocialFeedPage() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [openComments, setOpenComments] = useState<Record<string, boolean>>({});
+  const [sponsorPostId, setSponsorPostId] = useState<string | null>(null);
+  const canSponsor = roles.some((r) => ["doctor", "clinic_admin", "lab_technician", "supplier"].includes(r));
 
   const postsQuery = useQuery({
     queryKey: ["social_posts"],
@@ -563,6 +569,16 @@ function SocialFeedPage() {
                     <CheckCircle2 className="h-4 w-4" /> Mark treated
                   </Button>
                 )}
+                {canSponsor && user && post.author_id === user.id && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className={cn("h-7 text-xs text-primary", !(isDoctor && !post.treated && post.sick_severity > 0) && "ms-auto")}
+                    onClick={() => setSponsorPostId(post.id)}
+                  >
+                    <Sparkles className="h-4 w-4" /> Sponsoriser
+                  </Button>
+                )}
               </div>
 
               {/* Comments */}
@@ -623,8 +639,14 @@ function SocialFeedPage() {
           {lang === "ar" ? "لا توجد منشورات بعد." : "No posts yet — be the first."}
         </p>
       )}
+      <AdSlot surface="feed" count={1} className="my-4" />
       </div>
       <DirectorySidebar />
+      <SponsorPostDialog
+        open={!!sponsorPostId}
+        onOpenChange={(v) => !v && setSponsorPostId(null)}
+        postId={sponsorPostId ?? ""}
+      />
     </div>
   );
 }

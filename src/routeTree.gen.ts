@@ -52,6 +52,7 @@ import { Route as AuthenticatedClinicQueueRouteImport } from './routes/_authenti
 import { Route as AuthenticatedClinicManageRouteImport } from './routes/_authenticated/clinic.manage'
 import { Route as AuthenticatedClinicInventoryRouteImport } from './routes/_authenticated/clinic.inventory'
 import { Route as AuthenticatedClinicAnalyticsRouteImport } from './routes/_authenticated/clinic.analytics'
+import { Route as AuthenticatedAdsMineRouteImport } from './routes/_authenticated/ads.mine'
 import { Route as AuthenticatedAdminVerificationsRouteImport } from './routes/_authenticated/admin.verifications'
 import { Route as AuthenticatedAdminSuppliersRouteImport } from './routes/_authenticated/admin.suppliers'
 import { Route as AuthenticatedAdminSmsRouteImport } from './routes/_authenticated/admin.sms'
@@ -287,6 +288,11 @@ const AuthenticatedClinicAnalyticsRoute =
     path: '/clinic/analytics',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdsMineRoute = AuthenticatedAdsMineRouteImport.update({
+  id: '/ads/mine',
+  path: '/ads/mine',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedAdminVerificationsRoute =
   AuthenticatedAdminVerificationsRouteImport.update({
     id: '/admin/verifications',
@@ -379,6 +385,7 @@ export interface FileRoutesByFullPath {
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/admin/verifications': typeof AuthenticatedAdminVerificationsRoute
+  '/ads/mine': typeof AuthenticatedAdsMineRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/clinic/manage': typeof AuthenticatedClinicManageRoute
@@ -432,6 +439,7 @@ export interface FileRoutesByTo {
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/admin/verifications': typeof AuthenticatedAdminVerificationsRoute
+  '/ads/mine': typeof AuthenticatedAdsMineRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/clinic/manage': typeof AuthenticatedClinicManageRoute
@@ -487,6 +495,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/_authenticated/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/_authenticated/admin/verifications': typeof AuthenticatedAdminVerificationsRoute
+  '/_authenticated/ads/mine': typeof AuthenticatedAdsMineRoute
   '/_authenticated/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/_authenticated/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/_authenticated/clinic/manage': typeof AuthenticatedClinicManageRoute
@@ -542,6 +551,7 @@ export interface FileRouteTypes {
     | '/admin/sms'
     | '/admin/suppliers'
     | '/admin/verifications'
+    | '/ads/mine'
     | '/clinic/analytics'
     | '/clinic/inventory'
     | '/clinic/manage'
@@ -595,6 +605,7 @@ export interface FileRouteTypes {
     | '/admin/sms'
     | '/admin/suppliers'
     | '/admin/verifications'
+    | '/ads/mine'
     | '/clinic/analytics'
     | '/clinic/inventory'
     | '/clinic/manage'
@@ -649,6 +660,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/sms'
     | '/_authenticated/admin/suppliers'
     | '/_authenticated/admin/verifications'
+    | '/_authenticated/ads/mine'
     | '/_authenticated/clinic/analytics'
     | '/_authenticated/clinic/inventory'
     | '/_authenticated/clinic/manage'
@@ -987,6 +999,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClinicAnalyticsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/ads/mine': {
+      id: '/_authenticated/ads/mine'
+      path: '/ads/mine'
+      fullPath: '/ads/mine'
+      preLoaderRoute: typeof AuthenticatedAdsMineRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/verifications': {
       id: '/_authenticated/admin/verifications'
       path: '/admin/verifications'
@@ -1090,6 +1109,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminSmsRoute: typeof AuthenticatedAdminSmsRoute
   AuthenticatedAdminSuppliersRoute: typeof AuthenticatedAdminSuppliersRoute
   AuthenticatedAdminVerificationsRoute: typeof AuthenticatedAdminVerificationsRoute
+  AuthenticatedAdsMineRoute: typeof AuthenticatedAdsMineRoute
   AuthenticatedClinicAnalyticsRoute: typeof AuthenticatedClinicAnalyticsRoute
   AuthenticatedClinicInventoryRoute: typeof AuthenticatedClinicInventoryRoute
   AuthenticatedClinicManageRoute: typeof AuthenticatedClinicManageRoute
@@ -1127,6 +1147,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminSmsRoute: AuthenticatedAdminSmsRoute,
   AuthenticatedAdminSuppliersRoute: AuthenticatedAdminSuppliersRoute,
   AuthenticatedAdminVerificationsRoute: AuthenticatedAdminVerificationsRoute,
+  AuthenticatedAdsMineRoute: AuthenticatedAdsMineRoute,
   AuthenticatedClinicAnalyticsRoute: AuthenticatedClinicAnalyticsRoute,
   AuthenticatedClinicInventoryRoute: AuthenticatedClinicInventoryRoute,
   AuthenticatedClinicManageRoute: AuthenticatedClinicManageRoute,

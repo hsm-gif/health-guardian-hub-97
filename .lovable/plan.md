@@ -1,165 +1,86 @@
+# Plan — Finalisation du système publicitaire
 
-# Plan — Système publicitaire (type Facebook)
+Le backend (tables, RLS, server functions IA, composants `AdSlot` / `AdsCarousel`) est déjà en place. Il reste à connecter l'UI côté admin, côté annonceur et côté lecteur.
 
-## 1. État actuel
+## 1. Console admin — `/admin/ads` refondue en onglets
 
-- Table `platform_ads` existante (admin only): `title, description, media_url, link_url, active, weight, starts_at, ends_at`.
-- Page admin `/admin/ads` permet déjà de créer/lister des annonces basiques.
-- Page publique `display.$slug` (salle d'attente) et `clinic.queue` existent — point d'intégration du carrousel.
-- Réseau social interne (`social.tsx`) avec des publications → cible naturelle pour la sponsorisation.
+Refactor de `src/routes/_authenticated/admin.ads.tsx` avec 5 onglets :
 
-## 2. Objectifs
+- **Publicités plateforme** : CRUD des `platform_ads` (ciblage rôles/villes/spécialités/mots-clés, budget, priorité, statut, upload image/vidéo).
+- **Posts sponsorisés** : file des `sponsored_posts` en attente — aperçu du post, ciblage demandé, forfait, preuve de paiement → boutons Approuver / Rejeter / Demander modif (appelle `adminDecideSponsored`).
+- **Forfaits** : CRUD `ad_packages` (nom, durée, impressions, prix DZD, actif).
+- **Salles d'attente** : CRUD `waiting_room_playlists` + items (drag-and-drop ordre, durée/slide, transitions, autoplay) ; assignation à une clinique.
+- **Statistiques** : impressions / clics / CTR par annonce, top annonceurs, budget consommé, graphiques (recharts déjà installé).
 
-1. **Ciblage intelligent** : afficher les bonnes pubs au bon utilisateur selon ses recherches, posts consultés, spécialité, rôle, localisation.
-2. **Sponsorisation de publications** par tout utilisateur après paiement (boost d'un post `social_posts`).
-3. **Carrousel d'attente** : l'admin compose une playlist d'annonces qui défilent en continu (image/vidéo, durée, ordre, mode plein écran) sur `/display/:slug`.
+Ajout d'une tuile sur `admin.index.tsx` avec compteur de sponsos en attente.
 
-## 3. Modèle de données (migration)
+## 2. Parcours annonceur — Sponsoriser un post
 
-### Extension `platform_ads`
+- Bouton "Sponsoriser" sur chaque carte de `src/routes/_authenticated/social.tsx` (visible uniquement si l'auteur = user courant **et** rôle ∈ {doctor, clinic_owner, lab_technician, supplier}).
+- Modal `SponsorPostDialog` :
+  1. Choix du forfait (`ad_packages` actifs, prix DZD).
+  2. Ciblage : rôles, villes, spécialités, mots-clés (chips).
+  3. Récap (durée, impressions, prix).
+  4. Choix paiement : **Stripe** (bouton "Payer maintenant" → checkout) **ou** **virement** (upload preuve dans bucket privé `ads-payment-proofs` + RIB affiché).
+  5. Soumission → `startSponsorship` crée `sponsored_post` (`draft`) + `ad_order` (`pending`).
+- Page `_authenticated/ads.mine.tsx` : liste des sponsos du user (statut, impressions consommées, lien vers commande).
+
+## 3. Paiements
+
+- **Manuel (déjà supporté)** : preuve de virement → admin valide → `ad_order.status = paid` + `sponsored_post.status = active`.
+- **Stripe (Lovable Payments)** : activation via le bouton dédié, création d'une session checkout dans `ads.functions.ts` (`createSponsorshipCheckout`), webhook `/api/public/stripe-ads-webhook` qui valide la signature, marque `ad_order.paid` et active le sponso automatiquement.
+
+## 4. Diffusion côté lecteur
+
+- **Feed social** : injecter `<AdSlot surface="feed" />` toutes les 4 cartes dans `social.tsx`, mélangeant `platform_ads` + `sponsored_posts` actifs via `pickAdsFor`. Badge "Sponsorisé" + popover "Pourquoi cette pub ?".
+- **Sidebar** : `<AdSlot surface="sidebar" />` sur `social.tsx` et `home`/`search` si présents.
+- **Salles d'attente** : intégrer `<AdsCarousel playlistId={...} />` dans :
+  - `src/routes/_authenticated/clinic.queue.tsx` (panneau secondaire en boucle).
+  - `src/routes/display.$slug.tsx` (plein écran, pubs entre les appels patients).
+- Tracking : `recordImpression` au mount, `recordClick` au click ; `recordSignal` sur recherches/clics post pour enrichir `user_interest_profile`.
+
+## 5. Vie privée & contrôles
+
+- Toggle "Désactiver la personnalisation publicitaire" dans `profile.tsx` → flag `user_interest_profile.opted_out` (ajout colonne dans migration légère).
+- Popover "Pourquoi cette pub ?" listant les critères matchés (rôle/ville/intérêt) sans révéler les autres users.
+
+## 6. Architecture technique
+
 ```
-+ ad_type          text  default 'platform'   -- platform | sponsored_post | waiting_room
-+ target_roles     text[] default '{}'        -- ['doctor','patient',...]  vide = tous
-+ target_specialties text[] default '{}'
-+ target_cities    text[] default '{}'
-+ target_keywords  text[] default '{}'        -- alimenté par IA ou admin
-+ target_interests text[] default '{}'        -- catégories dérivées (cardio, pédiatrie...)
-+ display_seconds  integer default 8          -- pour carrousel
-+ priority         integer default 0          -- carrousel ordering
-+ daily_budget     numeric                    -- optionnel (sponsorisé)
-+ total_budget     numeric
-+ cost_per_view    numeric default 0
-+ cost_per_click   numeric default 0
-+ status           text default 'active'      -- draft | pending_review | active | paused | exhausted | rejected
-```
-
-### Nouvelles tables
-
-```
-sponsored_posts                 -- demandes de boost
-  id, post_id (→ social_posts), owner_id (user), package_id,
-  status (draft|pending_payment|pending_review|active|paused|finished|rejected),
-  budget_amount, currency, impressions_paid, impressions_served, clicks,
-  target_roles[], target_cities[], target_keywords[],
-  starts_at, ends_at, rejection_reason, created_at, updated_at
-
-ad_packages                     -- forfaits configurés par l'admin
-  id, name, description, duration_days, impressions, price, currency, active
-
-ad_orders                       -- paiements
-  id, user_id, sponsored_post_id | platform_ad_id, package_id,
-  amount, currency, status (pending|paid|refunded|failed),
-  provider, provider_ref, paid_at, created_at
-
-ad_impressions                  -- log léger pour ciblage & facturation
-  id, ad_id, ad_kind (platform|sponsored), user_id (nullable), surface
-  (feed|waiting_room|sidebar|search), session_id, shown_at,
-  was_clicked bool, click_at
-
-ad_clicks                       -- détail clics
-  id, impression_id, ad_id, user_id, link_url, clicked_at
-
-user_interest_profile           -- vecteur d'intérêts dérivé IA
-  user_id PK, interests jsonb (keyword→score), top_specialties text[],
-  last_searches text[], last_viewed_posts uuid[], updated_at
-
-waiting_room_playlists          -- carrousels par clinique / écran
-  id, clinic_id (nullable = global), slug, name, transition (fade|slide),
-  loop bool default true, active bool, created_by, created_at
-
-waiting_room_playlist_items
-  id, playlist_id, ad_id, position, duration_seconds
+src/
+  components/ads/
+    AdSlot.tsx              (existe)
+    AdsCarousel.tsx         (existe)
+    SponsorPostDialog.tsx   (nouveau)
+    AdEditor.tsx            (nouveau — formulaire admin)
+    PlaylistEditor.tsx      (nouveau — drag-and-drop)
+  lib/
+    ads.functions.ts        (existe ; ajouter createSponsorshipCheckout)
+  routes/
+    _authenticated/
+      admin.ads.tsx              (refactor en onglets)
+      admin.ads.sponsored.tsx    (vue détaillée d'un sponso)
+      ads.mine.tsx               (nouveau)
+      social.tsx                 (intégrer AdSlot + bouton Sponsoriser)
+      clinic.queue.tsx           (intégrer AdsCarousel)
+    display.$slug.tsx            (intégrer AdsCarousel)
+    api/public/
+      stripe-ads-webhook.ts      (si Stripe activé)
 ```
 
-### RLS
-- `platform_ads`, `ad_packages`, `waiting_room_playlists*` : géré par `platform_admin`; lecture publique des actifs.
-- `sponsored_posts` : propriétaire (insert/update tant que `draft|pending_payment`) ; admin (review/approve/reject); lecture publique des `active`.
-- `ad_orders` : propriétaire en lecture, insert via server function.
-- `ad_impressions`, `ad_clicks` : insert ouvert authenticated, lecture admin + propriétaire de l'annonce.
-- `user_interest_profile` : self-only, mise à jour par server fn.
+## 7. Étapes d'exécution (ordre)
 
-## 4. Ciblage IA
+1. Migration légère : `user_interest_profile.opted_out boolean default false` + ajout colonnes manquantes éventuelles sur `waiting_room_playlist_items`.
+2. `AdEditor` + refonte `admin.ads.tsx` (onglets Publicités plateforme + Forfaits).
+3. Modération sponsos (onglet + page détail).
+4. `PlaylistEditor` + onglet Salles d'attente.
+5. `SponsorPostDialog` + bouton sur `social.tsx` + `ads.mine.tsx`.
+6. Intégration `AdSlot` dans le feed + sidebar.
+7. Intégration `AdsCarousel` dans `clinic.queue` + `display.$slug`.
+8. Stripe checkout + webhook (optionnel — uniquement si vous activez Lovable Payments maintenant).
+9. Onglet Statistiques.
+10. Toggle vie privée dans le profil.
 
-Server function `src/lib/ads.functions.ts` :
+## Question avant de démarrer
 
-- **`recordSignal`** : appelé sur recherche, ouverture de post, visite profil médecin/clinique → enrichit `user_interest_profile` (debounced, server-side).
-- **`refreshInterests(userId)`** : appel batch IA via Lovable AI Gateway (`google/gemini-2.5-flash`) qui transforme `last_searches + last_viewed_posts.titles` en `{interests: {keyword: score}, top_specialties: []}`. Output structuré Zod.
-- **`pickAdsFor({surface, count})`** : sélectionne les annonces actives selon :
-  1. matching `target_roles ∩ user.roles`, `target_cities`, `target_specialties`.
-  2. score = Σ (interest[kw] * 1) pour kw ∈ `target_keywords` + `weight` admin + `priority`.
-  3. fallback rotation pondérée si aucun signal.
-  4. budget restant > 0 si sponsorisé.
-- **Cache** côté client (TanStack Query, staleTime 60 s) + log impression à l'affichage.
-
-## 5. Sponsorisation de publications (parcours utilisateur)
-
-Sur chaque carte de `social.tsx` (propriétaire uniquement) → bouton **"Sponsoriser"** :
-1. Modal : choix d'un `ad_package` (3 forfaits par défaut), ciblage léger (rôles, villes), durée, aperçu coût.
-2. Création d'un `sponsored_post` `draft` + `ad_order` `pending`.
-3. Paiement via l'intégration Lovable Payments (Stripe — à proposer si le user accepte ; sinon mode "validation manuelle admin"). Hook/webhook → `ad_order.status='paid'` → `sponsored_post.status='pending_review'`.
-4. Admin valide depuis **`/admin/ads/sponsored`** (file de modération) → `active`, dates et `impressions_paid` calculés.
-5. Le post sponsorisé est mixé dans le feed via `pickAdsFor({surface:'feed'})` (badge "Sponsorisé").
-6. Décompte temps réel des impressions/clics ; passage `finished` quand budget épuisé.
-
-## 6. Carrousel "Salle d'attente"
-
-- Route admin **`/admin/ads/waiting-room`** : CRUD playlists, drag-and-drop des items, choix de transition, durée par item, prévisualisation plein écran.
-- Composant `<AdsCarousel playlistId surface="waiting_room" />` :
-  - Charge la playlist + items (image/video).
-  - Boucle infinie, transitions fade/slide (CSS).
-  - Préchargement de l'item suivant.
-  - Vidéos en `autoplay muted loop` ; pour images `display_seconds` par item.
-  - Log impression à chaque rotation via `recordImpression`.
-- Intégration dans `display.$slug.tsx` (clinique) en plein écran et `clinic.queue.tsx` (panneau latéral).
-- Repli : si aucune playlist active pour la clinique → playlist `global`.
-
-## 7. Console admin
-
-Nouvel index `/admin/ads` (refacto) avec onglets :
-- **Annonces plateforme** (existant, enrichi : ciblage, statistiques).
-- **Posts sponsorisés** : file `pending_review`, détails, approuver/rejeter, voir KPI.
-- **Forfaits** : CRUD `ad_packages`.
-- **Salle d'attente** : playlists + items.
-- **Statistiques** : impressions, CTR, top annonces (lecture sur `ad_impressions`).
-
-Tuile dans `admin.index.tsx` avec compteur de sponsos en attente.
-
-## 8. Surfaces d'affichage
-
-| Surface | Source | Composant |
-|---|---|---|
-| Feed social | `pickAdsFor('feed')` toutes les N posts | `<SponsoredCard />` injecté dans `social.tsx` |
-| Sidebar dashboard | `pickAdsFor('sidebar', 1)` | `<AdSlot />` |
-| Recherche / résultats | `pickAdsFor('search', 1)` keywords = requête | `<AdSlot />` |
-| Salle d'attente | Playlist | `<AdsCarousel />` |
-
-## 9. Paiement
-
-- Si l'utilisateur l'accepte : activer **Lovable Payments (Stripe)** (`enable_stripe_payments`) + créer 3 produits `ad_packages`. Webhook `/api/public/ads-webhook` met `ad_order.status='paid'`.
-- Sinon mode "preuve de virement" : upload reçu → admin valide manuellement.
-
-## 10. Sécurité & vie privée
-
-- `user_interest_profile` strictement self ; jamais exposé.
-- IA ne reçoit que titres/recherches anonymisés (pas d'email, pas de téléphone).
-- Bannière "Pourquoi cette pub ?" expliquant les critères de ciblage.
-- Toggle "Désactiver la personnalisation" dans `/profile` → fallback rotation neutre.
-- Rate-limit serveur sur `recordSignal` et `recordImpression`.
-
-## 11. Ordre d'exécution
-
-1. Migration BDD (extension `platform_ads` + nouvelles tables + RLS).
-2. Server functions `ads.functions.ts` (`pickAdsFor`, `recordSignal`, `recordImpression`, `recordClick`, `refreshInterests`, sponsor CRUD, admin actions).
-3. Composants `<AdSlot />`, `<SponsoredCard />`, `<AdsCarousel />`.
-4. Console admin (onglets ads / sponsored / packages / waiting-room / stats).
-5. Bouton "Sponsoriser" + wizard sur `social.tsx`.
-6. Intégration paiement (au choix utilisateur).
-7. Intégration carrousel dans `display.$slug` et `clinic.queue`.
-8. Toggle privacy + bannière "Pourquoi cette pub".
-9. Job IA `refreshInterests` (cron pg_cron quotidien + déclenchement on-demand).
-
-## 12. Questions ouvertes (à confirmer après approbation du plan)
-
-- Activer Lovable Payments (Stripe) maintenant, ou démarrer en mode "validation manuelle" ?
-- Devise et fourchette de prix des forfaits par défaut (DZD ? EUR ?) ?
-- Doit-on permettre aux cliniques (et pas seulement aux médecins) de sponsoriser ?
+Activer **Lovable Payments (Stripe)** dès maintenant pour le paiement automatique des sponsos, ou rester en mode **virement manuel uniquement** pour cette itération et brancher Stripe plus tard ?

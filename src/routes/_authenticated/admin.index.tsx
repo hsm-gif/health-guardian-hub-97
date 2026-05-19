@@ -26,7 +26,7 @@ const TILES = [
   { to: "/admin/billing-codes", label: "Codes d'actes", desc: "Nomenclature & prix unitaires", icon: Code2 },
   { to: "/admin/label-templates", label: "Étiquettes labo", desc: "Modèles d'impression", icon: Tag },
   { to: "/admin/suppliers", label: "Fournisseurs", desc: "Comptes & catalogue", icon: Truck },
-  { to: "/admin/ads", label: "Publicités", desc: "Bannières plateforme", icon: Megaphone },
+  { to: "/admin/ads", label: "Régie publicitaire", desc: "Pubs, sponsos, forfaits, playlists", icon: Megaphone },
 ] as const;
 
 function AdminOverview() {
