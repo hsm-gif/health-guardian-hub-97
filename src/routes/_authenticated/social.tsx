@@ -652,7 +652,7 @@ function DirectorySidebar() {
       const { data, error } = await supabase
         .from("profiles")
         .select(
-          "id, full_name, avatar_url, specialty, region, specialties, products",
+          "id, full_name, avatar_url, specialty, region, specialties, products, verified_badge",
         )
         .in("id", ids)
         .limit(50);
