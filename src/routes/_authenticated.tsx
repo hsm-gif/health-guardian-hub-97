@@ -41,6 +41,15 @@ const SUPPLIER_ALLOWED = [
   "/change-password",
 ];
 
+const DOCTOR_UNVERIFIED_ALLOWED = [
+  "/verification",
+  "/profile",
+  "/messages",
+  "/notifications",
+  "/change-password",
+];
+
+
 
 const DOCTOR_OR_CLINIC_ADMIN_PREFIXES = [
   "/dashboard",
