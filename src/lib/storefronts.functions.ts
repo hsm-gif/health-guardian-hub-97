@@ -126,7 +126,7 @@ export const upsertStorefront = createServerFn({ method: "POST" })
       slug,
       owner_id: userId,
       owner_role,
-    };
+    } as never;
 
     if (data.id) {
       const { data: updated, error } = await supabaseAdmin
