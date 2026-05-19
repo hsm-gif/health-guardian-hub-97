@@ -1,0 +1,582 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { generateText, Output } from "ai";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
+
+const TEXT_MODEL = "google/gemini-3-flash-preview";
+const IMAGE_MODEL = "google/gemini-3.1-flash-image-preview";
+
+const PAYMENT_METHODS = ["on_site", "bank_transfer", "stripe"] as const;
+const KINDS = ["product", "service"] as const;
+const STATUSES = ["draft", "published", "archived"] as const;
+
+// ---------- helpers ----------
+function slugify(s: string) {
+  return s
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "")
+    .slice(0, 60);
+}
+
+async function logAi(args: {
+  ownerId: string;
+  storefrontId?: string;
+  kind: string;
+  prompt: unknown;
+  response: unknown;
+  model: string;
+  duration_ms: number;
+}) {
+  try {
+    await supabaseAdmin.from("storefront_ai_logs").insert({
+      owner_id: args.ownerId,
+      storefront_id: args.storefrontId ?? null,
+      kind: args.kind,
+      prompt: args.prompt as never,
+      response: args.response as never,
+      model: args.model,
+      duration_ms: args.duration_ms,
+    });
+  } catch {
+    // ignore logging errors
+  }
+}
+
+// ---------- CRUD ----------
+const StorefrontInputSchema = z.object({
+  id: z.string().uuid().optional(),
+  kind: z.enum(KINDS),
+  title: z.string().min(2).max(120),
+  subtitle: z.string().max(220).nullable().optional(),
+  description_md: z.string().max(8000).nullable().optional(),
+  benefits: z.array(z.string().max(200)).max(10).default([]),
+  faq: z.array(z.object({ q: z.string().max(220), a: z.string().max(800) })).max(10).default([]),
+  hero_image_url: z.string().url().nullable().optional(),
+  gallery: z.array(z.string().url()).max(12).default([]),
+  video_url: z.string().url().nullable().optional(),
+  template: z.enum(["classic", "bold", "clinical", "pharma", "minimal"]).default("classic"),
+  theme: z.record(z.string(), z.unknown()).default({}),
+  price_cents: z.number().int().min(0).max(100_000_000),
+  compare_at_cents: z.number().int().min(0).nullable().optional(),
+  currency: z.string().length(3).default("DZD"),
+  stock: z.number().int().min(0).nullable().optional(),
+  availability: z.enum(["in_stock", "preorder", "out_of_stock"]).default("in_stock"),
+  service_duration_minutes: z.number().int().min(5).max(600).nullable().optional(),
+  service_location: z.enum(["in_clinic", "home_visit", "online"]).nullable().optional(),
+  audience: z.array(z.enum(["patient", "doctor", "clinic", "lab"])).default([]),
+  payment_methods: z.array(z.enum(PAYMENT_METHODS)).min(1),
+  bank_details: z
+    .object({
+      bank: z.string().max(80).optional(),
+      iban: z.string().max(40).optional(),
+      account_name: z.string().max(120).optional(),
+      notes: z.string().max(300).optional(),
+    })
+    .nullable()
+    .optional(),
+  seo: z
+    .object({
+      meta_title: z.string().max(120).optional(),
+      meta_description: z.string().max(200).optional(),
+    })
+    .default({}),
+  status: z.enum(STATUSES).default("draft"),
+});
+
+export const upsertStorefront = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => StorefrontInputSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { userId } = context;
+
+    // owner role: first non-patient role, fallback patient
+    const { data: rolesRow } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId);
+    const roles = (rolesRow ?? []).map((r) => r.role as string);
+    const owner_role =
+      roles.find((r) => ["doctor", "clinic_owner", "lab_technician", "supplier"].includes(r)) ??
+      roles[0] ??
+      "patient";
+
+    // slug
+    let slug: string;
+    if (data.id) {
+      const { data: existing } = await supabaseAdmin
+        .from("storefronts")
+        .select("slug, owner_id")
+        .eq("id", data.id)
+        .maybeSingle();
+      if (!existing || existing.owner_id !== userId)
+        throw new Response("forbidden", { status: 403 });
+      slug = existing.slug;
+    } else {
+      const base = slugify(data.title) || "boutique";
+      slug = `${base}-${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    const row = {
+      ...data,
+      slug,
+      owner_id: userId,
+      owner_role,
+    };
+
+    if (data.id) {
+      const { data: updated, error } = await supabaseAdmin
+        .from("storefronts")
+        .update(row)
+        .eq("id", data.id)
+        .select("*")
+        .single();
+      if (error) throw new Error(error.message);
+      return { storefront: updated };
+    }
+
+    const { data: created, error } = await supabaseAdmin
+      .from("storefronts")
+      .insert(row)
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return { storefront: created };
+  });
+
+export const listMyStorefronts = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data } = await supabaseAdmin
+      .from("storefronts")
+      .select("*")
+      .eq("owner_id", context.userId)
+      .order("updated_at", { ascending: false });
+    return { storefronts: data ?? [] };
+  });
+
+export const getMyStorefront = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: row } = await supabaseAdmin
+      .from("storefronts")
+      .select("*")
+      .eq("id", data.id)
+      .eq("owner_id", context.userId)
+      .maybeSingle();
+    if (!row) throw new Response("not_found", { status: 404 });
+    return { storefront: row };
+  });
+
+export const deleteStorefront = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await supabaseAdmin
+      .from("storefronts")
+      .delete()
+      .eq("id", data.id)
+      .eq("owner_id", context.userId);
+    return { ok: true };
+  });
+
+// ---------- Public read ----------
+export const getStorefrontBySlug = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ slug: z.string().max(80) }).parse(d))
+  .handler(async ({ data }) => {
+    const { data: row } = await supabaseAdmin
+      .from("storefronts")
+      .select(
+        "id, owner_id, owner_role, kind, slug, title, subtitle, description_md, benefits, faq, hero_image_url, gallery, video_url, template, theme, price_cents, compare_at_cents, currency, stock, availability, service_duration_minutes, service_location, audience, payment_methods, seo, status, featured",
+      )
+      .eq("slug", data.slug)
+      .eq("status", "published")
+      .maybeSingle();
+    if (!row) return { storefront: null, owner: null, reviews: [] as Array<Record<string, unknown>> };
+
+    const [{ data: owner }, { data: reviews }] = await Promise.all([
+      supabaseAdmin
+        .from("profiles")
+        .select("id, full_name, avatar_url, city, specialty, verified_badge")
+        .eq("id", row.owner_id)
+        .maybeSingle(),
+      supabaseAdmin
+        .from("storefront_reviews")
+        .select("id, rating, comment, created_at, reviewer_id")
+        .eq("storefront_id", row.id)
+        .eq("approved", true)
+        .order("created_at", { ascending: false })
+        .limit(20),
+    ]);
+
+    // best-effort view count
+    void supabaseAdmin.rpc("noop").then(() => undefined, () => undefined);
+    await supabaseAdmin
+      .from("storefronts")
+      .update({ views_count: ((row as { views_count?: number }).views_count ?? 0) + 1 })
+      .eq("id", row.id)
+      .then(() => undefined, () => undefined);
+
+    return { storefront: row, owner, reviews: reviews ?? [] };
+  });
+
+// ---------- AI: generate copy ----------
+const GenerateCopySchema = z.object({
+  kind: z.enum(KINDS),
+  brief: z.string().min(3).max(2000),
+  audience: z.array(z.enum(["patient", "doctor", "clinic", "lab"])).default([]),
+  language: z.enum(["fr", "ar", "en"]).default("fr"),
+  storefrontId: z.string().uuid().optional(),
+});
+
+export const generateCopy = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => GenerateCopySchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const apiKey = process.env.LOVABLE_API_KEY;
+    if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
+    const gateway = createLovableAiGatewayProvider(apiKey);
+    const t0 = Date.now();
+
+    const langLabel = { fr: "français", ar: "arabe", en: "anglais" }[data.language];
+    const audienceLabel = data.audience.length
+      ? data.audience.join(", ")
+      : "grand public médical";
+
+    const system =
+      "Tu rédiges des landing pages pour une plateforme médicale algérienne (DZD). " +
+      "Reste factuel, évite les promesses thérapeutiques. " +
+      "Adapte le ton au public cible. " +
+      `Réponds en ${langLabel}.`;
+
+    const prompt =
+      `Type: ${data.kind === "product" ? "produit" : "service"}\n` +
+      `Audience: ${audienceLabel}\n` +
+      `Brief du créateur:\n${data.brief}\n\n` +
+      `Produis un titre court (max 60 caractères), un sous-titre, ` +
+      `une description en markdown (3-5 paragraphes), 4 à 6 bénéfices courts, ` +
+      `4 questions/réponses FAQ pertinentes, un libellé de bouton CTA, ` +
+      `un meta_title SEO (max 60) et meta_description (max 160).`;
+
+    const { output } = await generateText({
+      model: gateway(TEXT_MODEL),
+      system,
+      prompt,
+      output: Output.object({
+        schema: z.object({
+          title: z.string(),
+          subtitle: z.string(),
+          description_md: z.string(),
+          benefits: z.array(z.string()).min(3).max(8),
+          faq: z.array(z.object({ q: z.string(), a: z.string() })).min(2).max(8),
+          cta_label: z.string(),
+          seo: z.object({
+            meta_title: z.string(),
+            meta_description: z.string(),
+          }),
+        }),
+      }),
+    });
+
+    await logAi({
+      ownerId: context.userId,
+      storefrontId: data.storefrontId,
+      kind: "generate_copy",
+      prompt: { brief: data.brief, audience: data.audience, language: data.language },
+      response: output,
+      model: TEXT_MODEL,
+      duration_ms: Date.now() - t0,
+    });
+
+    return { copy: output };
+  });
+
+// ---------- AI: enhance product image ----------
+const EnhanceImageSchema = z.object({
+  storefrontId: z.string().uuid().optional(),
+  imageUrl: z.string().url(),
+  instructions: z.string().max(500).optional(),
+  variants: z.number().int().min(1).max(4).default(3),
+});
+
+export const enhanceProductImage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => EnhanceImageSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const apiKey = process.env.LOVABLE_API_KEY;
+    if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
+    const t0 = Date.now();
+
+    // Fetch original
+    const orig = await fetch(data.imageUrl);
+    if (!orig.ok) throw new Error("Image source unreachable");
+    const origBuf = new Uint8Array(await orig.arrayBuffer());
+    const origMime = orig.headers.get("content-type") || "image/jpeg";
+
+    // Call Lovable AI Gateway image endpoint (OpenAI-compatible chat-completions
+    // with an image modality response) — Gemini image preview supports inline
+    // base64 input and returns base64 inline image parts.
+    const b64In = Buffer.from(origBuf).toString("base64");
+    const variants: string[] = [];
+
+    for (let i = 0; i < data.variants; i++) {
+      const promptText =
+        (data.instructions || "Améliore la qualité, nettoie le fond, éclaire le produit pour un usage e-commerce médical professionnel.") +
+        (i === 0
+          ? " Hero produit centré, fond neutre clair, haute netteté."
+          : i === 1
+          ? " Mise en scène lifestyle clinique (cabinet médical lumineux)."
+          : " Mockup d'ambiance avec accessoires médicaux discrets en arrière-plan.");
+
+      const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+          "Lovable-API-Key": apiKey,
+        },
+        body: JSON.stringify({
+          model: IMAGE_MODEL,
+          modalities: ["image", "text"],
+          messages: [
+            {
+              role: "user",
+              content: [
+                { type: "text", text: promptText },
+                {
+                  type: "image_url",
+                  image_url: { url: `data:${origMime};base64,${b64In}` },
+                },
+              ],
+            },
+          ],
+        }),
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`AI image error: ${res.status} ${errText.slice(0, 200)}`);
+      }
+      const j = (await res.json()) as {
+        choices?: Array<{
+          message?: {
+            images?: Array<{ image_url?: { url?: string } }>;
+            content?: unknown;
+          };
+        }>;
+      };
+      const url = j.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+      if (!url) continue;
+
+      // url is data:image/png;base64,... — upload to storefront-media
+      const m = url.match(/^data:(.+?);base64,(.+)$/);
+      if (!m) continue;
+      const mime = m[1];
+      const ext = mime.includes("png") ? "png" : "jpg";
+      const bytes = Buffer.from(m[2], "base64");
+      const path = `${context.userId}/${Date.now()}-${i}.${ext}`;
+      const { error: upErr } = await supabaseAdmin.storage
+        .from("storefront-media")
+        .upload(path, bytes, { contentType: mime, upsert: false });
+      if (upErr) continue;
+      const { data: pub } = supabaseAdmin.storage.from("storefront-media").getPublicUrl(path);
+      variants.push(pub.publicUrl);
+    }
+
+    await logAi({
+      ownerId: context.userId,
+      storefrontId: data.storefrontId,
+      kind: "enhance_image",
+      prompt: { source: data.imageUrl, instructions: data.instructions, variants: data.variants },
+      response: { variants },
+      model: IMAGE_MODEL,
+      duration_ms: Date.now() - t0,
+    });
+
+    if (variants.length === 0) throw new Error("Aucune variante générée");
+    return { variants };
+  });
+
+// ---------- Orders ----------
+const OrderSchema = z.object({
+  storefront_id: z.string().uuid(),
+  buyer_name: z.string().min(2).max(120),
+  buyer_phone: z.string().min(6).max(30),
+  buyer_email: z.string().email().optional().nullable(),
+  delivery_address: z.string().max(400).optional().nullable(),
+  quantity: z.number().int().min(1).max(50).default(1),
+  scheduled_at: z.string().datetime().optional().nullable(),
+  service_location: z.string().max(120).optional().nullable(),
+  notes: z.string().max(600).optional().nullable(),
+  payment_method: z.enum(PAYMENT_METHODS),
+  payment_proof_path: z.string().max(300).optional().nullable(),
+});
+
+export const createStorefrontOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => OrderSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: sf, error: sfErr } = await supabaseAdmin
+      .from("storefronts")
+      .select("id, owner_id, kind, price_cents, currency, stock, payment_methods, status")
+      .eq("id", data.storefront_id)
+      .maybeSingle();
+    if (sfErr || !sf) throw new Response("not_found", { status: 404 });
+    if (sf.status !== "published") throw new Response("not_available", { status: 400 });
+    if (!(sf.payment_methods as string[]).includes(data.payment_method))
+      throw new Response("payment_not_supported", { status: 400 });
+    if (sf.kind === "product" && sf.stock !== null && sf.stock !== undefined) {
+      if ((sf.stock as number) < data.quantity)
+        throw new Response("insufficient_stock", { status: 400 });
+    }
+
+    const unit = sf.price_cents as number;
+    const total = unit * data.quantity;
+
+    // role of buyer
+    const { data: buyerRoles } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId);
+    const role = (buyerRoles ?? []).map((r) => r.role as string)[0] ?? "patient";
+
+    const status = data.payment_method === "on_site" ? "confirmed" : "pending";
+
+    const { data: order, error } = await supabaseAdmin
+      .from("storefront_orders")
+      .insert({
+        storefront_id: sf.id,
+        owner_id: sf.owner_id,
+        buyer_id: context.userId,
+        buyer_role: role,
+        buyer_name: data.buyer_name,
+        buyer_phone: data.buyer_phone,
+        buyer_email: data.buyer_email ?? null,
+        delivery_address: data.delivery_address ?? null,
+        quantity: data.quantity,
+        unit_price_cents: unit,
+        total_cents: total,
+        currency: sf.currency as string,
+        scheduled_at: data.scheduled_at ?? null,
+        service_location: data.service_location ?? null,
+        notes: data.notes ?? null,
+        payment_method: data.payment_method,
+        payment_proof_path: data.payment_proof_path ?? null,
+        status,
+      })
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+
+    // decrement stock if product on_site (confirmed immediately)
+    if (sf.kind === "product" && sf.stock !== null && sf.stock !== undefined && status === "confirmed") {
+      await supabaseAdmin
+        .from("storefronts")
+        .update({ stock: (sf.stock as number) - data.quantity, orders_count: undefined })
+        .eq("id", sf.id);
+    }
+
+    // Notification to the owner
+    await supabaseAdmin.from("notifications").insert({
+      user_id: sf.owner_id,
+      type: "storefront_order",
+      title: "Nouvelle commande",
+      body: `${data.buyer_name} — ${data.quantity} × ${(unit / 100).toLocaleString()} ${sf.currency}`,
+      data: { order_id: order.id, storefront_id: sf.id },
+    }).then(() => undefined, () => undefined);
+
+    return { order };
+  });
+
+export const listOrdersForOwner = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data } = await supabaseAdmin
+      .from("storefront_orders")
+      .select("*, storefronts:storefront_id(title, slug, kind)")
+      .eq("owner_id", context.userId)
+      .order("created_at", { ascending: false });
+    return { orders: data ?? [] };
+  });
+
+export const listOrdersForBuyer = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data } = await supabaseAdmin
+      .from("storefront_orders")
+      .select("*, storefronts:storefront_id(title, slug, kind, hero_image_url)")
+      .eq("buyer_id", context.userId)
+      .order("created_at", { ascending: false });
+    return { orders: data ?? [] };
+  });
+
+const DecideSchema = z.object({
+  order_id: z.string().uuid(),
+  decision: z.enum(["confirm", "mark_paid", "fulfill", "cancel", "refund"]),
+  reason: z.string().max(300).optional(),
+});
+
+export const ownerDecideOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => DecideSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: order } = await supabaseAdmin
+      .from("storefront_orders")
+      .select("*")
+      .eq("id", data.order_id)
+      .maybeSingle();
+    if (!order) throw new Response("not_found", { status: 404 });
+    if (order.owner_id !== context.userId) throw new Response("forbidden", { status: 403 });
+
+    const next: Record<string, string> = {
+      confirm: "confirmed",
+      mark_paid: "paid",
+      fulfill: "fulfilled",
+      cancel: "cancelled",
+      refund: "refunded",
+    };
+
+    const { data: updated, error } = await supabaseAdmin
+      .from("storefront_orders")
+      .update({ status: next[data.decision], decision_reason: data.reason ?? null })
+      .eq("id", order.id)
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+
+    // notify buyer
+    if (order.buyer_id) {
+      await supabaseAdmin.from("notifications").insert({
+        user_id: order.buyer_id,
+        type: "storefront_order_update",
+        title: `Commande ${next[data.decision]}`,
+        body: data.reason ?? `Mise à jour de votre commande`,
+        data: { order_id: order.id },
+      }).then(() => undefined, () => undefined);
+    }
+
+    return { order: updated };
+  });
+
+// ---------- Payment proof signed URL (for owner) ----------
+export const getProofSignedUrl = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ order_id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: o } = await supabaseAdmin
+      .from("storefront_orders")
+      .select("owner_id, payment_proof_path")
+      .eq("id", data.order_id)
+      .maybeSingle();
+    if (!o || o.owner_id !== context.userId || !o.payment_proof_path)
+      throw new Response("forbidden", { status: 403 });
+    const { data: signed } = await supabaseAdmin.storage
+      .from("storefront-proofs")
+      .createSignedUrl(o.payment_proof_path, 300);
+    return { url: signed?.signedUrl ?? null };
+  });
