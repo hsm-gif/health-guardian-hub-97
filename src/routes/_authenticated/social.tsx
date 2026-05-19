@@ -632,9 +632,9 @@ function DirectorySidebar() {
     queryKey: ["directory", tab],
     queryFn: async () => {
       // Doctors = users with role doctor or clinic_admin
-      // Providers = users with role lab_technician or admin
+      // Providers = users with role lab_technician or supplier
       const targetRoles =
-        tab === "doctors" ? ["doctor", "clinic_admin"] : ["lab_technician", "admin"];
+        tab === "doctors" ? ["doctor", "clinic_admin"] : ["lab_technician", "supplier"];
       const { data: roleRows, error: e1 } = await supabase
         .from("user_roles")
         .select("user_id, role")
