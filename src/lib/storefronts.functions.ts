@@ -406,7 +406,7 @@ export const enhanceProductImage = createServerFn({ method: "POST" })
           "Lovable-API-Key": apiKey,
         },
         body: JSON.stringify({
-          model: IMAGE_MODEL,
+          model: imgModel,
           modalities: ["image", "text"],
           messages: [
             {
