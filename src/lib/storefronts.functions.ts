@@ -373,6 +373,8 @@ export const enhanceProductImage = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
+    await assertQuota(context.userId, { images: data.variants });
+    const imgModel = await pickModel(context.userId, "image", IMAGE_MODEL);
     const t0 = Date.now();
 
     // Fetch original
