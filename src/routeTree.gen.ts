@@ -47,6 +47,7 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as UIdSlugRouteImport } from './routes/u.$id.$slug'
 import { Route as AuthenticatedSuppliersOrdersRouteImport } from './routes/_authenticated/suppliers.orders'
 import { Route as AuthenticatedStorefrontsOrdersRouteImport } from './routes/_authenticated/storefronts.orders'
+import { Route as AuthenticatedStorefrontsNewRouteImport } from './routes/_authenticated/storefronts.new'
 import { Route as AuthenticatedStorefrontsMyOrdersRouteImport } from './routes/_authenticated/storefronts.my-orders'
 import { Route as AuthenticatedShopManageRouteImport } from './routes/_authenticated/shop.manage'
 import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/_authenticated/settings.prescription'
@@ -265,6 +266,12 @@ const AuthenticatedStorefrontsOrdersRoute =
     path: '/orders',
     getParentRoute: () => AuthenticatedStorefrontsRoute,
   } as any)
+const AuthenticatedStorefrontsNewRoute =
+  AuthenticatedStorefrontsNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => AuthenticatedStorefrontsRoute,
+  } as any)
 const AuthenticatedStorefrontsMyOrdersRoute =
   AuthenticatedStorefrontsMyOrdersRouteImport.update({
     id: '/my-orders',
@@ -438,6 +445,7 @@ export interface FileRoutesByFullPath {
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
   '/storefronts/my-orders': typeof AuthenticatedStorefrontsMyOrdersRoute
+  '/storefronts/new': typeof AuthenticatedStorefrontsNewRoute
   '/storefronts/orders': typeof AuthenticatedStorefrontsOrdersRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
   '/u/$id/$slug': typeof UIdSlugRoute
@@ -498,6 +506,7 @@ export interface FileRoutesByTo {
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
   '/storefronts/my-orders': typeof AuthenticatedStorefrontsMyOrdersRoute
+  '/storefronts/new': typeof AuthenticatedStorefrontsNewRoute
   '/storefronts/orders': typeof AuthenticatedStorefrontsOrdersRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
   '/u/$id/$slug': typeof UIdSlugRoute
@@ -560,6 +569,7 @@ export interface FileRoutesById {
   '/_authenticated/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/_authenticated/shop/manage': typeof AuthenticatedShopManageRoute
   '/_authenticated/storefronts/my-orders': typeof AuthenticatedStorefrontsMyOrdersRoute
+  '/_authenticated/storefronts/new': typeof AuthenticatedStorefrontsNewRoute
   '/_authenticated/storefronts/orders': typeof AuthenticatedStorefrontsOrdersRoute
   '/_authenticated/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
   '/u/$id/$slug': typeof UIdSlugRoute
@@ -622,6 +632,7 @@ export interface FileRouteTypes {
     | '/settings/prescription'
     | '/shop/manage'
     | '/storefronts/my-orders'
+    | '/storefronts/new'
     | '/storefronts/orders'
     | '/suppliers/orders'
     | '/u/$id/$slug'
@@ -682,6 +693,7 @@ export interface FileRouteTypes {
     | '/settings/prescription'
     | '/shop/manage'
     | '/storefronts/my-orders'
+    | '/storefronts/new'
     | '/storefronts/orders'
     | '/suppliers/orders'
     | '/u/$id/$slug'
@@ -743,6 +755,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/prescription'
     | '/_authenticated/shop/manage'
     | '/_authenticated/storefronts/my-orders'
+    | '/_authenticated/storefronts/new'
     | '/_authenticated/storefronts/orders'
     | '/_authenticated/suppliers/orders'
     | '/u/$id/$slug'
@@ -1041,6 +1054,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStorefrontsOrdersRouteImport
       parentRoute: typeof AuthenticatedStorefrontsRoute
     }
+    '/_authenticated/storefronts/new': {
+      id: '/_authenticated/storefronts/new'
+      path: '/new'
+      fullPath: '/storefronts/new'
+      preLoaderRoute: typeof AuthenticatedStorefrontsNewRouteImport
+      parentRoute: typeof AuthenticatedStorefrontsRoute
+    }
     '/_authenticated/storefronts/my-orders': {
       id: '/_authenticated/storefronts/my-orders'
       path: '/my-orders'
@@ -1193,6 +1213,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedStorefrontsRouteChildren {
   AuthenticatedStorefrontsMyOrdersRoute: typeof AuthenticatedStorefrontsMyOrdersRoute
+  AuthenticatedStorefrontsNewRoute: typeof AuthenticatedStorefrontsNewRoute
   AuthenticatedStorefrontsOrdersRoute: typeof AuthenticatedStorefrontsOrdersRoute
 }
 
@@ -1200,6 +1221,7 @@ const AuthenticatedStorefrontsRouteChildren: AuthenticatedStorefrontsRouteChildr
   {
     AuthenticatedStorefrontsMyOrdersRoute:
       AuthenticatedStorefrontsMyOrdersRoute,
+    AuthenticatedStorefrontsNewRoute: AuthenticatedStorefrontsNewRoute,
     AuthenticatedStorefrontsOrdersRoute: AuthenticatedStorefrontsOrdersRoute,
   }
 
