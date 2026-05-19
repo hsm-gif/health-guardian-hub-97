@@ -1,165 +1,89 @@
-
-# Plan — Quotas IA & Plans d'abonnement
-
 ## Objectif
 
-Contrôler la consommation IA (images, vidéos, texte/tokens) par utilisateur via un système de plans inspiré des leaders du marché (OpenAI ChatGPT Free/Plus/Pro, Midjourney Basic/Standard/Pro/Mega, Runway Standard/Pro/Unlimited, Anthropic Claude Free/Pro/Max, Leonardo Apprentice/Artisan/Maestro).
+Générer un **document Word (.docx) exhaustif en français (50+ pages)** présentant l'état de l'art de la plateforme Lovable Santé : cartographie complète des fonctionnalités existantes, benchmarks avec les leaders mondiaux (téléconsultation, PMS/EMR, e-commerce médical, IA santé), et pistes d'amélioration concrètes.
 
-## Étude de marché (référence)
+Le livrable est généré directement via script (skill `docx` + `docx-js`) et déposé dans `/mnt/documents/etat-de-l-art-plateforme.docx`. Aucun code de l'application n'est modifié.
 
-| Plateforme | Free | Mid | Top |
-|---|---|---|---|
-| ChatGPT | limite messages GPT-5 | Plus ~$20 (limites élargies) | Pro ~$200 (quasi-illimité) |
-| Midjourney | — | Basic $10 (200 img), Standard $30 (15h fast + relax illimité) | Pro $60, Mega $120 |
-| Runway | 125 crédits one-shot | Standard $15 (625 cr/mois) | Unlimited $95 (illimité relax) |
-| Claude | limites msg | Pro $20 (5×) | Max $100-$200 (20×) |
-| Leonardo | 150 tokens/jour | $10-$24/mois | $48/mois |
+## Structure du document
 
-**Modèle retenu** : crédits mensuels + compteurs par type (texte tokens, image count, vidéo secondes), reset mensuel, mode "relax/queue" optionnel pour Max.
+### Partie I — Présentation générale (≈ 6 pages)
+1. Page de garde + sommaire
+2. Vision & positionnement (plateforme santé multi-acteurs : médecins, cliniques, laboratoires, fournisseurs, patients)
+3. Architecture technique (TanStack Start, Lovable Cloud/Supabase, IA Gateway, i18n FR/AR)
+4. Modèle d'acteurs et matrice des rôles
 
-## 1. Plans proposés
+### Partie II — Cartographie fonctionnelle (≈ 18 pages)
+Une section par module avec : description, routes/fichiers concernés, données, état actuel.
 
-| Plan | Prix/mois | Tokens texte | Images IA | Vidéos IA | Storefronts | Modèles dispo |
-|---|---|---|---|---|---|---|
-| **Free** | 0 DZD | 20 000 | 10 | 0 | 1 | Gemini Flash Lite uniquement |
-| **Pro** | 2 500 DZD | 500 000 | 200 | 30 sec | 10 | + Gemini Pro, GPT-5 mini |
-| **Max** | 8 000 DZD | Illimité (fair-use 5M) | Illimité (fair-use 2000) | 10 min | Illimité | Tous (GPT-5, Gemini 3 Pro, image preview) |
+1. **Authentification & profils** (signup, login, OAuth Google, reset password, vérification médecins/cliniques)
+2. **Annuaire & profils publics** (`/u/:id`, `/clinic/:slug`, partage, badge vérifié)
+3. **Rendez-vous & réservation** (`book.$doctorId`, appointments, queue)
+4. **Dossier patient & EMR** (patients, visits, prescriptions, files, history, AI analysis)
+5. **Gestion de clinique** (rooms, tasks, SMS, inventory, analytics, affiliations médecins)
+6. **Laboratoire** (samples, invoices, PDF lab)
+7. **Pharmacie / Fournisseurs** (suppliers, orders, supplier signup)
+8. **E-commerce & boutiques** (shop, cart, storefronts publics `/p/:slug` + `/u/:id/:slug`, my-orders, storefront orders)
+9. **Publicités & sponsoring** (ads carousel, sponsor post, ads.mine, admin.ads)
+10. **Messagerie & notifications** (messages, notifications, message user button)
+11. **Social feed** (`/social`)
+12. **IA intégrée** (ai-prescription, storefronts AI copy/image, ai-quota, ai-gateway)
+13. **Abonnements & quotas** (Free/Pro/Max, billing, subscription_payments)
+14. **Administration** (doctors, suppliers, verifications, pricing, billing-codes, diseases, label-templates, SMS, plans, ai-settings, ads)
+15. **Pages légales & marketing** (about, contact, pricing, legal.privacy, legal.terms, index)
+16. **Internationalisation** (FR/AR, RTL)
 
-Paiement : réutilise pattern existant (virement bancaire avec preuve + sur place) ; Stripe activable plus tard.
+### Partie III — Benchmarks concurrentiels (≈ 16 pages)
 
-## 2. Modèle de données
+Pour chaque catégorie : 3-5 acteurs de référence + tableau comparatif + forces/faiblesses de notre plateforme.
 
-### Table `subscription_plans` (gérée par admin)
-```
-id, code (free|pro|max), name, name_ar, price_cents, currency,
-text_tokens_monthly (null=illimité), image_count_monthly, video_seconds_monthly,
-max_storefronts, allowed_models (text[]), features (jsonb),
-active, sort_order
-```
+1. **Téléconsultation & dossier patient** : Doctolib, Maiia, Qare, Doctena, Practo
+   - Fonctionnalités phares (visio HD, ordonnance e-signée, agenda intelligent, rappels SMS, paiement intégré, intégration Carte Vitale/CPS, partage radiologie DICOM)
+2. **PMS / EMR cliniques** : Epic, Cerner, Athenahealth, DrChrono, Medesk
+   - (HL7/FHIR, claims management, RCM, e-prescribing DEA, télémétrie patient, portail patient)
+3. **Laboratoires & e-commerce médical** : LabCorp Patient, Zoetic, Henry Schein, McKesson, Medline
+   - (catalogue B2B, devis multi-fournisseurs, traçabilité lots, conformité ISO 15189, intégration LIS)
+4. **IA santé & quotas SaaS** : OpenEvidence, Hippocratic AI, Glass Health, Nabla, modèles tarifaires ChatGPT/Midjourney/Runway/Claude/Leonardo
+   - (raisonnement clinique, scribe ambient, codage ICD-10, garde-fous, fair-use)
 
-### Table `user_subscriptions`
-```
-id, user_id (unique), plan_code, status (active|past_due|cancelled|trialing),
-current_period_start, current_period_end, cancel_at_period_end,
-payment_method, last_payment_proof_url
-```
-Trigger : à la création d'un profil → INSERT auto plan `free`.
+### Partie IV — Analyse SWOT & écarts (≈ 5 pages)
+- Forces différenciantes (multi-acteurs intégré, IA dès la base, bilingue FR/AR, e-commerce santé)
+- Faiblesses vs leaders (pas de FHIR, pas de Carte CPS/Vitale, pas de visio native, pas de e-signature qualifiée)
+- Opportunités (marché DZ/MENA peu mature, IA générative)
+- Menaces (réglementaire HDS, RGPD, ANSM, concurrence régionale)
 
-### Table `ai_usage_counters` (compteur courant du cycle)
-```
-id, user_id, period_start, period_end,
-text_tokens_used, image_count_used, video_seconds_used,
-PRIMARY KEY (user_id, period_start)
-```
+### Partie V — Roadmap d'amélioration (≈ 8 pages)
 
-### Table `ai_usage_logs` (audit détaillé)
-```
-id, user_id, feature (storefront_copy|storefront_image|prescription_ai|...),
-model, tokens_in, tokens_out, image_count, video_seconds,
-cost_estimate_cents, created_at, metadata (jsonb)
-```
+Priorisée P0/P1/P2 avec effort estimé.
 
-### Table `subscription_payments`
-```
-id, user_id, plan_code, amount_cents, currency,
-payment_method, proof_url, status (pending|approved|rejected),
-reviewed_by, period_granted_start, period_granted_end
-```
+1. **Téléconsultation native** (WebRTC/Daily.co, salle d'attente virtuelle, partage écran d'imagerie)
+2. **Interopérabilité** (export FHIR R4, HL7, intégration LIS labos, DICOM viewer)
+3. **E-prescription sécurisée** (signature électronique, QR code anti-fraude, envoi pharmacie)
+4. **IA clinique avancée** (scribe ambient consultation, codage CIM-10/CCAM auto, alertes interactions médicamenteuses)
+5. **Paiement** (Stripe/CIB/Edahabia, abonnements récurrents, split fournisseurs)
+6. **Mobile** (PWA installable, push notifications, offline-first)
+7. **Conformité & sécurité** (audit log, MFA obligatoire pro, chiffrement at-rest renforcé, certification HDS-équivalent)
+8. **Marketplace** (devis multi-fournisseurs, RFQ, traçabilité lots/péremption)
+9. **Analytics avancés** (cohortes patients, no-show prediction, MRR plans, churn)
+10. **API publique** (OAuth pour partenaires, webhooks)
 
-### Table `platform_ai_settings` (admin) — déjà partiellement géré via secrets
-```
-id, provider (lovable|openai|gemini), model_code,
-input_cost_per_1k_cents, output_cost_per_1k_cents,
-image_cost_cents, video_cost_per_sec_cents,
-active, default_for_plan (free|pro|max)
-```
+### Partie VI — Annexes (≈ 3 pages)
+- Tableau récapitulatif des 50+ routes
+- Schéma de données (tables principales)
+- Glossaire (FHIR, HL7, DICOM, HDS, EMR, PMS, LIS, RCM, MRR)
 
-RLS : user voit son propre abonnement/usage ; admin gère plans + settings + paiements.
+## Détails techniques de génération
 
-## 3. Server Functions
+- Script Node.js avec `docx` (déjà documenté dans skill docx)
+- Page US Letter, marges 1", police Calibri 11pt body / Arial Black titres
+- Couleurs : palette médicale (bleu confiance `#0c2340`, sarcelle `#2d8a9e`, accent `#5cbdb9`)
+- Titres H1/H2/H3 avec `outlineLevel` pour TOC navigable
+- Tableaux DXA avec bordures `#CCCCCC`, header bleu clair `#D5E8F0`
+- Listes à puces via `LevelFormat.BULLET` (jamais de `•` Unicode)
+- Smart quotes (`&#x2019;`, `&#x201C;`) pour typographie pro
+- Footer avec numéros de page
+- Validation `validate_document.py` + conversion PDF + inspection visuelle (QA mandatoire) avant livraison
+- Sortie : `/mnt/documents/etat-de-l-art-plateforme.docx` + balise `<presentation-artifact>`
 
-`src/lib/subscriptions.functions.ts` :
-- `getMyPlan()` → plan + usage courant + % restant
-- `requestPlanUpgrade({ planCode, paymentMethod, proofUrl })` → crée `subscription_payments` pending
-- `cancelSubscription()` → flag cancel_at_period_end
-- `adminApprovePayment(id)` → met à jour `user_subscriptions`, étend période
-- `adminListPayments(filters)`
-- `adminUpsertPlan(plan)` / `adminUpsertAiSetting(setting)`
+## Points à confirmer
 
-`src/lib/ai-quota.ts` (helper serveur, pas un serverFn) :
-- `assertQuota(userId, { tokens?, images?, videoSec? })` → throw 402-like si dépassé
-- `recordUsage(userId, payload)` → INSERT log + UPDATE counter atomic
-- `getAllowedModels(userId)` → liste selon plan
-- Reset auto si `period_end < now()` (lazy reset à chaque check)
-
-**Intégration dans serverFns existantes** : chaque appel IA (`generateCopy`, `enhanceProductImage`, `ai-prescription`, futurs vidéos) :
-```ts
-await assertQuota(userId, { images: 3 });
-const model = await pickModel(userId, 'image');
-// ... appel IA ...
-await recordUsage(userId, { feature, model, image_count: 3, cost_estimate_cents });
-```
-
-## 4. UI utilisateur
-
-### `/billing` (nouvelle route `_authenticated/billing.tsx`)
-- Card "Mon plan actuel" : nom, prochain renouvellement, bouton "Changer de plan"
-- 3 cards comparatives Free / Pro / Max avec features et CTA "Passer à Pro/Max"
-- Barres de progression : Texte (X/Y tokens), Images (X/Y), Vidéos (X/Y sec) — composant `<QuotaBar>` (Progress de shadcn)
-- Historique paiements + statut (pending/approved/rejected)
-
-### Dialogue d'upgrade
-- Choix méthode paiement (virement / sur place)
-- Upload preuve de virement → bucket `subscription-proofs` (privé)
-- Toast "En attente de validation admin"
-
-### Lien dans `/profile`
-- Bouton "Mon abonnement & quotas" → `/billing` (FR/AR)
-- Badge plan actuel à côté du nom
-
-### Garde-fou global
-- Composant `<QuotaGuard feature="image">` qui désactive le bouton "Générer" + tooltip "Quota atteint, passer à Pro"
-- Toast d'erreur 402 → CTA "Voir les plans"
-
-## 5. UI Admin
-
-### `/admin/plans` (nouvelle route)
-- CRUD `subscription_plans` (prix, quotas, modèles autorisés)
-- Toggle actif
-
-### `/admin/ai-settings` (nouvelle route)
-- CRUD `platform_ai_settings` : modèles disponibles, coûts, modèle par défaut par plan
-- Lecture de la consommation globale (graphique par jour/feature)
-
-### `/admin/subscriptions` (nouvelle route)
-- Liste paiements en attente → Approve/Reject + extension période
-- Liste abonnements actifs, recherche par user, override manuel (offrir Pro gratuit)
-- Stats : MRR estimé, répartition Free/Pro/Max
-
-## 6. Sélection automatique du modèle
-
-`pickModel(userId, kind: 'text'|'image'|'video')` :
-- Lit `allowed_models` du plan
-- Lit `default_for_plan` dans `platform_ai_settings`
-- Retourne le meilleur modèle autorisé (ex: Free → `gemini-2.5-flash-lite`, Pro → `gemini-3-flash-preview`, Max → `gemini-3.1-pro-preview` / `gpt-5`)
-- Permet à l'admin de basculer un modèle sans redéploiement
-
-## 7. Ordre d'exécution
-
-1. **Migration** : tables `subscription_plans`, `user_subscriptions`, `ai_usage_counters`, `ai_usage_logs`, `subscription_payments`, `platform_ai_settings`, bucket `subscription-proofs`, RLS, trigger auto-free.
-2. **Seed** : 3 plans (free, pro, max) + 4-5 settings IA initiaux.
-3. **Helper `ai-quota.ts`** + `subscriptions.functions.ts`.
-4. **Intégration quotas** dans `storefronts.functions.ts` (generateCopy, enhanceProductImage) et `ai-prescription.functions.ts`.
-5. **Route `/billing`** + composants `QuotaBar`, `PlanCard`, `UpgradeDialog`.
-6. **Lien dans `/profile`** (FR/AR) + badge plan.
-7. **Routes admin** `/admin/plans`, `/admin/ai-settings`, `/admin/subscriptions`.
-8. **i18n** : clés FR/AR pour billing, quotas, plans.
-9. **QuotaGuard** appliqué aux boutons IA existants.
-
-## 8. Points à confirmer
-
-- **Prix DZD proposés** (2 500 / 8 000) ou autres montants ?
-- **Activer Stripe maintenant** ou rester sur virement+sur-place (cohérent avec storefronts) ?
-- **Quotas suggérés** dans le tableau §1 OK ou à ajuster ?
-- **Reset des compteurs** : strict mensuel (date d'abonnement) ou calendaire (1er du mois) ?
-
+Aucun — toutes les questions de cadrage (format, langue, profondeur, catégories de benchmark) ont déjà été répondues. Prêt à générer dès approbation.
