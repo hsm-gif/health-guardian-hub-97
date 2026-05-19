@@ -107,6 +107,7 @@ function ProfilePage() {
           languages: data.languages ?? [],
         });
         setAcceptMessages(data.accept_messages !== false);
+        setVerifiedBadge(!!data.verified_badge);
       }
       setLoading(false);
     })();
