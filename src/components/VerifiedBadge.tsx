@@ -20,14 +20,14 @@ export function VerifiedBadge({
 }: Props) {
   if (!verified) return null;
   return (
-    <BadgeCheck
-      aria-label={title}
-      title={title}
-      style={{ width: size, height: size }}
-      className={cn(
-        "inline-block shrink-0 fill-sky-500 text-white dark:text-background",
-        className,
-      )}
-    />
+    <span title={title} aria-label={title} className="inline-flex shrink-0">
+      <BadgeCheck
+        style={{ width: size, height: size }}
+        className={cn(
+          "inline-block shrink-0 fill-sky-500 text-white dark:text-background",
+          className,
+        )}
+      />
+    </span>
   );
 }
