@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { ShareProfileButton } from "@/components/ShareProfileButton";
 import { MessageUserButton } from "@/components/MessageUserButton";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 
 export const Route = createFileRoute("/u/$id")({
   component: PublicProfilePage,
