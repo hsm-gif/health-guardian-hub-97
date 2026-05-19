@@ -4,6 +4,7 @@ import { generateText, Output } from "ai";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
+import { assertQuota, recordUsage, pickModel } from "@/lib/ai-quota";
 
 const TEXT_MODEL = "google/gemini-3-flash-preview";
 const IMAGE_MODEL = "google/gemini-3.1-flash-image-preview";
@@ -291,6 +292,8 @@ export const generateCopy = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
+    await assertQuota(context.userId, { tokens: 4000 });
+    const model = await pickModel(context.userId, "text", TEXT_MODEL);
     const gateway = createLovableAiGatewayProvider(apiKey);
     const t0 = Date.now();
 
@@ -314,8 +317,8 @@ export const generateCopy = createServerFn({ method: "POST" })
       `4 questions/réponses FAQ pertinentes, un libellé de bouton CTA, ` +
       `un meta_title SEO (max 60) et meta_description (max 160).`;
 
-    const { output } = await generateText({
-      model: gateway(TEXT_MODEL),
+    const { output, usage } = await generateText({
+      model: gateway(model),
       system,
       prompt,
       output: Output.object({
@@ -334,13 +337,22 @@ export const generateCopy = createServerFn({ method: "POST" })
       }),
     });
 
+    const tokensIn = usage?.inputTokens ?? 0;
+    const tokensOut = usage?.outputTokens ?? 0;
+    await recordUsage(context.userId, {
+      feature: "storefront_copy",
+      model,
+      tokens_in: tokensIn,
+      tokens_out: tokensOut,
+    });
+
     await logAi({
       ownerId: context.userId,
       storefrontId: data.storefrontId,
       kind: "generate_copy",
       prompt: { brief: data.brief, audience: data.audience, language: data.language },
       response: output,
-      model: TEXT_MODEL,
+      model,
       duration_ms: Date.now() - t0,
     });
 
@@ -361,6 +373,8 @@ export const enhanceProductImage = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
+    await assertQuota(context.userId, { images: data.variants });
+    const imgModel = await pickModel(context.userId, "image", IMAGE_MODEL);
     const t0 = Date.now();
 
     // Fetch original
@@ -392,7 +406,7 @@ export const enhanceProductImage = createServerFn({ method: "POST" })
           "Lovable-API-Key": apiKey,
         },
         body: JSON.stringify({
-          model: IMAGE_MODEL,
+          model: imgModel,
           modalities: ["image", "text"],
           messages: [
             {
@@ -439,13 +453,19 @@ export const enhanceProductImage = createServerFn({ method: "POST" })
       variants.push(pub.publicUrl);
     }
 
+    await recordUsage(context.userId, {
+      feature: "storefront_image",
+      model: imgModel,
+      image_count: variants.length,
+    });
+
     await logAi({
       ownerId: context.userId,
       storefrontId: data.storefrontId,
       kind: "enhance_image",
       prompt: { source: data.imageUrl, instructions: data.instructions, variants: data.variants },
       response: { variants },
-      model: IMAGE_MODEL,
+      model: imgModel,
       duration_ms: Date.now() - t0,
     });
 

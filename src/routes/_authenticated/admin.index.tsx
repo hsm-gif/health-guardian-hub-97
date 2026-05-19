@@ -27,6 +27,8 @@ const TILES = [
   { to: "/admin/label-templates", label: "Étiquettes labo", desc: "Modèles d'impression", icon: Tag },
   { to: "/admin/suppliers", label: "Fournisseurs", desc: "Comptes & catalogue", icon: Truck },
   { to: "/admin/ads", label: "Régie publicitaire", desc: "Pubs, sponsos, forfaits, playlists", icon: Megaphone },
+  { to: "/admin/plans", label: "Plans & abonnements", desc: "Tarifs, quotas IA, paiements", icon: DollarSign },
+  { to: "/admin/ai-settings", label: "Modèles IA", desc: "Modèles disponibles & coûts", icon: Activity },
 ] as const;
 
 function AdminOverview() {

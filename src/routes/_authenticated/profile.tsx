@@ -315,6 +315,9 @@ function ProfilePage() {
               <Button asChild size="sm" variant="outline">
                 <Link to="/storefronts/my-orders">{ar ? "طلباتي" : "Mes achats"}</Link>
               </Button>
+              <Button asChild size="sm" variant="secondary">
+                <Link to="/billing">{ar ? "اشتراكي والحصص" : "Abonnement & quotas"}</Link>
+              </Button>
             </div>
           </CardContent>
         </Card>
