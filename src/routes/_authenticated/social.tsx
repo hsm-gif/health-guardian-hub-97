@@ -761,8 +761,9 @@ function DirectorySidebar() {
                       <AvatarFallback className="text-xs">{initials}</AvatarFallback>
                     </Avatar>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-medium">
-                        {p.full_name || (ar ? "عضو" : "Member")}
+                      <div className="flex items-center gap-1 truncate font-medium">
+                        <span className="truncate">{p.full_name || (ar ? "عضو" : "Member")}</span>
+                        <VerifiedBadge verified={p.verified_badge} size={12} />
                       </div>
                       {p.specialty && (
                         <div className="truncate text-xs text-muted-foreground">
