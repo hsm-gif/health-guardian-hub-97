@@ -133,75 +133,98 @@ export function AppHeader() {
 
   // Build a single list of nav items based on role
   const navItems: NavItem[] = [];
-  if (isDoctor) {
-    // Doctor view: only Ma clinique + Social (acts as back-to-home)
+  if (isAdmin) {
+    // Admin clinique : médecin + gestion
     navItems.push(
-      { to: "/clinic/manage", label: t("my_clinic") || "Ma clinique", icon: Building2 },
+      { to: "/dashboard", label: "Accueil", icon: Home },
+      { to: "/appointments", label: "RDV", icon: CalendarDays },
+      { to: "/patients", label: "Patients", icon: Users },
+      { to: "/clinic/queue", label: "File", icon: ListOrdered },
+      { to: "/clinic/manage", label: "Clinique", icon: Building2 },
+      { to: "/clinic/inventory", label: "Stock", icon: Package },
+      { to: "/clinic/analytics", label: "Analytics", icon: BarChart3 },
+      { to: "/lab/samples", label: "Analyses", icon: TestTube },
+      { to: "/admin", label: "Admin", icon: ShieldCheck },
+      { to: "/social", label: "Social", icon: MessagesSquare },
+    );
+  } else if (isDoctor) {
+    navItems.push(
+      { to: "/dashboard", label: "Accueil", icon: Home },
+      { to: "/appointments", label: "RDV", icon: CalendarDays },
+      { to: "/patients", label: "Patients", icon: Users },
+      { to: "/clinic/queue", label: "File", icon: ListOrdered },
+      { to: "/lab/samples", label: "Analyses", icon: TestTube },
+      { to: "/clinic/manage", label: "Clinique", icon: Building2 },
+      { to: "/social", label: "Social", icon: MessagesSquare },
+    );
+  } else if (isPatient) {
+    navItems.push(
+      { to: "/patient", label: t("patient_portal"), icon: HeartPulse },
+      { to: "/appointments", label: "Mes RDV", icon: CalendarDays },
+      { to: "/social", label: "Social", icon: MessagesSquare },
+    );
+  } else if (isLab) {
+    navItems.push(
+      { to: "/lab", label: "Accueil", icon: Home },
+      { to: "/lab/samples", label: t("lab_samples"), icon: TestTube },
+      { to: "/lab/invoices", label: t("lab_invoices"), icon: FileText },
+      { to: "/suppliers", label: t("suppliers"), icon: Truck },
+      { to: "/social", label: "Social", icon: MessagesSquare },
+    );
+  } else if (roles.includes("supplier")) {
+    navItems.push(
+      { to: "/shop", label: "Accueil", icon: Home },
+      { to: "/suppliers/orders", label: "Commandes", icon: ShoppingBag },
+      { to: "/shop/manage", label: "Produits", icon: Package },
+      { to: "/social", label: "Social", icon: MessagesSquare },
+    );
+  } else if (user) {
+    navItems.push(
       { to: "/social", label: t("social_feed") || "Social", icon: MessagesSquare },
     );
-  } else {
-    if (isPatient) {
-      navItems.push({ to: "/patient", label: t("patient_portal"), icon: HeartPulse });
-    }
-    if (isLab || isAdmin) {
-      navItems.push(
-        { to: "/lab/samples", label: t("lab_samples"), icon: TestTube },
-        { to: "/lab/invoices", label: t("lab_invoices"), icon: FileText },
-        { to: "/suppliers", label: t("suppliers"), icon: Truck },
-      );
-    }
-    if (isAdmin) {
-      navItems.push(
-        { to: "/admin", label: "Admin plateforme", icon: ShieldCheck },
-        { to: "/admin/doctors", label: t("manage_doctors"), icon: ShieldCheck },
-        { to: "/admin/suppliers", label: t("manage_suppliers"), icon: Truck },
-        { to: "/admin/ads", label: "Publicités", icon: Megaphone },
-      );
-    }
-    if (user) {
-      navItems.push(
-        { to: "/social", label: t("social_feed") || "Social", icon: MessagesSquare },
-        { to: "/shop/manage", label: "Ma boutique", icon: Store },
-        { to: "/cart", label: "Panier", icon: ShoppingCart },
-        { to: "/my-orders", label: "Commandes", icon: ShoppingBag },
-      );
-    }
   }
 
-  // Bottom tab bar: pick 4 most important + "More"
+  // Bottom tab bar: max 4 (+ "More") per role
   const primaryTabs: NavItem[] = user
-    ? isDoctor
+    ? isAdmin
       ? [
+          { to: "/dashboard", label: "Accueil", icon: Home },
+          { to: "/appointments", label: "RDV", icon: CalendarDays },
+          { to: "/patients", label: "Patients", icon: Users },
           { to: "/clinic/manage", label: "Clinique", icon: Building2 },
-          { to: "/social", label: "Social", icon: MessagesSquare },
         ]
-      : isPatient
+      : isDoctor
+        ? [
+            { to: "/dashboard", label: "Accueil", icon: Home },
+            { to: "/appointments", label: "RDV", icon: CalendarDays },
+            { to: "/patients", label: "Patients", icon: Users },
+            { to: "/clinic/queue", label: "File", icon: ListOrdered },
+          ]
+        : isPatient
           ? [
-              { to: "/patient", label: t("patient_portal"), icon: HeartPulse },
+              { to: "/patient", label: "Accueil", icon: HeartPulse },
               { to: "/appointments", label: "RDV", icon: CalendarDays },
               { to: "/social", label: "Social", icon: MessagesSquare },
-              { to: "/my-orders", label: "Cmd", icon: ShoppingBag },
+              { to: "/profile", label: "Profil", icon: UserCircle2 },
             ]
           : isLab
             ? [
+                { to: "/lab", label: "Accueil", icon: Home },
                 { to: "/lab/samples", label: "Échant.", icon: TestTube },
                 { to: "/lab/invoices", label: "Factures", icon: FileText },
                 { to: "/suppliers", label: "Fourn.", icon: Truck },
-                { to: "/social", label: "Social", icon: MessagesSquare },
               ]
-            : isAdmin
+            : roles.includes("supplier")
               ? [
-                  { to: "/admin", label: "Admin", icon: ShieldCheck },
-                  { to: "/admin/doctors", label: "Médecins", icon: Users },
-                  { to: "/admin/ads", label: "Pubs", icon: Megaphone },
+                  { to: "/shop", label: "Accueil", icon: Home },
+                  { to: "/suppliers/orders", label: "Cmd", icon: ShoppingBag },
+                  { to: "/shop/manage", label: "Produits", icon: Package },
                   { to: "/social", label: "Social", icon: MessagesSquare },
                 ]
-            : [
-                { to: "/social", label: "Social", icon: MessagesSquare },
-                { to: "/shop/manage", label: "Boutique", icon: Store },
-                { to: "/cart", label: "Panier", icon: ShoppingCart },
-                { to: "/my-orders", label: "Cmd", icon: ShoppingBag },
-              ]
+              : [
+                  { to: "/social", label: "Social", icon: MessagesSquare },
+                  { to: "/profile", label: "Profil", icon: UserCircle2 },
+                ]
     : [
         { to: "/", label: "Accueil", icon: Home },
         { to: "/pricing", label: "Tarifs", icon: DollarSign },
