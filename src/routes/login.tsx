@@ -51,8 +51,12 @@ function LoginPage() {
       navigate({ to: "/patient" });
       return;
     }
+    if (roles.includes("lab_technician") && !roles.includes("doctor") && !roles.includes("clinic_admin")) {
+      navigate({ to: "/lab" });
+      return;
+    }
     if (roles.includes("supplier") && !roles.includes("doctor") && !roles.includes("clinic_admin")) {
-      navigate({ to: "/shop/manage" });
+      navigate({ to: "/shop" });
       return;
     }
     navigate({ to: "/dashboard" });

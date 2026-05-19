@@ -33,6 +33,16 @@ const LAB_TECH_ALLOWED = [
 const SUPPLIER_ALLOWED = [
   "/shop",
   "/my-orders",
+  "/suppliers/orders",
+  "/social",
+  "/profile",
+  "/notifications",
+  "/change-password",
+];
+
+const SUPPLIER_ALLOWED = [
+  "/shop",
+  "/my-orders",
   "/social",
   "/profile",
   "/notifications",
@@ -80,7 +90,7 @@ function AuthLayout() {
     if (primaryRole === "lab_technician" && !roles.includes("clinic_admin") && !roles.includes("doctor")) {
       const allowed = LAB_TECH_ALLOWED.some((p) => pathname.startsWith(p));
       if (!allowed) {
-        navigate({ to: "/lab/samples" });
+        navigate({ to: "/lab" });
       }
       return;
     }
@@ -94,7 +104,7 @@ function AuthLayout() {
     ) {
       const allowed = SUPPLIER_ALLOWED.some((p) => pathname.startsWith(p));
       if (!allowed) {
-        navigate({ to: "/shop/manage" });
+        navigate({ to: "/shop" });
       }
       return;
     }
