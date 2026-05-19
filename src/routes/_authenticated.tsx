@@ -83,6 +83,20 @@ function AuthLayout() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const [verificationStatus, setVerificationStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!user) {
+      setVerificationStatus(null);
+      return;
+    }
+    supabase
+      .from("profiles")
+      .select("verification_status")
+      .eq("id", user.id)
+      .maybeSingle()
+      .then(({ data }) => setVerificationStatus(data?.verification_status ?? "unverified"));
+  }, [user]);
 
   useEffect(() => {
     if (loading) return;
@@ -96,6 +110,21 @@ function AuthLayout() {
       navigate({ to: "/change-password" });
       return;
     }
+
+    // Doctor not yet verified: restrict to verification + basic pages
+    if (
+      isDoctor &&
+      !isPlatformAdmin &&
+      verificationStatus !== null &&
+      verificationStatus !== "verified"
+    ) {
+      const allowed = DOCTOR_UNVERIFIED_ALLOWED.some((p) => pathname.startsWith(p));
+      if (!allowed) {
+        navigate({ to: "/verification" });
+        return;
+      }
+    }
+
 
     // Patients can only access patient pages
     if (primaryRole === "patient") {
