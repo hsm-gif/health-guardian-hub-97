@@ -317,8 +317,8 @@ export const generateCopy = createServerFn({ method: "POST" })
       `4 questions/réponses FAQ pertinentes, un libellé de bouton CTA, ` +
       `un meta_title SEO (max 60) et meta_description (max 160).`;
 
-    const { output } = await generateText({
-      model: gateway(TEXT_MODEL),
+    const { output, usage } = await generateText({
+      model: gateway(model),
       system,
       prompt,
       output: Output.object({
@@ -337,13 +337,22 @@ export const generateCopy = createServerFn({ method: "POST" })
       }),
     });
 
+    const tokensIn = usage?.inputTokens ?? 0;
+    const tokensOut = usage?.outputTokens ?? 0;
+    await recordUsage(context.userId, {
+      feature: "storefront_copy",
+      model,
+      tokens_in: tokensIn,
+      tokens_out: tokensOut,
+    });
+
     await logAi({
       ownerId: context.userId,
       storefrontId: data.storefrontId,
       kind: "generate_copy",
       prompt: { brief: data.brief, audience: data.audience, language: data.language },
       response: output,
-      model: TEXT_MODEL,
+      model,
       duration_ms: Date.now() - t0,
     });
 
