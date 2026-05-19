@@ -455,7 +455,10 @@ function SocialFeedPage() {
                 </Avatar>
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="font-semibold">{displayName}</span>
+                    <span className="inline-flex items-center gap-1 font-semibold">
+                      {displayName}
+                      {!post.is_anonymous && <VerifiedBadge verified={profile?.verified_badge} size={14} />}
+                    </span>
                     {profile?.specialty && !post.is_anonymous && (
                       <Badge variant="secondary" className="text-xs">
                         {profile.specialty}
