@@ -165,11 +165,11 @@ function SocialFeedPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, full_name, specialty")
+        .select("id, full_name, specialty, verified_badge")
         .in("id", allAuthorIds);
       if (error) throw error;
-      const map: Record<string, { full_name: string | null; specialty: string | null }> = {};
-      for (const p of data ?? []) map[p.id] = { full_name: p.full_name, specialty: p.specialty };
+      const map: Record<string, { full_name: string | null; specialty: string | null; verified_badge: boolean | null }> = {};
+      for (const p of data ?? []) map[p.id] = { full_name: p.full_name, specialty: p.specialty, verified_badge: p.verified_badge };
       return map;
     },
   });
