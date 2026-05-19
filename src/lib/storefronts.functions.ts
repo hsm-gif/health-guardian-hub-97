@@ -584,17 +584,18 @@ export const ownerDecideOrder = createServerFn({ method: "POST" })
     if (!order) throw new Response("not_found", { status: 404 });
     if (order.owner_id !== context.userId) throw new Response("forbidden", { status: 403 });
 
-    const next: Record<string, string> = {
+    const next = {
       confirm: "confirmed",
       mark_paid: "paid",
       fulfill: "fulfilled",
       cancel: "cancelled",
       refund: "refunded",
-    };
+    } as const;
+    const nextStatus = next[data.decision];
 
     const { data: updated, error } = await supabaseAdmin
       .from("storefront_orders")
-      .update({ status: next[data.decision], decision_reason: data.reason ?? null })
+      .update({ status: nextStatus, decision_reason: data.reason ?? null } as never)
       .eq("id", order.id)
       .select("*")
       .single();
@@ -604,10 +605,10 @@ export const ownerDecideOrder = createServerFn({ method: "POST" })
     if (order.buyer_id) {
       await supabaseAdmin.from("notifications").insert({
         user_id: order.buyer_id,
-        type: "storefront_order_update",
-        title: `Commande ${next[data.decision]}`,
+        kind: "storefront_order_update",
+        title: `Commande ${nextStatus}`,
         body: data.reason ?? `Mise à jour de votre commande`,
-        data: { order_id: order.id },
+        link: "/my-orders",
       }).then(() => undefined, () => undefined);
     }
 
