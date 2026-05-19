@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { ShareProfileButton } from "@/components/ShareProfileButton";
 import { MessageUserButton } from "@/components/MessageUserButton";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 
 export const Route = createFileRoute("/u/$id")({
   component: PublicProfilePage,
@@ -54,6 +55,7 @@ type ProfileRow = {
   products: string[] | null;
   services: string[] | null;
   languages: string[] | null;
+  verified_badge: boolean | null;
 };
 
 function PublicProfilePage() {
@@ -73,7 +75,7 @@ function PublicProfilePage() {
       const { data, error } = await supabase
         .from("profiles")
         .select(
-          "id, full_name, avatar_url, bio, phone, phone_country_code, specialty, country, city, region, clinic_name, clinic_address, website, years_experience, specialties, equipment, certifications, products, services, languages",
+          "id, full_name, avatar_url, bio, phone, phone_country_code, specialty, country, city, region, clinic_name, clinic_address, website, years_experience, specialties, equipment, certifications, products, services, languages, verified_badge",
         )
         .eq("id", id)
         .maybeSingle();
@@ -208,7 +210,10 @@ function PublicProfilePage() {
               <AvatarFallback className="text-2xl">{initials}</AvatarFallback>
             </Avatar>
             <div className="flex-1">
-              <h1 className="text-2xl font-bold">{p.full_name || (ar ? "عضو" : "Member")}</h1>
+              <h1 className="flex items-center gap-2 text-2xl font-bold">
+                {p.full_name || (ar ? "عضو" : "Member")}
+                <VerifiedBadge verified={p.verified_badge} size={20} />
+              </h1>
               <div className="mt-1 flex flex-wrap gap-1">
                 {roles.map((r) => (
                   <Badge key={r} variant="secondary" className="text-xs">{roleLabel(r)}</Badge>

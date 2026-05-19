@@ -31,6 +31,7 @@ import {
   Menu,
   Home,
   MoreHorizontal,
+  BadgeCheck,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -143,6 +144,7 @@ export function AppHeader() {
     // Plateforme : back-office uniquement (peut aussi voir le reste si autres rôles)
     navItems.push(
       { to: "/admin", label: "Admin plateforme", icon: ShieldCheck },
+      { to: "/admin/verifications", label: "Vérifications", icon: BadgeCheck },
     );
   }
   if (isClinicAdmin) {
@@ -306,6 +308,11 @@ export function AppHeader() {
                     </Link>
                   </SheetClose>
                   <SheetClose asChild>
+                    <Link to="/verification" className="flex items-center gap-3 rounded-md px-3 py-3 text-sm hover:bg-accent">
+                      <BadgeCheck className="h-4 w-4" /> Vérification
+                    </Link>
+                  </SheetClose>
+                  <SheetClose asChild>
                     <Link to="/notifications" className="flex items-center gap-3 rounded-md px-3 py-3 text-sm hover:bg-accent">
                       <Bell className="h-4 w-4" /> Notifications
                     </Link>
@@ -391,6 +398,11 @@ export function AppHeader() {
                   <DropdownMenuItem asChild>
                     <Link to="/profile">
                       <UserCircle2 className="h-4 w-4" /> {t("profile") || "Profil"}
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/verification">
+                      <BadgeCheck className="h-4 w-4" /> Vérification
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>

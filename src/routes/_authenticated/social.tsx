@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Select,
@@ -164,11 +165,11 @@ function SocialFeedPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, full_name, specialty")
+        .select("id, full_name, specialty, verified_badge")
         .in("id", allAuthorIds);
       if (error) throw error;
-      const map: Record<string, { full_name: string | null; specialty: string | null }> = {};
-      for (const p of data ?? []) map[p.id] = { full_name: p.full_name, specialty: p.specialty };
+      const map: Record<string, { full_name: string | null; specialty: string | null; verified_badge: boolean | null }> = {};
+      for (const p of data ?? []) map[p.id] = { full_name: p.full_name, specialty: p.specialty, verified_badge: p.verified_badge };
       return map;
     },
   });
@@ -454,7 +455,10 @@ function SocialFeedPage() {
                 </Avatar>
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="font-semibold">{displayName}</span>
+                    <span className="inline-flex items-center gap-1 font-semibold">
+                      {displayName}
+                      {!post.is_anonymous && <VerifiedBadge verified={profile?.verified_badge} size={14} />}
+                    </span>
                     {profile?.specialty && !post.is_anonymous && (
                       <Badge variant="secondary" className="text-xs">
                         {profile.specialty}
@@ -580,7 +584,10 @@ function SocialFeedPage() {
                         </Avatar>
                         <div className="flex-1 rounded-lg bg-muted px-3 py-2">
                           <div className="flex items-center gap-2 text-xs">
-                            <span className="font-semibold">{cname}</span>
+                            <span className="inline-flex items-center gap-1 font-semibold">
+                              {cname}
+                              <VerifiedBadge verified={cp?.verified_badge} size={12} />
+                            </span>
                             <span className="text-muted-foreground">
                               {formatDistanceToNow(new Date(c.created_at), {
                                 addSuffix: true,
@@ -645,7 +652,7 @@ function DirectorySidebar() {
       const { data, error } = await supabase
         .from("profiles")
         .select(
-          "id, full_name, avatar_url, specialty, region, specialties, products",
+          "id, full_name, avatar_url, specialty, region, specialties, products, verified_badge",
         )
         .in("id", ids)
         .limit(50);
@@ -754,8 +761,9 @@ function DirectorySidebar() {
                       <AvatarFallback className="text-xs">{initials}</AvatarFallback>
                     </Avatar>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-medium">
-                        {p.full_name || (ar ? "عضو" : "Member")}
+                      <div className="flex items-center gap-1 truncate font-medium">
+                        <span className="truncate">{p.full_name || (ar ? "عضو" : "Member")}</span>
+                        <VerifiedBadge verified={p.verified_badge} size={12} />
                       </div>
                       {p.specialty && (
                         <div className="truncate text-xs text-muted-foreground">
