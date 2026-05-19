@@ -55,6 +55,7 @@ type ProfileRow = {
   products: string[] | null;
   services: string[] | null;
   languages: string[] | null;
+  verified_badge: boolean | null;
 };
 
 function PublicProfilePage() {
