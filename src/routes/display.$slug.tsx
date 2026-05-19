@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
+import { AdsCarousel } from "@/components/ads/AdsCarousel";
 
 export const Route = createFileRoute("/display/$slug")({
   component: WaitingRoomDisplay,
@@ -15,21 +16,11 @@ type Queue = {
   status: string;
   called_at: string | null;
 };
-type Ad = {
-  id: string;
-  title: string;
-  description: string | null;
-  media_url: string;
-  media_type: string;
-  link_url: string | null;
-};
 
 function WaitingRoomDisplay() {
   const { slug } = Route.useParams();
   const [clinic, setClinic] = useState<Clinic | null>(null);
   const [queue, setQueue] = useState<Queue[]>([]);
-  const [ads, setAds] = useState<Ad[]>([]);
-  const [adIdx, setAdIdx] = useState(0);
   const [now, setNow] = useState(new Date());
   const [loading, setLoading] = useState(true);
 
@@ -38,11 +29,7 @@ function WaitingRoomDisplay() {
     return () => clearInterval(t);
   }, []);
 
-  useEffect(() => {
-    if (ads.length < 2) return;
-    const t = setInterval(() => setAdIdx((i) => (i + 1) % ads.length), 8000);
-    return () => clearInterval(t);
-  }, [ads.length]);
+
 
   useEffect(() => {
     let channel: ReturnType<typeof supabase.channel> | null = null;
@@ -69,13 +56,8 @@ function WaitingRoomDisplay() {
       };
       await reload();
 
-      const { data: a } = await supabase
-        .from("platform_ads")
-        .select("id,title,description,media_url,media_type,link_url")
-        .eq("active", true)
-        .order("weight", { ascending: false });
-      setAds((a ?? []) as Ad[]);
       setLoading(false);
+
 
       channel = supabase
         .channel(`wr-${c.id}`)
@@ -106,7 +88,6 @@ function WaitingRoomDisplay() {
 
   const current = queue.find((q) => q.status === "called" || q.status === "serving");
   const upcoming = queue.filter((q) => q.status === "waiting").slice(0, 6);
-  const ad = ads[adIdx];
 
   return (
     <div className="grid h-screen grid-cols-1 lg:grid-cols-3 bg-background text-foreground">
@@ -155,45 +136,10 @@ function WaitingRoomDisplay() {
       </div>
 
       <div className="col-span-1 flex flex-col bg-muted/30 p-6">
-        <div className="mb-3 text-sm uppercase text-muted-foreground">Publicité</div>
-        {ad ? (
-          <a
-            href={ad.link_url ?? "#"}
-            target="_blank"
-            rel="noreferrer"
-            className="flex flex-1 flex-col overflow-hidden rounded-xl border bg-card"
-          >
-            {ad.media_type === "video" ? (
-              <video
-                key={ad.id}
-                src={ad.media_url}
-                autoPlay
-                muted
-                loop
-                playsInline
-                className="h-2/3 w-full object-cover"
-              />
-            ) : (
-              <img
-                key={ad.id}
-                src={ad.media_url}
-                alt={ad.title}
-                className="h-2/3 w-full object-cover"
-              />
-            )}
-            <div className="flex-1 p-4">
-              <div className="text-xl font-semibold">{ad.title}</div>
-              {ad.description && (
-                <div className="mt-2 text-muted-foreground">{ad.description}</div>
-              )}
-            </div>
-          </a>
-        ) : (
-          <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed text-muted-foreground">
-            Aucune publicité
-          </div>
-        )}
+        <div className="mb-3 text-sm uppercase text-muted-foreground">Publicités</div>
+        <AdsCarousel slug={slug} clinicId={clinic.id} className="flex-1 min-h-[60vh]" />
       </div>
+
     </div>
   );
 }

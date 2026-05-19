@@ -584,6 +584,48 @@ export const adminGetProofUrl = createServerFn({ method: "POST" })
     return { url: signed?.signedUrl ?? null };
   });
 
+// ---------- Ad personalization preference ----------
+export const getAdPersonalization = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { userId } = context;
+    const { data } = await supabaseAdmin
+      .from("user_interest_profile")
+      .select("personalization_enabled, interests")
+      .eq("user_id", userId)
+      .maybeSingle();
+    const interests = (data?.interests as Record<string, number>) ?? {};
+    const top = Object.entries(interests)
+      .sort((a, b) => (b[1] as number) - (a[1] as number))
+      .slice(0, 8)
+      .map(([k]) => k);
+    return { enabled: data?.personalization_enabled !== false, topInterests: top };
+  });
+
+export const setAdPersonalization = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ enabled: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { userId } = context;
+    await supabaseAdmin
+      .from("user_interest_profile")
+      .upsert({ user_id: userId, personalization_enabled: data.enabled }, { onConflict: "user_id" });
+    return { ok: true };
+  });
+
+export const clearAdInterests = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { userId } = context;
+    await supabaseAdmin
+      .from("user_interest_profile")
+      .upsert(
+        { user_id: userId, interests: {}, last_searches: [], last_viewed_posts: [], top_specialties: [] },
+        { onConflict: "user_id" },
+      );
+    return { ok: true };
+  });
+
 // ---------- Playlist fetch (public) ----------
 export const getPlaylist = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>

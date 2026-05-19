@@ -18,9 +18,11 @@ import {
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
-import { ImagePlus, X, ExternalLink, Loader2, Share2, QrCode, Copy, Download, MessageSquare } from "lucide-react";
+import { ImagePlus, X, ExternalLink, Loader2, Share2, QrCode, Copy, Download, MessageSquare, Megaphone } from "lucide-react";
 import { DoctorClinicAffiliations } from "@/components/DoctorClinicAffiliations";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { useServerFn } from "@tanstack/react-start";
+import { getAdPersonalization, setAdPersonalization, clearAdInterests } from "@/lib/ads.functions";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   component: ProfilePage,
@@ -66,7 +68,48 @@ function ProfilePage() {
   const [qrOpen, setQrOpen] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [verifiedBadge, setVerifiedBadge] = useState(false);
+  const [adPerso, setAdPerso] = useState(true);
+  const [adInterests, setAdInterestsList] = useState<string[]>([]);
+  const [savingPerso, setSavingPerso] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const getPerso = useServerFn(getAdPersonalization);
+  const setPerso = useServerFn(setAdPersonalization);
+  const clearPerso = useServerFn(clearAdInterests);
+
+  useEffect(() => {
+    if (!user) return;
+    getPerso({}).then((r) => {
+      setAdPerso(r.enabled);
+      setAdInterestsList(r.topInterests);
+    }).catch(() => undefined);
+  }, [user?.id]);
+
+  const togglePerso = async (val: boolean) => {
+    setSavingPerso(true);
+    setAdPerso(val);
+    try {
+      await setPerso({ data: { enabled: val } });
+      toast.success(val ? (ar ? "تم تفعيل التخصيص" : "Personnalisation activée") : (ar ? "تم تعطيل التخصيص" : "Personnalisation désactivée"));
+    } catch {
+      setAdPerso(!val);
+      toast.error(ar ? "خطأ" : "Erreur");
+    } finally {
+      setSavingPerso(false);
+    }
+  };
+
+  const resetInterests = async () => {
+    setSavingPerso(true);
+    try {
+      await clearPerso({});
+      setAdInterestsList([]);
+      toast.success(ar ? "تمت إعادة التعيين" : "Centres d'intérêt réinitialisés");
+    } catch {
+      toast.error(ar ? "خطأ" : "Erreur");
+    } finally {
+      setSavingPerso(false);
+    }
+  };
 
   const isDoctor = roles.includes("doctor") || roles.includes("clinic_admin");
   const isLab = roles.includes("lab_technician");
@@ -289,6 +332,47 @@ function ProfilePage() {
           </CardContent>
         </Card>
       )}
+
+      {/* Ad personalization preferences */}
+      {user && (
+        <Card>
+          <CardContent className="space-y-3 p-4">
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                  <Megaphone className="h-4 w-4 text-primary" />
+                  {ar ? "تخصيص الإعلانات" : "Personnalisation publicitaire"}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {ar
+                    ? "اسمح بعرض إعلانات بناءً على عمليات البحث والمنشورات التي تشاهدها. عند التعطيل، سترى فقط الإعلانات العامة."
+                    : "Adapter les publicités à vos recherches et publications consultées. Désactivé, vous ne verrez que des annonces générales."}
+                </p>
+              </div>
+              <Switch checked={adPerso} disabled={savingPerso} onCheckedChange={togglePerso} />
+            </div>
+            {adPerso && adInterests.length > 0 && (
+              <div className="space-y-2 rounded-md border bg-muted/30 p-3">
+                <div className="text-xs font-medium">
+                  {ar ? "اهتماماتك المكتشفة" : "Centres d'intérêt détectés"}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {adInterests.map((k) => (
+                    <Badge key={k} variant="secondary" className="text-[10px]">
+                      {k}
+                    </Badge>
+                  ))}
+                </div>
+                <Button size="sm" variant="ghost" disabled={savingPerso} onClick={resetInterests}>
+                  {ar ? "إعادة تعيين" : "Réinitialiser"}
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+
 
       {/* Avatar + bio */}
       <Card>
