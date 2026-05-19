@@ -1,95 +1,92 @@
+# Plan — Corriger les rôles et les accès
 
-## Objectif
+## Constat (problèmes identifiés)
 
-Chaque utilisateur, après login, atterrit sur un **tableau de bord rôle-spécifique** qui n'expose QUE les fonctionnalités liées à ses tâches quotidiennes, à la manière des applications de référence du marché. Les autres entrées sont reléguées dans le menu secondaire / "Plus".
+En auditant les contrôles d'accès, deux problèmes principaux apparaissent :
 
-## Routage actuel des landings
+### 1. Confusion entre `clinic_admin` et "admin plateforme"
+L'enum `app_role` en base contient : `clinic_admin, doctor, assistant, patient, lab_technician, supplier`. Il n'existe **aucun rôle "admin plateforme"**. Pourtant les pages sous `/admin/*` (publicités, codes de facturation, maladies, validation des médecins, modèles d'étiquettes, tarifs, fournisseurs) sont des fonctions **plateforme** (gérer tous les cabinets), pas des fonctions d'un cabinet précis.
 
-- `clinic_admin` + `doctor` → `/dashboard` (3 tuiles génériques)
-- `doctor` seul → `/dashboard`
-- `patient` → `/patient` (déjà bien orienté, à compacter)
-- `lab_technician` → `/lab/samples` (page outil, pas un accueil)
-- `supplier` → `/shop/manage` (page outil, pas un accueil)
-- `clinic_admin` plateforme → `/admin` (existe, à enrichir)
+Aujourd'hui le garde de `_authenticated.tsx` fait :
+```ts
+ADMIN_ONLY_PREFIXES = ["/admin"] // exige roles.includes("clinic_admin")
+```
+→ **n'importe quel propriétaire de cabinet** voit le back-office plateforme.
 
-Problème : tout le monde voit un peu de tout dans la `AppHeader`, et le `/dashboard` médecin est vide de contenu métier (RDV du jour, file d'attente, alertes stock…).
+De plus, le trigger `handle_new_user_roles` donne au tout premier utilisateur **à la fois** `clinic_admin` ET `doctor`, ce qui mélange les deux casquettes dans tous les tests UI (`isDoctor` est vrai, `isAdmin` aussi).
 
----
+### 2. Les pages `/clinic/*` ne sont pas protégées
+`clinic.manage`, `clinic.queue`, `clinic.inventory`, `clinic.analytics`, `clinic.*` n'ont **aucun garde de rôle** (ni dans le layout `_authenticated.tsx`, ni en tête de fichier). Un médecin sans droits d'administration du cabinet peut ouvrir « Gérer le cabinet », inventaire, analytics, etc.
 
-## Nouvelle structure d'accueil par rôle
+### 3. Références mortes / incohérentes à un rôle `admin`
+- `src/routes/u.$id.tsx:321`, `src/routes/_authenticated/profile.tsx:406`, `src/routes/_authenticated/social.tsx:637` testent `roles.includes("admin")` — ce rôle n'existe pas en base, le code est mort.
+- `src/lib/auth.tsx` déclare `"admin"` dans le type `AppRole` mais il n'est jamais attribué.
 
-### 1. Médecin (`/dashboard`) — inspiré de Doctolib Pro / Maiia
-Refonte en cockpit clinique avec :
-- **Bandeau du jour** : nb RDV aujourd'hui, prochain patient, file d'attente en cours, messages non lus
-- **Section "Aujourd'hui"** : liste des RDV du jour (heure, patient, motif, statut) + bouton "Démarrer la consultation"
-- **Accès rapides métier (6 tuiles)** : Patients, Rendez-vous, File d'attente, Ordonnances/Consultation, Analyses labo, Mini-site clinique
-- **Widgets** : alertes stock faible, demandes de service en attente, dernières prescriptions
-- Suppression de la tuile "Réseaux sociaux" et "Modifier profil" du haut → déplacées dans le menu utilisateur
+## Cible
 
-### 2. Admin clinique (`/dashboard` enrichi quand rôle = clinic_admin+doctor)
-Vue médecin + **section gestion clinique** :
-- Tuiles : Équipe & rôles, Salles, Tâches/SMS, Inventaire, Facturation, Analytics, Mini-site
-- KPIs : CA du jour, RDV semaine, patients actifs
-
-### 3. Patient (`/patient`) — inspiré de Doctolib / MyChart / Practo
-Garder la structure à onglets mais **réorganiser l'ordre** selon les actions prioritaires :
-1. **Accueil patient** (nouvel onglet par défaut) : prochain RDV, dernière ordonnance, rappels, raccourcis "Prendre RDV" / "Demander un service"
-2. Mes RDV
-3. Prendre RDV
-4. Services (ambulance, prélèvement à domicile)
-5. Mes consultations
-6. Mes ordonnances
-7. Mes analyses
-8. Mes documents
-9. Mes infos
-- Retirer les onglets boutique du tab bar mobile (les garder dans "Plus")
-
-### 4. Laborantin (`/lab` nouveau hub) — inspiré de Labcorp Link / LabConnect
-Créer `src/routes/_authenticated/lab.index.tsx` :
-- KPIs : échantillons aujourd'hui, en attente, urgents, factures impayées
-- Tuiles : Saisir échantillon, Liste échantillons, Imprimer étiquettes, Factures, Fournisseurs/Stock
-- Liste rapide : 5 derniers échantillons + statut
-- Redirection login lab → `/lab` (au lieu de `/lab/samples`)
-
-### 5. Fournisseur (`/shop` nouveau hub) — inspiré de Shopify Admin
-Créer `src/routes/_authenticated/shop.index.tsx` :
-- KPIs : commandes aujourd'hui, CA mois, produits actifs, stock faible
-- Tuiles : Nouvelles commandes, Gérer produits, Ma boutique (lien public), Mon profil
-- Liste : 5 dernières commandes
-- Redirection login fournisseur → `/shop` (au lieu de `/shop/manage`)
-
-### 6. Admin plateforme (`/admin`) — déjà existant
-Petits ajustements : ajouter KPIs réels (nb cliniques, nb médecins en attente de validation, nb signalements) en haut.
-
----
-
-## Refonte de `AppHeader` (navigation rôle-aware)
-
-Réduire la nav principale à **3-5 entrées max par rôle**, le reste va dans le drawer "Plus" :
-
-| Rôle | Tab bar mobile (4 max) | Nav desktop |
+| Rôle | Périmètre | Accès |
 |---|---|---|
-| Médecin | Accueil, RDV, Patients, File d'attente | + Clinique, Analyses, Social |
-| Admin clinique | Accueil, RDV, Patients, Clinique | + Inventaire, Facturation, Analytics, Admin |
-| Patient | Accueil, RDV, Ordonnances, Social | + Services, Documents |
-| Laborantin | Accueil, Échantillons, Factures, Fournisseurs | + Social |
-| Fournisseur | Accueil, Commandes, Produits, Boutique | + Social |
-| Admin plateforme | Admin, Médecins, Fournisseurs, Pubs | + tout |
+| `platform_admin` (nouveau) | Plateforme entière | `/admin/*` uniquement (+ pages publiques) |
+| `clinic_admin` | Son/ses cabinets | `/dashboard`, `/clinic/*`, `/patients`, `/appointments`, `/settings`, `/messages`, `/social`, `/profile` |
+| `doctor` | Son/ses cabinets en tant que praticien | `/dashboard`, `/patients`, `/appointments`, `/settings`, `/messages`, `/social`, `/profile`. **Pas** `/clinic/manage`, `/clinic/inventory`, `/clinic/analytics`. Lecture seule de `/clinic/queue` autorisée. **Aucun** accès à `/admin/*` |
+| `lab_technician` | Labo | `/lab/*`, `/suppliers`, `/messages`, `/profile` |
+| `supplier` | Boutique | `/shop/*`, `/my-orders`, `/suppliers/orders`, `/profile` |
+| `patient` | Espace patient | `/patient`, `/messages`, `/profile`, `/notifications`, `/change-password` |
 
-Réseaux sociaux, profil, notifications, mot de passe, déconnexion → menu utilisateur (déjà OK).
+Règle de base : **`clinic_admin` n'implique plus jamais `platform_admin`**.
 
----
+## Travaux
 
-## Détails techniques
+### A. Base de données (une seule migration)
+1. Ajouter la valeur `platform_admin` à l'enum `app_role`.
+2. Mettre à jour `handle_new_user_roles` : si **aucun** utilisateur n'a `platform_admin`, donner `platform_admin` au tout premier inscrit (et seulement celui-là). Ne plus auto-attribuer `clinic_admin` + `doctor` au premier compte.
+3. Backfill ciblé : promouvoir explicitement le compte demandé par le propriétaire (ex. `houssam` / `lam.choubane@gmail.com`) en `platform_admin`. Garder son `clinic_admin` s'il l'a déjà.
+4. Vérifier les politiques RLS qui s'appuient sur `has_role(uid,'clinic_admin')` pour des données globales (publicités, codes de facturation, maladies, label_templates, pricing, supplier admin) et les basculer sur `has_role(uid,'platform_admin')`.
 
-- **Routage** : ajouter `lab.index.tsx`, `shop.index.tsx` ; mettre à jour les redirections dans `src/routes/_authenticated.tsx` (`navigate({ to: "/lab" })` / `/shop`) et dans `src/routes/login.tsx` après login selon rôle.
-- **Dashboard médecin** : refonte de `src/routes/_authenticated/dashboard.tsx` avec requêtes `useQuery` sur `appointments` (filtre date du jour, `doctor_id = user.id`), `queue`, `prescriptions`, `messages`, `inventory_alerts`.
-- **AppHeader** : refacto des tableaux `navItems` et `primaryTabs` selon la matrice ci-dessus ; extraire dans une fonction `getNavForRole(roles)` pour clarté.
-- **i18n** : ajouter clés FR/AR manquantes (`today`, `next_patient`, `queue_now`, `revenue_today`, `pending_orders`, etc.).
-- **Aucune modification de schéma DB** ni de logique métier — uniquement UI/navigation/composition d'écrans.
+### B. Front — types et helpers d'auth (`src/lib/auth.tsx`)
+- Étendre `AppRole` avec `platform_admin`, retirer le `"admin"` mort.
+- Exposer des helpers explicites : `isPlatformAdmin`, `isClinicAdmin`, `isDoctor`, `isLab`, `isSupplier`, `isPatient`. Tous les composants doivent passer par ces helpers — fin des `roles.includes(...)` éparpillés.
+- `pickPrimary` : prioriser `platform_admin > clinic_admin > doctor > lab_technician > supplier > patient`.
 
-## Hors scope
+### C. Garde de routes (`src/routes/_authenticated.tsx`)
+Refondre les listes de préfixes :
+```
+PLATFORM_ADMIN_PREFIXES   = ["/admin"]
+CLINIC_ADMIN_PREFIXES     = ["/clinic/manage", "/clinic/inventory", "/clinic/analytics"]
+DOCTOR_OR_ADMIN_PREFIXES  = ["/dashboard","/patients","/appointments","/settings","/clinic/queue"]
+```
+- `/admin/*` → exige `platform_admin`, sinon redirection `/dashboard` (ou `/patient` selon rôle).
+- `/clinic/manage|inventory|analytics` → exige `clinic_admin`.
+- `/clinic/queue` → autorisé à `doctor` et `clinic_admin`.
+- Conserver les redirections existantes pour patient / lab_technician / supplier.
 
-- Pas de changement d'authentification ni de RLS.
-- Pas de redesign visuel (couleurs, typo) — on garde le design system actuel.
-- Pas de nouvelles features fonctionnelles ; on réagence l'existant.
+### D. Gardes locaux dans les pages
+- `src/routes/_authenticated/admin.*` : remplacer tous les `roles.includes("clinic_admin")` par `isPlatformAdmin`.
+- `src/routes/_authenticated/clinic.manage.tsx`, `clinic.inventory.tsx`, `clinic.analytics.tsx` : ajouter un garde `isClinicAdmin` (équivalent à ce que fait déjà `admin.sms.tsx`).
+- `src/routes/_authenticated/clinic.queue.tsx` : autoriser doctor + clinic_admin; masquer les actions destructrices (reset file, supprimer service) aux non clinic_admin.
+- Nettoyer les références mortes à `"admin"` dans `u.$id.tsx`, `profile.tsx`, `social.tsx` → utiliser `isPlatformAdmin`.
+
+### E. Navigation (`src/components/AppHeader.tsx`)
+- Calculer `isPlatformAdmin` et `isClinicAdmin` séparément.
+- L'onglet/section **"Admin plateforme"** n'apparaît que si `isPlatformAdmin`.
+- Les tuiles **"Gérer cabinet / Inventaire / Analytics"** n'apparaissent que si `isClinicAdmin`.
+- Un médecin pur ne voit ni l'un ni l'autre — uniquement Dashboard, Patients, RDV, File d'attente (lecture), Messages, Social, Profil.
+- Recalculer les `primaryTabs` mobiles pour chaque rôle en conséquence.
+
+### F. Redirections post-login (`src/routes/login.tsx`)
+Ordre de redirection :
+1. `platform_admin` → `/admin`
+2. `clinic_admin` ou `doctor` → `/dashboard`
+3. `lab_technician` → `/lab`
+4. `supplier` → `/shop`
+5. `patient` → `/patient`
+
+### G. Vérification
+- Créer 5 comptes de test (un par rôle), parcourir chaque section, confirmer les redirections / 403.
+- Lancer le linter Supabase pour détecter les RLS qui resteraient sur l'ancien `clinic_admin` pour des tables globales.
+- Vérifier visuellement la navbar pour chaque rôle.
+
+## Hors périmètre
+- Pas de refonte visuelle.
+- Pas de modification du modèle `clinic_members` (rôles internes à un cabinet : super_admin/admin/manager/staff) — c'est un sujet distinct.
+- Pas de changement aux fonctionnalités elles-mêmes, seulement aux droits d'accès.
