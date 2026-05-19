@@ -584,7 +584,10 @@ function SocialFeedPage() {
                         </Avatar>
                         <div className="flex-1 rounded-lg bg-muted px-3 py-2">
                           <div className="flex items-center gap-2 text-xs">
-                            <span className="font-semibold">{cname}</span>
+                            <span className="inline-flex items-center gap-1 font-semibold">
+                              {cname}
+                              <VerifiedBadge verified={cp?.verified_badge} size={12} />
+                            </span>
                             <span className="text-muted-foreground">
                               {formatDistanceToNow(new Date(c.created_at), {
                                 addSuffix: true,
