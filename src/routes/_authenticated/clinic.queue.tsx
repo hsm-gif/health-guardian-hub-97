@@ -285,6 +285,18 @@ function QueueManagementPage() {
           </CardContent>
         </Card>
       )}
+
+      {clinic && (
+        <Card>
+          <CardContent className="space-y-2 p-4">
+            <div className="text-sm font-semibold">Aperçu publicités salle d'attente</div>
+            <p className="text-xs text-muted-foreground">
+              Diffusé sur l'écran patient ({clinic.name}).
+            </p>
+            <AdsCarousel slug={clinic.slug} clinicId={clinic.id} className="aspect-video w-full max-w-xl" />
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
