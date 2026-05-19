@@ -26,6 +26,7 @@ import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as DisplaySlugRouteImport } from './routes/display.$slug'
 import { Route as ClinicSlugRouteImport } from './routes/clinic.$slug'
 import { Route as BookDoctorIdRouteImport } from './routes/book.$doctorId'
+import { Route as AuthenticatedVerificationRouteImport } from './routes/_authenticated/verification'
 import { Route as AuthenticatedSuppliersRouteImport } from './routes/_authenticated/suppliers'
 import { Route as AuthenticatedSocialRouteImport } from './routes/_authenticated/social'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
@@ -144,6 +145,12 @@ const BookDoctorIdRoute = BookDoctorIdRouteImport.update({
   path: '/book/$doctorId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedVerificationRoute =
+  AuthenticatedVerificationRouteImport.update({
+    id: '/verification',
+    path: '/verification',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedSuppliersRoute = AuthenticatedSuppliersRouteImport.update({
   id: '/suppliers',
   path: '/suppliers',
@@ -348,6 +355,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/social': typeof AuthenticatedSocialRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
+  '/verification': typeof AuthenticatedVerificationRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
@@ -399,6 +407,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/social': typeof AuthenticatedSocialRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
+  '/verification': typeof AuthenticatedVerificationRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
@@ -452,6 +461,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/social': typeof AuthenticatedSocialRoute
   '/_authenticated/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
+  '/_authenticated/verification': typeof AuthenticatedVerificationRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
@@ -505,6 +515,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/social'
     | '/suppliers'
+    | '/verification'
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
@@ -556,6 +567,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/social'
     | '/suppliers'
+    | '/verification'
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
@@ -608,6 +620,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/social'
     | '/_authenticated/suppliers'
+    | '/_authenticated/verification'
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
@@ -778,6 +791,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/book/$doctorId'
       preLoaderRoute: typeof BookDoctorIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/verification': {
+      id: '/_authenticated/verification'
+      path: '/verification'
+      fullPath: '/verification'
+      preLoaderRoute: typeof AuthenticatedVerificationRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/suppliers': {
       id: '/_authenticated/suppliers'
@@ -1040,6 +1060,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedSocialRoute: typeof AuthenticatedSocialRoute
   AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRouteWithChildren
+  AuthenticatedVerificationRoute: typeof AuthenticatedVerificationRoute
   AuthenticatedAdminAdsRoute: typeof AuthenticatedAdminAdsRoute
   AuthenticatedAdminBillingCodesRoute: typeof AuthenticatedAdminBillingCodesRoute
   AuthenticatedAdminDiseasesRoute: typeof AuthenticatedAdminDiseasesRoute
@@ -1075,6 +1096,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedSocialRoute: AuthenticatedSocialRoute,
   AuthenticatedSuppliersRoute: AuthenticatedSuppliersRouteWithChildren,
+  AuthenticatedVerificationRoute: AuthenticatedVerificationRoute,
   AuthenticatedAdminAdsRoute: AuthenticatedAdminAdsRoute,
   AuthenticatedAdminBillingCodesRoute: AuthenticatedAdminBillingCodesRoute,
   AuthenticatedAdminDiseasesRoute: AuthenticatedAdminDiseasesRoute,
