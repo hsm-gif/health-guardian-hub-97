@@ -1,0 +1,268 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { CheckCircle2, Loader2, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  adminListVerifications,
+  adminGetSignedUrl,
+  adminDecision,
+} from "@/lib/verification.functions";
+
+export const Route = createFileRoute("/_authenticated/admin/verifications")({
+  component: AdminVerificationsPage,
+});
+
+type Item = {
+  id: string;
+  user_id: string;
+  user_full_name: string | null;
+  status: string;
+  role_at_submission: string;
+  id_document_type: string;
+  id_document_front_path: string | null;
+  id_document_back_path: string | null;
+  selfie_path: string | null;
+  face_match_score: number | null;
+  ai_recommendation: string | null;
+  ai_reasoning: string | null;
+  ocr_extracted: Record<string, unknown> | null;
+  submitted_at: string;
+};
+
+function AdminVerificationsPage() {
+  const listFn = useServerFn(adminListVerifications);
+  const signFn = useServerFn(adminGetSignedUrl);
+  const decideFn = useServerFn(adminDecision);
+
+  const [status, setStatus] = useState<"in_review" | "pending" | "approved" | "rejected" | "needs_more" | "all">("in_review");
+  const [items, setItems] = useState<Item[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState<Item | null>(null);
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  const [notes, setNotes] = useState("");
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const reload = async () => {
+    setLoading(true);
+    try {
+      const r = await listFn({ data: { status } });
+      setItems(r.items as Item[]);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Erreur");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status]);
+
+  const openItem = async (it: Item) => {
+    setSelected(it);
+    setNotes("");
+    setReason("");
+    const paths = [it.id_document_front_path, it.id_document_back_path, it.selfie_path].filter(Boolean) as string[];
+    const next: Record<string, string> = {};
+    for (const p of paths) {
+      try {
+        const { url } = await signFn({ data: { path: p } });
+        next[p] = url;
+      } catch {
+        /* ignore */
+      }
+    }
+    setUrls(next);
+  };
+
+  const decide = async (decision: "approve" | "reject" | "needs_more") => {
+    if (!selected) return;
+    if (decision === "reject" && !reason.trim()) {
+      toast.error("Motif requis");
+      return;
+    }
+    setBusy(true);
+    try {
+      await decideFn({
+        data: {
+          verification_id: selected.id,
+          decision,
+          reviewer_notes: notes,
+          rejection_reason: reason,
+        },
+      });
+      toast.success("Décision enregistrée");
+      setSelected(null);
+      await reload();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Erreur");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <ShieldCheck className="h-7 w-7 text-sky-600" />
+        <div>
+          <h1 className="text-2xl font-bold">Vérifications d'identité</h1>
+          <p className="text-sm text-muted-foreground">
+            Révision des demandes utilisateurs avec pré-analyse IA.
+          </p>
+        </div>
+        <div className="ml-auto flex items-center gap-2">
+          <Select value={status} onValueChange={(v) => setStatus(v as typeof status)}>
+            <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="in_review">Analyse IA (à revoir)</SelectItem>
+              <SelectItem value="pending">En attente</SelectItem>
+              <SelectItem value="needs_more">Complément demandé</SelectItem>
+              <SelectItem value="approved">Approuvés</SelectItem>
+              <SelectItem value="rejected">Refusés</SelectItem>
+              <SelectItem value="all">Tous</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button variant="outline" size="sm" onClick={reload}>
+            <RefreshCw className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="flex items-center justify-center py-10 text-muted-foreground">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Chargement…
+        </div>
+      ) : items.length === 0 ? (
+        <Card className="p-10 text-center text-muted-foreground">Aucune demande.</Card>
+      ) : (
+        <div className="grid gap-3">
+          {items.map((it) => (
+            <Card key={it.id} className="p-4 flex items-center gap-4">
+              <div className="flex-1">
+                <div className="font-medium">{it.user_full_name ?? it.user_id}</div>
+                <div className="text-xs text-muted-foreground">
+                  {it.role_at_submission} · {it.id_document_type} ·{" "}
+                  {new Date(it.submitted_at).toLocaleString()}
+                </div>
+              </div>
+              {it.face_match_score !== null && (
+                <Badge variant="outline">
+                  Match {Math.round(it.face_match_score * 100)}%
+                </Badge>
+              )}
+              {it.ai_recommendation && (
+                <Badge
+                  className={
+                    it.ai_recommendation === "approve"
+                      ? "bg-emerald-100 text-emerald-800"
+                      : it.ai_recommendation === "reject"
+                        ? "bg-red-100 text-red-800"
+                        : "bg-amber-100 text-amber-800"
+                  }
+                >
+                  IA: {it.ai_recommendation}
+                </Badge>
+              )}
+              <Badge>{it.status}</Badge>
+              <Button size="sm" onClick={() => openItem(it)}>Examiner</Button>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              {selected?.user_full_name ?? selected?.user_id}
+            </DialogTitle>
+          </DialogHeader>
+          {selected && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-2 text-sm">
+                <div>Rôle : <b>{selected.role_at_submission}</b></div>
+                <div>Type doc : <b>{selected.id_document_type}</b></div>
+                <div>Statut : <b>{selected.status}</b></div>
+                <div>Score : <b>{selected.face_match_score !== null ? Math.round(selected.face_match_score * 100) + "%" : "—"}</b></div>
+              </div>
+
+              {selected.ai_reasoning && (
+                <div className="rounded-md bg-muted p-3 text-xs">
+                  <b>IA :</b> {selected.ai_reasoning}
+                </div>
+              )}
+
+              {selected.ocr_extracted && (
+                <div className="rounded-md border p-3 text-xs">
+                  <b>OCR :</b>
+                  <pre className="mt-1 whitespace-pre-wrap">{JSON.stringify(selected.ocr_extracted, null, 2)}</pre>
+                </div>
+              )}
+
+              <div className="grid grid-cols-3 gap-2">
+                {[selected.id_document_front_path, selected.id_document_back_path, selected.selfie_path].map((p, idx) =>
+                  p && urls[p] ? (
+                    <div key={p} className="space-y-1">
+                      <div className="text-xs text-muted-foreground">
+                        {idx === 0 ? "Recto" : idx === 1 ? "Verso" : "Selfie"}
+                      </div>
+                      <a href={urls[p]} target="_blank" rel="noreferrer">
+                        <img src={urls[p]} alt="" className="w-full rounded-md border" />
+                      </a>
+                    </div>
+                  ) : null,
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Textarea
+                  placeholder="Note interne pour l'utilisateur (optionnel)"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                />
+                <Textarea
+                  placeholder="Motif du refus (obligatoire si Refuser)"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                />
+              </div>
+            </div>
+          )}
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => decide("needs_more")} disabled={busy}>
+              Demander un complément
+            </Button>
+            <Button variant="destructive" onClick={() => decide("reject")} disabled={busy}>
+              <XCircle className="mr-2 h-4 w-4" /> Refuser
+            </Button>
+            <Button onClick={() => decide("approve")} disabled={busy}>
+              <CheckCircle2 className="mr-2 h-4 w-4" /> Approuver
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
