@@ -197,7 +197,13 @@ export const getStorefrontBySlug = createServerFn({ method: "POST" })
       .eq("slug", data.slug)
       .eq("status", "published")
       .maybeSingle();
-    if (!row) return { storefront: null, owner: null, reviews: [] as Array<Record<string, unknown>> };
+    if (!row) {
+      return {
+        storefront: null as null | Record<string, unknown>,
+        owner: null as null | Record<string, unknown>,
+        reviews: [] as Array<Record<string, unknown>>,
+      };
+    }
 
     const [{ data: owner }, { data: reviews }] = await Promise.all([
       supabaseAdmin
@@ -214,15 +220,18 @@ export const getStorefrontBySlug = createServerFn({ method: "POST" })
         .limit(20),
     ]);
 
-    // best-effort view count
-    void supabaseAdmin.rpc("noop").then(() => undefined, () => undefined);
+    // best-effort view count increment
     await supabaseAdmin
       .from("storefronts")
-      .update({ views_count: ((row as { views_count?: number }).views_count ?? 0) + 1 })
+      .update({ views_count: ((row as { views_count?: number }).views_count ?? 0) + 1 } as never)
       .eq("id", row.id)
       .then(() => undefined, () => undefined);
 
-    return { storefront: row, owner, reviews: reviews ?? [] };
+    return {
+      storefront: row as unknown as Record<string, unknown>,
+      owner: (owner ?? null) as Record<string, unknown> | null,
+      reviews: (reviews ?? []) as Array<Record<string, unknown>>,
+    };
   });
 
 // ---------- AI: generate copy ----------
