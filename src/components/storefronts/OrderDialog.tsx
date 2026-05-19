@@ -1,0 +1,247 @@
+import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { Loader2, Upload } from "lucide-react";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
+import { createStorefrontOrder } from "@/lib/storefronts.functions";
+
+type Props = {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  storefront: {
+    id: string;
+    kind: string;
+    title: string;
+    price_cents: number;
+    currency: string;
+    stock: number | null;
+    payment_methods: string[];
+    service_duration_minutes: number | null;
+    service_location: string | null;
+  };
+  bankDetails?: { bank?: string; iban?: string; account_name?: string; notes?: string } | null;
+};
+
+export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Props) {
+  const { user } = useAuth();
+  const create = useServerFn(createStorefrontOrder);
+  const [submitting, setSubmitting] = useState(false);
+  const [form, setForm] = useState({
+    buyer_name: "",
+    buyer_phone: "",
+    buyer_email: "",
+    delivery_address: "",
+    quantity: 1,
+    scheduled_at: "",
+    service_location: "",
+    notes: "",
+    payment_method: (storefront.payment_methods[0] ?? "on_site") as
+      | "on_site" | "bank_transfer" | "stripe",
+    payment_proof_path: "",
+  });
+
+  const upd = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) =>
+    setForm((f) => ({ ...f, [k]: v }));
+
+  const isService = storefront.kind === "service";
+
+  const onProof = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!user || !e.target.files?.[0]) return;
+    const f = e.target.files[0];
+    const path = `${user.id}/${Date.now()}-${f.name}`;
+    const { error } = await supabase.storage.from("storefront-proofs").upload(path, f);
+    if (error) return toast.error(error.message);
+    upd("payment_proof_path", path);
+    toast.success("Preuve uploadée");
+  };
+
+  const submit = async () => {
+    if (!user) return toast.error("Connectez-vous d'abord");
+    if (form.payment_method === "bank_transfer" && !form.payment_proof_path)
+      return toast.error("Ajoutez la preuve de virement");
+    setSubmitting(true);
+    try {
+      await create({
+        data: {
+          storefront_id: storefront.id,
+          buyer_name: form.buyer_name,
+          buyer_phone: form.buyer_phone,
+          buyer_email: form.buyer_email || null,
+          delivery_address: form.delivery_address || null,
+          quantity: form.quantity,
+          scheduled_at: form.scheduled_at ? new Date(form.scheduled_at).toISOString() : null,
+          service_location: form.service_location || null,
+          notes: form.notes || null,
+          payment_method: form.payment_method,
+          payment_proof_path: form.payment_proof_path || null,
+        },
+      });
+      toast.success(isService ? "Réservation envoyée" : "Commande envoyée");
+      onOpenChange(false);
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const total = (storefront.price_cents * form.quantity) / 100;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>
+            {isService ? "Réserver : " : "Commander : "}
+            {storefront.title}
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <Label>Nom complet</Label>
+              <Input value={form.buyer_name} onChange={(e) => upd("buyer_name", e.target.value)} />
+            </div>
+            <div>
+              <Label>Téléphone</Label>
+              <Input value={form.buyer_phone} onChange={(e) => upd("buyer_phone", e.target.value)} />
+            </div>
+          </div>
+          <div>
+            <Label>Email (optionnel)</Label>
+            <Input
+              type="email"
+              value={form.buyer_email}
+              onChange={(e) => upd("buyer_email", e.target.value)}
+            />
+          </div>
+
+          {!isService && (
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <Label>Quantité</Label>
+                  <Input
+                    type="number"
+                    min={1}
+                    max={storefront.stock ?? 50}
+                    value={form.quantity}
+                    onChange={(e) => upd("quantity", Math.max(1, Number(e.target.value) || 1))}
+                  />
+                </div>
+                <div>
+                  <Label>Total</Label>
+                  <div className="rounded-md border bg-muted px-3 py-2 text-sm font-semibold">
+                    {total.toLocaleString()} {storefront.currency}
+                  </div>
+                </div>
+              </div>
+              <div>
+                <Label>Adresse de livraison</Label>
+                <Textarea
+                  rows={2}
+                  value={form.delivery_address}
+                  onChange={(e) => upd("delivery_address", e.target.value)}
+                />
+              </div>
+            </>
+          )}
+
+          {isService && (
+            <>
+              <div>
+                <Label>Date et heure souhaitées</Label>
+                <Input
+                  type="datetime-local"
+                  value={form.scheduled_at}
+                  onChange={(e) => upd("scheduled_at", e.target.value)}
+                />
+              </div>
+              <div>
+                <Label>Lieu (si applicable)</Label>
+                <Input
+                  value={form.service_location}
+                  onChange={(e) => upd("service_location", e.target.value)}
+                  placeholder={storefront.service_location ?? ""}
+                />
+              </div>
+            </>
+          )}
+
+          <div>
+            <Label>Notes (optionnel)</Label>
+            <Textarea rows={2} value={form.notes} onChange={(e) => upd("notes", e.target.value)} />
+          </div>
+
+          <div>
+            <Label>Mode de paiement</Label>
+            <Select
+              value={form.payment_method}
+              onValueChange={(v) => upd("payment_method", v as typeof form.payment_method)}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {storefront.payment_methods.includes("on_site") && (
+                  <SelectItem value="on_site">Paiement sur place</SelectItem>
+                )}
+                {storefront.payment_methods.includes("bank_transfer") && (
+                  <SelectItem value="bank_transfer">Virement bancaire</SelectItem>
+                )}
+                {storefront.payment_methods.includes("stripe") && (
+                  <SelectItem value="stripe">Carte (Stripe)</SelectItem>
+                )}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {form.payment_method === "bank_transfer" && (
+            <div className="space-y-2 rounded border bg-muted/50 p-3 text-sm">
+              <div className="font-medium">Coordonnées bancaires</div>
+              {bankDetails?.bank && <div>Banque : {bankDetails.bank}</div>}
+              {bankDetails?.account_name && <div>Titulaire : {bankDetails.account_name}</div>}
+              {bankDetails?.iban && <div className="font-mono">IBAN : {bankDetails.iban}</div>}
+              {bankDetails?.notes && <div className="text-muted-foreground">{bankDetails.notes}</div>}
+              <div>
+                <Label className="text-xs">Preuve de virement</Label>
+                <div className="flex items-center gap-2">
+                  <Input type="file" accept="image/*,application/pdf" onChange={onProof} />
+                  {form.payment_proof_path && <Upload className="h-4 w-4 text-green-600" />}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {form.payment_method === "stripe" && (
+            <p className="rounded border bg-muted/50 p-3 text-xs text-muted-foreground">
+              Paiement Stripe à activer par le créateur. Pour l'instant la commande est créée en attente.
+            </p>
+          )}
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Annuler
+          </Button>
+          <Button onClick={submit} disabled={submitting || !form.buyer_name || !form.buyer_phone}>
+            {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+            {isService ? "Confirmer la réservation" : "Valider la commande"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
