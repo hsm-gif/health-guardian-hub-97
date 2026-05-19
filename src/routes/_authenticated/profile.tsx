@@ -68,7 +68,48 @@ function ProfilePage() {
   const [qrOpen, setQrOpen] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [verifiedBadge, setVerifiedBadge] = useState(false);
+  const [adPerso, setAdPerso] = useState(true);
+  const [adInterests, setAdInterestsList] = useState<string[]>([]);
+  const [savingPerso, setSavingPerso] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const getPerso = useServerFn(getAdPersonalization);
+  const setPerso = useServerFn(setAdPersonalization);
+  const clearPerso = useServerFn(clearAdInterests);
+
+  useEffect(() => {
+    if (!user) return;
+    getPerso({}).then((r) => {
+      setAdPerso(r.enabled);
+      setAdInterestsList(r.topInterests);
+    }).catch(() => undefined);
+  }, [user?.id]);
+
+  const togglePerso = async (val: boolean) => {
+    setSavingPerso(true);
+    setAdPerso(val);
+    try {
+      await setPerso({ data: { enabled: val } });
+      toast.success(val ? (ar ? "تم تفعيل التخصيص" : "Personnalisation activée") : (ar ? "تم تعطيل التخصيص" : "Personnalisation désactivée"));
+    } catch {
+      setAdPerso(!val);
+      toast.error(ar ? "خطأ" : "Erreur");
+    } finally {
+      setSavingPerso(false);
+    }
+  };
+
+  const resetInterests = async () => {
+    setSavingPerso(true);
+    try {
+      await clearPerso({});
+      setAdInterestsList([]);
+      toast.success(ar ? "تمت إعادة التعيين" : "Centres d'intérêt réinitialisés");
+    } catch {
+      toast.error(ar ? "خطأ" : "Erreur");
+    } finally {
+      setSavingPerso(false);
+    }
+  };
 
   const isDoctor = roles.includes("doctor") || roles.includes("clinic_admin");
   const isLab = roles.includes("lab_technician");
