@@ -41,17 +41,35 @@ const SUPPLIER_ALLOWED = [
 ];
 
 
-const DOCTOR_ONLY_PREFIXES = [
+const DOCTOR_OR_CLINIC_ADMIN_PREFIXES = [
   "/dashboard",
   "/patients",
   "/appointments",
   "/settings",
+  "/clinic/queue",
 ];
 
-const ADMIN_ONLY_PREFIXES = ["/admin"];
+const CLINIC_ADMIN_ONLY_PREFIXES = [
+  "/clinic/manage",
+  "/clinic/inventory",
+  "/clinic/analytics",
+];
+
+const PLATFORM_ADMIN_ONLY_PREFIXES = ["/admin"];
 
 function AuthLayout() {
-  const { user, loading, roles, primaryRole, mustChangePassword } = useAuth();
+  const {
+    user,
+    loading,
+    roles,
+    primaryRole,
+    mustChangePassword,
+    isPlatformAdmin,
+    isClinicAdmin,
+    isDoctor,
+    isLab,
+    isSupplier,
+  } = useAuth();
   const { t } = useI18n();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -78,8 +96,8 @@ function AuthLayout() {
       return;
     }
 
-    // Lab technicians: restricted to /lab/*
-    if (primaryRole === "lab_technician" && !roles.includes("clinic_admin") && !roles.includes("doctor")) {
+    // Lab technicians: restricted to /lab/* unless they also have doctor/clinic_admin
+    if (isLab && !isClinicAdmin && !isDoctor) {
       const allowed = LAB_TECH_ALLOWED.some((p) => pathname.startsWith(p));
       if (!allowed) {
         navigate({ to: "/lab" });
@@ -88,12 +106,7 @@ function AuthLayout() {
     }
 
     // Suppliers: restricted to /shop/*, /my-orders, profile
-    if (
-      roles.includes("supplier") &&
-      !roles.includes("clinic_admin") &&
-      !roles.includes("doctor") &&
-      !roles.includes("lab_technician")
-    ) {
+    if (isSupplier && !isClinicAdmin && !isDoctor && !isLab) {
       const allowed = SUPPLIER_ALLOWED.some((p) => pathname.startsWith(p));
       if (!allowed) {
         navigate({ to: "/shop" });
@@ -107,20 +120,30 @@ function AuthLayout() {
       return;
     }
 
-    // Admin-only routes
+    // Platform admin-only routes (/admin/*)
     if (
-      ADMIN_ONLY_PREFIXES.some((p) => pathname.startsWith(p)) &&
-      !roles.includes("clinic_admin")
+      PLATFORM_ADMIN_ONLY_PREFIXES.some((p) => pathname.startsWith(p)) &&
+      !isPlatformAdmin
     ) {
       navigate({ to: "/dashboard" });
       return;
     }
 
-    // Doctor-only routes (allow if doctor or clinic_admin)
+    // Clinic admin-only routes (/clinic/manage|inventory|analytics)
     if (
-      DOCTOR_ONLY_PREFIXES.some((p) => pathname.startsWith(p)) &&
-      !roles.includes("doctor") &&
-      !roles.includes("clinic_admin")
+      CLINIC_ADMIN_ONLY_PREFIXES.some((p) => pathname.startsWith(p)) &&
+      !isClinicAdmin
+    ) {
+      navigate({ to: "/dashboard" });
+      return;
+    }
+
+    // Doctor-or-clinic-admin routes
+    if (
+      DOCTOR_OR_CLINIC_ADMIN_PREFIXES.some((p) => pathname.startsWith(p)) &&
+      !isDoctor &&
+      !isClinicAdmin &&
+      !isPlatformAdmin
     ) {
       navigate({ to: "/" });
     }
@@ -130,6 +153,11 @@ function AuthLayout() {
     roles,
     primaryRole,
     mustChangePassword,
+    isPlatformAdmin,
+    isClinicAdmin,
+    isDoctor,
+    isLab,
+    isSupplier,
     pathname,
     navigate,
   ]);

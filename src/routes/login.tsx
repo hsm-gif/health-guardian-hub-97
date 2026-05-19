@@ -47,16 +47,24 @@ function LoginPage() {
       navigate({ to: "/change-password" });
       return;
     }
-    if (roles.includes("patient") && !roles.includes("doctor")) {
-      navigate({ to: "/patient" });
+    if (roles.includes("platform_admin")) {
+      navigate({ to: "/admin" });
       return;
     }
-    if (roles.includes("lab_technician") && !roles.includes("doctor") && !roles.includes("clinic_admin")) {
+    if (roles.includes("clinic_admin") || roles.includes("doctor")) {
+      navigate({ to: "/dashboard" });
+      return;
+    }
+    if (roles.includes("lab_technician")) {
       navigate({ to: "/lab" });
       return;
     }
-    if (roles.includes("supplier") && !roles.includes("doctor") && !roles.includes("clinic_admin")) {
+    if (roles.includes("supplier")) {
       navigate({ to: "/shop" });
+      return;
+    }
+    if (roles.includes("patient")) {
+      navigate({ to: "/patient" });
       return;
     }
     navigate({ to: "/dashboard" });
