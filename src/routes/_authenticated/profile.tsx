@@ -291,6 +291,36 @@ function ProfilePage() {
         </Card>
       )}
 
+      {/* Storefronts shortcuts */}
+      {user && (
+        <Card>
+          <CardContent className="flex flex-wrap items-center justify-between gap-2 p-4">
+            <div className="space-y-1">
+              <div className="text-sm font-semibold">
+                {ar ? "متجراتي ومنتجاتي" : "Mes boutiques & produits"}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {ar
+                  ? "أنشئ صفحات هبوط بالذكاء الاصطناعي وأدر الطلبات."
+                  : "Créez des landing pages IA et gérez vos commandes."}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild size="sm" variant="outline">
+                <Link to="/storefronts">{ar ? "متجراتي" : "Mes boutiques"}</Link>
+              </Button>
+              <Button asChild size="sm" variant="outline">
+                <Link to="/storefronts/orders">{ar ? "الطلبات المستلمة" : "Commandes reçues"}</Link>
+              </Button>
+              <Button asChild size="sm" variant="outline">
+                <Link to="/storefronts/my-orders">{ar ? "طلباتي" : "Mes achats"}</Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+
       {/* Share + QR */}
       {user && (
         <Card>

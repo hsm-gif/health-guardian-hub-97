@@ -21,6 +21,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UIdRouteImport } from './routes/u.$id'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
+import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as DisplaySlugRouteImport } from './routes/display.$slug'
@@ -43,7 +44,11 @@ import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authent
 import { Route as AuthenticatedShopIndexRouteImport } from './routes/_authenticated/shop.index'
 import { Route as AuthenticatedLabIndexRouteImport } from './routes/_authenticated/lab.index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as UIdSlugRouteImport } from './routes/u.$id.$slug'
 import { Route as AuthenticatedSuppliersOrdersRouteImport } from './routes/_authenticated/suppliers.orders'
+import { Route as AuthenticatedStorefrontsOrdersRouteImport } from './routes/_authenticated/storefronts_.orders'
+import { Route as AuthenticatedStorefrontsNewRouteImport } from './routes/_authenticated/storefronts_.new'
+import { Route as AuthenticatedStorefrontsMyOrdersRouteImport } from './routes/_authenticated/storefronts_.my-orders'
 import { Route as AuthenticatedShopManageRouteImport } from './routes/_authenticated/shop.manage'
 import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/_authenticated/settings.prescription'
 import { Route as AuthenticatedPatientsIdRouteImport } from './routes/_authenticated/patients_.$id'
@@ -122,6 +127,11 @@ const UIdRoute = UIdRouteImport.update({
 const ShopSlugRoute = ShopSlugRouteImport.update({
   id: '/shop/$slug',
   path: '/shop/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PSlugRoute = PSlugRouteImport.update({
+  id: '/p/$slug',
+  path: '/p/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LegalTermsRoute = LegalTermsRouteImport.update({
@@ -239,11 +249,34 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const UIdSlugRoute = UIdSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => UIdRoute,
+} as any)
 const AuthenticatedSuppliersOrdersRoute =
   AuthenticatedSuppliersOrdersRouteImport.update({
     id: '/orders',
     path: '/orders',
     getParentRoute: () => AuthenticatedSuppliersRoute,
+  } as any)
+const AuthenticatedStorefrontsOrdersRoute =
+  AuthenticatedStorefrontsOrdersRouteImport.update({
+    id: '/storefronts_/orders',
+    path: '/storefronts/orders',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedStorefrontsNewRoute =
+  AuthenticatedStorefrontsNewRouteImport.update({
+    id: '/storefronts_/new',
+    path: '/storefronts/new',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedStorefrontsMyOrdersRoute =
+  AuthenticatedStorefrontsMyOrdersRouteImport.update({
+    id: '/storefronts_/my-orders',
+    path: '/storefronts/my-orders',
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedShopManageRoute = AuthenticatedShopManageRouteImport.update({
   id: '/shop/manage',
@@ -389,8 +422,9 @@ export interface FileRoutesByFullPath {
   '/display/$slug': typeof DisplaySlugRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/p/$slug': typeof PSlugRoute
   '/shop/$slug': typeof ShopSlugRoute
-  '/u/$id': typeof UIdRoute
+  '/u/$id': typeof UIdRouteWithChildren
   '/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
@@ -410,7 +444,11 @@ export interface FileRoutesByFullPath {
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
+  '/storefronts/my-orders': typeof AuthenticatedStorefrontsMyOrdersRoute
+  '/storefronts/new': typeof AuthenticatedStorefrontsNewRoute
+  '/storefronts/orders': typeof AuthenticatedStorefrontsOrdersRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
+  '/u/$id/$slug': typeof UIdSlugRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/lab/': typeof AuthenticatedLabIndexRoute
   '/shop/': typeof AuthenticatedShopIndexRoute
@@ -445,8 +483,9 @@ export interface FileRoutesByTo {
   '/display/$slug': typeof DisplaySlugRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/p/$slug': typeof PSlugRoute
   '/shop/$slug': typeof ShopSlugRoute
-  '/u/$id': typeof UIdRoute
+  '/u/$id': typeof UIdRouteWithChildren
   '/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
@@ -466,7 +505,11 @@ export interface FileRoutesByTo {
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
+  '/storefronts/my-orders': typeof AuthenticatedStorefrontsMyOrdersRoute
+  '/storefronts/new': typeof AuthenticatedStorefrontsNewRoute
+  '/storefronts/orders': typeof AuthenticatedStorefrontsOrdersRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
+  '/u/$id/$slug': typeof UIdSlugRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/lab': typeof AuthenticatedLabIndexRoute
   '/shop': typeof AuthenticatedShopIndexRoute
@@ -503,8 +546,9 @@ export interface FileRoutesById {
   '/display/$slug': typeof DisplaySlugRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/p/$slug': typeof PSlugRoute
   '/shop/$slug': typeof ShopSlugRoute
-  '/u/$id': typeof UIdRoute
+  '/u/$id': typeof UIdRouteWithChildren
   '/_authenticated/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/_authenticated/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/_authenticated/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
@@ -524,7 +568,11 @@ export interface FileRoutesById {
   '/_authenticated/patients_/$id': typeof AuthenticatedPatientsIdRoute
   '/_authenticated/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/_authenticated/shop/manage': typeof AuthenticatedShopManageRoute
+  '/_authenticated/storefronts_/my-orders': typeof AuthenticatedStorefrontsMyOrdersRoute
+  '/_authenticated/storefronts_/new': typeof AuthenticatedStorefrontsNewRoute
+  '/_authenticated/storefronts_/orders': typeof AuthenticatedStorefrontsOrdersRoute
   '/_authenticated/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
+  '/u/$id/$slug': typeof UIdSlugRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/lab/': typeof AuthenticatedLabIndexRoute
   '/_authenticated/shop/': typeof AuthenticatedShopIndexRoute
@@ -561,6 +609,7 @@ export interface FileRouteTypes {
     | '/display/$slug'
     | '/legal/privacy'
     | '/legal/terms'
+    | '/p/$slug'
     | '/shop/$slug'
     | '/u/$id'
     | '/admin/ads'
@@ -582,7 +631,11 @@ export interface FileRouteTypes {
     | '/patients/$id'
     | '/settings/prescription'
     | '/shop/manage'
+    | '/storefronts/my-orders'
+    | '/storefronts/new'
+    | '/storefronts/orders'
     | '/suppliers/orders'
+    | '/u/$id/$slug'
     | '/admin/'
     | '/lab/'
     | '/shop/'
@@ -617,6 +670,7 @@ export interface FileRouteTypes {
     | '/display/$slug'
     | '/legal/privacy'
     | '/legal/terms'
+    | '/p/$slug'
     | '/shop/$slug'
     | '/u/$id'
     | '/admin/ads'
@@ -638,7 +692,11 @@ export interface FileRouteTypes {
     | '/patients/$id'
     | '/settings/prescription'
     | '/shop/manage'
+    | '/storefronts/my-orders'
+    | '/storefronts/new'
+    | '/storefronts/orders'
     | '/suppliers/orders'
+    | '/u/$id/$slug'
     | '/admin'
     | '/lab'
     | '/shop'
@@ -674,6 +732,7 @@ export interface FileRouteTypes {
     | '/display/$slug'
     | '/legal/privacy'
     | '/legal/terms'
+    | '/p/$slug'
     | '/shop/$slug'
     | '/u/$id'
     | '/_authenticated/admin/ads'
@@ -695,7 +754,11 @@ export interface FileRouteTypes {
     | '/_authenticated/patients_/$id'
     | '/_authenticated/settings/prescription'
     | '/_authenticated/shop/manage'
+    | '/_authenticated/storefronts_/my-orders'
+    | '/_authenticated/storefronts_/new'
+    | '/_authenticated/storefronts_/orders'
     | '/_authenticated/suppliers/orders'
+    | '/u/$id/$slug'
     | '/_authenticated/admin/'
     | '/_authenticated/lab/'
     | '/_authenticated/shop/'
@@ -718,8 +781,9 @@ export interface RootRouteChildren {
   DisplaySlugRoute: typeof DisplaySlugRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalTermsRoute: typeof LegalTermsRoute
+  PSlugRoute: typeof PSlugRoute
   ShopSlugRoute: typeof ShopSlugRoute
-  UIdRoute: typeof UIdRoute
+  UIdRoute: typeof UIdRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -806,6 +870,13 @@ declare module '@tanstack/react-router' {
       path: '/shop/$slug'
       fullPath: '/shop/$slug'
       preLoaderRoute: typeof ShopSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/p/$slug': {
+      id: '/p/$slug'
+      path: '/p/$slug'
+      fullPath: '/p/$slug'
+      preLoaderRoute: typeof PSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/legal/terms': {
@@ -962,12 +1033,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/u/$id/$slug': {
+      id: '/u/$id/$slug'
+      path: '/$slug'
+      fullPath: '/u/$id/$slug'
+      preLoaderRoute: typeof UIdSlugRouteImport
+      parentRoute: typeof UIdRoute
+    }
     '/_authenticated/suppliers/orders': {
       id: '/_authenticated/suppliers/orders'
       path: '/orders'
       fullPath: '/suppliers/orders'
       preLoaderRoute: typeof AuthenticatedSuppliersOrdersRouteImport
       parentRoute: typeof AuthenticatedSuppliersRoute
+    }
+    '/_authenticated/storefronts_/orders': {
+      id: '/_authenticated/storefronts_/orders'
+      path: '/storefronts/orders'
+      fullPath: '/storefronts/orders'
+      preLoaderRoute: typeof AuthenticatedStorefrontsOrdersRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/storefronts_/new': {
+      id: '/_authenticated/storefronts_/new'
+      path: '/storefronts/new'
+      fullPath: '/storefronts/new'
+      preLoaderRoute: typeof AuthenticatedStorefrontsNewRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/storefronts_/my-orders': {
+      id: '/_authenticated/storefronts_/my-orders'
+      path: '/storefronts/my-orders'
+      fullPath: '/storefronts/my-orders'
+      preLoaderRoute: typeof AuthenticatedStorefrontsMyOrdersRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/shop/manage': {
       id: '/_authenticated/shop/manage'
@@ -1160,6 +1259,9 @@ interface AuthenticatedRouteChildren {
   AuthenticatedPatientsIdRoute: typeof AuthenticatedPatientsIdRoute
   AuthenticatedSettingsPrescriptionRoute: typeof AuthenticatedSettingsPrescriptionRoute
   AuthenticatedShopManageRoute: typeof AuthenticatedShopManageRoute
+  AuthenticatedStorefrontsMyOrdersRoute: typeof AuthenticatedStorefrontsMyOrdersRoute
+  AuthenticatedStorefrontsNewRoute: typeof AuthenticatedStorefrontsNewRoute
+  AuthenticatedStorefrontsOrdersRoute: typeof AuthenticatedStorefrontsOrdersRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedLabIndexRoute: typeof AuthenticatedLabIndexRoute
   AuthenticatedShopIndexRoute: typeof AuthenticatedShopIndexRoute
@@ -1201,6 +1303,9 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedSettingsPrescriptionRoute:
     AuthenticatedSettingsPrescriptionRoute,
   AuthenticatedShopManageRoute: AuthenticatedShopManageRoute,
+  AuthenticatedStorefrontsMyOrdersRoute: AuthenticatedStorefrontsMyOrdersRoute,
+  AuthenticatedStorefrontsNewRoute: AuthenticatedStorefrontsNewRoute,
+  AuthenticatedStorefrontsOrdersRoute: AuthenticatedStorefrontsOrdersRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedLabIndexRoute: AuthenticatedLabIndexRoute,
   AuthenticatedShopIndexRoute: AuthenticatedShopIndexRoute,
@@ -1210,6 +1315,16 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
   AuthenticatedRouteChildren,
 )
+
+interface UIdRouteChildren {
+  UIdSlugRoute: typeof UIdSlugRoute
+}
+
+const UIdRouteChildren: UIdRouteChildren = {
+  UIdSlugRoute: UIdSlugRoute,
+}
+
+const UIdRouteWithChildren = UIdRoute._addFileChildren(UIdRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -1227,8 +1342,9 @@ const rootRouteChildren: RootRouteChildren = {
   DisplaySlugRoute: DisplaySlugRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalTermsRoute: LegalTermsRoute,
+  PSlugRoute: PSlugRoute,
   ShopSlugRoute: ShopSlugRoute,
-  UIdRoute: UIdRoute,
+  UIdRoute: UIdRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
