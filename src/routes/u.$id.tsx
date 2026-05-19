@@ -318,7 +318,7 @@ function PublicProfilePage() {
       {isPatient && !isDoctor && (
         <ListSection icon={Stethoscope} title={ar ? "الحالات الصحية المتابعة" : "Conditions monitored"} items={p.specialties} emptyText="—" />
       )}
-      {(isLab || roles.includes("admin")) && (
+      {(isLab || roles.includes("supplier")) && (
         <>
           <ListSection icon={Package} title={ar ? "المنتجات والمواد" : "Products & supplies"} items={p.products} emptyText="—" />
           <ListSection icon={Stethoscope} title={ar ? "تخصصات البيع" : "Sales specialties"} items={p.specialties} emptyText="—" />

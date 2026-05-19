@@ -37,8 +37,8 @@ type Ad = {
 };
 
 function AdminAdsPage() {
-  const { user, roles } = useAuth();
-  const isAdmin = roles.includes("clinic_admin");
+  const { user, isPlatformAdmin } = useAuth();
+  const isAdmin = isPlatformAdmin;
   const [ads, setAds] = useState<Ad[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);

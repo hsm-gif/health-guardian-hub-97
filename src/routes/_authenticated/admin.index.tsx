@@ -30,14 +30,14 @@ const TILES = [
 ] as const;
 
 function AdminOverview() {
-  const { roles, loading } = useAuth();
+  const { isPlatformAdmin, loading } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!loading && !roles.includes("clinic_admin")) {
+    if (!loading && !isPlatformAdmin) {
       navigate({ to: "/dashboard" });
     }
-  }, [loading, roles, navigate]);
+  }, [loading, isPlatformAdmin, navigate]);
 
   return (
     <div className="space-y-6">

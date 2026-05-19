@@ -403,7 +403,7 @@ function ProfilePage() {
         </Card>
       )}
 
-      {(isLab || roles.includes("admin")) && (
+      {(isLab || roles.includes("supplier")) && (
         <Card>
           <CardContent className="space-y-3 p-4">
             <h2 className="text-sm font-semibold text-primary">{ar ? "بيانات المورد / المخبر" : "Provider / lab details"}</h2>

@@ -33,14 +33,14 @@ type Row = {
 };
 
 function AdminSmsPage() {
-  const { roles, loading: authLoading, user } = useAuth();
+  const { isPlatformAdmin, loading: authLoading, user } = useAuth();
   const navigate = useNavigate();
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!authLoading && !roles.includes("clinic_admin")) navigate({ to: "/dashboard" });
-  }, [authLoading, roles, navigate]);
+    if (!authLoading && !isPlatformAdmin) navigate({ to: "/dashboard" });
+  }, [authLoading, isPlatformAdmin, navigate]);
 
   useEffect(() => { load(); }, []);
 

@@ -2508,6 +2508,7 @@ export type Database = {
         | "patient"
         | "lab_technician"
         | "supplier"
+        | "platform_admin"
       clinic_member_role: "super_admin" | "admin" | "manager" | "staff"
     }
     CompositeTypes: {
@@ -2643,6 +2644,7 @@ export const Constants = {
         "patient",
         "lab_technician",
         "supplier",
+        "platform_admin",
       ],
       clinic_member_role: ["super_admin", "admin", "manager", "staff"],
     },
