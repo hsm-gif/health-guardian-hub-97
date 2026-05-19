@@ -333,6 +333,47 @@ function ProfilePage() {
         </Card>
       )}
 
+      {/* Ad personalization preferences */}
+      {user && (
+        <Card>
+          <CardContent className="space-y-3 p-4">
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                  <Megaphone className="h-4 w-4 text-primary" />
+                  {ar ? "تخصيص الإعلانات" : "Personnalisation publicitaire"}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {ar
+                    ? "اسمح بعرض إعلانات بناءً على عمليات البحث والمنشورات التي تشاهدها. عند التعطيل، سترى فقط الإعلانات العامة."
+                    : "Adapter les publicités à vos recherches et publications consultées. Désactivé, vous ne verrez que des annonces générales."}
+                </p>
+              </div>
+              <Switch checked={adPerso} disabled={savingPerso} onCheckedChange={togglePerso} />
+            </div>
+            {adPerso && adInterests.length > 0 && (
+              <div className="space-y-2 rounded-md border bg-muted/30 p-3">
+                <div className="text-xs font-medium">
+                  {ar ? "اهتماماتك المكتشفة" : "Centres d'intérêt détectés"}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {adInterests.map((k) => (
+                    <Badge key={k} variant="secondary" className="text-[10px]">
+                      {k}
+                    </Badge>
+                  ))}
+                </div>
+                <Button size="sm" variant="ghost" disabled={savingPerso} onClick={resetInterests}>
+                  {ar ? "إعادة تعيين" : "Réinitialiser"}
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+
+
       {/* Avatar + bio */}
       <Card>
         <CardContent className="space-y-4 p-4">
