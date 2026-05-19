@@ -28,6 +28,7 @@ import { Route as ClinicSlugRouteImport } from './routes/clinic.$slug'
 import { Route as BookDoctorIdRouteImport } from './routes/book.$doctorId'
 import { Route as AuthenticatedVerificationRouteImport } from './routes/_authenticated/verification'
 import { Route as AuthenticatedSuppliersRouteImport } from './routes/_authenticated/suppliers'
+import { Route as AuthenticatedStorefrontsRouteImport } from './routes/_authenticated/storefronts'
 import { Route as AuthenticatedSocialRouteImport } from './routes/_authenticated/social'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedPatientsRouteImport } from './routes/_authenticated/patients'
@@ -158,6 +159,12 @@ const AuthenticatedSuppliersRoute = AuthenticatedSuppliersRouteImport.update({
   path: '/suppliers',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedStorefrontsRoute =
+  AuthenticatedStorefrontsRouteImport.update({
+    id: '/storefronts',
+    path: '/storefronts',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedSocialRoute = AuthenticatedSocialRouteImport.update({
   id: '/social',
   path: '/social',
@@ -367,6 +374,7 @@ export interface FileRoutesByFullPath {
   '/patients': typeof AuthenticatedPatientsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/social': typeof AuthenticatedSocialRoute
+  '/storefronts': typeof AuthenticatedStorefrontsRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/verification': typeof AuthenticatedVerificationRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
@@ -421,6 +429,7 @@ export interface FileRoutesByTo {
   '/patients': typeof AuthenticatedPatientsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/social': typeof AuthenticatedSocialRoute
+  '/storefronts': typeof AuthenticatedStorefrontsRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/verification': typeof AuthenticatedVerificationRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
@@ -477,6 +486,7 @@ export interface FileRoutesById {
   '/_authenticated/patients': typeof AuthenticatedPatientsRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/social': typeof AuthenticatedSocialRoute
+  '/_authenticated/storefronts': typeof AuthenticatedStorefrontsRoute
   '/_authenticated/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/_authenticated/verification': typeof AuthenticatedVerificationRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
@@ -533,6 +543,7 @@ export interface FileRouteTypes {
     | '/patients'
     | '/profile'
     | '/social'
+    | '/storefronts'
     | '/suppliers'
     | '/verification'
     | '/book/$doctorId'
@@ -587,6 +598,7 @@ export interface FileRouteTypes {
     | '/patients'
     | '/profile'
     | '/social'
+    | '/storefronts'
     | '/suppliers'
     | '/verification'
     | '/book/$doctorId'
@@ -642,6 +654,7 @@ export interface FileRouteTypes {
     | '/_authenticated/patients'
     | '/_authenticated/profile'
     | '/_authenticated/social'
+    | '/_authenticated/storefronts'
     | '/_authenticated/suppliers'
     | '/_authenticated/verification'
     | '/book/$doctorId'
@@ -829,6 +842,13 @@ declare module '@tanstack/react-router' {
       path: '/suppliers'
       fullPath: '/suppliers'
       preLoaderRoute: typeof AuthenticatedSuppliersRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/storefronts': {
+      id: '/_authenticated/storefronts'
+      path: '/storefronts'
+      fullPath: '/storefronts'
+      preLoaderRoute: typeof AuthenticatedStorefrontsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/social': {
@@ -1098,6 +1118,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedPatientsRoute: typeof AuthenticatedPatientsRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedSocialRoute: typeof AuthenticatedSocialRoute
+  AuthenticatedStorefrontsRoute: typeof AuthenticatedStorefrontsRoute
   AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRouteWithChildren
   AuthenticatedVerificationRoute: typeof AuthenticatedVerificationRoute
   AuthenticatedAdminAdsRoute: typeof AuthenticatedAdminAdsRoute
@@ -1136,6 +1157,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedPatientsRoute: AuthenticatedPatientsRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedSocialRoute: AuthenticatedSocialRoute,
+  AuthenticatedStorefrontsRoute: AuthenticatedStorefrontsRoute,
   AuthenticatedSuppliersRoute: AuthenticatedSuppliersRouteWithChildren,
   AuthenticatedVerificationRoute: AuthenticatedVerificationRoute,
   AuthenticatedAdminAdsRoute: AuthenticatedAdminAdsRoute,
