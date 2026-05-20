@@ -62,6 +62,7 @@ import { Route as AuthenticatedStorefrontsNewRouteImport } from './routes/_authe
 import { Route as AuthenticatedStorefrontsMyOrdersRouteImport } from './routes/_authenticated/storefronts_.my-orders'
 import { Route as AuthenticatedShopManageRouteImport } from './routes/_authenticated/shop.manage'
 import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/_authenticated/settings.prescription'
+import { Route as AuthenticatedSettingsCalendarRouteImport } from './routes/_authenticated/settings.calendar'
 import { Route as AuthenticatedPatientsIdRouteImport } from './routes/_authenticated/patients_.$id'
 import { Route as AuthenticatedLabSamplesRouteImport } from './routes/_authenticated/lab.samples'
 import { Route as AuthenticatedLabInvoicesRouteImport } from './routes/_authenticated/lab.invoices'
@@ -76,6 +77,7 @@ import { Route as AuthenticatedClinicInventoryRouteImport } from './routes/_auth
 import { Route as AuthenticatedClinicAnalyticsRouteImport } from './routes/_authenticated/clinic.analytics'
 import { Route as AuthenticatedClinicAccountingRouteImport } from './routes/_authenticated/clinic.accounting'
 import { Route as AuthenticatedAdsMineRouteImport } from './routes/_authenticated/ads.mine'
+import { Route as AuthenticatedAdminWebhooksRouteImport } from './routes/_authenticated/admin.webhooks'
 import { Route as AuthenticatedAdminVerificationsRouteImport } from './routes/_authenticated/admin.verifications'
 import { Route as AuthenticatedAdminSuppliersRouteImport } from './routes/_authenticated/admin.suppliers'
 import { Route as AuthenticatedAdminSmsRouteImport } from './routes/_authenticated/admin.sms'
@@ -89,8 +91,12 @@ import { Route as AuthenticatedAdminDoctorsRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminDiseasesRouteImport } from './routes/_authenticated/admin.diseases'
 import { Route as AuthenticatedAdminCpsRouteImport } from './routes/_authenticated/admin.cps'
 import { Route as AuthenticatedAdminBillingCodesRouteImport } from './routes/_authenticated/admin.billing-codes'
+import { Route as AuthenticatedAdminApiKeysRouteImport } from './routes/_authenticated/admin.api-keys'
 import { Route as AuthenticatedAdminAiSettingsRouteImport } from './routes/_authenticated/admin.ai-settings'
 import { Route as AuthenticatedAdminAdsRouteImport } from './routes/_authenticated/admin.ads'
+import { Route as ApiPublicV1PatientsRouteImport } from './routes/api/public/v1/patients'
+import { Route as ApiPublicV1OrdersRouteImport } from './routes/api/public/v1/orders'
+import { Route as ApiPublicV1AppointmentsRouteImport } from './routes/api/public/v1/appointments'
 import { Route as ApiPublicTrackStorefrontEventRouteImport } from './routes/api/public/track/storefront-event'
 import { Route as ApiPublicRfqTokenRouteImport } from './routes/api/public/rfq/$token'
 import { Route as ApiPublicResultsTokenRouteImport } from './routes/api/public/results/$token'
@@ -393,6 +399,12 @@ const AuthenticatedSettingsPrescriptionRoute =
     path: '/settings/prescription',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedSettingsCalendarRoute =
+  AuthenticatedSettingsCalendarRouteImport.update({
+    id: '/settings/calendar',
+    path: '/settings/calendar',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedPatientsIdRoute = AuthenticatedPatientsIdRouteImport.update({
   id: '/patients_/$id',
   path: '/patients/$id',
@@ -473,6 +485,12 @@ const AuthenticatedAdsMineRoute = AuthenticatedAdsMineRouteImport.update({
   path: '/ads/mine',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAdminWebhooksRoute =
+  AuthenticatedAdminWebhooksRouteImport.update({
+    id: '/admin/webhooks',
+    path: '/admin/webhooks',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminVerificationsRoute =
   AuthenticatedAdminVerificationsRouteImport.update({
     id: '/admin/verifications',
@@ -548,6 +566,12 @@ const AuthenticatedAdminBillingCodesRoute =
     path: '/admin/billing-codes',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminApiKeysRoute =
+  AuthenticatedAdminApiKeysRouteImport.update({
+    id: '/admin/api-keys',
+    path: '/admin/api-keys',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminAiSettingsRoute =
   AuthenticatedAdminAiSettingsRouteImport.update({
     id: '/admin/ai-settings',
@@ -558,6 +582,21 @@ const AuthenticatedAdminAdsRoute = AuthenticatedAdminAdsRouteImport.update({
   id: '/admin/ads',
   path: '/admin/ads',
   getParentRoute: () => AuthenticatedRoute,
+} as any)
+const ApiPublicV1PatientsRoute = ApiPublicV1PatientsRouteImport.update({
+  id: '/api/public/v1/patients',
+  path: '/api/public/v1/patients',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1OrdersRoute = ApiPublicV1OrdersRouteImport.update({
+  id: '/api/public/v1/orders',
+  path: '/api/public/v1/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1AppointmentsRoute = ApiPublicV1AppointmentsRouteImport.update({
+  id: '/api/public/v1/appointments',
+  path: '/api/public/v1/appointments',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicTrackStorefrontEventRoute =
   ApiPublicTrackStorefrontEventRouteImport.update({
@@ -748,6 +787,7 @@ export interface FileRoutesByFullPath {
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
   '/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/admin/ai-settings': typeof AuthenticatedAdminAiSettingsRoute
+  '/admin/api-keys': typeof AuthenticatedAdminApiKeysRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/admin/cps': typeof AuthenticatedAdminCpsRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
@@ -761,6 +801,7 @@ export interface FileRoutesByFullPath {
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/admin/verifications': typeof AuthenticatedAdminVerificationsRoute
+  '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/ads/mine': typeof AuthenticatedAdsMineRoute
   '/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
@@ -775,6 +816,7 @@ export interface FileRoutesByFullPath {
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
+  '/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
   '/storefronts/my-orders': typeof AuthenticatedStorefrontsMyOrdersRoute
@@ -804,6 +846,9 @@ export interface FileRoutesByFullPath {
   '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
   '/api/public/rfq/$token': typeof ApiPublicRfqTokenRoute
   '/api/public/track/storefront-event': typeof ApiPublicTrackStorefrontEventRoute
+  '/api/public/v1/appointments': typeof ApiPublicV1AppointmentsRoute
+  '/api/public/v1/orders': typeof ApiPublicV1OrdersRoute
+  '/api/public/v1/patients': typeof ApiPublicV1PatientsRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
@@ -856,6 +901,7 @@ export interface FileRoutesByTo {
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
   '/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/admin/ai-settings': typeof AuthenticatedAdminAiSettingsRoute
+  '/admin/api-keys': typeof AuthenticatedAdminApiKeysRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/admin/cps': typeof AuthenticatedAdminCpsRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
@@ -869,6 +915,7 @@ export interface FileRoutesByTo {
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/admin/verifications': typeof AuthenticatedAdminVerificationsRoute
+  '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/ads/mine': typeof AuthenticatedAdsMineRoute
   '/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
@@ -883,6 +930,7 @@ export interface FileRoutesByTo {
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
+  '/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
   '/storefronts/my-orders': typeof AuthenticatedStorefrontsMyOrdersRoute
@@ -912,6 +960,9 @@ export interface FileRoutesByTo {
   '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
   '/api/public/rfq/$token': typeof ApiPublicRfqTokenRoute
   '/api/public/track/storefront-event': typeof ApiPublicTrackStorefrontEventRoute
+  '/api/public/v1/appointments': typeof ApiPublicV1AppointmentsRoute
+  '/api/public/v1/orders': typeof ApiPublicV1OrdersRoute
+  '/api/public/v1/patients': typeof ApiPublicV1PatientsRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
@@ -966,6 +1017,7 @@ export interface FileRoutesById {
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
   '/_authenticated/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/_authenticated/admin/ai-settings': typeof AuthenticatedAdminAiSettingsRoute
+  '/_authenticated/admin/api-keys': typeof AuthenticatedAdminApiKeysRoute
   '/_authenticated/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/_authenticated/admin/cps': typeof AuthenticatedAdminCpsRoute
   '/_authenticated/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
@@ -979,6 +1031,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/_authenticated/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/_authenticated/admin/verifications': typeof AuthenticatedAdminVerificationsRoute
+  '/_authenticated/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/_authenticated/ads/mine': typeof AuthenticatedAdsMineRoute
   '/_authenticated/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
   '/_authenticated/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
@@ -993,6 +1046,7 @@ export interface FileRoutesById {
   '/_authenticated/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/_authenticated/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/_authenticated/patients_/$id': typeof AuthenticatedPatientsIdRoute
+  '/_authenticated/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/_authenticated/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/_authenticated/shop/manage': typeof AuthenticatedShopManageRoute
   '/_authenticated/storefronts_/my-orders': typeof AuthenticatedStorefrontsMyOrdersRoute
@@ -1022,6 +1076,9 @@ export interface FileRoutesById {
   '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
   '/api/public/rfq/$token': typeof ApiPublicRfqTokenRoute
   '/api/public/track/storefront-event': typeof ApiPublicTrackStorefrontEventRoute
+  '/api/public/v1/appointments': typeof ApiPublicV1AppointmentsRoute
+  '/api/public/v1/orders': typeof ApiPublicV1OrdersRoute
+  '/api/public/v1/patients': typeof ApiPublicV1PatientsRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
@@ -1076,6 +1133,7 @@ export interface FileRouteTypes {
     | '/verify-prescription/$token'
     | '/admin/ads'
     | '/admin/ai-settings'
+    | '/admin/api-keys'
     | '/admin/billing-codes'
     | '/admin/cps'
     | '/admin/diseases'
@@ -1089,6 +1147,7 @@ export interface FileRouteTypes {
     | '/admin/sms'
     | '/admin/suppliers'
     | '/admin/verifications'
+    | '/admin/webhooks'
     | '/ads/mine'
     | '/clinic/accounting'
     | '/clinic/analytics'
@@ -1103,6 +1162,7 @@ export interface FileRouteTypes {
     | '/lab/invoices'
     | '/lab/samples'
     | '/patients/$id'
+    | '/settings/calendar'
     | '/settings/prescription'
     | '/shop/manage'
     | '/storefronts/my-orders'
@@ -1132,6 +1192,9 @@ export interface FileRouteTypes {
     | '/api/public/results/$token'
     | '/api/public/rfq/$token'
     | '/api/public/track/storefront-event'
+    | '/api/public/v1/appointments'
+    | '/api/public/v1/orders'
+    | '/api/public/v1/patients'
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
@@ -1184,6 +1247,7 @@ export interface FileRouteTypes {
     | '/verify-prescription/$token'
     | '/admin/ads'
     | '/admin/ai-settings'
+    | '/admin/api-keys'
     | '/admin/billing-codes'
     | '/admin/cps'
     | '/admin/diseases'
@@ -1197,6 +1261,7 @@ export interface FileRouteTypes {
     | '/admin/sms'
     | '/admin/suppliers'
     | '/admin/verifications'
+    | '/admin/webhooks'
     | '/ads/mine'
     | '/clinic/accounting'
     | '/clinic/analytics'
@@ -1211,6 +1276,7 @@ export interface FileRouteTypes {
     | '/lab/invoices'
     | '/lab/samples'
     | '/patients/$id'
+    | '/settings/calendar'
     | '/settings/prescription'
     | '/shop/manage'
     | '/storefronts/my-orders'
@@ -1240,6 +1306,9 @@ export interface FileRouteTypes {
     | '/api/public/results/$token'
     | '/api/public/rfq/$token'
     | '/api/public/track/storefront-event'
+    | '/api/public/v1/appointments'
+    | '/api/public/v1/orders'
+    | '/api/public/v1/patients'
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
@@ -1293,6 +1362,7 @@ export interface FileRouteTypes {
     | '/verify-prescription/$token'
     | '/_authenticated/admin/ads'
     | '/_authenticated/admin/ai-settings'
+    | '/_authenticated/admin/api-keys'
     | '/_authenticated/admin/billing-codes'
     | '/_authenticated/admin/cps'
     | '/_authenticated/admin/diseases'
@@ -1306,6 +1376,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/sms'
     | '/_authenticated/admin/suppliers'
     | '/_authenticated/admin/verifications'
+    | '/_authenticated/admin/webhooks'
     | '/_authenticated/ads/mine'
     | '/_authenticated/clinic/accounting'
     | '/_authenticated/clinic/analytics'
@@ -1320,6 +1391,7 @@ export interface FileRouteTypes {
     | '/_authenticated/lab/invoices'
     | '/_authenticated/lab/samples'
     | '/_authenticated/patients_/$id'
+    | '/_authenticated/settings/calendar'
     | '/_authenticated/settings/prescription'
     | '/_authenticated/shop/manage'
     | '/_authenticated/storefronts_/my-orders'
@@ -1349,6 +1421,9 @@ export interface FileRouteTypes {
     | '/api/public/results/$token'
     | '/api/public/rfq/$token'
     | '/api/public/track/storefront-event'
+    | '/api/public/v1/appointments'
+    | '/api/public/v1/orders'
+    | '/api/public/v1/patients'
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
@@ -1390,6 +1465,9 @@ export interface RootRouteChildren {
   ApiPublicResultsTokenRoute: typeof ApiPublicResultsTokenRouteWithChildren
   ApiPublicRfqTokenRoute: typeof ApiPublicRfqTokenRoute
   ApiPublicTrackStorefrontEventRoute: typeof ApiPublicTrackStorefrontEventRoute
+  ApiPublicV1AppointmentsRoute: typeof ApiPublicV1AppointmentsRoute
+  ApiPublicV1OrdersRoute: typeof ApiPublicV1OrdersRoute
+  ApiPublicV1PatientsRoute: typeof ApiPublicV1PatientsRoute
   ApiPublicFhirPatientIdRoute: typeof ApiPublicFhirPatientIdRoute
   ApiPublicLabAstmResultsRoute: typeof ApiPublicLabAstmResultsRoute
   ApiPublicLabHl7ResultsRoute: typeof ApiPublicLabHl7ResultsRoute
@@ -1771,6 +1849,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsPrescriptionRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/settings/calendar': {
+      id: '/_authenticated/settings/calendar'
+      path: '/settings/calendar'
+      fullPath: '/settings/calendar'
+      preLoaderRoute: typeof AuthenticatedSettingsCalendarRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/patients_/$id': {
       id: '/_authenticated/patients_/$id'
       path: '/patients/$id'
@@ -1869,6 +1954,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdsMineRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/webhooks': {
+      id: '/_authenticated/admin/webhooks'
+      path: '/admin/webhooks'
+      fullPath: '/admin/webhooks'
+      preLoaderRoute: typeof AuthenticatedAdminWebhooksRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/verifications': {
       id: '/_authenticated/admin/verifications'
       path: '/admin/verifications'
@@ -1960,6 +2052,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminBillingCodesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/api-keys': {
+      id: '/_authenticated/admin/api-keys'
+      path: '/admin/api-keys'
+      fullPath: '/admin/api-keys'
+      preLoaderRoute: typeof AuthenticatedAdminApiKeysRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/ai-settings': {
       id: '/_authenticated/admin/ai-settings'
       path: '/admin/ai-settings'
@@ -1973,6 +2072,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/ads'
       preLoaderRoute: typeof AuthenticatedAdminAdsRouteImport
       parentRoute: typeof AuthenticatedRoute
+    }
+    '/api/public/v1/patients': {
+      id: '/api/public/v1/patients'
+      path: '/api/public/v1/patients'
+      fullPath: '/api/public/v1/patients'
+      preLoaderRoute: typeof ApiPublicV1PatientsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/orders': {
+      id: '/api/public/v1/orders'
+      path: '/api/public/v1/orders'
+      fullPath: '/api/public/v1/orders'
+      preLoaderRoute: typeof ApiPublicV1OrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/appointments': {
+      id: '/api/public/v1/appointments'
+      path: '/api/public/v1/appointments'
+      fullPath: '/api/public/v1/appointments'
+      preLoaderRoute: typeof ApiPublicV1AppointmentsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/track/storefront-event': {
       id: '/api/public/track/storefront-event'
@@ -2211,6 +2331,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedWishlistRoute: typeof AuthenticatedWishlistRoute
   AuthenticatedAdminAdsRoute: typeof AuthenticatedAdminAdsRoute
   AuthenticatedAdminAiSettingsRoute: typeof AuthenticatedAdminAiSettingsRoute
+  AuthenticatedAdminApiKeysRoute: typeof AuthenticatedAdminApiKeysRoute
   AuthenticatedAdminBillingCodesRoute: typeof AuthenticatedAdminBillingCodesRoute
   AuthenticatedAdminCpsRoute: typeof AuthenticatedAdminCpsRoute
   AuthenticatedAdminDiseasesRoute: typeof AuthenticatedAdminDiseasesRoute
@@ -2224,6 +2345,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminSmsRoute: typeof AuthenticatedAdminSmsRoute
   AuthenticatedAdminSuppliersRoute: typeof AuthenticatedAdminSuppliersRoute
   AuthenticatedAdminVerificationsRoute: typeof AuthenticatedAdminVerificationsRoute
+  AuthenticatedAdminWebhooksRoute: typeof AuthenticatedAdminWebhooksRoute
   AuthenticatedAdsMineRoute: typeof AuthenticatedAdsMineRoute
   AuthenticatedClinicAccountingRoute: typeof AuthenticatedClinicAccountingRoute
   AuthenticatedClinicAnalyticsRoute: typeof AuthenticatedClinicAnalyticsRoute
@@ -2238,6 +2360,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedLabInvoicesRoute: typeof AuthenticatedLabInvoicesRoute
   AuthenticatedLabSamplesRoute: typeof AuthenticatedLabSamplesRoute
   AuthenticatedPatientsIdRoute: typeof AuthenticatedPatientsIdRoute
+  AuthenticatedSettingsCalendarRoute: typeof AuthenticatedSettingsCalendarRoute
   AuthenticatedSettingsPrescriptionRoute: typeof AuthenticatedSettingsPrescriptionRoute
   AuthenticatedShopManageRoute: typeof AuthenticatedShopManageRoute
   AuthenticatedStorefrontsMyOrdersRoute: typeof AuthenticatedStorefrontsMyOrdersRoute
@@ -2277,6 +2400,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedWishlistRoute: AuthenticatedWishlistRoute,
   AuthenticatedAdminAdsRoute: AuthenticatedAdminAdsRoute,
   AuthenticatedAdminAiSettingsRoute: AuthenticatedAdminAiSettingsRoute,
+  AuthenticatedAdminApiKeysRoute: AuthenticatedAdminApiKeysRoute,
   AuthenticatedAdminBillingCodesRoute: AuthenticatedAdminBillingCodesRoute,
   AuthenticatedAdminCpsRoute: AuthenticatedAdminCpsRoute,
   AuthenticatedAdminDiseasesRoute: AuthenticatedAdminDiseasesRoute,
@@ -2290,6 +2414,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminSmsRoute: AuthenticatedAdminSmsRoute,
   AuthenticatedAdminSuppliersRoute: AuthenticatedAdminSuppliersRoute,
   AuthenticatedAdminVerificationsRoute: AuthenticatedAdminVerificationsRoute,
+  AuthenticatedAdminWebhooksRoute: AuthenticatedAdminWebhooksRoute,
   AuthenticatedAdsMineRoute: AuthenticatedAdsMineRoute,
   AuthenticatedClinicAccountingRoute: AuthenticatedClinicAccountingRoute,
   AuthenticatedClinicAnalyticsRoute: AuthenticatedClinicAnalyticsRoute,
@@ -2304,6 +2429,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedLabInvoicesRoute: AuthenticatedLabInvoicesRoute,
   AuthenticatedLabSamplesRoute: AuthenticatedLabSamplesRoute,
   AuthenticatedPatientsIdRoute: AuthenticatedPatientsIdRoute,
+  AuthenticatedSettingsCalendarRoute: AuthenticatedSettingsCalendarRoute,
   AuthenticatedSettingsPrescriptionRoute:
     AuthenticatedSettingsPrescriptionRoute,
   AuthenticatedShopManageRoute: AuthenticatedShopManageRoute,
@@ -2387,6 +2513,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicResultsTokenRoute: ApiPublicResultsTokenRouteWithChildren,
   ApiPublicRfqTokenRoute: ApiPublicRfqTokenRoute,
   ApiPublicTrackStorefrontEventRoute: ApiPublicTrackStorefrontEventRoute,
+  ApiPublicV1AppointmentsRoute: ApiPublicV1AppointmentsRoute,
+  ApiPublicV1OrdersRoute: ApiPublicV1OrdersRoute,
+  ApiPublicV1PatientsRoute: ApiPublicV1PatientsRoute,
   ApiPublicFhirPatientIdRoute: ApiPublicFhirPatientIdRoute,
   ApiPublicLabAstmResultsRoute: ApiPublicLabAstmResultsRoute,
   ApiPublicLabHl7ResultsRoute: ApiPublicLabHl7ResultsRoute,
