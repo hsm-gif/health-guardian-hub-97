@@ -80,7 +80,7 @@ export const Route = createFileRoute("/api/public/lab/hl7/results")({
           analyzer_id: analyzer.id,
           protocol: "hl7",
           raw_payload: raw.slice(0, 500_000),
-          parsed: parsed ? (JSON.parse(JSON.stringify(parsed)) as object) : null,
+          parsed: parsed ? JSON.parse(JSON.stringify(parsed)) : null,
           matched_sample_id: matchedSampleId,
           status: error ? "error" : "processed",
           error,
