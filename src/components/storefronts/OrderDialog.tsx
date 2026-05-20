@@ -223,9 +223,12 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
                 {storefront.payment_methods.includes("stripe") && (
                   <SelectItem value="stripe">Carte (Stripe)</SelectItem>
                 )}
-              </SelectContent>
-            </Select>
-          </div>
+                {storefront.payment_methods.includes("satim_cib") && (
+                  <SelectItem value="satim_cib">Carte CIB (SATIM)</SelectItem>
+                )}
+                {storefront.payment_methods.includes("edahabia") && (
+                  <SelectItem value="edahabia">Edahabia (Algérie Poste)</SelectItem>
+                )}
 
           {form.payment_method === "bank_transfer" && (
             <div className="space-y-2 rounded border bg-muted/50 p-3 text-sm">
