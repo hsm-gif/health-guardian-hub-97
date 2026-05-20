@@ -1,89 +1,109 @@
-# Plan — Combler les écarts laboratoire
+# Plan — Combler les écarts e-commerce
 
-Trois chantiers indépendants, livrables séquentiellement. L'infra HL7 partenaires existe déjà (`/api/public/hl7/ingest`, `lab_samples`) — on l'étend pour les automates et on ajoute les deux nouveaux modules.
-
----
-
-## Chantier 1 — Connexion automates (HL7 v2 + ASTM E1381/E1394)
-
-**Objectif** : recevoir automatiquement les résultats d'analyses depuis les automates de paillasse (Sysmex, Roche Cobas, Beckman, etc.) et les rattacher au bon échantillon via le `sample_code` (code-barres tube).
-
-### Base de données
-- `lab_analyzers` : automates déclarés (nom, modèle, protocole `hl7|astm`, clé API, IP autorisée, actif).
-- `lab_results` : résultats unitaires rattachés à `lab_samples` (analyte LOINC, valeur, unité, intervalle ref, flag H/L/N, statut `preliminary|final|corrected`, validé par, validé le).
-- `lab_analyzer_messages` : journal brut (raw payload, parsed JSON, status, erreur) pour audit + replay.
-
-### Endpoints (extension `/api/public/`)
-- `POST /api/public/lab/hl7/results` — ingestion ORU^R01 (réutilise `parseHl7` + nouveau `hl7OruToLabResults`), auth par clé `lab_analyzers`.
-- `POST /api/public/lab/astm/results` — ingestion ASTM (frames H/P/O/R/L), nouveau parseur `parseAstm` dans `src/lib/astm.ts`.
-- Matching échantillon : `sample_code` exact (OBR-3 / ASTM O.3) → MAJ statut `lab_samples` à `analyzed`.
-
-### Server functions & UI
-- `src/lib/lab-analyzers.functions.ts` : CRUD automates, génération clé, rotation.
-- `src/lib/lab-results.functions.ts` : `listResultsBySample`, `correctResult`.
-- `/admin/lab-analyzers` : déclaration automates + URL/clé à coller dans le middleware automate.
-- Onglet "Résultats" dans `lab.samples.tsx` (affichage temps réel via Realtime sur `lab_results`).
+Trois chantiers indépendants sur le périmètre boutique (`supplier_products`, `storefronts`, `cart_items`, `storefront_orders`, `supplier_orders`).
 
 ---
 
-## Chantier 2 — Portail résultats patient sécurisé par PIN
+## Chantier 1 — Wishlist (liste d'envies)
 
-**Objectif** : permettre au patient (souvent sans compte) de consulter ses résultats via un lien + PIN à 6 chiffres envoyé par SMS, sans exposer ses données.
-
-### Base de données
-- `lab_result_access` : `sample_id`, `pin_hash` (bcrypt), `pin_attempts`, `expires_at` (J+30), `revoked_at`, `last_viewed_at`, `view_count`.
-- Trigger : à la validation finale d'un échantillon (Chantier 3), génère PIN + envoie SMS au patient avec lien `https://.../r/{token}`.
-
-### Endpoints publics (anti-bruteforce)
-- `GET /api/public/results/:token` — retourne uniquement `{ patient_initials, sample_date }`.
-- `POST /api/public/results/:token/verify` — vérifie PIN, rate-limit 5 tentatives/heure par token + IP, lockout 30 min après 5 échecs. Renvoie un cookie de session signé (15 min).
-- `GET /api/public/results/:token/pdf` — PDF signé (réutilise `lab-pdf.ts`) si cookie valide.
-
-### Route TanStack publique
-- `src/routes/r.$token.tsx` : écran PIN → écran résultats (valeurs, intervalles, flags, bouton "Télécharger PDF signé"). Aucune donnée n'est rendue côté SSR avant validation PIN.
-
-### Sécurité
-- Audit log `medical_audit_log` à chaque consultation (token, IP, user-agent).
-- `expires_at` strict côté serveur, jamais en search param.
-
----
-
-## Chantier 3 — Signature électronique du biologiste
-
-**Objectif** : un échantillon ne passe en statut `final` (et donc déclenche l'envoi SMS PIN) qu'après signature électronique du biologiste responsable.
+**Objectif** : permettre à un utilisateur connecté de sauvegarder des produits (catalogue fournisseur) et des storefronts (mini-sites) dans une liste persistante, accessible depuis tous ses appareils.
 
 ### Base de données
-- `lab_signatures` : `sample_id` (unique), `biologist_id`, `signed_at`, `signature_hash` (SHA-256 du payload résultats canonical-JSON + timestamp + biologist_id), `cps_card_serial` (si carte CPS utilisée, lien `cps_cards`), `revoked_at`, `revoke_reason`.
-- Colonne `lab_samples.validated_by` / `validated_at` (peuplée via trigger après insert dans `lab_signatures`).
+- `wishlist_items` : `id`, `user_id`, `item_type` (`product|storefront`), `product_id` (FK `supplier_products`, nullable), `storefront_id` (FK `storefronts`, nullable), `variant_id` (FK `product_variants`, nullable), `note` (text court), `created_at`. Contrainte d'unicité `(user_id, item_type, coalesce(product_id, storefront_id), coalesce(variant_id, '00...'))`. Check : exactement un des deux FK selon `item_type`.
+- RLS : `user_id = auth.uid()` pour SELECT/INSERT/DELETE/UPDATE.
+- Index `(user_id, created_at desc)`.
 
-### Server function
-- `src/lib/lab-signature.functions.ts` :
-  - `signSampleResults({ sampleId, pinCpsOrPassword })` :
-    - vérifie rôle `lab_biologist` (nouveau rôle à ajouter dans `app_role`),
-    - re-demande mot de passe ou PIN CPS (re-auth Supabase `signInWithPassword` côté serveur),
-    - calcule hash canonique, insère `lab_signatures`, passe `lab_samples.status = 'final'`,
-    - trigger SQL → crée `lab_result_access` + envoie SMS (Chantier 2).
-  - `revokeSignature({ sampleId, reason })` : crée nouvelle ligne avec `revoked_at`, repasse en `preliminary`.
+### Server functions (`src/lib/wishlist.functions.ts`)
+- `listWishlist()` : retourne items + jointure produit/storefront (titre, image, prix courant, dispo).
+- `addToWishlist({ itemType, productId?, storefrontId?, variantId? })` : upsert idempotent.
+- `removeFromWishlist({ id })` ou `({ productId|storefrontId })`.
+- `moveToCart({ id })` : crée un `cart_items` puis supprime l'item (produits uniquement, pas storefronts service).
 
 ### UI
-- Bouton "Signer & libérer" sur `lab.samples.tsx` (ouvre dialog re-auth).
-- Badge "Signé par Dr X le …" + bouton "Révoquer" (motif obligatoire).
-- PDF résultats inclut bloc signature (nom, RPPS, date, hash tronqué pour vérif).
+- Bouton cœur (toggle) sur `StorefrontView`, fiche `shop.$slug`, cartes produit de `shop.index`, `p.$slug`.
+- Nouvelle route `/_authenticated/wishlist.tsx` : grille avec retrait du prix, badge "Promo" si `compare_at_cents`, boutons "Ajouter au panier" / "Retirer".
+- Entrée dans `AppHeader` (icône cœur + compteur via React Query).
+- État optimistic + invalidation `['wishlist']`.
 
-### Audit
-- Toutes les actions (sign, revoke, view) loguées dans `medical_audit_log` (déjà en place).
+---
+
+## Chantier 2 — Comparateur produits
+
+**Objectif** : sélectionner 2 à 4 produits du catalogue fournisseur (même catégorie de préférence) et afficher un tableau comparatif côte à côte (prix, attributs, stock, fournisseur, note, photos).
+
+### Persistance
+- Sélection client-side : `localStorage` clé `compare:v1` (max 4 ids). Pas de table — la comparaison est volatile et ne justifie pas une persistance serveur. Synchronisation cross-tab via `storage` event.
+- Server function `compareProducts({ productIds: string[] })` : récupère en une requête les `supplier_products` + variantes + attributs JSONB + supplier (nom, note) + dispo, vérifie max 4 ids, renvoie la matrice prête à afficher.
+
+### UI
+- Checkbox "Comparer" sur chaque carte produit (`shop.index`, page fournisseur, résultats de recherche).
+- Barre flottante en bas d'écran tant que `count > 0` : miniatures sélectionnées + bouton "Comparer (n)" + "Vider".
+- Route `/_authenticated/compare.tsx` (ou route publique `/compare`) :
+  - Tableau responsive : 1 colonne par produit, 1 ligne par attribut (image, prix, prix barré, fournisseur, stock, attributs dynamiques union de tous les `attributes` JSONB, note moyenne, délai livraison, boutons "Ajouter panier" / "Wishlist").
+  - Mise en évidence : meilleur prix vert, attribut différenciant en gras.
+  - Bouton "Retirer" par colonne, "Tout vider", "Partager" (URL avec `?ids=a,b,c` pour partage public — la route publique ne lit que le `localStorage` si pas d'ids).
+- Limite douce : si l'utilisateur tente d'ajouter un 5e, toast d'erreur.
+
+---
+
+## Chantier 3 — Codes promo
+
+**Objectif** : créer des codes promo (% ou montant fixe) applicables au panier ou à un storefront, avec règles (validité, usage max global et par utilisateur, montant minimum, restriction produits/storefronts/fournisseurs), et les appliquer au checkout (`cart` → `supplier_orders`, `OrderDialog` → `storefront_orders`).
+
+### Base de données
+- `promo_codes` :
+  - `id`, `code` (text unique, normalisé upper), `description`,
+  - `discount_type` (`percent|fixed`), `discount_value` (int — % 1-100 ou centimes),
+  - `currency` (text, requis si `fixed`),
+  - `min_subtotal_cents` (int, default 0),
+  - `max_discount_cents` (int, nullable, plafond pour `percent`),
+  - `valid_from`, `valid_until` (timestamptz, nullable),
+  - `usage_limit_total` (int, nullable), `usage_limit_per_user` (int, default 1),
+  - `times_used` (int, default 0),
+  - `scope` (`global|supplier|storefront|product`),
+  - `supplier_id`, `storefront_id`, `product_ids` (uuid[]),
+  - `owner_id` (créateur — admin plateforme ou fournisseur/storefront owner),
+  - `active` (boolean), `stackable` (boolean default false),
+  - timestamps.
+  - Trigger validation : cohérence scope ↔ FK, `discount_value` borné, `valid_until > valid_from`.
+- `promo_redemptions` : `id`, `promo_code_id`, `user_id`, `order_id` (uuid), `order_kind` (`supplier|storefront`), `discount_cents`, `created_at`. Index `(promo_code_id, user_id)`.
+- Colonnes ajoutées :
+  - `supplier_orders` : `promo_code_id`, `promo_code` (snapshot), `discount_cents`, `subtotal_cents`.
+  - `storefront_orders` : idem.
+- RLS :
+  - `promo_codes` SELECT public sur `active = true AND (valid_until IS NULL OR valid_until > now())` (lecture seule pour validation côté client si besoin), INSERT/UPDATE/DELETE réservé à `platform_admin`, owner du storefront/supplier concerné.
+  - `promo_redemptions` SELECT par owner du code + user concerné.
+
+### Server functions (`src/lib/promo.functions.ts`)
+- `validatePromo({ code, cartContext })` :
+  - Charge le code (case-insensitive), vérifie `active`, fenêtre `valid_from/until`, `usage_limit_total > times_used`, `count(promo_redemptions where user_id) < usage_limit_per_user`, `min_subtotal_cents`, scope (produits/fournisseur/storefront du panier).
+  - Calcule `discount_cents` = `min(max_discount_cents, round(subtotal * pct/100))` ou `min(subtotal, discount_value)`.
+  - Retourne `{ ok, discountCents, reason? }`.
+- `applyPromoToSupplierOrder({ orderInput, code })` et `applyPromoToStorefrontOrder({ orderInput, code })` :
+  - Appelés depuis le checkout dans la même transaction que la création de la commande.
+  - Re-valide côté serveur (jamais faire confiance au client), insère `promo_redemptions`, incrémente `times_used` via `UPDATE ... WHERE times_used < usage_limit_total` (ou si NULL) pour éviter la race.
+- `adminCRUD promo` : create/update/list/toggle.
+
+### UI
+- **Checkout** (`/cart` et `OrderDialog`) :
+  - Champ "Code promo" + bouton "Appliquer". Affiche `discount_cents`, badge code actif, lien "Retirer".
+  - Récap : sous-total → remise → total.
+- **Admin plateforme** : `/_authenticated/admin.promo-codes.tsx` — table + dialog création (tous les champs ci-dessus, sélecteur scope dynamique).
+- **Owner storefront** : onglet "Promotions" dans `storefronts_.$id.edit.tsx` — création limitée au scope `storefront` correspondant.
+- **Owner fournisseur** : section dans `shop.manage.tsx` — création limitée au scope `supplier` correspondant.
+- Toast clair en cas d'échec (code expiré, plafond atteint, déjà utilisé, montant minimum non atteint).
 
 ---
 
 ## Ordre de livraison
 
-1. **Chantier 3** (signature) — pré-requis logique de la libération automatique.
-2. **Chantier 2** (portail PIN) — branché sur le trigger de signature.
-3. **Chantier 1** (automates) — peut être livré en parallèle de 2 ; alimente les résultats que le biologiste signera.
+1. **Chantier 3 — Codes promo** : impact immédiat sur le chiffre d'affaires, touche le checkout existant.
+2. **Chantier 1 — Wishlist** : indépendant, valeur produit forte, base pour relances marketing futures.
+3. **Chantier 2 — Comparateur** : plus value UX, n'impacte ni la commande ni la facturation, peut être livré en parallèle.
 
 ## Questions avant démarrage
 
-1. **Protocole automate prioritaire** : HL7 v2 (la plupart des automates récents) suffit dans un premier temps, ou besoin immédiat d'ASTM (automates plus anciens) ?
-2. **PIN patient** : SMS uniquement, ou aussi email en fallback ? Durée de validité du lien (30 j proposé) ?
-3. **Signature biologiste** : re-auth par mot de passe Supabase suffit-elle, ou intégration carte CPS obligatoire (déjà partiellement présente via `cps_cards`) ?
-4. **Rôle `lab_biologist`** : créer ce nouveau rôle distinct de `lab_technician`, ou réutiliser `lab_technician` avec un flag `can_sign` sur le profil ?
+1. **Périmètre wishlist** : produits fournisseur uniquement, ou aussi storefronts mini-sites (services + produits) ?
+2. **Codes promo — création** : limiter aux admins plateforme dans un premier temps, ou permettre dès le V1 aux owners de storefronts/fournisseurs de créer leurs propres codes ?
+3. **Cumul promo** : un seul code par commande (recommandé), ou autoriser le cumul via `stackable` ?
+4. **Comparateur — persistance** : `localStorage` seul (simple, suffisant), ou aussi une table `compare_lists` pour partage / cross-device ?
