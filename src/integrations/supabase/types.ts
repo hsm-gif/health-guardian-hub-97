@@ -2901,13 +2901,19 @@ export type Database = {
           amount_cents: number
           created_at: string
           currency: string
+          error_message: string | null
           id: string
+          metadata: Json
           notes: string | null
+          paid_at: string | null
           payment_method: string
           period_granted_end: string | null
           period_granted_start: string | null
           plan_code: string
           proof_url: string | null
+          provider: string
+          provider_payment_intent_id: string | null
+          provider_session_id: string | null
           reviewed_at: string | null
           reviewed_by: string | null
           status: string
@@ -2918,13 +2924,19 @@ export type Database = {
           amount_cents: number
           created_at?: string
           currency?: string
+          error_message?: string | null
           id?: string
+          metadata?: Json
           notes?: string | null
+          paid_at?: string | null
           payment_method: string
           period_granted_end?: string | null
           period_granted_start?: string | null
           plan_code: string
           proof_url?: string | null
+          provider?: string
+          provider_payment_intent_id?: string | null
+          provider_session_id?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: string
@@ -2935,13 +2947,19 @@ export type Database = {
           amount_cents?: number
           created_at?: string
           currency?: string
+          error_message?: string | null
           id?: string
+          metadata?: Json
           notes?: string | null
+          paid_at?: string | null
           payment_method?: string
           period_granted_end?: string | null
           period_granted_start?: string | null
           plan_code?: string
           proof_url?: string | null
+          provider?: string
+          provider_payment_intent_id?: string | null
+          provider_session_id?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: string
