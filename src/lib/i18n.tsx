@@ -6,7 +6,14 @@ import {
   type ReactNode,
 } from "react";
 
-export type Lang = "ar" | "fr";
+export type Lang = "ar" | "fr" | "en" | "es";
+
+export const LANGS: { code: Lang; label: string; flag: string; dir: "rtl" | "ltr" }[] = [
+  { code: "fr", label: "Français", flag: "🇫🇷", dir: "ltr" },
+  { code: "ar", label: "العربية", flag: "🇩🇿", dir: "rtl" },
+  { code: "en", label: "English", flag: "🇬🇧", dir: "ltr" },
+  { code: "es", label: "Español", flag: "🇪🇸", dir: "ltr" },
+];
 
 type Dict = Record<string, string>;
 
@@ -682,7 +689,90 @@ const fr: Dict = {
   no_orders: "Aucune commande",
 };
 
-const dicts: Record<Lang, Dict> = { ar, fr };
+// Minimal EN/ES dictionaries — any missing key falls back to FR.
+const en: Dict = {
+  app_name: "Clinic",
+  app_tagline: "All-in-one medical platform for patients and professionals",
+  dashboard: "Dashboard",
+  patients: "Patients",
+  logout: "Sign out",
+  login: "Sign in",
+  signup: "Sign up",
+  language: "Language",
+  email: "Email",
+  password: "Password",
+  full_name: "Full name",
+  sign_in: "Sign in",
+  sign_up: "Sign up",
+  sign_in_google: "Sign in with Google",
+  no_account: "No account?",
+  have_account: "Already have an account?",
+  welcome: "Welcome",
+  save: "Save",
+  cancel: "Cancel",
+  delete: "Delete",
+  edit: "Edit",
+  back: "Back",
+  loading: "Loading...",
+  saved: "Saved",
+  deleted: "Deleted",
+  error: "An error occurred",
+  appointments: "Appointments",
+  book_appointment: "Book appointment",
+  my_appointments: "My appointments",
+  patient_portal: "Patient portal",
+  profile: "Profile",
+  notifications: "Notifications",
+  change_password: "Password",
+  search_patients: "Search a doctor, clinic, specialty...",
+};
+
+const es: Dict = {
+  app_name: "Clínica",
+  app_tagline: "Plataforma médica integral para pacientes y profesionales",
+  dashboard: "Panel",
+  patients: "Pacientes",
+  logout: "Cerrar sesión",
+  login: "Iniciar sesión",
+  signup: "Registrarse",
+  language: "Idioma",
+  email: "Correo",
+  password: "Contraseña",
+  full_name: "Nombre completo",
+  sign_in: "Iniciar sesión",
+  sign_up: "Registrarse",
+  sign_in_google: "Iniciar sesión con Google",
+  no_account: "¿No tienes cuenta?",
+  have_account: "¿Ya tienes cuenta?",
+  welcome: "Bienvenido",
+  save: "Guardar",
+  cancel: "Cancelar",
+  delete: "Eliminar",
+  edit: "Editar",
+  back: "Atrás",
+  loading: "Cargando...",
+  saved: "Guardado",
+  deleted: "Eliminado",
+  error: "Ha ocurrido un error",
+  appointments: "Citas",
+  book_appointment: "Reservar cita",
+  my_appointments: "Mis citas",
+  patient_portal: "Portal del paciente",
+  profile: "Perfil",
+  notifications: "Notificaciones",
+  change_password: "Contraseña",
+  search_patients: "Buscar médico, clínica, especialidad...",
+};
+
+const dicts: Record<Lang, Dict> = { ar, fr, en, es };
+
+// FR is the canonical fallback for EN/ES; AR stays standalone.
+function resolveKey(lang: Lang, key: string): string {
+  const primary = dicts[lang]?.[key];
+  if (primary) return primary;
+  if (lang === "en" || lang === "es") return dicts.fr[key] ?? String(key);
+  return String(key);
+}
 
 type I18nCtx = {
   lang: Lang;
@@ -693,14 +783,22 @@ type I18nCtx = {
 
 const I18nContext = createContext<I18nCtx | null>(null);
 
+const SUPPORTED: readonly Lang[] = ["ar", "fr", "en", "es"];
+
+function detectInitialLang(): Lang {
+  if (typeof window === "undefined") return "ar";
+  const saved = localStorage.getItem("lang");
+  if (saved && (SUPPORTED as readonly string[]).includes(saved)) return saved as Lang;
+  const nav = navigator.language?.slice(0, 2).toLowerCase();
+  if (nav && (SUPPORTED as readonly string[]).includes(nav)) return nav as Lang;
+  return "ar";
+}
+
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("ar");
 
   useEffect(() => {
-    const saved = (typeof window !== "undefined"
-      ? localStorage.getItem("lang")
-      : null) as Lang | null;
-    if (saved === "ar" || saved === "fr") setLangState(saved);
+    setLangState(detectInitialLang());
   }, []);
 
   useEffect(() => {
@@ -715,7 +813,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     if (typeof window !== "undefined") localStorage.setItem("lang", l);
   };
 
-  const t = (key: keyof typeof ar) => dicts[lang][key] ?? String(key);
+  const t = (key: keyof typeof ar) => resolveKey(lang, key as string);
   const dir: "rtl" | "ltr" = lang === "ar" ? "rtl" : "ltr";
 
   return (
