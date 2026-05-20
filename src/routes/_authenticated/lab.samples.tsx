@@ -284,6 +284,9 @@ function LabSamplesPage() {
                       </Select>
                     </TableCell>
                     <TableCell className="space-x-1 text-right">
+                      <Button size="sm" variant="ghost" onClick={() => setResultsFor(s)} title="Résultats & signature">
+                        <FileCheck2 className="h-4 w-4" />
+                      </Button>
                       <Button size="sm" variant="ghost" onClick={() => showQr(s)}>
                         <QrCode className="h-4 w-4" />
                       </Button>
