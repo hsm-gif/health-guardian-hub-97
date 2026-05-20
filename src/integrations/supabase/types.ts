@@ -341,6 +341,60 @@ export type Database = {
         }
         Relationships: []
       }
+      appointment_reminders: {
+        Row: {
+          appointment_id: string
+          attempts: number
+          created_at: string
+          id: string
+          kind: string
+          last_error: string | null
+          scheduled_at: string
+          sms_message_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          appointment_id: string
+          attempts?: number
+          created_at?: string
+          id?: string
+          kind: string
+          last_error?: string | null
+          scheduled_at: string
+          sms_message_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string
+          attempts?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          last_error?: string | null
+          scheduled_at?: string
+          sms_message_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointment_reminders_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointment_reminders_sms_message_id_fkey"
+            columns: ["sms_message_id"]
+            isOneToOne: false
+            referencedRelation: "sms_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       appointments: {
         Row: {
           created_at: string
@@ -3901,6 +3955,145 @@ export type Database = {
         }
         Relationships: []
       }
+      waitlist_entries: {
+        Row: {
+          created_at: string
+          disease_id: string | null
+          doctor_id: string
+          earliest_date: string | null
+          expires_at: string | null
+          id: string
+          latest_date: string | null
+          notified_at: string | null
+          patient_email: string | null
+          patient_id: string | null
+          patient_name: string
+          patient_phone: string
+          preferred_slots: Json
+          priority_score: number
+          reason: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          disease_id?: string | null
+          doctor_id: string
+          earliest_date?: string | null
+          expires_at?: string | null
+          id?: string
+          latest_date?: string | null
+          notified_at?: string | null
+          patient_email?: string | null
+          patient_id?: string | null
+          patient_name: string
+          patient_phone: string
+          preferred_slots?: Json
+          priority_score?: number
+          reason?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          disease_id?: string | null
+          doctor_id?: string
+          earliest_date?: string | null
+          expires_at?: string | null
+          id?: string
+          latest_date?: string | null
+          notified_at?: string | null
+          patient_email?: string | null
+          patient_id?: string | null
+          patient_name?: string
+          patient_phone?: string
+          preferred_slots?: Json
+          priority_score?: number
+          reason?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "waitlist_entries_disease_id_fkey"
+            columns: ["disease_id"]
+            isOneToOne: false
+            referencedRelation: "diseases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      waitlist_offers: {
+        Row: {
+          accepted_appointment_id: string | null
+          created_at: string
+          doctor_id: string
+          expires_at: string
+          freed_appointment_id: string | null
+          id: string
+          slot_at: string
+          sms_message_id: string | null
+          status: string
+          token: string
+          waitlist_entry_id: string
+        }
+        Insert: {
+          accepted_appointment_id?: string | null
+          created_at?: string
+          doctor_id: string
+          expires_at?: string
+          freed_appointment_id?: string | null
+          id?: string
+          slot_at: string
+          sms_message_id?: string | null
+          status?: string
+          token?: string
+          waitlist_entry_id: string
+        }
+        Update: {
+          accepted_appointment_id?: string | null
+          created_at?: string
+          doctor_id?: string
+          expires_at?: string
+          freed_appointment_id?: string | null
+          id?: string
+          slot_at?: string
+          sms_message_id?: string | null
+          status?: string
+          token?: string
+          waitlist_entry_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "waitlist_offers_accepted_appointment_id_fkey"
+            columns: ["accepted_appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waitlist_offers_freed_appointment_id_fkey"
+            columns: ["freed_appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waitlist_offers_sms_message_id_fkey"
+            columns: ["sms_message_id"]
+            isOneToOne: false
+            referencedRelation: "sms_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waitlist_offers_waitlist_entry_id_fkey"
+            columns: ["waitlist_entry_id"]
+            isOneToOne: false
+            referencedRelation: "waitlist_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       doctor_review_stats: {
@@ -3928,6 +4121,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      compute_waitlist_priority: {
+        Args: { _entry_id: string }
+        Returns: number
       }
       generate_inventory_alerts: { Args: never; Returns: number }
       has_role: {

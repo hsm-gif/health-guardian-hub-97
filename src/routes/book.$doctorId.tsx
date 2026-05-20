@@ -9,6 +9,7 @@ import {
   Ambulance,
   Truck,
   MapPin,
+  Video,
 } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
@@ -46,6 +47,7 @@ type DoctorInfo = {
 
 type ServiceType =
   | "clinic_visit"
+  | "teleconsultation"
   | "home_visit"
   | "sample_collection"
   | "ambulance_emergency"
@@ -53,6 +55,7 @@ type ServiceType =
 
 const SERVICE_OPTIONS: { value: ServiceType; icon: any }[] = [
   { value: "clinic_visit", icon: Stethoscope },
+  { value: "teleconsultation", icon: Video },
   { value: "home_visit", icon: Home },
   { value: "sample_collection", icon: FlaskConical },
   { value: "ambulance_emergency", icon: Ambulance },
@@ -120,7 +123,7 @@ function BookPage() {
 
   const minutes = estimateMinutes(distanceKm);
   const price = estimatePrice(rule, distanceKm, minutes);
-  const needsLocation = serviceType !== "clinic_visit";
+  const needsLocation = serviceType !== "clinic_visit" && serviceType !== "teleconsultation";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
