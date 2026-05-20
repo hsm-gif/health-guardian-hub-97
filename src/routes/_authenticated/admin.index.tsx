@@ -42,6 +42,11 @@ const TILES = [
   { to: "/admin/api-keys", label: "Clés API", desc: "Tokens pour intégrations externes", icon: KeyRound },
   { to: "/admin/webhooks", label: "Webhooks", desc: "Événements sortants & livraisons", icon: Webhook },
   { to: "/admin/blog", label: "Blog", desc: "Articles SEO, FAQ & presse", icon: Newspaper },
+  { to: "/admin/kpi", label: "KPI plateforme", desc: "MRR, ARR, DAU, churn", icon: BarChart3 },
+  { to: "/admin/moderation", label: "Modération", desc: "Signalements & décisions IA", icon: Flag },
+  { to: "/admin/sso", label: "SSO entreprise", desc: "SAML, domaines & provisioning", icon: Globe },
+  { to: "/admin/rag", label: "RAG médical", desc: "Corpus, sources & requêtes", icon: Brain },
+  { to: "/admin/tickets", label: "Support", desc: "Tickets utilisateurs", icon: LifeBuoy },
 ] as const;
 
 function AdminOverview() {
