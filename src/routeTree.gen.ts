@@ -42,6 +42,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedChangePasswordRouteImport } from './routes/_authenticated/change-password'
 import { Route as AuthenticatedCartRouteImport } from './routes/_authenticated/cart'
 import { Route as AuthenticatedBillingRouteImport } from './routes/_authenticated/billing'
+import { Route as AuthenticatedAuditLogRouteImport } from './routes/_authenticated/audit-log'
 import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authenticated/appointments'
 import { Route as AuthenticatedShopIndexRouteImport } from './routes/_authenticated/shop.index'
 import { Route as AuthenticatedLabIndexRouteImport } from './routes/_authenticated/lab.index'
@@ -242,6 +243,11 @@ const AuthenticatedBillingRoute = AuthenticatedBillingRouteImport.update({
   path: '/billing',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAuditLogRoute = AuthenticatedAuditLogRouteImport.update({
+  id: '/audit-log',
+  path: '/audit-log',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedAppointmentsRoute =
   AuthenticatedAppointmentsRouteImport.update({
     id: '/appointments',
@@ -429,6 +435,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/supplier-signup': typeof SupplierSignupRoute
   '/appointments': typeof AuthenticatedAppointmentsRoute
+  '/audit-log': typeof AuthenticatedAuditLogRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/cart': typeof AuthenticatedCartRoute
   '/change-password': typeof AuthenticatedChangePasswordRoute
@@ -494,6 +501,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/supplier-signup': typeof SupplierSignupRoute
   '/appointments': typeof AuthenticatedAppointmentsRoute
+  '/audit-log': typeof AuthenticatedAuditLogRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/cart': typeof AuthenticatedCartRoute
   '/change-password': typeof AuthenticatedChangePasswordRoute
@@ -561,6 +569,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/supplier-signup': typeof SupplierSignupRoute
   '/_authenticated/appointments': typeof AuthenticatedAppointmentsRoute
+  '/_authenticated/audit-log': typeof AuthenticatedAuditLogRoute
   '/_authenticated/billing': typeof AuthenticatedBillingRoute
   '/_authenticated/cart': typeof AuthenticatedCartRoute
   '/_authenticated/change-password': typeof AuthenticatedChangePasswordRoute
@@ -628,6 +637,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/supplier-signup'
     | '/appointments'
+    | '/audit-log'
     | '/billing'
     | '/cart'
     | '/change-password'
@@ -693,6 +703,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/supplier-signup'
     | '/appointments'
+    | '/audit-log'
     | '/billing'
     | '/cart'
     | '/change-password'
@@ -759,6 +770,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/supplier-signup'
     | '/_authenticated/appointments'
+    | '/_authenticated/audit-log'
     | '/_authenticated/billing'
     | '/_authenticated/cart'
     | '/_authenticated/change-password'
@@ -1068,6 +1080,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBillingRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/audit-log': {
+      id: '/_authenticated/audit-log'
+      path: '/audit-log'
+      fullPath: '/audit-log'
+      preLoaderRoute: typeof AuthenticatedAuditLogRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/appointments': {
       id: '/_authenticated/appointments'
       path: '/appointments'
@@ -1304,6 +1323,7 @@ const AuthenticatedSuppliersRouteWithChildren =
 
 interface AuthenticatedRouteChildren {
   AuthenticatedAppointmentsRoute: typeof AuthenticatedAppointmentsRoute
+  AuthenticatedAuditLogRoute: typeof AuthenticatedAuditLogRoute
   AuthenticatedBillingRoute: typeof AuthenticatedBillingRoute
   AuthenticatedCartRoute: typeof AuthenticatedCartRoute
   AuthenticatedChangePasswordRoute: typeof AuthenticatedChangePasswordRoute
@@ -1351,6 +1371,7 @@ interface AuthenticatedRouteChildren {
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAppointmentsRoute: AuthenticatedAppointmentsRoute,
+  AuthenticatedAuditLogRoute: AuthenticatedAuditLogRoute,
   AuthenticatedBillingRoute: AuthenticatedBillingRoute,
   AuthenticatedCartRoute: AuthenticatedCartRoute,
   AuthenticatedChangePasswordRoute: AuthenticatedChangePasswordRoute,
