@@ -459,6 +459,71 @@ export type Database = {
         }
         Relationships: []
       }
+      api_key_usage: {
+        Row: {
+          api_key_id: string
+          count: number
+          minute_bucket: string
+        }
+        Insert: {
+          api_key_id: string
+          count?: number
+          minute_bucket: string
+        }
+        Update: {
+          api_key_id?: string
+          count?: number
+          minute_bucket?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_key_usage_api_key_id_fkey"
+            columns: ["api_key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      api_keys: {
+        Row: {
+          created_at: string
+          id: string
+          key_hash: string
+          key_prefix: string
+          last_used_at: string | null
+          name: string
+          owner_user_id: string
+          rate_limit_per_min: number
+          revoked_at: string | null
+          scopes: string[]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          key_hash: string
+          key_prefix: string
+          last_used_at?: string | null
+          name: string
+          owner_user_id: string
+          rate_limit_per_min?: number
+          revoked_at?: string | null
+          scopes?: string[]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key_hash?: string
+          key_prefix?: string
+          last_used_at?: string | null
+          name?: string
+          owner_user_id?: string
+          rate_limit_per_min?: number
+          revoked_at?: string | null
+          scopes?: string[]
+        }
+        Relationships: []
+      }
       appointment_reminders: {
         Row: {
           appointment_id: string
@@ -665,6 +730,60 @@ export type Database = {
           label_fr?: string
           unit_price?: number
           updated_at?: string
+        }
+        Relationships: []
+      }
+      calendar_links: {
+        Row: {
+          access_token_encrypted: string | null
+          account_email: string | null
+          active: boolean
+          calendar_id: string | null
+          created_at: string
+          expires_at: string | null
+          id: string
+          last_synced_at: string | null
+          provider: string
+          refresh_token_encrypted: string | null
+          sync_token: string | null
+          updated_at: string
+          user_id: string
+          webhook_channel_id: string | null
+          webhook_resource_id: string | null
+        }
+        Insert: {
+          access_token_encrypted?: string | null
+          account_email?: string | null
+          active?: boolean
+          calendar_id?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          last_synced_at?: string | null
+          provider: string
+          refresh_token_encrypted?: string | null
+          sync_token?: string | null
+          updated_at?: string
+          user_id: string
+          webhook_channel_id?: string | null
+          webhook_resource_id?: string | null
+        }
+        Update: {
+          access_token_encrypted?: string | null
+          account_email?: string | null
+          active?: boolean
+          calendar_id?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          last_synced_at?: string | null
+          provider?: string
+          refresh_token_encrypted?: string | null
+          sync_token?: string | null
+          updated_at?: string
+          user_id?: string
+          webhook_channel_id?: string | null
+          webhook_resource_id?: string | null
         }
         Relationships: []
       }
@@ -1710,7 +1829,11 @@ export type Database = {
           id_document_type: string
           last_renewal_notified_at: string | null
           liveness_video_path: string | null
+          next_review_due: string | null
+          ocr_confidence: number | null
           ocr_extracted: Json | null
+          ordre_match_score: number | null
+          ordre_match_status: string | null
           rejection_reason: string | null
           reviewed_at: string | null
           reviewer_id: string | null
@@ -1734,7 +1857,11 @@ export type Database = {
           id_document_type: string
           last_renewal_notified_at?: string | null
           liveness_video_path?: string | null
+          next_review_due?: string | null
+          ocr_confidence?: number | null
           ocr_extracted?: Json | null
+          ordre_match_score?: number | null
+          ordre_match_status?: string | null
           rejection_reason?: string | null
           reviewed_at?: string | null
           reviewer_id?: string | null
@@ -1758,7 +1885,11 @@ export type Database = {
           id_document_type?: string
           last_renewal_notified_at?: string | null
           liveness_video_path?: string | null
+          next_review_due?: string | null
+          ocr_confidence?: number | null
           ocr_extracted?: Json | null
+          ordre_match_score?: number | null
+          ordre_match_status?: string | null
           rejection_reason?: string | null
           reviewed_at?: string | null
           reviewer_id?: string | null
@@ -2676,6 +2807,45 @@ export type Database = {
           read_at?: string | null
           title?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      ordre_medecins_directory: {
+        Row: {
+          active: boolean
+          first_name: string
+          id: string
+          imported_at: string
+          last_name: string
+          ordinal_number: string
+          registration_date: string | null
+          source: string | null
+          speciality: string | null
+          wilaya: string | null
+        }
+        Insert: {
+          active?: boolean
+          first_name: string
+          id?: string
+          imported_at?: string
+          last_name: string
+          ordinal_number: string
+          registration_date?: string | null
+          source?: string | null
+          speciality?: string | null
+          wilaya?: string | null
+        }
+        Update: {
+          active?: boolean
+          first_name?: string
+          id?: string
+          imported_at?: string
+          last_name?: string
+          ordinal_number?: string
+          registration_date?: string | null
+          source?: string | null
+          speciality?: string | null
+          wilaya?: string | null
         }
         Relationships: []
       }
@@ -6141,6 +6311,95 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      webhook_deliveries: {
+        Row: {
+          attempt: number
+          created_at: string
+          delivered_at: string | null
+          endpoint_id: string
+          event_type: string
+          id: string
+          next_retry_at: string | null
+          payload: Json
+          response_body: string | null
+          status_code: number | null
+        }
+        Insert: {
+          attempt?: number
+          created_at?: string
+          delivered_at?: string | null
+          endpoint_id: string
+          event_type: string
+          id?: string
+          next_retry_at?: string | null
+          payload: Json
+          response_body?: string | null
+          status_code?: number | null
+        }
+        Update: {
+          attempt?: number
+          created_at?: string
+          delivered_at?: string | null
+          endpoint_id?: string
+          event_type?: string
+          id?: string
+          next_retry_at?: string | null
+          payload?: Json
+          response_body?: string | null
+          status_code?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_deliveries_endpoint_id_fkey"
+            columns: ["endpoint_id"]
+            isOneToOne: false
+            referencedRelation: "webhook_endpoints"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webhook_endpoints: {
+        Row: {
+          active: boolean
+          created_at: string
+          events: string[]
+          failure_count: number
+          id: string
+          last_failure_at: string | null
+          last_success_at: string | null
+          owner_user_id: string
+          secret: string
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          events?: string[]
+          failure_count?: number
+          id?: string
+          last_failure_at?: string | null
+          last_success_at?: string | null
+          owner_user_id: string
+          secret: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          events?: string[]
+          failure_count?: number
+          id?: string
+          last_failure_at?: string | null
+          last_success_at?: string | null
+          owner_user_id?: string
+          secret?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: []
       }
       wishlist_items: {
         Row: {
