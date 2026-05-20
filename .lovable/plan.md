@@ -1,107 +1,91 @@
+# Plan — Phase P1 (4 chantiers)
 
-# Plan — Structure de paiement P0 (sans clés API)
+Même approche que P0 : on pose toute l'infrastructure (DB, server functions, routes, pages admin) sans dépendre de comptes/clés externes. Tu n'auras plus qu'à connecter les credentials (Google/Microsoft OAuth, OCR provider, API Ordre) quand ils seront disponibles.
 
-Objectif : préparer toute l'infrastructure paiement (DB, pages admin, flow checkout, webhooks) pour que tu n'aies plus qu'à saisir les identifiants SATIM-CIB / Edahabia / Stripe une fois les comptes marchands obtenus. Aucun appel réel aux passerelles n'est fait pour l'instant — tout est en mode "sandbox/stub" activable.
+## P1-4 — API REST publique v1 + clés API + webhooks sortants
 
-## 1. Base de données (migration unique)
+**DB (migration)**
+- `api_keys` : `id`, `owner_user_id`, `name`, `key_prefix`, `key_hash` (SHA-256), `scopes[]`, `rate_limit_per_min`, `last_used_at`, `revoked_at`
+- `webhook_endpoints` : `id`, `owner_user_id`, `url`, `secret`, `events[]`, `active`, `failure_count`
+- `webhook_deliveries` : `id`, `endpoint_id`, `event_type`, `payload`, `status_code`, `response_body`, `attempt`, `delivered_at`, `next_retry_at`
 
-**Table `payment_providers`** — config des passerelles
-- `code` (`satim_cib`, `edahabia`, `stripe`), `label`, `enabled`, `mode` (`test`/`live`), `currency`, `config` (jsonb), `created_at`, `updated_at`
-- RLS : lecture admin uniquement, écriture admin
+**Server functions** : `src/lib/api-keys.functions.ts` (create/list/revoke + génération `pk_live_xxx` + hash), `src/lib/webhooks.functions.ts` (CRUD endpoints + `dispatchEvent(event, payload)` avec signature HMAC + retry exponentiel via pg_cron).
 
-**Table `payment_provider_secrets`** — stockage des clés (chiffrées via Vault)
-- `provider_code`, `key_name` (ex: `merchant_id`, `terminal_id`, `secret_key`, `webhook_secret`), `value_encrypted`, `last_rotated_at`
-- RLS : aucun accès direct ; lecture via server function admin uniquement
+**Routes publiques v1** (sous `/api/public/v1/`) :
+- `appointments.ts` (GET list, POST create)
+- `patients.ts` (GET list, GET $id)
+- `orders.ts` (GET list)
+- Chacune : auth via header `Authorization: Bearer pk_...` → hash + lookup `api_keys` + check scopes + rate limit (table `api_key_usage`).
 
-**Table `payment_transactions`** — journal unifié
-- `id`, `provider_code`, `provider_txn_id`, `order_id` (nullable FK storefront_orders), `invoice_id` (nullable), `amount_cents`, `currency`, `status` (`pending`/`authorized`/`captured`/`failed`/`refunded`), `payment_method`, `payer_meta` (jsonb), `raw_response` (jsonb), `created_at`, `updated_at`
-- RLS : utilisateur voit ses propres txn, admin voit tout
+**Pages admin** : `/admin/api-keys` (générer/révoquer, afficher la clé une seule fois), `/admin/webhooks` (CRUD endpoints + log des livraisons + bouton re-test).
 
-**Table `payment_webhooks_log`** — audit des callbacks
-- `provider_code`, `event_type`, `signature_valid`, `payload`, `processed_at`, `error`
-- RLS : admin uniquement
+**Doc Swagger** : route `/api/public/v1/openapi.json` + page `/api-docs` avec Swagger UI.
 
-**Table `invoices`** (si pas déjà complète) — facturation auto
-- `number` (auto-généré `FAC-2026-00001`), `issued_to_user_id`, `subtotal_cents`, `tax_cents`, `total_cents`, `proration_meta` (jsonb), `pdf_storage_path`, `paid_at`, `payment_transaction_id`
+## P1-5 — Sync calendriers Google / Outlook
 
-## 2. Pages admin (saisie des identifiants)
+**DB** : `calendar_links` (`user_id`, `provider` enum `google`/`microsoft`, `access_token_encrypted`, `refresh_token_encrypted`, `expires_at`, `calendar_id`, `sync_token`, `webhook_channel_id`, `last_synced_at`).
 
-**`/admin/payments`** — vue d'ensemble
-- Liste des 3 providers avec statut (configuré / non configuré / actif)
-- Toggle enabled/disabled
-- Sélecteur mode test/live
+**Server functions** : `src/lib/calendar-sync.functions.ts`
+- `startOAuth(provider)` → retourne URL d'autorisation (utilise `LOVABLE_GOOGLE_CLIENT_ID` / `MS_CLIENT_ID` à demander via `add_secret` quand activé — pour l'instant stub)
+- `handleCallback(provider, code)` → échange code/token (stub si secrets manquants)
+- `pushAppointment(appointmentId)` / `pullChanges(linkId)` → squelettes prêts
+- Chiffrement tokens via la même mécanique AES-GCM que P0
 
-**`/admin/payments/satim`** — config SATIM-CIB
-- Formulaire : Merchant ID, Terminal ID, Secret Key, URL endpoint (test + prod), Webhook secret, Devise (DZD)
-- Bouton "Tester la connexion" (stub : valide juste le format pour l'instant)
-- Section "URLs à fournir à SATIM" : affiche les URLs de callback générées (`/api/public/payments/satim/callback`)
+**Routes callback** : `src/routes/api/public/calendar/google/callback.ts`, `.../microsoft/callback.ts` + endpoints webhook (push notifications) `.../google/notifications.ts`, `.../microsoft/notifications.ts`.
 
-**`/admin/payments/edahabia`** — même structure que SATIM (carte postale algérienne)
+**UI** : section "Calendriers externes" dans `/settings` avec boutons "Connecter Google" / "Connecter Outlook", liste des syncs actives, bouton déconnecter. Indicateur source (badge couleur) sur `/appointments`.
 
-**`/admin/payments/stripe`** — config Stripe
-- Publishable key, Secret key, Webhook signing secret, mode test/live
-- Lien doc Stripe Dashboard
-- Affiche les URLs webhook à configurer côté Stripe
+## P1-6 — Listes d'attente intelligentes
 
-**`/admin/payments/transactions`** — journal
-- Table filtrée par provider/status/date
-- Détail txn avec payload brut
+**DB** : `appointment_waitlist` (`id`, `doctor_id`, `patient_id`, `reason`, `desired_window_start`, `desired_window_end`, `priority`, `notified_at`, `expires_at`, `status` enum `waiting`/`offered`/`booked`/`expired`/`cancelled`).
 
-## 3. Server functions (squelettes prêts)
+**Server functions** : `src/lib/waitlist.functions.ts` (existe déjà — étendre)
+- `joinWaitlist(...)`, `leaveWaitlist(id)`, `listForDoctor(doctorId)`
+- `onAppointmentCancelled(appointmentId)` — trigger qui sélectionne le 1er patient compatible et envoie offre (push + SMS + email) avec deeplink de confirmation, TTL 30 min
+- `acceptOffer(token)` — première confirmation gagne (lock postgres `SELECT FOR UPDATE`)
+- Job pg_cron toutes les 5 min pour expirer les offres
 
-`src/lib/payments.functions.ts` :
-- `listProviders()`, `getProvider(code)`, `upsertProviderConfig(...)` (admin)
-- `saveProviderSecret(provider, key, value)` — chiffre avant insert
-- `getProviderSecret(provider, key)` — admin/server only
-- `createPaymentIntent({ amount, currency, provider, order_id })` — retourne pour l'instant `{ status: 'stub', message: 'Provider non configuré' }` si pas de clé ; sinon prépare la structure d'appel
-- `listTransactions(filters)`, `getTransaction(id)`
+**UI**
+- Bouton "Me prévenir si annulation" sur `/book/$doctorId` (composant `WaitlistJoinDialog`)
+- Onglet "Liste d'attente" dans `/clinic/queue` (manager) — réordonner par priorité
+- Route publique `/waitlist/accept/$token.tsx` pour confirmer l'offre
 
-`src/lib/invoices.functions.ts` :
-- `generateInvoice({ user_id, lines, proration })` — calcule, génère numéro, crée PDF (utilise lib `pdf-lib` déjà côté serveur), upload storage
-- `listInvoices()`, `downloadInvoice(id)`
+## P1-7 — OCR KYC + vérif Ordre + re-vérif annuelle
 
-## 4. Routes webhook publiques (stubs sécurisés)
+**DB**
+- Extension `professional_verifications` : `ocr_extracted_json`, `ocr_confidence`, `ordre_match_status` (`matched`/`mismatch`/`not_found`/`pending`), `next_review_due`
+- Table `verification_history` : audit des changements (date, ancien/nouveau statut, raison)
 
-`src/routes/api/public/payments/satim/callback.ts`
-`src/routes/api/public/payments/edahabia/callback.ts`
-`src/routes/api/public/payments/stripe/webhook.ts`
+**Server functions** : `src/lib/kyc-ocr.functions.ts`
+- `runOcr(documentStoragePath)` → utilise **Lovable AI Gateway** avec `google/gemini-2.5-flash` (vision) — pas de clé tierce nécessaire, déjà disponible
+- Extraction structurée : nom, prénom, n° ordinal, spécialité, date délivrance
+- `matchOrdreMedecins(extractedData)` → stub interrogeant la table interne `ordre_medecins_directory` (à seeder plus tard avec l'annuaire officiel quand obtenu) ; pour l'instant retourne `not_found` si absent
+- `autoValidateIfMatched(verificationId)` → si OCR confiance > 0.85 ET match Ordre → passe en `verified`, sinon file admin
+- Job pg_cron `annual_reverification` (1×/jour) qui recalcule `next_review_due` et envoie rappels J-30/J-7
 
-Chaque route :
-- Récupère le secret webhook depuis `payment_provider_secrets`
-- Vérifie la signature (HMAC pour SATIM, `stripe.webhooks.constructEvent` pour Stripe)
-- Log dans `payment_webhooks_log`
-- Met à jour `payment_transactions` selon l'event
-- Déclenche `generateInvoice` si paiement capturé
-- Retourne 200/401 selon validation
+**UI admin** : enrichir `/admin/verifications` avec colonne "OCR / Ordre / Auto" + bouton "Relancer OCR" + filtre "à re-vérifier".
 
-Tant qu'aucun secret n'est saisi, les routes répondent 503 "Provider non configuré" (mais sont déjà déployées et leurs URLs sont stables — utilisables immédiatement dans les dashboards SATIM/Stripe).
+## Détails techniques
 
-## 5. Intégration côté commande (préparation)
-
-Dans `OrderDialog.tsx` (existant) :
-- Si `payment_method = 'stripe'` ou nouveau `'cib'`/`'edahabia'` → afficher message "Redirection vers paiement" + bouton qui appelle `createPaymentIntent`
-- Pour l'instant retourne le stub ; quand les clés seront saisies, le flow redirigera vers la 3DS / Stripe Checkout sans changement côté UI
-
-## 6. Détails techniques
-
-- Chiffrement secrets : utilisation de `pgcrypto` (extension déjà dispo) avec une `app.payment_encryption_key` stockée comme secret runtime (`PAYMENT_ENCRYPTION_KEY`) — je demanderai ce secret via `add_secret` au moment du build
-- Génération numéro facture : séquence Postgres `invoice_number_seq` + format `FAC-{YYYY}-{####}`
-- Stockage PDF : bucket privé `invoices` avec RLS user_id
-- Pas de dépendance Stripe SDK installée pour l'instant (juste les types) — sera ajoutée quand tu activeras Stripe via le tool Lovable natif si tu préfères
-
-## 7. Ce qui n'est PAS fait dans ce plan
-
-- Pas d'appel réel aux APIs SATIM/Stripe (en attendant les comptes)
-- Pas d'activation du tool `enable_stripe_payments` Lovable (à décider ensemble : soit ton propre compte Stripe, soit le BYOK Lovable)
-- Pas de SEPA/PayPal/autres (à ajouter plus tard)
+- **Chiffrement** : réutilise `PAYMENT_ENCRYPTION_KEY` (renommé en `APP_SECRETS_KEY` côté server uniquement, sans nouvelle migration) pour les tokens OAuth calendrier
+- **Rate limiting** : table `api_key_usage(api_key_id, minute_bucket, count)` + index unique, incrément atomique
+- **Webhooks sortants** : signature `X-Lovable-Signature: t=...,v1=...` (HMAC-SHA256 du body avec `secret`), retry 1m / 5m / 30m / 6h
+- **Pas de dépendance Google/Microsoft SDK installée** — juste les types (fetch direct vers les endpoints OAuth/Graph)
 
 ## Livrables
 
-- 1 migration DB (5 tables + RLS + seq + extension)
-- 5 pages admin (`/admin/payments`, `/admin/payments/{provider}`, `/admin/payments/transactions`)
-- 2 fichiers server functions (`payments.functions.ts`, `invoices.functions.ts`)
-- 3 routes webhook publiques
-- Mise à jour `OrderDialog` + ajout méthodes `cib`/`edahabia` dans le select
-- Lien "Paiements" dans le menu admin
+- 1 migration (4 tables + extensions sur `professional_verifications`)
+- 5 fichiers server functions (api-keys, webhooks, calendar-sync, kyc-ocr, waitlist étendu)
+- 8 routes serveur publiques (`/api/public/v1/*` + callbacks calendrier)
+- 5 pages admin/UI (`/admin/api-keys`, `/admin/webhooks`, `/api-docs`, section calendriers dans `/settings`, dialog waitlist sur `/book/$doctorId`, accept-token public)
+- Tuiles "API & Webhooks", "Vérifications avancées" ajoutées à `/admin`
 
-Une fois ton compte SATIM/Edahabia/Stripe ouvert, tu copies-colles les identifiants dans `/admin/payments/{provider}` et tout devient fonctionnel sans nouveau déploiement.
+## Hors scope (renvoyé en P2)
+
+- Implémentation réelle des push notifications Google watch channels (nécessite domain verification) — stubs prêts
+- Connecteur en direct vers l'API publique de l'Ordre des Médecins (pas d'API officielle DZ stable — table interne en attendant)
+- E2E messagerie, RAG IA, SSO SAML, blog SEO, etc. (tous P2)
+
+## Question
+
+Tu veux que je lance **tous les 4 chantiers d'un coup** dans une grosse migration + implémentation, ou tu préfères y aller **chantier par chantier** (P1-4 d'abord, puis P1-5, etc.) pour valider chaque étape ?
