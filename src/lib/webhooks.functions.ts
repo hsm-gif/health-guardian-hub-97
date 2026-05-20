@@ -64,9 +64,9 @@ export const updateWebhookEndpoint = createServerFn({ method: "POST" })
     }).parse,
   )
   .handler(async ({ data, context }) => {
-    const patch: Record<string, unknown> = {};
+    const patch: { active?: boolean; events?: string[] } = {};
     if (data.active !== undefined) patch.active = data.active;
-    if (data.events) patch.events = data.events;
+    if (data.events) patch.events = [...data.events];
     const { error } = await supabaseAdmin
       .from("webhook_endpoints")
       .update(patch)
