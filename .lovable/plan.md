@@ -1,116 +1,115 @@
-# Plan — Conformité clinique & interopérabilité
+# Plan — Combler les écarts opérationnels
 
-Objectif : combler 5 écarts (codage CIM-10/CCAM, alertes interactions, export FHIR, viewer DICOM, audit log médical détaillé) en 5 chantiers livrables incrémentalement.
+Trois chantiers indépendants pour traiter les écarts identifiés : **planning multi-ressources**, **pointage du personnel**, **intégration comptable**.
 
----
+## Chantier A — Planning multi-ressources (salles × médecins × équipements)
 
-## Chantier 1 — Codage CIM-10 / CCAM
+**Objectif** : permettre de réserver simultanément un médecin, une salle et un (ou plusieurs) équipement(s) sur un créneau, avec détection de conflit.
 
-**Base de données**
-- Table `medical_codes` (référentiel) : `system` (`icd10` | `ccam`), `code`, `label_fr`, `label_ar`, `chapter`, `parent_code`, `active`, index trigram sur `label_fr/ar` pour autocomplete.
-- Table `encounter_codes` : `encounter_id`, `code_system`, `code`, `kind` (`diagnosis_primary` | `diagnosis_secondary` | `procedure`), `position`, `notes`, `created_by`.
-- RLS : visibles/éditables par membres de la clinique propriétaire de l'`encounter` (via `is_clinic_member`).
+### Modèle de données
+- `clinic_resources` — ressources réservables d'une clinique
+  - `clinic_id`, `kind` (`room` | `equipment`), `name`, `code`, `capacity`, `color`, `active`, `metadata jsonb`
+- `resource_bookings` — réservations atomiques
+  - `clinic_id`, `resource_id`, `appointment_id` (nullable), `doctor_id` (nullable), `starts_at`, `ends_at`, `purpose`, `notes`
+  - Contrainte d'exclusion `GIST` sur `(resource_id WITH =, tstzrange(starts_at, ends_at) WITH &&)` → pas de double booking
+- `appointment_resources` — pivot entre `appointments` et `clinic_resources` (un RDV peut consommer N ressources)
+- Extension d'`appointments` : pas de changement de schéma — on lie via `resource_bookings.appointment_id`
+- Trigger : à la création/MAJ d'un `appointment` qui exige une salle (selon `service_type`), créer/MAJ les `resource_bookings` correspondants
 
-**Seed**
-- Import script (un seul run) d'un sous-ensemble FR officiel : chapitres CIM-10 OMS + actes CCAM courants (cardio, généraliste, pédiatrie, gynéco). Sources publiques (ATIH/OMS) chargées via migration ou hook admin.
+### RLS
+- Lecture/écriture réservées aux membres de la clinique (`is_clinic_member`) avec niveau `staff+` pour réserver, `manager+` pour gérer le catalogue de ressources
 
-**UI**
-- Composant `<CodeSearchCombobox system="icd10|ccam" />` (autocomplete debounced sur `medical_codes`).
-- Section "Codage" dans la fiche consultation (`/clinic/patients/$id` ou écran consultation) : ajout/suppression, marquage diagnostic principal.
-- Affichage dans le résumé d'encounter et dans le PDF d'ordonnance/CR.
+### Server functions (`src/lib/resources.functions.ts`)
+- `listResources(clinicId)`, `upsertResource`, `archiveResource`
+- `findAvailableSlots({ clinicId, doctorId, roomKind, equipmentIds, duration, window })` — calcul d'intersection des disponibilités
+- `bookResources({ appointmentId, resourceIds, starts_at, ends_at })` — atomique, attrape l'erreur d'exclusion → renvoie conflit
 
----
-
-## Chantier 2 — Alertes d'interactions médicamenteuses
-
-**Approche pragmatique** : pas de base lourde maison ; on utilise l'IA Lovable (Gemini) comme moteur, augmentée d'une table locale de règles critiques pour les cas "hard rules" (contre-indications absolues).
-
-**Base**
-- Table `drug_interaction_rules` : `drug_a`, `drug_b`, `severity` (`contraindicated`|`major`|`moderate`|`minor`), `mechanism`, `advice`, `source`. Seed minimal (~50 paires critiques FR).
-- Table `prescription_alerts` : `prescription_id`, `severity`, `message`, `acknowledged_by`, `acknowledged_at`, `override_reason`.
-
-**Server function** `checkPrescriptionInteractions`
-1. Récupère toutes les molécules actives du patient (prescriptions non révoquées) + la nouvelle ligne.
-2. Match local sur `drug_interaction_rules` → alertes immédiates.
-3. Fallback IA (`google/gemini-3-flash-preview`, output structuré Zod) pour signaler interactions non couvertes — clairement marquées "Assistance IA, à vérifier".
-4. Persiste dans `prescription_alerts`.
-
-**UI**
-- Modal bloquante sur sévérité `contraindicated` (override avec motif obligatoire, loggé).
-- Bandeau jaune sur `major`/`moderate` au moment de signer la prescription.
-- Section "Alertes" sur la fiche patient récapitulant les overrides.
+### UI
+- Page `/clinic/resources` — CRUD du catalogue (salles, équipements) avec couleur et capacité
+- Page `/clinic/planning` — vue calendrier hebdomadaire **multi-ligne** (FullCalendar style "resourceTimeGrid", déjà disponible via `@fullcalendar/resource-timegrid` que l'on ajoutera) : une ligne par ressource, glisser-déposer pour réaffecter, badge de conflit en rouge
+- Dans le formulaire de prise de RDV : sélecteur de salle (filtré par `service_type`) + équipements optionnels, avec preview de disponibilité
 
 ---
 
-## Chantier 3 — Export FHIR R4
+## Chantier B — Pointage du personnel (time tracking)
 
-**Server routes** sous `/api/public/fhir/` (auth par token clinique, pas anonyme) :
-- `GET /Patient/$id` → ressource `Patient`
-- `GET /Encounter/$id` → `Encounter` + `Condition` (CIM-10) + `Procedure` (CCAM) liés
-- `GET /MedicationRequest/$id` → prescription
-- `GET /Observation?patient=$id` → constantes/labos si présents
-- `GET /Patient/$id/$everything` → bundle complet (`Bundle` type `searchset`)
+**Objectif** : permettre aux membres d'une clinique (médecin, secrétaire, infirmier) de pointer entrée/sortie + pauses, exporter les heures pour la paie.
 
-**Implémentation**
-- Module `src/lib/fhir/mappers.ts` : fonctions pures `toFhirPatient`, `toFhirEncounter`, `toFhirCondition`, `toFhirProcedure`, `toFhirMedicationRequest`.
-- Auth via header `Authorization: Bearer <clinic_api_token>` (nouvelle table `clinic_api_tokens` : `clinic_id`, `token_hash`, `scopes`, `expires_at`).
-- UI clinique : page `/clinic/settings/integrations` pour générer/révoquer des tokens FHIR.
-- Bouton "Exporter FHIR (JSON)" sur la fiche patient → télécharge le bundle `$everything`.
+### Modèle de données
+- `staff_shifts` — plages planifiées
+  - `clinic_id`, `user_id`, `starts_at`, `ends_at`, `role`, `notes`
+- `staff_time_entries` — pointages réels
+  - `clinic_id`, `user_id`, `shift_id` (nullable), `clock_in`, `clock_out` (nullable), `break_minutes`, `source` (`web` | `kiosk` | `manual`), `ip`, `geo jsonb` (optionnel), `note`
+- `staff_leave_requests` — congés/absences (vacances, maladie, RTT)
+  - `clinic_id`, `user_id`, `kind`, `starts_at`, `ends_at`, `status` (`pending`|`approved`|`rejected`), `decided_by`, `decided_at`, `reason`
+- Vue `v_staff_hours_monthly` — agrégat heures travaillées / pause / heures sup par mois et par utilisateur (utilisée pour l'export comptable)
 
----
+### RLS
+- Chaque membre voit/édite **ses propres** pointages et demandes de congés
+- Les `manager+` voient tous les pointages de leur clinique et approuvent les congés
+- Insertion `clock_in`/`clock_out` interdite sans `is_clinic_member`
 
-## Chantier 4 — Viewer DICOM
+### Server functions (`src/lib/timetracking.functions.ts`)
+- `clockIn({ clinicId })` / `clockOut()` — empêche les pointages en double (un seul `time_entry` ouvert par user)
+- `listMyEntries({ from, to })`, `listClinicEntries({ clinicId, from, to })`
+- `submitLeave`, `decideLeave({ id, status, reason })`
+- `monthlyHoursReport({ clinicId, year, month })` — pour export
 
-**Stockage**
-- Bucket `dicom-files` (privé), structure `clinic_id/patient_id/study_uid/series_uid/instance.dcm`.
-- Table `dicom_studies` : `patient_id`, `clinic_id`, `study_uid`, `study_date`, `modality`, `description`, `instances_count`.
-- Table `dicom_instances` : `study_id`, `series_uid`, `sop_instance_uid`, `storage_path`, `frame_count`.
-- RLS : membres clinique + patient propriétaire.
-
-**Upload**
-- Composant drag&drop multi-fichiers `.dcm` ; parsing client-side léger (`dicom-parser`) pour extraire UIDs/metadata avant upload, puis insertion en base.
-- Server function `registerDicomInstance` pour persistance transactionnelle.
-
-**Viewer**
-- Lib `@cornerstonejs/core` + `@cornerstonejs/dicom-image-loader` (WASM compatible navigateur).
-- Page `/clinic/patients/$id/imaging` : liste des studies → viewer plein écran avec zoom/pan/window-level/scroll séries.
-- Lazy-load : viewer chargé uniquement quand l'onglet imagerie est ouvert (réduit bundle initial).
-
-**Note** : si dépendances trop lourdes pour Worker SSR, viewer en route client-only (`{ ssr: false }`).
+### UI
+- Composant `<ClockInOutButton />` dans le header de l'app pour les membres → un seul clic
+- Page `/clinic/staff/timesheet` — liste perso + bouton historique
+- Page `/clinic/staff/management` (manager+) — tableau hebdo de tous les membres, validation des congés, alertes (oubli de pointage > 12h)
+- Page `/clinic/staff/leaves` — gestion des congés
 
 ---
 
-## Chantier 5 — Audit log médical détaillé
+## Chantier C — Intégration comptable (Sage, CIEL, générique)
 
-**Base**
-- Table `medical_audit_log` (distincte de `audit_log` générique) : `user_id`, `user_role`, `clinic_id`, `patient_id`, `action` (`view_record`|`edit_record`|`sign_prescription`|`revoke_prescription`|`view_dicom`|`export_fhir`|`override_interaction_alert`|...), `resource_type`, `resource_id`, `before` jsonb, `after` jsonb, `reason`, `ip`, `user_agent`, `created_at`.
-- Index sur `(patient_id, created_at desc)` et `(clinic_id, created_at desc)`.
-- RLS : lecture réservée aux admins de la clinique + super_admin plateforme ; insert via SECURITY DEFINER uniquement.
-- **Aucun UPDATE/DELETE** autorisé (append-only) — policy + revoke explicite.
+**Objectif** : exporter les écritures comptables (recettes consultations, paiements reçus, TVA si applicable) vers un logiciel comptable. Sage et CIEL ont des formats de fichiers d'import bien définis (CSV/TXT positionnel).
 
-**Instrumentation**
-- Trigger `audit_medical_changes_fn` sur `patients`, `prescriptions`, `encounters`, `encounter_codes`, `dicom_studies` capturant `before`/`after`.
-- Server functions sensibles (consultation dossier, export FHIR, ouverture DICOM, override alerte) appellent `logMedicalAudit(...)` explicitement (les SELECT ne déclenchent pas de trigger).
+### Approche
+Pas d'API live (Sage/CIEL n'exposent pas d'API publique grand public côté Maroc). On produit des **fichiers d'export téléchargeables** dans le format attendu par chaque logiciel. Bonus : webhook générique JSON pour ERP custom.
 
-**UI**
-- Page `/clinic/audit` : table filtrable (patient, utilisateur, action, période), export CSV.
-- Section "Historique d'accès à mon dossier" côté patient (`/patient/audit`) → transparence RGPD-like.
+### Modèle de données
+- `accounting_settings` — paramètres par clinique
+  - `clinic_id`, `journal_code_sales`, `journal_code_cash`, `account_sales`, `account_vat`, `account_cash`, `account_bank`, `vat_rate_default`, `currency`, `fiscal_year_start`
+- `accounting_exports` — historique des exports (audit)
+  - `clinic_id`, `period_start`, `period_end`, `format` (`sage_pnm` | `ciel` | `csv_generic` | `fec` | `json`), `file_path` (Storage), `rows_count`, `total_amount`, `exported_by`, `exported_at`, `status`
+- Pas de nouvelle table d'écritures : on dérive les écritures à la volée depuis `invoices` (déjà existant) + `payments`
+
+### Server functions (`src/lib/accounting.functions.ts`)
+- `previewExport({ clinicId, from, to })` — renvoie les lignes calculées pour validation avant export
+- `exportSage({ clinicId, from, to })` — génère TXT positionnel Sage PNM (PieceNumeroMouvement)
+- `exportCiel({ clinicId, from, to })` — génère XIMPORT CIEL (CSV délimité tab)
+- `exportFEC({ clinicId, year })` — Fichier des Écritures Comptables (norme française, utile pour expert-comptable)
+- `exportCsvGeneric({ clinicId, from, to })` — CSV standard avec colonnes Date/Journal/Compte/Libellé/Débit/Crédit/Référence
+- Bonus : route `/api/public/hooks/accounting-push` (signature HMAC) pour envoyer en push vers un ERP externe sur déclenchement manuel
+
+### Formats supportés
+| Format | Extension | Public |
+|---|---|---|
+| Sage PNM | `.txt` | Sage 50/100 |
+| CIEL XIMPORT | `.txt` | CIEL Compta |
+| FEC | `.txt` | Expert-comptable (norme) |
+| CSV générique | `.csv` | Excel, ERP custom |
+| JSON | webhook | ERP custom |
+
+### UI
+- Page `/clinic/accounting` — paramètres (codes journaux/comptes, TVA)
+- Page `/clinic/accounting/export` — sélection période + format, preview tableau, bouton "Exporter" → téléchargement + entrée d'historique
+- Page `/clinic/accounting/history` — liste des exports passés, re-téléchargement
 
 ---
 
 ## Ordre de livraison proposé
 
-1. **Chantier 5 (audit médical)** — fondation transverse, à poser avant tout le reste pour tracer immédiatement les nouvelles actions.
-2. **Chantier 1 (CIM-10/CCAM)** — prérequis pour l'export FHIR.
-3. **Chantier 2 (interactions)** — gain clinique immédiat sur les prescriptions existantes.
-4. **Chantier 3 (FHIR)** — consomme codes + audit.
-5. **Chantier 4 (DICOM)** — chantier le plus lourd (deps + UX), isolé en dernier.
+1. **Chantier B** (pointage) — plus simple, autonome, valeur immédiate pour les cliniques multi-employés
+2. **Chantier A** (multi-ressources) — gros impact UX sur le planning, demande la lib FullCalendar resource
+3. **Chantier C** (compta) — itératif format par format, on peut livrer CSV générique + FEC d'abord puis Sage/CIEL
 
----
+## Questions à vous poser avant d'implémenter
 
-## Points à confirmer avant d'attaquer
-
-- **Périmètre seed CIM-10/CCAM** : sous-ensemble courant suffisant, ou besoin d'import exhaustif (~70k codes) ?
-- **Interactions IA** : OK pour fallback Gemini (coût par signature de prescription) ou rester sur table locale stricte ?
-- **DICOM** : volume estimé / instance ? Si > quelques Mo régulier, prévoir upload chunké signé.
-- **Ordre** : on commence par le chantier 5 (audit) comme proposé, ou priorité différente ?
+1. **Multi-ressources — granularité** : un RDV peut-il consommer plusieurs équipements simultanément (échographe + ECG) ou juste 1 salle + 1 équipement max ?
+2. **Pointage — méthode** : pointage **web** uniquement (un clic dans l'app) ou aussi un mode **kiosque tablette** partagé à l'accueil (sélection nom + PIN) ?
+3. **Pointage — géolocalisation** : capturer la position GPS au clock-in (pour vérifier présence sur site) ou non (vie privée) ?
+4. **Compta — formats prioritaires** : Sage + CIEL en priorité, ou commencer par **CSV générique + FEC** (plus universel et plus rapide à livrer) et ajouter Sage/CIEL ensuite ?
