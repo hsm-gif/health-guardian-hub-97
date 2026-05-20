@@ -64,9 +64,7 @@ export const Route = createFileRoute("/api/public/results/$token/verify")({
             pin_attempts: 0,
             locked_until: null,
             last_viewed_at: now.toISOString(),
-            view_count: (access as { view_count?: number }).view_count
-              ? (access as { view_count: number }).view_count + 1
-              : 1,
+            view_count: (access.view_count ?? 0) + 1,
           })
           .eq("id", access.id);
 
