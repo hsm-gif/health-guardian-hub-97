@@ -40,7 +40,7 @@ export const analyzePrescriptionSafety = createServerFn({ method: "POST" })
     // Antécédents
     const { data: history } = await supabase
       .from("medical_history")
-      .select("title, description, created_at")
+      .select("type, description, occurred_at")
       .eq("patient_id", data.patientId)
       .order("created_at", { ascending: false })
       .limit(20);
@@ -102,8 +102,9 @@ Si aucun risque identifié, retourne overall_risk:"low" et alerts:[].`;
         notes: patient.notes || "",
       },
       medical_history: (history ?? []).map((h) => ({
-        title: h.title,
+        type: h.type,
         description: h.description,
+        occurred_at: h.occurred_at,
       })),
       current_medications: (currentMeds ?? []).map((m) => ({
         medication: m.medication,
