@@ -18,6 +18,7 @@ import {
 import { ShareProfileButton } from "@/components/ShareProfileButton";
 import { MessageUserButton } from "@/components/MessageUserButton";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { DoctorReviews } from "@/components/DoctorReviews";
 
 export const Route = createFileRoute("/u/$id")({
   component: PublicProfilePage,
