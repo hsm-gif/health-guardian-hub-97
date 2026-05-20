@@ -79,6 +79,7 @@ import { Route as AuthenticatedAdsMineRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAdminVerificationsRouteImport } from './routes/_authenticated/admin.verifications'
 import { Route as AuthenticatedAdminSuppliersRouteImport } from './routes/_authenticated/admin.suppliers'
 import { Route as AuthenticatedAdminSmsRouteImport } from './routes/_authenticated/admin.sms'
+import { Route as AuthenticatedAdminPromoCodesRouteImport } from './routes/_authenticated/admin.promo-codes'
 import { Route as AuthenticatedAdminPricingRouteImport } from './routes/_authenticated/admin.pricing'
 import { Route as AuthenticatedAdminPlansRouteImport } from './routes/_authenticated/admin.plans'
 import { Route as AuthenticatedAdminLabelTemplatesRouteImport } from './routes/_authenticated/admin.label-templates'
@@ -97,6 +98,10 @@ import { Route as ApiPublicHooksVerificationsExpiryRouteImport } from './routes/
 import { Route as ApiPublicHooksSmsRemindersRouteImport } from './routes/api/public/hooks/sms-reminders'
 import { Route as ApiPublicHooksInventoryExpiryScanRouteImport } from './routes/api/public/hooks/inventory-expiry-scan'
 import { Route as ApiPublicHl7IngestRouteImport } from './routes/api/public/hl7/ingest'
+import { Route as AuthenticatedStorefrontsIdTemplatesRouteImport } from './routes/_authenticated/storefronts_.$id.templates'
+import { Route as AuthenticatedStorefrontsIdMarketingRouteImport } from './routes/_authenticated/storefronts_.$id.marketing'
+import { Route as AuthenticatedStorefrontsIdExperimentsRouteImport } from './routes/_authenticated/storefronts_.$id.experiments'
+import { Route as AuthenticatedStorefrontsIdEventsRouteImport } from './routes/_authenticated/storefronts_.$id.events'
 import { Route as AuthenticatedStorefrontsIdEditRouteImport } from './routes/_authenticated/storefronts_.$id.edit'
 import { Route as AuthenticatedStorefrontsIdAnalyticsRouteImport } from './routes/_authenticated/storefronts_.$id.analytics'
 import { Route as ApiPublicResultsTokenVerifyRouteImport } from './routes/api/public/results/$token/verify'
@@ -477,6 +482,12 @@ const AuthenticatedAdminSmsRoute = AuthenticatedAdminSmsRouteImport.update({
   path: '/admin/sms',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAdminPromoCodesRoute =
+  AuthenticatedAdminPromoCodesRouteImport.update({
+    id: '/admin/promo-codes',
+    path: '/admin/promo-codes',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminPricingRoute =
   AuthenticatedAdminPricingRouteImport.update({
     id: '/admin/pricing',
@@ -579,6 +590,30 @@ const ApiPublicHl7IngestRoute = ApiPublicHl7IngestRouteImport.update({
   path: '/api/public/hl7/ingest',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedStorefrontsIdTemplatesRoute =
+  AuthenticatedStorefrontsIdTemplatesRouteImport.update({
+    id: '/storefronts_/$id/templates',
+    path: '/storefronts/$id/templates',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedStorefrontsIdMarketingRoute =
+  AuthenticatedStorefrontsIdMarketingRouteImport.update({
+    id: '/storefronts_/$id/marketing',
+    path: '/storefronts/$id/marketing',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedStorefrontsIdExperimentsRoute =
+  AuthenticatedStorefrontsIdExperimentsRouteImport.update({
+    id: '/storefronts_/$id/experiments',
+    path: '/storefronts/$id/experiments',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedStorefrontsIdEventsRoute =
+  AuthenticatedStorefrontsIdEventsRouteImport.update({
+    id: '/storefronts_/$id/events',
+    path: '/storefronts/$id/events',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedStorefrontsIdEditRoute =
   AuthenticatedStorefrontsIdEditRouteImport.update({
     id: '/storefronts_/$id/edit',
@@ -665,6 +700,7 @@ export interface FileRoutesByFullPath {
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
+  '/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/admin/verifications': typeof AuthenticatedAdminVerificationsRoute
@@ -695,6 +731,10 @@ export interface FileRoutesByFullPath {
   '/shop/': typeof AuthenticatedShopIndexRoute
   '/storefronts/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
+  '/storefronts/$id/events': typeof AuthenticatedStorefrontsIdEventsRoute
+  '/storefronts/$id/experiments': typeof AuthenticatedStorefrontsIdExperimentsRoute
+  '/storefronts/$id/marketing': typeof AuthenticatedStorefrontsIdMarketingRoute
+  '/storefronts/$id/templates': typeof AuthenticatedStorefrontsIdTemplatesRoute
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
   '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
@@ -760,6 +800,7 @@ export interface FileRoutesByTo {
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
+  '/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/admin/verifications': typeof AuthenticatedAdminVerificationsRoute
@@ -790,6 +831,10 @@ export interface FileRoutesByTo {
   '/shop': typeof AuthenticatedShopIndexRoute
   '/storefronts/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
+  '/storefronts/$id/events': typeof AuthenticatedStorefrontsIdEventsRoute
+  '/storefronts/$id/experiments': typeof AuthenticatedStorefrontsIdExperimentsRoute
+  '/storefronts/$id/marketing': typeof AuthenticatedStorefrontsIdMarketingRoute
+  '/storefronts/$id/templates': typeof AuthenticatedStorefrontsIdTemplatesRoute
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
   '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
@@ -857,6 +902,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/_authenticated/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/_authenticated/admin/pricing': typeof AuthenticatedAdminPricingRoute
+  '/_authenticated/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
   '/_authenticated/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/_authenticated/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/_authenticated/admin/verifications': typeof AuthenticatedAdminVerificationsRoute
@@ -887,6 +933,10 @@ export interface FileRoutesById {
   '/_authenticated/shop/': typeof AuthenticatedShopIndexRoute
   '/_authenticated/storefronts_/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/_authenticated/storefronts_/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
+  '/_authenticated/storefronts_/$id/events': typeof AuthenticatedStorefrontsIdEventsRoute
+  '/_authenticated/storefronts_/$id/experiments': typeof AuthenticatedStorefrontsIdExperimentsRoute
+  '/_authenticated/storefronts_/$id/marketing': typeof AuthenticatedStorefrontsIdMarketingRoute
+  '/_authenticated/storefronts_/$id/templates': typeof AuthenticatedStorefrontsIdTemplatesRoute
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
   '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
@@ -954,6 +1004,7 @@ export interface FileRouteTypes {
     | '/admin/label-templates'
     | '/admin/plans'
     | '/admin/pricing'
+    | '/admin/promo-codes'
     | '/admin/sms'
     | '/admin/suppliers'
     | '/admin/verifications'
@@ -984,6 +1035,10 @@ export interface FileRouteTypes {
     | '/shop/'
     | '/storefronts/$id/analytics'
     | '/storefronts/$id/edit'
+    | '/storefronts/$id/events'
+    | '/storefronts/$id/experiments'
+    | '/storefronts/$id/marketing'
+    | '/storefronts/$id/templates'
     | '/api/public/hl7/ingest'
     | '/api/public/hooks/inventory-expiry-scan'
     | '/api/public/hooks/sms-reminders'
@@ -1049,6 +1104,7 @@ export interface FileRouteTypes {
     | '/admin/label-templates'
     | '/admin/plans'
     | '/admin/pricing'
+    | '/admin/promo-codes'
     | '/admin/sms'
     | '/admin/suppliers'
     | '/admin/verifications'
@@ -1079,6 +1135,10 @@ export interface FileRouteTypes {
     | '/shop'
     | '/storefronts/$id/analytics'
     | '/storefronts/$id/edit'
+    | '/storefronts/$id/events'
+    | '/storefronts/$id/experiments'
+    | '/storefronts/$id/marketing'
+    | '/storefronts/$id/templates'
     | '/api/public/hl7/ingest'
     | '/api/public/hooks/inventory-expiry-scan'
     | '/api/public/hooks/sms-reminders'
@@ -1145,6 +1205,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/label-templates'
     | '/_authenticated/admin/plans'
     | '/_authenticated/admin/pricing'
+    | '/_authenticated/admin/promo-codes'
     | '/_authenticated/admin/sms'
     | '/_authenticated/admin/suppliers'
     | '/_authenticated/admin/verifications'
@@ -1175,6 +1236,10 @@ export interface FileRouteTypes {
     | '/_authenticated/shop/'
     | '/_authenticated/storefronts_/$id/analytics'
     | '/_authenticated/storefronts_/$id/edit'
+    | '/_authenticated/storefronts_/$id/events'
+    | '/_authenticated/storefronts_/$id/experiments'
+    | '/_authenticated/storefronts_/$id/marketing'
+    | '/_authenticated/storefronts_/$id/templates'
     | '/api/public/hl7/ingest'
     | '/api/public/hooks/inventory-expiry-scan'
     | '/api/public/hooks/sms-reminders'
@@ -1718,6 +1783,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminSmsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/promo-codes': {
+      id: '/_authenticated/admin/promo-codes'
+      path: '/admin/promo-codes'
+      fullPath: '/admin/promo-codes'
+      preLoaderRoute: typeof AuthenticatedAdminPromoCodesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/pricing': {
       id: '/_authenticated/admin/pricing'
       path: '/admin/pricing'
@@ -1844,6 +1916,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHl7IngestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/storefronts_/$id/templates': {
+      id: '/_authenticated/storefronts_/$id/templates'
+      path: '/storefronts/$id/templates'
+      fullPath: '/storefronts/$id/templates'
+      preLoaderRoute: typeof AuthenticatedStorefrontsIdTemplatesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/storefronts_/$id/marketing': {
+      id: '/_authenticated/storefronts_/$id/marketing'
+      path: '/storefronts/$id/marketing'
+      fullPath: '/storefronts/$id/marketing'
+      preLoaderRoute: typeof AuthenticatedStorefrontsIdMarketingRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/storefronts_/$id/experiments': {
+      id: '/_authenticated/storefronts_/$id/experiments'
+      path: '/storefronts/$id/experiments'
+      fullPath: '/storefronts/$id/experiments'
+      preLoaderRoute: typeof AuthenticatedStorefrontsIdExperimentsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/storefronts_/$id/events': {
+      id: '/_authenticated/storefronts_/$id/events'
+      path: '/storefronts/$id/events'
+      fullPath: '/storefronts/$id/events'
+      preLoaderRoute: typeof AuthenticatedStorefrontsIdEventsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/storefronts_/$id/edit': {
       id: '/_authenticated/storefronts_/$id/edit'
       path: '/storefronts/$id/edit'
@@ -1933,6 +2033,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminLabelTemplatesRoute: typeof AuthenticatedAdminLabelTemplatesRoute
   AuthenticatedAdminPlansRoute: typeof AuthenticatedAdminPlansRoute
   AuthenticatedAdminPricingRoute: typeof AuthenticatedAdminPricingRoute
+  AuthenticatedAdminPromoCodesRoute: typeof AuthenticatedAdminPromoCodesRoute
   AuthenticatedAdminSmsRoute: typeof AuthenticatedAdminSmsRoute
   AuthenticatedAdminSuppliersRoute: typeof AuthenticatedAdminSuppliersRoute
   AuthenticatedAdminVerificationsRoute: typeof AuthenticatedAdminVerificationsRoute
@@ -1961,6 +2062,10 @@ interface AuthenticatedRouteChildren {
   AuthenticatedShopIndexRoute: typeof AuthenticatedShopIndexRoute
   AuthenticatedStorefrontsIdAnalyticsRoute: typeof AuthenticatedStorefrontsIdAnalyticsRoute
   AuthenticatedStorefrontsIdEditRoute: typeof AuthenticatedStorefrontsIdEditRoute
+  AuthenticatedStorefrontsIdEventsRoute: typeof AuthenticatedStorefrontsIdEventsRoute
+  AuthenticatedStorefrontsIdExperimentsRoute: typeof AuthenticatedStorefrontsIdExperimentsRoute
+  AuthenticatedStorefrontsIdMarketingRoute: typeof AuthenticatedStorefrontsIdMarketingRoute
+  AuthenticatedStorefrontsIdTemplatesRoute: typeof AuthenticatedStorefrontsIdTemplatesRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -1993,6 +2098,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminLabelTemplatesRoute: AuthenticatedAdminLabelTemplatesRoute,
   AuthenticatedAdminPlansRoute: AuthenticatedAdminPlansRoute,
   AuthenticatedAdminPricingRoute: AuthenticatedAdminPricingRoute,
+  AuthenticatedAdminPromoCodesRoute: AuthenticatedAdminPromoCodesRoute,
   AuthenticatedAdminSmsRoute: AuthenticatedAdminSmsRoute,
   AuthenticatedAdminSuppliersRoute: AuthenticatedAdminSuppliersRoute,
   AuthenticatedAdminVerificationsRoute: AuthenticatedAdminVerificationsRoute,
@@ -2023,6 +2129,13 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedStorefrontsIdAnalyticsRoute:
     AuthenticatedStorefrontsIdAnalyticsRoute,
   AuthenticatedStorefrontsIdEditRoute: AuthenticatedStorefrontsIdEditRoute,
+  AuthenticatedStorefrontsIdEventsRoute: AuthenticatedStorefrontsIdEventsRoute,
+  AuthenticatedStorefrontsIdExperimentsRoute:
+    AuthenticatedStorefrontsIdExperimentsRoute,
+  AuthenticatedStorefrontsIdMarketingRoute:
+    AuthenticatedStorefrontsIdMarketingRoute,
+  AuthenticatedStorefrontsIdTemplatesRoute:
+    AuthenticatedStorefrontsIdTemplatesRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
