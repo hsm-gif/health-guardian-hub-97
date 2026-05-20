@@ -1,0 +1,185 @@
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { Plus, Trash2, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  searchMedicalCodes,
+  listVisitCodes,
+  addVisitCode,
+  removeVisitCode,
+} from "@/lib/medical-codes.functions";
+
+const KIND_LABELS: Record<string, string> = {
+  diagnosis_primary: "Diag. principal",
+  diagnosis_secondary: "Diag. associé",
+  procedure: "Acte",
+};
+
+export function CodingTab({ patientId }: { patientId: string }) {
+  const { data: visits } = useQuery({
+    queryKey: ["patient-visits", patientId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("visits")
+        .select("id,visit_date,diagnosis")
+        .eq("patient_id", patientId)
+        .order("visit_date", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  if (!visits?.length) {
+    return <p className="text-muted-foreground p-4">Aucune visite à coder.</p>;
+  }
+
+  return (
+    <div className="space-y-4 pt-2">
+      {visits.map((v) => (
+        <VisitCodeBlock key={v.id} visit={v} />
+      ))}
+    </div>
+  );
+}
+
+function VisitCodeBlock({ visit }: { visit: { id: string; visit_date: string; diagnosis: string | null } }) {
+  const fetchCodes = useServerFn(listVisitCodes);
+  const removeFn = useServerFn(removeVisitCode);
+  const qc = useQueryClient();
+
+  const { data } = useQuery({
+    queryKey: ["visit-codes", visit.id],
+    queryFn: () => fetchCodes({ data: { visitId: visit.id } }),
+  });
+
+  return (
+    <Card className="p-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="font-medium">{new Date(visit.visit_date).toLocaleDateString()}</p>
+          {visit.diagnosis && <p className="text-sm text-muted-foreground">{visit.diagnosis}</p>}
+        </div>
+        <AddCodeButton visitId={visit.id} />
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {data?.items?.length ? (
+          data.items.map((c: any) => (
+            <Badge key={c.id} variant="secondary" className="gap-2">
+              <span className="text-xs font-mono">{c.code_system.toUpperCase()} {c.code}</span>
+              <span className="text-xs">{c.label ?? KIND_LABELS[c.kind]}</span>
+              <button
+                onClick={async () => {
+                  await removeFn({ data: { id: c.id } });
+                  qc.invalidateQueries({ queryKey: ["visit-codes", visit.id] });
+                }}
+                className="hover:text-destructive"
+                aria-label="Supprimer"
+              >
+                <Trash2 className="h-3 w-3" />
+              </button>
+            </Badge>
+          ))
+        ) : (
+          <span className="text-xs text-muted-foreground">Aucun code</span>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function AddCodeButton({ visitId }: { visitId: string }) {
+  const [open, setOpen] = useState(false);
+  const [system, setSystem] = useState<"icd10" | "ccam">("icd10");
+  const [kind, setKind] = useState<"diagnosis_primary" | "diagnosis_secondary" | "procedure">("diagnosis_primary");
+  const [query, setQuery] = useState("");
+  const searchFn = useServerFn(searchMedicalCodes);
+  const addFn = useServerFn(addVisitCode);
+  const qc = useQueryClient();
+
+  const { data: results } = useQuery({
+    queryKey: ["code-search", system, query],
+    queryFn: () => searchFn({ data: { system, query } }),
+    enabled: query.length >= 2 && open,
+  });
+
+  const handleAdd = async (code: any) => {
+    try {
+      await addFn({
+        data: {
+          visitId,
+          codeSystem: system,
+          code: code.code,
+          label: code.label_fr,
+          kind: system === "ccam" ? "procedure" : kind,
+        },
+      });
+      toast.success(`Code ${code.code} ajouté`);
+      qc.invalidateQueries({ queryKey: ["visit-codes", visitId] });
+      setOpen(false);
+      setQuery("");
+    } catch (e: any) {
+      toast.error(e.message);
+    }
+  };
+
+  if (!open) {
+    return (
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+        <Plus className="h-4 w-4" /> Ajouter un code
+      </Button>
+    );
+  }
+
+  return (
+    <div className="w-full md:w-[480px] space-y-2 border rounded-md p-3 bg-muted/30">
+      <div className="flex gap-2">
+        <Select value={system} onValueChange={(v: any) => setSystem(v)}>
+          <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="icd10">CIM-10</SelectItem>
+            <SelectItem value="ccam">CCAM</SelectItem>
+          </SelectContent>
+        </Select>
+        {system === "icd10" && (
+          <Select value={kind} onValueChange={(v: any) => setKind(v)}>
+            <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="diagnosis_primary">Diag. principal</SelectItem>
+              <SelectItem value="diagnosis_secondary">Diag. associé</SelectItem>
+            </SelectContent>
+          </Select>
+        )}
+        <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>×</Button>
+      </div>
+      <div className="relative">
+        <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+        <Input
+          className="pl-8"
+          autoFocus
+          placeholder="Code ou libellé (min. 2 caractères)…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+      <div className="max-h-64 overflow-y-auto space-y-1">
+        {results?.items?.map((r: any) => (
+          <button
+            key={r.id}
+            onClick={() => handleAdd(r)}
+            className="w-full text-left p-2 rounded hover:bg-accent text-sm flex justify-between gap-2"
+          >
+            <span className="font-mono text-xs whitespace-nowrap">{r.code}</span>
+            <span className="flex-1">{r.label_fr}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}

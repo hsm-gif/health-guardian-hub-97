@@ -19,6 +19,8 @@ import { VisitsTab } from "@/components/patients/VisitsTab";
 import { PrescriptionsTab } from "@/components/patients/PrescriptionsTab";
 import { FilesTab } from "@/components/patients/FilesTab";
 import { ScribeTab } from "@/components/patients/ScribeTab";
+import { CodingTab } from "@/components/patients/CodingTab";
+import { DicomTab } from "@/components/patients/DicomTab";
 
 type SearchParams = { action?: "visit" | "prescription" };
 
@@ -152,9 +154,11 @@ function PatientDetail() {
       </Card>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-7">
           <TabsTrigger value="visits">{t("visits")}</TabsTrigger>
           <TabsTrigger value="prescriptions">{t("prescriptions")}</TabsTrigger>
+          <TabsTrigger value="coding">Codage</TabsTrigger>
+          <TabsTrigger value="imaging">Imagerie</TabsTrigger>
           <TabsTrigger value="scribe">Scribe IA</TabsTrigger>
           <TabsTrigger value="history">{t("history")}</TabsTrigger>
           <TabsTrigger value="files">{t("files")}</TabsTrigger>
@@ -164,6 +168,12 @@ function PatientDetail() {
         </TabsContent>
         <TabsContent value="prescriptions">
           <PrescriptionsTab patient={patient} doctorId={user!.id} autoOpen={search.action === "prescription"} />
+        </TabsContent>
+        <TabsContent value="coding">
+          <CodingTab patientId={patient.id} />
+        </TabsContent>
+        <TabsContent value="imaging">
+          <DicomTab patientId={patient.id} doctorId={user!.id} />
         </TabsContent>
         <TabsContent value="scribe">
           <ScribeTab patientId={patient.id} doctorId={user!.id} />

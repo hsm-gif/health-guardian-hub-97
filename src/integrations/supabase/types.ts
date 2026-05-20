@@ -583,6 +583,56 @@ export type Database = {
         }
         Relationships: []
       }
+      clinic_api_tokens: {
+        Row: {
+          clinic_id: string
+          created_at: string
+          created_by: string | null
+          expires_at: string | null
+          id: string
+          label: string
+          last_used_at: string | null
+          revoked_at: string | null
+          scopes: string[]
+          token_hash: string
+          token_prefix: string
+        }
+        Insert: {
+          clinic_id: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          label: string
+          last_used_at?: string | null
+          revoked_at?: string | null
+          scopes?: string[]
+          token_hash: string
+          token_prefix: string
+        }
+        Update: {
+          clinic_id?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          label?: string
+          last_used_at?: string | null
+          revoked_at?: string | null
+          scopes?: string[]
+          token_hash?: string
+          token_prefix?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinic_api_tokens_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clinic_doctors: {
         Row: {
           clinic_id: string
@@ -1225,6 +1275,104 @@ export type Database = {
         }
         Relationships: []
       }
+      dicom_instances: {
+        Row: {
+          created_at: string
+          frame_count: number
+          id: string
+          series_uid: string
+          size_bytes: number | null
+          sop_instance_uid: string
+          storage_path: string
+          study_id: string
+        }
+        Insert: {
+          created_at?: string
+          frame_count?: number
+          id?: string
+          series_uid: string
+          size_bytes?: number | null
+          sop_instance_uid: string
+          storage_path: string
+          study_id: string
+        }
+        Update: {
+          created_at?: string
+          frame_count?: number
+          id?: string
+          series_uid?: string
+          size_bytes?: number | null
+          sop_instance_uid?: string
+          storage_path?: string
+          study_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dicom_instances_study_id_fkey"
+            columns: ["study_id"]
+            isOneToOne: false
+            referencedRelation: "dicom_studies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dicom_studies: {
+        Row: {
+          clinic_id: string | null
+          created_at: string
+          description: string | null
+          doctor_id: string
+          id: string
+          instances_count: number
+          modality: string | null
+          patient_id: string
+          study_date: string | null
+          study_uid: string
+          updated_at: string
+        }
+        Insert: {
+          clinic_id?: string | null
+          created_at?: string
+          description?: string | null
+          doctor_id: string
+          id?: string
+          instances_count?: number
+          modality?: string | null
+          patient_id: string
+          study_date?: string | null
+          study_uid: string
+          updated_at?: string
+        }
+        Update: {
+          clinic_id?: string | null
+          created_at?: string
+          description?: string | null
+          doctor_id?: string
+          id?: string
+          instances_count?: number
+          modality?: string | null
+          patient_id?: string
+          study_date?: string | null
+          study_uid?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dicom_studies_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dicom_studies_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       diseases: {
         Row: {
           active: boolean
@@ -1285,6 +1433,42 @@ export type Database = {
           rating?: number
           reviewer_id?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      drug_interaction_rules: {
+        Row: {
+          active: boolean
+          advice: string | null
+          created_at: string
+          drug_a: string
+          drug_b: string
+          id: string
+          mechanism: string | null
+          severity: string
+          source: string | null
+        }
+        Insert: {
+          active?: boolean
+          advice?: string | null
+          created_at?: string
+          drug_a: string
+          drug_b: string
+          id?: string
+          mechanism?: string | null
+          severity: string
+          source?: string | null
+        }
+        Update: {
+          active?: boolean
+          advice?: string | null
+          created_at?: string
+          drug_a?: string
+          drug_b?: string
+          id?: string
+          mechanism?: string | null
+          severity?: string
+          source?: string | null
         }
         Relationships: []
       }
@@ -1668,6 +1852,93 @@ export type Database = {
           name?: string
           updated_at?: string
           width_mm?: number
+        }
+        Relationships: []
+      }
+      medical_audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          actor_role: string | null
+          after: Json | null
+          before: Json | null
+          clinic_id: string | null
+          created_at: string
+          id: string
+          ip: string | null
+          patient_id: string | null
+          reason: string | null
+          resource_id: string | null
+          resource_type: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          actor_role?: string | null
+          after?: Json | null
+          before?: Json | null
+          clinic_id?: string | null
+          created_at?: string
+          id?: string
+          ip?: string | null
+          patient_id?: string | null
+          reason?: string | null
+          resource_id?: string | null
+          resource_type?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          actor_role?: string | null
+          after?: Json | null
+          before?: Json | null
+          clinic_id?: string | null
+          created_at?: string
+          id?: string
+          ip?: string | null
+          patient_id?: string | null
+          reason?: string | null
+          resource_id?: string | null
+          resource_type?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
+      medical_codes: {
+        Row: {
+          active: boolean
+          chapter: string | null
+          code: string
+          created_at: string
+          id: string
+          label_ar: string | null
+          label_fr: string
+          parent_code: string | null
+          system: string
+        }
+        Insert: {
+          active?: boolean
+          chapter?: string | null
+          code: string
+          created_at?: string
+          id?: string
+          label_ar?: string | null
+          label_fr: string
+          parent_code?: string | null
+          system: string
+        }
+        Update: {
+          active?: boolean
+          chapter?: string | null
+          code?: string
+          created_at?: string
+          id?: string
+          label_ar?: string | null
+          label_fr?: string
+          parent_code?: string | null
+          system?: string
         }
         Relationships: []
       }
@@ -2098,6 +2369,66 @@ export type Database = {
             columns: ["post_id"]
             isOneToOne: false
             referencedRelation: "social_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prescription_alerts: {
+        Row: {
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          created_at: string
+          doctor_id: string
+          drug_a: string
+          drug_b: string
+          id: string
+          message: string
+          override_reason: string | null
+          patient_id: string
+          prescription_id: string
+          severity: string
+        }
+        Insert: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          created_at?: string
+          doctor_id: string
+          drug_a: string
+          drug_b: string
+          id?: string
+          message: string
+          override_reason?: string | null
+          patient_id: string
+          prescription_id: string
+          severity: string
+        }
+        Update: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          created_at?: string
+          doctor_id?: string
+          drug_a?: string
+          drug_b?: string
+          id?: string
+          message?: string
+          override_reason?: string | null
+          patient_id?: string
+          prescription_id?: string
+          severity?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prescription_alerts_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prescription_alerts_prescription_id_fkey"
+            columns: ["prescription_id"]
+            isOneToOne: false
+            referencedRelation: "prescriptions"
             referencedColumns: ["id"]
           },
         ]
@@ -3779,6 +4110,50 @@ export type Database = {
           },
         ]
       }
+      visit_codes: {
+        Row: {
+          code: string
+          code_system: string
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          label: string | null
+          notes: string | null
+          visit_id: string
+        }
+        Insert: {
+          code: string
+          code_system: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          label?: string | null
+          notes?: string | null
+          visit_id: string
+        }
+        Update: {
+          code?: string
+          code_system?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          label?: string | null
+          notes?: string | null
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visit_codes_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       visits: {
         Row: {
           created_at: string
@@ -4164,6 +4539,23 @@ export type Database = {
         }
         Returns: string
       }
+      log_medical_audit: {
+        Args: {
+          _action: string
+          _after?: Json
+          _before?: Json
+          _clinic_id?: string
+          _ip?: string
+          _patient_id?: string
+          _reason?: string
+          _resource_id?: string
+          _resource_type?: string
+          _user_agent?: string
+        }
+        Returns: string
+      }
+      show_limit: { Args: never; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
       verify_prescription_by_token: {
         Args: { _token: string }
         Returns: {
