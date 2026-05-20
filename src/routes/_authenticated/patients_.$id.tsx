@@ -19,6 +19,8 @@ import { VisitsTab } from "@/components/patients/VisitsTab";
 import { PrescriptionsTab } from "@/components/patients/PrescriptionsTab";
 import { FilesTab } from "@/components/patients/FilesTab";
 import { ScribeTab } from "@/components/patients/ScribeTab";
+import { CodingTab } from "@/components/patients/CodingTab";
+import { DicomTab } from "@/components/patients/DicomTab";
 
 type SearchParams = { action?: "visit" | "prescription" };
 
