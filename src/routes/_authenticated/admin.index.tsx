@@ -16,6 +16,7 @@ import {
   CreditCard,
   KeyRound,
   Webhook,
+  Newspaper,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
@@ -39,6 +40,7 @@ const TILES = [
   { to: "/admin/payments", label: "Paiements", desc: "SATIM-CIB, Edahabia, Stripe & journal", icon: CreditCard },
   { to: "/admin/api-keys", label: "Clés API", desc: "Tokens pour intégrations externes", icon: KeyRound },
   { to: "/admin/webhooks", label: "Webhooks", desc: "Événements sortants & livraisons", icon: Webhook },
+  { to: "/admin/blog", label: "Blog", desc: "Articles SEO, FAQ & presse", icon: Newspaper },
 ] as const;
 
 function AdminOverview() {

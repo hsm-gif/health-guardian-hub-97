@@ -96,6 +96,7 @@ import { Route as AuthenticatedAdminFhirPartnersRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminDoctorsRouteImport } from './routes/_authenticated/admin.doctors'
 import { Route as AuthenticatedAdminDiseasesRouteImport } from './routes/_authenticated/admin.diseases'
 import { Route as AuthenticatedAdminCpsRouteImport } from './routes/_authenticated/admin.cps'
+import { Route as AuthenticatedAdminBlogRouteImport } from './routes/_authenticated/admin.blog'
 import { Route as AuthenticatedAdminBillingCodesRouteImport } from './routes/_authenticated/admin.billing-codes'
 import { Route as AuthenticatedAdminApiKeysRouteImport } from './routes/_authenticated/admin.api-keys'
 import { Route as AuthenticatedAdminAiSettingsRouteImport } from './routes/_authenticated/admin.ai-settings'
@@ -596,6 +597,11 @@ const AuthenticatedAdminCpsRoute = AuthenticatedAdminCpsRouteImport.update({
   path: '/admin/cps',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAdminBlogRoute = AuthenticatedAdminBlogRouteImport.update({
+  id: '/admin/blog',
+  path: '/admin/blog',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedAdminBillingCodesRoute =
   AuthenticatedAdminBillingCodesRouteImport.update({
     id: '/admin/billing-codes',
@@ -831,6 +837,7 @@ export interface FileRoutesByFullPath {
   '/admin/ai-settings': typeof AuthenticatedAdminAiSettingsRoute
   '/admin/api-keys': typeof AuthenticatedAdminApiKeysRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
+  '/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/admin/cps': typeof AuthenticatedAdminCpsRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
@@ -951,6 +958,7 @@ export interface FileRoutesByTo {
   '/admin/ai-settings': typeof AuthenticatedAdminAiSettingsRoute
   '/admin/api-keys': typeof AuthenticatedAdminApiKeysRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
+  '/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/admin/cps': typeof AuthenticatedAdminCpsRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
@@ -1073,6 +1081,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/ai-settings': typeof AuthenticatedAdminAiSettingsRoute
   '/_authenticated/admin/api-keys': typeof AuthenticatedAdminApiKeysRoute
   '/_authenticated/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
+  '/_authenticated/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/_authenticated/admin/cps': typeof AuthenticatedAdminCpsRoute
   '/_authenticated/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/_authenticated/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
@@ -1195,6 +1204,7 @@ export interface FileRouteTypes {
     | '/admin/ai-settings'
     | '/admin/api-keys'
     | '/admin/billing-codes'
+    | '/admin/blog'
     | '/admin/cps'
     | '/admin/diseases'
     | '/admin/doctors'
@@ -1315,6 +1325,7 @@ export interface FileRouteTypes {
     | '/admin/ai-settings'
     | '/admin/api-keys'
     | '/admin/billing-codes'
+    | '/admin/blog'
     | '/admin/cps'
     | '/admin/diseases'
     | '/admin/doctors'
@@ -1436,6 +1447,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/ai-settings'
     | '/_authenticated/admin/api-keys'
     | '/_authenticated/admin/billing-codes'
+    | '/_authenticated/admin/blog'
     | '/_authenticated/admin/cps'
     | '/_authenticated/admin/diseases'
     | '/_authenticated/admin/doctors'
@@ -2165,6 +2177,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminCpsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/blog': {
+      id: '/_authenticated/admin/blog'
+      path: '/admin/blog'
+      fullPath: '/admin/blog'
+      preLoaderRoute: typeof AuthenticatedAdminBlogRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/billing-codes': {
       id: '/_authenticated/admin/billing-codes'
       path: '/admin/billing-codes'
@@ -2453,6 +2472,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminAiSettingsRoute: typeof AuthenticatedAdminAiSettingsRoute
   AuthenticatedAdminApiKeysRoute: typeof AuthenticatedAdminApiKeysRoute
   AuthenticatedAdminBillingCodesRoute: typeof AuthenticatedAdminBillingCodesRoute
+  AuthenticatedAdminBlogRoute: typeof AuthenticatedAdminBlogRoute
   AuthenticatedAdminCpsRoute: typeof AuthenticatedAdminCpsRoute
   AuthenticatedAdminDiseasesRoute: typeof AuthenticatedAdminDiseasesRoute
   AuthenticatedAdminDoctorsRoute: typeof AuthenticatedAdminDoctorsRoute
@@ -2522,6 +2542,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminAiSettingsRoute: AuthenticatedAdminAiSettingsRoute,
   AuthenticatedAdminApiKeysRoute: AuthenticatedAdminApiKeysRoute,
   AuthenticatedAdminBillingCodesRoute: AuthenticatedAdminBillingCodesRoute,
+  AuthenticatedAdminBlogRoute: AuthenticatedAdminBlogRoute,
   AuthenticatedAdminCpsRoute: AuthenticatedAdminCpsRoute,
   AuthenticatedAdminDiseasesRoute: AuthenticatedAdminDiseasesRoute,
   AuthenticatedAdminDoctorsRoute: AuthenticatedAdminDoctorsRoute,
