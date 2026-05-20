@@ -477,6 +477,14 @@ function LabSamplesPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {resultsFor && (
+        <LabResultsDialog
+          sampleId={resultsFor.id}
+          sampleCode={resultsFor.sample_code}
+          open={!!resultsFor}
+          onClose={() => setResultsFor(null)}
+        />
+      )}
     </div>
   );
 }
