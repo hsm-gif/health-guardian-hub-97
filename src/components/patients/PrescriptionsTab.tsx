@@ -1,15 +1,19 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Plus, Trash2, Printer } from "lucide-react";
+import { Plus, Trash2, Printer, ShieldCheck, QrCode, Ban } from "lucide-react";
 import { toast } from "sonner";
+import QRCode from "qrcode";
+import { useServerFn } from "@tanstack/react-start";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,6 +23,10 @@ import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import { PrescriptionPrintDialog } from "./PrescriptionPrintDialog";
 import { AiAnalysisPanel } from "./AiAnalysisPanel";
+import {
+  signPrescription,
+  revokePrescription,
+} from "@/lib/prescriptions.functions";
 
 type Patient = {
   id: string;
@@ -43,6 +51,15 @@ export function PrescriptionsTab({
     if (autoOpen) setOpen(true);
   }, [autoOpen]);
   const [printGroup, setPrintGroup] = useState<any[] | null>(null);
+  const [qrDialog, setQrDialog] = useState<{
+    presc: any;
+    dataUrl: string;
+    url: string;
+  } | null>(null);
+  const [revokeDialog, setRevokeDialog] = useState<any | null>(null);
+  const [revokeReason, setRevokeReason] = useState("");
+  const signFn = useServerFn(signPrescription);
+  const revokeFn = useServerFn(revokePrescription);
   const [form, setForm] = useState({
     medication: "",
     dosage: "",
@@ -50,6 +67,48 @@ export function PrescriptionsTab({
     duration: "",
     notes: "",
   });
+
+  const openQrFromToken = async (presc: any, token: string) => {
+    const url = `${window.location.origin}/verify-prescription/${token}`;
+    const dataUrl = await QRCode.toDataURL(url, { width: 280, margin: 1 });
+    setQrDialog({ presc, dataUrl, url });
+  };
+
+  const handleSign = async (presc: any) => {
+    try {
+      const res = await signFn({ data: { prescriptionId: presc.id } });
+      toast.success(
+        res.already_signed ? t("already_signed") || "Déjà signée" : t("signed") || "Signée",
+      );
+      qc.invalidateQueries({ queryKey: ["prescriptions", patient.id] });
+      await openQrFromToken(presc, res.qr_token);
+    } catch (e: any) {
+      toast.error(e?.message ?? t("error"));
+    }
+  };
+
+  const handleShowQr = async (presc: any) => {
+    if (!presc.qr_token) {
+      await handleSign(presc);
+      return;
+    }
+    await openQrFromToken(presc, presc.qr_token);
+  };
+
+  const handleRevoke = async () => {
+    if (!revokeDialog) return;
+    try {
+      await revokeFn({
+        data: { prescriptionId: revokeDialog.id, reason: revokeReason.trim() },
+      });
+      toast.success(t("revoked") || "Révoquée");
+      setRevokeDialog(null);
+      setRevokeReason("");
+      qc.invalidateQueries({ queryKey: ["prescriptions", patient.id] });
+    } catch (e: any) {
+      toast.error(e?.message ?? t("error"));
+    }
+  };
 
   const { data = [] } = useQuery({
     queryKey: ["prescriptions", patient.id],
@@ -141,19 +200,63 @@ export function PrescriptionsTab({
                   className="flex items-start justify-between gap-2 border-s-4 border-primary ps-3 py-1"
                 >
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium">{p.medication}</p>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="font-medium">{p.medication}</p>
+                      {p.signed_at && !p.revoked_at && (
+                        <Badge className="gap-1 bg-emerald-600 hover:bg-emerald-600 text-xs">
+                          <ShieldCheck className="h-3 w-3" /> Signée
+                        </Badge>
+                      )}
+                      {p.revoked_at && (
+                        <Badge variant="destructive" className="text-xs">
+                          Révoquée
+                        </Badge>
+                      )}
+                    </div>
                     <p className="text-sm text-muted-foreground">
                       {[p.dosage, p.frequency, p.duration].filter(Boolean).join(" · ")}
                     </p>
                     {p.notes && <p className="text-xs text-muted-foreground">{p.notes}</p>}
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleDelete(p.id)}
-                  >
-                    <Trash2 className="h-4 w-4 text-destructive" />
-                  </Button>
+                  <div className="flex items-center gap-1">
+                    {!p.signed_at && !p.revoked_at && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        title="Signer numériquement"
+                        onClick={() => handleSign(p)}
+                      >
+                        <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                      </Button>
+                    )}
+                    {p.signed_at && !p.revoked_at && (
+                      <>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          title="Afficher le QR code"
+                          onClick={() => handleShowQr(p)}
+                        >
+                          <QrCode className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          title="Révoquer"
+                          onClick={() => setRevokeDialog(p)}
+                        >
+                          <Ban className="h-4 w-4 text-amber-600" />
+                        </Button>
+                      </>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleDelete(p.id)}
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -245,6 +348,75 @@ export function PrescriptionsTab({
         prescriptions={printGroup ?? []}
         patient={patient}
       />
+
+      <Dialog open={!!qrDialog} onOpenChange={(v) => !v && setQrDialog(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>QR de vérification</DialogTitle>
+            <DialogDescription>
+              Le pharmacien peut scanner ce code pour vérifier l'authenticité de l'ordonnance.
+            </DialogDescription>
+          </DialogHeader>
+          {qrDialog && (
+            <div className="flex flex-col items-center gap-3">
+              <img src={qrDialog.dataUrl} alt="QR code" className="rounded-md border" />
+              <p className="text-xs text-center text-muted-foreground break-all">
+                {qrDialog.url}
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  navigator.clipboard.writeText(qrDialog.url);
+                  toast.success("Lien copié");
+                }}
+              >
+                Copier le lien
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!revokeDialog}
+        onOpenChange={(v) => {
+          if (!v) {
+            setRevokeDialog(null);
+            setRevokeReason("");
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Révoquer l'ordonnance</DialogTitle>
+            <DialogDescription>
+              Cette action est irréversible. Le QR code ne sera plus valide.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label>Motif (obligatoire)</Label>
+            <Textarea
+              rows={3}
+              value={revokeReason}
+              onChange={(e) => setRevokeReason(e.target.value)}
+              placeholder="Ex: erreur de posologie, perte du document…"
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRevokeDialog(null)}>
+              Annuler
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={revokeReason.trim().length < 3}
+              onClick={handleRevoke}
+            >
+              Révoquer
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

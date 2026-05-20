@@ -19,6 +19,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as VerifyPrescriptionTokenRouteImport } from './routes/verify-prescription.$token'
 import { Route as UIdRouteImport } from './routes/u.$id'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
@@ -122,6 +123,11 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyPrescriptionTokenRoute = VerifyPrescriptionTokenRouteImport.update({
+  id: '/verify-prescription/$token',
+  path: '/verify-prescription/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UIdRoute = UIdRouteImport.update({
@@ -459,6 +465,7 @@ export interface FileRoutesByFullPath {
   '/p/$slug': typeof PSlugRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
+  '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
   '/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/admin/ai-settings': typeof AuthenticatedAdminAiSettingsRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
@@ -525,6 +532,7 @@ export interface FileRoutesByTo {
   '/p/$slug': typeof PSlugRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
+  '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
   '/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/admin/ai-settings': typeof AuthenticatedAdminAiSettingsRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
@@ -593,6 +601,7 @@ export interface FileRoutesById {
   '/p/$slug': typeof PSlugRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
+  '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
   '/_authenticated/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/_authenticated/admin/ai-settings': typeof AuthenticatedAdminAiSettingsRoute
   '/_authenticated/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
@@ -661,6 +670,7 @@ export interface FileRouteTypes {
     | '/p/$slug'
     | '/shop/$slug'
     | '/u/$id'
+    | '/verify-prescription/$token'
     | '/admin/ads'
     | '/admin/ai-settings'
     | '/admin/billing-codes'
@@ -727,6 +737,7 @@ export interface FileRouteTypes {
     | '/p/$slug'
     | '/shop/$slug'
     | '/u/$id'
+    | '/verify-prescription/$token'
     | '/admin/ads'
     | '/admin/ai-settings'
     | '/admin/billing-codes'
@@ -794,6 +805,7 @@ export interface FileRouteTypes {
     | '/p/$slug'
     | '/shop/$slug'
     | '/u/$id'
+    | '/verify-prescription/$token'
     | '/_authenticated/admin/ads'
     | '/_authenticated/admin/ai-settings'
     | '/_authenticated/admin/billing-codes'
@@ -845,6 +857,7 @@ export interface RootRouteChildren {
   PSlugRoute: typeof PSlugRoute
   ShopSlugRoute: typeof ShopSlugRoute
   UIdRoute: typeof UIdRouteWithChildren
+  VerifyPrescriptionTokenRoute: typeof VerifyPrescriptionTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -917,6 +930,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify-prescription/$token': {
+      id: '/verify-prescription/$token'
+      path: '/verify-prescription/$token'
+      fullPath: '/verify-prescription/$token'
+      preLoaderRoute: typeof VerifyPrescriptionTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/u/$id': {
@@ -1451,6 +1471,7 @@ const rootRouteChildren: RootRouteChildren = {
   PSlugRoute: PSlugRoute,
   ShopSlugRoute: ShopSlugRoute,
   UIdRoute: UIdRouteWithChildren,
+  VerifyPrescriptionTokenRoute: VerifyPrescriptionTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
