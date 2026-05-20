@@ -1113,8 +1113,12 @@ export type Database = {
           certificate_pem: string | null
           cps_serial: string
           created_at: string
+          document_path: string | null
+          expires_at: string | null
           id: string
           issuer: string | null
+          last_renewal_notified_at: string | null
+          ocr_extracted: Json | null
           rpps: string
           status: string
           updated_at: string
@@ -1129,8 +1133,12 @@ export type Database = {
           certificate_pem?: string | null
           cps_serial: string
           created_at?: string
+          document_path?: string | null
+          expires_at?: string | null
           id?: string
           issuer?: string | null
+          last_renewal_notified_at?: string | null
+          ocr_extracted?: Json | null
           rpps: string
           status?: string
           updated_at?: string
@@ -1145,8 +1153,12 @@ export type Database = {
           certificate_pem?: string | null
           cps_serial?: string
           created_at?: string
+          document_path?: string | null
+          expires_at?: string | null
           id?: string
           issuer?: string | null
+          last_renewal_notified_at?: string | null
+          ocr_extracted?: Json | null
           rpps?: string
           status?: string
           updated_at?: string
@@ -1257,6 +1269,7 @@ export type Database = {
           id_document_back_path: string | null
           id_document_front_path: string | null
           id_document_type: string
+          last_renewal_notified_at: string | null
           liveness_video_path: string | null
           ocr_extracted: Json | null
           rejection_reason: string | null
@@ -1280,6 +1293,7 @@ export type Database = {
           id_document_back_path?: string | null
           id_document_front_path?: string | null
           id_document_type: string
+          last_renewal_notified_at?: string | null
           liveness_video_path?: string | null
           ocr_extracted?: Json | null
           rejection_reason?: string | null
@@ -1303,6 +1317,7 @@ export type Database = {
           id_document_back_path?: string | null
           id_document_front_path?: string | null
           id_document_type?: string
+          last_renewal_notified_at?: string | null
           liveness_video_path?: string | null
           ocr_extracted?: Json | null
           rejection_reason?: string | null
