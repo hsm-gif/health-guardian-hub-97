@@ -82,6 +82,7 @@ import { Route as AuthenticatedAdminSmsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAdminPromoCodesRouteImport } from './routes/_authenticated/admin.promo-codes'
 import { Route as AuthenticatedAdminPricingRouteImport } from './routes/_authenticated/admin.pricing'
 import { Route as AuthenticatedAdminPlansRouteImport } from './routes/_authenticated/admin.plans'
+import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin.payments'
 import { Route as AuthenticatedAdminLabelTemplatesRouteImport } from './routes/_authenticated/admin.label-templates'
 import { Route as AuthenticatedAdminFhirPartnersRouteImport } from './routes/_authenticated/admin.fhir-partners'
 import { Route as AuthenticatedAdminDoctorsRouteImport } from './routes/_authenticated/admin.doctors'
@@ -104,7 +105,14 @@ import { Route as AuthenticatedStorefrontsIdExperimentsRouteImport } from './rou
 import { Route as AuthenticatedStorefrontsIdEventsRouteImport } from './routes/_authenticated/storefronts_.$id.events'
 import { Route as AuthenticatedStorefrontsIdEditRouteImport } from './routes/_authenticated/storefronts_.$id.edit'
 import { Route as AuthenticatedStorefrontsIdAnalyticsRouteImport } from './routes/_authenticated/storefronts_.$id.analytics'
+import { Route as AuthenticatedAdminPaymentsTransactionsRouteImport } from './routes/_authenticated/admin.payments.transactions'
+import { Route as AuthenticatedAdminPaymentsStripeRouteImport } from './routes/_authenticated/admin.payments.stripe'
+import { Route as AuthenticatedAdminPaymentsSatimRouteImport } from './routes/_authenticated/admin.payments.satim'
+import { Route as AuthenticatedAdminPaymentsEdahabiaRouteImport } from './routes/_authenticated/admin.payments.edahabia'
 import { Route as ApiPublicResultsTokenVerifyRouteImport } from './routes/api/public/results/$token/verify'
+import { Route as ApiPublicPaymentsStripeWebhookRouteImport } from './routes/api/public/payments/stripe/webhook'
+import { Route as ApiPublicPaymentsSatimCallbackRouteImport } from './routes/api/public/payments/satim/callback'
+import { Route as ApiPublicPaymentsEdahabiaCallbackRouteImport } from './routes/api/public/payments/edahabia/callback'
 import { Route as ApiPublicLabHl7ResultsRouteImport } from './routes/api/public/lab/hl7/results'
 import { Route as ApiPublicLabAstmResultsRouteImport } from './routes/api/public/lab/astm/results'
 import { Route as ApiPublicFhirPatientIdRouteImport } from './routes/api/public/fhir/Patient.$id'
@@ -499,6 +507,12 @@ const AuthenticatedAdminPlansRoute = AuthenticatedAdminPlansRouteImport.update({
   path: '/admin/plans',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAdminPaymentsRoute =
+  AuthenticatedAdminPaymentsRouteImport.update({
+    id: '/admin/payments',
+    path: '/admin/payments',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminLabelTemplatesRoute =
   AuthenticatedAdminLabelTemplatesRouteImport.update({
     id: '/admin/label-templates',
@@ -626,11 +640,53 @@ const AuthenticatedStorefrontsIdAnalyticsRoute =
     path: '/storefronts/$id/analytics',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminPaymentsTransactionsRoute =
+  AuthenticatedAdminPaymentsTransactionsRouteImport.update({
+    id: '/transactions',
+    path: '/transactions',
+    getParentRoute: () => AuthenticatedAdminPaymentsRoute,
+  } as any)
+const AuthenticatedAdminPaymentsStripeRoute =
+  AuthenticatedAdminPaymentsStripeRouteImport.update({
+    id: '/stripe',
+    path: '/stripe',
+    getParentRoute: () => AuthenticatedAdminPaymentsRoute,
+  } as any)
+const AuthenticatedAdminPaymentsSatimRoute =
+  AuthenticatedAdminPaymentsSatimRouteImport.update({
+    id: '/satim',
+    path: '/satim',
+    getParentRoute: () => AuthenticatedAdminPaymentsRoute,
+  } as any)
+const AuthenticatedAdminPaymentsEdahabiaRoute =
+  AuthenticatedAdminPaymentsEdahabiaRouteImport.update({
+    id: '/edahabia',
+    path: '/edahabia',
+    getParentRoute: () => AuthenticatedAdminPaymentsRoute,
+  } as any)
 const ApiPublicResultsTokenVerifyRoute =
   ApiPublicResultsTokenVerifyRouteImport.update({
     id: '/verify',
     path: '/verify',
     getParentRoute: () => ApiPublicResultsTokenRoute,
+  } as any)
+const ApiPublicPaymentsStripeWebhookRoute =
+  ApiPublicPaymentsStripeWebhookRouteImport.update({
+    id: '/api/public/payments/stripe/webhook',
+    path: '/api/public/payments/stripe/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicPaymentsSatimCallbackRoute =
+  ApiPublicPaymentsSatimCallbackRouteImport.update({
+    id: '/api/public/payments/satim/callback',
+    path: '/api/public/payments/satim/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicPaymentsEdahabiaCallbackRoute =
+  ApiPublicPaymentsEdahabiaCallbackRouteImport.update({
+    id: '/api/public/payments/edahabia/callback',
+    path: '/api/public/payments/edahabia/callback',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicLabHl7ResultsRoute = ApiPublicLabHl7ResultsRouteImport.update({
   id: '/api/public/lab/hl7/results',
@@ -698,6 +754,7 @@ export interface FileRoutesByFullPath {
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/admin/fhir-partners': typeof AuthenticatedAdminFhirPartnersRoute
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
+  '/admin/payments': typeof AuthenticatedAdminPaymentsRouteWithChildren
   '/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
@@ -729,6 +786,10 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/lab/': typeof AuthenticatedLabIndexRoute
   '/shop/': typeof AuthenticatedShopIndexRoute
+  '/admin/payments/edahabia': typeof AuthenticatedAdminPaymentsEdahabiaRoute
+  '/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
+  '/admin/payments/stripe': typeof AuthenticatedAdminPaymentsStripeRoute
+  '/admin/payments/transactions': typeof AuthenticatedAdminPaymentsTransactionsRoute
   '/storefronts/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/storefronts/$id/events': typeof AuthenticatedStorefrontsIdEventsRoute
@@ -746,6 +807,9 @@ export interface FileRoutesByFullPath {
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
+  '/api/public/payments/edahabia/callback': typeof ApiPublicPaymentsEdahabiaCallbackRoute
+  '/api/public/payments/satim/callback': typeof ApiPublicPaymentsSatimCallbackRoute
+  '/api/public/payments/stripe/webhook': typeof ApiPublicPaymentsStripeWebhookRoute
   '/api/public/results/$token/verify': typeof ApiPublicResultsTokenVerifyRoute
 }
 export interface FileRoutesByTo {
@@ -798,6 +862,7 @@ export interface FileRoutesByTo {
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/admin/fhir-partners': typeof AuthenticatedAdminFhirPartnersRoute
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
+  '/admin/payments': typeof AuthenticatedAdminPaymentsRouteWithChildren
   '/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
@@ -829,6 +894,10 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/lab': typeof AuthenticatedLabIndexRoute
   '/shop': typeof AuthenticatedShopIndexRoute
+  '/admin/payments/edahabia': typeof AuthenticatedAdminPaymentsEdahabiaRoute
+  '/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
+  '/admin/payments/stripe': typeof AuthenticatedAdminPaymentsStripeRoute
+  '/admin/payments/transactions': typeof AuthenticatedAdminPaymentsTransactionsRoute
   '/storefronts/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/storefronts/$id/events': typeof AuthenticatedStorefrontsIdEventsRoute
@@ -846,6 +915,9 @@ export interface FileRoutesByTo {
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
+  '/api/public/payments/edahabia/callback': typeof ApiPublicPaymentsEdahabiaCallbackRoute
+  '/api/public/payments/satim/callback': typeof ApiPublicPaymentsSatimCallbackRoute
+  '/api/public/payments/stripe/webhook': typeof ApiPublicPaymentsStripeWebhookRoute
   '/api/public/results/$token/verify': typeof ApiPublicResultsTokenVerifyRoute
 }
 export interface FileRoutesById {
@@ -900,6 +972,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/_authenticated/admin/fhir-partners': typeof AuthenticatedAdminFhirPartnersRoute
   '/_authenticated/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
+  '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRouteWithChildren
   '/_authenticated/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/_authenticated/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/_authenticated/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
@@ -931,6 +1004,10 @@ export interface FileRoutesById {
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/lab/': typeof AuthenticatedLabIndexRoute
   '/_authenticated/shop/': typeof AuthenticatedShopIndexRoute
+  '/_authenticated/admin/payments/edahabia': typeof AuthenticatedAdminPaymentsEdahabiaRoute
+  '/_authenticated/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
+  '/_authenticated/admin/payments/stripe': typeof AuthenticatedAdminPaymentsStripeRoute
+  '/_authenticated/admin/payments/transactions': typeof AuthenticatedAdminPaymentsTransactionsRoute
   '/_authenticated/storefronts_/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/_authenticated/storefronts_/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/_authenticated/storefronts_/$id/events': typeof AuthenticatedStorefrontsIdEventsRoute
@@ -948,6 +1025,9 @@ export interface FileRoutesById {
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
+  '/api/public/payments/edahabia/callback': typeof ApiPublicPaymentsEdahabiaCallbackRoute
+  '/api/public/payments/satim/callback': typeof ApiPublicPaymentsSatimCallbackRoute
+  '/api/public/payments/stripe/webhook': typeof ApiPublicPaymentsStripeWebhookRoute
   '/api/public/results/$token/verify': typeof ApiPublicResultsTokenVerifyRoute
 }
 export interface FileRouteTypes {
@@ -1002,6 +1082,7 @@ export interface FileRouteTypes {
     | '/admin/doctors'
     | '/admin/fhir-partners'
     | '/admin/label-templates'
+    | '/admin/payments'
     | '/admin/plans'
     | '/admin/pricing'
     | '/admin/promo-codes'
@@ -1033,6 +1114,10 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/lab/'
     | '/shop/'
+    | '/admin/payments/edahabia'
+    | '/admin/payments/satim'
+    | '/admin/payments/stripe'
+    | '/admin/payments/transactions'
     | '/storefronts/$id/analytics'
     | '/storefronts/$id/edit'
     | '/storefronts/$id/events'
@@ -1050,6 +1135,9 @@ export interface FileRouteTypes {
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
+    | '/api/public/payments/edahabia/callback'
+    | '/api/public/payments/satim/callback'
+    | '/api/public/payments/stripe/webhook'
     | '/api/public/results/$token/verify'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1102,6 +1190,7 @@ export interface FileRouteTypes {
     | '/admin/doctors'
     | '/admin/fhir-partners'
     | '/admin/label-templates'
+    | '/admin/payments'
     | '/admin/plans'
     | '/admin/pricing'
     | '/admin/promo-codes'
@@ -1133,6 +1222,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/lab'
     | '/shop'
+    | '/admin/payments/edahabia'
+    | '/admin/payments/satim'
+    | '/admin/payments/stripe'
+    | '/admin/payments/transactions'
     | '/storefronts/$id/analytics'
     | '/storefronts/$id/edit'
     | '/storefronts/$id/events'
@@ -1150,6 +1243,9 @@ export interface FileRouteTypes {
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
+    | '/api/public/payments/edahabia/callback'
+    | '/api/public/payments/satim/callback'
+    | '/api/public/payments/stripe/webhook'
     | '/api/public/results/$token/verify'
   id:
     | '__root__'
@@ -1203,6 +1299,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/doctors'
     | '/_authenticated/admin/fhir-partners'
     | '/_authenticated/admin/label-templates'
+    | '/_authenticated/admin/payments'
     | '/_authenticated/admin/plans'
     | '/_authenticated/admin/pricing'
     | '/_authenticated/admin/promo-codes'
@@ -1234,6 +1331,10 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/'
     | '/_authenticated/lab/'
     | '/_authenticated/shop/'
+    | '/_authenticated/admin/payments/edahabia'
+    | '/_authenticated/admin/payments/satim'
+    | '/_authenticated/admin/payments/stripe'
+    | '/_authenticated/admin/payments/transactions'
     | '/_authenticated/storefronts_/$id/analytics'
     | '/_authenticated/storefronts_/$id/edit'
     | '/_authenticated/storefronts_/$id/events'
@@ -1251,6 +1352,9 @@ export interface FileRouteTypes {
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
+    | '/api/public/payments/edahabia/callback'
+    | '/api/public/payments/satim/callback'
+    | '/api/public/payments/stripe/webhook'
     | '/api/public/results/$token/verify'
   fileRoutesById: FileRoutesById
 }
@@ -1289,6 +1393,9 @@ export interface RootRouteChildren {
   ApiPublicFhirPatientIdRoute: typeof ApiPublicFhirPatientIdRoute
   ApiPublicLabAstmResultsRoute: typeof ApiPublicLabAstmResultsRoute
   ApiPublicLabHl7ResultsRoute: typeof ApiPublicLabHl7ResultsRoute
+  ApiPublicPaymentsEdahabiaCallbackRoute: typeof ApiPublicPaymentsEdahabiaCallbackRoute
+  ApiPublicPaymentsSatimCallbackRoute: typeof ApiPublicPaymentsSatimCallbackRoute
+  ApiPublicPaymentsStripeWebhookRoute: typeof ApiPublicPaymentsStripeWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1804,6 +1911,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPlansRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/payments': {
+      id: '/_authenticated/admin/payments'
+      path: '/admin/payments'
+      fullPath: '/admin/payments'
+      preLoaderRoute: typeof AuthenticatedAdminPaymentsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/label-templates': {
       id: '/_authenticated/admin/label-templates'
       path: '/admin/label-templates'
@@ -1958,12 +2072,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStorefrontsIdAnalyticsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/payments/transactions': {
+      id: '/_authenticated/admin/payments/transactions'
+      path: '/transactions'
+      fullPath: '/admin/payments/transactions'
+      preLoaderRoute: typeof AuthenticatedAdminPaymentsTransactionsRouteImport
+      parentRoute: typeof AuthenticatedAdminPaymentsRoute
+    }
+    '/_authenticated/admin/payments/stripe': {
+      id: '/_authenticated/admin/payments/stripe'
+      path: '/stripe'
+      fullPath: '/admin/payments/stripe'
+      preLoaderRoute: typeof AuthenticatedAdminPaymentsStripeRouteImport
+      parentRoute: typeof AuthenticatedAdminPaymentsRoute
+    }
+    '/_authenticated/admin/payments/satim': {
+      id: '/_authenticated/admin/payments/satim'
+      path: '/satim'
+      fullPath: '/admin/payments/satim'
+      preLoaderRoute: typeof AuthenticatedAdminPaymentsSatimRouteImport
+      parentRoute: typeof AuthenticatedAdminPaymentsRoute
+    }
+    '/_authenticated/admin/payments/edahabia': {
+      id: '/_authenticated/admin/payments/edahabia'
+      path: '/edahabia'
+      fullPath: '/admin/payments/edahabia'
+      preLoaderRoute: typeof AuthenticatedAdminPaymentsEdahabiaRouteImport
+      parentRoute: typeof AuthenticatedAdminPaymentsRoute
+    }
     '/api/public/results/$token/verify': {
       id: '/api/public/results/$token/verify'
       path: '/verify'
       fullPath: '/api/public/results/$token/verify'
       preLoaderRoute: typeof ApiPublicResultsTokenVerifyRouteImport
       parentRoute: typeof ApiPublicResultsTokenRoute
+    }
+    '/api/public/payments/stripe/webhook': {
+      id: '/api/public/payments/stripe/webhook'
+      path: '/api/public/payments/stripe/webhook'
+      fullPath: '/api/public/payments/stripe/webhook'
+      preLoaderRoute: typeof ApiPublicPaymentsStripeWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/payments/satim/callback': {
+      id: '/api/public/payments/satim/callback'
+      path: '/api/public/payments/satim/callback'
+      fullPath: '/api/public/payments/satim/callback'
+      preLoaderRoute: typeof ApiPublicPaymentsSatimCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/payments/edahabia/callback': {
+      id: '/api/public/payments/edahabia/callback'
+      path: '/api/public/payments/edahabia/callback'
+      fullPath: '/api/public/payments/edahabia/callback'
+      preLoaderRoute: typeof ApiPublicPaymentsEdahabiaCallbackRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/lab/hl7/results': {
       id: '/api/public/lab/hl7/results'
@@ -2003,6 +2166,29 @@ const AuthenticatedSuppliersRouteWithChildren =
     AuthenticatedSuppliersRouteChildren,
   )
 
+interface AuthenticatedAdminPaymentsRouteChildren {
+  AuthenticatedAdminPaymentsEdahabiaRoute: typeof AuthenticatedAdminPaymentsEdahabiaRoute
+  AuthenticatedAdminPaymentsSatimRoute: typeof AuthenticatedAdminPaymentsSatimRoute
+  AuthenticatedAdminPaymentsStripeRoute: typeof AuthenticatedAdminPaymentsStripeRoute
+  AuthenticatedAdminPaymentsTransactionsRoute: typeof AuthenticatedAdminPaymentsTransactionsRoute
+}
+
+const AuthenticatedAdminPaymentsRouteChildren: AuthenticatedAdminPaymentsRouteChildren =
+  {
+    AuthenticatedAdminPaymentsEdahabiaRoute:
+      AuthenticatedAdminPaymentsEdahabiaRoute,
+    AuthenticatedAdminPaymentsSatimRoute: AuthenticatedAdminPaymentsSatimRoute,
+    AuthenticatedAdminPaymentsStripeRoute:
+      AuthenticatedAdminPaymentsStripeRoute,
+    AuthenticatedAdminPaymentsTransactionsRoute:
+      AuthenticatedAdminPaymentsTransactionsRoute,
+  }
+
+const AuthenticatedAdminPaymentsRouteWithChildren =
+  AuthenticatedAdminPaymentsRoute._addFileChildren(
+    AuthenticatedAdminPaymentsRouteChildren,
+  )
+
 interface AuthenticatedRouteChildren {
   AuthenticatedAppointmentsRoute: typeof AuthenticatedAppointmentsRoute
   AuthenticatedAuditLogRoute: typeof AuthenticatedAuditLogRoute
@@ -2031,6 +2217,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminDoctorsRoute: typeof AuthenticatedAdminDoctorsRoute
   AuthenticatedAdminFhirPartnersRoute: typeof AuthenticatedAdminFhirPartnersRoute
   AuthenticatedAdminLabelTemplatesRoute: typeof AuthenticatedAdminLabelTemplatesRoute
+  AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRouteWithChildren
   AuthenticatedAdminPlansRoute: typeof AuthenticatedAdminPlansRoute
   AuthenticatedAdminPricingRoute: typeof AuthenticatedAdminPricingRoute
   AuthenticatedAdminPromoCodesRoute: typeof AuthenticatedAdminPromoCodesRoute
@@ -2096,6 +2283,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminDoctorsRoute: AuthenticatedAdminDoctorsRoute,
   AuthenticatedAdminFhirPartnersRoute: AuthenticatedAdminFhirPartnersRoute,
   AuthenticatedAdminLabelTemplatesRoute: AuthenticatedAdminLabelTemplatesRoute,
+  AuthenticatedAdminPaymentsRoute: AuthenticatedAdminPaymentsRouteWithChildren,
   AuthenticatedAdminPlansRoute: AuthenticatedAdminPlansRoute,
   AuthenticatedAdminPricingRoute: AuthenticatedAdminPricingRoute,
   AuthenticatedAdminPromoCodesRoute: AuthenticatedAdminPromoCodesRoute,
@@ -2202,6 +2390,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicFhirPatientIdRoute: ApiPublicFhirPatientIdRoute,
   ApiPublicLabAstmResultsRoute: ApiPublicLabAstmResultsRoute,
   ApiPublicLabHl7ResultsRoute: ApiPublicLabHl7ResultsRoute,
+  ApiPublicPaymentsEdahabiaCallbackRoute:
+    ApiPublicPaymentsEdahabiaCallbackRoute,
+  ApiPublicPaymentsSatimCallbackRoute: ApiPublicPaymentsSatimCallbackRoute,
+  ApiPublicPaymentsStripeWebhookRoute: ApiPublicPaymentsStripeWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
