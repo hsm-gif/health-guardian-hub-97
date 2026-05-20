@@ -84,6 +84,7 @@ function LabSamplesPage() {
   const [open, setOpen] = useState(false);
   const [qrFor, setQrFor] = useState<Sample | null>(null);
   const [qrImage, setQrImage] = useState<string>("");
+  const [resultsFor, setResultsFor] = useState<Sample | null>(null);
   const [newPatientOpen, setNewPatientOpen] = useState(false);
   const [savingPatient, setSavingPatient] = useState(false);
   const [newPatient, setNewPatient] = useState({
