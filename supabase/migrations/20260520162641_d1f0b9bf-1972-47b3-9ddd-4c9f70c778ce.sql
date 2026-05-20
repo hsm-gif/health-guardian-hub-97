@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS idx_tickets_user ON public.support_tickets(user_id);

@@ -41,6 +41,7 @@ import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as AuthenticatedWishlistRouteImport } from './routes/_authenticated/wishlist'
 import { Route as AuthenticatedVerificationRouteImport } from './routes/_authenticated/verification'
 import { Route as AuthenticatedTeleconsultationsRouteImport } from './routes/_authenticated/teleconsultations'
+import { Route as AuthenticatedSupportRouteImport } from './routes/_authenticated/support'
 import { Route as AuthenticatedSuppliersRouteImport } from './routes/_authenticated/suppliers'
 import { Route as AuthenticatedStorefrontsRouteImport } from './routes/_authenticated/storefronts'
 import { Route as AuthenticatedSocialRouteImport } from './routes/_authenticated/social'
@@ -81,17 +82,21 @@ import { Route as AuthenticatedClinicManageRouteImport } from './routes/_authent
 import { Route as AuthenticatedClinicInventoryLotsRouteImport } from './routes/_authenticated/clinic.inventory-lots'
 import { Route as AuthenticatedClinicInventoryRouteImport } from './routes/_authenticated/clinic.inventory'
 import { Route as AuthenticatedClinicAnalyticsRouteImport } from './routes/_authenticated/clinic.analytics'
+import { Route as AuthenticatedClinicAccountingExportRouteImport } from './routes/_authenticated/clinic.accounting-export'
 import { Route as AuthenticatedClinicAccountingRouteImport } from './routes/_authenticated/clinic.accounting'
 import { Route as AuthenticatedAdsMineRouteImport } from './routes/_authenticated/ads.mine'
 import { Route as AuthenticatedAdminWebhooksRouteImport } from './routes/_authenticated/admin.webhooks'
 import { Route as AuthenticatedAdminVerificationsRouteImport } from './routes/_authenticated/admin.verifications'
 import { Route as AuthenticatedAdminSuppliersRouteImport } from './routes/_authenticated/admin.suppliers'
+import { Route as AuthenticatedAdminSsoRouteImport } from './routes/_authenticated/admin.sso'
 import { Route as AuthenticatedAdminSmsRouteImport } from './routes/_authenticated/admin.sms'
 import { Route as AuthenticatedAdminPromoCodesRouteImport } from './routes/_authenticated/admin.promo-codes'
 import { Route as AuthenticatedAdminPricingRouteImport } from './routes/_authenticated/admin.pricing'
 import { Route as AuthenticatedAdminPlansRouteImport } from './routes/_authenticated/admin.plans'
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin.payments'
+import { Route as AuthenticatedAdminModerationRouteImport } from './routes/_authenticated/admin.moderation'
 import { Route as AuthenticatedAdminLabelTemplatesRouteImport } from './routes/_authenticated/admin.label-templates'
+import { Route as AuthenticatedAdminKpiRouteImport } from './routes/_authenticated/admin.kpi'
 import { Route as AuthenticatedAdminFhirPartnersRouteImport } from './routes/_authenticated/admin.fhir-partners'
 import { Route as AuthenticatedAdminDoctorsRouteImport } from './routes/_authenticated/admin.doctors'
 import { Route as AuthenticatedAdminDiseasesRouteImport } from './routes/_authenticated/admin.diseases'
@@ -291,6 +296,11 @@ const AuthenticatedTeleconsultationsRoute =
     path: '/teleconsultations',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedSupportRoute = AuthenticatedSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedSuppliersRoute = AuthenticatedSuppliersRouteImport.update({
   id: '/suppliers',
   path: '/suppliers',
@@ -511,6 +521,12 @@ const AuthenticatedClinicAnalyticsRoute =
     path: '/clinic/analytics',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedClinicAccountingExportRoute =
+  AuthenticatedClinicAccountingExportRouteImport.update({
+    id: '/clinic/accounting-export',
+    path: '/clinic/accounting-export',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedClinicAccountingRoute =
   AuthenticatedClinicAccountingRouteImport.update({
     id: '/clinic/accounting',
@@ -540,6 +556,11 @@ const AuthenticatedAdminSuppliersRoute =
     path: '/admin/suppliers',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminSsoRoute = AuthenticatedAdminSsoRouteImport.update({
+  id: '/admin/sso',
+  path: '/admin/sso',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedAdminSmsRoute = AuthenticatedAdminSmsRouteImport.update({
   id: '/admin/sms',
   path: '/admin/sms',
@@ -568,12 +589,23 @@ const AuthenticatedAdminPaymentsRoute =
     path: '/admin/payments',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminModerationRoute =
+  AuthenticatedAdminModerationRouteImport.update({
+    id: '/admin/moderation',
+    path: '/admin/moderation',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminLabelTemplatesRoute =
   AuthenticatedAdminLabelTemplatesRouteImport.update({
     id: '/admin/label-templates',
     path: '/admin/label-templates',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminKpiRoute = AuthenticatedAdminKpiRouteImport.update({
+  id: '/admin/kpi',
+  path: '/admin/kpi',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedAdminFhirPartnersRoute =
   AuthenticatedAdminFhirPartnersRouteImport.update({
     id: '/admin/fhir-partners',
@@ -817,6 +849,7 @@ export interface FileRoutesByFullPath {
   '/social': typeof AuthenticatedSocialRoute
   '/storefronts': typeof AuthenticatedStorefrontsRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
+  '/support': typeof AuthenticatedSupportRoute
   '/teleconsultations': typeof AuthenticatedTeleconsultationsRoute
   '/verification': typeof AuthenticatedVerificationRoute
   '/wishlist': typeof AuthenticatedWishlistRoute
@@ -842,17 +875,21 @@ export interface FileRoutesByFullPath {
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/admin/fhir-partners': typeof AuthenticatedAdminFhirPartnersRoute
+  '/admin/kpi': typeof AuthenticatedAdminKpiRoute
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
+  '/admin/moderation': typeof AuthenticatedAdminModerationRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRouteWithChildren
   '/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
+  '/admin/sso': typeof AuthenticatedAdminSsoRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/admin/verifications': typeof AuthenticatedAdminVerificationsRoute
   '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/ads/mine': typeof AuthenticatedAdsMineRoute
   '/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
+  '/clinic/accounting-export': typeof AuthenticatedClinicAccountingExportRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/clinic/inventory-lots': typeof AuthenticatedClinicInventoryLotsRoute
@@ -938,6 +975,7 @@ export interface FileRoutesByTo {
   '/social': typeof AuthenticatedSocialRoute
   '/storefronts': typeof AuthenticatedStorefrontsRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
+  '/support': typeof AuthenticatedSupportRoute
   '/teleconsultations': typeof AuthenticatedTeleconsultationsRoute
   '/verification': typeof AuthenticatedVerificationRoute
   '/wishlist': typeof AuthenticatedWishlistRoute
@@ -963,17 +1001,21 @@ export interface FileRoutesByTo {
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/admin/fhir-partners': typeof AuthenticatedAdminFhirPartnersRoute
+  '/admin/kpi': typeof AuthenticatedAdminKpiRoute
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
+  '/admin/moderation': typeof AuthenticatedAdminModerationRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRouteWithChildren
   '/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
+  '/admin/sso': typeof AuthenticatedAdminSsoRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/admin/verifications': typeof AuthenticatedAdminVerificationsRoute
   '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/ads/mine': typeof AuthenticatedAdsMineRoute
   '/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
+  '/clinic/accounting-export': typeof AuthenticatedClinicAccountingExportRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/clinic/inventory-lots': typeof AuthenticatedClinicInventoryLotsRoute
@@ -1061,6 +1103,7 @@ export interface FileRoutesById {
   '/_authenticated/social': typeof AuthenticatedSocialRoute
   '/_authenticated/storefronts': typeof AuthenticatedStorefrontsRoute
   '/_authenticated/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
+  '/_authenticated/support': typeof AuthenticatedSupportRoute
   '/_authenticated/teleconsultations': typeof AuthenticatedTeleconsultationsRoute
   '/_authenticated/verification': typeof AuthenticatedVerificationRoute
   '/_authenticated/wishlist': typeof AuthenticatedWishlistRoute
@@ -1086,17 +1129,21 @@ export interface FileRoutesById {
   '/_authenticated/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/_authenticated/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/_authenticated/admin/fhir-partners': typeof AuthenticatedAdminFhirPartnersRoute
+  '/_authenticated/admin/kpi': typeof AuthenticatedAdminKpiRoute
   '/_authenticated/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
+  '/_authenticated/admin/moderation': typeof AuthenticatedAdminModerationRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRouteWithChildren
   '/_authenticated/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/_authenticated/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/_authenticated/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
   '/_authenticated/admin/sms': typeof AuthenticatedAdminSmsRoute
+  '/_authenticated/admin/sso': typeof AuthenticatedAdminSsoRoute
   '/_authenticated/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/_authenticated/admin/verifications': typeof AuthenticatedAdminVerificationsRoute
   '/_authenticated/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/_authenticated/ads/mine': typeof AuthenticatedAdsMineRoute
   '/_authenticated/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
+  '/_authenticated/clinic/accounting-export': typeof AuthenticatedClinicAccountingExportRoute
   '/_authenticated/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/_authenticated/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/_authenticated/clinic/inventory-lots': typeof AuthenticatedClinicInventoryLotsRoute
@@ -1184,6 +1231,7 @@ export interface FileRouteTypes {
     | '/social'
     | '/storefronts'
     | '/suppliers'
+    | '/support'
     | '/teleconsultations'
     | '/verification'
     | '/wishlist'
@@ -1209,17 +1257,21 @@ export interface FileRouteTypes {
     | '/admin/diseases'
     | '/admin/doctors'
     | '/admin/fhir-partners'
+    | '/admin/kpi'
     | '/admin/label-templates'
+    | '/admin/moderation'
     | '/admin/payments'
     | '/admin/plans'
     | '/admin/pricing'
     | '/admin/promo-codes'
     | '/admin/sms'
+    | '/admin/sso'
     | '/admin/suppliers'
     | '/admin/verifications'
     | '/admin/webhooks'
     | '/ads/mine'
     | '/clinic/accounting'
+    | '/clinic/accounting-export'
     | '/clinic/analytics'
     | '/clinic/inventory'
     | '/clinic/inventory-lots'
@@ -1305,6 +1357,7 @@ export interface FileRouteTypes {
     | '/social'
     | '/storefronts'
     | '/suppliers'
+    | '/support'
     | '/teleconsultations'
     | '/verification'
     | '/wishlist'
@@ -1330,17 +1383,21 @@ export interface FileRouteTypes {
     | '/admin/diseases'
     | '/admin/doctors'
     | '/admin/fhir-partners'
+    | '/admin/kpi'
     | '/admin/label-templates'
+    | '/admin/moderation'
     | '/admin/payments'
     | '/admin/plans'
     | '/admin/pricing'
     | '/admin/promo-codes'
     | '/admin/sms'
+    | '/admin/sso'
     | '/admin/suppliers'
     | '/admin/verifications'
     | '/admin/webhooks'
     | '/ads/mine'
     | '/clinic/accounting'
+    | '/clinic/accounting-export'
     | '/clinic/analytics'
     | '/clinic/inventory'
     | '/clinic/inventory-lots'
@@ -1427,6 +1484,7 @@ export interface FileRouteTypes {
     | '/_authenticated/social'
     | '/_authenticated/storefronts'
     | '/_authenticated/suppliers'
+    | '/_authenticated/support'
     | '/_authenticated/teleconsultations'
     | '/_authenticated/verification'
     | '/_authenticated/wishlist'
@@ -1452,17 +1510,21 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/diseases'
     | '/_authenticated/admin/doctors'
     | '/_authenticated/admin/fhir-partners'
+    | '/_authenticated/admin/kpi'
     | '/_authenticated/admin/label-templates'
+    | '/_authenticated/admin/moderation'
     | '/_authenticated/admin/payments'
     | '/_authenticated/admin/plans'
     | '/_authenticated/admin/pricing'
     | '/_authenticated/admin/promo-codes'
     | '/_authenticated/admin/sms'
+    | '/_authenticated/admin/sso'
     | '/_authenticated/admin/suppliers'
     | '/_authenticated/admin/verifications'
     | '/_authenticated/admin/webhooks'
     | '/_authenticated/ads/mine'
     | '/_authenticated/clinic/accounting'
+    | '/_authenticated/clinic/accounting-export'
     | '/_authenticated/clinic/analytics'
     | '/_authenticated/clinic/inventory'
     | '/_authenticated/clinic/inventory-lots'
@@ -1792,6 +1854,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTeleconsultationsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/support': {
+      id: '/_authenticated/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof AuthenticatedSupportRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/suppliers': {
       id: '/_authenticated/suppliers'
       path: '/suppliers'
@@ -2072,6 +2141,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClinicAnalyticsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/clinic/accounting-export': {
+      id: '/_authenticated/clinic/accounting-export'
+      path: '/clinic/accounting-export'
+      fullPath: '/clinic/accounting-export'
+      preLoaderRoute: typeof AuthenticatedClinicAccountingExportRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/clinic/accounting': {
       id: '/_authenticated/clinic/accounting'
       path: '/clinic/accounting'
@@ -2105,6 +2181,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/suppliers'
       fullPath: '/admin/suppliers'
       preLoaderRoute: typeof AuthenticatedAdminSuppliersRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/admin/sso': {
+      id: '/_authenticated/admin/sso'
+      path: '/admin/sso'
+      fullPath: '/admin/sso'
+      preLoaderRoute: typeof AuthenticatedAdminSsoRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/admin/sms': {
@@ -2142,11 +2225,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPaymentsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/moderation': {
+      id: '/_authenticated/admin/moderation'
+      path: '/admin/moderation'
+      fullPath: '/admin/moderation'
+      preLoaderRoute: typeof AuthenticatedAdminModerationRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/label-templates': {
       id: '/_authenticated/admin/label-templates'
       path: '/admin/label-templates'
       fullPath: '/admin/label-templates'
       preLoaderRoute: typeof AuthenticatedAdminLabelTemplatesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/admin/kpi': {
+      id: '/_authenticated/admin/kpi'
+      path: '/admin/kpi'
+      fullPath: '/admin/kpi'
+      preLoaderRoute: typeof AuthenticatedAdminKpiRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/admin/fhir-partners': {
@@ -2465,6 +2562,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedSocialRoute: typeof AuthenticatedSocialRoute
   AuthenticatedStorefrontsRoute: typeof AuthenticatedStorefrontsRoute
   AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRouteWithChildren
+  AuthenticatedSupportRoute: typeof AuthenticatedSupportRoute
   AuthenticatedTeleconsultationsRoute: typeof AuthenticatedTeleconsultationsRoute
   AuthenticatedVerificationRoute: typeof AuthenticatedVerificationRoute
   AuthenticatedWishlistRoute: typeof AuthenticatedWishlistRoute
@@ -2477,17 +2575,21 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminDiseasesRoute: typeof AuthenticatedAdminDiseasesRoute
   AuthenticatedAdminDoctorsRoute: typeof AuthenticatedAdminDoctorsRoute
   AuthenticatedAdminFhirPartnersRoute: typeof AuthenticatedAdminFhirPartnersRoute
+  AuthenticatedAdminKpiRoute: typeof AuthenticatedAdminKpiRoute
   AuthenticatedAdminLabelTemplatesRoute: typeof AuthenticatedAdminLabelTemplatesRoute
+  AuthenticatedAdminModerationRoute: typeof AuthenticatedAdminModerationRoute
   AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRouteWithChildren
   AuthenticatedAdminPlansRoute: typeof AuthenticatedAdminPlansRoute
   AuthenticatedAdminPricingRoute: typeof AuthenticatedAdminPricingRoute
   AuthenticatedAdminPromoCodesRoute: typeof AuthenticatedAdminPromoCodesRoute
   AuthenticatedAdminSmsRoute: typeof AuthenticatedAdminSmsRoute
+  AuthenticatedAdminSsoRoute: typeof AuthenticatedAdminSsoRoute
   AuthenticatedAdminSuppliersRoute: typeof AuthenticatedAdminSuppliersRoute
   AuthenticatedAdminVerificationsRoute: typeof AuthenticatedAdminVerificationsRoute
   AuthenticatedAdminWebhooksRoute: typeof AuthenticatedAdminWebhooksRoute
   AuthenticatedAdsMineRoute: typeof AuthenticatedAdsMineRoute
   AuthenticatedClinicAccountingRoute: typeof AuthenticatedClinicAccountingRoute
+  AuthenticatedClinicAccountingExportRoute: typeof AuthenticatedClinicAccountingExportRoute
   AuthenticatedClinicAnalyticsRoute: typeof AuthenticatedClinicAnalyticsRoute
   AuthenticatedClinicInventoryRoute: typeof AuthenticatedClinicInventoryRoute
   AuthenticatedClinicInventoryLotsRoute: typeof AuthenticatedClinicInventoryLotsRoute
@@ -2535,6 +2637,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedSocialRoute: AuthenticatedSocialRoute,
   AuthenticatedStorefrontsRoute: AuthenticatedStorefrontsRoute,
   AuthenticatedSuppliersRoute: AuthenticatedSuppliersRouteWithChildren,
+  AuthenticatedSupportRoute: AuthenticatedSupportRoute,
   AuthenticatedTeleconsultationsRoute: AuthenticatedTeleconsultationsRoute,
   AuthenticatedVerificationRoute: AuthenticatedVerificationRoute,
   AuthenticatedWishlistRoute: AuthenticatedWishlistRoute,
@@ -2547,17 +2650,22 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminDiseasesRoute: AuthenticatedAdminDiseasesRoute,
   AuthenticatedAdminDoctorsRoute: AuthenticatedAdminDoctorsRoute,
   AuthenticatedAdminFhirPartnersRoute: AuthenticatedAdminFhirPartnersRoute,
+  AuthenticatedAdminKpiRoute: AuthenticatedAdminKpiRoute,
   AuthenticatedAdminLabelTemplatesRoute: AuthenticatedAdminLabelTemplatesRoute,
+  AuthenticatedAdminModerationRoute: AuthenticatedAdminModerationRoute,
   AuthenticatedAdminPaymentsRoute: AuthenticatedAdminPaymentsRouteWithChildren,
   AuthenticatedAdminPlansRoute: AuthenticatedAdminPlansRoute,
   AuthenticatedAdminPricingRoute: AuthenticatedAdminPricingRoute,
   AuthenticatedAdminPromoCodesRoute: AuthenticatedAdminPromoCodesRoute,
   AuthenticatedAdminSmsRoute: AuthenticatedAdminSmsRoute,
+  AuthenticatedAdminSsoRoute: AuthenticatedAdminSsoRoute,
   AuthenticatedAdminSuppliersRoute: AuthenticatedAdminSuppliersRoute,
   AuthenticatedAdminVerificationsRoute: AuthenticatedAdminVerificationsRoute,
   AuthenticatedAdminWebhooksRoute: AuthenticatedAdminWebhooksRoute,
   AuthenticatedAdsMineRoute: AuthenticatedAdsMineRoute,
   AuthenticatedClinicAccountingRoute: AuthenticatedClinicAccountingRoute,
+  AuthenticatedClinicAccountingExportRoute:
+    AuthenticatedClinicAccountingExportRoute,
   AuthenticatedClinicAnalyticsRoute: AuthenticatedClinicAnalyticsRoute,
   AuthenticatedClinicInventoryRoute: AuthenticatedClinicInventoryRoute,
   AuthenticatedClinicInventoryLotsRoute: AuthenticatedClinicInventoryLotsRoute,
