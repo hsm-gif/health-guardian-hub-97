@@ -588,7 +588,7 @@ export const createStorefrontOrder = createServerFn({ method: "POST" })
         scheduled_at: data.scheduled_at ?? null,
         service_location: data.service_location ?? null,
         notes: data.notes ?? null,
-        payment_method: data.payment_method,
+        payment_method: data.payment_method as "on_site" | "bank_transfer" | "stripe",
         payment_proof_path: data.payment_proof_path ?? null,
         status,
       })
