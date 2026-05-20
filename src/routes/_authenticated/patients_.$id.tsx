@@ -1,7 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowRight, Edit, Trash2, Phone, MapPin, Droplet, AlertCircle, Stethoscope, Pill } from "lucide-react";
+import { ArrowRight, Edit, Trash2, Phone, MapPin, Droplet, AlertCircle, Stethoscope, Pill, FileJson } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { exportPatientFhir } from "@/lib/fhir.functions";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -144,6 +146,7 @@ function PatientDetail() {
           >
             <Pill className="h-4 w-4" /> {t("new_prescription")}
           </Button>
+          <ExportFhirButton patientId={id} />
         </div>
       </Card>
 
@@ -176,5 +179,35 @@ function PatientDetail() {
         onSaved={() => qc.invalidateQueries({ queryKey: ["patient", id] })}
       />
     </div>
+  );
+}
+
+function ExportFhirButton({ patientId }: { patientId: string }) {
+  const exportFn = useServerFn(exportPatientFhir);
+  const [loading, setLoading] = useState(false);
+  const handle = async () => {
+    setLoading(true);
+    try {
+      const { bundle } = await exportFn({ data: { patientId } });
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], {
+        type: "application/fhir+json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `patient-${patientId}.fhir.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success("Bundle FHIR téléchargé");
+    } catch (e: any) {
+      toast.error(e.message ?? "Erreur");
+    } finally {
+      setLoading(false);
+    }
+  };
+  return (
+    <Button size="sm" variant="outline" onClick={handle} disabled={loading}>
+      <FileJson className="h-4 w-4" /> Exporter FHIR
+    </Button>
   );
 }

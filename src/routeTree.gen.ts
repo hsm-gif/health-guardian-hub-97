@@ -71,12 +71,15 @@ import { Route as AuthenticatedAdminSmsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAdminPricingRouteImport } from './routes/_authenticated/admin.pricing'
 import { Route as AuthenticatedAdminPlansRouteImport } from './routes/_authenticated/admin.plans'
 import { Route as AuthenticatedAdminLabelTemplatesRouteImport } from './routes/_authenticated/admin.label-templates'
+import { Route as AuthenticatedAdminFhirPartnersRouteImport } from './routes/_authenticated/admin.fhir-partners'
 import { Route as AuthenticatedAdminDoctorsRouteImport } from './routes/_authenticated/admin.doctors'
 import { Route as AuthenticatedAdminDiseasesRouteImport } from './routes/_authenticated/admin.diseases'
 import { Route as AuthenticatedAdminBillingCodesRouteImport } from './routes/_authenticated/admin.billing-codes'
 import { Route as AuthenticatedAdminAiSettingsRouteImport } from './routes/_authenticated/admin.ai-settings'
 import { Route as AuthenticatedAdminAdsRouteImport } from './routes/_authenticated/admin.ads'
+import { Route as ApiPublicHl7IngestRouteImport } from './routes/api/public/hl7/ingest'
 import { Route as AuthenticatedStorefrontsIdEditRouteImport } from './routes/_authenticated/storefronts_.$id.edit'
+import { Route as ApiPublicFhirPatientIdRouteImport } from './routes/api/public/fhir/Patient.$id'
 
 const SupplierSignupRoute = SupplierSignupRouteImport.update({
   id: '/supplier-signup',
@@ -408,6 +411,12 @@ const AuthenticatedAdminLabelTemplatesRoute =
     path: '/admin/label-templates',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminFhirPartnersRoute =
+  AuthenticatedAdminFhirPartnersRouteImport.update({
+    id: '/admin/fhir-partners',
+    path: '/admin/fhir-partners',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminDoctorsRoute =
   AuthenticatedAdminDoctorsRouteImport.update({
     id: '/admin/doctors',
@@ -437,12 +446,22 @@ const AuthenticatedAdminAdsRoute = AuthenticatedAdminAdsRouteImport.update({
   path: '/admin/ads',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const ApiPublicHl7IngestRoute = ApiPublicHl7IngestRouteImport.update({
+  id: '/api/public/hl7/ingest',
+  path: '/api/public/hl7/ingest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedStorefrontsIdEditRoute =
   AuthenticatedStorefrontsIdEditRouteImport.update({
     id: '/storefronts_/$id/edit',
     path: '/storefronts/$id/edit',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const ApiPublicFhirPatientIdRoute = ApiPublicFhirPatientIdRouteImport.update({
+  id: '/api/public/fhir/Patient/$id',
+  path: '/api/public/fhir/Patient/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -486,6 +505,7 @@ export interface FileRoutesByFullPath {
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
+  '/admin/fhir-partners': typeof AuthenticatedAdminFhirPartnersRoute
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
@@ -512,6 +532,8 @@ export interface FileRoutesByFullPath {
   '/lab/': typeof AuthenticatedLabIndexRoute
   '/shop/': typeof AuthenticatedShopIndexRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
+  '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
+  '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -555,6 +577,7 @@ export interface FileRoutesByTo {
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
+  '/admin/fhir-partners': typeof AuthenticatedAdminFhirPartnersRoute
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
@@ -581,6 +604,8 @@ export interface FileRoutesByTo {
   '/lab': typeof AuthenticatedLabIndexRoute
   '/shop': typeof AuthenticatedShopIndexRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
+  '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
+  '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -626,6 +651,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/_authenticated/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/_authenticated/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
+  '/_authenticated/admin/fhir-partners': typeof AuthenticatedAdminFhirPartnersRoute
   '/_authenticated/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/_authenticated/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/_authenticated/admin/pricing': typeof AuthenticatedAdminPricingRoute
@@ -652,6 +678,8 @@ export interface FileRoutesById {
   '/_authenticated/lab/': typeof AuthenticatedLabIndexRoute
   '/_authenticated/shop/': typeof AuthenticatedShopIndexRoute
   '/_authenticated/storefronts_/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
+  '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
+  '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -697,6 +725,7 @@ export interface FileRouteTypes {
     | '/admin/billing-codes'
     | '/admin/diseases'
     | '/admin/doctors'
+    | '/admin/fhir-partners'
     | '/admin/label-templates'
     | '/admin/plans'
     | '/admin/pricing'
@@ -723,6 +752,8 @@ export interface FileRouteTypes {
     | '/lab/'
     | '/shop/'
     | '/storefronts/$id/edit'
+    | '/api/public/hl7/ingest'
+    | '/api/public/fhir/Patient/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -766,6 +797,7 @@ export interface FileRouteTypes {
     | '/admin/billing-codes'
     | '/admin/diseases'
     | '/admin/doctors'
+    | '/admin/fhir-partners'
     | '/admin/label-templates'
     | '/admin/plans'
     | '/admin/pricing'
@@ -792,6 +824,8 @@ export interface FileRouteTypes {
     | '/lab'
     | '/shop'
     | '/storefronts/$id/edit'
+    | '/api/public/hl7/ingest'
+    | '/api/public/fhir/Patient/$id'
   id:
     | '__root__'
     | '/'
@@ -836,6 +870,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/billing-codes'
     | '/_authenticated/admin/diseases'
     | '/_authenticated/admin/doctors'
+    | '/_authenticated/admin/fhir-partners'
     | '/_authenticated/admin/label-templates'
     | '/_authenticated/admin/plans'
     | '/_authenticated/admin/pricing'
@@ -862,6 +897,8 @@ export interface FileRouteTypes {
     | '/_authenticated/lab/'
     | '/_authenticated/shop/'
     | '/_authenticated/storefronts_/$id/edit'
+    | '/api/public/hl7/ingest'
+    | '/api/public/fhir/Patient/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -884,6 +921,8 @@ export interface RootRouteChildren {
   ShopSlugRoute: typeof ShopSlugRoute
   UIdRoute: typeof UIdRouteWithChildren
   VerifyPrescriptionTokenRoute: typeof VerifyPrescriptionTokenRoute
+  ApiPublicHl7IngestRoute: typeof ApiPublicHl7IngestRoute
+  ApiPublicFhirPatientIdRoute: typeof ApiPublicFhirPatientIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1322,6 +1361,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminLabelTemplatesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/fhir-partners': {
+      id: '/_authenticated/admin/fhir-partners'
+      path: '/admin/fhir-partners'
+      fullPath: '/admin/fhir-partners'
+      preLoaderRoute: typeof AuthenticatedAdminFhirPartnersRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/doctors': {
       id: '/_authenticated/admin/doctors'
       path: '/admin/doctors'
@@ -1357,12 +1403,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAdsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/api/public/hl7/ingest': {
+      id: '/api/public/hl7/ingest'
+      path: '/api/public/hl7/ingest'
+      fullPath: '/api/public/hl7/ingest'
+      preLoaderRoute: typeof ApiPublicHl7IngestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/storefronts_/$id/edit': {
       id: '/_authenticated/storefronts_/$id/edit'
       path: '/storefronts/$id/edit'
       fullPath: '/storefronts/$id/edit'
       preLoaderRoute: typeof AuthenticatedStorefrontsIdEditRouteImport
       parentRoute: typeof AuthenticatedRoute
+    }
+    '/api/public/fhir/Patient/$id': {
+      id: '/api/public/fhir/Patient/$id'
+      path: '/api/public/fhir/Patient/$id'
+      fullPath: '/api/public/fhir/Patient/$id'
+      preLoaderRoute: typeof ApiPublicFhirPatientIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -1405,6 +1465,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminBillingCodesRoute: typeof AuthenticatedAdminBillingCodesRoute
   AuthenticatedAdminDiseasesRoute: typeof AuthenticatedAdminDiseasesRoute
   AuthenticatedAdminDoctorsRoute: typeof AuthenticatedAdminDoctorsRoute
+  AuthenticatedAdminFhirPartnersRoute: typeof AuthenticatedAdminFhirPartnersRoute
   AuthenticatedAdminLabelTemplatesRoute: typeof AuthenticatedAdminLabelTemplatesRoute
   AuthenticatedAdminPlansRoute: typeof AuthenticatedAdminPlansRoute
   AuthenticatedAdminPricingRoute: typeof AuthenticatedAdminPricingRoute
@@ -1455,6 +1516,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminBillingCodesRoute: AuthenticatedAdminBillingCodesRoute,
   AuthenticatedAdminDiseasesRoute: AuthenticatedAdminDiseasesRoute,
   AuthenticatedAdminDoctorsRoute: AuthenticatedAdminDoctorsRoute,
+  AuthenticatedAdminFhirPartnersRoute: AuthenticatedAdminFhirPartnersRoute,
   AuthenticatedAdminLabelTemplatesRoute: AuthenticatedAdminLabelTemplatesRoute,
   AuthenticatedAdminPlansRoute: AuthenticatedAdminPlansRoute,
   AuthenticatedAdminPricingRoute: AuthenticatedAdminPricingRoute,
@@ -1516,6 +1578,8 @@ const rootRouteChildren: RootRouteChildren = {
   ShopSlugRoute: ShopSlugRoute,
   UIdRoute: UIdRouteWithChildren,
   VerifyPrescriptionTokenRoute: VerifyPrescriptionTokenRoute,
+  ApiPublicHl7IngestRoute: ApiPublicHl7IngestRoute,
+  ApiPublicFhirPatientIdRoute: ApiPublicFhirPatientIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
