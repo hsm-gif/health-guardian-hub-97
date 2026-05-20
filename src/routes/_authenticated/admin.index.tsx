@@ -17,7 +17,7 @@ import {
   KeyRound,
   Webhook,
   Newspaper,
-  BarChart3, Flag, Globe, Brain, LifeBuoy,
+  BarChart3, Flag, Globe, Brain,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
