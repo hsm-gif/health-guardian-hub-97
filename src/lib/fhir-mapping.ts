@@ -103,17 +103,67 @@ export function prescriptionToMedicationRequest(rx: PrescriptionRow) {
   };
 }
 
+type VisitCodeRow = {
+  id: string;
+  visit_id: string;
+  code_system: "icd10" | "ccam";
+  code: string;
+  label: string | null;
+  kind: "diagnosis_primary" | "diagnosis_secondary" | "procedure";
+};
+
+const SYSTEM_URLS = {
+  icd10: "http://hl7.org/fhir/sid/icd-10",
+  ccam: "https://www.ameli.fr/ccam",
+} as const;
+
+export function visitCodeToCondition(c: VisitCodeRow, patientId: string) {
+  return {
+    resourceType: "Condition",
+    id: c.id,
+    subject: { reference: `Patient/${patientId}` },
+    encounter: { reference: `Encounter/${c.visit_id}` },
+    code: {
+      coding: [{ system: SYSTEM_URLS[c.code_system], code: c.code, display: c.label ?? undefined }],
+      text: c.label ?? c.code,
+    },
+    category: [{ coding: [{ code: c.kind === "diagnosis_primary" ? "problem-list-item" : "encounter-diagnosis" }] }],
+  };
+}
+
+export function visitCodeToProcedure(c: VisitCodeRow, patientId: string) {
+  return {
+    resourceType: "Procedure",
+    id: c.id,
+    status: "completed",
+    subject: { reference: `Patient/${patientId}` },
+    encounter: { reference: `Encounter/${c.visit_id}` },
+    code: {
+      coding: [{ system: SYSTEM_URLS[c.code_system], code: c.code, display: c.label ?? undefined }],
+      text: c.label ?? c.code,
+    },
+  };
+}
+
 export function buildPatientBundle(args: {
   patient: PatientRow;
   visits: VisitRow[];
   prescriptions: PrescriptionRow[];
+  visitCodes?: VisitCodeRow[];
 }) {
+  const codes = args.visitCodes ?? [];
   const entries = [
     { resource: patientToFhir(args.patient) },
     ...args.visits.map((v) => ({ resource: visitToEncounter(v) })),
     ...args.prescriptions.map((r) => ({
       resource: prescriptionToMedicationRequest(r),
     })),
+    ...codes
+      .filter((c) => c.kind !== "procedure")
+      .map((c) => ({ resource: visitCodeToCondition(c, args.patient.id) })),
+    ...codes
+      .filter((c) => c.kind === "procedure")
+      .map((c) => ({ resource: visitCodeToProcedure(c, args.patient.id) })),
   ];
   return {
     resourceType: "Bundle",
