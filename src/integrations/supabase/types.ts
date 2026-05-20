@@ -2727,6 +2727,166 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_provider_secrets: {
+        Row: {
+          created_at: string
+          id: string
+          key_name: string
+          last_rotated_at: string
+          provider_code: string
+          value_encrypted: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          key_name: string
+          last_rotated_at?: string
+          provider_code: string
+          value_encrypted: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key_name?: string
+          last_rotated_at?: string
+          provider_code?: string
+          value_encrypted?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_provider_secrets_provider_code_fkey"
+            columns: ["provider_code"]
+            isOneToOne: false
+            referencedRelation: "payment_providers"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      payment_providers: {
+        Row: {
+          code: string
+          config: Json
+          created_at: string
+          currency: string
+          enabled: boolean
+          id: string
+          label: string
+          mode: string
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          config?: Json
+          created_at?: string
+          currency?: string
+          enabled?: boolean
+          id?: string
+          label: string
+          mode?: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          config?: Json
+          created_at?: string
+          currency?: string
+          enabled?: boolean
+          id?: string
+          label?: string
+          mode?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      payment_transactions: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          id: string
+          invoice_id: string | null
+          order_id: string | null
+          payer_meta: Json
+          payment_method: string | null
+          provider_code: string
+          provider_txn_id: string | null
+          raw_response: Json
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          currency?: string
+          id?: string
+          invoice_id?: string | null
+          order_id?: string | null
+          payer_meta?: Json
+          payment_method?: string | null
+          provider_code: string
+          provider_txn_id?: string | null
+          raw_response?: Json
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          invoice_id?: string | null
+          order_id?: string | null
+          payer_meta?: Json
+          payment_method?: string | null
+          provider_code?: string
+          provider_txn_id?: string | null
+          raw_response?: Json
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_transactions_provider_code_fkey"
+            columns: ["provider_code"]
+            isOneToOne: false
+            referencedRelation: "payment_providers"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      payment_webhooks_log: {
+        Row: {
+          error: string | null
+          event_type: string | null
+          id: string
+          payload: Json
+          processed_at: string
+          provider_code: string
+          signature_valid: boolean
+        }
+        Insert: {
+          error?: string | null
+          event_type?: string | null
+          id?: string
+          payload?: Json
+          processed_at?: string
+          provider_code: string
+          signature_valid?: boolean
+        }
+        Update: {
+          error?: string | null
+          event_type?: string | null
+          id?: string
+          payload?: Json
+          processed_at?: string
+          provider_code?: string
+          signature_valid?: boolean
+        }
+        Relationships: []
+      }
       payments: {
         Row: {
           amount: number
@@ -2917,6 +3077,71 @@ export type Database = {
           video_cost_per_sec_cents?: number | null
         }
         Relationships: []
+      }
+      platform_invoices: {
+        Row: {
+          created_at: string
+          currency: string
+          id: string
+          issued_at: string | null
+          issued_to_user_id: string | null
+          lines: Json
+          number: string
+          paid_at: string | null
+          payment_transaction_id: string | null
+          pdf_storage_path: string | null
+          proration_meta: Json
+          status: string
+          subtotal_cents: number
+          tax_cents: number
+          total_cents: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          id?: string
+          issued_at?: string | null
+          issued_to_user_id?: string | null
+          lines?: Json
+          number: string
+          paid_at?: string | null
+          payment_transaction_id?: string | null
+          pdf_storage_path?: string | null
+          proration_meta?: Json
+          status?: string
+          subtotal_cents?: number
+          tax_cents?: number
+          total_cents?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          id?: string
+          issued_at?: string | null
+          issued_to_user_id?: string | null
+          lines?: Json
+          number?: string
+          paid_at?: string | null
+          payment_transaction_id?: string | null
+          pdf_storage_path?: string | null
+          proration_meta?: Json
+          status?: string
+          subtotal_cents?: number
+          tax_cents?: number
+          total_cents?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_invoices_payment_transaction_id_fkey"
+            columns: ["payment_transaction_id"]
+            isOneToOne: false
+            referencedRelation: "payment_transactions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       post_reactions: {
         Row: {
