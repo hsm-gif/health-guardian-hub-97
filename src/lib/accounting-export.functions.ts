@@ -6,7 +6,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export const generateAccountingExport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({
-    clinic_id: z.string().uuid().optional(),
+    clinic_id: z.string().uuid(),
     format: z.enum(["fec", "sage_pnm", "ciel_ximport"]),
     period_start: z.string(), period_end: z.string(),
   }).parse(i))
