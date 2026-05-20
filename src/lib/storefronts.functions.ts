@@ -275,6 +275,16 @@ export const getStorefrontBySlug = createServerFn({ method: "POST" })
         .limit(20),
     ]);
 
+    // Active experiment for client-side variant assignment
+    const { data: expRow } = await supabaseAdmin
+      .from("storefront_experiments")
+      .select("id, name, variants:storefront_experiment_variants(id, key, is_control, overrides, traffic_weight)")
+      .eq("storefront_id", row.id)
+      .eq("status", "running")
+      .order("started_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
     await supabaseAdmin
       .from("storefronts")
       .update({ views_count: ((row as { views_count?: number }).views_count ?? 0) + 1 } as never)
@@ -285,6 +295,7 @@ export const getStorefrontBySlug = createServerFn({ method: "POST" })
       storefront: row as unknown as StorefrontPublic,
       owner: (owner ?? null) as StorefrontOwner | null,
       reviews: (reviews ?? []) as StorefrontReview[],
+      experiment: (expRow ?? null) as StorefrontActiveExperiment | null,
     };
   });
 
