@@ -11,12 +11,13 @@ export const Route = createFileRoute("/_authenticated/clinic/accounting-export")
 
 function AccExportPage() {
   const fn = useServerFn(generateAccountingExport);
+  const [clinicId, setClinicId] = useState("");
   const [from, setFrom] = useState(""); const [to, setTo] = useState("");
   const [format, setFormat] = useState<"fec" | "sage_pnm" | "ciel_ximport">("fec");
   const [result, setResult] = useState<string>("");
 
   const run = async () => {
-    const r = await fn({ data: { period_start: from, period_end: to, format } });
+    const r = await fn({ data: { clinic_id: clinicId, period_start: from, period_end: to, format } });
     setResult(r.content);
   };
   const download = () => {
