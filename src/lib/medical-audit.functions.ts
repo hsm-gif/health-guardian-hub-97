@@ -22,15 +22,11 @@ export const logMedicalAccess = createServerFn({ method: "POST" })
     const { supabase } = context;
     const { error } = await supabase.rpc("log_medical_audit", {
       _action: data.action,
-      _patient_id: data.patientId ?? null,
-      _clinic_id: data.clinicId ?? null,
-      _resource_type: data.resourceType ?? null,
-      _resource_id: data.resourceId ?? null,
-      _before: null,
-      _after: null,
-      _reason: data.reason ?? null,
-      _ip: null,
-      _user_agent: null,
+      _patient_id: data.patientId,
+      _clinic_id: data.clinicId,
+      _resource_type: data.resourceType,
+      _resource_id: data.resourceId,
+      _reason: data.reason,
     });
     if (error) throw new Error(error.message);
     return { ok: true };
