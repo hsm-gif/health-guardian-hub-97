@@ -46,7 +46,6 @@ const TILES = [
   { to: "/admin/moderation", label: "Modération", desc: "Signalements & décisions IA", icon: Flag },
   { to: "/admin/sso", label: "SSO entreprise", desc: "SAML, domaines & provisioning", icon: Globe },
   { to: "/admin/rag", label: "RAG médical", desc: "Corpus, sources & requêtes", icon: Brain },
-  ] as const; },
 ] as const;
 
 function AdminOverview() {
