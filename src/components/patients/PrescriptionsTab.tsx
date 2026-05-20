@@ -51,6 +51,15 @@ export function PrescriptionsTab({
     if (autoOpen) setOpen(true);
   }, [autoOpen]);
   const [printGroup, setPrintGroup] = useState<any[] | null>(null);
+  const [qrDialog, setQrDialog] = useState<{
+    presc: any;
+    dataUrl: string;
+    url: string;
+  } | null>(null);
+  const [revokeDialog, setRevokeDialog] = useState<any | null>(null);
+  const [revokeReason, setRevokeReason] = useState("");
+  const signFn = useServerFn(signPrescription);
+  const revokeFn = useServerFn(revokePrescription);
   const [form, setForm] = useState({
     medication: "",
     dosage: "",
@@ -58,6 +67,48 @@ export function PrescriptionsTab({
     duration: "",
     notes: "",
   });
+
+  const openQrFromToken = async (presc: any, token: string) => {
+    const url = `${window.location.origin}/verify-prescription/${token}`;
+    const dataUrl = await QRCode.toDataURL(url, { width: 280, margin: 1 });
+    setQrDialog({ presc, dataUrl, url });
+  };
+
+  const handleSign = async (presc: any) => {
+    try {
+      const res = await signFn({ data: { prescriptionId: presc.id } });
+      toast.success(
+        res.already_signed ? t("already_signed") || "Déjà signée" : t("signed") || "Signée",
+      );
+      qc.invalidateQueries({ queryKey: ["prescriptions", patient.id] });
+      await openQrFromToken(presc, res.qr_token);
+    } catch (e: any) {
+      toast.error(e?.message ?? t("error"));
+    }
+  };
+
+  const handleShowQr = async (presc: any) => {
+    if (!presc.qr_token) {
+      await handleSign(presc);
+      return;
+    }
+    await openQrFromToken(presc, presc.qr_token);
+  };
+
+  const handleRevoke = async () => {
+    if (!revokeDialog) return;
+    try {
+      await revokeFn({
+        data: { prescriptionId: revokeDialog.id, reason: revokeReason.trim() },
+      });
+      toast.success(t("revoked") || "Révoquée");
+      setRevokeDialog(null);
+      setRevokeReason("");
+      qc.invalidateQueries({ queryKey: ["prescriptions", patient.id] });
+    } catch (e: any) {
+      toast.error(e?.message ?? t("error"));
+    }
+  };
 
   const { data = [] } = useQuery({
     queryKey: ["prescriptions", patient.id],
