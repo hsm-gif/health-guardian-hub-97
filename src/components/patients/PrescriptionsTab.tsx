@@ -23,6 +23,7 @@ import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import { PrescriptionPrintDialog } from "./PrescriptionPrintDialog";
 import { AiAnalysisPanel } from "./AiAnalysisPanel";
+import { CdsPanel } from "./CdsPanel";
 import {
   signPrescription,
   revokePrescription,
@@ -331,6 +332,7 @@ export function PrescriptionsTab({
                   }))
                 }
               />
+              <CdsPanel patientId={patient.id} draft={form} />
               <DialogFooter className="hidden md:flex">
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                   {t("cancel")}
