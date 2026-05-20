@@ -83,6 +83,7 @@ import { Route as AuthenticatedAdminCpsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAdminBillingCodesRouteImport } from './routes/_authenticated/admin.billing-codes'
 import { Route as AuthenticatedAdminAiSettingsRouteImport } from './routes/_authenticated/admin.ai-settings'
 import { Route as AuthenticatedAdminAdsRouteImport } from './routes/_authenticated/admin.ads'
+import { Route as ApiPublicResultsTokenRouteImport } from './routes/api/public/results/$token'
 import { Route as ApiPublicHooksWaitlistExpireRouteImport } from './routes/api/public/hooks/waitlist-expire'
 import { Route as ApiPublicHooksVerificationsExpiryRouteImport } from './routes/api/public/hooks/verifications-expiry'
 import { Route as ApiPublicHooksSmsRemindersRouteImport } from './routes/api/public/hooks/sms-reminders'
@@ -491,6 +492,11 @@ const AuthenticatedAdminAdsRoute = AuthenticatedAdminAdsRouteImport.update({
   path: '/admin/ads',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const ApiPublicResultsTokenRoute = ApiPublicResultsTokenRouteImport.update({
+  id: '/api/public/results/$token',
+  path: '/api/public/results/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksWaitlistExpireRoute =
   ApiPublicHooksWaitlistExpireRouteImport.update({
     id: '/api/public/hooks/waitlist-expire',
@@ -615,6 +621,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
+  '/api/public/results/$token': typeof ApiPublicResultsTokenRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
@@ -698,6 +705,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
+  '/api/public/results/$token': typeof ApiPublicResultsTokenRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
@@ -783,6 +791,7 @@ export interface FileRoutesById {
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
+  '/api/public/results/$token': typeof ApiPublicResultsTokenRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
@@ -868,6 +877,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/sms-reminders'
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/hooks/waitlist-expire'
+    | '/api/public/results/$token'
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
@@ -951,6 +961,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/sms-reminders'
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/hooks/waitlist-expire'
+    | '/api/public/results/$token'
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
@@ -1035,6 +1046,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/sms-reminders'
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/hooks/waitlist-expire'
+    | '/api/public/results/$token'
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
@@ -1065,6 +1077,7 @@ export interface RootRouteChildren {
   ApiPublicHooksSmsRemindersRoute: typeof ApiPublicHooksSmsRemindersRoute
   ApiPublicHooksVerificationsExpiryRoute: typeof ApiPublicHooksVerificationsExpiryRoute
   ApiPublicHooksWaitlistExpireRoute: typeof ApiPublicHooksWaitlistExpireRoute
+  ApiPublicResultsTokenRoute: typeof ApiPublicResultsTokenRoute
   ApiPublicFhirPatientIdRoute: typeof ApiPublicFhirPatientIdRoute
   ApiPublicLabAstmResultsRoute: typeof ApiPublicLabAstmResultsRoute
   ApiPublicLabHl7ResultsRoute: typeof ApiPublicLabHl7ResultsRoute
@@ -1590,6 +1603,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAdsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/api/public/results/$token': {
+      id: '/api/public/results/$token'
+      path: '/api/public/results/$token'
+      fullPath: '/api/public/results/$token'
+      preLoaderRoute: typeof ApiPublicResultsTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/waitlist-expire': {
       id: '/api/public/hooks/waitlist-expire'
       path: '/api/public/hooks/waitlist-expire'
@@ -1816,6 +1836,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksVerificationsExpiryRoute:
     ApiPublicHooksVerificationsExpiryRoute,
   ApiPublicHooksWaitlistExpireRoute: ApiPublicHooksWaitlistExpireRoute,
+  ApiPublicResultsTokenRoute: ApiPublicResultsTokenRoute,
   ApiPublicFhirPatientIdRoute: ApiPublicFhirPatientIdRoute,
   ApiPublicLabAstmResultsRoute: ApiPublicLabAstmResultsRoute,
   ApiPublicLabHl7ResultsRoute: ApiPublicLabHl7ResultsRoute,
