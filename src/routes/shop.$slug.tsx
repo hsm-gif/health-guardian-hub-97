@@ -134,11 +134,40 @@ function ShopPage() {
                 <Button size="sm" className="w-full" disabled={p.stock <= 0} onClick={() => addToCart(p)}>
                   <ShoppingCart className="h-4 w-4 mr-1" /> Ajouter
                 </Button>
+                <div className="flex gap-1">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="flex-1"
+                    onClick={async () => {
+                      if (!user) { navigate({ to: "/login" }); return; }
+                      try {
+                        await addWish({ data: { item_type: "product", product_id: p.id } });
+                        toast.success("Ajouté à la liste d'envies");
+                      } catch (e) { toast.error((e as Error).message); }
+                    }}
+                  >
+                    <Heart className="h-3 w-3 mr-1" /> Envies
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={compareIds.includes(p.id) ? "default" : "outline"}
+                    className="flex-1"
+                    onClick={() => {
+                      const r = toggleCompare(p.id);
+                      if (r.full) toast.error(`Maximum ${max} produits`);
+                    }}
+                  >
+                    <GitCompare className="h-3 w-3 mr-1" />
+                    {compareIds.includes(p.id) ? "Comparer ✓" : "Comparer"}
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           ))}
         </div>
       </div>
+      <CompareBar />
     </div>
   );
 }
