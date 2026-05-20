@@ -62,6 +62,7 @@ import { Route as AuthenticatedPatientsIdRouteImport } from './routes/_authentic
 import { Route as AuthenticatedLabSamplesRouteImport } from './routes/_authenticated/lab.samples'
 import { Route as AuthenticatedLabInvoicesRouteImport } from './routes/_authenticated/lab.invoices'
 import { Route as AuthenticatedClinicQueueRouteImport } from './routes/_authenticated/clinic.queue'
+import { Route as AuthenticatedClinicMedicalAuditRouteImport } from './routes/_authenticated/clinic.medical-audit'
 import { Route as AuthenticatedClinicManageRouteImport } from './routes/_authenticated/clinic.manage'
 import { Route as AuthenticatedClinicInventoryRouteImport } from './routes/_authenticated/clinic.inventory'
 import { Route as AuthenticatedClinicAnalyticsRouteImport } from './routes/_authenticated/clinic.analytics'
@@ -364,6 +365,12 @@ const AuthenticatedClinicQueueRoute =
     path: '/clinic/queue',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedClinicMedicalAuditRoute =
+  AuthenticatedClinicMedicalAuditRouteImport.update({
+    id: '/clinic/medical-audit',
+    path: '/clinic/medical-audit',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedClinicManageRoute =
   AuthenticatedClinicManageRouteImport.update({
     id: '/clinic/manage',
@@ -551,6 +558,7 @@ export interface FileRoutesByFullPath {
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/clinic/manage': typeof AuthenticatedClinicManageRoute
+  '/clinic/medical-audit': typeof AuthenticatedClinicMedicalAuditRoute
   '/clinic/queue': typeof AuthenticatedClinicQueueRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
@@ -628,6 +636,7 @@ export interface FileRoutesByTo {
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/clinic/manage': typeof AuthenticatedClinicManageRoute
+  '/clinic/medical-audit': typeof AuthenticatedClinicMedicalAuditRoute
   '/clinic/queue': typeof AuthenticatedClinicQueueRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
@@ -707,6 +716,7 @@ export interface FileRoutesById {
   '/_authenticated/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/_authenticated/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/_authenticated/clinic/manage': typeof AuthenticatedClinicManageRoute
+  '/_authenticated/clinic/medical-audit': typeof AuthenticatedClinicMedicalAuditRoute
   '/_authenticated/clinic/queue': typeof AuthenticatedClinicQueueRoute
   '/_authenticated/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/_authenticated/lab/samples': typeof AuthenticatedLabSamplesRoute
@@ -786,6 +796,7 @@ export interface FileRouteTypes {
     | '/clinic/analytics'
     | '/clinic/inventory'
     | '/clinic/manage'
+    | '/clinic/medical-audit'
     | '/clinic/queue'
     | '/lab/invoices'
     | '/lab/samples'
@@ -863,6 +874,7 @@ export interface FileRouteTypes {
     | '/clinic/analytics'
     | '/clinic/inventory'
     | '/clinic/manage'
+    | '/clinic/medical-audit'
     | '/clinic/queue'
     | '/lab/invoices'
     | '/lab/samples'
@@ -941,6 +953,7 @@ export interface FileRouteTypes {
     | '/_authenticated/clinic/analytics'
     | '/_authenticated/clinic/inventory'
     | '/_authenticated/clinic/manage'
+    | '/_authenticated/clinic/medical-audit'
     | '/_authenticated/clinic/queue'
     | '/_authenticated/lab/invoices'
     | '/_authenticated/lab/samples'
@@ -1365,6 +1378,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClinicQueueRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/clinic/medical-audit': {
+      id: '/_authenticated/clinic/medical-audit'
+      path: '/clinic/medical-audit'
+      fullPath: '/clinic/medical-audit'
+      preLoaderRoute: typeof AuthenticatedClinicMedicalAuditRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/clinic/manage': {
       id: '/_authenticated/clinic/manage'
       path: '/clinic/manage'
@@ -1579,6 +1599,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedClinicAnalyticsRoute: typeof AuthenticatedClinicAnalyticsRoute
   AuthenticatedClinicInventoryRoute: typeof AuthenticatedClinicInventoryRoute
   AuthenticatedClinicManageRoute: typeof AuthenticatedClinicManageRoute
+  AuthenticatedClinicMedicalAuditRoute: typeof AuthenticatedClinicMedicalAuditRoute
   AuthenticatedClinicQueueRoute: typeof AuthenticatedClinicQueueRoute
   AuthenticatedLabInvoicesRoute: typeof AuthenticatedLabInvoicesRoute
   AuthenticatedLabSamplesRoute: typeof AuthenticatedLabSamplesRoute
@@ -1631,6 +1652,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedClinicAnalyticsRoute: AuthenticatedClinicAnalyticsRoute,
   AuthenticatedClinicInventoryRoute: AuthenticatedClinicInventoryRoute,
   AuthenticatedClinicManageRoute: AuthenticatedClinicManageRoute,
+  AuthenticatedClinicMedicalAuditRoute: AuthenticatedClinicMedicalAuditRoute,
   AuthenticatedClinicQueueRoute: AuthenticatedClinicQueueRoute,
   AuthenticatedLabInvoicesRoute: AuthenticatedLabInvoicesRoute,
   AuthenticatedLabSamplesRoute: AuthenticatedLabSamplesRoute,
