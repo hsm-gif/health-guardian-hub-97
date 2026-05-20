@@ -32,6 +32,7 @@ import {
   Home,
   MoreHorizontal,
   BadgeCheck,
+  Video,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -165,6 +166,7 @@ export function AppHeader() {
       { to: "/dashboard", label: "Accueil", icon: Home },
       { to: "/appointments", label: "RDV", icon: CalendarDays },
       { to: "/patients", label: "Patients", icon: Users },
+      { to: "/teleconsultations", label: "Visio", icon: Video },
       { to: "/clinic/queue", label: "File", icon: ListOrdered },
       { to: "/lab/samples", label: "Analyses", icon: TestTube },
       { to: "/social", label: "Social", icon: MessagesSquare },
@@ -173,6 +175,7 @@ export function AppHeader() {
     navItems.push(
       { to: "/patient", label: t("patient_portal"), icon: HeartPulse },
       { to: "/appointments", label: "Mes RDV", icon: CalendarDays },
+      { to: "/teleconsultations", label: "Visio", icon: Video },
       { to: "/social", label: "Social", icon: MessagesSquare },
     );
   } else if (isLab) {

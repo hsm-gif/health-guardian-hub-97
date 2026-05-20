@@ -20,6 +20,8 @@ const PATIENT_ALLOWED = [
   "/profile",
   "/notifications",
   "/change-password",
+  "/teleconsultation",
+  "/teleconsultations",
 ];
 
 const LAB_TECH_ALLOWED = [
