@@ -10,17 +10,22 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SupplierSignupRouteImport } from './routes/supplier-signup'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as PressRouteImport } from './routes/press'
 import { Route as MfaChallengeRouteImport } from './routes/mfa-challenge'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as VerifyPrescriptionTokenRouteImport } from './routes/verify-prescription.$token'
 import { Route as UIdRouteImport } from './routes/u.$id'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
@@ -32,6 +37,7 @@ import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as DisplaySlugRouteImport } from './routes/display.$slug'
 import { Route as ClinicSlugRouteImport } from './routes/clinic.$slug'
 import { Route as BookDoctorIdRouteImport } from './routes/book.$doctorId'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as AuthenticatedWishlistRouteImport } from './routes/_authenticated/wishlist'
 import { Route as AuthenticatedVerificationRouteImport } from './routes/_authenticated/verification'
 import { Route as AuthenticatedTeleconsultationsRouteImport } from './routes/_authenticated/teleconsultations'
@@ -128,9 +134,19 @@ const SupplierSignupRoute = SupplierSignupRouteImport.update({
   path: '/supplier-signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RssDotxmlRoute = RssDotxmlRouteImport.update({
+  id: '/rss.xml',
+  path: '/rss.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -141,6 +157,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PressRoute = PressRouteImport.update({
+  id: '/press',
+  path: '/press',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MfaChallengeRoute = MfaChallengeRouteImport.update({
@@ -156,6 +177,11 @@ const LoginRoute = LoginRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -180,6 +206,11 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerifyPrescriptionTokenRoute = VerifyPrescriptionTokenRouteImport.update({
@@ -235,6 +266,11 @@ const ClinicSlugRoute = ClinicSlugRouteImport.update({
 const BookDoctorIdRoute = BookDoctorIdRouteImport.update({
   id: '/book/$doctorId',
   path: '/book/$doctorId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedWishlistRoute = AuthenticatedWishlistRouteImport.update({
@@ -748,12 +784,16 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/mfa-challenge': typeof MfaChallengeRoute
+  '/press': typeof PressRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/rss.xml': typeof RssDotxmlRoute
   '/signup': typeof SignupRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/supplier-signup': typeof SupplierSignupRoute
   '/appointments': typeof AuthenticatedAppointmentsRoute
   '/audit-log': typeof AuthenticatedAuditLogRoute
@@ -774,6 +814,7 @@ export interface FileRoutesByFullPath {
   '/teleconsultations': typeof AuthenticatedTeleconsultationsRoute
   '/verification': typeof AuthenticatedVerificationRoute
   '/wishlist': typeof AuthenticatedWishlistRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
@@ -785,6 +826,7 @@ export interface FileRoutesByFullPath {
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
+  '/blog/': typeof BlogIndexRoute
   '/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/admin/ai-settings': typeof AuthenticatedAdminAiSettingsRoute
   '/admin/api-keys': typeof AuthenticatedAdminApiKeysRoute
@@ -862,12 +904,16 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/mfa-challenge': typeof MfaChallengeRoute
+  '/press': typeof PressRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/rss.xml': typeof RssDotxmlRoute
   '/signup': typeof SignupRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/supplier-signup': typeof SupplierSignupRoute
   '/appointments': typeof AuthenticatedAppointmentsRoute
   '/audit-log': typeof AuthenticatedAuditLogRoute
@@ -888,6 +934,7 @@ export interface FileRoutesByTo {
   '/teleconsultations': typeof AuthenticatedTeleconsultationsRoute
   '/verification': typeof AuthenticatedVerificationRoute
   '/wishlist': typeof AuthenticatedWishlistRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
@@ -899,6 +946,7 @@ export interface FileRoutesByTo {
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
+  '/blog': typeof BlogIndexRoute
   '/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/admin/ai-settings': typeof AuthenticatedAdminAiSettingsRoute
   '/admin/api-keys': typeof AuthenticatedAdminApiKeysRoute
@@ -978,12 +1026,16 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/mfa-challenge': typeof MfaChallengeRoute
+  '/press': typeof PressRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/rss.xml': typeof RssDotxmlRoute
   '/signup': typeof SignupRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/supplier-signup': typeof SupplierSignupRoute
   '/_authenticated/appointments': typeof AuthenticatedAppointmentsRoute
   '/_authenticated/audit-log': typeof AuthenticatedAuditLogRoute
@@ -1004,6 +1056,7 @@ export interface FileRoutesById {
   '/_authenticated/teleconsultations': typeof AuthenticatedTeleconsultationsRoute
   '/_authenticated/verification': typeof AuthenticatedVerificationRoute
   '/_authenticated/wishlist': typeof AuthenticatedWishlistRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
@@ -1015,6 +1068,7 @@ export interface FileRoutesById {
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
+  '/blog/': typeof BlogIndexRoute
   '/_authenticated/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/_authenticated/admin/ai-settings': typeof AuthenticatedAdminAiSettingsRoute
   '/_authenticated/admin/api-keys': typeof AuthenticatedAdminApiKeysRoute
@@ -1094,12 +1148,16 @@ export interface FileRouteTypes {
     | '/about'
     | '/compare'
     | '/contact'
+    | '/faq'
     | '/forgot-password'
     | '/login'
     | '/mfa-challenge'
+    | '/press'
     | '/pricing'
     | '/reset-password'
+    | '/rss.xml'
     | '/signup'
+    | '/sitemap.xml'
     | '/supplier-signup'
     | '/appointments'
     | '/audit-log'
@@ -1120,6 +1178,7 @@ export interface FileRouteTypes {
     | '/teleconsultations'
     | '/verification'
     | '/wishlist'
+    | '/blog/$slug'
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
@@ -1131,6 +1190,7 @@ export interface FileRouteTypes {
     | '/shop/$slug'
     | '/u/$id'
     | '/verify-prescription/$token'
+    | '/blog/'
     | '/admin/ads'
     | '/admin/ai-settings'
     | '/admin/api-keys'
@@ -1208,12 +1268,16 @@ export interface FileRouteTypes {
     | '/about'
     | '/compare'
     | '/contact'
+    | '/faq'
     | '/forgot-password'
     | '/login'
     | '/mfa-challenge'
+    | '/press'
     | '/pricing'
     | '/reset-password'
+    | '/rss.xml'
     | '/signup'
+    | '/sitemap.xml'
     | '/supplier-signup'
     | '/appointments'
     | '/audit-log'
@@ -1234,6 +1298,7 @@ export interface FileRouteTypes {
     | '/teleconsultations'
     | '/verification'
     | '/wishlist'
+    | '/blog/$slug'
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
@@ -1245,6 +1310,7 @@ export interface FileRouteTypes {
     | '/shop/$slug'
     | '/u/$id'
     | '/verify-prescription/$token'
+    | '/blog'
     | '/admin/ads'
     | '/admin/ai-settings'
     | '/admin/api-keys'
@@ -1323,12 +1389,16 @@ export interface FileRouteTypes {
     | '/about'
     | '/compare'
     | '/contact'
+    | '/faq'
     | '/forgot-password'
     | '/login'
     | '/mfa-challenge'
+    | '/press'
     | '/pricing'
     | '/reset-password'
+    | '/rss.xml'
     | '/signup'
+    | '/sitemap.xml'
     | '/supplier-signup'
     | '/_authenticated/appointments'
     | '/_authenticated/audit-log'
@@ -1349,6 +1419,7 @@ export interface FileRouteTypes {
     | '/_authenticated/teleconsultations'
     | '/_authenticated/verification'
     | '/_authenticated/wishlist'
+    | '/blog/$slug'
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
@@ -1360,6 +1431,7 @@ export interface FileRouteTypes {
     | '/shop/$slug'
     | '/u/$id'
     | '/verify-prescription/$token'
+    | '/blog/'
     | '/_authenticated/admin/ads'
     | '/_authenticated/admin/ai-settings'
     | '/_authenticated/admin/api-keys'
@@ -1439,13 +1511,18 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   CompareRoute: typeof CompareRoute
   ContactRoute: typeof ContactRoute
+  FaqRoute: typeof FaqRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   MfaChallengeRoute: typeof MfaChallengeRoute
+  PressRoute: typeof PressRoute
   PricingRoute: typeof PricingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  RssDotxmlRoute: typeof RssDotxmlRoute
   SignupRoute: typeof SignupRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SupplierSignupRoute: typeof SupplierSignupRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   BookDoctorIdRoute: typeof BookDoctorIdRoute
   ClinicSlugRoute: typeof ClinicSlugRoute
   DisplaySlugRoute: typeof DisplaySlugRoute
@@ -1457,6 +1534,7 @@ export interface RootRouteChildren {
   ShopSlugRoute: typeof ShopSlugRoute
   UIdRoute: typeof UIdRouteWithChildren
   VerifyPrescriptionTokenRoute: typeof VerifyPrescriptionTokenRoute
+  BlogIndexRoute: typeof BlogIndexRoute
   ApiPublicHl7IngestRoute: typeof ApiPublicHl7IngestRoute
   ApiPublicHooksInventoryExpiryScanRoute: typeof ApiPublicHooksInventoryExpiryScanRoute
   ApiPublicHooksSmsRemindersRoute: typeof ApiPublicHooksSmsRemindersRoute
@@ -1485,11 +1563,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupplierSignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup': {
       id: '/signup'
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rss.xml': {
+      id: '/rss.xml'
+      path: '/rss.xml'
+      fullPath: '/rss.xml'
+      preLoaderRoute: typeof RssDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -1504,6 +1596,13 @@ declare module '@tanstack/react-router' {
       path: '/pricing'
       fullPath: '/pricing'
       preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/press': {
+      id: '/press'
+      path: '/press'
+      fullPath: '/press'
+      preLoaderRoute: typeof PressRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mfa-challenge': {
@@ -1525,6 +1624,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -1560,6 +1666,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verify-prescription/$token': {
@@ -1637,6 +1750,13 @@ declare module '@tanstack/react-router' {
       path: '/book/$doctorId'
       fullPath: '/book/$doctorId'
       preLoaderRoute: typeof BookDoctorIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/wishlist': {
@@ -2485,13 +2605,18 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   CompareRoute: CompareRoute,
   ContactRoute: ContactRoute,
+  FaqRoute: FaqRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   MfaChallengeRoute: MfaChallengeRoute,
+  PressRoute: PressRoute,
   PricingRoute: PricingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  RssDotxmlRoute: RssDotxmlRoute,
   SignupRoute: SignupRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   SupplierSignupRoute: SupplierSignupRoute,
+  BlogSlugRoute: BlogSlugRoute,
   BookDoctorIdRoute: BookDoctorIdRoute,
   ClinicSlugRoute: ClinicSlugRoute,
   DisplaySlugRoute: DisplaySlugRoute,
@@ -2503,6 +2628,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShopSlugRoute: ShopSlugRoute,
   UIdRoute: UIdRouteWithChildren,
   VerifyPrescriptionTokenRoute: VerifyPrescriptionTokenRoute,
+  BlogIndexRoute: BlogIndexRoute,
   ApiPublicHl7IngestRoute: ApiPublicHl7IngestRoute,
   ApiPublicHooksInventoryExpiryScanRoute:
     ApiPublicHooksInventoryExpiryScanRoute,
