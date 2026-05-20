@@ -348,6 +348,75 @@ export function PrescriptionsTab({
         prescriptions={printGroup ?? []}
         patient={patient}
       />
+
+      <Dialog open={!!qrDialog} onOpenChange={(v) => !v && setQrDialog(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>QR de vérification</DialogTitle>
+            <DialogDescription>
+              Le pharmacien peut scanner ce code pour vérifier l'authenticité de l'ordonnance.
+            </DialogDescription>
+          </DialogHeader>
+          {qrDialog && (
+            <div className="flex flex-col items-center gap-3">
+              <img src={qrDialog.dataUrl} alt="QR code" className="rounded-md border" />
+              <p className="text-xs text-center text-muted-foreground break-all">
+                {qrDialog.url}
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  navigator.clipboard.writeText(qrDialog.url);
+                  toast.success("Lien copié");
+                }}
+              >
+                Copier le lien
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!revokeDialog}
+        onOpenChange={(v) => {
+          if (!v) {
+            setRevokeDialog(null);
+            setRevokeReason("");
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Révoquer l'ordonnance</DialogTitle>
+            <DialogDescription>
+              Cette action est irréversible. Le QR code ne sera plus valide.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label>Motif (obligatoire)</Label>
+            <Textarea
+              rows={3}
+              value={revokeReason}
+              onChange={(e) => setRevokeReason(e.target.value)}
+              placeholder="Ex: erreur de posologie, perte du document…"
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRevokeDialog(null)}>
+              Annuler
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={revokeReason.trim().length < 3}
+              onClick={handleRevoke}
+            >
+              Révoquer
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
