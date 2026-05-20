@@ -24,7 +24,7 @@ export const Route = createFileRoute("/api/public/results/$token/verify")({
         const { data: access } = await supabaseAdmin
           .from("lab_result_access")
           .select(
-            "id,sample_id,pin_hash,pin_attempts,locked_until,expires_at,revoked_at",
+            "id,sample_id,pin_hash,pin_attempts,locked_until,expires_at,revoked_at,view_count",
           )
           .eq("access_token", token)
           .maybeSingle();
