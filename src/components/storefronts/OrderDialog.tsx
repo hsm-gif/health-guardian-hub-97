@@ -48,9 +48,10 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
     service_location: "",
     notes: "",
     payment_method: (storefront.payment_methods[0] ?? "on_site") as
-      | "on_site" | "bank_transfer" | "stripe",
+      | "on_site" | "bank_transfer" | "stripe" | "satim_cib" | "edahabia",
     payment_proof_path: "",
   });
+  const payIntent = useServerFn(createPaymentIntent);
 
   const upd = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
