@@ -1,13 +1,17 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Loader2, ShoppingCart, Store, Package, Search } from "lucide-react";
+import { Loader2, ShoppingCart, Store, Package, Search, Heart, GitCompare } from "lucide-react";
+import { useCompare } from "@/hooks/use-compare";
+import { CompareBar } from "@/components/shop/CompareBar";
+import { addToWishlist } from "@/lib/wishlist.functions";
 
 export const Route = createFileRoute("/shop/$slug")({
   component: ShopPage,
