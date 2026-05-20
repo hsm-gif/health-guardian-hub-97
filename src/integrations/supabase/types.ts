@@ -2829,12 +2829,54 @@ export type Database = {
           },
         ]
       }
+      message_attachments: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          message_id: string
+          mime: string
+          name: string
+          size_bytes: number
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind?: string
+          message_id: string
+          mime: string
+          name: string
+          size_bytes?: number
+          url: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          message_id?: string
+          mime?: string
+          name?: string
+          size_bytes?: number
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_attachments_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           attachments: Json
           body: string
           conversation_id: string
           created_at: string
+          encrypted_payload: Json | null
           id: string
           sender_id: string
         }
@@ -2843,6 +2885,7 @@ export type Database = {
           body: string
           conversation_id: string
           created_at?: string
+          encrypted_payload?: Json | null
           id?: string
           sender_id: string
         }
@@ -2851,6 +2894,7 @@ export type Database = {
           body?: string
           conversation_id?: string
           created_at?: string
+          encrypted_payload?: Json | null
           id?: string
           sender_id?: string
         }
@@ -5934,6 +5978,30 @@ export type Database = {
           source_text?: string
           target_lang?: string
           translated_text?: string
+        }
+        Relationships: []
+      }
+      user_e2e_keys: {
+        Row: {
+          algorithm: string
+          created_at: string
+          public_key: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          algorithm?: string
+          created_at?: string
+          public_key: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          algorithm?: string
+          created_at?: string
+          public_key?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
