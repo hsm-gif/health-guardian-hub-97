@@ -167,6 +167,41 @@ export type Database = {
           },
         ]
       }
+      ad_events: {
+        Row: {
+          ad_id: string
+          created_at: string
+          event_type: string
+          id: string
+          metadata: Json | null
+          user_id: string | null
+        }
+        Insert: {
+          ad_id: string
+          created_at?: string
+          event_type: string
+          id?: string
+          metadata?: Json | null
+          user_id?: string | null
+        }
+        Update: {
+          ad_id?: string
+          created_at?: string
+          event_type?: string
+          id?: string
+          metadata?: Json | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_events_ad_id_fkey"
+            columns: ["ad_id"]
+            isOneToOne: false
+            referencedRelation: "platform_ads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ad_impressions: {
         Row: {
           ad_id: string
@@ -1553,6 +1588,39 @@ export type Database = {
           },
         ]
       }
+      corpus_sources: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          language: string
+          license: string | null
+          name: string
+          publisher: string | null
+          url: string | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          language?: string
+          license?: string | null
+          name: string
+          publisher?: string | null
+          url?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          language?: string
+          license?: string | null
+          name?: string
+          publisher?: string | null
+          url?: string | null
+        }
+        Relationships: []
+      }
       cps_credentials: {
         Row: {
           certificate_pem: string | null
@@ -2301,6 +2369,45 @@ export type Database = {
           },
         ]
       }
+      kpi_daily: {
+        Row: {
+          arr_cents: number
+          churn_rate: number
+          computed_at: string
+          dau: number
+          day: string
+          ltv_cents: number
+          mau: number
+          mrr_cents: number
+          new_signups: number
+          wau: number
+        }
+        Insert: {
+          arr_cents?: number
+          churn_rate?: number
+          computed_at?: string
+          dau?: number
+          day: string
+          ltv_cents?: number
+          mau?: number
+          mrr_cents?: number
+          new_signups?: number
+          wau?: number
+        }
+        Update: {
+          arr_cents?: number
+          churn_rate?: number
+          computed_at?: string
+          dau?: number
+          day?: string
+          ltv_cents?: number
+          mau?: number
+          mrr_cents?: number
+          new_signups?: number
+          wau?: number
+        }
+        Relationships: []
+      }
       lab_analyzer_messages: {
         Row: {
           analyzer_id: string | null
@@ -2736,6 +2843,44 @@ export type Database = {
           system?: string
         }
         Relationships: []
+      }
+      medical_corpus_chunks: {
+        Row: {
+          citation: string | null
+          content: string
+          created_at: string
+          embedding: string | null
+          id: string
+          metadata: Json | null
+          source_id: string
+        }
+        Insert: {
+          citation?: string | null
+          content: string
+          created_at?: string
+          embedding?: string | null
+          id?: string
+          metadata?: Json | null
+          source_id: string
+        }
+        Update: {
+          citation?: string | null
+          content?: string
+          created_at?: string
+          embedding?: string | null
+          id?: string
+          metadata?: Json | null
+          source_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "medical_corpus_chunks_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "corpus_sources"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       medical_files: {
         Row: {
@@ -6061,6 +6206,68 @@ export type Database = {
           },
         ]
       }
+      tenant_sso_links: {
+        Row: {
+          active: boolean
+          created_at: string
+          domain: string
+          id: string
+          metadata_url: string
+          provider_name: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          domain: string
+          id?: string
+          metadata_url: string
+          provider_name?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          domain?: string
+          id?: string
+          metadata_url?: string
+          provider_name?: string
+        }
+        Relationships: []
+      }
+      ticket_messages: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          internal: boolean
+          ticket_id: string
+        }
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          internal?: boolean
+          ticket_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          internal?: boolean
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_messages_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       translation_cache: {
         Row: {
           created_at: string
@@ -6883,6 +7090,20 @@ export type Database = {
           _user_agent?: string
         }
         Returns: string
+      }
+      match_medical_chunks: {
+        Args: {
+          match_count?: number
+          match_threshold?: number
+          query_embedding: string
+        }
+        Returns: {
+          citation: string
+          content: string
+          id: string
+          similarity: number
+          source_id: string
+        }[]
       }
       recompute_inventory_quantity: {
         Args: { _inv: string }
