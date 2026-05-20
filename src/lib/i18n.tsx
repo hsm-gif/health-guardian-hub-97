@@ -580,6 +580,7 @@ const fr: Dict = {
   services: "Services",
   request_service: "Demander un service",
   service_clinic_visit: "Visite au cabinet",
+  service_teleconsultation: "Téléconsultation (visio)",
   service_home_visit: "Visite à domicile",
   service_sample_collection: "Prélèvement à domicile",
   service_ambulance_emergency: "Ambulance (urgence)",
