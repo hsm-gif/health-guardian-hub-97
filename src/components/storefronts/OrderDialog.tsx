@@ -15,6 +15,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { createStorefrontOrder } from "@/lib/storefronts.functions";
+import { createPaymentIntent } from "@/lib/payments.functions";
 
 type Props = {
   open: boolean;
