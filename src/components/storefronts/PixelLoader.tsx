@@ -22,12 +22,18 @@ function loadMeta(pixelId: string) {
     window.fbq("track", "PageView");
     return;
   }
+  type FbqStub = ((...args: unknown[]) => void) & {
+    callMethod?: (...args: unknown[]) => void;
+    queue: unknown[];
+    push: unknown;
+    loaded: boolean;
+    version: string;
+  };
   const n = function (...args: unknown[]) {
-    // @ts-expect-error fbq queue pattern
-    n.callMethod ? n.callMethod.apply(n, args) : n.queue!.push(args);
-  } as Window["fbq"] & { callMethod?: unknown; queue: unknown[]; push: unknown; loaded: boolean; version: string };
-  // @ts-expect-error fbq init
-  window.fbq = n;
+    if (n.callMethod) n.callMethod.apply(n, args);
+    else n.queue.push(args);
+  } as FbqStub;
+  window.fbq = n as unknown as Window["fbq"];
   if (!window._fbq) window._fbq = n;
   n.push = n;
   n.loaded = true;

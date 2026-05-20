@@ -65,12 +65,19 @@ export const Route = createFileRoute("/api/public/track/storefront-event")({
             user_agent_hash: await sha256Hex(ua),
           });
 
-          // Increment views_count for the storefront on first 'view' of session
+          // views_count increment best-effort via raw update
           if (body.event_type === "view") {
-            await supabaseAdmin.rpc("increment_storefront_views", { sf_id: body.storefront_id }).then(
-              () => undefined,
-              () => undefined,
-            );
+            const { data: cur } = await supabaseAdmin
+              .from("storefronts")
+              .select("views_count")
+              .eq("id", body.storefront_id)
+              .maybeSingle();
+            if (cur) {
+              await supabaseAdmin
+                .from("storefronts")
+                .update({ views_count: (cur.views_count ?? 0) + 1 })
+                .eq("id", body.storefront_id);
+            }
           }
 
           return new Response(JSON.stringify({ ok: true }), { headers: cors });

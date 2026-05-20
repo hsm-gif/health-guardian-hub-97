@@ -89,6 +89,7 @@ import { Route as AuthenticatedAdminCpsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAdminBillingCodesRouteImport } from './routes/_authenticated/admin.billing-codes'
 import { Route as AuthenticatedAdminAiSettingsRouteImport } from './routes/_authenticated/admin.ai-settings'
 import { Route as AuthenticatedAdminAdsRouteImport } from './routes/_authenticated/admin.ads'
+import { Route as ApiPublicTrackStorefrontEventRouteImport } from './routes/api/public/track/storefront-event'
 import { Route as ApiPublicRfqTokenRouteImport } from './routes/api/public/rfq/$token'
 import { Route as ApiPublicResultsTokenRouteImport } from './routes/api/public/results/$token'
 import { Route as ApiPublicHooksWaitlistExpireRouteImport } from './routes/api/public/hooks/waitlist-expire'
@@ -532,6 +533,12 @@ const AuthenticatedAdminAdsRoute = AuthenticatedAdminAdsRouteImport.update({
   path: '/admin/ads',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const ApiPublicTrackStorefrontEventRoute =
+  ApiPublicTrackStorefrontEventRouteImport.update({
+    id: '/api/public/track/storefront-event',
+    path: '/api/public/track/storefront-event',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicRfqTokenRoute = ApiPublicRfqTokenRouteImport.update({
   id: '/api/public/rfq/$token',
   path: '/api/public/rfq/$token',
@@ -687,6 +694,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
   '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
   '/api/public/rfq/$token': typeof ApiPublicRfqTokenRoute
+  '/api/public/track/storefront-event': typeof ApiPublicTrackStorefrontEventRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
@@ -780,6 +788,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
   '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
   '/api/public/rfq/$token': typeof ApiPublicRfqTokenRoute
+  '/api/public/track/storefront-event': typeof ApiPublicTrackStorefrontEventRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
@@ -875,6 +884,7 @@ export interface FileRoutesById {
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
   '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
   '/api/public/rfq/$token': typeof ApiPublicRfqTokenRoute
+  '/api/public/track/storefront-event': typeof ApiPublicTrackStorefrontEventRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
@@ -970,6 +980,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/waitlist-expire'
     | '/api/public/results/$token'
     | '/api/public/rfq/$token'
+    | '/api/public/track/storefront-event'
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
@@ -1063,6 +1074,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/waitlist-expire'
     | '/api/public/results/$token'
     | '/api/public/rfq/$token'
+    | '/api/public/track/storefront-event'
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
@@ -1157,6 +1169,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/waitlist-expire'
     | '/api/public/results/$token'
     | '/api/public/rfq/$token'
+    | '/api/public/track/storefront-event'
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
@@ -1194,6 +1207,7 @@ export interface RootRouteChildren {
   ApiPublicHooksWaitlistExpireRoute: typeof ApiPublicHooksWaitlistExpireRoute
   ApiPublicResultsTokenRoute: typeof ApiPublicResultsTokenRouteWithChildren
   ApiPublicRfqTokenRoute: typeof ApiPublicRfqTokenRoute
+  ApiPublicTrackStorefrontEventRoute: typeof ApiPublicTrackStorefrontEventRoute
   ApiPublicFhirPatientIdRoute: typeof ApiPublicFhirPatientIdRoute
   ApiPublicLabAstmResultsRoute: typeof ApiPublicLabAstmResultsRoute
   ApiPublicLabHl7ResultsRoute: typeof ApiPublicLabHl7ResultsRoute
@@ -1761,6 +1775,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAdsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/api/public/track/storefront-event': {
+      id: '/api/public/track/storefront-event'
+      path: '/api/public/track/storefront-event'
+      fullPath: '/api/public/track/storefront-event'
+      preLoaderRoute: typeof ApiPublicTrackStorefrontEventRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/rfq/$token': {
       id: '/api/public/rfq/$token'
       path: '/api/public/rfq/$token'
@@ -2041,6 +2062,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksWaitlistExpireRoute: ApiPublicHooksWaitlistExpireRoute,
   ApiPublicResultsTokenRoute: ApiPublicResultsTokenRouteWithChildren,
   ApiPublicRfqTokenRoute: ApiPublicRfqTokenRoute,
+  ApiPublicTrackStorefrontEventRoute: ApiPublicTrackStorefrontEventRoute,
   ApiPublicFhirPatientIdRoute: ApiPublicFhirPatientIdRoute,
   ApiPublicLabAstmResultsRoute: ApiPublicLabAstmResultsRoute,
   ApiPublicLabHl7ResultsRoute: ApiPublicLabHl7ResultsRoute,
