@@ -98,6 +98,7 @@ import { Route as ApiPublicHooksSmsRemindersRouteImport } from './routes/api/pub
 import { Route as ApiPublicHooksInventoryExpiryScanRouteImport } from './routes/api/public/hooks/inventory-expiry-scan'
 import { Route as ApiPublicHl7IngestRouteImport } from './routes/api/public/hl7/ingest'
 import { Route as AuthenticatedStorefrontsIdEditRouteImport } from './routes/_authenticated/storefronts_.$id.edit'
+import { Route as AuthenticatedStorefrontsIdAnalyticsRouteImport } from './routes/_authenticated/storefronts_.$id.analytics'
 import { Route as ApiPublicResultsTokenVerifyRouteImport } from './routes/api/public/results/$token/verify'
 import { Route as ApiPublicLabHl7ResultsRouteImport } from './routes/api/public/lab/hl7/results'
 import { Route as ApiPublicLabAstmResultsRouteImport } from './routes/api/public/lab/astm/results'
@@ -584,6 +585,12 @@ const AuthenticatedStorefrontsIdEditRoute =
     path: '/storefronts/$id/edit',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedStorefrontsIdAnalyticsRoute =
+  AuthenticatedStorefrontsIdAnalyticsRouteImport.update({
+    id: '/storefronts_/$id/analytics',
+    path: '/storefronts/$id/analytics',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const ApiPublicResultsTokenVerifyRoute =
   ApiPublicResultsTokenVerifyRouteImport.update({
     id: '/verify',
@@ -686,6 +693,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/lab/': typeof AuthenticatedLabIndexRoute
   '/shop/': typeof AuthenticatedShopIndexRoute
+  '/storefronts/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
   '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
@@ -780,6 +788,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/lab': typeof AuthenticatedLabIndexRoute
   '/shop': typeof AuthenticatedShopIndexRoute
+  '/storefronts/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
   '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
@@ -876,6 +885,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/lab/': typeof AuthenticatedLabIndexRoute
   '/_authenticated/shop/': typeof AuthenticatedShopIndexRoute
+  '/_authenticated/storefronts_/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/_authenticated/storefronts_/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
   '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
@@ -972,6 +982,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/lab/'
     | '/shop/'
+    | '/storefronts/$id/analytics'
     | '/storefronts/$id/edit'
     | '/api/public/hl7/ingest'
     | '/api/public/hooks/inventory-expiry-scan'
@@ -1066,6 +1077,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/lab'
     | '/shop'
+    | '/storefronts/$id/analytics'
     | '/storefronts/$id/edit'
     | '/api/public/hl7/ingest'
     | '/api/public/hooks/inventory-expiry-scan'
@@ -1161,6 +1173,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/'
     | '/_authenticated/lab/'
     | '/_authenticated/shop/'
+    | '/_authenticated/storefronts_/$id/analytics'
     | '/_authenticated/storefronts_/$id/edit'
     | '/api/public/hl7/ingest'
     | '/api/public/hooks/inventory-expiry-scan'
@@ -1838,6 +1851,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStorefrontsIdEditRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/storefronts_/$id/analytics': {
+      id: '/_authenticated/storefronts_/$id/analytics'
+      path: '/storefronts/$id/analytics'
+      fullPath: '/storefronts/$id/analytics'
+      preLoaderRoute: typeof AuthenticatedStorefrontsIdAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/api/public/results/$token/verify': {
       id: '/api/public/results/$token/verify'
       path: '/verify'
@@ -1939,6 +1959,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedLabIndexRoute: typeof AuthenticatedLabIndexRoute
   AuthenticatedShopIndexRoute: typeof AuthenticatedShopIndexRoute
+  AuthenticatedStorefrontsIdAnalyticsRoute: typeof AuthenticatedStorefrontsIdAnalyticsRoute
   AuthenticatedStorefrontsIdEditRoute: typeof AuthenticatedStorefrontsIdEditRoute
 }
 
@@ -1999,6 +2020,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedLabIndexRoute: AuthenticatedLabIndexRoute,
   AuthenticatedShopIndexRoute: AuthenticatedShopIndexRoute,
+  AuthenticatedStorefrontsIdAnalyticsRoute:
+    AuthenticatedStorefrontsIdAnalyticsRoute,
   AuthenticatedStorefrontsIdEditRoute: AuthenticatedStorefrontsIdEditRoute,
 }
 
