@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,14 +9,19 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Loader2, IdCard } from "lucide-react";
-import { getMyCpsCard, registerCpsCard } from "@/lib/cps.functions";
+import { Loader2, IdCard, Upload, ScanText } from "lucide-react";
+import { getMyCpsCard, registerCpsCard, ocrCpsDocument } from "@/lib/cps.functions";
 
 export function CpsCardSection() {
   const fetchCard = useServerFn(getMyCpsCard);
   const submitCard = useServerFn(registerCpsCard);
+  const ocrDoc = useServerFn(ocrCpsDocument);
+  const fileRef = useRef<HTMLInputElement>(null);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [ocring, setOcring] = useState(false);
   const [card, setCard] = useState<any>(null);
   const [form, setForm] = useState({
     rpps: "",
@@ -24,6 +30,7 @@ export function CpsCardSection() {
     valid_from: "",
     valid_to: "",
     certificate_pem: "",
+    document_path: "",
   });
 
   const load = async () => {
@@ -39,6 +46,7 @@ export function CpsCardSection() {
           valid_from: data.valid_from ?? "",
           valid_to: data.valid_to ?? "",
           certificate_pem: data.certificate_pem ?? "",
+          document_path: data.document_path ?? "",
         });
       }
     } catch (e: any) {
@@ -50,6 +58,47 @@ export function CpsCardSection() {
   useEffect(() => {
     load();
   }, []);
+
+  const handleUpload = async (file: File) => {
+    setUploading(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Non authentifié");
+      const ext = file.name.split(".").pop() ?? "jpg";
+      const path = `cps/${user.id}/card-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage
+        .from("verification-docs")
+        .upload(path, file, { upsert: true });
+      if (error) throw error;
+      setForm((f) => ({ ...f, document_path: path }));
+      toast.success("Scan téléversé");
+    } catch (e: any) {
+      toast.error(e.message);
+    }
+    setUploading(false);
+  };
+
+  const runOcr = async () => {
+    if (!form.document_path) return;
+    setOcring(true);
+    try {
+      const ocr = await ocrDoc({ data: { document_path: form.document_path } });
+      setForm((f) => ({
+        ...f,
+        rpps: ocr.extracted_rpps && /^\d{11}$/.test(ocr.extracted_rpps) ? ocr.extracted_rpps : f.rpps,
+        cps_serial: ocr.extracted_serial ?? f.cps_serial,
+        issuer: ocr.extracted_issuer ?? f.issuer,
+        valid_from: ocr.extracted_valid_from ?? f.valid_from,
+        valid_to: ocr.extracted_valid_to ?? f.valid_to,
+      }));
+      toast.success(
+        `OCR effectué (confiance ${Math.round((ocr.confidence ?? 0) * 100)}%)`,
+      );
+    } catch (e: any) {
+      toast.error(e.message);
+    }
+    setOcring(false);
+  };
 
   const submit = async () => {
     setSaving(true);
@@ -74,6 +123,9 @@ export function CpsCardSection() {
   };
 
   const editable = !card || card.status === "pending" || card.status === "rejected";
+  const expiresAt = card?.expires_at ? new Date(card.expires_at) : null;
+  const expiresSoon =
+    expiresAt && expiresAt.getTime() - Date.now() < 30 * 86400_000;
 
   return (
     <Card>
@@ -83,9 +135,8 @@ export function CpsCardSection() {
           Carte Professionnelle de Santé (CPS)
         </CardTitle>
         <CardDescription>
-          Enregistrez votre numéro RPPS et les références de votre carte CPS pour
-          renforcer l'authentification professionnelle et la signature électronique des
-          prescriptions.
+          Enregistrez votre carte CPS et téléversez un scan : l'OCR pré-remplit le
+          formulaire. La validation est annuelle.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -96,22 +147,21 @@ export function CpsCardSection() {
         ) : (
           <>
             {card && (
-              <div className="flex items-center gap-2 text-sm">
+              <div className="flex items-center gap-2 text-sm flex-wrap">
                 <span className="text-muted-foreground">Statut :</span>
                 {statusBadge(card.status)}
-                {card.verified_at && (
-                  <span className="text-xs text-muted-foreground">
-                    le {new Date(card.verified_at).toLocaleDateString("fr-FR")}
-                  </span>
+                {expiresAt && (
+                  <Badge variant={expiresSoon ? "destructive" : "outline"}>
+                    Expire le {expiresAt.toLocaleDateString("fr-FR")}
+                  </Badge>
                 )}
               </div>
             )}
-            {card?.status === "verified" && (
-              <Alert>
-                <AlertTitle>CPS vérifiée</AlertTitle>
+            {card?.status === "verified" && expiresSoon && (
+              <Alert variant="destructive">
+                <AlertTitle>Recertification annuelle bientôt requise</AlertTitle>
                 <AlertDescription>
-                  Votre carte est validée. Contactez un administrateur pour toute mise à
-                  jour.
+                  Renouvelez votre CPS avant la date d'expiration.
                 </AlertDescription>
               </Alert>
             )}
@@ -121,6 +171,67 @@ export function CpsCardSection() {
                 <AlertDescription>{card.verification_notes}</AlertDescription>
               </Alert>
             )}
+
+            {/* Upload + OCR */}
+            <div className="rounded-md border p-3 space-y-2 bg-muted/30">
+              <Label>Scan de la carte (recto)</Label>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*,application/pdf"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) handleUpload(f);
+                }}
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={uploading || !editable}
+                >
+                  {uploading ? (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <Upload className="h-4 w-4 mr-2" />
+                  )}
+                  Téléverser un scan
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={runOcr}
+                  disabled={!form.document_path || ocring || !editable}
+                >
+                  {ocring ? (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <ScanText className="h-4 w-4 mr-2" />
+                  )}
+                  Lancer l'OCR
+                </Button>
+                {form.document_path && (
+                  <span className="text-xs text-muted-foreground self-center">
+                    {form.document_path.split("/").pop()}
+                  </span>
+                )}
+              </div>
+              {card?.ocr_extracted && (
+                <details className="text-xs">
+                  <summary className="cursor-pointer text-muted-foreground">
+                    Résultat OCR (confiance{" "}
+                    {Math.round(((card.ocr_extracted as any).confidence ?? 0) * 100)}%)
+                  </summary>
+                  <pre className="mt-1 bg-background p-2 rounded overflow-x-auto">
+                    {JSON.stringify(card.ocr_extracted, null, 2)}
+                  </pre>
+                </details>
+              )}
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
@@ -182,7 +293,7 @@ export function CpsCardSection() {
               <Label htmlFor="pem">Certificat X.509 (PEM) — optionnel</Label>
               <Textarea
                 id="pem"
-                rows={5}
+                rows={4}
                 value={form.certificate_pem}
                 onChange={(e) => setForm({ ...form, certificate_pem: e.target.value })}
                 disabled={!editable}
