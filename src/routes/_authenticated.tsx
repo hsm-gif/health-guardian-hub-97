@@ -134,6 +134,21 @@ function AuthLayout() {
       return;
     }
 
+    // MFA obligatoire pour les pros
+    if (isPro && mfaState === "needs_challenge" && pathname !== "/mfa-challenge") {
+      navigate({ to: "/mfa-challenge" });
+      return;
+    }
+    if (
+      isPro &&
+      mfaState === "needs_enrollment" &&
+      pathname !== "/security" &&
+      pathname !== "/change-password"
+    ) {
+      navigate({ to: "/security" });
+      return;
+    }
+
     // Doctor not yet verified: restrict to verification + basic pages
     if (
       isDoctor &&
