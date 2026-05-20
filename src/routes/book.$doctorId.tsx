@@ -47,6 +47,7 @@ type DoctorInfo = {
 
 type ServiceType =
   | "clinic_visit"
+  | "teleconsultation"
   | "home_visit"
   | "sample_collection"
   | "ambulance_emergency"
@@ -54,6 +55,7 @@ type ServiceType =
 
 const SERVICE_OPTIONS: { value: ServiceType; icon: any }[] = [
   { value: "clinic_visit", icon: Stethoscope },
+  { value: "teleconsultation", icon: Video },
   { value: "home_visit", icon: Home },
   { value: "sample_collection", icon: FlaskConical },
   { value: "ambulance_emergency", icon: Ambulance },
