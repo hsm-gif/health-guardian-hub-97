@@ -486,6 +486,7 @@ const OrderSchema = z.object({
   notes: z.string().max(600).optional().nullable(),
   payment_method: z.enum(PAYMENT_METHODS),
   payment_proof_path: z.string().max(300).optional().nullable(),
+  promo_code: z.string().min(2).max(50).optional().nullable(),
 });
 
 export const createStorefrontOrder = createServerFn({ method: "POST" })
