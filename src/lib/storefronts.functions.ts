@@ -215,6 +215,16 @@ type StorefrontPublic = {
   seo: { meta_title?: string; meta_description?: string };
   status: string;
   featured: boolean;
+  meta_pixel_id?: string | null;
+  google_ads_id?: string | null;
+  google_ads_conversion_label?: string | null;
+  ga4_measurement_id?: string | null;
+  tracking_consent_mode?: "required" | "optional" | "disabled";
+};
+type StorefrontActiveExperiment = {
+  id: string;
+  name: string;
+  variants: Array<{ id: string; key: string; is_control: boolean; overrides: Record<string, unknown>; traffic_weight: number }>;
 };
 type StorefrontOwner = {
   id: string;
@@ -240,6 +250,7 @@ export const getStorefrontBySlug = createServerFn({ method: "POST" })
     storefront: StorefrontPublic | null;
     owner: StorefrontOwner | null;
     reviews: StorefrontReview[];
+    experiment: StorefrontActiveExperiment | null;
   }> => {
     const { data: row } = await supabaseAdmin
       .from("storefronts")
@@ -247,7 +258,7 @@ export const getStorefrontBySlug = createServerFn({ method: "POST" })
       .eq("slug", data.slug)
       .eq("status", "published")
       .maybeSingle();
-    if (!row) return { storefront: null, owner: null, reviews: [] };
+    if (!row) return { storefront: null, owner: null, reviews: [], experiment: null };
 
     const [{ data: owner }, { data: reviews }] = await Promise.all([
       supabaseAdmin
