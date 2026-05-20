@@ -2364,6 +2364,81 @@ export type Database = {
           },
         ]
       }
+      scribe_sessions: {
+        Row: {
+          applied_to_visit: boolean
+          audio_path: string | null
+          created_at: string
+          doctor_id: string
+          duration_seconds: number | null
+          error_message: string | null
+          icd10_codes: Json | null
+          id: string
+          patient_id: string
+          soap_assessment: string | null
+          soap_objective: string | null
+          soap_plan: string | null
+          soap_subjective: string | null
+          status: string
+          transcript: string | null
+          updated_at: string
+          visit_id: string | null
+        }
+        Insert: {
+          applied_to_visit?: boolean
+          audio_path?: string | null
+          created_at?: string
+          doctor_id: string
+          duration_seconds?: number | null
+          error_message?: string | null
+          icd10_codes?: Json | null
+          id?: string
+          patient_id: string
+          soap_assessment?: string | null
+          soap_objective?: string | null
+          soap_plan?: string | null
+          soap_subjective?: string | null
+          status?: string
+          transcript?: string | null
+          updated_at?: string
+          visit_id?: string | null
+        }
+        Update: {
+          applied_to_visit?: boolean
+          audio_path?: string | null
+          created_at?: string
+          doctor_id?: string
+          duration_seconds?: number | null
+          error_message?: string | null
+          icd10_codes?: Json | null
+          id?: string
+          patient_id?: string
+          soap_assessment?: string | null
+          soap_objective?: string | null
+          soap_plan?: string | null
+          soap_subjective?: string | null
+          status?: string
+          transcript?: string | null
+          updated_at?: string
+          visit_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scribe_sessions_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scribe_sessions_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_requests: {
         Row: {
           created_at: string
