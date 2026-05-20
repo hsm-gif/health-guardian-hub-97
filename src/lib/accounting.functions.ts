@@ -66,35 +66,40 @@ type Entry = {
 };
 
 async function buildEntries(supabase: any, clinicId: string, from: string, to: string, s: Settings) {
-  // Read invoices for the clinic in the period
-  const { data: invoices, error } = await supabase
-    .from("invoices")
-    .select("id, invoice_number, issued_at, total_amount, tax_amount, patient_name, status, paid_at, payment_method")
-    .eq("clinic_id", clinicId)
-    .gte("issued_at", from)
-    .lte("issued_at", to + "T23:59:59")
-    .order("issued_at");
-  if (error && !error.message.includes("does not exist")) throw new Error(error.message);
+  // Find doctor ids associated with this clinic
+  const { data: cd } = await supabase
+    .from("clinic_doctors").select("doctor_id").eq("clinic_id", clinicId);
+  const doctorIds = (cd ?? []).map((r: any) => r.doctor_id);
+  if (!doctorIds.length) return [];
 
+  // Use completed appointments as billable events
+  const { data: appts, error } = await supabase
+    .from("appointments")
+    .select("id, requested_at, estimated_price, patient_name, status, service_type")
+    .in("doctor_id", doctorIds)
+    .eq("status", "completed")
+    .gte("requested_at", from + "T00:00:00")
+    .lte("requested_at", to + "T23:59:59")
+    .order("requested_at");
+  if (error) throw new Error(error.message);
+
+  const vatRate = Number(s.vat_rate_default ?? 0) / 100;
   const entries: Entry[] = [];
-  for (const inv of invoices ?? []) {
-    const date = (inv.issued_at as string).slice(0, 10);
-    const total = Number(inv.total_amount ?? 0);
-    const tax = Number(inv.tax_amount ?? 0);
+  for (const a of appts ?? []) {
+    const total = Number(a.estimated_price ?? 0);
+    if (!total) continue;
+    const date = (a.requested_at as string).slice(0, 10);
+    const tax = vatRate > 0 ? Math.round((total - total / (1 + vatRate)) * 100) / 100 : 0;
     const ht = total - tax;
-    const label = `FACT ${inv.invoice_number ?? inv.id.slice(0, 8)} ${inv.patient_name ?? ""}`.trim();
-    const ref = inv.invoice_number ?? inv.id.slice(0, 8);
-    // Sale: customer debit, sales credit (+vat credit if any)
+    const ref = a.id.slice(0, 8).toUpperCase();
+    const label = `CONS ${ref} ${a.patient_name ?? ""}`.trim();
+    // Sale
     entries.push({ date, journal: s.journal_code_sales, account: s.account_customer, label, debit: total, credit: 0, ref });
     entries.push({ date, journal: s.journal_code_sales, account: s.account_sales, label, debit: 0, credit: ht, ref });
     if (tax > 0) entries.push({ date, journal: s.journal_code_sales, account: s.account_vat, label, debit: 0, credit: tax, ref });
-    // Payment if paid
-    if (inv.paid_at) {
-      const pdate = (inv.paid_at as string).slice(0, 10);
-      const cashAcct = inv.payment_method === "bank" || inv.payment_method === "card" ? s.account_bank : s.account_cash;
-      entries.push({ date: pdate, journal: s.journal_code_cash, account: cashAcct, label: `REGL ${ref}`, debit: total, credit: 0, ref });
-      entries.push({ date: pdate, journal: s.journal_code_cash, account: s.account_customer, label: `REGL ${ref}`, debit: 0, credit: total, ref });
-    }
+    // Payment (assume cash settled same day for completed consultations)
+    entries.push({ date, journal: s.journal_code_cash, account: s.account_cash, label: `REGL ${ref}`, debit: total, credit: 0, ref });
+    entries.push({ date, journal: s.journal_code_cash, account: s.account_customer, label: `REGL ${ref}`, debit: 0, credit: total, ref });
   }
   return entries;
 }
