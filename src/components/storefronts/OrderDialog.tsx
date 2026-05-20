@@ -228,7 +228,10 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
                 )}
                 {storefront.payment_methods.includes("edahabia") && (
                   <SelectItem value="edahabia">Edahabia (Algérie Poste)</SelectItem>
-                )}
+              </SelectContent>
+            </Select>
+          </div>
+
 
           {form.payment_method === "bank_transfer" && (
             <div className="space-y-2 rounded border bg-muted/50 p-3 text-sm">
