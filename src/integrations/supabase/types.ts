@@ -2908,6 +2908,42 @@ export type Database = {
           },
         ]
       }
+      moderation_decisions: {
+        Row: {
+          action: string
+          automated: boolean
+          categories: Json | null
+          created_at: string
+          decided_by: string | null
+          id: string
+          target_id: string
+          target_type: string
+          toxicity_score: number | null
+        }
+        Insert: {
+          action?: string
+          automated?: boolean
+          categories?: Json | null
+          created_at?: string
+          decided_by?: string | null
+          id?: string
+          target_id: string
+          target_type: string
+          toxicity_score?: number | null
+        }
+        Update: {
+          action?: string
+          automated?: boolean
+          categories?: Json | null
+          created_at?: string
+          decided_by?: string | null
+          id?: string
+          target_id?: string
+          target_type?: string
+          toxicity_score?: number | null
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           body: string | null
@@ -3469,6 +3505,44 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "post_reactions_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "social_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      post_reports: {
+        Row: {
+          created_at: string
+          details: string | null
+          id: string
+          post_id: string
+          reason: string
+          reporter_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          post_id: string
+          reason: string
+          reporter_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          post_id?: string
+          reason?: string
+          reporter_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_reports_post_id_fkey"
             columns: ["post_id"]
             isOneToOne: false
             referencedRelation: "social_posts"
@@ -4656,6 +4730,7 @@ export type Database = {
           author_id: string
           content: string
           created_at: string
+          hashtags: string[] | null
           id: string
           image_url: string | null
           is_anonymous: boolean
@@ -4672,6 +4747,7 @@ export type Database = {
           author_id: string
           content: string
           created_at?: string
+          hashtags?: string[] | null
           id?: string
           image_url?: string | null
           is_anonymous?: boolean
@@ -4688,6 +4764,7 @@ export type Database = {
           author_id?: string
           content?: string
           created_at?: string
+          hashtags?: string[] | null
           id?: string
           image_url?: string | null
           is_anonymous?: boolean
