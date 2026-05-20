@@ -733,6 +733,60 @@ export type Database = {
         }
         Relationships: []
       }
+      blog_posts: {
+        Row: {
+          author_id: string | null
+          content_md: string
+          cover_url: string | null
+          created_at: string
+          excerpt: string | null
+          id: string
+          published_at: string | null
+          reading_minutes: number
+          seo_description: string | null
+          seo_title: string | null
+          slug: string
+          status: string
+          tags: string[]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author_id?: string | null
+          content_md?: string
+          cover_url?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          published_at?: string | null
+          reading_minutes?: number
+          seo_description?: string | null
+          seo_title?: string | null
+          slug: string
+          status?: string
+          tags?: string[]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          content_md?: string
+          cover_url?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          published_at?: string | null
+          reading_minutes?: number
+          seo_description?: string | null
+          seo_title?: string | null
+          slug?: string
+          status?: string
+          tags?: string[]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       calendar_links: {
         Row: {
           access_token_encrypted: string | null
@@ -1756,6 +1810,39 @@ export type Database = {
           mechanism?: string | null
           severity?: string
           source?: string | null
+        }
+        Relationships: []
+      }
+      faq_entries: {
+        Row: {
+          answer_md: string
+          category: string | null
+          created_at: string
+          id: string
+          position: number
+          published: boolean
+          question: string
+          updated_at: string
+        }
+        Insert: {
+          answer_md: string
+          category?: string | null
+          created_at?: string
+          id?: string
+          position?: number
+          published?: boolean
+          question: string
+          updated_at?: string
+        }
+        Update: {
+          answer_md?: string
+          category?: string | null
+          created_at?: string
+          id?: string
+          position?: number
+          published?: boolean
+          question?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -5816,6 +5903,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      translation_cache: {
+        Row: {
+          created_at: string
+          id: string
+          model: string
+          source_hash: string
+          source_lang: string
+          source_text: string
+          target_lang: string
+          translated_text: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          model?: string
+          source_hash: string
+          source_lang: string
+          source_text: string
+          target_lang: string
+          translated_text: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          model?: string
+          source_hash?: string
+          source_lang?: string
+          source_text?: string
+          target_lang?: string
+          translated_text?: string
+        }
+        Relationships: []
       }
       user_interest_profile: {
         Row: {
