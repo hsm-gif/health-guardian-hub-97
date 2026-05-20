@@ -87,29 +87,23 @@ export async function authenticateApiKey(
   if (requiredScope && !scopes.includes(requiredScope) && !scopes.includes("write") && !scopes.includes("read")) {
     return { error: `Missing scope: ${requiredScope}`, status: 403 };
   }
-  // Rate-limit: increment current minute bucket
+  // Rate-limit: increment current minute bucket (manual upsert)
   const minuteBucket = new Date(Math.floor(Date.now() / 60000) * 60000).toISOString();
-  await supabaseAdmin.rpc("upsert_api_key_usage", { _key: key.id, _bucket: minuteBucket }).then(
-    () => undefined,
-    async () => {
-      // Fallback: manual upsert (function may not exist yet)
-      const { data: existing } = await supabaseAdmin
-        .from("api_key_usage")
-        .select("count")
-        .eq("api_key_id", key.id)
-        .eq("minute_bucket", minuteBucket)
-        .maybeSingle();
-      if (existing) {
-        await supabaseAdmin
-          .from("api_key_usage")
-          .update({ count: existing.count + 1 })
-          .eq("api_key_id", key.id)
-          .eq("minute_bucket", minuteBucket);
-      } else {
-        await supabaseAdmin.from("api_key_usage").insert({ api_key_id: key.id, minute_bucket: minuteBucket, count: 1 });
-      }
-    },
-  );
+  const { data: existing } = await supabaseAdmin
+    .from("api_key_usage")
+    .select("count")
+    .eq("api_key_id", key.id)
+    .eq("minute_bucket", minuteBucket)
+    .maybeSingle();
+  if (existing) {
+    await supabaseAdmin
+      .from("api_key_usage")
+      .update({ count: existing.count + 1 })
+      .eq("api_key_id", key.id)
+      .eq("minute_bucket", minuteBucket);
+  } else {
+    await supabaseAdmin.from("api_key_usage").insert({ api_key_id: key.id, minute_bucket: minuteBucket, count: 1 });
+  }
   const { data: usage } = await supabaseAdmin
     .from("api_key_usage")
     .select("count")
