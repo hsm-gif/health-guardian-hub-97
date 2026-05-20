@@ -238,6 +238,8 @@ function AuthLayout() {
     pathname,
     navigate,
     verificationStatus,
+    mfaState,
+    isPro,
   ]);
 
   if (loading || !user) {
