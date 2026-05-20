@@ -6,7 +6,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export const generateAccountingExport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({
-    clinic_id: z.string().uuid().optional(),
+    clinic_id: z.string().uuid(),
     format: z.enum(["fec", "sage_pnm", "ciel_ximport"]),
     period_start: z.string(), period_end: z.string(),
   }).parse(i))
@@ -28,7 +28,7 @@ export const generateAccountingExport = createServerFn({ method: "POST" })
       content = rows.map((r: any) => `1${String(r.created_at).slice(0,10).replace(/-/g,"")}VE 411000      ${(r.amount_total/100).toFixed(2).padStart(13)} D${(r.invoice_number ?? r.id)}`).join("\n");
     }
     const { data: rec, error } = await context.supabase.from("accounting_exports").insert({
-      clinic_id: data.clinic_id ?? null,
+      clinic_id: data.clinic_id,
       exported_by: context.userId,
       format: data.format,
       period_start: data.period_start, period_end: data.period_end,

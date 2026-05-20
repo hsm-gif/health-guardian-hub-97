@@ -85,11 +85,13 @@ import { Route as AuthenticatedClinicAnalyticsRouteImport } from './routes/_auth
 import { Route as AuthenticatedClinicAccountingExportRouteImport } from './routes/_authenticated/clinic.accounting-export'
 import { Route as AuthenticatedClinicAccountingRouteImport } from './routes/_authenticated/clinic.accounting'
 import { Route as AuthenticatedAdsMineRouteImport } from './routes/_authenticated/ads.mine'
+import { Route as AuthenticatedAdsAnalyticsRouteImport } from './routes/_authenticated/ads.analytics'
 import { Route as AuthenticatedAdminWebhooksRouteImport } from './routes/_authenticated/admin.webhooks'
 import { Route as AuthenticatedAdminVerificationsRouteImport } from './routes/_authenticated/admin.verifications'
 import { Route as AuthenticatedAdminSuppliersRouteImport } from './routes/_authenticated/admin.suppliers'
 import { Route as AuthenticatedAdminSsoRouteImport } from './routes/_authenticated/admin.sso'
 import { Route as AuthenticatedAdminSmsRouteImport } from './routes/_authenticated/admin.sms'
+import { Route as AuthenticatedAdminRagRouteImport } from './routes/_authenticated/admin.rag'
 import { Route as AuthenticatedAdminPromoCodesRouteImport } from './routes/_authenticated/admin.promo-codes'
 import { Route as AuthenticatedAdminPricingRouteImport } from './routes/_authenticated/admin.pricing'
 import { Route as AuthenticatedAdminPlansRouteImport } from './routes/_authenticated/admin.plans'
@@ -538,6 +540,12 @@ const AuthenticatedAdsMineRoute = AuthenticatedAdsMineRouteImport.update({
   path: '/ads/mine',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAdsAnalyticsRoute =
+  AuthenticatedAdsAnalyticsRouteImport.update({
+    id: '/ads/analytics',
+    path: '/ads/analytics',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminWebhooksRoute =
   AuthenticatedAdminWebhooksRouteImport.update({
     id: '/admin/webhooks',
@@ -564,6 +572,11 @@ const AuthenticatedAdminSsoRoute = AuthenticatedAdminSsoRouteImport.update({
 const AuthenticatedAdminSmsRoute = AuthenticatedAdminSmsRouteImport.update({
   id: '/admin/sms',
   path: '/admin/sms',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedAdminRagRoute = AuthenticatedAdminRagRouteImport.update({
+  id: '/admin/rag',
+  path: '/admin/rag',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedAdminPromoCodesRoute =
@@ -882,11 +895,13 @@ export interface FileRoutesByFullPath {
   '/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
+  '/admin/rag': typeof AuthenticatedAdminRagRoute
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/admin/sso': typeof AuthenticatedAdminSsoRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/admin/verifications': typeof AuthenticatedAdminVerificationsRoute
   '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
+  '/ads/analytics': typeof AuthenticatedAdsAnalyticsRoute
   '/ads/mine': typeof AuthenticatedAdsMineRoute
   '/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
   '/clinic/accounting-export': typeof AuthenticatedClinicAccountingExportRoute
@@ -1008,11 +1023,13 @@ export interface FileRoutesByTo {
   '/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
+  '/admin/rag': typeof AuthenticatedAdminRagRoute
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/admin/sso': typeof AuthenticatedAdminSsoRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/admin/verifications': typeof AuthenticatedAdminVerificationsRoute
   '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
+  '/ads/analytics': typeof AuthenticatedAdsAnalyticsRoute
   '/ads/mine': typeof AuthenticatedAdsMineRoute
   '/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
   '/clinic/accounting-export': typeof AuthenticatedClinicAccountingExportRoute
@@ -1136,11 +1153,13 @@ export interface FileRoutesById {
   '/_authenticated/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/_authenticated/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/_authenticated/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
+  '/_authenticated/admin/rag': typeof AuthenticatedAdminRagRoute
   '/_authenticated/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/_authenticated/admin/sso': typeof AuthenticatedAdminSsoRoute
   '/_authenticated/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
   '/_authenticated/admin/verifications': typeof AuthenticatedAdminVerificationsRoute
   '/_authenticated/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
+  '/_authenticated/ads/analytics': typeof AuthenticatedAdsAnalyticsRoute
   '/_authenticated/ads/mine': typeof AuthenticatedAdsMineRoute
   '/_authenticated/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
   '/_authenticated/clinic/accounting-export': typeof AuthenticatedClinicAccountingExportRoute
@@ -1264,11 +1283,13 @@ export interface FileRouteTypes {
     | '/admin/plans'
     | '/admin/pricing'
     | '/admin/promo-codes'
+    | '/admin/rag'
     | '/admin/sms'
     | '/admin/sso'
     | '/admin/suppliers'
     | '/admin/verifications'
     | '/admin/webhooks'
+    | '/ads/analytics'
     | '/ads/mine'
     | '/clinic/accounting'
     | '/clinic/accounting-export'
@@ -1390,11 +1411,13 @@ export interface FileRouteTypes {
     | '/admin/plans'
     | '/admin/pricing'
     | '/admin/promo-codes'
+    | '/admin/rag'
     | '/admin/sms'
     | '/admin/sso'
     | '/admin/suppliers'
     | '/admin/verifications'
     | '/admin/webhooks'
+    | '/ads/analytics'
     | '/ads/mine'
     | '/clinic/accounting'
     | '/clinic/accounting-export'
@@ -1517,11 +1540,13 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/plans'
     | '/_authenticated/admin/pricing'
     | '/_authenticated/admin/promo-codes'
+    | '/_authenticated/admin/rag'
     | '/_authenticated/admin/sms'
     | '/_authenticated/admin/sso'
     | '/_authenticated/admin/suppliers'
     | '/_authenticated/admin/verifications'
     | '/_authenticated/admin/webhooks'
+    | '/_authenticated/ads/analytics'
     | '/_authenticated/ads/mine'
     | '/_authenticated/clinic/accounting'
     | '/_authenticated/clinic/accounting-export'
@@ -2162,6 +2187,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdsMineRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/ads/analytics': {
+      id: '/_authenticated/ads/analytics'
+      path: '/ads/analytics'
+      fullPath: '/ads/analytics'
+      preLoaderRoute: typeof AuthenticatedAdsAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/webhooks': {
       id: '/_authenticated/admin/webhooks'
       path: '/admin/webhooks'
@@ -2195,6 +2227,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/sms'
       fullPath: '/admin/sms'
       preLoaderRoute: typeof AuthenticatedAdminSmsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/admin/rag': {
+      id: '/_authenticated/admin/rag'
+      path: '/admin/rag'
+      fullPath: '/admin/rag'
+      preLoaderRoute: typeof AuthenticatedAdminRagRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/admin/promo-codes': {
@@ -2582,11 +2621,13 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminPlansRoute: typeof AuthenticatedAdminPlansRoute
   AuthenticatedAdminPricingRoute: typeof AuthenticatedAdminPricingRoute
   AuthenticatedAdminPromoCodesRoute: typeof AuthenticatedAdminPromoCodesRoute
+  AuthenticatedAdminRagRoute: typeof AuthenticatedAdminRagRoute
   AuthenticatedAdminSmsRoute: typeof AuthenticatedAdminSmsRoute
   AuthenticatedAdminSsoRoute: typeof AuthenticatedAdminSsoRoute
   AuthenticatedAdminSuppliersRoute: typeof AuthenticatedAdminSuppliersRoute
   AuthenticatedAdminVerificationsRoute: typeof AuthenticatedAdminVerificationsRoute
   AuthenticatedAdminWebhooksRoute: typeof AuthenticatedAdminWebhooksRoute
+  AuthenticatedAdsAnalyticsRoute: typeof AuthenticatedAdsAnalyticsRoute
   AuthenticatedAdsMineRoute: typeof AuthenticatedAdsMineRoute
   AuthenticatedClinicAccountingRoute: typeof AuthenticatedClinicAccountingRoute
   AuthenticatedClinicAccountingExportRoute: typeof AuthenticatedClinicAccountingExportRoute
@@ -2657,11 +2698,13 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminPlansRoute: AuthenticatedAdminPlansRoute,
   AuthenticatedAdminPricingRoute: AuthenticatedAdminPricingRoute,
   AuthenticatedAdminPromoCodesRoute: AuthenticatedAdminPromoCodesRoute,
+  AuthenticatedAdminRagRoute: AuthenticatedAdminRagRoute,
   AuthenticatedAdminSmsRoute: AuthenticatedAdminSmsRoute,
   AuthenticatedAdminSsoRoute: AuthenticatedAdminSsoRoute,
   AuthenticatedAdminSuppliersRoute: AuthenticatedAdminSuppliersRoute,
   AuthenticatedAdminVerificationsRoute: AuthenticatedAdminVerificationsRoute,
   AuthenticatedAdminWebhooksRoute: AuthenticatedAdminWebhooksRoute,
+  AuthenticatedAdsAnalyticsRoute: AuthenticatedAdsAnalyticsRoute,
   AuthenticatedAdsMineRoute: AuthenticatedAdsMineRoute,
   AuthenticatedClinicAccountingRoute: AuthenticatedClinicAccountingRoute,
   AuthenticatedClinicAccountingExportRoute:

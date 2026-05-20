@@ -11,12 +11,13 @@ export const Route = createFileRoute("/_authenticated/clinic/accounting-export")
 
 function AccExportPage() {
   const fn = useServerFn(generateAccountingExport);
+  const [clinicId, setClinicId] = useState("");
   const [from, setFrom] = useState(""); const [to, setTo] = useState("");
   const [format, setFormat] = useState<"fec" | "sage_pnm" | "ciel_ximport">("fec");
   const [result, setResult] = useState<string>("");
 
   const run = async () => {
-    const r = await fn({ data: { period_start: from, period_end: to, format } });
+    const r = await fn({ data: { clinic_id: clinicId, period_start: from, period_end: to, format } });
     setResult(r.content);
   };
   const download = () => {
@@ -31,6 +32,7 @@ function AccExportPage() {
     <div className="container mx-auto py-6 space-y-4 max-w-3xl">
       <h1 className="text-2xl font-semibold">Export comptabilité</h1>
       <Card className="p-4 space-y-3">
+        <Input placeholder="Clinic ID (UUID)" value={clinicId} onChange={(e) => setClinicId(e.target.value)} />
         <div className="grid grid-cols-2 gap-2">
           <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
           <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
