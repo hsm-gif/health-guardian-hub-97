@@ -13,7 +13,7 @@ export const Route = createFileRoute("/api/public/v1/orders")({
         const { data, error } = await supabaseAdmin
           .from("storefront_orders")
           .select("id, status, total, currency, created_at")
-          .eq("owner_user_id", auth.ownerId)
+          .eq("buyer_id", auth.ownerId)
           .order("created_at", { ascending: false })
           .limit(limit);
         if (error) return Response.json({ error: error.message }, { status: 500 });

@@ -29,7 +29,7 @@ function AdminApiKeys() {
 
   const load = async () => {
     setLoading(true);
-    try { setRows(await fetchList({})); } catch (e: any) { toast.error(e.message); }
+    try { const r = await fetchList({}); setRows(r.keys); } catch (e: any) { toast.error(e.message); }
     setLoading(false);
   };
   useEffect(() => { load(); }, []);

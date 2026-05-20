@@ -69,10 +69,11 @@ Réponds STRICTEMENT en JSON avec ce schéma:
     }
     const payload = await res.json();
     const text: string = payload?.choices?.[0]?.message?.content ?? "{}";
-    let extracted: Record<string, unknown> = {};
+    let extracted: Record<string, string | number | null> = {};
     try {
       const cleaned = text.replace(/```json|```/g, "").trim();
-      extracted = JSON.parse(cleaned);
+      const parsed = JSON.parse(cleaned);
+      extracted = parsed as Record<string, string | number | null>;
     } catch {
       extracted = { raw: text };
     }
@@ -106,8 +107,8 @@ export const matchOrdreMedecins = createServerFn({ method: "POST" })
     if (ordreNumber) {
       const { data: hit } = await supabaseAdmin
         .from("ordre_medecins_directory")
-        .select("id, last_name, first_name, specialty")
-        .eq("ordre_number", ordreNumber)
+        .select("id, last_name, first_name, speciality")
+        .eq("ordinal_number", ordreNumber)
         .maybeSingle();
       if (hit) {
         status = "matched";
