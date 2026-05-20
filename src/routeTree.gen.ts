@@ -31,6 +31,7 @@ import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as DisplaySlugRouteImport } from './routes/display.$slug'
 import { Route as ClinicSlugRouteImport } from './routes/clinic.$slug'
 import { Route as BookDoctorIdRouteImport } from './routes/book.$doctorId'
+import { Route as AuthenticatedWishlistRouteImport } from './routes/_authenticated/wishlist'
 import { Route as AuthenticatedVerificationRouteImport } from './routes/_authenticated/verification'
 import { Route as AuthenticatedTeleconsultationsRouteImport } from './routes/_authenticated/teleconsultations'
 import { Route as AuthenticatedSuppliersRouteImport } from './routes/_authenticated/suppliers'
@@ -208,6 +209,11 @@ const BookDoctorIdRoute = BookDoctorIdRouteImport.update({
   id: '/book/$doctorId',
   path: '/book/$doctorId',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedWishlistRoute = AuthenticatedWishlistRouteImport.update({
+  id: '/wishlist',
+  path: '/wishlist',
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedVerificationRoute =
   AuthenticatedVerificationRouteImport.update({
@@ -616,6 +622,7 @@ export interface FileRoutesByFullPath {
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/teleconsultations': typeof AuthenticatedTeleconsultationsRoute
   '/verification': typeof AuthenticatedVerificationRoute
+  '/wishlist': typeof AuthenticatedWishlistRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
@@ -707,6 +714,7 @@ export interface FileRoutesByTo {
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/teleconsultations': typeof AuthenticatedTeleconsultationsRoute
   '/verification': typeof AuthenticatedVerificationRoute
+  '/wishlist': typeof AuthenticatedWishlistRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
@@ -800,6 +808,7 @@ export interface FileRoutesById {
   '/_authenticated/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/_authenticated/teleconsultations': typeof AuthenticatedTeleconsultationsRoute
   '/_authenticated/verification': typeof AuthenticatedVerificationRoute
+  '/_authenticated/wishlist': typeof AuthenticatedWishlistRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
@@ -893,6 +902,7 @@ export interface FileRouteTypes {
     | '/suppliers'
     | '/teleconsultations'
     | '/verification'
+    | '/wishlist'
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
@@ -984,6 +994,7 @@ export interface FileRouteTypes {
     | '/suppliers'
     | '/teleconsultations'
     | '/verification'
+    | '/wishlist'
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
@@ -1076,6 +1087,7 @@ export interface FileRouteTypes {
     | '/_authenticated/suppliers'
     | '/_authenticated/teleconsultations'
     | '/_authenticated/verification'
+    | '/_authenticated/wishlist'
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
@@ -1329,6 +1341,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/book/$doctorId'
       preLoaderRoute: typeof BookDoctorIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/wishlist': {
+      id: '/_authenticated/wishlist'
+      path: '/wishlist'
+      fullPath: '/wishlist'
+      preLoaderRoute: typeof AuthenticatedWishlistRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/verification': {
       id: '/_authenticated/verification'
@@ -1842,6 +1861,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRouteWithChildren
   AuthenticatedTeleconsultationsRoute: typeof AuthenticatedTeleconsultationsRoute
   AuthenticatedVerificationRoute: typeof AuthenticatedVerificationRoute
+  AuthenticatedWishlistRoute: typeof AuthenticatedWishlistRoute
   AuthenticatedAdminAdsRoute: typeof AuthenticatedAdminAdsRoute
   AuthenticatedAdminAiSettingsRoute: typeof AuthenticatedAdminAiSettingsRoute
   AuthenticatedAdminBillingCodesRoute: typeof AuthenticatedAdminBillingCodesRoute
@@ -1900,6 +1920,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedSuppliersRoute: AuthenticatedSuppliersRouteWithChildren,
   AuthenticatedTeleconsultationsRoute: AuthenticatedTeleconsultationsRoute,
   AuthenticatedVerificationRoute: AuthenticatedVerificationRoute,
+  AuthenticatedWishlistRoute: AuthenticatedWishlistRoute,
   AuthenticatedAdminAdsRoute: AuthenticatedAdminAdsRoute,
   AuthenticatedAdminAiSettingsRoute: AuthenticatedAdminAiSettingsRoute,
   AuthenticatedAdminBillingCodesRoute: AuthenticatedAdminBillingCodesRoute,
