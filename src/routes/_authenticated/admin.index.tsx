@@ -14,6 +14,8 @@ import {
   Share2,
   IdCard,
   CreditCard,
+  KeyRound,
+  Webhook,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
@@ -35,6 +37,8 @@ const TILES = [
   { to: "/admin/fhir-partners", label: "FHIR / HL7", desc: "Partenaires interop & clés API", icon: Share2 },
   { to: "/admin/cps", label: "Cartes CPS", desc: "Vérification RPPS & cartes pros", icon: IdCard },
   { to: "/admin/payments", label: "Paiements", desc: "SATIM-CIB, Edahabia, Stripe & journal", icon: CreditCard },
+  { to: "/admin/api-keys", label: "Clés API", desc: "Tokens pour intégrations externes", icon: KeyRound },
+  { to: "/admin/webhooks", label: "Webhooks", desc: "Événements sortants & livraisons", icon: Webhook },
 ] as const;
 
 function AdminOverview() {
