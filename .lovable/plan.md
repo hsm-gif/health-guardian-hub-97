@@ -1,115 +1,89 @@
-# Plan — Combler les écarts opérationnels
+# Plan — Combler les écarts laboratoire
 
-Trois chantiers indépendants pour traiter les écarts identifiés : **planning multi-ressources**, **pointage du personnel**, **intégration comptable**.
-
-## Chantier A — Planning multi-ressources (salles × médecins × équipements)
-
-**Objectif** : permettre de réserver simultanément un médecin, une salle et un (ou plusieurs) équipement(s) sur un créneau, avec détection de conflit.
-
-### Modèle de données
-- `clinic_resources` — ressources réservables d'une clinique
-  - `clinic_id`, `kind` (`room` | `equipment`), `name`, `code`, `capacity`, `color`, `active`, `metadata jsonb`
-- `resource_bookings` — réservations atomiques
-  - `clinic_id`, `resource_id`, `appointment_id` (nullable), `doctor_id` (nullable), `starts_at`, `ends_at`, `purpose`, `notes`
-  - Contrainte d'exclusion `GIST` sur `(resource_id WITH =, tstzrange(starts_at, ends_at) WITH &&)` → pas de double booking
-- `appointment_resources` — pivot entre `appointments` et `clinic_resources` (un RDV peut consommer N ressources)
-- Extension d'`appointments` : pas de changement de schéma — on lie via `resource_bookings.appointment_id`
-- Trigger : à la création/MAJ d'un `appointment` qui exige une salle (selon `service_type`), créer/MAJ les `resource_bookings` correspondants
-
-### RLS
-- Lecture/écriture réservées aux membres de la clinique (`is_clinic_member`) avec niveau `staff+` pour réserver, `manager+` pour gérer le catalogue de ressources
-
-### Server functions (`src/lib/resources.functions.ts`)
-- `listResources(clinicId)`, `upsertResource`, `archiveResource`
-- `findAvailableSlots({ clinicId, doctorId, roomKind, equipmentIds, duration, window })` — calcul d'intersection des disponibilités
-- `bookResources({ appointmentId, resourceIds, starts_at, ends_at })` — atomique, attrape l'erreur d'exclusion → renvoie conflit
-
-### UI
-- Page `/clinic/resources` — CRUD du catalogue (salles, équipements) avec couleur et capacité
-- Page `/clinic/planning` — vue calendrier hebdomadaire **multi-ligne** (FullCalendar style "resourceTimeGrid", déjà disponible via `@fullcalendar/resource-timegrid` que l'on ajoutera) : une ligne par ressource, glisser-déposer pour réaffecter, badge de conflit en rouge
-- Dans le formulaire de prise de RDV : sélecteur de salle (filtré par `service_type`) + équipements optionnels, avec preview de disponibilité
+Trois chantiers indépendants, livrables séquentiellement. L'infra HL7 partenaires existe déjà (`/api/public/hl7/ingest`, `lab_samples`) — on l'étend pour les automates et on ajoute les deux nouveaux modules.
 
 ---
 
-## Chantier B — Pointage du personnel (time tracking)
+## Chantier 1 — Connexion automates (HL7 v2 + ASTM E1381/E1394)
 
-**Objectif** : permettre aux membres d'une clinique (médecin, secrétaire, infirmier) de pointer entrée/sortie + pauses, exporter les heures pour la paie.
+**Objectif** : recevoir automatiquement les résultats d'analyses depuis les automates de paillasse (Sysmex, Roche Cobas, Beckman, etc.) et les rattacher au bon échantillon via le `sample_code` (code-barres tube).
 
-### Modèle de données
-- `staff_shifts` — plages planifiées
-  - `clinic_id`, `user_id`, `starts_at`, `ends_at`, `role`, `notes`
-- `staff_time_entries` — pointages réels
-  - `clinic_id`, `user_id`, `shift_id` (nullable), `clock_in`, `clock_out` (nullable), `break_minutes`, `source` (`web` | `kiosk` | `manual`), `ip`, `geo jsonb` (optionnel), `note`
-- `staff_leave_requests` — congés/absences (vacances, maladie, RTT)
-  - `clinic_id`, `user_id`, `kind`, `starts_at`, `ends_at`, `status` (`pending`|`approved`|`rejected`), `decided_by`, `decided_at`, `reason`
-- Vue `v_staff_hours_monthly` — agrégat heures travaillées / pause / heures sup par mois et par utilisateur (utilisée pour l'export comptable)
+### Base de données
+- `lab_analyzers` : automates déclarés (nom, modèle, protocole `hl7|astm`, clé API, IP autorisée, actif).
+- `lab_results` : résultats unitaires rattachés à `lab_samples` (analyte LOINC, valeur, unité, intervalle ref, flag H/L/N, statut `preliminary|final|corrected`, validé par, validé le).
+- `lab_analyzer_messages` : journal brut (raw payload, parsed JSON, status, erreur) pour audit + replay.
 
-### RLS
-- Chaque membre voit/édite **ses propres** pointages et demandes de congés
-- Les `manager+` voient tous les pointages de leur clinique et approuvent les congés
-- Insertion `clock_in`/`clock_out` interdite sans `is_clinic_member`
+### Endpoints (extension `/api/public/`)
+- `POST /api/public/lab/hl7/results` — ingestion ORU^R01 (réutilise `parseHl7` + nouveau `hl7OruToLabResults`), auth par clé `lab_analyzers`.
+- `POST /api/public/lab/astm/results` — ingestion ASTM (frames H/P/O/R/L), nouveau parseur `parseAstm` dans `src/lib/astm.ts`.
+- Matching échantillon : `sample_code` exact (OBR-3 / ASTM O.3) → MAJ statut `lab_samples` à `analyzed`.
 
-### Server functions (`src/lib/timetracking.functions.ts`)
-- `clockIn({ clinicId })` / `clockOut()` — empêche les pointages en double (un seul `time_entry` ouvert par user)
-- `listMyEntries({ from, to })`, `listClinicEntries({ clinicId, from, to })`
-- `submitLeave`, `decideLeave({ id, status, reason })`
-- `monthlyHoursReport({ clinicId, year, month })` — pour export
-
-### UI
-- Composant `<ClockInOutButton />` dans le header de l'app pour les membres → un seul clic
-- Page `/clinic/staff/timesheet` — liste perso + bouton historique
-- Page `/clinic/staff/management` (manager+) — tableau hebdo de tous les membres, validation des congés, alertes (oubli de pointage > 12h)
-- Page `/clinic/staff/leaves` — gestion des congés
+### Server functions & UI
+- `src/lib/lab-analyzers.functions.ts` : CRUD automates, génération clé, rotation.
+- `src/lib/lab-results.functions.ts` : `listResultsBySample`, `correctResult`.
+- `/admin/lab-analyzers` : déclaration automates + URL/clé à coller dans le middleware automate.
+- Onglet "Résultats" dans `lab.samples.tsx` (affichage temps réel via Realtime sur `lab_results`).
 
 ---
 
-## Chantier C — Intégration comptable (Sage, CIEL, générique)
+## Chantier 2 — Portail résultats patient sécurisé par PIN
 
-**Objectif** : exporter les écritures comptables (recettes consultations, paiements reçus, TVA si applicable) vers un logiciel comptable. Sage et CIEL ont des formats de fichiers d'import bien définis (CSV/TXT positionnel).
+**Objectif** : permettre au patient (souvent sans compte) de consulter ses résultats via un lien + PIN à 6 chiffres envoyé par SMS, sans exposer ses données.
 
-### Approche
-Pas d'API live (Sage/CIEL n'exposent pas d'API publique grand public côté Maroc). On produit des **fichiers d'export téléchargeables** dans le format attendu par chaque logiciel. Bonus : webhook générique JSON pour ERP custom.
+### Base de données
+- `lab_result_access` : `sample_id`, `pin_hash` (bcrypt), `pin_attempts`, `expires_at` (J+30), `revoked_at`, `last_viewed_at`, `view_count`.
+- Trigger : à la validation finale d'un échantillon (Chantier 3), génère PIN + envoie SMS au patient avec lien `https://.../r/{token}`.
 
-### Modèle de données
-- `accounting_settings` — paramètres par clinique
-  - `clinic_id`, `journal_code_sales`, `journal_code_cash`, `account_sales`, `account_vat`, `account_cash`, `account_bank`, `vat_rate_default`, `currency`, `fiscal_year_start`
-- `accounting_exports` — historique des exports (audit)
-  - `clinic_id`, `period_start`, `period_end`, `format` (`sage_pnm` | `ciel` | `csv_generic` | `fec` | `json`), `file_path` (Storage), `rows_count`, `total_amount`, `exported_by`, `exported_at`, `status`
-- Pas de nouvelle table d'écritures : on dérive les écritures à la volée depuis `invoices` (déjà existant) + `payments`
+### Endpoints publics (anti-bruteforce)
+- `GET /api/public/results/:token` — retourne uniquement `{ patient_initials, sample_date }`.
+- `POST /api/public/results/:token/verify` — vérifie PIN, rate-limit 5 tentatives/heure par token + IP, lockout 30 min après 5 échecs. Renvoie un cookie de session signé (15 min).
+- `GET /api/public/results/:token/pdf` — PDF signé (réutilise `lab-pdf.ts`) si cookie valide.
 
-### Server functions (`src/lib/accounting.functions.ts`)
-- `previewExport({ clinicId, from, to })` — renvoie les lignes calculées pour validation avant export
-- `exportSage({ clinicId, from, to })` — génère TXT positionnel Sage PNM (PieceNumeroMouvement)
-- `exportCiel({ clinicId, from, to })` — génère XIMPORT CIEL (CSV délimité tab)
-- `exportFEC({ clinicId, year })` — Fichier des Écritures Comptables (norme française, utile pour expert-comptable)
-- `exportCsvGeneric({ clinicId, from, to })` — CSV standard avec colonnes Date/Journal/Compte/Libellé/Débit/Crédit/Référence
-- Bonus : route `/api/public/hooks/accounting-push` (signature HMAC) pour envoyer en push vers un ERP externe sur déclenchement manuel
+### Route TanStack publique
+- `src/routes/r.$token.tsx` : écran PIN → écran résultats (valeurs, intervalles, flags, bouton "Télécharger PDF signé"). Aucune donnée n'est rendue côté SSR avant validation PIN.
 
-### Formats supportés
-| Format | Extension | Public |
-|---|---|---|
-| Sage PNM | `.txt` | Sage 50/100 |
-| CIEL XIMPORT | `.txt` | CIEL Compta |
-| FEC | `.txt` | Expert-comptable (norme) |
-| CSV générique | `.csv` | Excel, ERP custom |
-| JSON | webhook | ERP custom |
-
-### UI
-- Page `/clinic/accounting` — paramètres (codes journaux/comptes, TVA)
-- Page `/clinic/accounting/export` — sélection période + format, preview tableau, bouton "Exporter" → téléchargement + entrée d'historique
-- Page `/clinic/accounting/history` — liste des exports passés, re-téléchargement
+### Sécurité
+- Audit log `medical_audit_log` à chaque consultation (token, IP, user-agent).
+- `expires_at` strict côté serveur, jamais en search param.
 
 ---
 
-## Ordre de livraison proposé
+## Chantier 3 — Signature électronique du biologiste
 
-1. **Chantier B** (pointage) — plus simple, autonome, valeur immédiate pour les cliniques multi-employés
-2. **Chantier A** (multi-ressources) — gros impact UX sur le planning, demande la lib FullCalendar resource
-3. **Chantier C** (compta) — itératif format par format, on peut livrer CSV générique + FEC d'abord puis Sage/CIEL
+**Objectif** : un échantillon ne passe en statut `final` (et donc déclenche l'envoi SMS PIN) qu'après signature électronique du biologiste responsable.
 
-## Questions à vous poser avant d'implémenter
+### Base de données
+- `lab_signatures` : `sample_id` (unique), `biologist_id`, `signed_at`, `signature_hash` (SHA-256 du payload résultats canonical-JSON + timestamp + biologist_id), `cps_card_serial` (si carte CPS utilisée, lien `cps_cards`), `revoked_at`, `revoke_reason`.
+- Colonne `lab_samples.validated_by` / `validated_at` (peuplée via trigger après insert dans `lab_signatures`).
 
-1. **Multi-ressources — granularité** : un RDV peut-il consommer plusieurs équipements simultanément (échographe + ECG) ou juste 1 salle + 1 équipement max ?
-2. **Pointage — méthode** : pointage **web** uniquement (un clic dans l'app) ou aussi un mode **kiosque tablette** partagé à l'accueil (sélection nom + PIN) ?
-3. **Pointage — géolocalisation** : capturer la position GPS au clock-in (pour vérifier présence sur site) ou non (vie privée) ?
-4. **Compta — formats prioritaires** : Sage + CIEL en priorité, ou commencer par **CSV générique + FEC** (plus universel et plus rapide à livrer) et ajouter Sage/CIEL ensuite ?
+### Server function
+- `src/lib/lab-signature.functions.ts` :
+  - `signSampleResults({ sampleId, pinCpsOrPassword })` :
+    - vérifie rôle `lab_biologist` (nouveau rôle à ajouter dans `app_role`),
+    - re-demande mot de passe ou PIN CPS (re-auth Supabase `signInWithPassword` côté serveur),
+    - calcule hash canonique, insère `lab_signatures`, passe `lab_samples.status = 'final'`,
+    - trigger SQL → crée `lab_result_access` + envoie SMS (Chantier 2).
+  - `revokeSignature({ sampleId, reason })` : crée nouvelle ligne avec `revoked_at`, repasse en `preliminary`.
+
+### UI
+- Bouton "Signer & libérer" sur `lab.samples.tsx` (ouvre dialog re-auth).
+- Badge "Signé par Dr X le …" + bouton "Révoquer" (motif obligatoire).
+- PDF résultats inclut bloc signature (nom, RPPS, date, hash tronqué pour vérif).
+
+### Audit
+- Toutes les actions (sign, revoke, view) loguées dans `medical_audit_log` (déjà en place).
+
+---
+
+## Ordre de livraison
+
+1. **Chantier 3** (signature) — pré-requis logique de la libération automatique.
+2. **Chantier 2** (portail PIN) — branché sur le trigger de signature.
+3. **Chantier 1** (automates) — peut être livré en parallèle de 2 ; alimente les résultats que le biologiste signera.
+
+## Questions avant démarrage
+
+1. **Protocole automate prioritaire** : HL7 v2 (la plupart des automates récents) suffit dans un premier temps, ou besoin immédiat d'ASTM (automates plus anciens) ?
+2. **PIN patient** : SMS uniquement, ou aussi email en fallback ? Durée de validité du lien (30 j proposé) ?
+3. **Signature biologiste** : re-auth par mot de passe Supabase suffit-elle, ou intégration carte CPS obligatoire (déjà partiellement présente via `cps_cards`) ?
+4. **Rôle `lab_biologist`** : créer ce nouveau rôle distinct de `lab_technician`, ou réutiliser `lab_technician` avec un flag `can_sign` sur le profil ?
