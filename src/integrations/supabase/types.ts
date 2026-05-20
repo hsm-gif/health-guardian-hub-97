@@ -14,6 +14,124 @@ export type Database = {
   }
   public: {
     Tables: {
+      accounting_exports: {
+        Row: {
+          clinic_id: string
+          content: string | null
+          exported_at: string
+          exported_by: string | null
+          file_name: string
+          format: Database["public"]["Enums"]["accounting_export_format"]
+          id: string
+          notes: string | null
+          period_end: string
+          period_start: string
+          rows_count: number
+          status: string
+          total_amount: number
+        }
+        Insert: {
+          clinic_id: string
+          content?: string | null
+          exported_at?: string
+          exported_by?: string | null
+          file_name: string
+          format: Database["public"]["Enums"]["accounting_export_format"]
+          id?: string
+          notes?: string | null
+          period_end: string
+          period_start: string
+          rows_count?: number
+          status?: string
+          total_amount?: number
+        }
+        Update: {
+          clinic_id?: string
+          content?: string | null
+          exported_at?: string
+          exported_by?: string | null
+          file_name?: string
+          format?: Database["public"]["Enums"]["accounting_export_format"]
+          id?: string
+          notes?: string | null
+          period_end?: string
+          period_start?: string
+          rows_count?: number
+          status?: string
+          total_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accounting_exports_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      accounting_settings: {
+        Row: {
+          account_bank: string
+          account_cash: string
+          account_customer: string
+          account_sales: string
+          account_vat: string
+          clinic_id: string
+          created_at: string
+          currency: string
+          fiscal_year_start_month: number
+          id: string
+          journal_code_cash: string
+          journal_code_sales: string
+          notes: string | null
+          updated_at: string
+          vat_rate_default: number
+        }
+        Insert: {
+          account_bank?: string
+          account_cash?: string
+          account_customer?: string
+          account_sales?: string
+          account_vat?: string
+          clinic_id: string
+          created_at?: string
+          currency?: string
+          fiscal_year_start_month?: number
+          id?: string
+          journal_code_cash?: string
+          journal_code_sales?: string
+          notes?: string | null
+          updated_at?: string
+          vat_rate_default?: number
+        }
+        Update: {
+          account_bank?: string
+          account_cash?: string
+          account_customer?: string
+          account_sales?: string
+          account_vat?: string
+          clinic_id?: string
+          created_at?: string
+          currency?: string
+          fiscal_year_start_month?: number
+          id?: string
+          journal_code_cash?: string
+          journal_code_sales?: string
+          notes?: string | null
+          updated_at?: string
+          vat_rate_default?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accounting_settings_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: true
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ad_clicks: {
         Row: {
           ad_id: string
@@ -821,6 +939,56 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "clinic_members_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clinic_resources: {
+        Row: {
+          active: boolean
+          capacity: number
+          clinic_id: string
+          code: string | null
+          color: string | null
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["clinic_resource_kind"]
+          metadata: Json
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          capacity?: number
+          clinic_id: string
+          code?: string | null
+          color?: string | null
+          created_at?: string
+          id?: string
+          kind: Database["public"]["Enums"]["clinic_resource_kind"]
+          metadata?: Json
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          capacity?: number
+          clinic_id?: string
+          code?: string | null
+          color?: string | null
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["clinic_resource_kind"]
+          metadata?: Json
+          name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinic_resources_clinic_id_fkey"
             columns: ["clinic_id"]
             isOneToOne: false
             referencedRelation: "clinics"
@@ -2789,6 +2957,73 @@ export type Database = {
           },
         ]
       }
+      resource_bookings: {
+        Row: {
+          appointment_id: string | null
+          clinic_id: string
+          created_at: string
+          created_by: string | null
+          doctor_id: string | null
+          ends_at: string
+          id: string
+          notes: string | null
+          purpose: string | null
+          resource_id: string
+          starts_at: string
+          updated_at: string
+        }
+        Insert: {
+          appointment_id?: string | null
+          clinic_id: string
+          created_at?: string
+          created_by?: string | null
+          doctor_id?: string | null
+          ends_at: string
+          id?: string
+          notes?: string | null
+          purpose?: string | null
+          resource_id: string
+          starts_at: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string | null
+          clinic_id?: string
+          created_at?: string
+          created_by?: string | null
+          doctor_id?: string | null
+          ends_at?: string
+          id?: string
+          notes?: string | null
+          purpose?: string | null
+          resource_id?: string
+          starts_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resource_bookings_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resource_bookings_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resource_bookings_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "clinic_resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       room_bookings: {
         Row: {
           clinic_id: string
@@ -3226,6 +3461,172 @@ export type Database = {
             columns: ["package_id"]
             isOneToOne: false
             referencedRelation: "ad_packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_leave_requests: {
+        Row: {
+          clinic_id: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          ends_at: string
+          id: string
+          kind: Database["public"]["Enums"]["staff_leave_kind"]
+          reason: string | null
+          starts_at: string
+          status: Database["public"]["Enums"]["staff_leave_status"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          clinic_id: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          ends_at: string
+          id?: string
+          kind?: Database["public"]["Enums"]["staff_leave_kind"]
+          reason?: string | null
+          starts_at: string
+          status?: Database["public"]["Enums"]["staff_leave_status"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          clinic_id?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          ends_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["staff_leave_kind"]
+          reason?: string | null
+          starts_at?: string
+          status?: Database["public"]["Enums"]["staff_leave_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_leave_requests_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_shifts: {
+        Row: {
+          clinic_id: string
+          created_at: string
+          created_by: string | null
+          ends_at: string
+          id: string
+          notes: string | null
+          role: string | null
+          starts_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          clinic_id: string
+          created_at?: string
+          created_by?: string | null
+          ends_at: string
+          id?: string
+          notes?: string | null
+          role?: string | null
+          starts_at: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          clinic_id?: string
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string
+          id?: string
+          notes?: string | null
+          role?: string | null
+          starts_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_shifts_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_time_entries: {
+        Row: {
+          break_minutes: number
+          clinic_id: string
+          clock_in: string
+          clock_out: string | null
+          created_at: string
+          geo: Json | null
+          id: string
+          ip: string | null
+          note: string | null
+          shift_id: string | null
+          source: Database["public"]["Enums"]["staff_clock_source"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          break_minutes?: number
+          clinic_id: string
+          clock_in?: string
+          clock_out?: string | null
+          created_at?: string
+          geo?: Json | null
+          id?: string
+          ip?: string | null
+          note?: string | null
+          shift_id?: string | null
+          source?: Database["public"]["Enums"]["staff_clock_source"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          break_minutes?: number
+          clinic_id?: string
+          clock_in?: string
+          clock_out?: string | null
+          created_at?: string
+          geo?: Json | null
+          id?: string
+          ip?: string | null
+          note?: string | null
+          shift_id?: string | null
+          source?: Database["public"]["Enums"]["staff_clock_source"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_time_entries_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_time_entries_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "staff_shifts"
             referencedColumns: ["id"]
           },
         ]
@@ -4479,6 +4880,25 @@ export type Database = {
         }
         Relationships: []
       }
+      v_staff_hours_monthly: {
+        Row: {
+          clinic_id: string | null
+          entries_count: number | null
+          hours_break: number | null
+          hours_worked: number | null
+          month: string | null
+          user_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_time_entries_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       add_clinic_member_by_email: {
@@ -4575,6 +4995,12 @@ export type Database = {
       }
     }
     Enums: {
+      accounting_export_format:
+        | "sage_pnm"
+        | "ciel_ximport"
+        | "fec"
+        | "csv_generic"
+        | "json"
       app_role:
         | "clinic_admin"
         | "doctor"
@@ -4584,6 +5010,10 @@ export type Database = {
         | "supplier"
         | "platform_admin"
       clinic_member_role: "super_admin" | "admin" | "manager" | "staff"
+      clinic_resource_kind: "room" | "equipment"
+      staff_clock_source: "web" | "kiosk" | "manual"
+      staff_leave_kind: "vacation" | "sick" | "unpaid" | "other"
+      staff_leave_status: "pending" | "approved" | "rejected" | "cancelled"
       storefront_kind: "product" | "service"
       storefront_order_status:
         | "pending"
@@ -4721,6 +5151,13 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      accounting_export_format: [
+        "sage_pnm",
+        "ciel_ximport",
+        "fec",
+        "csv_generic",
+        "json",
+      ],
       app_role: [
         "clinic_admin",
         "doctor",
@@ -4731,6 +5168,10 @@ export const Constants = {
         "platform_admin",
       ],
       clinic_member_role: ["super_admin", "admin", "manager", "staff"],
+      clinic_resource_kind: ["room", "equipment"],
+      staff_clock_source: ["web", "kiosk", "manual"],
+      staff_leave_kind: ["vacation", "sick", "unpaid", "other"],
+      staff_leave_status: ["pending", "approved", "rejected", "cancelled"],
       storefront_kind: ["product", "service"],
       storefront_order_status: [
         "pending",
