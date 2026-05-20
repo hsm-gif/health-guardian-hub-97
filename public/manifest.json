@@ -1,0 +1,21 @@
+{
+  "name": "MediLink — Plateforme santé",
+  "short_name": "MediLink",
+  "description": "Consultations, soins à domicile, transport médical et laboratoire dans une seule plateforme.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c2340",
+  "theme_color": "#0c2340",
+  "lang": "fr",
+  "dir": "auto",
+  "categories": ["health", "medical", "lifestyle"],
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ]
+}

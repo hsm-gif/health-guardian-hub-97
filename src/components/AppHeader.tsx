@@ -54,7 +54,7 @@ import {
   SheetClose,
 } from "@/components/ui/sheet";
 import { useAuth } from "@/lib/auth";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, LANGS } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -367,14 +367,18 @@ export function AppHeader() {
           <div className="flex items-center gap-1 sm:gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="px-2">
+                <Button variant="ghost" size="sm" className="px-2" aria-label="Language">
                   <Languages className="h-4 w-4" />
                   <span className="hidden sm:inline uppercase">{lang}</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setLang("ar")}>العربية</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setLang("fr")}>Français</DropdownMenuItem>
+                {LANGS.map((l) => (
+                  <DropdownMenuItem key={l.code} onClick={() => setLang(l.code)}>
+                    <span aria-hidden="true">{l.flag}</span>
+                    <span>{l.label}</span>
+                  </DropdownMenuItem>
+                ))}
               </DropdownMenuContent>
             </DropdownMenu>
 
