@@ -200,19 +200,63 @@ export function PrescriptionsTab({
                   className="flex items-start justify-between gap-2 border-s-4 border-primary ps-3 py-1"
                 >
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium">{p.medication}</p>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="font-medium">{p.medication}</p>
+                      {p.signed_at && !p.revoked_at && (
+                        <Badge className="gap-1 bg-emerald-600 hover:bg-emerald-600 text-xs">
+                          <ShieldCheck className="h-3 w-3" /> Signée
+                        </Badge>
+                      )}
+                      {p.revoked_at && (
+                        <Badge variant="destructive" className="text-xs">
+                          Révoquée
+                        </Badge>
+                      )}
+                    </div>
                     <p className="text-sm text-muted-foreground">
                       {[p.dosage, p.frequency, p.duration].filter(Boolean).join(" · ")}
                     </p>
                     {p.notes && <p className="text-xs text-muted-foreground">{p.notes}</p>}
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleDelete(p.id)}
-                  >
-                    <Trash2 className="h-4 w-4 text-destructive" />
-                  </Button>
+                  <div className="flex items-center gap-1">
+                    {!p.signed_at && !p.revoked_at && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        title="Signer numériquement"
+                        onClick={() => handleSign(p)}
+                      >
+                        <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                      </Button>
+                    )}
+                    {p.signed_at && !p.revoked_at && (
+                      <>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          title="Afficher le QR code"
+                          onClick={() => handleShowQr(p)}
+                        >
+                          <QrCode className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          title="Révoquer"
+                          onClick={() => setRevokeDialog(p)}
+                        >
+                          <Ban className="h-4 w-4 text-amber-600" />
+                        </Button>
+                      </>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleDelete(p.id)}
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </div>
                 </li>
               ))}
             </ul>
