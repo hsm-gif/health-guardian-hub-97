@@ -11,6 +11,7 @@ import {
   Building2,
   Users,
   Activity,
+  Share2,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
@@ -29,6 +30,7 @@ const TILES = [
   { to: "/admin/ads", label: "Régie publicitaire", desc: "Pubs, sponsos, forfaits, playlists", icon: Megaphone },
   { to: "/admin/plans", label: "Plans & abonnements", desc: "Tarifs, quotas IA, paiements", icon: DollarSign },
   { to: "/admin/ai-settings", label: "Modèles IA", desc: "Modèles disponibles & coûts", icon: Activity },
+  { to: "/admin/fhir-partners", label: "FHIR / HL7", desc: "Partenaires interop & clés API", icon: Share2 },
 ] as const;
 
 function AdminOverview() {
