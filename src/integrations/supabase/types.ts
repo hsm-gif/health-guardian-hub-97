@@ -5009,6 +5009,7 @@ export type Database = {
         | "lab_technician"
         | "supplier"
         | "platform_admin"
+        | "lab_biologist"
       clinic_member_role: "super_admin" | "admin" | "manager" | "staff"
       clinic_resource_kind: "room" | "equipment"
       staff_clock_source: "web" | "kiosk" | "manual"
@@ -5166,6 +5167,7 @@ export const Constants = {
         "lab_technician",
         "supplier",
         "platform_admin",
+        "lab_biologist",
       ],
       clinic_member_role: ["super_admin", "admin", "manager", "staff"],
       clinic_resource_kind: ["room", "equipment"],
