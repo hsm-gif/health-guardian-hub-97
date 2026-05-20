@@ -25,7 +25,7 @@ export const Route = createFileRoute("/api/public/payments/stripe/webhook")({
           provider_code: "stripe",
           event_type: (payload.type as string) ?? null,
           signature_valid: !!sig,
-          payload,
+          payload: payload as never,
           error: sig ? null : "stripe-signature manquante",
         });
         return new Response("ok", { status: 200 });
