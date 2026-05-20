@@ -397,22 +397,24 @@ function ClinicManagePage() {
       </Card>
 
       <Tabs defaultValue="info">
-        <TabsList className="flex-wrap">
-          <TabsTrigger value="info">Infos</TabsTrigger>
-          <TabsTrigger value="media">Médias</TabsTrigger>
-          <TabsTrigger value="specs">Spécialités</TabsTrigger>
-          <TabsTrigger value="services">Services</TabsTrigger>
-          <TabsTrigger value="hours">Horaires</TabsTrigger>
-          <TabsTrigger value="location">Localisation</TabsTrigger>
-          <TabsTrigger value="members">Équipe</TabsTrigger>
-          <TabsTrigger value="tasks">Tâches</TabsTrigger>
-          <TabsTrigger value="rooms">Bloc / Salles</TabsTrigger>
-          <TabsTrigger value="sms">SMS</TabsTrigger>
-          <TabsTrigger value="billing"><Code2 className="h-3.5 w-3.5" />Codes d'actes</TabsTrigger>
-          <TabsTrigger value="pricing"><DollarSign className="h-3.5 w-3.5" />Tarifs</TabsTrigger>
-          <TabsTrigger value="diseases"><Pill className="h-3.5 w-3.5" />Maladies</TabsTrigger>
-          <TabsTrigger value="labels"><Tag className="h-3.5 w-3.5" />Étiquettes</TabsTrigger>
-        </TabsList>
+        <div className="-mx-2 overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <TabsList className="inline-flex h-auto w-max flex-nowrap gap-1">
+            <TabsTrigger value="info" className="shrink-0">Infos</TabsTrigger>
+            <TabsTrigger value="media" className="shrink-0">Médias</TabsTrigger>
+            <TabsTrigger value="specs" className="shrink-0">Spécialités</TabsTrigger>
+            <TabsTrigger value="services" className="shrink-0">Services</TabsTrigger>
+            <TabsTrigger value="hours" className="shrink-0">Horaires</TabsTrigger>
+            <TabsTrigger value="location" className="shrink-0">Localisation</TabsTrigger>
+            <TabsTrigger value="members" className="shrink-0">Équipe</TabsTrigger>
+            <TabsTrigger value="tasks" className="shrink-0">Tâches</TabsTrigger>
+            <TabsTrigger value="rooms" className="shrink-0">Bloc / Salles</TabsTrigger>
+            <TabsTrigger value="sms" className="shrink-0">SMS</TabsTrigger>
+            <TabsTrigger value="billing" className="shrink-0 gap-1"><Code2 className="h-3.5 w-3.5" />Codes d'actes</TabsTrigger>
+            <TabsTrigger value="pricing" className="shrink-0 gap-1"><DollarSign className="h-3.5 w-3.5" />Tarifs</TabsTrigger>
+            <TabsTrigger value="diseases" className="shrink-0 gap-1"><Pill className="h-3.5 w-3.5" />Maladies</TabsTrigger>
+            <TabsTrigger value="labels" className="shrink-0 gap-1"><Tag className="h-3.5 w-3.5" />Étiquettes</TabsTrigger>
+          </TabsList>
+        </div>
 
         {/* Infos */}
         <TabsContent value="info" className="space-y-4">
