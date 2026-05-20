@@ -88,6 +88,7 @@ import { Route as ApiPublicHooksVerificationsExpiryRouteImport } from './routes/
 import { Route as ApiPublicHooksSmsRemindersRouteImport } from './routes/api/public/hooks/sms-reminders'
 import { Route as ApiPublicHl7IngestRouteImport } from './routes/api/public/hl7/ingest'
 import { Route as AuthenticatedStorefrontsIdEditRouteImport } from './routes/_authenticated/storefronts_.$id.edit'
+import { Route as ApiPublicLabHl7ResultsRouteImport } from './routes/api/public/lab/hl7/results'
 import { Route as ApiPublicFhirPatientIdRouteImport } from './routes/api/public/fhir/Patient.$id'
 
 const SupplierSignupRoute = SupplierSignupRouteImport.update({
@@ -518,6 +519,11 @@ const AuthenticatedStorefrontsIdEditRoute =
     path: '/storefronts/$id/edit',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const ApiPublicLabHl7ResultsRoute = ApiPublicLabHl7ResultsRouteImport.update({
+  id: '/api/public/lab/hl7/results',
+  path: '/api/public/lab/hl7/results',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicFhirPatientIdRoute = ApiPublicFhirPatientIdRouteImport.update({
   id: '/api/public/fhir/Patient/$id',
   path: '/api/public/fhir/Patient/$id',
@@ -604,6 +610,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
+  '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -685,6 +692,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
+  '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -768,6 +776,7 @@ export interface FileRoutesById {
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
+  '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -851,6 +860,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/hooks/waitlist-expire'
     | '/api/public/fhir/Patient/$id'
+    | '/api/public/lab/hl7/results'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -932,6 +942,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/hooks/waitlist-expire'
     | '/api/public/fhir/Patient/$id'
+    | '/api/public/lab/hl7/results'
   id:
     | '__root__'
     | '/'
@@ -1014,6 +1025,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/hooks/waitlist-expire'
     | '/api/public/fhir/Patient/$id'
+    | '/api/public/lab/hl7/results'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1042,6 +1054,7 @@ export interface RootRouteChildren {
   ApiPublicHooksVerificationsExpiryRoute: typeof ApiPublicHooksVerificationsExpiryRoute
   ApiPublicHooksWaitlistExpireRoute: typeof ApiPublicHooksWaitlistExpireRoute
   ApiPublicFhirPatientIdRoute: typeof ApiPublicFhirPatientIdRoute
+  ApiPublicLabHl7ResultsRoute: typeof ApiPublicLabHl7ResultsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1599,6 +1612,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStorefrontsIdEditRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/api/public/lab/hl7/results': {
+      id: '/api/public/lab/hl7/results'
+      path: '/api/public/lab/hl7/results'
+      fullPath: '/api/public/lab/hl7/results'
+      preLoaderRoute: typeof ApiPublicLabHl7ResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/fhir/Patient/$id': {
       id: '/api/public/fhir/Patient/$id'
       path: '/api/public/fhir/Patient/$id'
@@ -1777,6 +1797,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicHooksVerificationsExpiryRoute,
   ApiPublicHooksWaitlistExpireRoute: ApiPublicHooksWaitlistExpireRoute,
   ApiPublicFhirPatientIdRoute: ApiPublicFhirPatientIdRoute,
+  ApiPublicLabHl7ResultsRoute: ApiPublicLabHl7ResultsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
