@@ -181,3 +181,33 @@ function PatientDetail() {
     </div>
   );
 }
+
+function ExportFhirButton({ patientId }: { patientId: string }) {
+  const exportFn = useServerFn(exportPatientFhir);
+  const [loading, setLoading] = useState(false);
+  const handle = async () => {
+    setLoading(true);
+    try {
+      const { bundle } = await exportFn({ data: { patientId } });
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], {
+        type: "application/fhir+json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `patient-${patientId}.fhir.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success("Bundle FHIR téléchargé");
+    } catch (e: any) {
+      toast.error(e.message ?? "Erreur");
+    } finally {
+      setLoading(false);
+    }
+  };
+  return (
+    <Button size="sm" variant="outline" onClick={handle} disabled={loading}>
+      <FileJson className="h-4 w-4" /> Exporter FHIR
+    </Button>
+  );
+}
