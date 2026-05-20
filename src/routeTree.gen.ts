@@ -29,6 +29,7 @@ import { Route as DisplaySlugRouteImport } from './routes/display.$slug'
 import { Route as ClinicSlugRouteImport } from './routes/clinic.$slug'
 import { Route as BookDoctorIdRouteImport } from './routes/book.$doctorId'
 import { Route as AuthenticatedVerificationRouteImport } from './routes/_authenticated/verification'
+import { Route as AuthenticatedTeleconsultationsRouteImport } from './routes/_authenticated/teleconsultations'
 import { Route as AuthenticatedSuppliersRouteImport } from './routes/_authenticated/suppliers'
 import { Route as AuthenticatedStorefrontsRouteImport } from './routes/_authenticated/storefronts'
 import { Route as AuthenticatedSocialRouteImport } from './routes/_authenticated/social'
@@ -49,6 +50,7 @@ import { Route as AuthenticatedShopIndexRouteImport } from './routes/_authentica
 import { Route as AuthenticatedLabIndexRouteImport } from './routes/_authenticated/lab.index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as UIdSlugRouteImport } from './routes/u.$id.$slug'
+import { Route as AuthenticatedTeleconsultationIdRouteImport } from './routes/_authenticated/teleconsultation.$id'
 import { Route as AuthenticatedSuppliersOrdersRouteImport } from './routes/_authenticated/suppliers.orders'
 import { Route as AuthenticatedStorefrontsOrdersRouteImport } from './routes/_authenticated/storefronts_.orders'
 import { Route as AuthenticatedStorefrontsNewRouteImport } from './routes/_authenticated/storefronts_.new'
@@ -176,6 +178,12 @@ const AuthenticatedVerificationRoute =
     path: '/verification',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedTeleconsultationsRoute =
+  AuthenticatedTeleconsultationsRouteImport.update({
+    id: '/teleconsultations',
+    path: '/teleconsultations',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedSuppliersRoute = AuthenticatedSuppliersRouteImport.update({
   id: '/suppliers',
   path: '/suppliers',
@@ -280,6 +288,12 @@ const UIdSlugRoute = UIdSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => UIdRoute,
 } as any)
+const AuthenticatedTeleconsultationIdRoute =
+  AuthenticatedTeleconsultationIdRouteImport.update({
+    id: '/teleconsultation/$id',
+    path: '/teleconsultation/$id',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedSuppliersOrdersRoute =
   AuthenticatedSuppliersOrdersRouteImport.update({
     id: '/orders',
@@ -456,6 +470,7 @@ export interface FileRoutesByFullPath {
   '/social': typeof AuthenticatedSocialRoute
   '/storefronts': typeof AuthenticatedStorefrontsRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
+  '/teleconsultations': typeof AuthenticatedTeleconsultationsRoute
   '/verification': typeof AuthenticatedVerificationRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
@@ -491,6 +506,7 @@ export interface FileRoutesByFullPath {
   '/storefronts/new': typeof AuthenticatedStorefrontsNewRoute
   '/storefronts/orders': typeof AuthenticatedStorefrontsOrdersRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
+  '/teleconsultation/$id': typeof AuthenticatedTeleconsultationIdRoute
   '/u/$id/$slug': typeof UIdSlugRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/lab/': typeof AuthenticatedLabIndexRoute
@@ -523,6 +539,7 @@ export interface FileRoutesByTo {
   '/social': typeof AuthenticatedSocialRoute
   '/storefronts': typeof AuthenticatedStorefrontsRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
+  '/teleconsultations': typeof AuthenticatedTeleconsultationsRoute
   '/verification': typeof AuthenticatedVerificationRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
@@ -558,6 +575,7 @@ export interface FileRoutesByTo {
   '/storefronts/new': typeof AuthenticatedStorefrontsNewRoute
   '/storefronts/orders': typeof AuthenticatedStorefrontsOrdersRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
+  '/teleconsultation/$id': typeof AuthenticatedTeleconsultationIdRoute
   '/u/$id/$slug': typeof UIdSlugRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/lab': typeof AuthenticatedLabIndexRoute
@@ -592,6 +610,7 @@ export interface FileRoutesById {
   '/_authenticated/social': typeof AuthenticatedSocialRoute
   '/_authenticated/storefronts': typeof AuthenticatedStorefrontsRoute
   '/_authenticated/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
+  '/_authenticated/teleconsultations': typeof AuthenticatedTeleconsultationsRoute
   '/_authenticated/verification': typeof AuthenticatedVerificationRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
@@ -627,6 +646,7 @@ export interface FileRoutesById {
   '/_authenticated/storefronts_/new': typeof AuthenticatedStorefrontsNewRoute
   '/_authenticated/storefronts_/orders': typeof AuthenticatedStorefrontsOrdersRoute
   '/_authenticated/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
+  '/_authenticated/teleconsultation/$id': typeof AuthenticatedTeleconsultationIdRoute
   '/u/$id/$slug': typeof UIdSlugRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/lab/': typeof AuthenticatedLabIndexRoute
@@ -661,6 +681,7 @@ export interface FileRouteTypes {
     | '/social'
     | '/storefronts'
     | '/suppliers'
+    | '/teleconsultations'
     | '/verification'
     | '/book/$doctorId'
     | '/clinic/$slug'
@@ -696,6 +717,7 @@ export interface FileRouteTypes {
     | '/storefronts/new'
     | '/storefronts/orders'
     | '/suppliers/orders'
+    | '/teleconsultation/$id'
     | '/u/$id/$slug'
     | '/admin/'
     | '/lab/'
@@ -728,6 +750,7 @@ export interface FileRouteTypes {
     | '/social'
     | '/storefronts'
     | '/suppliers'
+    | '/teleconsultations'
     | '/verification'
     | '/book/$doctorId'
     | '/clinic/$slug'
@@ -763,6 +786,7 @@ export interface FileRouteTypes {
     | '/storefronts/new'
     | '/storefronts/orders'
     | '/suppliers/orders'
+    | '/teleconsultation/$id'
     | '/u/$id/$slug'
     | '/admin'
     | '/lab'
@@ -796,6 +820,7 @@ export interface FileRouteTypes {
     | '/_authenticated/social'
     | '/_authenticated/storefronts'
     | '/_authenticated/suppliers'
+    | '/_authenticated/teleconsultations'
     | '/_authenticated/verification'
     | '/book/$doctorId'
     | '/clinic/$slug'
@@ -831,6 +856,7 @@ export interface FileRouteTypes {
     | '/_authenticated/storefronts_/new'
     | '/_authenticated/storefronts_/orders'
     | '/_authenticated/suppliers/orders'
+    | '/_authenticated/teleconsultation/$id'
     | '/u/$id/$slug'
     | '/_authenticated/admin/'
     | '/_authenticated/lab/'
@@ -1002,6 +1028,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVerificationRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/teleconsultations': {
+      id: '/_authenticated/teleconsultations'
+      path: '/teleconsultations'
+      fullPath: '/teleconsultations'
+      preLoaderRoute: typeof AuthenticatedTeleconsultationsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/suppliers': {
       id: '/_authenticated/suppliers'
       path: '/suppliers'
@@ -1141,6 +1174,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/u/$id/$slug'
       preLoaderRoute: typeof UIdSlugRouteImport
       parentRoute: typeof UIdRoute
+    }
+    '/_authenticated/teleconsultation/$id': {
+      id: '/_authenticated/teleconsultation/$id'
+      path: '/teleconsultation/$id'
+      fullPath: '/teleconsultation/$id'
+      preLoaderRoute: typeof AuthenticatedTeleconsultationIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/suppliers/orders': {
       id: '/_authenticated/suppliers/orders'
@@ -1358,6 +1398,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedSocialRoute: typeof AuthenticatedSocialRoute
   AuthenticatedStorefrontsRoute: typeof AuthenticatedStorefrontsRoute
   AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRouteWithChildren
+  AuthenticatedTeleconsultationsRoute: typeof AuthenticatedTeleconsultationsRoute
   AuthenticatedVerificationRoute: typeof AuthenticatedVerificationRoute
   AuthenticatedAdminAdsRoute: typeof AuthenticatedAdminAdsRoute
   AuthenticatedAdminAiSettingsRoute: typeof AuthenticatedAdminAiSettingsRoute
@@ -1383,6 +1424,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedStorefrontsMyOrdersRoute: typeof AuthenticatedStorefrontsMyOrdersRoute
   AuthenticatedStorefrontsNewRoute: typeof AuthenticatedStorefrontsNewRoute
   AuthenticatedStorefrontsOrdersRoute: typeof AuthenticatedStorefrontsOrdersRoute
+  AuthenticatedTeleconsultationIdRoute: typeof AuthenticatedTeleconsultationIdRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedLabIndexRoute: typeof AuthenticatedLabIndexRoute
   AuthenticatedShopIndexRoute: typeof AuthenticatedShopIndexRoute
@@ -1406,6 +1448,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedSocialRoute: AuthenticatedSocialRoute,
   AuthenticatedStorefrontsRoute: AuthenticatedStorefrontsRoute,
   AuthenticatedSuppliersRoute: AuthenticatedSuppliersRouteWithChildren,
+  AuthenticatedTeleconsultationsRoute: AuthenticatedTeleconsultationsRoute,
   AuthenticatedVerificationRoute: AuthenticatedVerificationRoute,
   AuthenticatedAdminAdsRoute: AuthenticatedAdminAdsRoute,
   AuthenticatedAdminAiSettingsRoute: AuthenticatedAdminAiSettingsRoute,
@@ -1432,6 +1475,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedStorefrontsMyOrdersRoute: AuthenticatedStorefrontsMyOrdersRoute,
   AuthenticatedStorefrontsNewRoute: AuthenticatedStorefrontsNewRoute,
   AuthenticatedStorefrontsOrdersRoute: AuthenticatedStorefrontsOrdersRoute,
+  AuthenticatedTeleconsultationIdRoute: AuthenticatedTeleconsultationIdRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedLabIndexRoute: AuthenticatedLabIndexRoute,
   AuthenticatedShopIndexRoute: AuthenticatedShopIndexRoute,
