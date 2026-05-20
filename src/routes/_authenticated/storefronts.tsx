@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, ExternalLink, Edit3, Trash2, Loader2 } from "lucide-react";
+import { Plus, ExternalLink, Edit3, Trash2, Loader2, BarChart3 } from "lucide-react";
 import { listMyStorefronts, deleteStorefront } from "@/lib/storefronts.functions";
 import { toast } from "sonner";
 
@@ -90,6 +90,11 @@ function MyStorefrontsPage() {
                 <Button size="sm" variant="outline" asChild>
                   <Link to="/storefronts/$id/edit" params={{ id: s.id }}>
                     <Edit3 className="h-4 w-4" /> Éditer
+                  </Link>
+                </Button>
+                <Button size="sm" variant="outline" asChild>
+                  <Link to="/storefronts/$id/analytics" params={{ id: s.id }}>
+                    <BarChart3 className="h-4 w-4" /> Stats
                   </Link>
                 </Button>
                 {s.status === "published" && (

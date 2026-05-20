@@ -1,109 +1,135 @@
-# Plan — Combler les écarts e-commerce
 
-Trois chantiers indépendants sur le périmètre boutique (`supplier_products`, `storefronts`, `cart_items`, `storefront_orders`, `supplier_orders`).
+# Plan — Storefronts : Templates, A/B Testing, Analytics & Pixels
 
----
-
-## Chantier 1 — Wishlist (liste d'envies)
-
-**Objectif** : permettre à un utilisateur connecté de sauvegarder des produits (catalogue fournisseur) et des storefronts (mini-sites) dans une liste persistante, accessible depuis tous ses appareils.
-
-### Base de données
-- `wishlist_items` : `id`, `user_id`, `item_type` (`product|storefront`), `product_id` (FK `supplier_products`, nullable), `storefront_id` (FK `storefronts`, nullable), `variant_id` (FK `product_variants`, nullable), `note` (text court), `created_at`. Contrainte d'unicité `(user_id, item_type, coalesce(product_id, storefront_id), coalesce(variant_id, '00...'))`. Check : exactement un des deux FK selon `item_type`.
-- RLS : `user_id = auth.uid()` pour SELECT/INSERT/DELETE/UPDATE.
-- Index `(user_id, created_at desc)`.
-
-### Server functions (`src/lib/wishlist.functions.ts`)
-- `listWishlist()` : retourne items + jointure produit/storefront (titre, image, prix courant, dispo).
-- `addToWishlist({ itemType, productId?, storefrontId?, variantId? })` : upsert idempotent.
-- `removeFromWishlist({ id })` ou `({ productId|storefrontId })`.
-- `moveToCart({ id })` : crée un `cart_items` puis supprime l'item (produits uniquement, pas storefronts service).
-
-### UI
-- Bouton cœur (toggle) sur `StorefrontView`, fiche `shop.$slug`, cartes produit de `shop.index`, `p.$slug`.
-- Nouvelle route `/_authenticated/wishlist.tsx` : grille avec retrait du prix, badge "Promo" si `compare_at_cents`, boutons "Ajouter au panier" / "Retirer".
-- Entrée dans `AppHeader` (icône cœur + compteur via React Query).
-- État optimistic + invalidation `['wishlist']`.
+Objectif : combler 4 écarts marketing/conversion sur les mini-sites storefronts.
 
 ---
 
-## Chantier 2 — Comparateur produits
+## Chantier 1 — Templates pré-construits (priorité 1)
 
-**Objectif** : sélectionner 2 à 4 produits du catalogue fournisseur (même catégorie de préférence) et afficher un tableau comparatif côte à côte (prix, attributs, stock, fournisseur, note, photos).
+Offrir 4–6 templates prêts à l'emploi (Minimal, Bold, Editorial, Boutique, Tech, Wellness) pour accélérer la création d'un storefront.
 
-### Persistance
-- Sélection client-side : `localStorage` clé `compare:v1` (max 4 ids). Pas de table — la comparaison est volatile et ne justifie pas une persistance serveur. Synchronisation cross-tab via `storage` event.
-- Server function `compareProducts({ productIds: string[] })` : récupère en une requête les `supplier_products` + variantes + attributs JSONB + supplier (nom, note) + dispo, vérifie max 4 ids, renvoie la matrice prête à afficher.
+### Données
+- Nouvelle table `storefront_templates` (catalogue plateforme, géré admin) :
+  - `slug`, `name`, `description`, `preview_image_url`, `category`, `theme` (jsonb : couleurs, polices, radius), `layout` (jsonb : sections + ordre + props par défaut), `is_active`, `sort_order`.
+- Ajout sur `storefronts` : `template_slug` (snapshot du template appliqué).
+- RLS : lecture publique des templates actifs, écriture admin uniquement.
+
+### Logique
+- `src/lib/storefront-templates.functions.ts` :
+  - `listTemplates()` (public)
+  - `applyTemplate({ storefrontId, slug })` — copie theme + layout dans le storefront (non destructif si déjà personnalisé : demande confirmation côté UI).
 
 ### UI
-- Checkbox "Comparer" sur chaque carte produit (`shop.index`, page fournisseur, résultats de recherche).
-- Barre flottante en bas d'écran tant que `count > 0` : miniatures sélectionnées + bouton "Comparer (n)" + "Vider".
-- Route `/_authenticated/compare.tsx` (ou route publique `/compare`) :
-  - Tableau responsive : 1 colonne par produit, 1 ligne par attribut (image, prix, prix barré, fournisseur, stock, attributs dynamiques union de tous les `attributes` JSONB, note moyenne, délai livraison, boutons "Ajouter panier" / "Wishlist").
-  - Mise en évidence : meilleur prix vert, attribut différenciant en gras.
-  - Bouton "Retirer" par colonne, "Tout vider", "Partager" (URL avec `?ids=a,b,c` pour partage public — la route publique ne lit que le `localStorage` si pas d'ids).
-- Limite douce : si l'utilisateur tente d'ajouter un 5e, toast d'erreur.
+- Étape "Choisir un template" dans le wizard de création (`storefronts_.new.tsx`).
+- Section "Changer de template" dans `storefronts_.$id.edit.tsx` avec aperçu.
+- Galerie publique `/templates` (vitrine marketing).
 
 ---
 
-## Chantier 3 — Codes promo
+## Chantier 2 — Analytics de conversion par storefront (priorité 2, base technique pour A/B et pixels)
 
-**Objectif** : créer des codes promo (% ou montant fixe) applicables au panier ou à un storefront, avec règles (validité, usage max global et par utilisateur, montant minimum, restriction produits/storefronts/fournisseurs), et les appliquer au checkout (`cart` → `supplier_orders`, `OrderDialog` → `storefront_orders`).
+Tracker le funnel : vue → vue produit → ajout panier → checkout → commande, par storefront.
 
-### Base de données
-- `promo_codes` :
-  - `id`, `code` (text unique, normalisé upper), `description`,
-  - `discount_type` (`percent|fixed`), `discount_value` (int — % 1-100 ou centimes),
-  - `currency` (text, requis si `fixed`),
-  - `min_subtotal_cents` (int, default 0),
-  - `max_discount_cents` (int, nullable, plafond pour `percent`),
-  - `valid_from`, `valid_until` (timestamptz, nullable),
-  - `usage_limit_total` (int, nullable), `usage_limit_per_user` (int, default 1),
-  - `times_used` (int, default 0),
-  - `scope` (`global|supplier|storefront|product`),
-  - `supplier_id`, `storefront_id`, `product_ids` (uuid[]),
-  - `owner_id` (créateur — admin plateforme ou fournisseur/storefront owner),
-  - `active` (boolean), `stackable` (boolean default false),
-  - timestamps.
-  - Trigger validation : cohérence scope ↔ FK, `discount_value` borné, `valid_until > valid_from`.
-- `promo_redemptions` : `id`, `promo_code_id`, `user_id`, `order_id` (uuid), `order_kind` (`supplier|storefront`), `discount_cents`, `created_at`. Index `(promo_code_id, user_id)`.
-- Colonnes ajoutées :
-  - `supplier_orders` : `promo_code_id`, `promo_code` (snapshot), `discount_cents`, `subtotal_cents`.
-  - `storefront_orders` : idem.
-- RLS :
-  - `promo_codes` SELECT public sur `active = true AND (valid_until IS NULL OR valid_until > now())` (lecture seule pour validation côté client si besoin), INSERT/UPDATE/DELETE réservé à `platform_admin`, owner du storefront/supplier concerné.
-  - `promo_redemptions` SELECT par owner du code + user concerné.
+### Données
+- Table `storefront_events` :
+  - `id`, `storefront_id`, `session_id` (cookie 1ère partie, anonyme), `visitor_id` (hash IP+UA pour dédup, sans PII), `event_type` enum (`view`, `product_view`, `add_to_cart`, `checkout_start`, `purchase`), `product_id?`, `order_id?`, `amount_cents?`, `referrer`, `utm_source/medium/campaign/content/term`, `variant_id?` (FK A/B), `created_at`.
+- Index sur `(storefront_id, created_at)`, `(storefront_id, event_type, created_at)`.
+- Vue matérialisée `storefront_conversion_daily` (agrégat par jour : visiteurs uniques, vues, conversions, CA, taux conversion) — refresh via pg_cron toutes les heures.
+- RLS : écriture publique limitée (via server fn validée), lecture owner storefront uniquement.
 
-### Server functions (`src/lib/promo.functions.ts`)
-- `validatePromo({ code, cartContext })` :
-  - Charge le code (case-insensitive), vérifie `active`, fenêtre `valid_from/until`, `usage_limit_total > times_used`, `count(promo_redemptions where user_id) < usage_limit_per_user`, `min_subtotal_cents`, scope (produits/fournisseur/storefront du panier).
-  - Calcule `discount_cents` = `min(max_discount_cents, round(subtotal * pct/100))` ou `min(subtotal, discount_value)`.
-  - Retourne `{ ok, discountCents, reason? }`.
-- `applyPromoToSupplierOrder({ orderInput, code })` et `applyPromoToStorefrontOrder({ orderInput, code })` :
-  - Appelés depuis le checkout dans la même transaction que la création de la commande.
-  - Re-valide côté serveur (jamais faire confiance au client), insère `promo_redemptions`, incrémente `times_used` via `UPDATE ... WHERE times_used < usage_limit_total` (ou si NULL) pour éviter la race.
-- `adminCRUD promo` : create/update/list/toggle.
+### Logique
+- Server route publique `POST /api/public/track/storefront-event` — valide payload Zod, écrit l'event, gère le cookie session.
+- Server fn `getStorefrontAnalytics({ storefrontId, range })` — KPI + séries temporelles + top produits + sources de trafic.
+- Hook auto-purchase : `createStorefrontOrder` émet automatiquement un event `purchase` (déjà côté serveur, fiable).
 
 ### UI
-- **Checkout** (`/cart` et `OrderDialog`) :
-  - Champ "Code promo" + bouton "Appliquer". Affiche `discount_cents`, badge code actif, lien "Retirer".
-  - Récap : sous-total → remise → total.
-- **Admin plateforme** : `/_authenticated/admin.promo-codes.tsx` — table + dialog création (tous les champs ci-dessus, sélecteur scope dynamique).
-- **Owner storefront** : onglet "Promotions" dans `storefronts_.$id.edit.tsx` — création limitée au scope `storefront` correspondant.
-- **Owner fournisseur** : section dans `shop.manage.tsx` — création limitée au scope `supplier` correspondant.
-- Toast clair en cas d'échec (code expiré, plafond atteint, déjà utilisé, montant minimum non atteint).
+- Nouvelle route `/_authenticated/storefronts_.$id.analytics.tsx` :
+  - KPI cards : visiteurs uniques, taux de conversion, panier moyen, CA.
+  - Funnel chart (Recharts).
+  - Sources UTM, top produits, courbe 30 jours.
+- Snippet de tracking client (`src/lib/storefront-tracker.ts`) chargé dans `StorefrontView` — émet `view`, `product_view`, `add_to_cart`, `checkout_start`.
+
+---
+
+## Chantier 3 — A/B Testing (priorité 3, dépend de Chantier 2)
+
+Permettre à l'owner de tester 2 variantes (hero, couleur CTA, titre, prix promo) et mesurer l'impact sur la conversion.
+
+### Données
+- Table `storefront_experiments` :
+  - `storefront_id`, `name`, `hypothesis`, `status` (`draft|running|paused|ended`), `started_at`, `ended_at`, `winner_variant_id?`, `traffic_split` (jsonb).
+- Table `storefront_experiment_variants` :
+  - `experiment_id`, `key` (`A`, `B`), `is_control`, `overrides` (jsonb : patch à appliquer sur le layout/theme), `traffic_weight`.
+- Ajout `variant_id` sur `storefront_events` (déjà inclus Chantier 2).
+- RLS : owner storefront uniquement.
+
+### Logique
+- Server fn `getActiveExperiment(storefrontId)` (public) — retourne expérience en cours.
+- Assignation côté client (`StorefrontView`) :
+  - Hash stable `session_id` → bucket via `traffic_weight`.
+  - Stocke choix dans cookie `sf_exp_{experimentId}=A|B` (sticky).
+  - Applique `overrides` en deep-merge sur theme/layout.
+- Tous les events Chantier 2 sont taggés `variant_id`.
+- Server fn `getExperimentResults` — taux conversion par variante + significativité (test Z sur proportions, p-value).
+
+### UI
+- Route `/_authenticated/storefronts_.$id.experiments.tsx` :
+  - Liste expériences, création (formulaire simple : choisir bloc à varier + valeur alternative).
+  - Tableau résultats : visiteurs, conversions, taux, uplift %, significativité, bouton "Désigner gagnant" (applique override au storefront et termine l'expérience).
+
+---
+
+## Chantier 4 — Pixels Meta & Google Ads (priorité 4)
+
+Permettre à l'owner d'injecter ses propres pixels publicitaires pour retargeting et tracking conversion côté plateformes pub.
+
+### Données
+- Ajout sur `storefronts` :
+  - `meta_pixel_id` (text, format `\d{15,16}`)
+  - `meta_capi_token` (text, secret par storefront, chiffré au repos via pgcrypto ou stocké côté secrets vault) — pour Conversions API server-side
+  - `google_ads_id` (text, format `AW-\d+`)
+  - `google_ads_conversion_label` (text)
+  - `ga4_measurement_id` (text, format `G-XXXX`)
+  - `tracking_consent_mode` (`required|optional|disabled`) — défaut `required` (RGPD).
+
+### Logique
+- **Client-side** : composant `<PixelLoader storefront={...} />` injecté dans `StorefrontView` — charge async :
+  - Meta Pixel `fbq('init', id)` + `fbq('track', 'PageView')`.
+  - GA4 `gtag('config', G-...)`.
+  - Google Ads `gtag('config', AW-...)`.
+  - Émet `ViewContent`, `AddToCart`, `InitiateCheckout`, `Purchase` (Meta) et équivalents Google.
+- **Server-side (Conversions API Meta)** : `src/lib/meta-capi.functions.ts` :
+  - Sur `purchase` event, envoie aussi event hashé (email sha256, ip, ua) à `graph.facebook.com/v18.0/{pixel_id}/events` avec token.
+  - Améliore matching iOS 14.5+ / cookies bloqués.
+- **Consentement** : bannière minimaliste si `tracking_consent_mode = required` — pixels chargés seulement après accept (cookie `sf_consent`).
+
+### UI
+- Onglet "Marketing & Tracking" dans `storefronts_.$id.edit.tsx` :
+  - Champs Pixel IDs avec validation regex et lien doc.
+  - Toggle consent mode.
+  - Bouton "Tester le pixel" (vérifie chargement via fetch HEAD).
 
 ---
 
 ## Ordre de livraison
 
-1. **Chantier 3 — Codes promo** : impact immédiat sur le chiffre d'affaires, touche le checkout existant.
-2. **Chantier 1 — Wishlist** : indépendant, valeur produit forte, base pour relances marketing futures.
-3. **Chantier 2 — Comparateur** : plus value UX, n'impacte ni la commande ni la facturation, peut être livré en parallèle.
+1. **Chantier 2** (Analytics) — fonde tout le reste, valeur immédiate.
+2. **Chantier 1** (Templates) — débloque acquisition rapide d'owners.
+3. **Chantier 4** (Pixels) — owners marketing-driven en ont besoin.
+4. **Chantier 3** (A/B testing) — capitalise sur les events + variants.
 
-## Questions avant démarrage
+## Détails techniques transverses
 
-1. **Périmètre wishlist** : produits fournisseur uniquement, ou aussi storefronts mini-sites (services + produits) ?
-2. **Codes promo — création** : limiter aux admins plateforme dans un premier temps, ou permettre dès le V1 aux owners de storefronts/fournisseurs de créer leurs propres codes ?
-3. **Cumul promo** : un seul code par commande (recommandé), ou autoriser le cumul via `stackable` ?
-4. **Comparateur — persistance** : `localStorage` seul (simple, suffisant), ou aussi une table `compare_lists` pour partage / cross-device ?
+- **Anti-bot / qualité events** : filtre user-agents bots côté server route avant insert.
+- **GDPR** : pas de stockage d'IP brute (seulement hash), purge events > 13 mois via pg_cron.
+- **Performance** : tracking client en `requestIdleCallback`, batch d'events (max 1s ou 10 events).
+- **Sécurité pixels** : `meta_capi_token` jamais exposé côté client, server fn `sendMetaCapiEvent` uniquement.
+- **Types** : régénération `types.ts` après migration.
+
+## Questions avant implémentation
+
+1. Templates : 4 suffisants pour V1 (Minimal, Bold, Editorial, Boutique) ou viser 6 d'emblée ?
+2. Analytics : visiteurs uniques par cookie 1ère partie suffisant, ou aussi fingerprint léger (canvas/UA) pour dédup cross-device ?
+3. A/B testing : V1 = variantes simples (couleur, titre, hero image) ou aussi tests multi-pages (collection vs grid) ?
+4. Pixels : on inclut TikTok Pixel et LinkedIn Insight Tag dès le V1, ou Meta + Google seulement ?

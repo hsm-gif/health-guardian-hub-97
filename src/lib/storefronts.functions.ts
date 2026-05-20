@@ -215,6 +215,16 @@ type StorefrontPublic = {
   seo: { meta_title?: string; meta_description?: string };
   status: string;
   featured: boolean;
+  meta_pixel_id?: string | null;
+  google_ads_id?: string | null;
+  google_ads_conversion_label?: string | null;
+  ga4_measurement_id?: string | null;
+  tracking_consent_mode?: "required" | "optional" | "disabled";
+};
+type StorefrontActiveExperiment = {
+  id: string;
+  name: string;
+  variants: Array<{ id: string; key: string; is_control: boolean; overrides: Record<string, string | number | boolean | null>; traffic_weight: number }>;
 };
 type StorefrontOwner = {
   id: string;
@@ -240,6 +250,7 @@ export const getStorefrontBySlug = createServerFn({ method: "POST" })
     storefront: StorefrontPublic | null;
     owner: StorefrontOwner | null;
     reviews: StorefrontReview[];
+    experiment: StorefrontActiveExperiment | null;
   }> => {
     const { data: row } = await supabaseAdmin
       .from("storefronts")
@@ -247,7 +258,7 @@ export const getStorefrontBySlug = createServerFn({ method: "POST" })
       .eq("slug", data.slug)
       .eq("status", "published")
       .maybeSingle();
-    if (!row) return { storefront: null, owner: null, reviews: [] };
+    if (!row) return { storefront: null, owner: null, reviews: [], experiment: null };
 
     const [{ data: owner }, { data: reviews }] = await Promise.all([
       supabaseAdmin
@@ -264,6 +275,16 @@ export const getStorefrontBySlug = createServerFn({ method: "POST" })
         .limit(20),
     ]);
 
+    // Active experiment for client-side variant assignment
+    const { data: expRow } = await supabaseAdmin
+      .from("storefront_experiments")
+      .select("id, name, variants:storefront_experiment_variants(id, key, is_control, overrides, traffic_weight)")
+      .eq("storefront_id", row.id)
+      .eq("status", "running")
+      .order("started_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
     await supabaseAdmin
       .from("storefronts")
       .update({ views_count: ((row as { views_count?: number }).views_count ?? 0) + 1 } as never)
@@ -274,6 +295,7 @@ export const getStorefrontBySlug = createServerFn({ method: "POST" })
       storefront: row as unknown as StorefrontPublic,
       owner: (owner ?? null) as StorefrontOwner | null,
       reviews: (reviews ?? []) as StorefrontReview[],
+      experiment: (expRow ?? null) as StorefrontActiveExperiment | null,
     };
   });
 

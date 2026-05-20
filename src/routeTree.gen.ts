@@ -89,6 +89,7 @@ import { Route as AuthenticatedAdminCpsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAdminBillingCodesRouteImport } from './routes/_authenticated/admin.billing-codes'
 import { Route as AuthenticatedAdminAiSettingsRouteImport } from './routes/_authenticated/admin.ai-settings'
 import { Route as AuthenticatedAdminAdsRouteImport } from './routes/_authenticated/admin.ads'
+import { Route as ApiPublicTrackStorefrontEventRouteImport } from './routes/api/public/track/storefront-event'
 import { Route as ApiPublicRfqTokenRouteImport } from './routes/api/public/rfq/$token'
 import { Route as ApiPublicResultsTokenRouteImport } from './routes/api/public/results/$token'
 import { Route as ApiPublicHooksWaitlistExpireRouteImport } from './routes/api/public/hooks/waitlist-expire'
@@ -97,6 +98,7 @@ import { Route as ApiPublicHooksSmsRemindersRouteImport } from './routes/api/pub
 import { Route as ApiPublicHooksInventoryExpiryScanRouteImport } from './routes/api/public/hooks/inventory-expiry-scan'
 import { Route as ApiPublicHl7IngestRouteImport } from './routes/api/public/hl7/ingest'
 import { Route as AuthenticatedStorefrontsIdEditRouteImport } from './routes/_authenticated/storefronts_.$id.edit'
+import { Route as AuthenticatedStorefrontsIdAnalyticsRouteImport } from './routes/_authenticated/storefronts_.$id.analytics'
 import { Route as ApiPublicResultsTokenVerifyRouteImport } from './routes/api/public/results/$token/verify'
 import { Route as ApiPublicLabHl7ResultsRouteImport } from './routes/api/public/lab/hl7/results'
 import { Route as ApiPublicLabAstmResultsRouteImport } from './routes/api/public/lab/astm/results'
@@ -532,6 +534,12 @@ const AuthenticatedAdminAdsRoute = AuthenticatedAdminAdsRouteImport.update({
   path: '/admin/ads',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const ApiPublicTrackStorefrontEventRoute =
+  ApiPublicTrackStorefrontEventRouteImport.update({
+    id: '/api/public/track/storefront-event',
+    path: '/api/public/track/storefront-event',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicRfqTokenRoute = ApiPublicRfqTokenRouteImport.update({
   id: '/api/public/rfq/$token',
   path: '/api/public/rfq/$token',
@@ -575,6 +583,12 @@ const AuthenticatedStorefrontsIdEditRoute =
   AuthenticatedStorefrontsIdEditRouteImport.update({
     id: '/storefronts_/$id/edit',
     path: '/storefronts/$id/edit',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedStorefrontsIdAnalyticsRoute =
+  AuthenticatedStorefrontsIdAnalyticsRouteImport.update({
+    id: '/storefronts_/$id/analytics',
+    path: '/storefronts/$id/analytics',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const ApiPublicResultsTokenVerifyRoute =
@@ -679,6 +693,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/lab/': typeof AuthenticatedLabIndexRoute
   '/shop/': typeof AuthenticatedShopIndexRoute
+  '/storefronts/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
   '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
@@ -687,6 +702,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
   '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
   '/api/public/rfq/$token': typeof ApiPublicRfqTokenRoute
+  '/api/public/track/storefront-event': typeof ApiPublicTrackStorefrontEventRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
@@ -772,6 +788,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/lab': typeof AuthenticatedLabIndexRoute
   '/shop': typeof AuthenticatedShopIndexRoute
+  '/storefronts/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
   '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
@@ -780,6 +797,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
   '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
   '/api/public/rfq/$token': typeof ApiPublicRfqTokenRoute
+  '/api/public/track/storefront-event': typeof ApiPublicTrackStorefrontEventRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
@@ -867,6 +885,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/lab/': typeof AuthenticatedLabIndexRoute
   '/_authenticated/shop/': typeof AuthenticatedShopIndexRoute
+  '/_authenticated/storefronts_/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/_authenticated/storefronts_/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
   '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
@@ -875,6 +894,7 @@ export interface FileRoutesById {
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
   '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
   '/api/public/rfq/$token': typeof ApiPublicRfqTokenRoute
+  '/api/public/track/storefront-event': typeof ApiPublicTrackStorefrontEventRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
@@ -962,6 +982,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/lab/'
     | '/shop/'
+    | '/storefronts/$id/analytics'
     | '/storefronts/$id/edit'
     | '/api/public/hl7/ingest'
     | '/api/public/hooks/inventory-expiry-scan'
@@ -970,6 +991,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/waitlist-expire'
     | '/api/public/results/$token'
     | '/api/public/rfq/$token'
+    | '/api/public/track/storefront-event'
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
@@ -1055,6 +1077,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/lab'
     | '/shop'
+    | '/storefronts/$id/analytics'
     | '/storefronts/$id/edit'
     | '/api/public/hl7/ingest'
     | '/api/public/hooks/inventory-expiry-scan'
@@ -1063,6 +1086,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/waitlist-expire'
     | '/api/public/results/$token'
     | '/api/public/rfq/$token'
+    | '/api/public/track/storefront-event'
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
@@ -1149,6 +1173,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/'
     | '/_authenticated/lab/'
     | '/_authenticated/shop/'
+    | '/_authenticated/storefronts_/$id/analytics'
     | '/_authenticated/storefronts_/$id/edit'
     | '/api/public/hl7/ingest'
     | '/api/public/hooks/inventory-expiry-scan'
@@ -1157,6 +1182,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/waitlist-expire'
     | '/api/public/results/$token'
     | '/api/public/rfq/$token'
+    | '/api/public/track/storefront-event'
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
@@ -1194,6 +1220,7 @@ export interface RootRouteChildren {
   ApiPublicHooksWaitlistExpireRoute: typeof ApiPublicHooksWaitlistExpireRoute
   ApiPublicResultsTokenRoute: typeof ApiPublicResultsTokenRouteWithChildren
   ApiPublicRfqTokenRoute: typeof ApiPublicRfqTokenRoute
+  ApiPublicTrackStorefrontEventRoute: typeof ApiPublicTrackStorefrontEventRoute
   ApiPublicFhirPatientIdRoute: typeof ApiPublicFhirPatientIdRoute
   ApiPublicLabAstmResultsRoute: typeof ApiPublicLabAstmResultsRoute
   ApiPublicLabHl7ResultsRoute: typeof ApiPublicLabHl7ResultsRoute
@@ -1761,6 +1788,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAdsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/api/public/track/storefront-event': {
+      id: '/api/public/track/storefront-event'
+      path: '/api/public/track/storefront-event'
+      fullPath: '/api/public/track/storefront-event'
+      preLoaderRoute: typeof ApiPublicTrackStorefrontEventRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/rfq/$token': {
       id: '/api/public/rfq/$token'
       path: '/api/public/rfq/$token'
@@ -1815,6 +1849,13 @@ declare module '@tanstack/react-router' {
       path: '/storefronts/$id/edit'
       fullPath: '/storefronts/$id/edit'
       preLoaderRoute: typeof AuthenticatedStorefrontsIdEditRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/storefronts_/$id/analytics': {
+      id: '/_authenticated/storefronts_/$id/analytics'
+      path: '/storefronts/$id/analytics'
+      fullPath: '/storefronts/$id/analytics'
+      preLoaderRoute: typeof AuthenticatedStorefrontsIdAnalyticsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/api/public/results/$token/verify': {
@@ -1918,6 +1959,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedLabIndexRoute: typeof AuthenticatedLabIndexRoute
   AuthenticatedShopIndexRoute: typeof AuthenticatedShopIndexRoute
+  AuthenticatedStorefrontsIdAnalyticsRoute: typeof AuthenticatedStorefrontsIdAnalyticsRoute
   AuthenticatedStorefrontsIdEditRoute: typeof AuthenticatedStorefrontsIdEditRoute
 }
 
@@ -1978,6 +2020,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedLabIndexRoute: AuthenticatedLabIndexRoute,
   AuthenticatedShopIndexRoute: AuthenticatedShopIndexRoute,
+  AuthenticatedStorefrontsIdAnalyticsRoute:
+    AuthenticatedStorefrontsIdAnalyticsRoute,
   AuthenticatedStorefrontsIdEditRoute: AuthenticatedStorefrontsIdEditRoute,
 }
 
@@ -2041,6 +2085,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksWaitlistExpireRoute: ApiPublicHooksWaitlistExpireRoute,
   ApiPublicResultsTokenRoute: ApiPublicResultsTokenRouteWithChildren,
   ApiPublicRfqTokenRoute: ApiPublicRfqTokenRoute,
+  ApiPublicTrackStorefrontEventRoute: ApiPublicTrackStorefrontEventRoute,
   ApiPublicFhirPatientIdRoute: ApiPublicFhirPatientIdRoute,
   ApiPublicLabAstmResultsRoute: ApiPublicLabAstmResultsRoute,
   ApiPublicLabHl7ResultsRoute: ApiPublicLabHl7ResultsRoute,
