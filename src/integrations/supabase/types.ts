@@ -3262,6 +3262,134 @@ export type Database = {
         }
         Relationships: []
       }
+      promo_codes: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          currency: string | null
+          description: string | null
+          discount_type: Database["public"]["Enums"]["promo_discount_type"]
+          discount_value: number
+          id: string
+          max_discount_cents: number | null
+          min_subtotal_cents: number
+          owner_id: string
+          product_ids: string[]
+          scope: Database["public"]["Enums"]["promo_scope"]
+          stackable: boolean
+          storefront_id: string | null
+          supplier_id: string | null
+          times_used: number
+          updated_at: string
+          usage_limit_per_user: number
+          usage_limit_total: number | null
+          valid_from: string | null
+          valid_until: string | null
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          currency?: string | null
+          description?: string | null
+          discount_type: Database["public"]["Enums"]["promo_discount_type"]
+          discount_value: number
+          id?: string
+          max_discount_cents?: number | null
+          min_subtotal_cents?: number
+          owner_id: string
+          product_ids?: string[]
+          scope?: Database["public"]["Enums"]["promo_scope"]
+          stackable?: boolean
+          storefront_id?: string | null
+          supplier_id?: string | null
+          times_used?: number
+          updated_at?: string
+          usage_limit_per_user?: number
+          usage_limit_total?: number | null
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          currency?: string | null
+          description?: string | null
+          discount_type?: Database["public"]["Enums"]["promo_discount_type"]
+          discount_value?: number
+          id?: string
+          max_discount_cents?: number | null
+          min_subtotal_cents?: number
+          owner_id?: string
+          product_ids?: string[]
+          scope?: Database["public"]["Enums"]["promo_scope"]
+          stackable?: boolean
+          storefront_id?: string | null
+          supplier_id?: string | null
+          times_used?: number
+          updated_at?: string
+          usage_limit_per_user?: number
+          usage_limit_total?: number | null
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promo_codes_storefront_id_fkey"
+            columns: ["storefront_id"]
+            isOneToOne: false
+            referencedRelation: "storefronts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promo_codes_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      promo_redemptions: {
+        Row: {
+          created_at: string
+          discount_cents: number
+          id: string
+          order_id: string
+          order_kind: Database["public"]["Enums"]["promo_order_kind"]
+          promo_code_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          discount_cents: number
+          id?: string
+          order_id: string
+          order_kind: Database["public"]["Enums"]["promo_order_kind"]
+          promo_code_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          discount_cents?: number
+          id?: string
+          order_id?: string
+          order_kind?: Database["public"]["Enums"]["promo_order_kind"]
+          promo_code_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promo_redemptions_promo_code_id_fkey"
+            columns: ["promo_code_id"]
+            isOneToOne: false
+            referencedRelation: "promo_codes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       purchase_order_items: {
         Row: {
           created_at: string
@@ -4353,11 +4481,14 @@ export type Database = {
           currency: string
           decision_reason: string | null
           delivery_address: string | null
+          discount_cents: number
           id: string
           notes: string | null
           owner_id: string
           payment_method: Database["public"]["Enums"]["storefront_payment_method"]
           payment_proof_path: string | null
+          promo_code: string | null
+          promo_code_id: string | null
           quantity: number
           scheduled_at: string | null
           service_location: string | null
@@ -4365,6 +4496,7 @@ export type Database = {
           storefront_id: string
           stripe_payment_intent: string | null
           stripe_session_id: string | null
+          subtotal_cents: number | null
           total_cents: number
           unit_price_cents: number
           updated_at: string
@@ -4379,11 +4511,14 @@ export type Database = {
           currency?: string
           decision_reason?: string | null
           delivery_address?: string | null
+          discount_cents?: number
           id?: string
           notes?: string | null
           owner_id: string
           payment_method?: Database["public"]["Enums"]["storefront_payment_method"]
           payment_proof_path?: string | null
+          promo_code?: string | null
+          promo_code_id?: string | null
           quantity?: number
           scheduled_at?: string | null
           service_location?: string | null
@@ -4391,6 +4526,7 @@ export type Database = {
           storefront_id: string
           stripe_payment_intent?: string | null
           stripe_session_id?: string | null
+          subtotal_cents?: number | null
           total_cents: number
           unit_price_cents: number
           updated_at?: string
@@ -4405,11 +4541,14 @@ export type Database = {
           currency?: string
           decision_reason?: string | null
           delivery_address?: string | null
+          discount_cents?: number
           id?: string
           notes?: string | null
           owner_id?: string
           payment_method?: Database["public"]["Enums"]["storefront_payment_method"]
           payment_proof_path?: string | null
+          promo_code?: string | null
+          promo_code_id?: string | null
           quantity?: number
           scheduled_at?: string | null
           service_location?: string | null
@@ -4417,11 +4556,19 @@ export type Database = {
           storefront_id?: string
           stripe_payment_intent?: string | null
           stripe_session_id?: string | null
+          subtotal_cents?: number | null
           total_cents?: number
           unit_price_cents?: number
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "storefront_orders_promo_code_id_fkey"
+            columns: ["promo_code_id"]
+            isOneToOne: false
+            referencedRelation: "promo_codes"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "storefront_orders_storefront_id_fkey"
             columns: ["storefront_id"]
@@ -4767,10 +4914,13 @@ export type Database = {
           buyer_phone: string
           created_at: string
           currency: string
+          discount: number
           id: string
           notes: string | null
           order_number: string
           payment_method: string
+          promo_code: string | null
+          promo_code_id: string | null
           shipping_address: string
           shipping_city: string | null
           shipping_country: string | null
@@ -4788,10 +4938,13 @@ export type Database = {
           buyer_phone: string
           created_at?: string
           currency?: string
+          discount?: number
           id?: string
           notes?: string | null
           order_number: string
           payment_method?: string
+          promo_code?: string | null
+          promo_code_id?: string | null
           shipping_address: string
           shipping_city?: string | null
           shipping_country?: string | null
@@ -4809,10 +4962,13 @@ export type Database = {
           buyer_phone?: string
           created_at?: string
           currency?: string
+          discount?: number
           id?: string
           notes?: string | null
           order_number?: string
           payment_method?: string
+          promo_code?: string | null
+          promo_code_id?: string | null
           shipping_address?: string
           shipping_city?: string | null
           shipping_country?: string | null
@@ -4823,7 +4979,15 @@ export type Database = {
           total?: number
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "supplier_orders_promo_code_id_fkey"
+            columns: ["promo_code_id"]
+            isOneToOne: false
+            referencedRelation: "promo_codes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       supplier_products: {
         Row: {
@@ -5537,6 +5701,61 @@ export type Database = {
           },
         ]
       }
+      wishlist_items: {
+        Row: {
+          created_at: string
+          id: string
+          item_type: string
+          note: string | null
+          product_id: string | null
+          storefront_id: string | null
+          user_id: string
+          variant_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          item_type: string
+          note?: string | null
+          product_id?: string | null
+          storefront_id?: string | null
+          user_id: string
+          variant_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_type?: string
+          note?: string | null
+          product_id?: string | null
+          storefront_id?: string | null
+          user_id?: string
+          variant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wishlist_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wishlist_items_storefront_id_fkey"
+            columns: ["storefront_id"]
+            isOneToOne: false
+            referencedRelation: "storefronts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wishlist_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       doctor_review_stats: {
@@ -5685,6 +5904,9 @@ export type Database = {
         | "lab_biologist"
       clinic_member_role: "super_admin" | "admin" | "manager" | "staff"
       clinic_resource_kind: "room" | "equipment"
+      promo_discount_type: "percent" | "fixed"
+      promo_order_kind: "supplier" | "storefront"
+      promo_scope: "global" | "supplier" | "storefront" | "product"
       staff_clock_source: "web" | "kiosk" | "manual"
       staff_leave_kind: "vacation" | "sick" | "unpaid" | "other"
       staff_leave_status: "pending" | "approved" | "rejected" | "cancelled"
@@ -5844,6 +6066,9 @@ export const Constants = {
       ],
       clinic_member_role: ["super_admin", "admin", "manager", "staff"],
       clinic_resource_kind: ["room", "equipment"],
+      promo_discount_type: ["percent", "fixed"],
+      promo_order_kind: ["supplier", "storefront"],
+      promo_scope: ["global", "supplier", "storefront", "product"],
       staff_clock_source: ["web", "kiosk", "manual"],
       staff_leave_kind: ["vacation", "sick", "unpaid", "other"],
       staff_leave_status: ["pending", "approved", "rejected", "cancelled"],
