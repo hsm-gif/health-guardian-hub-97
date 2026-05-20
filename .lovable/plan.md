@@ -1,90 +1,116 @@
-# Plan — Combler les écarts RDV (rappels SMS, calendar sync, waitlist, téléconsultation)
+# Plan — Conformité clinique & interopérabilité
 
-## État actuel (observé dans le code)
+Objectif : combler 5 écarts (codage CIM-10/CCAM, alertes interactions, export FHIR, viewer DICOM, audit log médical détaillé) en 5 chantiers livrables incrémentalement.
 
-- `appointments` (table) + `/book/$doctorId` + `/_authenticated/appointments` existent.
-- **Téléconsultation déjà intégrée** : `teleconsultations` + LiveKit (`src/lib/teleconsultations.functions.ts`, routes `teleconsultation.$id.tsx`). → Il reste à **lier** une consult vidéo à un RDV (bouton "RDV en visio" côté patient/doc).
-- SMS infra présente : tables `sms_messages`, `sms_templates`, `clinic_sms_settings`, page admin `/admin/sms`. → Pas de **provider** branché, pas de **scheduler** J-1/H-2.
-- Pas de `appointment_reminders`, pas de `calendar_integrations`, pas de `waitlist`.
+---
 
-## Chantier 1 — Rappels SMS automatiques (J-1 et H-2)
+## Chantier 1 — Codage CIM-10 / CCAM
 
 **Base de données**
-- `appointment_reminders` : `appointment_id`, `kind` (`day_before`/`hour_before`/`custom`), `scheduled_at`, `status` (`pending|sent|failed|cancelled`), `sms_message_id`, `attempts`, `last_error`.
-- Trigger sur `appointments` : à la confirmation (status → `confirmed`) ou à la mise à jour de `requested_at`, (re)génère les 2 lignes (J-1 à 09:00 locale, H-2 avant l'heure du RDV). Annule les `pending` si le RDV passe en `cancelled`.
-- Template SMS par défaut dans `sms_templates` (kinds `reminder_day_before`, `reminder_hour_before`) avec variables `{patient_name}`, `{doctor_name}`, `{time}`, `{clinic_name}`.
+- Table `medical_codes` (référentiel) : `system` (`icd10` | `ccam`), `code`, `label_fr`, `label_ar`, `chapter`, `parent_code`, `active`, index trigram sur `label_fr/ar` pour autocomplete.
+- Table `encounter_codes` : `encounter_id`, `code_system`, `code`, `kind` (`diagnosis_primary` | `diagnosis_secondary` | `procedure`), `position`, `notes`, `created_by`.
+- RLS : visibles/éditables par membres de la clinique propriétaire de l'`encounter` (via `is_clinic_member`).
 
-**Provider SMS**
-- Connecteur **Twilio** (gateway Lovable). Secret `TWILIO_API_KEY` automatique via `standard_connectors.connect`. Numéro émetteur stocké dans `clinic_sms_settings` (déjà présent).
-
-**Cron + endpoint**
-- Route publique `src/routes/api/public/hooks/sms-reminders.ts` (POST) : sélectionne les `appointment_reminders` `pending` où `scheduled_at <= now()`, rend le template, envoie via Twilio, écrit `sms_messages`, marque `sent`/`failed` avec retry (max 3, backoff).
-- `pg_cron` toutes les 5 min → `pg_net.http_post` vers ce hook (apikey anon).
-- Page médecin : "Voir le journal des rappels" (lecture seule sur `appointment_reminders` joint à `sms_messages`).
-
-## Chantier 2 — Téléconsultation reliée au RDV
-
-- Ajouter colonne `appointments.is_teleconsultation` (boolean) + `teleconsultation_id` (nullable, FK).
-- À la création d'un RDV "en visio" : `createTeleconsultation` (déjà existant) appelé en cascade, lien stocké dans `appointments`.
-- UI :
-  - `/book/$doctorId` : choix "Cabinet" / "Visio" si le médecin a activé l'option (`profiles.teleconsultation_enabled`).
-  - `/appointments` : bouton "Rejoindre la visio" actif T-15 → T+30, deep-link vers `/teleconsultation/$id`.
-  - Le rappel H-2 visio remplace `{address}` par le lien sécurisé de la salle (token court).
-
-## Chantier 3 — Synchronisation Google Calendar / Outlook
-
-**Base**
-- `calendar_integrations` : `user_id`, `provider` (`google`|`microsoft`), `access_token` (chiffré), `refresh_token`, `expires_at`, `calendar_id`, `sync_enabled`, `last_sync_at`.
-- `calendar_event_map` : `appointment_id`, `provider`, `external_event_id`, `etag`.
-
-**OAuth (par-utilisateur, pas connecteur workspace)**
-- Google : OAuth 2.0 web flow (scope `calendar.events`). Routes :
-  - `GET /api/calendar/google/authorize` → redirect Google.
-  - `GET /api/calendar/google/callback` → échange code, stocke tokens chiffrés.
-- Microsoft : OAuth 2.0 (scope `Calendars.ReadWrite`), même schéma `/api/calendar/microsoft/*`.
-- Secrets nécessaires : `GOOGLE_OAUTH_CLIENT_ID`/`SECRET`, `MICROSOFT_OAUTH_CLIENT_ID`/`SECRET` (demandés via `add_secret` quand le médecin active la sync).
-
-**Sync moteur**
-- Server fn `pushAppointmentToCalendars(appointmentId)` : crée/maj l'event sur chaque provider lié (Google API / Microsoft Graph), stocke `external_event_id`.
-- Triggers PG sur `appointments` (insert/update/cancel) → enqueue dans `calendar_sync_queue` → cron toutes les minutes appelle `/api/public/hooks/calendar-sync`.
-- Page "Paramètres / Calendrier" sur `/security` ou `/profile` : connecter/déconnecter Google, Outlook ; statut dernière sync.
-
-## Chantier 4 — Liste d'attente intelligente
-
-**Base**
-- `waitlist_entries` : `doctor_id`/`clinic_id`, `patient_id`, `patient_name`, `patient_phone`, `priority_score` (int), `reason`, `disease_id`, `preferred_slots` (jsonb : jours/heures), `earliest_date`, `latest_date`, `status` (`waiting|notified|booked|expired|cancelled`), `notified_at`, `expires_at`.
-- Index sur `(doctor_id, status, priority_score DESC)`.
-
-**Score (function PG `compute_waitlist_priority`)**
-- Pondéré : urgence (`disease.severity` 0–40) + ancienneté en file (1pt/jour, max 30) + fidélité patient (RDV antérieurs honorés 0–15) + flexibilité créneaux (0–15) − no-shows passés.
-- Recalcul à chaque insert/update et via cron nuit (decay des scores stables).
-
-**Promotion automatique des slots libérés**
-- Trigger sur `appointments` (status → `cancelled` OR `no_show`) → enqueue `waitlist_match` : sélectionne top-3 patients dont `preferred_slots` matchent le créneau libéré, leur envoie SMS "Un créneau s'est libéré le {date}, cliquez ici dans les 30 min" avec lien magique signé (`waitlist_offers` : `token`, `appointment_slot`, `expires_at`).
-- Premier qui clique → bascule en `appointments` (status `confirmed`), les autres tokens expirent.
-- Si aucun ne répond en 30 min → relance batch suivant.
+**Seed**
+- Import script (un seul run) d'un sous-ensemble FR officiel : chapitres CIM-10 OMS + actes CCAM courants (cardio, généraliste, pédiatrie, gynéco). Sources publiques (ATIH/OMS) chargées via migration ou hook admin.
 
 **UI**
-- Patient (`/appointments`) : "Rejoindre la liste d'attente" avec sélecteur de créneaux préférés.
-- Médecin (`/clinic.queue` ou nouvelle `/waitlist`) : tableau trié par score, actions manuelles (proposer un créneau, retirer, marquer prioritaire).
+- Composant `<CodeSearchCombobox system="icd10|ccam" />` (autocomplete debounced sur `medical_codes`).
+- Section "Codage" dans la fiche consultation (`/clinic/patients/$id` ou écran consultation) : ajout/suppression, marquage diagnostic principal.
+- Affichage dans le résumé d'encounter et dans le PDF d'ordonnance/CR.
 
-## Détails techniques
+---
 
-- **Stack** : TanStack server functions (`createServerFn`) pour la logique app ; routes serveur `/api/public/hooks/*` pour les hooks pg_cron / OAuth callbacks ; `pg_cron` + `pg_net` pour le scheduling.
-- **Sécurité** : RLS sur toutes les nouvelles tables (patient voit ses propres rappels/waitlist, médecin voit ceux de sa clinique, `platform_admin` voit tout). Tokens calendar chiffrés via `pgcrypto`.
-- **Idempotence** : `external_event_id` + `etag` pour calendar ; `appointment_reminders` unique sur `(appointment_id, kind)`.
-- **Tests manuels** : créer un RDV demain 14h → vérifier 2 lignes `appointment_reminders` ; passer `scheduled_at` à `now()` → cron envoie via Twilio sandbox.
+## Chantier 2 — Alertes d'interactions médicamenteuses
 
-## Ordre de livraison suggéré
+**Approche pragmatique** : pas de base lourde maison ; on utilise l'IA Lovable (Gemini) comme moteur, augmentée d'une table locale de règles critiques pour les cas "hard rules" (contre-indications absolues).
 
-1. **Chantier 1** (rappels SMS) — impact immédiat, indépendant.
-2. **Chantier 2** (visio liée RDV) — petit delta, réutilise l'existant.
-3. **Chantier 4** (waitlist) — autonome, gros gain UX.
-4. **Chantier 3** (calendar sync) — plus lourd (OAuth + secrets), à faire en dernier.
+**Base**
+- Table `drug_interaction_rules` : `drug_a`, `drug_b`, `severity` (`contraindicated`|`major`|`moderate`|`minor`), `mechanism`, `advice`, `source`. Seed minimal (~50 paires critiques FR).
+- Table `prescription_alerts` : `prescription_id`, `severity`, `message`, `acknowledged_by`, `acknowledged_at`, `override_reason`.
 
-## Décisions à confirmer avant build
+**Server function** `checkPrescriptionInteractions`
+1. Récupère toutes les molécules actives du patient (prescriptions non révoquées) + la nouvelle ligne.
+2. Match local sur `drug_interaction_rules` → alertes immédiates.
+3. Fallback IA (`google/gemini-3-flash-preview`, output structuré Zod) pour signaler interactions non couvertes — clairement marquées "Assistance IA, à vérifier".
+4. Persiste dans `prescription_alerts`.
 
-- **Provider SMS** : Twilio (recommandé, déjà connecteur Lovable) ou autre (Brevo, Mailgun n'envoie pas de SMS) ?
-- **Heure du rappel J-1** : 09:00 fuseau de la clinique, ou paramétrable par clinique ?
-- **OAuth Google/Microsoft** : on demande les credentials maintenant (chantier 3) ou on attend ?
-- On commence par quel chantier ?
+**UI**
+- Modal bloquante sur sévérité `contraindicated` (override avec motif obligatoire, loggé).
+- Bandeau jaune sur `major`/`moderate` au moment de signer la prescription.
+- Section "Alertes" sur la fiche patient récapitulant les overrides.
+
+---
+
+## Chantier 3 — Export FHIR R4
+
+**Server routes** sous `/api/public/fhir/` (auth par token clinique, pas anonyme) :
+- `GET /Patient/$id` → ressource `Patient`
+- `GET /Encounter/$id` → `Encounter` + `Condition` (CIM-10) + `Procedure` (CCAM) liés
+- `GET /MedicationRequest/$id` → prescription
+- `GET /Observation?patient=$id` → constantes/labos si présents
+- `GET /Patient/$id/$everything` → bundle complet (`Bundle` type `searchset`)
+
+**Implémentation**
+- Module `src/lib/fhir/mappers.ts` : fonctions pures `toFhirPatient`, `toFhirEncounter`, `toFhirCondition`, `toFhirProcedure`, `toFhirMedicationRequest`.
+- Auth via header `Authorization: Bearer <clinic_api_token>` (nouvelle table `clinic_api_tokens` : `clinic_id`, `token_hash`, `scopes`, `expires_at`).
+- UI clinique : page `/clinic/settings/integrations` pour générer/révoquer des tokens FHIR.
+- Bouton "Exporter FHIR (JSON)" sur la fiche patient → télécharge le bundle `$everything`.
+
+---
+
+## Chantier 4 — Viewer DICOM
+
+**Stockage**
+- Bucket `dicom-files` (privé), structure `clinic_id/patient_id/study_uid/series_uid/instance.dcm`.
+- Table `dicom_studies` : `patient_id`, `clinic_id`, `study_uid`, `study_date`, `modality`, `description`, `instances_count`.
+- Table `dicom_instances` : `study_id`, `series_uid`, `sop_instance_uid`, `storage_path`, `frame_count`.
+- RLS : membres clinique + patient propriétaire.
+
+**Upload**
+- Composant drag&drop multi-fichiers `.dcm` ; parsing client-side léger (`dicom-parser`) pour extraire UIDs/metadata avant upload, puis insertion en base.
+- Server function `registerDicomInstance` pour persistance transactionnelle.
+
+**Viewer**
+- Lib `@cornerstonejs/core` + `@cornerstonejs/dicom-image-loader` (WASM compatible navigateur).
+- Page `/clinic/patients/$id/imaging` : liste des studies → viewer plein écran avec zoom/pan/window-level/scroll séries.
+- Lazy-load : viewer chargé uniquement quand l'onglet imagerie est ouvert (réduit bundle initial).
+
+**Note** : si dépendances trop lourdes pour Worker SSR, viewer en route client-only (`{ ssr: false }`).
+
+---
+
+## Chantier 5 — Audit log médical détaillé
+
+**Base**
+- Table `medical_audit_log` (distincte de `audit_log` générique) : `user_id`, `user_role`, `clinic_id`, `patient_id`, `action` (`view_record`|`edit_record`|`sign_prescription`|`revoke_prescription`|`view_dicom`|`export_fhir`|`override_interaction_alert`|...), `resource_type`, `resource_id`, `before` jsonb, `after` jsonb, `reason`, `ip`, `user_agent`, `created_at`.
+- Index sur `(patient_id, created_at desc)` et `(clinic_id, created_at desc)`.
+- RLS : lecture réservée aux admins de la clinique + super_admin plateforme ; insert via SECURITY DEFINER uniquement.
+- **Aucun UPDATE/DELETE** autorisé (append-only) — policy + revoke explicite.
+
+**Instrumentation**
+- Trigger `audit_medical_changes_fn` sur `patients`, `prescriptions`, `encounters`, `encounter_codes`, `dicom_studies` capturant `before`/`after`.
+- Server functions sensibles (consultation dossier, export FHIR, ouverture DICOM, override alerte) appellent `logMedicalAudit(...)` explicitement (les SELECT ne déclenchent pas de trigger).
+
+**UI**
+- Page `/clinic/audit` : table filtrable (patient, utilisateur, action, période), export CSV.
+- Section "Historique d'accès à mon dossier" côté patient (`/patient/audit`) → transparence RGPD-like.
+
+---
+
+## Ordre de livraison proposé
+
+1. **Chantier 5 (audit médical)** — fondation transverse, à poser avant tout le reste pour tracer immédiatement les nouvelles actions.
+2. **Chantier 1 (CIM-10/CCAM)** — prérequis pour l'export FHIR.
+3. **Chantier 2 (interactions)** — gain clinique immédiat sur les prescriptions existantes.
+4. **Chantier 3 (FHIR)** — consomme codes + audit.
+5. **Chantier 4 (DICOM)** — chantier le plus lourd (deps + UX), isolé en dernier.
+
+---
+
+## Points à confirmer avant d'attaquer
+
+- **Périmètre seed CIM-10/CCAM** : sous-ensemble courant suffisant, ou besoin d'import exhaustif (~70k codes) ?
+- **Interactions IA** : OK pour fallback Gemini (coût par signature de prescription) ou rester sur table locale stricte ?
+- **DICOM** : volume estimé / instance ? Si > quelques Mo régulier, prévoir upload chunké signé.
+- **Ordre** : on commence par le chantier 5 (audit) comme proposé, ou priorité différente ?
