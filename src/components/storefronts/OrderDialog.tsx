@@ -89,7 +89,24 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
           payment_proof_path: form.payment_proof_path || null,
         },
       });
-      toast.success(isService ? "Réservation envoyée" : "Commande envoyée");
+
+      // Pour les paiements en ligne, on déclenche aussi un payment intent
+      if (["stripe", "satim_cib", "edahabia"].includes(form.payment_method)) {
+        const intent = await payIntent({
+          data: {
+            provider_code: form.payment_method as "stripe" | "satim_cib" | "edahabia",
+            amount_cents: storefront.price_cents * form.quantity,
+            currency: storefront.currency,
+          },
+        });
+        if (intent.status === "ready" && intent.redirect_url) {
+          window.location.href = intent.redirect_url;
+          return;
+        }
+        toast.info(intent.message);
+      } else {
+        toast.success(isService ? "Réservation envoyée" : "Commande envoyée");
+      }
       onOpenChange(false);
     } catch (e) {
       toast.error((e as Error).message);
