@@ -241,3 +241,47 @@ export function hl7OruToObservations(msg: Hl7Message): Array<{
       : null,
   }));
 }
+
+// Extracts the sample/accession code from an ORU^R01 message.
+// OBR-3 (filler order number) or, fallback, the sequence number itself.
+export function hl7OruSampleCode(msg: Hl7Message): string | null {
+  const obr = msg.segments["OBR"]?.[0];
+  if (!obr) return null;
+  const filler = (obr[3] ?? "").split("^")[0];
+  const placer = (obr[2] ?? "").split("^")[0];
+  return filler || placer || null;
+}
+
+// Map OBX segments to lab_results rows (richer than hl7OruToObservations).
+export function hl7OruToLabResults(msg: Hl7Message): Array<{
+  loinc_code: string | null;
+  analyte: string;
+  value: string;
+  unit: string | null;
+  ref_low: number | null;
+  ref_high: number | null;
+  ref_text: string | null;
+  flag: string | null;
+  observed_at: string | null;
+}> {
+  const obx = msg.segments["OBX"] ?? [];
+  return obx.map((f) => {
+    const id = (f[3] ?? "").split("^");
+    const refRaw = f[7] ?? "";
+    const [lo, hi] = refRaw.split(/[-–]/).map((x) => Number(x.trim()));
+    const obs = f[14] ?? "";
+    return {
+      loinc_code: id[0] || null,
+      analyte: id[1] || id[0] || "Unknown",
+      value: f[5] ?? "",
+      unit: f[6] || null,
+      ref_low: Number.isFinite(lo) ? lo : null,
+      ref_high: Number.isFinite(hi) ? hi : null,
+      ref_text: refRaw || null,
+      flag: f[8] || null,
+      observed_at: obs
+        ? `${obs.slice(0, 4)}-${obs.slice(4, 6)}-${obs.slice(6, 8)}T${obs.slice(8, 10) || "00"}:${obs.slice(10, 12) || "00"}:00Z`
+        : null,
+    };
+  });
+}

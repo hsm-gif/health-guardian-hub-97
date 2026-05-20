@@ -23,6 +23,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as VerifyPrescriptionTokenRouteImport } from './routes/verify-prescription.$token'
 import { Route as UIdRouteImport } from './routes/u.$id'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
+import { Route as RTokenRouteImport } from './routes/r.$token'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
@@ -83,11 +84,15 @@ import { Route as AuthenticatedAdminCpsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAdminBillingCodesRouteImport } from './routes/_authenticated/admin.billing-codes'
 import { Route as AuthenticatedAdminAiSettingsRouteImport } from './routes/_authenticated/admin.ai-settings'
 import { Route as AuthenticatedAdminAdsRouteImport } from './routes/_authenticated/admin.ads'
+import { Route as ApiPublicResultsTokenRouteImport } from './routes/api/public/results/$token'
 import { Route as ApiPublicHooksWaitlistExpireRouteImport } from './routes/api/public/hooks/waitlist-expire'
 import { Route as ApiPublicHooksVerificationsExpiryRouteImport } from './routes/api/public/hooks/verifications-expiry'
 import { Route as ApiPublicHooksSmsRemindersRouteImport } from './routes/api/public/hooks/sms-reminders'
 import { Route as ApiPublicHl7IngestRouteImport } from './routes/api/public/hl7/ingest'
 import { Route as AuthenticatedStorefrontsIdEditRouteImport } from './routes/_authenticated/storefronts_.$id.edit'
+import { Route as ApiPublicResultsTokenVerifyRouteImport } from './routes/api/public/results/$token/verify'
+import { Route as ApiPublicLabHl7ResultsRouteImport } from './routes/api/public/lab/hl7/results'
+import { Route as ApiPublicLabAstmResultsRouteImport } from './routes/api/public/lab/astm/results'
 import { Route as ApiPublicFhirPatientIdRouteImport } from './routes/api/public/fhir/Patient.$id'
 
 const SupplierSignupRoute = SupplierSignupRouteImport.update({
@@ -157,6 +162,11 @@ const UIdRoute = UIdRouteImport.update({
 const ShopSlugRoute = ShopSlugRouteImport.update({
   id: '/shop/$slug',
   path: '/shop/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RTokenRoute = RTokenRouteImport.update({
+  id: '/r/$token',
+  path: '/r/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PSlugRoute = PSlugRouteImport.update({
@@ -489,6 +499,11 @@ const AuthenticatedAdminAdsRoute = AuthenticatedAdminAdsRouteImport.update({
   path: '/admin/ads',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const ApiPublicResultsTokenRoute = ApiPublicResultsTokenRouteImport.update({
+  id: '/api/public/results/$token',
+  path: '/api/public/results/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksWaitlistExpireRoute =
   ApiPublicHooksWaitlistExpireRouteImport.update({
     id: '/api/public/hooks/waitlist-expire',
@@ -518,6 +533,22 @@ const AuthenticatedStorefrontsIdEditRoute =
     path: '/storefronts/$id/edit',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const ApiPublicResultsTokenVerifyRoute =
+  ApiPublicResultsTokenVerifyRouteImport.update({
+    id: '/verify',
+    path: '/verify',
+    getParentRoute: () => ApiPublicResultsTokenRoute,
+  } as any)
+const ApiPublicLabHl7ResultsRoute = ApiPublicLabHl7ResultsRouteImport.update({
+  id: '/api/public/lab/hl7/results',
+  path: '/api/public/lab/hl7/results',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLabAstmResultsRoute = ApiPublicLabAstmResultsRouteImport.update({
+  id: '/api/public/lab/astm/results',
+  path: '/api/public/lab/astm/results',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicFhirPatientIdRoute = ApiPublicFhirPatientIdRouteImport.update({
   id: '/api/public/fhir/Patient/$id',
   path: '/api/public/fhir/Patient/$id',
@@ -559,6 +590,7 @@ export interface FileRoutesByFullPath {
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/p/$slug': typeof PSlugRoute
+  '/r/$token': typeof RTokenRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
@@ -603,7 +635,11 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
+  '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
+  '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
+  '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
+  '/api/public/results/$token/verify': typeof ApiPublicResultsTokenVerifyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -640,6 +676,7 @@ export interface FileRoutesByTo {
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/p/$slug': typeof PSlugRoute
+  '/r/$token': typeof RTokenRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
@@ -684,7 +721,11 @@ export interface FileRoutesByTo {
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
+  '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
+  '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
+  '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
+  '/api/public/results/$token/verify': typeof ApiPublicResultsTokenVerifyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -723,6 +764,7 @@ export interface FileRoutesById {
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/p/$slug': typeof PSlugRoute
+  '/r/$token': typeof RTokenRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
@@ -767,7 +809,11 @@ export interface FileRoutesById {
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
+  '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
+  '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
+  '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
+  '/api/public/results/$token/verify': typeof ApiPublicResultsTokenVerifyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -806,6 +852,7 @@ export interface FileRouteTypes {
     | '/legal/privacy'
     | '/legal/terms'
     | '/p/$slug'
+    | '/r/$token'
     | '/shop/$slug'
     | '/u/$id'
     | '/verify-prescription/$token'
@@ -850,7 +897,11 @@ export interface FileRouteTypes {
     | '/api/public/hooks/sms-reminders'
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/hooks/waitlist-expire'
+    | '/api/public/results/$token'
     | '/api/public/fhir/Patient/$id'
+    | '/api/public/lab/astm/results'
+    | '/api/public/lab/hl7/results'
+    | '/api/public/results/$token/verify'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -887,6 +938,7 @@ export interface FileRouteTypes {
     | '/legal/privacy'
     | '/legal/terms'
     | '/p/$slug'
+    | '/r/$token'
     | '/shop/$slug'
     | '/u/$id'
     | '/verify-prescription/$token'
@@ -931,7 +983,11 @@ export interface FileRouteTypes {
     | '/api/public/hooks/sms-reminders'
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/hooks/waitlist-expire'
+    | '/api/public/results/$token'
     | '/api/public/fhir/Patient/$id'
+    | '/api/public/lab/astm/results'
+    | '/api/public/lab/hl7/results'
+    | '/api/public/results/$token/verify'
   id:
     | '__root__'
     | '/'
@@ -969,6 +1025,7 @@ export interface FileRouteTypes {
     | '/legal/privacy'
     | '/legal/terms'
     | '/p/$slug'
+    | '/r/$token'
     | '/shop/$slug'
     | '/u/$id'
     | '/verify-prescription/$token'
@@ -1013,7 +1070,11 @@ export interface FileRouteTypes {
     | '/api/public/hooks/sms-reminders'
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/hooks/waitlist-expire'
+    | '/api/public/results/$token'
     | '/api/public/fhir/Patient/$id'
+    | '/api/public/lab/astm/results'
+    | '/api/public/lab/hl7/results'
+    | '/api/public/results/$token/verify'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1034,6 +1095,7 @@ export interface RootRouteChildren {
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalTermsRoute: typeof LegalTermsRoute
   PSlugRoute: typeof PSlugRoute
+  RTokenRoute: typeof RTokenRoute
   ShopSlugRoute: typeof ShopSlugRoute
   UIdRoute: typeof UIdRouteWithChildren
   VerifyPrescriptionTokenRoute: typeof VerifyPrescriptionTokenRoute
@@ -1041,7 +1103,10 @@ export interface RootRouteChildren {
   ApiPublicHooksSmsRemindersRoute: typeof ApiPublicHooksSmsRemindersRoute
   ApiPublicHooksVerificationsExpiryRoute: typeof ApiPublicHooksVerificationsExpiryRoute
   ApiPublicHooksWaitlistExpireRoute: typeof ApiPublicHooksWaitlistExpireRoute
+  ApiPublicResultsTokenRoute: typeof ApiPublicResultsTokenRouteWithChildren
   ApiPublicFhirPatientIdRoute: typeof ApiPublicFhirPatientIdRoute
+  ApiPublicLabAstmResultsRoute: typeof ApiPublicLabAstmResultsRoute
+  ApiPublicLabHl7ResultsRoute: typeof ApiPublicLabHl7ResultsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1142,6 +1207,13 @@ declare module '@tanstack/react-router' {
       path: '/shop/$slug'
       fullPath: '/shop/$slug'
       preLoaderRoute: typeof ShopSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/r/$token': {
+      id: '/r/$token'
+      path: '/r/$token'
+      fullPath: '/r/$token'
+      preLoaderRoute: typeof RTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/p/$slug': {
@@ -1564,6 +1636,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAdsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/api/public/results/$token': {
+      id: '/api/public/results/$token'
+      path: '/api/public/results/$token'
+      fullPath: '/api/public/results/$token'
+      preLoaderRoute: typeof ApiPublicResultsTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/waitlist-expire': {
       id: '/api/public/hooks/waitlist-expire'
       path: '/api/public/hooks/waitlist-expire'
@@ -1598,6 +1677,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/storefronts/$id/edit'
       preLoaderRoute: typeof AuthenticatedStorefrontsIdEditRouteImport
       parentRoute: typeof AuthenticatedRoute
+    }
+    '/api/public/results/$token/verify': {
+      id: '/api/public/results/$token/verify'
+      path: '/verify'
+      fullPath: '/api/public/results/$token/verify'
+      preLoaderRoute: typeof ApiPublicResultsTokenVerifyRouteImport
+      parentRoute: typeof ApiPublicResultsTokenRoute
+    }
+    '/api/public/lab/hl7/results': {
+      id: '/api/public/lab/hl7/results'
+      path: '/api/public/lab/hl7/results'
+      fullPath: '/api/public/lab/hl7/results'
+      preLoaderRoute: typeof ApiPublicLabHl7ResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/lab/astm/results': {
+      id: '/api/public/lab/astm/results'
+      path: '/api/public/lab/astm/results'
+      fullPath: '/api/public/lab/astm/results'
+      preLoaderRoute: typeof ApiPublicLabAstmResultsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/fhir/Patient/$id': {
       id: '/api/public/fhir/Patient/$id'
@@ -1750,6 +1850,19 @@ const UIdRouteChildren: UIdRouteChildren = {
 
 const UIdRouteWithChildren = UIdRoute._addFileChildren(UIdRouteChildren)
 
+interface ApiPublicResultsTokenRouteChildren {
+  ApiPublicResultsTokenVerifyRoute: typeof ApiPublicResultsTokenVerifyRoute
+}
+
+const ApiPublicResultsTokenRouteChildren: ApiPublicResultsTokenRouteChildren = {
+  ApiPublicResultsTokenVerifyRoute: ApiPublicResultsTokenVerifyRoute,
+}
+
+const ApiPublicResultsTokenRouteWithChildren =
+  ApiPublicResultsTokenRoute._addFileChildren(
+    ApiPublicResultsTokenRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
@@ -1768,6 +1881,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalTermsRoute: LegalTermsRoute,
   PSlugRoute: PSlugRoute,
+  RTokenRoute: RTokenRoute,
   ShopSlugRoute: ShopSlugRoute,
   UIdRoute: UIdRouteWithChildren,
   VerifyPrescriptionTokenRoute: VerifyPrescriptionTokenRoute,
@@ -1776,7 +1890,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksVerificationsExpiryRoute:
     ApiPublicHooksVerificationsExpiryRoute,
   ApiPublicHooksWaitlistExpireRoute: ApiPublicHooksWaitlistExpireRoute,
+  ApiPublicResultsTokenRoute: ApiPublicResultsTokenRouteWithChildren,
   ApiPublicFhirPatientIdRoute: ApiPublicFhirPatientIdRoute,
+  ApiPublicLabAstmResultsRoute: ApiPublicLabAstmResultsRoute,
+  ApiPublicLabHl7ResultsRoute: ApiPublicLabHl7ResultsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

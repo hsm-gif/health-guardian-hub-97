@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { TestTube, QrCode, Printer, Plus, Loader2, UserPlus } from "lucide-react";
+import { TestTube, QrCode, Printer, Plus, Loader2, UserPlus, FileCheck2 } from "lucide-react";
+import { LabResultsDialog } from "@/components/lab/LabResultsDialog";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -83,6 +84,7 @@ function LabSamplesPage() {
   const [open, setOpen] = useState(false);
   const [qrFor, setQrFor] = useState<Sample | null>(null);
   const [qrImage, setQrImage] = useState<string>("");
+  const [resultsFor, setResultsFor] = useState<Sample | null>(null);
   const [newPatientOpen, setNewPatientOpen] = useState(false);
   const [savingPatient, setSavingPatient] = useState(false);
   const [newPatient, setNewPatient] = useState({
@@ -282,6 +284,9 @@ function LabSamplesPage() {
                       </Select>
                     </TableCell>
                     <TableCell className="space-x-1 text-right">
+                      <Button size="sm" variant="ghost" onClick={() => setResultsFor(s)} title="Résultats & signature">
+                        <FileCheck2 className="h-4 w-4" />
+                      </Button>
                       <Button size="sm" variant="ghost" onClick={() => showQr(s)}>
                         <QrCode className="h-4 w-4" />
                       </Button>
@@ -472,6 +477,14 @@ function LabSamplesPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {resultsFor && (
+        <LabResultsDialog
+          sampleId={resultsFor.id}
+          sampleCode={resultsFor.sample_code}
+          open={!!resultsFor}
+          onClose={() => setResultsFor(null)}
+        />
+      )}
     </div>
   );
 }

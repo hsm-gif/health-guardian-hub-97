@@ -1,0 +1,67 @@
+// Server-only helper for authenticating lab analyzer API keys.
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+export async function sha256Hex(input: string): Promise<string> {
+  const buf = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(input),
+  );
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+export async function verifyAnalyzerKey(
+  bearer: string | null,
+): Promise<{
+  id: string;
+  name: string;
+  clinic_id: string;
+  protocol: string;
+} | null> {
+  if (!bearer) return null;
+  const token = bearer.replace(/^Bearer\s+/i, "").trim();
+  if (!token) return null;
+  const hash = await sha256Hex(token);
+  const { data } = await supabaseAdmin
+    .from("lab_analyzers")
+    .select("id,name,clinic_id,protocol,active")
+    .eq("api_key_hash", hash)
+    .maybeSingle();
+  if (!data || !data.active) return null;
+  await supabaseAdmin
+    .from("lab_analyzers")
+    .update({ last_seen_at: new Date().toISOString() })
+    .eq("id", data.id);
+  return {
+    id: data.id,
+    name: data.name,
+    clinic_id: data.clinic_id,
+    protocol: data.protocol,
+  };
+}
+
+// Canonical JSON hash for signature payloads.
+export async function canonicalHash(payload: unknown): Promise<string> {
+  const sorted = JSON.stringify(payload, Object.keys(payload as object).sort());
+  return sha256Hex(sorted);
+}
+
+// 6-digit PIN
+export function generatePin(): string {
+  const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000;
+  return n.toString().padStart(6, "0");
+}
+
+// Opaque URL-safe token (~22 chars)
+export function generateAccessToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
+export async function hashPin(pin: string, salt: string): Promise<string> {
+  return sha256Hex(`${salt}::${pin}`);
+}
