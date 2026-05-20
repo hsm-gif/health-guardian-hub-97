@@ -98,7 +98,8 @@ export const updatePaymentProvider = createServerFn({ method: "POST" })
     if (data.config !== undefined) patch.config = data.config as Record<string, unknown>;
     const { error } = await supabaseAdmin
       .from("payment_providers")
-      .update(patch)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .update(patch as any)
       .eq("code", data.code);
     if (error) throw new Error(error.message);
     return { ok: true };
