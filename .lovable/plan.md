@@ -1,107 +1,90 @@
-## Objectif
+# Plan — Combler les écarts RDV (rappels SMS, calendar sync, waitlist, téléconsultation)
 
-Combler **l'ensemble des écarts** identifiés dans `etat-de-l-art-plateforme.docx` (Partie IV SWOT + Partie V Roadmap) en 3 vagues priorisées **P0 → P1 → P2**. Chaque chantier = nouvelles tables Supabase + serverFn TanStack + UI + tests.
+## État actuel (observé dans le code)
 
----
+- `appointments` (table) + `/book/$doctorId` + `/_authenticated/appointments` existent.
+- **Téléconsultation déjà intégrée** : `teleconsultations` + LiveKit (`src/lib/teleconsultations.functions.ts`, routes `teleconsultation.$id.tsx`). → Il reste à **lier** une consult vidéo à un RDV (bouton "RDV en visio" côté patient/doc).
+- SMS infra présente : tables `sms_messages`, `sms_templates`, `clinic_sms_settings`, page admin `/admin/sms`. → Pas de **provider** branché, pas de **scheduler** J-1/H-2.
+- Pas de `appointment_reminders`, pas de `calendar_integrations`, pas de `waitlist`.
 
-## VAGUE P0 — Combler les manques critiques (4–6 semaines)
+## Chantier 1 — Rappels SMS automatiques (J-1 et H-2)
 
-### 1. Téléconsultation native (WebRTC)
-- **Tech** : Daily.co (SDK `@daily-co/daily-js`) ou LiveKit Cloud — clé API en secret `DAILY_API_KEY`.
-- **DB** : table `teleconsultations` (appointment_id, room_url, started_at, ended_at, recording_url, duration_sec).
-- **ServerFn** : `createTeleconsultRoom`, `endTeleconsultRoom`, `getRecording`.
-- **Routes** : `/_authenticated/teleconsult.$appointmentId.tsx` (médecin + patient), salle d'attente virtuelle, partage d'écran imagerie.
-- **Quota** : décompte minutes IA/visio par plan (Free 30 min/mois, Pro 10 h, Max illimité).
+**Base de données**
+- `appointment_reminders` : `appointment_id`, `kind` (`day_before`/`hour_before`/`custom`), `scheduled_at`, `status` (`pending|sent|failed|cancelled`), `sms_message_id`, `attempts`, `last_error`.
+- Trigger sur `appointments` : à la confirmation (status → `confirmed`) ou à la mise à jour de `requested_at`, (re)génère les 2 lignes (J-1 à 09:00 locale, H-2 avant l'heure du RDV). Annule les `pending` si le RDV passe en `cancelled`.
+- Template SMS par défaut dans `sms_templates` (kinds `reminder_day_before`, `reminder_hour_before`) avec variables `{patient_name}`, `{doctor_name}`, `{time}`, `{clinic_name}`.
 
-### 2. E-prescription sécurisée + QR anti-fraude
-- **DB** : ajout `prescriptions.qr_token` (uuid), `prescriptions.signed_at`, `prescriptions.signature_hash` (SHA-256 du payload + secret).
-- **ServerFn** : `signPrescription` (verrouille la prescription, génère QR), `verifyPrescriptionQr` (publique `/api/public/rx/verify/$token`).
-- **UI** : bouton "Signer & verrouiller" dans `PrescriptionPrintDialog`, QR imprimé sur PDF, page publique de vérification pharmacie.
+**Provider SMS**
+- Connecteur **Twilio** (gateway Lovable). Secret `TWILIO_API_KEY` automatique via `standard_connectors.connect`. Numéro émetteur stocké dans `clinic_sms_settings` (déjà présent).
 
-### 3. Paiement intégré (Stripe + CIB/Edahabia via SATIM)
-- **Stripe** : activer via `payments--enable_stripe_payments` pour abonnements `billing.tsx` (Pro/Max récurrents) et commandes e-commerce.
-- **SATIM** : route serveur `/api/public/satim/callback` (webhook signature), serverFn `createCibPayment`.
-- **DB** : tables `payments` (provider, intent_id, status, amount), refacto `subscription_payments` pour pointer dessus.
-- **UI** : page `billing.tsx` → boutons "Payer par carte" (Stripe) et "Payer CIB/Edahabia".
+**Cron + endpoint**
+- Route publique `src/routes/api/public/hooks/sms-reminders.ts` (POST) : sélectionne les `appointment_reminders` `pending` où `scheduled_at <= now()`, rend le template, envoie via Twilio, écrit `sms_messages`, marque `sent`/`failed` avec retry (max 3, backoff).
+- `pg_cron` toutes les 5 min → `pg_net.http_post` vers ce hook (apikey anon).
+- Page médecin : "Voir le journal des rappels" (lecture seule sur `appointment_reminders` joint à `sms_messages`).
 
-### 4. MFA obligatoire pour pros + audit log
-- **Supabase Auth** : activer TOTP (`supabase.auth.mfa.enroll`).
-- **DB** : table `audit_log` (user_id, action, target_table, target_id, ip, user_agent, payload jsonb, created_at) + trigger sur tables sensibles (prescriptions, patients, payments).
-- **Middleware** : `requireMfa` pour rôles `doctor`, `clinic_admin`, `admin`.
-- **UI** : `/_authenticated/security.tsx` (enrôlement TOTP, backup codes, liste sessions).
+## Chantier 2 — Téléconsultation reliée au RDV
 
----
+- Ajouter colonne `appointments.is_teleconsultation` (boolean) + `teleconsultation_id` (nullable, FK).
+- À la création d'un RDV "en visio" : `createTeleconsultation` (déjà existant) appelé en cascade, lien stocké dans `appointments`.
+- UI :
+  - `/book/$doctorId` : choix "Cabinet" / "Visio" si le médecin a activé l'option (`profiles.teleconsultation_enabled`).
+  - `/appointments` : bouton "Rejoindre la visio" actif T-15 → T+30, deep-link vers `/teleconsultation/$id`.
+  - Le rappel H-2 visio remplace `{address}` par le lien sécurisé de la salle (token court).
 
-## VAGUE P1 — Interopérabilité & IA clinique (6–10 semaines)
+## Chantier 3 — Synchronisation Google Calendar / Outlook
 
-### 5. Export FHIR R4 + import HL7
-- **Lib** : `fhir.js` ou mapping manuel JSON (Worker-compatible, pas de natif).
-- **ServerFn** : `exportPatientFhir` (Patient, Encounter, Observation, MedicationRequest), `importHl7Message` (ADT^A01, ORU^R01).
-- **Route** : `/api/public/fhir/Patient/$id` (auth Bearer partenaire), `/_authenticated/patients_.$id` → bouton "Exporter FHIR".
-- **DB** : table `fhir_partners` (name, api_key_hash, scopes).
+**Base**
+- `calendar_integrations` : `user_id`, `provider` (`google`|`microsoft`), `access_token` (chiffré), `refresh_token`, `expires_at`, `calendar_id`, `sync_enabled`, `last_sync_at`.
+- `calendar_event_map` : `appointment_id`, `provider`, `external_event_id`, `etag`.
 
-### 6. IA clinique avancée — Scribe ambient + codage CIM-10
-- **Modèle** : `google/gemini-2.5-pro` (audio + raisonnement long contexte) via AI Gateway.
-- **Flow** : enregistrement audio consultation → upload Supabase Storage → serverFn `transcribeAndStructure` → SOAP note + suggestions CIM-10/CCAM + alertes interactions (table `drug_interactions` à seeder depuis ANSM).
-- **Quota** : décompte minutes audio par plan.
-- **UI** : nouvel onglet "Scribe IA" dans `patients_.$id`.
+**OAuth (par-utilisateur, pas connecteur workspace)**
+- Google : OAuth 2.0 web flow (scope `calendar.events`). Routes :
+  - `GET /api/calendar/google/authorize` → redirect Google.
+  - `GET /api/calendar/google/callback` → échange code, stocke tokens chiffrés.
+- Microsoft : OAuth 2.0 (scope `Calendars.ReadWrite`), même schéma `/api/calendar/microsoft/*`.
+- Secrets nécessaires : `GOOGLE_OAUTH_CLIENT_ID`/`SECRET`, `MICROSOFT_OAUTH_CLIENT_ID`/`SECRET` (demandés via `add_secret` quand le médecin active la sync).
 
-### 7. DICOM viewer + partage imagerie
-- **Lib** : `cornerstone3d` (WASM, edge-compatible) ou iframe vers viewer externe (OHIF self-hosted).
-- **DB** : bucket Supabase Storage `dicom-studies`, table `imaging_studies` (patient_id, study_uid, modality, study_date).
-- **UI** : onglet "Imagerie" dans dossier patient, partage via lien signé.
+**Sync moteur**
+- Server fn `pushAppointmentToCalendars(appointmentId)` : crée/maj l'event sur chaque provider lié (Google API / Microsoft Graph), stocke `external_event_id`.
+- Triggers PG sur `appointments` (insert/update/cancel) → enqueue dans `calendar_sync_queue` → cron toutes les minutes appelle `/api/public/hooks/calendar-sync`.
+- Page "Paramètres / Calendrier" sur `/security` ou `/profile` : connecter/déconnecter Google, Outlook ; statut dernière sync.
 
----
+## Chantier 4 — Liste d'attente intelligente
 
-## VAGUE P2 — Croissance & écosystème (8–12 semaines)
+**Base**
+- `waitlist_entries` : `doctor_id`/`clinic_id`, `patient_id`, `patient_name`, `patient_phone`, `priority_score` (int), `reason`, `disease_id`, `preferred_slots` (jsonb : jours/heures), `earliest_date`, `latest_date`, `status` (`waiting|notified|booked|expired|cancelled`), `notified_at`, `expires_at`.
+- Index sur `(doctor_id, status, priority_score DESC)`.
 
-### 8. PWA installable + push notifications
-- **vite-plugin-pwa** + manifest + service worker offline-first sur routes lecture (annuaire, profil patient).
-- **Web Push** : `web-push` (Worker-compatible) + clés VAPID en secrets.
-- **DB** : table `push_subscriptions` (user_id, endpoint, keys).
+**Score (function PG `compute_waitlist_priority`)**
+- Pondéré : urgence (`disease.severity` 0–40) + ancienneté en file (1pt/jour, max 30) + fidélité patient (RDV antérieurs honorés 0–15) + flexibilité créneaux (0–15) − no-shows passés.
+- Recalcul à chaque insert/update et via cron nuit (decay des scores stables).
 
-### 9. Marketplace fournisseurs — RFQ + traçabilité lots
-- **DB** : tables `rfqs` (buyer, items jsonb, status), `rfq_quotes` (rfq_id, supplier_id, price, eta), `product_lots` (product_id, lot_number, expiry_date, qty).
-- **UI** : `/_authenticated/rfq.new.tsx`, `/_authenticated/rfq.$id.tsx` (comparaison devis), badge péremption < 90j sur inventory.
+**Promotion automatique des slots libérés**
+- Trigger sur `appointments` (status → `cancelled` OR `no_show`) → enqueue `waitlist_match` : sélectionne top-3 patients dont `preferred_slots` matchent le créneau libéré, leur envoie SMS "Un créneau s'est libéré le {date}, cliquez ici dans les 30 min" avec lien magique signé (`waitlist_offers` : `token`, `appointment_slot`, `expires_at`).
+- Premier qui clique → bascule en `appointments` (status `confirmed`), les autres tokens expirent.
+- Si aucun ne répond en 30 min → relance batch suivant.
 
-### 10. Analytics avancés + no-show prediction
-- **DB** : vues matérialisées `mv_mrr_by_plan`, `mv_churn_30d`, `mv_no_show_by_doctor` (refresh quotidien via pg_cron).
-- **IA** : serverFn `predictNoShow(appointment_id)` → `gemini-2.5-flash` avec historique patient → score 0-1.
-- **UI** : `/_authenticated/admin.analytics.tsx` (graphs Recharts MRR, cohortes, churn) + badge rouge sur appointments à risque.
+**UI**
+- Patient (`/appointments`) : "Rejoindre la liste d'attente" avec sélecteur de créneaux préférés.
+- Médecin (`/clinic.queue` ou nouvelle `/waitlist`) : tableau trié par score, actions manuelles (proposer un créneau, retirer, marquer prioritaire).
 
-### 11. API publique partenaires (OAuth2 + webhooks)
-- **DB** : `oauth_clients` (client_id, secret_hash, redirect_uris, scopes), `oauth_tokens`, `webhook_endpoints` (url, secret, events[]).
-- **Routes** : `/api/public/oauth/authorize`, `/token`, `/api/v1/*` (rate-limited via table `api_rate_limits`).
-- **Webhooks** : queue Supabase `pgmq` + worker cron qui POST avec signature HMAC.
-- **Doc** : page `/developers` (Markdown rendu).
+## Détails techniques
 
----
+- **Stack** : TanStack server functions (`createServerFn`) pour la logique app ; routes serveur `/api/public/hooks/*` pour les hooks pg_cron / OAuth callbacks ; `pg_cron` + `pg_net` pour le scheduling.
+- **Sécurité** : RLS sur toutes les nouvelles tables (patient voit ses propres rappels/waitlist, médecin voit ceux de sa clinique, `platform_admin` voit tout). Tokens calendar chiffrés via `pgcrypto`.
+- **Idempotence** : `external_event_id` + `etag` pour calendar ; `appointment_reminders` unique sur `(appointment_id, kind)`.
+- **Tests manuels** : créer un RDV demain 14h → vérifier 2 lignes `appointment_reminders` ; passer `scheduled_at` à `now()` → cron envoie via Twilio sandbox.
 
-## Détails techniques transverses
+## Ordre de livraison suggéré
 
-- **Migrations** : 1 migration par chantier, RLS strict (rôles via `has_role()` déjà en place).
-- **Secrets requis** : `DAILY_API_KEY`, `SATIM_MERCHANT_ID`, `SATIM_SECRET`, `STRIPE_SECRET_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `FHIR_SIGNING_SECRET`.
-- **Tous les serverFn** : `requireSupabaseAuth` + Zod input validation + audit_log insert.
-- **i18n** : ajouter clés FR/AR pour chaque nouvelle UI.
-- **Tests QA** : checklist par chantier (login, action, vérif DB, vérif audit_log).
+1. **Chantier 1** (rappels SMS) — impact immédiat, indépendant.
+2. **Chantier 2** (visio liée RDV) — petit delta, réutilise l'existant.
+3. **Chantier 4** (waitlist) — autonome, gros gain UX.
+4. **Chantier 3** (calendar sync) — plus lourd (OAuth + secrets), à faire en dernier.
 
----
+## Décisions à confirmer avant build
 
-## Livraison séquentielle
-
-```text
-Semaine 1-2  : Chantier 4 (MFA + audit) — prérequis sécurité
-Semaine 3-4  : Chantier 3 (Stripe + SATIM)
-Semaine 5-6  : Chantier 1 (Téléconsult) + Chantier 2 (e-Rx QR)
-Semaine 7-9  : Chantier 5 (FHIR) + Chantier 6 (Scribe IA)
-Semaine 10-11: Chantier 7 (DICOM)
-Semaine 12-14: Chantiers 8 (PWA) + 9 (RFQ)
-Semaine 15-16: Chantiers 10 (Analytics) + 11 (API publique)
-```
-
-## Points à confirmer avant implémentation
-
-1. **Provider visio** : Daily.co (rapide, payant) **ou** LiveKit Cloud (open-source, plus technique) ?
-2. **Stripe + SATIM** : démarrer par Stripe seul (international) puis SATIM, ou les deux en parallèle ?
-3. **Scribe IA** : enregistrement consenti côté patient obligatoire — workflow de consentement à valider.
-4. **Périmètre vague 1 réel** : valider que les 4 chantiers P0 sont bien la priorité business avant lancement.
+- **Provider SMS** : Twilio (recommandé, déjà connecteur Lovable) ou autre (Brevo, Mailgun n'envoie pas de SMS) ?
+- **Heure du rappel J-1** : 09:00 fuseau de la clinique, ou paramétrable par clinique ?
+- **OAuth Google/Microsoft** : on demande les credentials maintenant (chantier 3) ou on attend ?
+- On commence par quel chantier ?
