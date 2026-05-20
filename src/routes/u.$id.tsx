@@ -18,6 +18,7 @@ import {
 import { ShareProfileButton } from "@/components/ShareProfileButton";
 import { MessageUserButton } from "@/components/MessageUserButton";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { DoctorReviews } from "@/components/DoctorReviews";
 
 export const Route = createFileRoute("/u/$id")({
   component: PublicProfilePage,
@@ -93,7 +94,23 @@ function PublicProfilePage() {
     },
   });
 
-  // Update <title>/og dynamically once data loaded
+  // Aggregate review stats for SEO + display
+  const statsQuery = useQuery({
+    queryKey: ["doctor_review_stats", id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("doctor_review_stats" as never)
+        .select("avg_rating, review_count")
+        .eq("doctor_id", id)
+        .maybeSingle();
+      return (data ?? { avg_rating: 0, review_count: 0 }) as {
+        avg_rating: number;
+        review_count: number;
+      };
+    },
+  });
+
+  // Update <title>/og dynamically once data loaded + inject schema.org JSON-LD
   useEffect(() => {
     const p = profileQuery.data;
     if (!p) return;
@@ -107,7 +124,52 @@ function PublicProfilePage() {
       setMeta("og:image", p.avatar_url, true);
       setMeta("twitter:image", p.avatar_url);
     }
-  }, [profileQuery.data, ar]);
+
+    const roles = rolesQuery.data ?? [];
+    const isDoctor = roles.includes("doctor") || roles.includes("clinic_admin");
+    const isClinic = roles.includes("clinic_admin") || !!p.clinic_name;
+    const stats = statsQuery.data;
+    const ld: Record<string, unknown> = {
+      "@context": "https://schema.org",
+      "@type": isDoctor ? "Physician" : isClinic ? "MedicalOrganization" : "Person",
+      name,
+      url: profileUrl,
+      ...(p.avatar_url ? { image: p.avatar_url } : {}),
+      ...(p.bio ? { description: p.bio } : {}),
+      ...(p.specialty ? { medicalSpecialty: p.specialty } : {}),
+      ...(p.languages?.length ? { knowsLanguage: p.languages } : {}),
+      ...(p.website ? { sameAs: [p.website] } : {}),
+      ...(p.phone
+        ? { telephone: [p.phone_country_code, p.phone].filter(Boolean).join(" ") }
+        : {}),
+      ...(p.clinic_name || p.city || p.country
+        ? {
+            address: {
+              "@type": "PostalAddress",
+              ...(p.clinic_address ? { streetAddress: p.clinic_address } : {}),
+              ...(p.city ? { addressLocality: p.city } : {}),
+              ...(p.region ? { addressRegion: p.region } : {}),
+              ...(p.country ? { addressCountry: p.country } : {}),
+            },
+          }
+        : {}),
+      ...(p.clinic_name && isDoctor
+        ? { worksFor: { "@type": "MedicalOrganization", name: p.clinic_name } }
+        : {}),
+      ...(stats && stats.review_count > 0
+        ? {
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: Number(stats.avg_rating),
+              reviewCount: stats.review_count,
+              bestRating: 5,
+              worstRating: 1,
+            },
+          }
+        : {}),
+    };
+    setJsonLd("medpulse-profile-ld", ld);
+  }, [profileQuery.data, rolesQuery.data, statsQuery.data, ar, profileUrl]);
 
   const openQr = async () => {
     const url = await QRCode.toDataURL(profileUrl, { width: 512, margin: 2 });
@@ -334,6 +396,8 @@ function PublicProfilePage() {
         <ListSection icon={Languages} title={ar ? "اللغات" : "Languages"} items={p.languages} emptyText="—" />
       )}
 
+      <DoctorReviews doctorId={id} ar={ar} />
+
       <Dialog open={qrOpen} onOpenChange={setQrOpen}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
@@ -372,6 +436,17 @@ function setMeta(name: string, content: string, isProperty = false) {
     document.head.appendChild(el);
   }
   el.setAttribute("content", content);
+}
+
+function setJsonLd(id: string, data: Record<string, unknown>) {
+  let el = document.getElementById(id) as HTMLScriptElement | null;
+  if (!el) {
+    el = document.createElement("script");
+    el.id = id;
+    el.type = "application/ld+json";
+    document.head.appendChild(el);
+  }
+  el.textContent = JSON.stringify(data);
 }
 
 function ListSection({

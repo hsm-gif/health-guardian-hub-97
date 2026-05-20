@@ -1201,6 +1201,39 @@ export type Database = {
         }
         Relationships: []
       }
+      doctor_reviews: {
+        Row: {
+          approved: boolean
+          comment: string | null
+          created_at: string
+          doctor_id: string
+          id: string
+          rating: number
+          reviewer_id: string
+          updated_at: string
+        }
+        Insert: {
+          approved?: boolean
+          comment?: string | null
+          created_at?: string
+          doctor_id: string
+          id?: string
+          rating: number
+          reviewer_id: string
+          updated_at?: string
+        }
+        Update: {
+          approved?: boolean
+          comment?: string | null
+          created_at?: string
+          doctor_id?: string
+          id?: string
+          rating?: number
+          reviewer_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       fhir_partners: {
         Row: {
           active: boolean
@@ -3870,7 +3903,14 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      doctor_review_stats: {
+        Row: {
+          avg_rating: number | null
+          doctor_id: string | null
+          review_count: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       add_clinic_member_by_email: {
