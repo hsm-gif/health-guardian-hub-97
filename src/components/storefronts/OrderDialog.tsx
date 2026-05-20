@@ -15,6 +15,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { createStorefrontOrder } from "@/lib/storefronts.functions";
+import { createPaymentIntent } from "@/lib/payments.functions";
 
 type Props = {
   open: boolean;
@@ -47,9 +48,10 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
     service_location: "",
     notes: "",
     payment_method: (storefront.payment_methods[0] ?? "on_site") as
-      | "on_site" | "bank_transfer" | "stripe",
+      | "on_site" | "bank_transfer" | "stripe" | "satim_cib" | "edahabia",
     payment_proof_path: "",
   });
+  const payIntent = useServerFn(createPaymentIntent);
 
   const upd = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
@@ -87,7 +89,24 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
           payment_proof_path: form.payment_proof_path || null,
         },
       });
-      toast.success(isService ? "Réservation envoyée" : "Commande envoyée");
+
+      // Pour les paiements en ligne, on déclenche aussi un payment intent
+      if (["stripe", "satim_cib", "edahabia"].includes(form.payment_method)) {
+        const intent = await payIntent({
+          data: {
+            provider_code: form.payment_method as "stripe" | "satim_cib" | "edahabia",
+            amount_cents: storefront.price_cents * form.quantity,
+            currency: storefront.currency,
+          },
+        });
+        if (intent.status === "ready" && intent.redirect_url) {
+          window.location.href = intent.redirect_url;
+          return;
+        }
+        toast.info(intent.message);
+      } else {
+        toast.success(isService ? "Réservation envoyée" : "Commande envoyée");
+      }
       onOpenChange(false);
     } catch (e) {
       toast.error((e as Error).message);
@@ -204,9 +223,16 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
                 {storefront.payment_methods.includes("stripe") && (
                   <SelectItem value="stripe">Carte (Stripe)</SelectItem>
                 )}
+                {storefront.payment_methods.includes("satim_cib") && (
+                  <SelectItem value="satim_cib">Carte CIB (SATIM)</SelectItem>
+                )}
+                {storefront.payment_methods.includes("edahabia") && (
+                  <SelectItem value="edahabia">Edahabia (Algérie Poste)</SelectItem>
+                )}
               </SelectContent>
             </Select>
           </div>
+
 
           {form.payment_method === "bank_transfer" && (
             <div className="space-y-2 rounded border bg-muted/50 p-3 text-sm">

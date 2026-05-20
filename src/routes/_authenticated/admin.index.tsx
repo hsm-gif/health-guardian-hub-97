@@ -13,6 +13,7 @@ import {
   Activity,
   Share2,
   IdCard,
+  CreditCard,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
@@ -33,6 +34,7 @@ const TILES = [
   { to: "/admin/ai-settings", label: "Modèles IA", desc: "Modèles disponibles & coûts", icon: Activity },
   { to: "/admin/fhir-partners", label: "FHIR / HL7", desc: "Partenaires interop & clés API", icon: Share2 },
   { to: "/admin/cps", label: "Cartes CPS", desc: "Vérification RPPS & cartes pros", icon: IdCard },
+  { to: "/admin/payments", label: "Paiements", desc: "SATIM-CIB, Edahabia, Stripe & journal", icon: CreditCard },
 ] as const;
 
 function AdminOverview() {

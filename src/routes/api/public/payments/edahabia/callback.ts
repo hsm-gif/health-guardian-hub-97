@@ -31,7 +31,7 @@ export const Route = createFileRoute("/api/public/payments/edahabia/callback")({
           provider_code: "edahabia",
           event_type: (payload.event as string) ?? null,
           signature_valid: valid,
-          payload,
+          payload: payload as never,
           error: valid ? null : "Signature invalide",
         });
         if (!valid) return new Response("Invalid signature", { status: 401 });
