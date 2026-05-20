@@ -35,7 +35,7 @@ export const Route = createFileRoute("/api/public/hooks/verifications-expiry")({
             user_id: row.user_id,
             kind: "warning",
             title: "Recertification annuelle requise",
-            body: `Votre vérification d'identité expire le ${new Date(row.expires_at).toLocaleDateString("fr-FR")}. Renouvelez-la pour conserver votre badge.`,
+            body: `Votre vérification d'identité expire le ${new Date(row.expires_at!).toLocaleDateString("fr-FR")}. Renouvelez-la pour conserver votre badge.`,
             link: "/verification",
           });
           await supabaseAdmin
@@ -87,7 +87,7 @@ export const Route = createFileRoute("/api/public/hooks/verifications-expiry")({
             user_id: row.user_id,
             kind: "warning",
             title: "CPS à renouveler",
-            body: `Votre carte CPS expire le ${new Date(row.expires_at).toLocaleDateString("fr-FR")}. Mettez-la à jour pour conserver vos droits de signature.`,
+            body: `Votre carte CPS expire le ${new Date(row.expires_at!).toLocaleDateString("fr-FR")}. Mettez-la à jour pour conserver vos droits de signature.`,
             link: "/security",
           });
           await supabaseAdmin
