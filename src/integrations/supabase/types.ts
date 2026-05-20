@@ -421,6 +421,42 @@ export type Database = {
           },
         ]
       }
+      audit_log: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          ip_address: string | null
+          payload: Json | null
+          target_id: string | null
+          target_table: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          payload?: Json | null
+          target_id?: string | null
+          target_table?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          payload?: Json | null
+          target_id?: string | null
+          target_table?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       billing_codes: {
         Row: {
           active: boolean
@@ -3613,6 +3649,17 @@ export type Database = {
       link_patient_records_by_phone: {
         Args: { _phone: string; _user_id: string }
         Returns: number
+      }
+      log_audit_event: {
+        Args: {
+          _action: string
+          _ip?: string
+          _payload?: Json
+          _target_id?: string
+          _target_table?: string
+          _user_agent?: string
+        }
+        Returns: string
       }
     }
     Enums: {

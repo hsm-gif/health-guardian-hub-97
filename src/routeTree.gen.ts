@@ -31,6 +31,7 @@ import { Route as AuthenticatedVerificationRouteImport } from './routes/_authent
 import { Route as AuthenticatedSuppliersRouteImport } from './routes/_authenticated/suppliers'
 import { Route as AuthenticatedStorefrontsRouteImport } from './routes/_authenticated/storefronts'
 import { Route as AuthenticatedSocialRouteImport } from './routes/_authenticated/social'
+import { Route as AuthenticatedSecurityRouteImport } from './routes/_authenticated/security'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedPatientsRouteImport } from './routes/_authenticated/patients'
 import { Route as AuthenticatedPatientRouteImport } from './routes/_authenticated/patient'
@@ -41,6 +42,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedChangePasswordRouteImport } from './routes/_authenticated/change-password'
 import { Route as AuthenticatedCartRouteImport } from './routes/_authenticated/cart'
 import { Route as AuthenticatedBillingRouteImport } from './routes/_authenticated/billing'
+import { Route as AuthenticatedAuditLogRouteImport } from './routes/_authenticated/audit-log'
 import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authenticated/appointments'
 import { Route as AuthenticatedShopIndexRouteImport } from './routes/_authenticated/shop.index'
 import { Route as AuthenticatedLabIndexRouteImport } from './routes/_authenticated/lab.index'
@@ -184,6 +186,11 @@ const AuthenticatedSocialRoute = AuthenticatedSocialRouteImport.update({
   path: '/social',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedSecurityRoute = AuthenticatedSecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -234,6 +241,11 @@ const AuthenticatedCartRoute = AuthenticatedCartRouteImport.update({
 const AuthenticatedBillingRoute = AuthenticatedBillingRouteImport.update({
   id: '/billing',
   path: '/billing',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedAuditLogRoute = AuthenticatedAuditLogRouteImport.update({
+  id: '/audit-log',
+  path: '/audit-log',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedAppointmentsRoute =
@@ -423,6 +435,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/supplier-signup': typeof SupplierSignupRoute
   '/appointments': typeof AuthenticatedAppointmentsRoute
+  '/audit-log': typeof AuthenticatedAuditLogRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/cart': typeof AuthenticatedCartRoute
   '/change-password': typeof AuthenticatedChangePasswordRoute
@@ -433,6 +446,7 @@ export interface FileRoutesByFullPath {
   '/patient': typeof AuthenticatedPatientRoute
   '/patients': typeof AuthenticatedPatientsRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/security': typeof AuthenticatedSecurityRoute
   '/social': typeof AuthenticatedSocialRoute
   '/storefronts': typeof AuthenticatedStorefrontsRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
@@ -487,6 +501,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/supplier-signup': typeof SupplierSignupRoute
   '/appointments': typeof AuthenticatedAppointmentsRoute
+  '/audit-log': typeof AuthenticatedAuditLogRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/cart': typeof AuthenticatedCartRoute
   '/change-password': typeof AuthenticatedChangePasswordRoute
@@ -497,6 +512,7 @@ export interface FileRoutesByTo {
   '/patient': typeof AuthenticatedPatientRoute
   '/patients': typeof AuthenticatedPatientsRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/security': typeof AuthenticatedSecurityRoute
   '/social': typeof AuthenticatedSocialRoute
   '/storefronts': typeof AuthenticatedStorefrontsRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
@@ -553,6 +569,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/supplier-signup': typeof SupplierSignupRoute
   '/_authenticated/appointments': typeof AuthenticatedAppointmentsRoute
+  '/_authenticated/audit-log': typeof AuthenticatedAuditLogRoute
   '/_authenticated/billing': typeof AuthenticatedBillingRoute
   '/_authenticated/cart': typeof AuthenticatedCartRoute
   '/_authenticated/change-password': typeof AuthenticatedChangePasswordRoute
@@ -563,6 +580,7 @@ export interface FileRoutesById {
   '/_authenticated/patient': typeof AuthenticatedPatientRoute
   '/_authenticated/patients': typeof AuthenticatedPatientsRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/security': typeof AuthenticatedSecurityRoute
   '/_authenticated/social': typeof AuthenticatedSocialRoute
   '/_authenticated/storefronts': typeof AuthenticatedStorefrontsRoute
   '/_authenticated/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
@@ -619,6 +637,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/supplier-signup'
     | '/appointments'
+    | '/audit-log'
     | '/billing'
     | '/cart'
     | '/change-password'
@@ -629,6 +648,7 @@ export interface FileRouteTypes {
     | '/patient'
     | '/patients'
     | '/profile'
+    | '/security'
     | '/social'
     | '/storefronts'
     | '/suppliers'
@@ -683,6 +703,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/supplier-signup'
     | '/appointments'
+    | '/audit-log'
     | '/billing'
     | '/cart'
     | '/change-password'
@@ -693,6 +714,7 @@ export interface FileRouteTypes {
     | '/patient'
     | '/patients'
     | '/profile'
+    | '/security'
     | '/social'
     | '/storefronts'
     | '/suppliers'
@@ -748,6 +770,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/supplier-signup'
     | '/_authenticated/appointments'
+    | '/_authenticated/audit-log'
     | '/_authenticated/billing'
     | '/_authenticated/cart'
     | '/_authenticated/change-password'
@@ -758,6 +781,7 @@ export interface FileRouteTypes {
     | '/_authenticated/patient'
     | '/_authenticated/patients'
     | '/_authenticated/profile'
+    | '/_authenticated/security'
     | '/_authenticated/social'
     | '/_authenticated/storefronts'
     | '/_authenticated/suppliers'
@@ -979,6 +1003,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSocialRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/security': {
+      id: '/_authenticated/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof AuthenticatedSecurityRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/profile': {
       id: '/_authenticated/profile'
       path: '/profile'
@@ -1047,6 +1078,13 @@ declare module '@tanstack/react-router' {
       path: '/billing'
       fullPath: '/billing'
       preLoaderRoute: typeof AuthenticatedBillingRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/audit-log': {
+      id: '/_authenticated/audit-log'
+      path: '/audit-log'
+      fullPath: '/audit-log'
+      preLoaderRoute: typeof AuthenticatedAuditLogRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/appointments': {
@@ -1285,6 +1323,7 @@ const AuthenticatedSuppliersRouteWithChildren =
 
 interface AuthenticatedRouteChildren {
   AuthenticatedAppointmentsRoute: typeof AuthenticatedAppointmentsRoute
+  AuthenticatedAuditLogRoute: typeof AuthenticatedAuditLogRoute
   AuthenticatedBillingRoute: typeof AuthenticatedBillingRoute
   AuthenticatedCartRoute: typeof AuthenticatedCartRoute
   AuthenticatedChangePasswordRoute: typeof AuthenticatedChangePasswordRoute
@@ -1295,6 +1334,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedPatientRoute: typeof AuthenticatedPatientRoute
   AuthenticatedPatientsRoute: typeof AuthenticatedPatientsRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedSecurityRoute: typeof AuthenticatedSecurityRoute
   AuthenticatedSocialRoute: typeof AuthenticatedSocialRoute
   AuthenticatedStorefrontsRoute: typeof AuthenticatedStorefrontsRoute
   AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRouteWithChildren
@@ -1331,6 +1371,7 @@ interface AuthenticatedRouteChildren {
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAppointmentsRoute: AuthenticatedAppointmentsRoute,
+  AuthenticatedAuditLogRoute: AuthenticatedAuditLogRoute,
   AuthenticatedBillingRoute: AuthenticatedBillingRoute,
   AuthenticatedCartRoute: AuthenticatedCartRoute,
   AuthenticatedChangePasswordRoute: AuthenticatedChangePasswordRoute,
@@ -1341,6 +1382,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedPatientRoute: AuthenticatedPatientRoute,
   AuthenticatedPatientsRoute: AuthenticatedPatientsRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedSecurityRoute: AuthenticatedSecurityRoute,
   AuthenticatedSocialRoute: AuthenticatedSocialRoute,
   AuthenticatedStorefrontsRoute: AuthenticatedStorefrontsRoute,
   AuthenticatedSuppliersRoute: AuthenticatedSuppliersRouteWithChildren,
@@ -1413,13 +1455,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

@@ -318,6 +318,9 @@ function ProfilePage() {
               <Button asChild size="sm" variant="secondary">
                 <Link to="/billing">{ar ? "اشتراكي والحصص" : "Abonnement & quotas"}</Link>
               </Button>
+              <Button asChild size="sm" variant="secondary">
+                <Link to="/security">{ar ? "الأمان و MFA" : "Sécurité & MFA"}</Link>
+              </Button>
             </div>
           </CardContent>
         </Card>
