@@ -4470,6 +4470,156 @@ export type Database = {
           },
         ]
       }
+      storefront_events: {
+        Row: {
+          amount_cents: number | null
+          created_at: string
+          event_type: Database["public"]["Enums"]["storefront_event_type"]
+          id: string
+          order_id: string | null
+          referrer: string | null
+          session_id: string
+          storefront_id: string
+          user_agent_hash: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+          variant_id: string | null
+          visitor_id: string | null
+        }
+        Insert: {
+          amount_cents?: number | null
+          created_at?: string
+          event_type: Database["public"]["Enums"]["storefront_event_type"]
+          id?: string
+          order_id?: string | null
+          referrer?: string | null
+          session_id: string
+          storefront_id: string
+          user_agent_hash?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+          variant_id?: string | null
+          visitor_id?: string | null
+        }
+        Update: {
+          amount_cents?: number | null
+          created_at?: string
+          event_type?: Database["public"]["Enums"]["storefront_event_type"]
+          id?: string
+          order_id?: string | null
+          referrer?: string | null
+          session_id?: string
+          storefront_id?: string
+          user_agent_hash?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+          variant_id?: string | null
+          visitor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storefront_events_storefront_id_fkey"
+            columns: ["storefront_id"]
+            isOneToOne: false
+            referencedRelation: "storefronts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      storefront_experiment_variants: {
+        Row: {
+          created_at: string
+          experiment_id: string
+          id: string
+          is_control: boolean
+          key: string
+          overrides: Json
+          traffic_weight: number
+        }
+        Insert: {
+          created_at?: string
+          experiment_id: string
+          id?: string
+          is_control?: boolean
+          key: string
+          overrides?: Json
+          traffic_weight?: number
+        }
+        Update: {
+          created_at?: string
+          experiment_id?: string
+          id?: string
+          is_control?: boolean
+          key?: string
+          overrides?: Json
+          traffic_weight?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storefront_experiment_variants_experiment_id_fkey"
+            columns: ["experiment_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_experiments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      storefront_experiments: {
+        Row: {
+          created_at: string
+          ended_at: string | null
+          hypothesis: string | null
+          id: string
+          name: string
+          started_at: string | null
+          status: Database["public"]["Enums"]["storefront_experiment_status"]
+          storefront_id: string
+          updated_at: string
+          winner_variant_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          ended_at?: string | null
+          hypothesis?: string | null
+          id?: string
+          name: string
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["storefront_experiment_status"]
+          storefront_id: string
+          updated_at?: string
+          winner_variant_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          ended_at?: string | null
+          hypothesis?: string | null
+          id?: string
+          name?: string
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["storefront_experiment_status"]
+          storefront_id?: string
+          updated_at?: string
+          winner_variant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storefront_experiments_storefront_id_fkey"
+            columns: ["storefront_id"]
+            isOneToOne: false
+            referencedRelation: "storefronts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       storefront_orders: {
         Row: {
           buyer_email: string | null
@@ -4616,6 +4766,51 @@ export type Database = {
           },
         ]
       }
+      storefront_templates: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          layout: Json
+          name: string
+          preview_image_url: string | null
+          slug: string
+          sort_order: number
+          theme: Json
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          layout?: Json
+          name: string
+          preview_image_url?: string | null
+          slug: string
+          sort_order?: number
+          theme?: Json
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          layout?: Json
+          name?: string
+          preview_image_url?: string | null
+          slug?: string
+          sort_order?: number
+          theme?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
       storefronts: {
         Row: {
           ai_brief: Json
@@ -4629,10 +4824,15 @@ export type Database = {
           description_md: string | null
           faq: Json
           featured: boolean
+          ga4_measurement_id: string | null
           gallery: Json
+          google_ads_conversion_label: string | null
+          google_ads_id: string | null
           hero_image_url: string | null
           id: string
           kind: Database["public"]["Enums"]["storefront_kind"]
+          meta_capi_token: string | null
+          meta_pixel_id: string | null
           orders_count: number
           owner_id: string
           owner_role: string
@@ -4646,8 +4846,10 @@ export type Database = {
           stock: number | null
           subtitle: string | null
           template: string
+          template_slug: string | null
           theme: Json
           title: string
+          tracking_consent_mode: string
           updated_at: string
           video_url: string | null
           views_count: number
@@ -4664,10 +4866,15 @@ export type Database = {
           description_md?: string | null
           faq?: Json
           featured?: boolean
+          ga4_measurement_id?: string | null
           gallery?: Json
+          google_ads_conversion_label?: string | null
+          google_ads_id?: string | null
           hero_image_url?: string | null
           id?: string
           kind: Database["public"]["Enums"]["storefront_kind"]
+          meta_capi_token?: string | null
+          meta_pixel_id?: string | null
           orders_count?: number
           owner_id: string
           owner_role: string
@@ -4681,8 +4888,10 @@ export type Database = {
           stock?: number | null
           subtitle?: string | null
           template?: string
+          template_slug?: string | null
           theme?: Json
           title: string
+          tracking_consent_mode?: string
           updated_at?: string
           video_url?: string | null
           views_count?: number
@@ -4699,10 +4908,15 @@ export type Database = {
           description_md?: string | null
           faq?: Json
           featured?: boolean
+          ga4_measurement_id?: string | null
           gallery?: Json
+          google_ads_conversion_label?: string | null
+          google_ads_id?: string | null
           hero_image_url?: string | null
           id?: string
           kind?: Database["public"]["Enums"]["storefront_kind"]
+          meta_capi_token?: string | null
+          meta_pixel_id?: string | null
           orders_count?: number
           owner_id?: string
           owner_role?: string
@@ -4716,8 +4930,10 @@ export type Database = {
           stock?: number | null
           subtitle?: string | null
           template?: string
+          template_slug?: string | null
           theme?: Json
           title?: string
+          tracking_consent_mode?: string
           updated_at?: string
           video_url?: string | null
           views_count?: number
@@ -5766,6 +5982,28 @@ export type Database = {
         }
         Relationships: []
       }
+      storefront_conversion_daily: {
+        Row: {
+          add_to_carts: number | null
+          checkouts: number | null
+          day: string | null
+          product_views: number | null
+          purchases: number | null
+          revenue_cents: number | null
+          storefront_id: string | null
+          views: number | null
+          visitors: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storefront_events_storefront_id_fkey"
+            columns: ["storefront_id"]
+            isOneToOne: false
+            referencedRelation: "storefronts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       v_staff_hours_monthly: {
         Row: {
           clinic_id: string | null
@@ -5910,6 +6148,13 @@ export type Database = {
       staff_clock_source: "web" | "kiosk" | "manual"
       staff_leave_kind: "vacation" | "sick" | "unpaid" | "other"
       staff_leave_status: "pending" | "approved" | "rejected" | "cancelled"
+      storefront_event_type:
+        | "view"
+        | "product_view"
+        | "add_to_cart"
+        | "checkout_start"
+        | "purchase"
+      storefront_experiment_status: "draft" | "running" | "paused" | "ended"
       storefront_kind: "product" | "service"
       storefront_order_status:
         | "pending"
@@ -6072,6 +6317,14 @@ export const Constants = {
       staff_clock_source: ["web", "kiosk", "manual"],
       staff_leave_kind: ["vacation", "sick", "unpaid", "other"],
       staff_leave_status: ["pending", "approved", "rejected", "cancelled"],
+      storefront_event_type: [
+        "view",
+        "product_view",
+        "add_to_cart",
+        "checkout_start",
+        "purchase",
+      ],
+      storefront_experiment_status: ["draft", "running", "paused", "ended"],
       storefront_kind: ["product", "service"],
       storefront_order_status: [
         "pending",
