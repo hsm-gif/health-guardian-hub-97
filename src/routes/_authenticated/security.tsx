@@ -168,11 +168,11 @@ function SecurityPage() {
           ) : (
             <>
               {factors.length === 0 && !enrolling && (
-                <Alert>
-                  <AlertTitle>Aucun facteur configuré</AlertTitle>
+                <Alert variant="destructive">
+                  <AlertTitle>MFA obligatoire pour les professionnels</AlertTitle>
                   <AlertDescription>
-                    Votre compte n'est pas protégé par MFA. Activez-la pour renforcer la
-                    sécurité de votre dossier médical et de vos données patients.
+                    L'authentification à deux facteurs est requise pour accéder à la
+                    plateforme. Activez un facteur TOTP ci-dessous pour continuer.
                   </AlertDescription>
                 </Alert>
               )}
