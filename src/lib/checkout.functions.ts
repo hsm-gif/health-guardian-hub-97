@@ -146,16 +146,16 @@ export const checkoutCart = createServerFn({ method: "POST" })
       if (e2) throw new Error(e2.message);
 
       orderIds.push(order.id);
+    }
 
-      if (promoCodeId && groupDiscountCents > 0) {
-        await redeemPromo({
-          promoCodeId,
-          userId,
-          orderId: order.id,
-          orderKind: "supplier",
-          discountCents: groupDiscountCents,
-        });
-      }
+    if (promoCodeId && totalDiscountCents > 0 && orderIds.length > 0) {
+      await redeemPromo({
+        promoCodeId,
+        userId,
+        orderId: orderIds[0],
+        orderKind: "supplier",
+        discountCents: totalDiscountCents,
+      });
     }
 
     await supabaseAdmin.from("cart_items").delete().eq("user_id", userId);
