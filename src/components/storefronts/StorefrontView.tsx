@@ -5,6 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Star, ShieldCheck, MapPin, Clock, ShoppingCart, Calendar } from "lucide-react";
 import { OrderDialog } from "./OrderDialog";
+import { track } from "@/lib/storefront-tracker";
+import { trackPixelEvent } from "./PixelLoader";
 
 type Storefront = {
   id: string;
@@ -131,7 +133,17 @@ export function StorefrontView({
             )}
 
             <div className="flex gap-2 pt-2">
-              <Button size="lg" onClick={() => setOrderOpen(true)}>
+              <Button
+                size="lg"
+                onClick={() => {
+                  track(storefront.id, "checkout_start", { variantId });
+                  trackPixelEvent("InitiateCheckout", {
+                    value: storefront.price_cents / 100,
+                    currency: storefront.currency,
+                  });
+                  setOrderOpen(true);
+                }}
+              >
                 {isService ? (
                   <>
                     <Calendar className="h-4 w-4" /> Réserver
@@ -271,7 +283,16 @@ export function StorefrontView({
           <div className="font-bold">
             {price} {storefront.currency}
           </div>
-          <Button onClick={() => setOrderOpen(true)}>
+          <Button
+            onClick={() => {
+              track(storefront.id, "checkout_start", { variantId });
+              trackPixelEvent("InitiateCheckout", {
+                value: storefront.price_cents / 100,
+                currency: storefront.currency,
+              });
+              setOrderOpen(true);
+            }}
+          >
             {isService ? "Réserver" : "Commander"}
           </Button>
         </div>
