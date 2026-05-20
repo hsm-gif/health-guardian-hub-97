@@ -32,7 +32,7 @@ async function handle(providerCode: string, request: Request) {
     provider_code: providerCode,
     event_type: (payload.event as string) ?? null,
     signature_valid: valid,
-    payload,
+    payload: payload as never,
     error: valid ? null : "Signature invalide",
   });
 
