@@ -112,23 +112,3 @@ export const setFhirPartnerActive = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-// Helper for public routes — verifies a Bearer key against fhir_partners
-export async function verifyFhirPartnerKey(
-  bearer: string | null,
-): Promise<{ id: string; name: string; scopes: string[] } | null> {
-  if (!bearer) return null;
-  const token = bearer.replace(/^Bearer\s+/i, "").trim();
-  if (!token) return null;
-  const hash = await sha256Hex(token);
-  const { data } = await supabaseAdmin
-    .from("fhir_partners")
-    .select("id,name,scopes,active")
-    .eq("api_key_hash", hash)
-    .maybeSingle();
-  if (!data || !data.active) return null;
-  await supabaseAdmin
-    .from("fhir_partners")
-    .update({ last_used_at: new Date().toISOString() })
-    .eq("id", data.id);
-  return { id: data.id, name: data.name, scopes: data.scopes as string[] };
-}
