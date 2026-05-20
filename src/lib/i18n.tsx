@@ -252,6 +252,7 @@ const ar: Dict = {
   services: "الخدمات",
   request_service: "طلب خدمة",
   service_clinic_visit: "زيارة العيادة",
+  service_teleconsultation: "استشارة عن بُعد (فيديو)",
   service_home_visit: "فحص منزلي",
   service_sample_collection: "أخذ عينة طبية من المنزل",
   service_ambulance_emergency: "سيارة إسعاف (طارئ)",
