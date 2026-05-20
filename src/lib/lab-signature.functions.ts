@@ -1,0 +1,210 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { createClient } from "@supabase/supabase-js";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import type { Database } from "@/integrations/supabase/types";
+import {
+  canonicalHash,
+  generateAccessToken,
+  generatePin,
+  hashPin,
+} from "./lab-analyzer-auth.server";
+
+const signSchema = z.object({
+  sampleId: z.string().uuid(),
+  password: z.string().min(6).max(200),
+  cpsCardSerial: z.string().max(64).optional().nullable(),
+});
+
+const revokeSchema = z.object({
+  sampleId: z.string().uuid(),
+  reason: z.string().min(3).max(500),
+});
+
+export const signSampleResults = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => signSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { userId, claims } = context;
+
+    // Verify lab_biologist role
+    const { data: roleRow } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "lab_biologist")
+      .maybeSingle();
+    if (!roleRow) throw new Error("Seuls les biologistes peuvent signer");
+
+    // Re-auth with password
+    const email = (claims as { email?: string }).email;
+    if (!email) throw new Error("Email indisponible pour la ré-authentification");
+    const reauth = createClient<Database>(
+      process.env.SUPABASE_URL!,
+      process.env.SUPABASE_PUBLISHABLE_KEY!,
+      { auth: { persistSession: false, autoRefreshToken: false } },
+    );
+    const { error: reauthErr } = await reauth.auth.signInWithPassword({
+      email,
+      password: data.password,
+    });
+    if (reauthErr) throw new Error("Mot de passe incorrect");
+
+    // Load sample + results
+    const { data: sample } = await supabaseAdmin
+      .from("lab_samples")
+      .select("id,patient_id,patient_name,test_type,collected_at,clinic_id")
+      .eq("id", data.sampleId)
+      .maybeSingle();
+    if (!sample) throw new Error("Échantillon introuvable");
+
+    const { data: results } = await supabaseAdmin
+      .from("lab_results")
+      .select("loinc_code,analyte,value,unit,flag")
+      .eq("sample_id", data.sampleId)
+      .order("created_at", { ascending: true });
+
+    const signedAt = new Date().toISOString();
+    const hash = await canonicalHash({
+      sample_id: sample.id,
+      biologist_id: userId,
+      signed_at: signedAt,
+      results: results ?? [],
+    });
+
+    const { error: sigErr } = await supabaseAdmin.from("lab_signatures").insert({
+      sample_id: sample.id,
+      biologist_id: userId,
+      signed_at: signedAt,
+      signature_hash: hash,
+      cps_card_serial: data.cpsCardSerial ?? null,
+    });
+    if (sigErr) throw new Error(sigErr.message);
+
+    // Promote results to "final"
+    await supabaseAdmin
+      .from("lab_results")
+      .update({ status: "final" })
+      .eq("sample_id", sample.id)
+      .eq("status", "preliminary");
+
+    // Update sample
+    await supabaseAdmin
+      .from("lab_samples")
+      .update({
+        status: "final",
+        validated_by: userId,
+        validated_at: signedAt,
+      })
+      .eq("id", sample.id);
+
+    // Generate PIN + access token
+    const pin = generatePin();
+    const token = generateAccessToken();
+    const pinHash = await hashPin(pin, token);
+    const expiresAt = new Date(
+      Date.now() + 30 * 24 * 60 * 60 * 1000,
+    ).toISOString();
+
+    await supabaseAdmin.from("lab_result_access").insert({
+      sample_id: sample.id,
+      access_token: token,
+      pin_hash: pinHash,
+      expires_at: expiresAt,
+    });
+
+    // Queue SMS to the patient
+    let phone: string | null = null;
+    if (sample.patient_id) {
+      const { data: pat } = await supabaseAdmin
+        .from("patients")
+        .select("phone")
+        .eq("id", sample.patient_id)
+        .maybeSingle();
+      phone = pat?.phone ?? null;
+    }
+
+    if (phone && sample.clinic_id) {
+      const baseUrl =
+        process.env.PUBLIC_APP_URL ?? "https://app.lovable.app";
+      const body = `Vos résultats sont disponibles: ${baseUrl}/r/${token} - PIN: ${pin} (valide 30 jours).`;
+      await supabaseAdmin.from("sms_messages").insert({
+        clinic_id: sample.clinic_id,
+        to_phone: phone,
+        to_name: sample.patient_name,
+        body,
+        kind: "lab_result",
+        related_type: "lab_sample",
+        related_id: sample.id,
+        status: "queued",
+        created_by: userId,
+      });
+    }
+
+    return {
+      ok: true,
+      hash,
+      token,
+      // PIN is returned ONCE so staff can communicate it manually if SMS fails
+      pin,
+      smsQueued: Boolean(phone),
+    };
+  });
+
+export const revokeSignature = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => revokeSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { userId, supabase } = context;
+    const { data: sig } = await supabase
+      .from("lab_signatures")
+      .select("id")
+      .eq("sample_id", data.sampleId)
+      .is("revoked_at", null)
+      .maybeSingle();
+    if (!sig) throw new Error("Aucune signature active");
+    const { error } = await supabase
+      .from("lab_signatures")
+      .update({
+        revoked_at: new Date().toISOString(),
+        revoke_reason: data.reason,
+      })
+      .eq("id", sig.id);
+    if (error) throw new Error(error.message);
+
+    await supabaseAdmin
+      .from("lab_samples")
+      .update({
+        status: "analyzed",
+        validated_by: null,
+        validated_at: null,
+      })
+      .eq("id", data.sampleId);
+
+    // Revoke PIN access too
+    await supabaseAdmin
+      .from("lab_result_access")
+      .update({ revoked_at: new Date().toISOString() })
+      .eq("sample_id", data.sampleId)
+      .is("revoked_at", null);
+
+    return { ok: true, by: userId };
+  });
+
+export const getSignature = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({ sampleId: z.string().uuid() }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: sig } = await supabase
+      .from("lab_signatures")
+      .select("id,biologist_id,signed_at,signature_hash,revoked_at,revoke_reason")
+      .eq("sample_id", data.sampleId)
+      .order("signed_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    return { signature: sig };
+  });
