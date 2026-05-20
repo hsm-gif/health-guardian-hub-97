@@ -33,11 +33,17 @@ export const exportPatientFhir = createServerFn({ method: "POST" })
       .eq("patient_id", data.patientId)
       .order("created_at", { ascending: false });
 
+    const visitIds = (visits ?? []).map((v: any) => v.id);
+    const { data: visitCodes } = visitIds.length
+      ? await supabase.from("visit_codes").select("*").in("visit_id", visitIds)
+      : { data: [] as any[] };
+
     return {
       bundle: buildPatientBundle({
         patient: patient as any,
         visits: (visits as any) ?? [],
         prescriptions: (prescriptions as any) ?? [],
+        visitCodes: (visitCodes as any) ?? [],
       }),
     };
   });
