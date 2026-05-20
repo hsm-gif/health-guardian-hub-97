@@ -23,6 +23,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as VerifyPrescriptionTokenRouteImport } from './routes/verify-prescription.$token'
 import { Route as UIdRouteImport } from './routes/u.$id'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
+import { Route as RfqTokenRouteImport } from './routes/rfq.$token'
 import { Route as RTokenRouteImport } from './routes/r.$token'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
@@ -63,10 +64,12 @@ import { Route as AuthenticatedPatientsIdRouteImport } from './routes/_authentic
 import { Route as AuthenticatedLabSamplesRouteImport } from './routes/_authenticated/lab.samples'
 import { Route as AuthenticatedLabInvoicesRouteImport } from './routes/_authenticated/lab.invoices'
 import { Route as AuthenticatedClinicStaffRouteImport } from './routes/_authenticated/clinic.staff'
+import { Route as AuthenticatedClinicRfqRouteImport } from './routes/_authenticated/clinic.rfq'
 import { Route as AuthenticatedClinicResourcesRouteImport } from './routes/_authenticated/clinic.resources'
 import { Route as AuthenticatedClinicQueueRouteImport } from './routes/_authenticated/clinic.queue'
 import { Route as AuthenticatedClinicMedicalAuditRouteImport } from './routes/_authenticated/clinic.medical-audit'
 import { Route as AuthenticatedClinicManageRouteImport } from './routes/_authenticated/clinic.manage'
+import { Route as AuthenticatedClinicInventoryLotsRouteImport } from './routes/_authenticated/clinic.inventory-lots'
 import { Route as AuthenticatedClinicInventoryRouteImport } from './routes/_authenticated/clinic.inventory'
 import { Route as AuthenticatedClinicAnalyticsRouteImport } from './routes/_authenticated/clinic.analytics'
 import { Route as AuthenticatedClinicAccountingRouteImport } from './routes/_authenticated/clinic.accounting'
@@ -164,6 +167,11 @@ const UIdRoute = UIdRouteImport.update({
 const ShopSlugRoute = ShopSlugRouteImport.update({
   id: '/shop/$slug',
   path: '/shop/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RfqTokenRoute = RfqTokenRouteImport.update({
+  id: '/rfq/$token',
+  path: '/rfq/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RTokenRoute = RTokenRouteImport.update({
@@ -380,6 +388,11 @@ const AuthenticatedClinicStaffRoute =
     path: '/clinic/staff',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedClinicRfqRoute = AuthenticatedClinicRfqRouteImport.update({
+  id: '/clinic/rfq',
+  path: '/clinic/rfq',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedClinicResourcesRoute =
   AuthenticatedClinicResourcesRouteImport.update({
     id: '/clinic/resources',
@@ -402,6 +415,12 @@ const AuthenticatedClinicManageRoute =
   AuthenticatedClinicManageRouteImport.update({
     id: '/clinic/manage',
     path: '/clinic/manage',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedClinicInventoryLotsRoute =
+  AuthenticatedClinicInventoryLotsRouteImport.update({
+    id: '/clinic/inventory-lots',
+    path: '/clinic/inventory-lots',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedClinicInventoryRoute =
@@ -604,6 +623,7 @@ export interface FileRoutesByFullPath {
   '/legal/terms': typeof LegalTermsRoute
   '/p/$slug': typeof PSlugRoute
   '/r/$token': typeof RTokenRoute
+  '/rfq/$token': typeof RfqTokenRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
@@ -624,10 +644,12 @@ export interface FileRoutesByFullPath {
   '/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
+  '/clinic/inventory-lots': typeof AuthenticatedClinicInventoryLotsRoute
   '/clinic/manage': typeof AuthenticatedClinicManageRoute
   '/clinic/medical-audit': typeof AuthenticatedClinicMedicalAuditRoute
   '/clinic/queue': typeof AuthenticatedClinicQueueRoute
   '/clinic/resources': typeof AuthenticatedClinicResourcesRoute
+  '/clinic/rfq': typeof AuthenticatedClinicRfqRoute
   '/clinic/staff': typeof AuthenticatedClinicStaffRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
@@ -692,6 +714,7 @@ export interface FileRoutesByTo {
   '/legal/terms': typeof LegalTermsRoute
   '/p/$slug': typeof PSlugRoute
   '/r/$token': typeof RTokenRoute
+  '/rfq/$token': typeof RfqTokenRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
@@ -712,10 +735,12 @@ export interface FileRoutesByTo {
   '/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
+  '/clinic/inventory-lots': typeof AuthenticatedClinicInventoryLotsRoute
   '/clinic/manage': typeof AuthenticatedClinicManageRoute
   '/clinic/medical-audit': typeof AuthenticatedClinicMedicalAuditRoute
   '/clinic/queue': typeof AuthenticatedClinicQueueRoute
   '/clinic/resources': typeof AuthenticatedClinicResourcesRoute
+  '/clinic/rfq': typeof AuthenticatedClinicRfqRoute
   '/clinic/staff': typeof AuthenticatedClinicStaffRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
@@ -782,6 +807,7 @@ export interface FileRoutesById {
   '/legal/terms': typeof LegalTermsRoute
   '/p/$slug': typeof PSlugRoute
   '/r/$token': typeof RTokenRoute
+  '/rfq/$token': typeof RfqTokenRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
@@ -802,10 +828,12 @@ export interface FileRoutesById {
   '/_authenticated/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
   '/_authenticated/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/_authenticated/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
+  '/_authenticated/clinic/inventory-lots': typeof AuthenticatedClinicInventoryLotsRoute
   '/_authenticated/clinic/manage': typeof AuthenticatedClinicManageRoute
   '/_authenticated/clinic/medical-audit': typeof AuthenticatedClinicMedicalAuditRoute
   '/_authenticated/clinic/queue': typeof AuthenticatedClinicQueueRoute
   '/_authenticated/clinic/resources': typeof AuthenticatedClinicResourcesRoute
+  '/_authenticated/clinic/rfq': typeof AuthenticatedClinicRfqRoute
   '/_authenticated/clinic/staff': typeof AuthenticatedClinicStaffRoute
   '/_authenticated/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/_authenticated/lab/samples': typeof AuthenticatedLabSamplesRoute
@@ -872,6 +900,7 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/p/$slug'
     | '/r/$token'
+    | '/rfq/$token'
     | '/shop/$slug'
     | '/u/$id'
     | '/verify-prescription/$token'
@@ -892,10 +921,12 @@ export interface FileRouteTypes {
     | '/clinic/accounting'
     | '/clinic/analytics'
     | '/clinic/inventory'
+    | '/clinic/inventory-lots'
     | '/clinic/manage'
     | '/clinic/medical-audit'
     | '/clinic/queue'
     | '/clinic/resources'
+    | '/clinic/rfq'
     | '/clinic/staff'
     | '/lab/invoices'
     | '/lab/samples'
@@ -960,6 +991,7 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/p/$slug'
     | '/r/$token'
+    | '/rfq/$token'
     | '/shop/$slug'
     | '/u/$id'
     | '/verify-prescription/$token'
@@ -980,10 +1012,12 @@ export interface FileRouteTypes {
     | '/clinic/accounting'
     | '/clinic/analytics'
     | '/clinic/inventory'
+    | '/clinic/inventory-lots'
     | '/clinic/manage'
     | '/clinic/medical-audit'
     | '/clinic/queue'
     | '/clinic/resources'
+    | '/clinic/rfq'
     | '/clinic/staff'
     | '/lab/invoices'
     | '/lab/samples'
@@ -1049,6 +1083,7 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/p/$slug'
     | '/r/$token'
+    | '/rfq/$token'
     | '/shop/$slug'
     | '/u/$id'
     | '/verify-prescription/$token'
@@ -1069,10 +1104,12 @@ export interface FileRouteTypes {
     | '/_authenticated/clinic/accounting'
     | '/_authenticated/clinic/analytics'
     | '/_authenticated/clinic/inventory'
+    | '/_authenticated/clinic/inventory-lots'
     | '/_authenticated/clinic/manage'
     | '/_authenticated/clinic/medical-audit'
     | '/_authenticated/clinic/queue'
     | '/_authenticated/clinic/resources'
+    | '/_authenticated/clinic/rfq'
     | '/_authenticated/clinic/staff'
     | '/_authenticated/lab/invoices'
     | '/_authenticated/lab/samples'
@@ -1121,6 +1158,7 @@ export interface RootRouteChildren {
   LegalTermsRoute: typeof LegalTermsRoute
   PSlugRoute: typeof PSlugRoute
   RTokenRoute: typeof RTokenRoute
+  RfqTokenRoute: typeof RfqTokenRoute
   ShopSlugRoute: typeof ShopSlugRoute
   UIdRoute: typeof UIdRouteWithChildren
   VerifyPrescriptionTokenRoute: typeof VerifyPrescriptionTokenRoute
@@ -1234,6 +1272,13 @@ declare module '@tanstack/react-router' {
       path: '/shop/$slug'
       fullPath: '/shop/$slug'
       preLoaderRoute: typeof ShopSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rfq/$token': {
+      id: '/rfq/$token'
+      path: '/rfq/$token'
+      fullPath: '/rfq/$token'
+      preLoaderRoute: typeof RfqTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/r/$token': {
@@ -1516,6 +1561,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClinicStaffRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/clinic/rfq': {
+      id: '/_authenticated/clinic/rfq'
+      path: '/clinic/rfq'
+      fullPath: '/clinic/rfq'
+      preLoaderRoute: typeof AuthenticatedClinicRfqRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/clinic/resources': {
       id: '/_authenticated/clinic/resources'
       path: '/clinic/resources'
@@ -1542,6 +1594,13 @@ declare module '@tanstack/react-router' {
       path: '/clinic/manage'
       fullPath: '/clinic/manage'
       preLoaderRoute: typeof AuthenticatedClinicManageRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/clinic/inventory-lots': {
+      id: '/_authenticated/clinic/inventory-lots'
+      path: '/clinic/inventory-lots'
+      fullPath: '/clinic/inventory-lots'
+      preLoaderRoute: typeof AuthenticatedClinicInventoryLotsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/clinic/inventory': {
@@ -1800,10 +1859,12 @@ interface AuthenticatedRouteChildren {
   AuthenticatedClinicAccountingRoute: typeof AuthenticatedClinicAccountingRoute
   AuthenticatedClinicAnalyticsRoute: typeof AuthenticatedClinicAnalyticsRoute
   AuthenticatedClinicInventoryRoute: typeof AuthenticatedClinicInventoryRoute
+  AuthenticatedClinicInventoryLotsRoute: typeof AuthenticatedClinicInventoryLotsRoute
   AuthenticatedClinicManageRoute: typeof AuthenticatedClinicManageRoute
   AuthenticatedClinicMedicalAuditRoute: typeof AuthenticatedClinicMedicalAuditRoute
   AuthenticatedClinicQueueRoute: typeof AuthenticatedClinicQueueRoute
   AuthenticatedClinicResourcesRoute: typeof AuthenticatedClinicResourcesRoute
+  AuthenticatedClinicRfqRoute: typeof AuthenticatedClinicRfqRoute
   AuthenticatedClinicStaffRoute: typeof AuthenticatedClinicStaffRoute
   AuthenticatedLabInvoicesRoute: typeof AuthenticatedLabInvoicesRoute
   AuthenticatedLabSamplesRoute: typeof AuthenticatedLabSamplesRoute
@@ -1856,10 +1917,12 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedClinicAccountingRoute: AuthenticatedClinicAccountingRoute,
   AuthenticatedClinicAnalyticsRoute: AuthenticatedClinicAnalyticsRoute,
   AuthenticatedClinicInventoryRoute: AuthenticatedClinicInventoryRoute,
+  AuthenticatedClinicInventoryLotsRoute: AuthenticatedClinicInventoryLotsRoute,
   AuthenticatedClinicManageRoute: AuthenticatedClinicManageRoute,
   AuthenticatedClinicMedicalAuditRoute: AuthenticatedClinicMedicalAuditRoute,
   AuthenticatedClinicQueueRoute: AuthenticatedClinicQueueRoute,
   AuthenticatedClinicResourcesRoute: AuthenticatedClinicResourcesRoute,
+  AuthenticatedClinicRfqRoute: AuthenticatedClinicRfqRoute,
   AuthenticatedClinicStaffRoute: AuthenticatedClinicStaffRoute,
   AuthenticatedLabInvoicesRoute: AuthenticatedLabInvoicesRoute,
   AuthenticatedLabSamplesRoute: AuthenticatedLabSamplesRoute,
@@ -1923,6 +1986,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalTermsRoute: LegalTermsRoute,
   PSlugRoute: PSlugRoute,
   RTokenRoute: RTokenRoute,
+  RfqTokenRoute: RfqTokenRoute,
   ShopSlugRoute: ShopSlugRoute,
   UIdRoute: UIdRouteWithChildren,
   VerifyPrescriptionTokenRoute: VerifyPrescriptionTokenRoute,
