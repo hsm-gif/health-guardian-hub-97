@@ -1826,6 +1826,150 @@ export type Database = {
           },
         ]
       }
+      inventory_lots: {
+        Row: {
+          clinic_id: string
+          created_at: string
+          currency: string
+          expiry_date: string | null
+          id: string
+          inventory_id: string
+          lot_number: string
+          notes: string | null
+          purchase_order_id: string | null
+          quantity: number
+          received_at: string
+          supplier_id: string | null
+          unit_cost: number
+          updated_at: string
+        }
+        Insert: {
+          clinic_id: string
+          created_at?: string
+          currency?: string
+          expiry_date?: string | null
+          id?: string
+          inventory_id: string
+          lot_number: string
+          notes?: string | null
+          purchase_order_id?: string | null
+          quantity?: number
+          received_at?: string
+          supplier_id?: string | null
+          unit_cost?: number
+          updated_at?: string
+        }
+        Update: {
+          clinic_id?: string
+          created_at?: string
+          currency?: string
+          expiry_date?: string | null
+          id?: string
+          inventory_id?: string
+          lot_number?: string
+          notes?: string | null
+          purchase_order_id?: string | null
+          quantity?: number
+          received_at?: string
+          supplier_id?: string | null
+          unit_cost?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_lots_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_lots_inventory_id_fkey"
+            columns: ["inventory_id"]
+            isOneToOne: false
+            referencedRelation: "clinic_inventory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_lots_purchase_order_id_fkey"
+            columns: ["purchase_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_lots_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inventory_movements: {
+        Row: {
+          clinic_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          inventory_id: string
+          lot_id: string | null
+          movement_type: string
+          quantity: number
+          reason: string | null
+          ref_id: string | null
+          ref_type: string | null
+        }
+        Insert: {
+          clinic_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          inventory_id: string
+          lot_id?: string | null
+          movement_type: string
+          quantity: number
+          reason?: string | null
+          ref_id?: string | null
+          ref_type?: string | null
+        }
+        Update: {
+          clinic_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          inventory_id?: string
+          lot_id?: string | null
+          movement_type?: string
+          quantity?: number
+          reason?: string | null
+          ref_id?: string | null
+          ref_type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_movements_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_movements_inventory_id_fkey"
+            columns: ["inventory_id"]
+            isOneToOne: false
+            referencedRelation: "clinic_inventory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_movements_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_lots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invoice_items: {
         Row: {
           billing_code_id: string | null
@@ -3285,6 +3429,264 @@ export type Database = {
             columns: ["resource_id"]
             isOneToOne: false
             referencedRelation: "clinic_resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rfq_invitations: {
+        Row: {
+          access_token: string
+          id: string
+          responded_at: string | null
+          rfq_id: string
+          sent_at: string
+          status: string
+          supplier_id: string
+          viewed_at: string | null
+        }
+        Insert: {
+          access_token?: string
+          id?: string
+          responded_at?: string | null
+          rfq_id: string
+          sent_at?: string
+          status?: string
+          supplier_id: string
+          viewed_at?: string | null
+        }
+        Update: {
+          access_token?: string
+          id?: string
+          responded_at?: string | null
+          rfq_id?: string
+          sent_at?: string
+          status?: string
+          supplier_id?: string
+          viewed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rfq_invitations_rfq_id_fkey"
+            columns: ["rfq_id"]
+            isOneToOne: false
+            referencedRelation: "rfq_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rfq_invitations_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rfq_items: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          quantity: number
+          rfq_id: string
+          sku: string | null
+          unit: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          quantity?: number
+          rfq_id: string
+          sku?: string | null
+          unit?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          quantity?: number
+          rfq_id?: string
+          sku?: string | null
+          unit?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rfq_items_rfq_id_fkey"
+            columns: ["rfq_id"]
+            isOneToOne: false
+            referencedRelation: "rfq_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rfq_quote_items: {
+        Row: {
+          id: string
+          lead_time_days: number | null
+          line_total: number
+          notes: string | null
+          quote_id: string
+          rfq_item_id: string
+          unit_price: number
+        }
+        Insert: {
+          id?: string
+          lead_time_days?: number | null
+          line_total?: number
+          notes?: string | null
+          quote_id: string
+          rfq_item_id: string
+          unit_price?: number
+        }
+        Update: {
+          id?: string
+          lead_time_days?: number | null
+          line_total?: number
+          notes?: string | null
+          quote_id?: string
+          rfq_item_id?: string
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rfq_quote_items_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "rfq_quotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rfq_quote_items_rfq_item_id_fkey"
+            columns: ["rfq_item_id"]
+            isOneToOne: false
+            referencedRelation: "rfq_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rfq_quotes: {
+        Row: {
+          currency: string
+          delivery_days: number | null
+          id: string
+          invitation_id: string | null
+          notes: string | null
+          rfq_id: string
+          status: string
+          submitted_at: string
+          supplier_id: string
+          total: number
+          valid_until: string | null
+        }
+        Insert: {
+          currency?: string
+          delivery_days?: number | null
+          id?: string
+          invitation_id?: string | null
+          notes?: string | null
+          rfq_id: string
+          status?: string
+          submitted_at?: string
+          supplier_id: string
+          total?: number
+          valid_until?: string | null
+        }
+        Update: {
+          currency?: string
+          delivery_days?: number | null
+          id?: string
+          invitation_id?: string | null
+          notes?: string | null
+          rfq_id?: string
+          status?: string
+          submitted_at?: string
+          supplier_id?: string
+          total?: number
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rfq_quotes_invitation_id_fkey"
+            columns: ["invitation_id"]
+            isOneToOne: false
+            referencedRelation: "rfq_invitations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rfq_quotes_rfq_id_fkey"
+            columns: ["rfq_id"]
+            isOneToOne: false
+            referencedRelation: "rfq_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rfq_quotes_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rfq_requests: {
+        Row: {
+          awarded_quote_id: string | null
+          clinic_id: string
+          created_at: string
+          currency: string
+          deadline: string | null
+          id: string
+          notes: string | null
+          requested_by: string
+          rfq_number: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          awarded_quote_id?: string | null
+          clinic_id: string
+          created_at?: string
+          currency?: string
+          deadline?: string | null
+          id?: string
+          notes?: string | null
+          requested_by: string
+          rfq_number: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          awarded_quote_id?: string | null
+          clinic_id?: string
+          created_at?: string
+          currency?: string
+          deadline?: string | null
+          id?: string
+          notes?: string | null
+          requested_by?: string
+          rfq_number?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rfq_awarded_quote_fk"
+            columns: ["awarded_quote_id"]
+            isOneToOne: false
+            referencedRelation: "rfq_quotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rfq_requests_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
             referencedColumns: ["id"]
           },
         ]
@@ -5187,6 +5589,7 @@ export type Database = {
         Returns: number
       }
       generate_inventory_alerts: { Args: never; Returns: number }
+      generate_rfq_number: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -5239,6 +5642,11 @@ export type Database = {
         }
         Returns: string
       }
+      recompute_inventory_quantity: {
+        Args: { _inv: string }
+        Returns: undefined
+      }
+      scan_inventory_expiry: { Args: never; Returns: number }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       verify_prescription_by_token: {
