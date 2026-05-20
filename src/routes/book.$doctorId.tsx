@@ -123,7 +123,7 @@ function BookPage() {
 
   const minutes = estimateMinutes(distanceKm);
   const price = estimatePrice(rule, distanceKm, minutes);
-  const needsLocation = serviceType !== "clinic_visit";
+  const needsLocation = serviceType !== "clinic_visit" && serviceType !== "teleconsultation";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
