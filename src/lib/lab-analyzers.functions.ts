@@ -23,7 +23,12 @@ export const listAnalyzers = createServerFn({ method: "GET" })
       .select("id,clinic_id,name,model,protocol,allowed_ip,active,last_seen_at,created_at")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
-    return { analyzers: data ?? [] };
+    return {
+      analyzers: (data ?? []).map((a) => ({
+        ...a,
+        allowed_ip: (a.allowed_ip as string | null) ?? null,
+      })),
+    };
   });
 
 export const upsertAnalyzer = createServerFn({ method: "POST" })
