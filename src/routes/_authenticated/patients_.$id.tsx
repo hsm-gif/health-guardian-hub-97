@@ -1,7 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowRight, Edit, Trash2, Phone, MapPin, Droplet, AlertCircle, Stethoscope, Pill } from "lucide-react";
+import { ArrowRight, Edit, Trash2, Phone, MapPin, Droplet, AlertCircle, Stethoscope, Pill, FileJson } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { exportPatientFhir } from "@/lib/fhir.functions";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -144,6 +146,7 @@ function PatientDetail() {
           >
             <Pill className="h-4 w-4" /> {t("new_prescription")}
           </Button>
+          <ExportFhirButton patientId={id} />
         </div>
       </Card>
 
