@@ -20,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/storefronts_/$id/events")(
 
 type Ev = {
   id: string; event_type: string; session_id: string;
-  product_id: string | null; order_id: string | null;
+  order_id: string | null;
   amount_cents: number | null;
   utm_source: string | null; utm_medium: string | null; utm_campaign: string | null;
   variant_id: string | null; referrer: string | null;
@@ -49,7 +49,7 @@ function EventsPage() {
         limit: 200,
       },
     })
-      .then((r) => setEvents(r.events as Ev[]))
+      .then((r) => setEvents(r.events as unknown as Ev[]))
       .finally(() => setLoading(false));
   };
 

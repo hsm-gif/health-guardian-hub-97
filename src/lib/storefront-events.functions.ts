@@ -32,13 +32,13 @@ export const listStorefrontEvents = createServerFn({ method: "POST" })
     let q = supabaseAdmin
       .from("storefront_events")
       .select(
-        "id, event_type, session_id, product_id, order_id, amount_cents, utm_source, utm_medium, utm_campaign, variant_id, referrer, created_at",
+        "id, event_type, session_id, order_id, amount_cents, utm_source, utm_medium, utm_campaign, variant_id, referrer, created_at",
       )
       .eq("storefront_id", data.storefrontId)
       .gte("created_at", since)
       .order("created_at", { ascending: false })
       .limit(data.limit);
-    if (data.eventType) q = q.eq("event_type", data.eventType);
+    if (data.eventType) q = q.eq("event_type", data.eventType as "view" | "product_view" | "add_to_cart" | "checkout_start" | "purchase");
     if (data.utmSource) q = q.eq("utm_source", data.utmSource);
     const { data: rows, error } = await q;
     if (error) throw new Error(error.message);
