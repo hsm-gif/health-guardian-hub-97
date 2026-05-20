@@ -86,6 +86,9 @@ function AuthLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [verificationStatus, setVerificationStatus] = useState<string | null>(null);
+  const [mfaState, setMfaState] = useState<"loading" | "ok" | "needs_challenge" | "needs_enrollment">("loading");
+
+  const isPro = isDoctor || isClinicAdmin || isLab || isSupplier || isPlatformAdmin;
 
   useEffect(() => {
     if (!user) {
@@ -99,6 +102,24 @@ function AuthLayout() {
       .maybeSingle()
       .then(({ data }) => setVerificationStatus(data?.verification_status ?? "unverified"));
   }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    if (!isPro) {
+      setMfaState("ok");
+      return;
+    }
+    (async () => {
+      const [{ data: aal }, { data: factors }] = await Promise.all([
+        supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+        supabase.auth.mfa.listFactors(),
+      ]);
+      const hasVerified = (factors?.totp ?? []).some((f) => f.status === "verified");
+      if (!hasVerified) setMfaState("needs_enrollment");
+      else if (aal?.currentLevel !== "aal2") setMfaState("needs_challenge");
+      else setMfaState("ok");
+    })();
+  }, [user, isPro]);
 
   useEffect(() => {
     if (loading) return;
