@@ -26,23 +26,14 @@ const GenerateSchema = z.object({
 });
 
 async function nextInvoiceNumber(): Promise<string> {
-  const { data, error } = await supabaseAdmin.rpc("nextval_safe", { _seq: "platform_invoice_number_seq" });
-  let n: number;
-  if (error || data == null) {
-    // Fallback: utiliser un select pour avancer la séquence via une requête SQL brute
-    const { data: r } = await supabaseAdmin
-      .from("platform_invoices")
-      .select("number")
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    const last = r?.number?.match(/(\d+)$/)?.[1];
-    n = last ? parseInt(last, 10) + 1 : 1;
-  } else {
-    n = Number(data);
-  }
+  // Fallback simple basé sur le compte existant + timestamp pour éviter les collisions
+  const { count } = await supabaseAdmin
+    .from("platform_invoices")
+    .select("id", { count: "exact", head: true });
   const year = new Date().getFullYear();
-  return `FAC-${year}-${String(n).padStart(5, "0")}`;
+  const n = (count ?? 0) + 1;
+  const suffix = String(Date.now()).slice(-3);
+  return `FAC-${year}-${String(n).padStart(5, "0")}-${suffix}`;
 }
 
 export const generateInvoice = createServerFn({ method: "POST" })

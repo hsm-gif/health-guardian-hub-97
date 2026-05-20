@@ -86,11 +86,16 @@ export const updatePaymentProvider = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => UpdateProviderSchema.parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.userId);
-    const patch: Record<string, unknown> = {};
+    const patch: {
+      enabled?: boolean;
+      mode?: string;
+      currency?: string;
+      config?: Record<string, unknown>;
+    } = {};
     if (data.enabled !== undefined) patch.enabled = data.enabled;
     if (data.mode !== undefined) patch.mode = data.mode;
     if (data.currency !== undefined) patch.currency = data.currency;
-    if (data.config !== undefined) patch.config = data.config;
+    if (data.config !== undefined) patch.config = data.config as Record<string, unknown>;
     const { error } = await supabaseAdmin
       .from("payment_providers")
       .update(patch)
