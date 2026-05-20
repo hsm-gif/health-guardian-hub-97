@@ -1939,8 +1939,224 @@ export type Database = {
           },
         ]
       }
+      lab_analyzer_messages: {
+        Row: {
+          analyzer_id: string | null
+          created_at: string
+          error: string | null
+          id: string
+          ip: string | null
+          matched_sample_id: string | null
+          parsed: Json | null
+          protocol: string
+          raw_payload: string
+          status: string
+        }
+        Insert: {
+          analyzer_id?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          ip?: string | null
+          matched_sample_id?: string | null
+          parsed?: Json | null
+          protocol: string
+          raw_payload: string
+          status?: string
+        }
+        Update: {
+          analyzer_id?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          ip?: string | null
+          matched_sample_id?: string | null
+          parsed?: Json | null
+          protocol?: string
+          raw_payload?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lab_analyzer_messages_analyzer_id_fkey"
+            columns: ["analyzer_id"]
+            isOneToOne: false
+            referencedRelation: "lab_analyzers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lab_analyzer_messages_matched_sample_id_fkey"
+            columns: ["matched_sample_id"]
+            isOneToOne: false
+            referencedRelation: "lab_samples"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lab_analyzers: {
+        Row: {
+          active: boolean
+          allowed_ip: unknown
+          api_key_hash: string
+          clinic_id: string
+          created_at: string
+          created_by: string
+          id: string
+          last_seen_at: string | null
+          model: string | null
+          name: string
+          protocol: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          allowed_ip?: unknown
+          api_key_hash: string
+          clinic_id: string
+          created_at?: string
+          created_by: string
+          id?: string
+          last_seen_at?: string | null
+          model?: string | null
+          name: string
+          protocol: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          allowed_ip?: unknown
+          api_key_hash?: string
+          clinic_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          last_seen_at?: string | null
+          model?: string | null
+          name?: string
+          protocol?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      lab_result_access: {
+        Row: {
+          access_token: string
+          created_at: string
+          expires_at: string
+          id: string
+          last_viewed_at: string | null
+          locked_until: string | null
+          pin_attempts: number
+          pin_hash: string
+          revoked_at: string | null
+          sample_id: string
+          view_count: number
+        }
+        Insert: {
+          access_token: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          last_viewed_at?: string | null
+          locked_until?: string | null
+          pin_attempts?: number
+          pin_hash: string
+          revoked_at?: string | null
+          sample_id: string
+          view_count?: number
+        }
+        Update: {
+          access_token?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          last_viewed_at?: string | null
+          locked_until?: string | null
+          pin_attempts?: number
+          pin_hash?: string
+          revoked_at?: string | null
+          sample_id?: string
+          view_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lab_result_access_sample_id_fkey"
+            columns: ["sample_id"]
+            isOneToOne: false
+            referencedRelation: "lab_samples"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lab_results: {
+        Row: {
+          analyte: string
+          analyzer_id: string | null
+          created_at: string
+          flag: string | null
+          id: string
+          loinc_code: string | null
+          observed_at: string | null
+          ref_high: number | null
+          ref_low: number | null
+          ref_text: string | null
+          sample_id: string
+          status: string
+          unit: string | null
+          value: string
+        }
+        Insert: {
+          analyte: string
+          analyzer_id?: string | null
+          created_at?: string
+          flag?: string | null
+          id?: string
+          loinc_code?: string | null
+          observed_at?: string | null
+          ref_high?: number | null
+          ref_low?: number | null
+          ref_text?: string | null
+          sample_id: string
+          status?: string
+          unit?: string | null
+          value: string
+        }
+        Update: {
+          analyte?: string
+          analyzer_id?: string | null
+          created_at?: string
+          flag?: string | null
+          id?: string
+          loinc_code?: string | null
+          observed_at?: string | null
+          ref_high?: number | null
+          ref_low?: number | null
+          ref_text?: string | null
+          sample_id?: string
+          status?: string
+          unit?: string | null
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lab_results_analyzer_id_fkey"
+            columns: ["analyzer_id"]
+            isOneToOne: false
+            referencedRelation: "lab_analyzers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lab_results_sample_id_fkey"
+            columns: ["sample_id"]
+            isOneToOne: false
+            referencedRelation: "lab_samples"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lab_samples: {
         Row: {
+          clinic_id: string | null
           collected_at: string
           created_at: string
           id: string
@@ -1954,8 +2170,11 @@ export type Database = {
           tube_color: string | null
           updated_at: string
           urgency: string
+          validated_at: string | null
+          validated_by: string | null
         }
         Insert: {
+          clinic_id?: string | null
           collected_at?: string
           created_at?: string
           id?: string
@@ -1969,8 +2188,11 @@ export type Database = {
           tube_color?: string | null
           updated_at?: string
           urgency?: string
+          validated_at?: string | null
+          validated_by?: string | null
         }
         Update: {
+          clinic_id?: string | null
           collected_at?: string
           created_at?: string
           id?: string
@@ -1984,8 +2206,51 @@ export type Database = {
           tube_color?: string | null
           updated_at?: string
           urgency?: string
+          validated_at?: string | null
+          validated_by?: string | null
         }
         Relationships: []
+      }
+      lab_signatures: {
+        Row: {
+          biologist_id: string
+          cps_card_serial: string | null
+          id: string
+          revoke_reason: string | null
+          revoked_at: string | null
+          sample_id: string
+          signature_hash: string
+          signed_at: string
+        }
+        Insert: {
+          biologist_id: string
+          cps_card_serial?: string | null
+          id?: string
+          revoke_reason?: string | null
+          revoked_at?: string | null
+          sample_id: string
+          signature_hash: string
+          signed_at?: string
+        }
+        Update: {
+          biologist_id?: string
+          cps_card_serial?: string | null
+          id?: string
+          revoke_reason?: string | null
+          revoked_at?: string | null
+          sample_id?: string
+          signature_hash?: string
+          signed_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lab_signatures_sample_id_fkey"
+            columns: ["sample_id"]
+            isOneToOne: false
+            referencedRelation: "lab_samples"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       label_templates: {
         Row: {
