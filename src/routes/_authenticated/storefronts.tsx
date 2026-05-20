@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, ExternalLink, Edit3, Trash2, Loader2, BarChart3 } from "lucide-react";
+import { Plus, ExternalLink, Edit3, Trash2, Loader2, BarChart3, Palette, FlaskConical, Activity, Megaphone } from "lucide-react";
 import { listMyStorefronts, deleteStorefront } from "@/lib/storefronts.functions";
 import { toast } from "sonner";
 
@@ -86,7 +86,7 @@ function MyStorefrontsPage() {
                 {(s.price_cents / 100).toLocaleString()} {s.currency} ·{" "}
                 {s.kind === "product" ? "Produit" : "Service"}
               </div>
-              <div className="flex gap-2 pt-2">
+              <div className="flex flex-wrap gap-2 pt-2">
                 <Button size="sm" variant="outline" asChild>
                   <Link to="/storefronts/$id/edit" params={{ id: s.id }}>
                     <Edit3 className="h-4 w-4" /> Éditer
@@ -95,6 +95,26 @@ function MyStorefrontsPage() {
                 <Button size="sm" variant="outline" asChild>
                   <Link to="/storefronts/$id/analytics" params={{ id: s.id }}>
                     <BarChart3 className="h-4 w-4" /> Stats
+                  </Link>
+                </Button>
+                <Button size="sm" variant="outline" asChild>
+                  <Link to="/storefronts/$id/templates" params={{ id: s.id }}>
+                    <Palette className="h-4 w-4" /> Templates
+                  </Link>
+                </Button>
+                <Button size="sm" variant="outline" asChild>
+                  <Link to="/storefronts/$id/experiments" params={{ id: s.id }}>
+                    <FlaskConical className="h-4 w-4" /> A/B
+                  </Link>
+                </Button>
+                <Button size="sm" variant="outline" asChild>
+                  <Link to="/storefronts/$id/events" params={{ id: s.id }}>
+                    <Activity className="h-4 w-4" /> Events
+                  </Link>
+                </Button>
+                <Button size="sm" variant="outline" asChild>
+                  <Link to="/storefronts/$id/marketing" params={{ id: s.id }}>
+                    <Megaphone className="h-4 w-4" /> Marketing
                   </Link>
                 </Button>
                 {s.status === "published" && (

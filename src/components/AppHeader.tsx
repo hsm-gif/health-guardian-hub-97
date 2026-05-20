@@ -33,6 +33,8 @@ import {
   MoreHorizontal,
   BadgeCheck,
   Video,
+  Heart,
+  GitCompare,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -56,6 +58,7 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useCompare } from "@/hooks/use-compare";
 
 type NavItem = { to: string; label: string; icon: LucideIcon };
 
@@ -77,6 +80,7 @@ export function AppHeader() {
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [unread, setUnread] = useState(0);
+  const { ids: compareIds } = useCompare();
 
   const handleSignOut = async () => {
     await signOut();
@@ -373,6 +377,25 @@ export function AppHeader() {
                 <DropdownMenuItem onClick={() => setLang("fr")}>Français</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+
+            {user && (
+              <Button asChild variant="ghost" size="sm" className="relative px-2 hidden sm:inline-flex">
+                <Link to="/wishlist">
+                  <Heart className="h-5 w-5" />
+                </Link>
+              </Button>
+            )}
+
+            {compareIds.length > 0 && (
+              <Button asChild variant="ghost" size="sm" className="relative px-2 hidden sm:inline-flex">
+                <Link to="/compare">
+                  <GitCompare className="h-5 w-5" />
+                  <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-primary px-1 py-0.5 text-[10px] font-semibold leading-none text-primary-foreground">
+                    {compareIds.length}
+                  </span>
+                </Link>
+              </Button>
+            )}
 
             {user && (
               <Button asChild variant="ghost" size="sm" className="relative px-2">

@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -8,7 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Trash2, Plus, Minus, ShoppingBag, Package } from "lucide-react";
+import { Loader2, Trash2, Plus, Minus, ShoppingBag, Package, Tag, Check, X } from "lucide-react";
+import { validatePromo } from "@/lib/promo.functions";
+import { checkoutCart } from "@/lib/checkout.functions";
 
 export const Route = createFileRoute("/_authenticated/cart")({
   component: CartPage,
@@ -22,6 +25,8 @@ type CartRow = {
 function CartPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const validateFn = useServerFn(validatePromo);
+  const checkoutFn = useServerFn(checkoutCart);
   const [items, setItems] = useState<CartRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [checkout, setCheckout] = useState({
@@ -29,6 +34,9 @@ function CartPage() {
     shipping_address: "", shipping_city: "", shipping_country: "Algérie", notes: "",
   });
   const [placing, setPlacing] = useState(false);
+  const [promoInput, setPromoInput] = useState("");
+  const [promo, setPromo] = useState<{ code: string; discount_cents: number } | null>(null);
+  const [validating, setValidating] = useState(false);
 
   const load = async () => {
     if (!user) return;
@@ -37,7 +45,7 @@ function CartPage() {
       .select("id, product_id, supplier_id, quantity, product:supplier_products(name, unit_price, currency, stock, images, supplier_id)")
       .eq("user_id", user.id);
     if (error) toast.error(error.message);
-    setItems((data || []) as any);
+    setItems((data || []) as never);
     setLoading(false);
   };
   useEffect(() => { load(); /* eslint-disable-next-line */ }, [user]);
@@ -52,7 +60,6 @@ function CartPage() {
     load();
   };
 
-  // Group by supplier
   const groups = useMemo(() => {
     const m = new Map<string, CartRow[]>();
     items.forEach((it) => {
@@ -63,7 +70,35 @@ function CartPage() {
     return Array.from(m.entries());
   }, [items]);
 
-  const total = items.reduce((s, it) => s + (it.product?.unit_price || 0) * it.quantity, 0);
+  const subtotal = items.reduce((s, it) => s + (it.product?.unit_price || 0) * it.quantity, 0);
+  const discount = (promo?.discount_cents ?? 0) / 100;
+  const total = Math.max(0, subtotal - discount);
+  const currency = items[0]?.product?.currency ?? "DZD";
+
+  const applyPromo = async () => {
+    if (!promoInput.trim()) return;
+    setValidating(true);
+    try {
+      const lines = items
+        .filter((it) => it.product)
+        .map((it) => ({
+          product_id: it.product_id,
+          supplier_id: it.supplier_id,
+          unit_price_cents: Math.round(Number(it.product.unit_price) * 100),
+          quantity: it.quantity,
+        }));
+      const r = await validateFn({ data: { code: promoInput, currency, lines } });
+      if (!r.ok) {
+        toast.error(r.reason);
+        setPromo(null);
+      } else {
+        setPromo({ code: r.code, discount_cents: r.discount_cents });
+        toast.success(`Code appliqué : -${(r.discount_cents / 100).toLocaleString()} ${currency}`);
+      }
+    } finally {
+      setValidating(false);
+    }
+  };
 
   const placeOrder = async () => {
     if (!user) return;
@@ -72,34 +107,22 @@ function CartPage() {
     }
     setPlacing(true);
     try {
-      for (const [supplierId, rows] of groups) {
-        const subtotal = rows.reduce((s, r) => s + r.product.unit_price * r.quantity, 0);
-        const orderNumber = `ORD-${Date.now().toString(36).toUpperCase()}-${Math.floor(Math.random() * 999)}`;
-        const { data: order, error } = await supabase.from("supplier_orders").insert({
-          order_number: orderNumber, supplier_id: supplierId, buyer_id: user.id,
-          buyer_name: checkout.buyer_name, buyer_phone: checkout.buyer_phone,
+      await checkoutFn({
+        data: {
+          buyer_name: checkout.buyer_name,
+          buyer_phone: checkout.buyer_phone,
           buyer_email: checkout.buyer_email || null,
           shipping_address: checkout.shipping_address,
           shipping_city: checkout.shipping_city || null,
           shipping_country: checkout.shipping_country || null,
           notes: checkout.notes || null,
-          subtotal, shipping_fee: 0, total: subtotal,
-          currency: rows[0].product.currency, status: "pending", payment_method: "cod",
-        }).select().single();
-        if (error) throw error;
-        const itemsPayload = rows.map((r) => ({
-          order_id: order.id, product_id: r.product_id,
-          product_name: r.product.name, unit_price: r.product.unit_price,
-          quantity: r.quantity, line_total: r.product.unit_price * r.quantity,
-        }));
-        const { error: e2 } = await supabase.from("supplier_order_items").insert(itemsPayload);
-        if (e2) throw e2;
-      }
-      await supabase.from("cart_items").delete().eq("user_id", user.id);
+          promo_code: promo?.code ?? null,
+        },
+      });
       toast.success("Commande passée !");
       navigate({ to: "/my-orders" });
-    } catch (e: any) {
-      toast.error(e.message || "Erreur");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Erreur");
     } finally { setPlacing(false); }
   };
 
@@ -156,9 +179,47 @@ function CartPage() {
               <div><Label>Pays</Label><Input value={checkout.shipping_country} onChange={(e) => setCheckout({ ...checkout, shipping_country: e.target.value })} /></div>
             </div>
             <div><Label>Notes</Label><Textarea value={checkout.notes} onChange={(e) => setCheckout({ ...checkout, notes: e.target.value })} /></div>
-            <div className="flex items-center justify-between pt-3 border-t">
-              <span className="font-medium">Total</span>
-              <span className="text-xl font-bold text-primary">{total.toLocaleString()} DZD</span>
+
+            <div className="space-y-1 pt-2 border-t">
+              <Label className="flex items-center gap-1"><Tag className="h-3 w-3" /> Code promo</Label>
+              {promo ? (
+                <div className="flex items-center justify-between rounded-md bg-emerald-50 dark:bg-emerald-950/30 px-3 py-2 text-sm">
+                  <span className="flex items-center gap-1 font-mono">
+                    <Check className="h-3 w-3 text-emerald-600" /> {promo.code}
+                  </span>
+                  <button onClick={() => { setPromo(null); setPromoInput(""); }} className="text-muted-foreground hover:text-foreground">
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="WELCOME10"
+                    value={promoInput}
+                    onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                  />
+                  <Button variant="outline" onClick={applyPromo} disabled={validating || !promoInput.trim()}>
+                    {validating ? <Loader2 className="h-4 w-4 animate-spin" /> : "Appliquer"}
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-1 pt-3 border-t text-sm">
+              <div className="flex justify-between text-muted-foreground">
+                <span>Sous-total</span>
+                <span>{subtotal.toLocaleString()} {currency}</span>
+              </div>
+              {discount > 0 && (
+                <div className="flex justify-between text-emerald-600">
+                  <span>Remise</span>
+                  <span>-{discount.toLocaleString()} {currency}</span>
+                </div>
+              )}
+              <div className="flex items-center justify-between pt-1">
+                <span className="font-medium">Total</span>
+                <span className="text-xl font-bold text-primary">{total.toLocaleString()} {currency}</span>
+              </div>
             </div>
             <p className="text-xs text-muted-foreground">Paiement à la livraison</p>
             <Button className="w-full" onClick={placeOrder} disabled={placing}>

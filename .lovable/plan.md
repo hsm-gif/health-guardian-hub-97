@@ -1,135 +1,90 @@
+## Itération suivante — 4 écrans admin storefronts + finitions
 
-# Plan — Storefronts : Templates, A/B Testing, Analytics & Pixels
-
-Objectif : combler 4 écarts marketing/conversion sur les mini-sites storefronts.
-
----
-
-## Chantier 1 — Templates pré-construits (priorité 1)
-
-Offrir 4–6 templates prêts à l'emploi (Minimal, Bold, Editorial, Boutique, Tech, Wellness) pour accélérer la création d'un storefront.
-
-### Données
-- Nouvelle table `storefront_templates` (catalogue plateforme, géré admin) :
-  - `slug`, `name`, `description`, `preview_image_url`, `category`, `theme` (jsonb : couleurs, polices, radius), `layout` (jsonb : sections + ordre + props par défaut), `is_active`, `sort_order`.
-- Ajout sur `storefronts` : `template_slug` (snapshot du template appliqué).
-- RLS : lecture publique des templates actifs, écriture admin uniquement.
-
-### Logique
-- `src/lib/storefront-templates.functions.ts` :
-  - `listTemplates()` (public)
-  - `applyTemplate({ storefrontId, slug })` — copie theme + layout dans le storefront (non destructif si déjà personnalisé : demande confirmation côté UI).
-
-### UI
-- Étape "Choisir un template" dans le wizard de création (`storefronts_.new.tsx`).
-- Section "Changer de template" dans `storefronts_.$id.edit.tsx` avec aperçu.
-- Galerie publique `/templates` (vitrine marketing).
+Compléter l'infrastructure marketing déjà livrée (analytics, templates, pixels, A/B) avec les UI admin manquantes et brancher les flux côté owner.
 
 ---
 
-## Chantier 2 — Analytics de conversion par storefront (priorité 2, base technique pour A/B et pixels)
+### Écran 1 — Marketing & Tracking (`storefronts_.$id.edit.tsx`, nouvel onglet)
 
-Tracker le funnel : vue → vue produit → ajout panier → checkout → commande, par storefront.
+Onglet "Marketing" dans l'éditeur storefront existant.
 
-### Données
-- Table `storefront_events` :
-  - `id`, `storefront_id`, `session_id` (cookie 1ère partie, anonyme), `visitor_id` (hash IP+UA pour dédup, sans PII), `event_type` enum (`view`, `product_view`, `add_to_cart`, `checkout_start`, `purchase`), `product_id?`, `order_id?`, `amount_cents?`, `referrer`, `utm_source/medium/campaign/content/term`, `variant_id?` (FK A/B), `created_at`.
-- Index sur `(storefront_id, created_at)`, `(storefront_id, event_type, created_at)`.
-- Vue matérialisée `storefront_conversion_daily` (agrégat par jour : visiteurs uniques, vues, conversions, CA, taux conversion) — refresh via pg_cron toutes les heures.
-- RLS : écriture publique limitée (via server fn validée), lecture owner storefront uniquement.
+Champs :
+- Meta Pixel ID (regex `^\d{15,16}$`)
+- Meta CAPI Token (password, masqué après save)
+- Google Ads ID (`^AW-\d+$`) + Conversion Label
+- GA4 Measurement ID (`^G-[A-Z0-9]+$`)
+- Consent mode (select : `required` / `optional` / `disabled`)
+- Bouton "Tester le pixel" → fetch HEAD vers `connect.facebook.net` + `googletagmanager.com`, affiche statut.
 
-### Logique
-- Server route publique `POST /api/public/track/storefront-event` — valide payload Zod, écrit l'event, gère le cookie session.
-- Server fn `getStorefrontAnalytics({ storefrontId, range })` — KPI + séries temporelles + top produits + sources de trafic.
-- Hook auto-purchase : `createStorefrontOrder` émet automatiquement un event `purchase` (déjà côté serveur, fiable).
-
-### UI
-- Nouvelle route `/_authenticated/storefronts_.$id.analytics.tsx` :
-  - KPI cards : visiteurs uniques, taux de conversion, panier moyen, CA.
-  - Funnel chart (Recharts).
-  - Sources UTM, top produits, courbe 30 jours.
-- Snippet de tracking client (`src/lib/storefront-tracker.ts`) chargé dans `StorefrontView` — émet `view`, `product_view`, `add_to_cart`, `checkout_start`.
+Server fn : `updateStorefrontMarketing` (déjà partiellement dans `storefront-marketing.functions.ts`, à compléter avec validation Zod stricte par champ).
 
 ---
 
-## Chantier 3 — A/B Testing (priorité 3, dépend de Chantier 2)
+### Écran 2 — Templates Gallery (`/_authenticated/storefronts_.$id.templates.tsx`)
 
-Permettre à l'owner de tester 2 variantes (hero, couleur CTA, titre, prix promo) et mesurer l'impact sur la conversion.
+Galerie de templates applicables au storefront en cours.
 
-### Données
-- Table `storefront_experiments` :
-  - `storefront_id`, `name`, `hypothesis`, `status` (`draft|running|paused|ended`), `started_at`, `ended_at`, `winner_variant_id?`, `traffic_split` (jsonb).
-- Table `storefront_experiment_variants` :
-  - `experiment_id`, `key` (`A`, `B`), `is_control`, `overrides` (jsonb : patch à appliquer sur le layout/theme), `traffic_weight`.
-- Ajout `variant_id` sur `storefront_events` (déjà inclus Chantier 2).
-- RLS : owner storefront uniquement.
+- Grille de cards : `preview_image_url`, nom, description, badge catégorie.
+- Bouton "Aperçu" → modal avec iframe `/p/{slug}?preview_template={slug}`.
+- Bouton "Appliquer" → dialogue de confirmation (avertit si theme custom détecté) → appelle `applyTemplate`.
+- Filtre par catégorie (Minimal, Bold, Editorial, Boutique, Tech, Wellness).
 
-### Logique
-- Server fn `getActiveExperiment(storefrontId)` (public) — retourne expérience en cours.
-- Assignation côté client (`StorefrontView`) :
-  - Hash stable `session_id` → bucket via `traffic_weight`.
-  - Stocke choix dans cookie `sf_exp_{experimentId}=A|B` (sticky).
-  - Applique `overrides` en deep-merge sur theme/layout.
-- Tous les events Chantier 2 sont taggés `variant_id`.
-- Server fn `getExperimentResults` — taux conversion par variante + significativité (test Z sur proportions, p-value).
-
-### UI
-- Route `/_authenticated/storefronts_.$id.experiments.tsx` :
-  - Liste expériences, création (formulaire simple : choisir bloc à varier + valeur alternative).
-  - Tableau résultats : visiteurs, conversions, taux, uplift %, significativité, bouton "Désigner gagnant" (applique override au storefront et termine l'expérience).
+Lien depuis `storefronts.tsx` (carte storefront) et depuis l'éditeur.
 
 ---
 
-## Chantier 4 — Pixels Meta & Google Ads (priorité 4)
+### Écran 3 — Expériences A/B (`/_authenticated/storefronts_.$id.experiments.tsx`)
 
-Permettre à l'owner d'injecter ses propres pixels publicitaires pour retargeting et tracking conversion côté plateformes pub.
+Liste + création + résultats des expériences A/B.
 
-### Données
-- Ajout sur `storefronts` :
-  - `meta_pixel_id` (text, format `\d{15,16}`)
-  - `meta_capi_token` (text, secret par storefront, chiffré au repos via pgcrypto ou stocké côté secrets vault) — pour Conversions API server-side
-  - `google_ads_id` (text, format `AW-\d+`)
-  - `google_ads_conversion_label` (text)
-  - `ga4_measurement_id` (text, format `G-XXXX`)
-  - `tracking_consent_mode` (`required|optional|disabled`) — défaut `required` (RGPD).
+Sections :
+- **Liste** : table avec name, status badge, variantes, visiteurs, conversions, uplift %, p-value, actions (pause/resume/end/designate winner).
+- **Création** (dialog) : nom, hypothèse, choix du bloc à varier (hero_title | cta_color | hero_image | price_promo), valeur A (control = actuel), valeur B (alternative), traffic split (slider 50/50 par défaut).
+- **Détail** (route enfant ou dialog) : graphique conversions par variante (Recharts), tableau stats, bouton "Désigner gagnant" → applique override sur le storefront et passe expérience à `ended`.
 
-### Logique
-- **Client-side** : composant `<PixelLoader storefront={...} />` injecté dans `StorefrontView` — charge async :
-  - Meta Pixel `fbq('init', id)` + `fbq('track', 'PageView')`.
-  - GA4 `gtag('config', G-...)`.
-  - Google Ads `gtag('config', AW-...)`.
-  - Émet `ViewContent`, `AddToCart`, `InitiateCheckout`, `Purchase` (Meta) et équivalents Google.
-- **Server-side (Conversions API Meta)** : `src/lib/meta-capi.functions.ts` :
-  - Sur `purchase` event, envoie aussi event hashé (email sha256, ip, ua) à `graph.facebook.com/v18.0/{pixel_id}/events` avec token.
-  - Améliore matching iOS 14.5+ / cookies bloqués.
-- **Consentement** : bannière minimaliste si `tracking_consent_mode = required` — pixels chargés seulement après accept (cookie `sf_consent`).
-
-### UI
-- Onglet "Marketing & Tracking" dans `storefronts_.$id.edit.tsx` :
-  - Champs Pixel IDs avec validation regex et lien doc.
-  - Toggle consent mode.
-  - Bouton "Tester le pixel" (vérifie chargement via fetch HEAD).
+Server fns à compléter : `createExperiment`, `pauseExperiment`, `resumeExperiment`, `endExperiment`, `designateWinner` dans `storefront-experiments.functions.ts`.
 
 ---
 
-## Ordre de livraison
+### Écran 4 — Purchase Events Debugger (`/_authenticated/storefronts_.$id.events.tsx`)
 
-1. **Chantier 2** (Analytics) — fonde tout le reste, valeur immédiate.
-2. **Chantier 1** (Templates) — débloque acquisition rapide d'owners.
-3. **Chantier 4** (Pixels) — owners marketing-driven en ont besoin.
-4. **Chantier 3** (A/B testing) — capitalise sur les events + variants.
+Vue de debug pour owner : derniers events bruts (utile pour valider tracking + CAPI).
 
-## Détails techniques transverses
+- Filtres : type d'event, date range, variant_id, utm_source.
+- Table virtualisée (200 derniers events) : timestamp, type, session_id (tronqué), product/order id, amount, source UTM, variant.
+- Indicateur Meta CAPI : pour chaque `purchase`, badge ✓/✗ selon que l'event server-side a été envoyé.
+- Export CSV.
 
-- **Anti-bot / qualité events** : filtre user-agents bots côté server route avant insert.
-- **GDPR** : pas de stockage d'IP brute (seulement hash), purge events > 13 mois via pg_cron.
-- **Performance** : tracking client en `requestIdleCallback`, batch d'events (max 1s ou 10 events).
-- **Sécurité pixels** : `meta_capi_token` jamais exposé côté client, server fn `sendMetaCapiEvent` uniquement.
-- **Types** : régénération `types.ts` après migration.
+Server fn : `listStorefrontEvents({ storefrontId, filters, limit })`.
 
-## Questions avant implémentation
+---
 
-1. Templates : 4 suffisants pour V1 (Minimal, Bold, Editorial, Boutique) ou viser 6 d'emblée ?
-2. Analytics : visiteurs uniques par cookie 1ère partie suffisant, ou aussi fingerprint léger (canvas/UA) pour dédup cross-device ?
-3. A/B testing : V1 = variantes simples (couleur, titre, hero image) ou aussi tests multi-pages (collection vs grid) ?
-4. Pixels : on inclut TikTok Pixel et LinkedIn Insight Tag dès le V1, ou Meta + Google seulement ?
+### Finitions transverses
+
+1. **Navigation** : ajouter tabs/links dans `storefronts.tsx` carte : `Stats` | `Templates` | `A/B` | `Events` | `Marketing` (édition).
+2. **Promo codes admin** (carry-over écart précédent non livré) : `/_authenticated/admin.promo-codes.tsx` pour CRUD codes promo plateforme.
+3. **Wishlist/Compare dans header** : ajouter icônes ❤️ et ⇄ dans `AppHeader.tsx` (badges avec compteurs).
+4. **Brancher promo input** dans `cart.tsx` sur `checkoutCart` (validation live + affichage discount).
+
+---
+
+### Ordre de livraison
+
+1. Marketing tab (débloque pixels owner) + finition #3 (header) + #4 (cart promo).
+2. Templates Gallery.
+3. Expériences A/B (UI complète + server fns manquantes).
+4. Events Debugger.
+5. Admin promo codes.
+
+### Détails techniques
+
+- Aucune migration DB : tout existe (storefronts.meta_*, storefront_experiments, storefront_events, promo_codes).
+- Zod schemas dans chaque server fn (strict regex pour IDs pixels).
+- Charts : Recharts (déjà installé).
+- Stats A/B : test Z proportions déjà implémenté dans `getExperimentResults`.
+
+### Questions
+
+1. Tu veux que je livre tout (5 chantiers) en une itération, ou priorité au lot 1 (Marketing + header + cart promo) d'abord ?
+2. Pour l'A/B testing V1 : on garde 4 types de variantes (hero_title, cta_color, hero_image, price_promo) ou tu veux ajouter aussi layout (grid vs list) ?
+3. Events debugger : 200 events suffisants ou pagination infinie ?
