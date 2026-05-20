@@ -1921,6 +1921,11 @@ export type Database = {
           medication: string
           notes: string | null
           patient_id: string
+          qr_token: string | null
+          revoked_at: string | null
+          revoked_reason: string | null
+          signature_hash: string | null
+          signed_at: string | null
           visit_id: string
         }
         Insert: {
@@ -1933,6 +1938,11 @@ export type Database = {
           medication: string
           notes?: string | null
           patient_id: string
+          qr_token?: string | null
+          revoked_at?: string | null
+          revoked_reason?: string | null
+          signature_hash?: string | null
+          signed_at?: string | null
           visit_id: string
         }
         Update: {
@@ -1945,6 +1955,11 @@ export type Database = {
           medication?: string
           notes?: string | null
           patient_id?: string
+          qr_token?: string | null
+          revoked_at?: string | null
+          revoked_reason?: string | null
+          signature_hash?: string | null
+          signed_at?: string | null
           visit_id?: string
         }
         Relationships: [
@@ -3678,6 +3693,23 @@ export type Database = {
           _user_agent?: string
         }
         Returns: string
+      }
+      verify_prescription_by_token: {
+        Args: { _token: string }
+        Returns: {
+          doctor_name: string
+          dosage: string
+          duration: string
+          frequency: string
+          is_valid: boolean
+          medication: string
+          notes: string
+          patient_initials: string
+          prescription_id: string
+          revoked_at: string
+          revoked_reason: string
+          signed_at: string
+        }[]
       }
     }
     Enums: {
