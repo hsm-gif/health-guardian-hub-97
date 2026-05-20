@@ -224,7 +224,7 @@ type StorefrontPublic = {
 type StorefrontActiveExperiment = {
   id: string;
   name: string;
-  variants: Array<{ id: string; key: string; is_control: boolean; overrides: Record<string, unknown>; traffic_weight: number }>;
+  variants: Array<{ id: string; key: string; is_control: boolean; overrides: Record<string, string | number | boolean | null>; traffic_weight: number }>;
 };
 type StorefrontOwner = {
   id: string;
