@@ -26,7 +26,8 @@ export const getRouter = () => {
         throttleTime: 1000,
       });
       persistQueryClient({
-        queryClient,
+        // Cast to bypass duplicate QueryClient type from nested @tanstack/query-core versions.
+        queryClient: queryClient as unknown as Parameters<typeof persistQueryClient>[0]["queryClient"],
         persister,
         maxAge: 1000 * 60 * 60 * 24,
         dehydrateOptions: {
