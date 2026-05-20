@@ -80,6 +80,7 @@ import { Route as AuthenticatedAdminBillingCodesRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminAiSettingsRouteImport } from './routes/_authenticated/admin.ai-settings'
 import { Route as AuthenticatedAdminAdsRouteImport } from './routes/_authenticated/admin.ads'
 import { Route as ApiPublicHooksVerificationsExpiryRouteImport } from './routes/api/public/hooks/verifications-expiry'
+import { Route as ApiPublicHooksSmsRemindersRouteImport } from './routes/api/public/hooks/sms-reminders'
 import { Route as ApiPublicHl7IngestRouteImport } from './routes/api/public/hl7/ingest'
 import { Route as AuthenticatedStorefrontsIdEditRouteImport } from './routes/_authenticated/storefronts_.$id.edit'
 import { Route as ApiPublicFhirPatientIdRouteImport } from './routes/api/public/fhir/Patient.$id'
@@ -465,6 +466,12 @@ const ApiPublicHooksVerificationsExpiryRoute =
     path: '/api/public/hooks/verifications-expiry',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksSmsRemindersRoute =
+  ApiPublicHooksSmsRemindersRouteImport.update({
+    id: '/api/public/hooks/sms-reminders',
+    path: '/api/public/hooks/sms-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHl7IngestRoute = ApiPublicHl7IngestRouteImport.update({
   id: '/api/public/hl7/ingest',
   path: '/api/public/hl7/ingest',
@@ -554,6 +561,7 @@ export interface FileRoutesByFullPath {
   '/shop/': typeof AuthenticatedShopIndexRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
+  '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
 }
@@ -629,6 +637,7 @@ export interface FileRoutesByTo {
   '/shop': typeof AuthenticatedShopIndexRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
+  '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
 }
@@ -706,6 +715,7 @@ export interface FileRoutesById {
   '/_authenticated/shop/': typeof AuthenticatedShopIndexRoute
   '/_authenticated/storefronts_/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
+  '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
 }
@@ -783,6 +793,7 @@ export interface FileRouteTypes {
     | '/shop/'
     | '/storefronts/$id/edit'
     | '/api/public/hl7/ingest'
+    | '/api/public/hooks/sms-reminders'
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/fhir/Patient/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -858,6 +869,7 @@ export interface FileRouteTypes {
     | '/shop'
     | '/storefronts/$id/edit'
     | '/api/public/hl7/ingest'
+    | '/api/public/hooks/sms-reminders'
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/fhir/Patient/$id'
   id:
@@ -934,6 +946,7 @@ export interface FileRouteTypes {
     | '/_authenticated/shop/'
     | '/_authenticated/storefronts_/$id/edit'
     | '/api/public/hl7/ingest'
+    | '/api/public/hooks/sms-reminders'
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/fhir/Patient/$id'
   fileRoutesById: FileRoutesById
@@ -960,6 +973,7 @@ export interface RootRouteChildren {
   UIdRoute: typeof UIdRouteWithChildren
   VerifyPrescriptionTokenRoute: typeof VerifyPrescriptionTokenRoute
   ApiPublicHl7IngestRoute: typeof ApiPublicHl7IngestRoute
+  ApiPublicHooksSmsRemindersRoute: typeof ApiPublicHooksSmsRemindersRoute
   ApiPublicHooksVerificationsExpiryRoute: typeof ApiPublicHooksVerificationsExpiryRoute
   ApiPublicFhirPatientIdRoute: typeof ApiPublicFhirPatientIdRoute
 }
@@ -1463,6 +1477,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksVerificationsExpiryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/sms-reminders': {
+      id: '/api/public/hooks/sms-reminders'
+      path: '/api/public/hooks/sms-reminders'
+      fullPath: '/api/public/hooks/sms-reminders'
+      preLoaderRoute: typeof ApiPublicHooksSmsRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hl7/ingest': {
       id: '/api/public/hl7/ingest'
       path: '/api/public/hl7/ingest'
@@ -1642,6 +1663,7 @@ const rootRouteChildren: RootRouteChildren = {
   UIdRoute: UIdRouteWithChildren,
   VerifyPrescriptionTokenRoute: VerifyPrescriptionTokenRoute,
   ApiPublicHl7IngestRoute: ApiPublicHl7IngestRoute,
+  ApiPublicHooksSmsRemindersRoute: ApiPublicHooksSmsRemindersRoute,
   ApiPublicHooksVerificationsExpiryRoute:
     ApiPublicHooksVerificationsExpiryRoute,
   ApiPublicFhirPatientIdRoute: ApiPublicFhirPatientIdRoute,
