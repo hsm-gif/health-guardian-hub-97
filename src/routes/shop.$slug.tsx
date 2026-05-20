@@ -37,6 +37,8 @@ function ShopPage() {
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<string>("");
+  const { ids: compareIds, toggle: toggleCompare, max } = useCompare();
+  const addWish = useServerFn(addToWishlist);
 
   useEffect(() => {
     (async () => {
