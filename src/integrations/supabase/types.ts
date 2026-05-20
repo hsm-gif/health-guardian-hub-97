@@ -1108,6 +1108,57 @@ export type Database = {
           },
         ]
       }
+      cps_credentials: {
+        Row: {
+          certificate_pem: string | null
+          cps_serial: string
+          created_at: string
+          id: string
+          issuer: string | null
+          rpps: string
+          status: string
+          updated_at: string
+          user_id: string
+          valid_from: string | null
+          valid_to: string | null
+          verification_notes: string | null
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          certificate_pem?: string | null
+          cps_serial: string
+          created_at?: string
+          id?: string
+          issuer?: string | null
+          rpps: string
+          status?: string
+          updated_at?: string
+          user_id: string
+          valid_from?: string | null
+          valid_to?: string | null
+          verification_notes?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          certificate_pem?: string | null
+          cps_serial?: string
+          created_at?: string
+          id?: string
+          issuer?: string | null
+          rpps?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+          valid_from?: string | null
+          valid_to?: string | null
+          verification_notes?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: []
+      }
       diseases: {
         Row: {
           active: boolean
