@@ -23,6 +23,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as VerifyPrescriptionTokenRouteImport } from './routes/verify-prescription.$token'
 import { Route as UIdRouteImport } from './routes/u.$id'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
+import { Route as RfqTokenRouteImport } from './routes/rfq.$token'
 import { Route as RTokenRouteImport } from './routes/r.$token'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
@@ -63,10 +64,12 @@ import { Route as AuthenticatedPatientsIdRouteImport } from './routes/_authentic
 import { Route as AuthenticatedLabSamplesRouteImport } from './routes/_authenticated/lab.samples'
 import { Route as AuthenticatedLabInvoicesRouteImport } from './routes/_authenticated/lab.invoices'
 import { Route as AuthenticatedClinicStaffRouteImport } from './routes/_authenticated/clinic.staff'
+import { Route as AuthenticatedClinicRfqRouteImport } from './routes/_authenticated/clinic.rfq'
 import { Route as AuthenticatedClinicResourcesRouteImport } from './routes/_authenticated/clinic.resources'
 import { Route as AuthenticatedClinicQueueRouteImport } from './routes/_authenticated/clinic.queue'
 import { Route as AuthenticatedClinicMedicalAuditRouteImport } from './routes/_authenticated/clinic.medical-audit'
 import { Route as AuthenticatedClinicManageRouteImport } from './routes/_authenticated/clinic.manage'
+import { Route as AuthenticatedClinicInventoryLotsRouteImport } from './routes/_authenticated/clinic.inventory-lots'
 import { Route as AuthenticatedClinicInventoryRouteImport } from './routes/_authenticated/clinic.inventory'
 import { Route as AuthenticatedClinicAnalyticsRouteImport } from './routes/_authenticated/clinic.analytics'
 import { Route as AuthenticatedClinicAccountingRouteImport } from './routes/_authenticated/clinic.accounting'
@@ -84,10 +87,12 @@ import { Route as AuthenticatedAdminCpsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAdminBillingCodesRouteImport } from './routes/_authenticated/admin.billing-codes'
 import { Route as AuthenticatedAdminAiSettingsRouteImport } from './routes/_authenticated/admin.ai-settings'
 import { Route as AuthenticatedAdminAdsRouteImport } from './routes/_authenticated/admin.ads'
+import { Route as ApiPublicRfqTokenRouteImport } from './routes/api/public/rfq/$token'
 import { Route as ApiPublicResultsTokenRouteImport } from './routes/api/public/results/$token'
 import { Route as ApiPublicHooksWaitlistExpireRouteImport } from './routes/api/public/hooks/waitlist-expire'
 import { Route as ApiPublicHooksVerificationsExpiryRouteImport } from './routes/api/public/hooks/verifications-expiry'
 import { Route as ApiPublicHooksSmsRemindersRouteImport } from './routes/api/public/hooks/sms-reminders'
+import { Route as ApiPublicHooksInventoryExpiryScanRouteImport } from './routes/api/public/hooks/inventory-expiry-scan'
 import { Route as ApiPublicHl7IngestRouteImport } from './routes/api/public/hl7/ingest'
 import { Route as AuthenticatedStorefrontsIdEditRouteImport } from './routes/_authenticated/storefronts_.$id.edit'
 import { Route as ApiPublicResultsTokenVerifyRouteImport } from './routes/api/public/results/$token/verify'
@@ -162,6 +167,11 @@ const UIdRoute = UIdRouteImport.update({
 const ShopSlugRoute = ShopSlugRouteImport.update({
   id: '/shop/$slug',
   path: '/shop/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RfqTokenRoute = RfqTokenRouteImport.update({
+  id: '/rfq/$token',
+  path: '/rfq/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RTokenRoute = RTokenRouteImport.update({
@@ -378,6 +388,11 @@ const AuthenticatedClinicStaffRoute =
     path: '/clinic/staff',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedClinicRfqRoute = AuthenticatedClinicRfqRouteImport.update({
+  id: '/clinic/rfq',
+  path: '/clinic/rfq',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedClinicResourcesRoute =
   AuthenticatedClinicResourcesRouteImport.update({
     id: '/clinic/resources',
@@ -400,6 +415,12 @@ const AuthenticatedClinicManageRoute =
   AuthenticatedClinicManageRouteImport.update({
     id: '/clinic/manage',
     path: '/clinic/manage',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedClinicInventoryLotsRoute =
+  AuthenticatedClinicInventoryLotsRouteImport.update({
+    id: '/clinic/inventory-lots',
+    path: '/clinic/inventory-lots',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedClinicInventoryRoute =
@@ -499,6 +520,11 @@ const AuthenticatedAdminAdsRoute = AuthenticatedAdminAdsRouteImport.update({
   path: '/admin/ads',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const ApiPublicRfqTokenRoute = ApiPublicRfqTokenRouteImport.update({
+  id: '/api/public/rfq/$token',
+  path: '/api/public/rfq/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicResultsTokenRoute = ApiPublicResultsTokenRouteImport.update({
   id: '/api/public/results/$token',
   path: '/api/public/results/$token',
@@ -520,6 +546,12 @@ const ApiPublicHooksSmsRemindersRoute =
   ApiPublicHooksSmsRemindersRouteImport.update({
     id: '/api/public/hooks/sms-reminders',
     path: '/api/public/hooks/sms-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksInventoryExpiryScanRoute =
+  ApiPublicHooksInventoryExpiryScanRouteImport.update({
+    id: '/api/public/hooks/inventory-expiry-scan',
+    path: '/api/public/hooks/inventory-expiry-scan',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHl7IngestRoute = ApiPublicHl7IngestRouteImport.update({
@@ -591,6 +623,7 @@ export interface FileRoutesByFullPath {
   '/legal/terms': typeof LegalTermsRoute
   '/p/$slug': typeof PSlugRoute
   '/r/$token': typeof RTokenRoute
+  '/rfq/$token': typeof RfqTokenRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
@@ -611,10 +644,12 @@ export interface FileRoutesByFullPath {
   '/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
+  '/clinic/inventory-lots': typeof AuthenticatedClinicInventoryLotsRoute
   '/clinic/manage': typeof AuthenticatedClinicManageRoute
   '/clinic/medical-audit': typeof AuthenticatedClinicMedicalAuditRoute
   '/clinic/queue': typeof AuthenticatedClinicQueueRoute
   '/clinic/resources': typeof AuthenticatedClinicResourcesRoute
+  '/clinic/rfq': typeof AuthenticatedClinicRfqRoute
   '/clinic/staff': typeof AuthenticatedClinicStaffRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
@@ -632,10 +667,12 @@ export interface FileRoutesByFullPath {
   '/shop/': typeof AuthenticatedShopIndexRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
+  '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
   '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
+  '/api/public/rfq/$token': typeof ApiPublicRfqTokenRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
@@ -677,6 +714,7 @@ export interface FileRoutesByTo {
   '/legal/terms': typeof LegalTermsRoute
   '/p/$slug': typeof PSlugRoute
   '/r/$token': typeof RTokenRoute
+  '/rfq/$token': typeof RfqTokenRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
@@ -697,10 +735,12 @@ export interface FileRoutesByTo {
   '/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
+  '/clinic/inventory-lots': typeof AuthenticatedClinicInventoryLotsRoute
   '/clinic/manage': typeof AuthenticatedClinicManageRoute
   '/clinic/medical-audit': typeof AuthenticatedClinicMedicalAuditRoute
   '/clinic/queue': typeof AuthenticatedClinicQueueRoute
   '/clinic/resources': typeof AuthenticatedClinicResourcesRoute
+  '/clinic/rfq': typeof AuthenticatedClinicRfqRoute
   '/clinic/staff': typeof AuthenticatedClinicStaffRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
@@ -718,10 +758,12 @@ export interface FileRoutesByTo {
   '/shop': typeof AuthenticatedShopIndexRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
+  '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
   '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
+  '/api/public/rfq/$token': typeof ApiPublicRfqTokenRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
@@ -765,6 +807,7 @@ export interface FileRoutesById {
   '/legal/terms': typeof LegalTermsRoute
   '/p/$slug': typeof PSlugRoute
   '/r/$token': typeof RTokenRoute
+  '/rfq/$token': typeof RfqTokenRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
@@ -785,10 +828,12 @@ export interface FileRoutesById {
   '/_authenticated/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
   '/_authenticated/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/_authenticated/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
+  '/_authenticated/clinic/inventory-lots': typeof AuthenticatedClinicInventoryLotsRoute
   '/_authenticated/clinic/manage': typeof AuthenticatedClinicManageRoute
   '/_authenticated/clinic/medical-audit': typeof AuthenticatedClinicMedicalAuditRoute
   '/_authenticated/clinic/queue': typeof AuthenticatedClinicQueueRoute
   '/_authenticated/clinic/resources': typeof AuthenticatedClinicResourcesRoute
+  '/_authenticated/clinic/rfq': typeof AuthenticatedClinicRfqRoute
   '/_authenticated/clinic/staff': typeof AuthenticatedClinicStaffRoute
   '/_authenticated/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/_authenticated/lab/samples': typeof AuthenticatedLabSamplesRoute
@@ -806,10 +851,12 @@ export interface FileRoutesById {
   '/_authenticated/shop/': typeof AuthenticatedShopIndexRoute
   '/_authenticated/storefronts_/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
+  '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
   '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
+  '/api/public/rfq/$token': typeof ApiPublicRfqTokenRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
@@ -853,6 +900,7 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/p/$slug'
     | '/r/$token'
+    | '/rfq/$token'
     | '/shop/$slug'
     | '/u/$id'
     | '/verify-prescription/$token'
@@ -873,10 +921,12 @@ export interface FileRouteTypes {
     | '/clinic/accounting'
     | '/clinic/analytics'
     | '/clinic/inventory'
+    | '/clinic/inventory-lots'
     | '/clinic/manage'
     | '/clinic/medical-audit'
     | '/clinic/queue'
     | '/clinic/resources'
+    | '/clinic/rfq'
     | '/clinic/staff'
     | '/lab/invoices'
     | '/lab/samples'
@@ -894,10 +944,12 @@ export interface FileRouteTypes {
     | '/shop/'
     | '/storefronts/$id/edit'
     | '/api/public/hl7/ingest'
+    | '/api/public/hooks/inventory-expiry-scan'
     | '/api/public/hooks/sms-reminders'
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/hooks/waitlist-expire'
     | '/api/public/results/$token'
+    | '/api/public/rfq/$token'
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
@@ -939,6 +991,7 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/p/$slug'
     | '/r/$token'
+    | '/rfq/$token'
     | '/shop/$slug'
     | '/u/$id'
     | '/verify-prescription/$token'
@@ -959,10 +1012,12 @@ export interface FileRouteTypes {
     | '/clinic/accounting'
     | '/clinic/analytics'
     | '/clinic/inventory'
+    | '/clinic/inventory-lots'
     | '/clinic/manage'
     | '/clinic/medical-audit'
     | '/clinic/queue'
     | '/clinic/resources'
+    | '/clinic/rfq'
     | '/clinic/staff'
     | '/lab/invoices'
     | '/lab/samples'
@@ -980,10 +1035,12 @@ export interface FileRouteTypes {
     | '/shop'
     | '/storefronts/$id/edit'
     | '/api/public/hl7/ingest'
+    | '/api/public/hooks/inventory-expiry-scan'
     | '/api/public/hooks/sms-reminders'
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/hooks/waitlist-expire'
     | '/api/public/results/$token'
+    | '/api/public/rfq/$token'
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
@@ -1026,6 +1083,7 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/p/$slug'
     | '/r/$token'
+    | '/rfq/$token'
     | '/shop/$slug'
     | '/u/$id'
     | '/verify-prescription/$token'
@@ -1046,10 +1104,12 @@ export interface FileRouteTypes {
     | '/_authenticated/clinic/accounting'
     | '/_authenticated/clinic/analytics'
     | '/_authenticated/clinic/inventory'
+    | '/_authenticated/clinic/inventory-lots'
     | '/_authenticated/clinic/manage'
     | '/_authenticated/clinic/medical-audit'
     | '/_authenticated/clinic/queue'
     | '/_authenticated/clinic/resources'
+    | '/_authenticated/clinic/rfq'
     | '/_authenticated/clinic/staff'
     | '/_authenticated/lab/invoices'
     | '/_authenticated/lab/samples'
@@ -1067,10 +1127,12 @@ export interface FileRouteTypes {
     | '/_authenticated/shop/'
     | '/_authenticated/storefronts_/$id/edit'
     | '/api/public/hl7/ingest'
+    | '/api/public/hooks/inventory-expiry-scan'
     | '/api/public/hooks/sms-reminders'
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/hooks/waitlist-expire'
     | '/api/public/results/$token'
+    | '/api/public/rfq/$token'
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
@@ -1096,14 +1158,17 @@ export interface RootRouteChildren {
   LegalTermsRoute: typeof LegalTermsRoute
   PSlugRoute: typeof PSlugRoute
   RTokenRoute: typeof RTokenRoute
+  RfqTokenRoute: typeof RfqTokenRoute
   ShopSlugRoute: typeof ShopSlugRoute
   UIdRoute: typeof UIdRouteWithChildren
   VerifyPrescriptionTokenRoute: typeof VerifyPrescriptionTokenRoute
   ApiPublicHl7IngestRoute: typeof ApiPublicHl7IngestRoute
+  ApiPublicHooksInventoryExpiryScanRoute: typeof ApiPublicHooksInventoryExpiryScanRoute
   ApiPublicHooksSmsRemindersRoute: typeof ApiPublicHooksSmsRemindersRoute
   ApiPublicHooksVerificationsExpiryRoute: typeof ApiPublicHooksVerificationsExpiryRoute
   ApiPublicHooksWaitlistExpireRoute: typeof ApiPublicHooksWaitlistExpireRoute
   ApiPublicResultsTokenRoute: typeof ApiPublicResultsTokenRouteWithChildren
+  ApiPublicRfqTokenRoute: typeof ApiPublicRfqTokenRoute
   ApiPublicFhirPatientIdRoute: typeof ApiPublicFhirPatientIdRoute
   ApiPublicLabAstmResultsRoute: typeof ApiPublicLabAstmResultsRoute
   ApiPublicLabHl7ResultsRoute: typeof ApiPublicLabHl7ResultsRoute
@@ -1207,6 +1272,13 @@ declare module '@tanstack/react-router' {
       path: '/shop/$slug'
       fullPath: '/shop/$slug'
       preLoaderRoute: typeof ShopSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rfq/$token': {
+      id: '/rfq/$token'
+      path: '/rfq/$token'
+      fullPath: '/rfq/$token'
+      preLoaderRoute: typeof RfqTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/r/$token': {
@@ -1489,6 +1561,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClinicStaffRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/clinic/rfq': {
+      id: '/_authenticated/clinic/rfq'
+      path: '/clinic/rfq'
+      fullPath: '/clinic/rfq'
+      preLoaderRoute: typeof AuthenticatedClinicRfqRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/clinic/resources': {
       id: '/_authenticated/clinic/resources'
       path: '/clinic/resources'
@@ -1515,6 +1594,13 @@ declare module '@tanstack/react-router' {
       path: '/clinic/manage'
       fullPath: '/clinic/manage'
       preLoaderRoute: typeof AuthenticatedClinicManageRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/clinic/inventory-lots': {
+      id: '/_authenticated/clinic/inventory-lots'
+      path: '/clinic/inventory-lots'
+      fullPath: '/clinic/inventory-lots'
+      preLoaderRoute: typeof AuthenticatedClinicInventoryLotsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/clinic/inventory': {
@@ -1636,6 +1722,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAdsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/api/public/rfq/$token': {
+      id: '/api/public/rfq/$token'
+      path: '/api/public/rfq/$token'
+      fullPath: '/api/public/rfq/$token'
+      preLoaderRoute: typeof ApiPublicRfqTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/results/$token': {
       id: '/api/public/results/$token'
       path: '/api/public/results/$token'
@@ -1662,6 +1755,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/sms-reminders'
       fullPath: '/api/public/hooks/sms-reminders'
       preLoaderRoute: typeof ApiPublicHooksSmsRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/inventory-expiry-scan': {
+      id: '/api/public/hooks/inventory-expiry-scan'
+      path: '/api/public/hooks/inventory-expiry-scan'
+      fullPath: '/api/public/hooks/inventory-expiry-scan'
+      preLoaderRoute: typeof ApiPublicHooksInventoryExpiryScanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hl7/ingest': {
@@ -1759,10 +1859,12 @@ interface AuthenticatedRouteChildren {
   AuthenticatedClinicAccountingRoute: typeof AuthenticatedClinicAccountingRoute
   AuthenticatedClinicAnalyticsRoute: typeof AuthenticatedClinicAnalyticsRoute
   AuthenticatedClinicInventoryRoute: typeof AuthenticatedClinicInventoryRoute
+  AuthenticatedClinicInventoryLotsRoute: typeof AuthenticatedClinicInventoryLotsRoute
   AuthenticatedClinicManageRoute: typeof AuthenticatedClinicManageRoute
   AuthenticatedClinicMedicalAuditRoute: typeof AuthenticatedClinicMedicalAuditRoute
   AuthenticatedClinicQueueRoute: typeof AuthenticatedClinicQueueRoute
   AuthenticatedClinicResourcesRoute: typeof AuthenticatedClinicResourcesRoute
+  AuthenticatedClinicRfqRoute: typeof AuthenticatedClinicRfqRoute
   AuthenticatedClinicStaffRoute: typeof AuthenticatedClinicStaffRoute
   AuthenticatedLabInvoicesRoute: typeof AuthenticatedLabInvoicesRoute
   AuthenticatedLabSamplesRoute: typeof AuthenticatedLabSamplesRoute
@@ -1815,10 +1917,12 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedClinicAccountingRoute: AuthenticatedClinicAccountingRoute,
   AuthenticatedClinicAnalyticsRoute: AuthenticatedClinicAnalyticsRoute,
   AuthenticatedClinicInventoryRoute: AuthenticatedClinicInventoryRoute,
+  AuthenticatedClinicInventoryLotsRoute: AuthenticatedClinicInventoryLotsRoute,
   AuthenticatedClinicManageRoute: AuthenticatedClinicManageRoute,
   AuthenticatedClinicMedicalAuditRoute: AuthenticatedClinicMedicalAuditRoute,
   AuthenticatedClinicQueueRoute: AuthenticatedClinicQueueRoute,
   AuthenticatedClinicResourcesRoute: AuthenticatedClinicResourcesRoute,
+  AuthenticatedClinicRfqRoute: AuthenticatedClinicRfqRoute,
   AuthenticatedClinicStaffRoute: AuthenticatedClinicStaffRoute,
   AuthenticatedLabInvoicesRoute: AuthenticatedLabInvoicesRoute,
   AuthenticatedLabSamplesRoute: AuthenticatedLabSamplesRoute,
@@ -1882,15 +1986,19 @@ const rootRouteChildren: RootRouteChildren = {
   LegalTermsRoute: LegalTermsRoute,
   PSlugRoute: PSlugRoute,
   RTokenRoute: RTokenRoute,
+  RfqTokenRoute: RfqTokenRoute,
   ShopSlugRoute: ShopSlugRoute,
   UIdRoute: UIdRouteWithChildren,
   VerifyPrescriptionTokenRoute: VerifyPrescriptionTokenRoute,
   ApiPublicHl7IngestRoute: ApiPublicHl7IngestRoute,
+  ApiPublicHooksInventoryExpiryScanRoute:
+    ApiPublicHooksInventoryExpiryScanRoute,
   ApiPublicHooksSmsRemindersRoute: ApiPublicHooksSmsRemindersRoute,
   ApiPublicHooksVerificationsExpiryRoute:
     ApiPublicHooksVerificationsExpiryRoute,
   ApiPublicHooksWaitlistExpireRoute: ApiPublicHooksWaitlistExpireRoute,
   ApiPublicResultsTokenRoute: ApiPublicResultsTokenRouteWithChildren,
+  ApiPublicRfqTokenRoute: ApiPublicRfqTokenRoute,
   ApiPublicFhirPatientIdRoute: ApiPublicFhirPatientIdRoute,
   ApiPublicLabAstmResultsRoute: ApiPublicLabAstmResultsRoute,
   ApiPublicLabHl7ResultsRoute: ApiPublicLabHl7ResultsRoute,
