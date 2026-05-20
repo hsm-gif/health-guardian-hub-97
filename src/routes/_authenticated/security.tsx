@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader2, Shield, ShieldCheck, ShieldOff, KeyRound, Trash2 } from "lucide-react";
+import { CpsCardSection } from "@/components/CpsCardSection";
 
 export const Route = createFileRoute("/_authenticated/security")({
   component: SecurityPage,
@@ -263,6 +264,8 @@ function SecurityPage() {
           )}
         </CardContent>
       </Card>
+
+      <CpsCardSection />
 
       <Card>
         <CardHeader>
