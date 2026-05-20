@@ -50,11 +50,13 @@ export function StorefrontView({
   owner,
   reviews,
   bankDetails,
+  variantId,
 }: {
   storefront: Storefront;
   owner: Owner;
   reviews: Review[];
   bankDetails?: { bank?: string; iban?: string; account_name?: string; notes?: string } | null;
+  variantId?: string | null;
 }) {
   const [orderOpen, setOrderOpen] = useState(false);
   const isService = storefront.kind === "service";
