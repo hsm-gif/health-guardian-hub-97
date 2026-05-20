@@ -13,6 +13,7 @@ import {
   Activity,
   Share2,
   IdCard,
+  CreditCard,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
