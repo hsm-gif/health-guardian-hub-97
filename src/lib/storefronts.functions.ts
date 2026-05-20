@@ -486,6 +486,7 @@ const OrderSchema = z.object({
   notes: z.string().max(600).optional().nullable(),
   payment_method: z.enum(PAYMENT_METHODS),
   payment_proof_path: z.string().max(300).optional().nullable(),
+  promo_code: z.string().min(2).max(50).optional().nullable(),
 });
 
 export const createStorefrontOrder = createServerFn({ method: "POST" })
@@ -507,7 +508,32 @@ export const createStorefrontOrder = createServerFn({ method: "POST" })
     }
 
     const unit = sf.price_cents as number;
-    const total = unit * data.quantity;
+    const subtotal = unit * data.quantity;
+
+    // Apply promo code (optional)
+    let promoCodeId: string | null = null;
+    let promoCode: string | null = null;
+    let discountCents = 0;
+    if (data.promo_code) {
+      const { loadAndCheckPromo } = await import("./promo.functions");
+      const res = await loadAndCheckPromo(
+        data.promo_code,
+        context.userId,
+        sf.currency as string,
+        [
+          {
+            storefront_id: sf.id,
+            unit_price_cents: unit,
+            quantity: data.quantity,
+          },
+        ],
+      );
+      if (!res.ok) throw new Response(`promo_invalid:${res.reason}`, { status: 400 });
+      promoCodeId = res.promo.id;
+      promoCode = res.promo.code;
+      discountCents = res.discount;
+    }
+    const total = Math.max(0, subtotal - discountCents);
 
     // role of buyer
     const { data: buyerRoles } = await supabaseAdmin
@@ -532,6 +558,10 @@ export const createStorefrontOrder = createServerFn({ method: "POST" })
         quantity: data.quantity,
         unit_price_cents: unit,
         total_cents: total,
+        subtotal_cents: subtotal,
+        discount_cents: discountCents,
+        promo_code_id: promoCodeId,
+        promo_code: promoCode,
         currency: sf.currency as string,
         scheduled_at: data.scheduled_at ?? null,
         service_location: data.service_location ?? null,
@@ -543,6 +573,17 @@ export const createStorefrontOrder = createServerFn({ method: "POST" })
       .select("*")
       .single();
     if (error) throw new Error(error.message);
+
+    if (promoCodeId) {
+      const { redeemPromo } = await import("./promo.functions");
+      await redeemPromo({
+        promoCodeId,
+        userId: context.userId,
+        orderId: order.id,
+        orderKind: "storefront",
+        discountCents,
+      });
+    }
 
     // decrement stock if product on_site (confirmed immediately)
     if (sf.kind === "product" && sf.stock !== null && sf.stock !== undefined && status === "confirmed") {

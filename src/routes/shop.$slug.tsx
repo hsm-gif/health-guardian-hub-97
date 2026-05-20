@@ -1,13 +1,17 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Loader2, ShoppingCart, Store, Package, Search } from "lucide-react";
+import { Loader2, ShoppingCart, Store, Package, Search, Heart, GitCompare } from "lucide-react";
+import { useCompare } from "@/hooks/use-compare";
+import { CompareBar } from "@/components/shop/CompareBar";
+import { addToWishlist } from "@/lib/wishlist.functions";
 
 export const Route = createFileRoute("/shop/$slug")({
   component: ShopPage,
@@ -33,6 +37,8 @@ function ShopPage() {
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<string>("");
+  const { ids: compareIds, toggle: toggleCompare, max } = useCompare();
+  const addWish = useServerFn(addToWishlist);
 
   useEffect(() => {
     (async () => {
@@ -128,11 +134,40 @@ function ShopPage() {
                 <Button size="sm" className="w-full" disabled={p.stock <= 0} onClick={() => addToCart(p)}>
                   <ShoppingCart className="h-4 w-4 mr-1" /> Ajouter
                 </Button>
+                <div className="flex gap-1">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="flex-1"
+                    onClick={async () => {
+                      if (!user) { navigate({ to: "/login" }); return; }
+                      try {
+                        await addWish({ data: { item_type: "product", product_id: p.id } });
+                        toast.success("Ajouté à la liste d'envies");
+                      } catch (e) { toast.error((e as Error).message); }
+                    }}
+                  >
+                    <Heart className="h-3 w-3 mr-1" /> Envies
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={compareIds.includes(p.id) ? "default" : "outline"}
+                    className="flex-1"
+                    onClick={() => {
+                      const r = toggleCompare(p.id);
+                      if (r.full) toast.error(`Maximum ${max} produits`);
+                    }}
+                  >
+                    <GitCompare className="h-3 w-3 mr-1" />
+                    {compareIds.includes(p.id) ? "Comparer ✓" : "Comparer"}
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           ))}
         </div>
       </div>
+      <CompareBar />
     </div>
   );
 }
