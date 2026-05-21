@@ -11,8 +11,8 @@ function localeFor(lang: Lang): string {
       return "ar-DZ";
     case "en":
       return "en-GB";
-    case "es":
-      return "es-ES";
+    case "ber":
+      return "fr-FR"; // No native Intl locale for Tamazight — fall back to French formatting
     case "fr":
     default:
       return "fr-FR";

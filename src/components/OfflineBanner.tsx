@@ -29,8 +29,8 @@ export function OfflineBanner() {
       ? "أنت غير متصل — يتم عرض البيانات المخزنة"
       : lang === "en"
         ? "You're offline — showing cached data"
-        : lang === "es"
-          ? "Sin conexión — mostrando datos en caché"
+        : lang === "ber"
+          ? "Ulac tuqqna — askan n yisefka yettwaḥerzen"
           : "Vous êtes hors-ligne — données en cache affichées";
 
   return (
