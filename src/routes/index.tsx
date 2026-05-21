@@ -36,6 +36,7 @@ import { useI18n, LANGS, type Lang } from "@/lib/i18n";
 import { PlatformLogo, BrandWordmark } from "@/components/andalusia/PlatformLogo";
 import { ZelligePattern } from "@/components/andalusia/ZelligePattern";
 import { MoorishArch } from "@/components/andalusia/MoorishArch";
+import { ArchMedicalMarquee } from "@/components/andalusia/ArchMedicalMarquee";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -285,16 +286,18 @@ function Hero() {
             variant="horseshoe"
             className="relative aspect-[4/5] bg-gradient-to-br from-[color:var(--lapis)] via-[color:var(--lapis-ink)] to-[color:var(--emerald-deep)] shadow-[0_25px_60px_-15px_rgba(20,30,90,0.35)] ring-2 ring-[color:var(--brass)]/40"
           >
+            <ArchMedicalMarquee className="absolute inset-0" />
             <ZelligePattern
               className="absolute inset-0 text-[color:var(--brass)]"
               opacity={0.18}
               color="currentColor"
               size={56}
             />
+            <div className="absolute inset-0 bg-gradient-to-b from-[color:var(--lapis-ink)]/80 via-[color:var(--lapis-ink)]/45 to-[color:var(--lapis-ink)]/90 backdrop-blur-[1px]" />
             <div className="relative flex h-full flex-col items-center justify-center gap-4 p-8 text-center text-white">
               <PlatformLogo className="h-20 w-20 text-white" accent="var(--brass)" />
-              <p className="font-kufic text-2xl leading-snug">{t("landing_hero_quote")}</p>
-              <p className="text-sm text-white/70">{t("landing_hero_quote_credit")}</p>
+              <p className="font-kufic text-2xl leading-snug drop-shadow-lg">{t("landing_hero_quote")}</p>
+              <p className="text-sm text-white/80">{t("landing_hero_quote_credit")}</p>
             </div>
           </MoorishArch>
 
