@@ -37,7 +37,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 function Dashboard() {
-  const { user, roles, isClinicAdmin, isPlatformAdmin, isDoctor } = useAuth();
+  const { user, roles, isClinicAdmin, isPlatformAdmin } = useAuth();
 
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
