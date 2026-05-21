@@ -11,8 +11,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const FILE = "src/lib/i18n.tsx";
 const API_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
-const MODEL = "google/gemini-3-flash-preview";
-const BATCH = 40;
+const MODEL = "google/gemini-2.5-flash";
+const BATCH = 20;
 
 const apiKey = process.env.LOVABLE_API_KEY;
 if (!apiKey) {
