@@ -6,13 +6,13 @@ import {
   type ReactNode,
 } from "react";
 
-export type Lang = "ar" | "fr" | "en" | "es";
+export type Lang = "ar" | "fr" | "en" | "es" | "ber";
 
 export const LANGS: { code: Lang; label: string; flag: string; dir: "rtl" | "ltr" }[] = [
-  { code: "fr", label: "Français", flag: "🇫🇷", dir: "ltr" },
-  { code: "ar", label: "العربية", flag: "🇩🇿", dir: "rtl" },
-  { code: "en", label: "English", flag: "🇬🇧", dir: "ltr" },
-  { code: "es", label: "Español", flag: "🇪🇸", dir: "ltr" },
+  { code: "fr", label: "Français", flag: "FR", dir: "ltr" },
+  { code: "ar", label: "العربية", flag: "ع", dir: "rtl" },
+  { code: "en", label: "English", flag: "EN", dir: "ltr" },
+  { code: "ber", label: "Tamaziɣt", flag: "ⵣ", dir: "ltr" },
 ];
 
 type Dict = Record<string, string>;
