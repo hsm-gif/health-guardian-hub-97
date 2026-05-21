@@ -16,16 +16,24 @@ import {
   Clock,
   HeartPulse,
   Building2,
-  Users,
   Menu,
   X,
   Sparkles,
+  Globe,
+  Check,
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/lib/auth";
-import { PlatformLogo } from "@/components/andalusia/PlatformLogo";
+import { useI18n, LANGS, type Lang } from "@/lib/i18n";
+import { PlatformLogo, BrandWordmark } from "@/components/andalusia/PlatformLogo";
 import { ZelligePattern } from "@/components/andalusia/ZelligePattern";
 import { MoorishArch } from "@/components/andalusia/MoorishArch";
 import { cn } from "@/lib/utils";
@@ -63,29 +71,72 @@ function Index() {
   );
 }
 
-/* ============================ NAV ============================ */
-const NAV_LINKS = [
-  { to: "/", label: "Accueil" },
-  { to: "/about", label: "À propos" },
-  { to: "/pricing", label: "Tarifs" },
-  { to: "/blog", label: "Blog" },
-  { to: "/faq", label: "FAQ" },
-  { to: "/contact", label: "Contact" },
-] as const;
+/* ====================== LANGUAGE SWITCHER ===================== */
+function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
+  const { lang, setLang, t } = useI18n();
+  const current = LANGS.find((l) => l.code === lang) ?? LANGS[0];
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size={compact ? "icon" : "sm"}
+          className="gap-2 text-[color:var(--lapis-ink)]/80 hover:bg-[color:var(--brass)]/10 hover:text-[color:var(--lapis-ink)]"
+          aria-label={t("language")}
+        >
+          <Globe className="h-4 w-4" />
+          {!compact && (
+            <span className="font-medium uppercase tracking-wide text-xs">
+              {current.flag}
+            </span>
+          )}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-[10rem]">
+        {LANGS.map((l) => (
+          <DropdownMenuItem
+            key={l.code}
+            onClick={() => setLang(l.code as Lang)}
+            className="flex items-center justify-between gap-3"
+          >
+            <span className="flex items-center gap-2">
+              <span className="inline-flex h-5 w-7 items-center justify-center rounded border border-[color:var(--brass)]/30 bg-[color:var(--brass)]/10 text-[10px] font-semibold uppercase">
+                {l.flag}
+              </span>
+              <span>{l.label}</span>
+            </span>
+            {lang === l.code && <Check className="h-4 w-4 text-[color:var(--brass-ink)]" />}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
+/* ============================ NAV ============================ */
 function LandingNav() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
+
+  const navLinks = [
+    { to: "/", label: t("landing_nav_home") },
+    { to: "/about", label: t("landing_nav_about") },
+    { to: "/pricing", label: t("landing_nav_pricing") },
+    { to: "/blog", label: t("landing_nav_blog") },
+    { to: "/faq", label: t("landing_nav_faq") },
+    { to: "/contact", label: t("landing_nav_contact") },
+  ] as const;
+
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[color:var(--brass)]/20 bg-[var(--ivory)]/85 backdrop-blur supports-[backdrop-filter]:bg-[var(--ivory)]/70 no-print">
       <div className="container mx-auto flex h-16 items-center justify-between gap-3 px-4">
-        <Link to="/" className="flex items-center gap-2.5 text-[color:var(--lapis-ink)]">
-          <PlatformLogo className="h-9 w-9" />
-          <span className="font-kufic text-lg font-semibold tracking-tight">MediLink</span>
+        <Link to="/" className="flex items-center">
+          <BrandWordmark />
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
-          {NAV_LINKS.map((l) => (
+          {navLinks.map((l) => (
             <Link
               key={l.to}
               to={l.to}
@@ -96,14 +147,15 @@ function LandingNav() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
+          <LanguageSwitcher />
           <Button
             asChild
             className="hidden bg-[color:var(--brass)] text-[color:var(--lapis-ink)] shadow-sm hover:bg-[color:var(--brass-ink)] hover:text-white sm:inline-flex"
           >
             <Link to={user ? "/dashboard" : "/login"}>
-              {user ? "Tableau de bord" : "Connexion"}
-              <ArrowRight className="h-4 w-4" />
+              {user ? t("landing_nav_dashboard") : t("landing_nav_login")}
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </Link>
           </Button>
 
@@ -115,9 +167,8 @@ function LandingNav() {
             </SheetTrigger>
             <SheetContent side="right" className="w-[85vw] max-w-sm bg-[var(--ivory)] p-0">
               <div className="flex items-center justify-between border-b border-[color:var(--brass)]/20 p-4">
-                <Link to="/" className="flex items-center gap-2" onClick={() => setOpen(false)}>
-                  <PlatformLogo className="h-8 w-8" />
-                  <span className="font-kufic text-lg font-semibold">MediLink</span>
+                <Link to="/" onClick={() => setOpen(false)}>
+                  <BrandWordmark size="sm" />
                 </Link>
                 <SheetClose asChild>
                   <Button variant="ghost" size="icon" aria-label="Fermer">
@@ -126,7 +177,7 @@ function LandingNav() {
                 </SheetClose>
               </div>
               <nav className="flex flex-col p-3">
-                {NAV_LINKS.map((l) => (
+                {navLinks.map((l) => (
                   <SheetClose asChild key={l.to}>
                     <Link
                       to={l.to}
@@ -141,8 +192,8 @@ function LandingNav() {
                     to={user ? "/dashboard" : "/login"}
                     className="mt-3 inline-flex items-center justify-center gap-2 rounded-md bg-[color:var(--brass)] px-3 py-3 text-base font-semibold text-[color:var(--lapis-ink)]"
                   >
-                    {user ? "Tableau de bord" : "Connexion"}
-                    <ArrowRight className="h-4 w-4" />
+                    {user ? t("landing_nav_dashboard") : t("landing_nav_login")}
+                    <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                   </Link>
                 </SheetClose>
               </nav>
@@ -157,9 +208,9 @@ function LandingNav() {
 /* ============================ HERO ============================ */
 function Hero() {
   const { user } = useAuth();
+  const { t } = useI18n();
   return (
     <section className="relative overflow-hidden border-b border-[color:var(--brass)]/15">
-      {/* Zellige backdrop */}
       <div className="pointer-events-none absolute inset-0 -z-10 text-[color:var(--lapis)]">
         <ZelligePattern className="absolute inset-0" opacity={0.05} color="currentColor" size={72} />
       </div>
@@ -179,16 +230,17 @@ function Hero() {
         >
           <span className="inline-flex items-center gap-2 rounded-full border border-[color:var(--brass)]/40 bg-[color:var(--brass)]/10 px-3 py-1 text-xs font-medium uppercase tracking-wider text-[color:var(--brass-ink)]">
             <Sparkles className="h-3.5 w-3.5" />
-            Plateforme de santé certifiée
+            {t("landing_hero_eyebrow")}
           </span>
           <h1 className="font-kufic mt-5 text-balance text-4xl font-bold leading-[1.1] tracking-tight text-[color:var(--lapis-ink)] md:text-6xl">
-            La santé, avec la{" "}
-            <span className="text-[color:var(--brass-ink)]">rigueur</span> de l'OMS
-            <br className="hidden md:block" /> et l'<span className="italic">âme</span> d'al-Andalus.
+            {t("landing_hero_title_a")}{" "}
+            <span className="text-[color:var(--brass-ink)]">{t("landing_hero_title_rigor")}</span>{" "}
+            {t("landing_hero_title_b")}
+            <span className="italic">{t("landing_hero_title_soul")}</span>{" "}
+            {t("landing_hero_title_c")}
           </h1>
           <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-[color:var(--lapis-ink)]/75">
-            Rendez-vous, téléconsultation, dossier patient unifié, laboratoire et pharmacie —
-            une seule plateforme conçue pour les patients, les médecins et les cliniques.
+            {t("landing_hero_subtitle")}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button
@@ -197,8 +249,8 @@ function Hero() {
               className="bg-[color:var(--brass)] text-[color:var(--lapis-ink)] shadow-md hover:bg-[color:var(--brass-ink)] hover:text-white"
             >
               <Link to={user ? "/dashboard" : "/signup"}>
-                Trouver un médecin
-                <ArrowRight className="h-4 w-4" />
+                {t("landing_hero_cta_patient")}
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
               </Link>
             </Button>
             <Button
@@ -207,18 +259,18 @@ function Hero() {
               variant="outline"
               className="border-[color:var(--lapis)] text-[color:var(--lapis-ink)] hover:bg-[color:var(--lapis)] hover:text-white"
             >
-              <Link to="/signup">Espace professionnel</Link>
+              <Link to="/signup">{t("landing_hero_cta_pro")}</Link>
             </Button>
           </div>
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[color:var(--lapis-ink)]/70">
             <li className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-[color:var(--emerald-deep)]" /> Conforme RGPD
+              <ShieldCheck className="h-4 w-4 text-[color:var(--emerald-deep)]" /> {t("landing_trust_gdpr")}
             </li>
             <li className="inline-flex items-center gap-1.5">
-              <Lock className="h-4 w-4 text-[color:var(--emerald-deep)]" /> Chiffrement bout-en-bout
+              <Lock className="h-4 w-4 text-[color:var(--emerald-deep)]" /> {t("landing_trust_e2e")}
             </li>
             <li className="inline-flex items-center gap-1.5">
-              <Clock className="h-4 w-4 text-[color:var(--emerald-deep)]" /> Support 24/7
+              <Clock className="h-4 w-4 text-[color:var(--emerald-deep)]" /> {t("landing_trust_247")}
             </li>
           </ul>
         </motion.div>
@@ -229,7 +281,6 @@ function Hero() {
           transition={{ duration: 0.8, delay: 0.15, ease: "easeOut" }}
           className="relative mx-auto w-full max-w-lg"
         >
-          {/* Arched hero visual */}
           <MoorishArch
             variant="horseshoe"
             className="relative aspect-[4/5] bg-gradient-to-br from-[color:var(--lapis)] via-[color:var(--lapis-ink)] to-[color:var(--emerald-deep)] shadow-[0_25px_60px_-15px_rgba(20,30,90,0.35)] ring-2 ring-[color:var(--brass)]/40"
@@ -242,16 +293,11 @@ function Hero() {
             />
             <div className="relative flex h-full flex-col items-center justify-center gap-4 p-8 text-center text-white">
               <PlatformLogo className="h-20 w-20 text-white" accent="var(--brass)" />
-              <p className="font-kufic text-2xl leading-snug">
-                « Soigner avec science,
-                <br />
-                accueillir avec art. »
-              </p>
-              <p className="text-sm text-white/70">— Une médecine au service de chacun</p>
+              <p className="font-kufic text-2xl leading-snug">{t("landing_hero_quote")}</p>
+              <p className="text-sm text-white/70">{t("landing_hero_quote_credit")}</p>
             </div>
           </MoorishArch>
 
-          {/* Floating badge */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -262,9 +308,11 @@ function Hero() {
               <HeartPulse className="h-5 w-5" />
             </div>
             <div className="text-left">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">En ligne</p>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                {t("landing_hero_badge_online")}
+              </p>
               <p className="text-sm font-semibold text-[color:var(--lapis-ink)]">
-                500+ médecins vérifiés
+                {t("landing_hero_badge_doctors")}
               </p>
             </div>
           </motion.div>
@@ -276,11 +324,12 @@ function Hero() {
 
 /* ======================== TRUST STRIP ======================== */
 function TrustStrip() {
+  const { t } = useI18n();
   const stats = [
-    { k: "10 000+", v: "Patients accompagnés" },
-    { k: "500+", v: "Médecins vérifiés" },
-    { k: "120+", v: "Cliniques partenaires" },
-    { k: "99,9 %", v: "Disponibilité plateforme" },
+    { k: "10 000+", v: t("landing_stat_patients") },
+    { k: "500+", v: t("landing_stat_doctors") },
+    { k: "120+", v: t("landing_stat_clinics") },
+    { k: "99,9 %", v: t("landing_stat_uptime") },
   ];
   return (
     <section className="border-b border-[color:var(--brass)]/15 bg-white">
@@ -297,25 +346,25 @@ function TrustStrip() {
 }
 
 /* ========================= FEATURES ========================= */
-const FEATURES = [
-  { icon: Calendar, title: "Rendez-vous intelligents", desc: "Réservation 24/7, rappels SMS, gestion d'agenda multi-cabinets." },
-  { icon: Video, title: "Téléconsultation", desc: "Visio sécurisée, intégrée au dossier patient et à la facturation." },
-  { icon: FileCheck2, title: "Dossier patient unifié", desc: "Antécédents, ordonnances, imagerie DICOM et résultats en un seul lieu." },
-  { icon: Stethoscope, title: "Ordonnances vérifiables", desc: "Prescriptions signées numériquement avec QR-code de vérification publique." },
-  { icon: FlaskConical, title: "Laboratoire", desc: "Catalogue d'analyses, échantillons traçés, résultats HL7/ASTM automatisés." },
-  { icon: Package, title: "Pharmacie & inventaire", desc: "Suivi des lots, alertes de stock, interactions médicamenteuses." },
-  { icon: Truck, title: "Fournisseurs & RFQ", desc: "Appels d'offres et achats consolidés pour cliniques et laboratoires." },
-  { icon: Store, title: "Vitrines cliniques", desc: "Mini-sites publics, prise de rendez-vous, campagnes marketing intégrées." },
-  { icon: BrainCircuit, title: "IA clinique", desc: "Scribe automatique, RAG médical, aide à la décision et codage assisté." },
-];
-
 function Features() {
+  const { t } = useI18n();
+  const FEATURES = [
+    { icon: Calendar, title: t("landing_feature_appt_t"), desc: t("landing_feature_appt_d") },
+    { icon: Video, title: t("landing_feature_tele_t"), desc: t("landing_feature_tele_d") },
+    { icon: FileCheck2, title: t("landing_feature_emr_t"), desc: t("landing_feature_emr_d") },
+    { icon: Stethoscope, title: t("landing_feature_rx_t"), desc: t("landing_feature_rx_d") },
+    { icon: FlaskConical, title: t("landing_feature_lab_t"), desc: t("landing_feature_lab_d") },
+    { icon: Package, title: t("landing_feature_pharma_t"), desc: t("landing_feature_pharma_d") },
+    { icon: Truck, title: t("landing_feature_rfq_t"), desc: t("landing_feature_rfq_d") },
+    { icon: Store, title: t("landing_feature_store_t"), desc: t("landing_feature_store_d") },
+    { icon: BrainCircuit, title: t("landing_feature_ai_t"), desc: t("landing_feature_ai_d") },
+  ];
   return (
     <section className="container mx-auto px-4 py-20">
       <SectionHeader
-        eyebrow="Une plateforme, neuf piliers"
-        title="Tout le cycle de soin, dans la même architecture"
-        subtitle="Conçue comme un riad : chaque module ouvre sur la cour centrale du dossier patient."
+        eyebrow={t("landing_features_eyebrow")}
+        title={t("landing_features_title")}
+        subtitle={t("landing_features_subtitle")}
       />
       <div className="mx-auto mt-14 grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {FEATURES.map((f, i) => (
@@ -343,19 +392,17 @@ function Features() {
 
 /* ========================= AUDIENCES ========================= */
 function Audiences() {
+  const { t } = useI18n();
   const items = [
-    { icon: HeartPulse, label: "Patients", desc: "Réservez, consultez, suivez votre santé." , to: "/signup" },
-    { icon: Stethoscope, label: "Médecins", desc: "Agenda, dossiers, IA clinique." , to: "/signup" },
-    { icon: Building2, label: "Cliniques", desc: "Équipe, vitrine, comptabilité." , to: "/signup" },
-    { icon: FlaskConical, label: "Laboratoires", desc: "Échantillons, résultats, facturation." , to: "/signup" },
+    { icon: HeartPulse, label: t("landing_aud_patients_t"), desc: t("landing_aud_patients_d"), to: "/signup" },
+    { icon: Stethoscope, label: t("landing_aud_doctors_t"), desc: t("landing_aud_doctors_d"), to: "/signup" },
+    { icon: Building2, label: t("landing_aud_clinics_t"), desc: t("landing_aud_clinics_d"), to: "/signup" },
+    { icon: FlaskConical, label: t("landing_aud_labs_t"), desc: t("landing_aud_labs_d"), to: "/signup" },
   ];
   return (
     <section className="bg-[color:var(--lapis)]/[0.04] py-20">
       <div className="container mx-auto px-4">
-        <SectionHeader
-          eyebrow="Pour qui ?"
-          title="Quatre publics, une seule discipline du soin"
-        />
+        <SectionHeader eyebrow={t("landing_aud_eyebrow")} title={t("landing_aud_title")} />
         <div className="mx-auto mt-12 grid max-w-6xl gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((it) => (
             <Link
@@ -371,7 +418,7 @@ function Audiences() {
               </h3>
               <p className="mt-1 text-sm text-muted-foreground">{it.desc}</p>
               <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[color:var(--brass-ink)] group-hover:gap-2 transition-all">
-                Découvrir <ArrowRight className="h-4 w-4" />
+                {t("landing_aud_discover")} <ArrowRight className="h-4 w-4 rtl:rotate-180" />
               </span>
             </Link>
           ))}
@@ -383,14 +430,15 @@ function Audiences() {
 
 /* =========================== PROCESS ========================= */
 function Process() {
+  const { t } = useI18n();
   const steps = [
-    { n: "01", t: "Créez votre compte", d: "En moins de 60 secondes, en tant que patient ou professionnel." },
-    { n: "02", t: "Configurez votre espace", d: "Agenda, équipe, services, vitrine publique — tout est paramétrable." },
-    { n: "03", t: "Soignez sereinement", d: "L'IA et l'automatisation s'occupent du reste : rappels, facturation, suivi." },
+    { n: "01", t: t("landing_process_s1_t"), d: t("landing_process_s1_d") },
+    { n: "02", t: t("landing_process_s2_t"), d: t("landing_process_s2_d") },
+    { n: "03", t: t("landing_process_s3_t"), d: t("landing_process_s3_d") },
   ];
   return (
     <section className="container mx-auto px-4 py-20">
-      <SectionHeader eyebrow="Démarrer" title="Trois étapes, comme trois arches" />
+      <SectionHeader eyebrow={t("landing_process_eyebrow")} title={t("landing_process_title")} />
       <div className="mx-auto mt-14 grid max-w-5xl gap-8 md:grid-cols-3">
         {steps.map((s, i) => (
           <motion.div
@@ -418,6 +466,7 @@ function Process() {
 /* ========================== FINAL CTA ======================== */
 function FinalCTA() {
   const { user } = useAuth();
+  const { t } = useI18n();
   return (
     <section className="relative overflow-hidden bg-[color:var(--lapis-ink)] py-20 text-white">
       <ZelligePattern
@@ -428,12 +477,9 @@ function FinalCTA() {
       />
       <div className="container relative mx-auto px-4 text-center">
         <h2 className="font-kufic mx-auto max-w-3xl text-balance text-3xl font-bold leading-tight md:text-5xl">
-          Rejoignez la nouvelle école de la médecine connectée.
+          {t("landing_cta_title")}
         </h2>
-        <p className="mx-auto mt-5 max-w-2xl text-white/75">
-          Patients, médecins, cliniques et laboratoires — une seule plateforme, pensée pour
-          durer.
-        </p>
+        <p className="mx-auto mt-5 max-w-2xl text-white/75">{t("landing_cta_subtitle")}</p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Button
             asChild
@@ -441,8 +487,8 @@ function FinalCTA() {
             className="bg-[color:var(--brass)] text-[color:var(--lapis-ink)] shadow hover:bg-white"
           >
             <Link to={user ? "/dashboard" : "/signup"}>
-              {user ? "Mon tableau de bord" : "Créer un compte"}
-              <ArrowRight className="h-4 w-4" />
+              {user ? t("landing_cta_primary_user") : t("landing_cta_primary_guest")}
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </Link>
           </Button>
           <Button
@@ -451,7 +497,7 @@ function FinalCTA() {
             variant="outline"
             className="border-white/30 bg-transparent text-white hover:bg-white/10"
           >
-            <Link to="/contact">Parler à un expert</Link>
+            <Link to="/contact">{t("landing_cta_secondary")}</Link>
           </Button>
         </div>
       </div>
@@ -461,31 +507,32 @@ function FinalCTA() {
 
 /* =========================== FOOTER ========================== */
 function LandingFooter() {
+  const { t } = useI18n();
   const cols = [
     {
-      h: "Plateforme",
+      h: t("landing_footer_col_platform"),
       links: [
-        { to: "/about", l: "À propos" },
-        { to: "/pricing", l: "Tarifs" },
-        { to: "/blog", l: "Blog" },
-        { to: "/faq", l: "FAQ" },
+        { to: "/about", l: t("landing_footer_link_about") },
+        { to: "/pricing", l: t("landing_footer_link_pricing") },
+        { to: "/blog", l: t("landing_footer_link_blog") },
+        { to: "/faq", l: t("landing_footer_link_faq") },
       ],
     },
     {
-      h: "Professionnels",
+      h: t("landing_footer_col_pro"),
       links: [
-        { to: "/signup", l: "Devenir médecin" },
-        { to: "/signup", l: "Inscrire une clinique" },
-        { to: "/supplier-signup", l: "Devenir fournisseur" },
-        { to: "/press", l: "Presse" },
+        { to: "/signup", l: t("landing_footer_link_become_doctor") },
+        { to: "/signup", l: t("landing_footer_link_register_clinic") },
+        { to: "/supplier-signup", l: t("landing_footer_link_become_supplier") },
+        { to: "/press", l: t("landing_footer_link_press") },
       ],
     },
     {
-      h: "Légal",
+      h: t("landing_footer_col_legal"),
       links: [
-        { to: "/legal/privacy", l: "Confidentialité" },
-        { to: "/legal/terms", l: "CGU" },
-        { to: "/contact", l: "Contact" },
+        { to: "/legal/privacy", l: t("landing_footer_link_privacy") },
+        { to: "/legal/terms", l: t("landing_footer_link_terms") },
+        { to: "/contact", l: t("landing_footer_link_contact") },
       ],
     },
   ];
@@ -498,16 +545,13 @@ function LandingFooter() {
       />
       <div className="container relative mx-auto grid gap-10 px-4 py-14 md:grid-cols-4">
         <div>
-          <Link to="/" className="flex items-center gap-2.5 text-white">
-            <PlatformLogo className="h-9 w-9" accent="var(--brass)" />
-            <span className="font-kufic text-lg font-semibold">MediLink</span>
+          <Link to="/">
+            <BrandWordmark invert />
           </Link>
-          <p className="mt-4 max-w-xs text-sm text-white/75">
-            La plateforme de santé tout-en-un — patients, médecins, cliniques et laboratoires.
-          </p>
+          <p className="mt-4 max-w-xs text-sm text-white/75">{t("landing_footer_tagline")}</p>
           <div className="my-5 h-px w-24 bg-gradient-to-r from-[color:var(--brass)] to-transparent" />
           <p className="text-xs text-white/60">
-            © {new Date().getFullYear()} MediLink. Tous droits réservés.
+            © {new Date().getFullYear()} MediLink. {t("landing_footer_rights")}
           </p>
         </div>
         {cols.map((c) => (
