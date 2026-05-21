@@ -63,8 +63,11 @@ function extractDictWithConcat(name: string): Record<string, string> {
 const fr = extractDictWithConcat("fr");
 const landingFr = extractDictWithConcat("landingFr");
 const allFr: Record<string, string> = { ...fr, ...landingFr };
-const existingEn = { ...extractDictWithConcat("en"), ...extractDictWithConcat("landingEn") };
-const existingBer = extractDictWithConcat("landingBer");
+function safeExtract(name: string): Record<string, string> {
+  try { return extractDictWithConcat(name); } catch { return {}; }
+}
+const existingEn = { ...safeExtract("en"), ...safeExtract("landingEn") };
+const existingBer = { ...safeExtract("ber"), ...safeExtract("landingBer") };
 
 console.log(`fr=${Object.keys(fr).length} landingFr=${Object.keys(landingFr).length} total=${Object.keys(allFr).length}`);
 console.log(`existing en=${Object.keys(existingEn).length} ber=${Object.keys(existingBer).length}`);
