@@ -141,6 +141,12 @@
   }
 }
 
+/* Andalusian display font utility */
+.font-kufic {
+  font-family: "Reem Kufi", "Cairo", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
 /* Print styles for prescriptions */
 @media screen {
   .print-only {
