@@ -29,7 +29,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { ZelligePattern } from "@/components/andalusia/ZelligePattern";
 import { MoorishArch } from "@/components/andalusia/MoorishArch";
-import { PlatformLogo } from "@/components/andalusia/PlatformLogo";
+import { PlatformLogo, BrandWordmark } from "@/components/andalusia/PlatformLogo";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -179,8 +179,7 @@ function Dashboard() {
           size={56}
         />
         <div className="relative z-10 flex items-center gap-2.5 border-b border-white/10 px-5 py-5">
-          <PlatformLogo className="h-9 w-9 text-white" accent="var(--brass)" />
-          <span className="font-kufic text-lg font-semibold">MediLink</span>
+          <BrandWordmark size="md" invert />
         </div>
         <nav className="relative z-10 flex-1 overflow-y-auto px-3 py-5">
           {sideNav.map((g, gi) => (

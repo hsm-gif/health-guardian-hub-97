@@ -1,6 +1,5 @@
 import { Link, useNavigate, useLocation } from "@tanstack/react-router";
 import {
-  Stethoscope,
   LogOut,
   Languages,
   LayoutDashboard,
@@ -59,6 +58,7 @@ import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCompare } from "@/hooks/use-compare";
+import { BrandWordmark } from "@/components/andalusia/PlatformLogo";
 
 type NavItem = { to: string; label: string; icon: LucideIcon };
 
@@ -282,9 +282,8 @@ export function AppHeader() {
                 className="w-[85vw] max-w-sm overflow-y-auto p-0"
               >
                 <SheetHeader className="border-b p-4">
-                  <SheetTitle className="flex items-center gap-2">
-                    <Stethoscope className="h-5 w-5 text-primary" />
-                    {t("app_name")}
+                  <SheetTitle asChild>
+                    <div><BrandWordmark size="sm" /></div>
                   </SheetTitle>
                 </SheetHeader>
                 <nav className="flex flex-col p-2">
@@ -343,9 +342,8 @@ export function AppHeader() {
             </Sheet>
           )}
 
-          <Link to="/" className="flex items-center gap-2 font-semibold">
-            <Stethoscope className="h-5 w-5 text-primary" />
-            <span className="text-sm sm:text-base">{t("app_name")}</span>
+          <Link to="/" aria-label={t("app_name")}>
+            <BrandWordmark size="sm" />
           </Link>
 
           {user && (
