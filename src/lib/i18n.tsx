@@ -6,7 +6,7 @@ import {
   type ReactNode,
 } from "react";
 
-export type Lang = "ar" | "fr" | "en" | "es" | "ber";
+export type Lang = "ar" | "fr" | "en" | "ber";
 
 export const LANGS: { code: Lang; label: string; flag: string; dir: "rtl" | "ltr" }[] = [
   { code: "fr", label: "Français", flag: "FR", dir: "ltr" },
@@ -690,80 +690,6 @@ const fr: Dict = {
 };
 
 // Minimal EN/ES dictionaries — any missing key falls back to FR.
-const en: Dict = {
-  app_name: "Clinic",
-  app_tagline: "All-in-one medical platform for patients and professionals",
-  dashboard: "Dashboard",
-  patients: "Patients",
-  logout: "Sign out",
-  login: "Sign in",
-  signup: "Sign up",
-  language: "Language",
-  email: "Email",
-  password: "Password",
-  full_name: "Full name",
-  sign_in: "Sign in",
-  sign_up: "Sign up",
-  sign_in_google: "Sign in with Google",
-  no_account: "No account?",
-  have_account: "Already have an account?",
-  welcome: "Welcome",
-  save: "Save",
-  cancel: "Cancel",
-  delete: "Delete",
-  edit: "Edit",
-  back: "Back",
-  loading: "Loading...",
-  saved: "Saved",
-  deleted: "Deleted",
-  error: "An error occurred",
-  appointments: "Appointments",
-  book_appointment: "Book appointment",
-  my_appointments: "My appointments",
-  patient_portal: "Patient portal",
-  profile: "Profile",
-  notifications: "Notifications",
-  change_password: "Password",
-  search_patients: "Search a doctor, clinic, specialty...",
-};
-
-const es: Dict = {
-  app_name: "Clínica",
-  app_tagline: "Plataforma médica integral para pacientes y profesionales",
-  dashboard: "Panel",
-  patients: "Pacientes",
-  logout: "Cerrar sesión",
-  login: "Iniciar sesión",
-  signup: "Registrarse",
-  language: "Idioma",
-  email: "Correo",
-  password: "Contraseña",
-  full_name: "Nombre completo",
-  sign_in: "Iniciar sesión",
-  sign_up: "Registrarse",
-  sign_in_google: "Iniciar sesión con Google",
-  no_account: "¿No tienes cuenta?",
-  have_account: "¿Ya tienes cuenta?",
-  welcome: "Bienvenido",
-  save: "Guardar",
-  cancel: "Cancelar",
-  delete: "Eliminar",
-  edit: "Editar",
-  back: "Atrás",
-  loading: "Cargando...",
-  saved: "Guardado",
-  deleted: "Eliminado",
-  error: "Ha ocurrido un error",
-  appointments: "Citas",
-  book_appointment: "Reservar cita",
-  my_appointments: "Mis citas",
-  patient_portal: "Portal del paciente",
-  profile: "Perfil",
-  notifications: "Notificaciones",
-  change_password: "Contraseña",
-  search_patients: "Buscar médico, clínica, especialidad...",
-};
-
 // ============= Landing page strings (4 languages) =============
 const landingFr: Dict = {
   landing_nav_home: "Accueil",
@@ -949,7 +875,46 @@ const landingAr: Dict = {
   landing_footer_rights: "جميع الحقوق محفوظة.",
 };
 
-const landingEn: Dict = {
+// Merge landing strings into the existing dicts
+Object.assign(fr, landingFr);
+Object.assign(ar, landingAr);
+// Minimal ber dict — falls back to FR for non-landing keys
+// === AUTOGEN-START: en+ber dicts ===
+const en: Dict = {
+  app_name: "Clinic",
+  app_tagline: "All-in-one medical platform for patients and professionals",
+  dashboard: "Dashboard",
+  patients: "Patients",
+  logout: "Sign out",
+  login: "Sign in",
+  signup: "Sign up",
+  language: "Language",
+  email: "Email",
+  password: "Password",
+  full_name: "Full name",
+  sign_in: "Sign in",
+  sign_up: "Sign up",
+  sign_in_google: "Sign in with Google",
+  no_account: "No account?",
+  have_account: "Already have an account?",
+  welcome: "Welcome",
+  save: "Save",
+  cancel: "Cancel",
+  delete: "Delete",
+  edit: "Edit",
+  back: "Back",
+  loading: "Loading...",
+  saved: "Saved",
+  deleted: "Deleted",
+  error: "An error occurred",
+  appointments: "Appointments",
+  book_appointment: "Book appointment",
+  my_appointments: "My appointments",
+  patient_portal: "Patient portal",
+  profile: "Profile",
+  notifications: "Notifications",
+  change_password: "Password",
+  search_patients: "Search a doctor, clinic, specialty...",
   landing_nav_home: "Home",
   landing_nav_about: "About",
   landing_nav_pricing: "Pricing",
@@ -1041,7 +1006,7 @@ const landingEn: Dict = {
   landing_footer_rights: "All rights reserved.",
 };
 
-const landingBer: Dict = {
+const ber: Dict = {
   landing_nav_home: "Agejdan",
   landing_nav_about: "Fell-aɣ",
   landing_nav_pricing: "Ssuma",
@@ -1132,22 +1097,15 @@ const landingBer: Dict = {
   landing_footer_link_contact: "Nermes",
   landing_footer_rights: "Akk izerfan ttwaḥerzen.",
 };
+// === AUTOGEN-END ===
 
-// Merge landing strings into the existing dicts
-Object.assign(fr, landingFr);
-Object.assign(ar, landingAr);
-Object.assign(en, landingEn);
-
-// Minimal ber dict — falls back to FR for non-landing keys
-const ber: Dict = { ...landingBer, app_name: "MediLink", language: "Tutlayt" };
-
-const dicts: Record<Lang, Dict> = { ar, fr, en, es, ber };
+const dicts: Record<Lang, Dict> = { ar, fr, en, ber };
 
 // FR is the canonical fallback for EN/ES/BER; AR stays standalone.
 function resolveKey(lang: Lang, key: string): string {
   const primary = dicts[lang]?.[key];
   if (primary) return primary;
-  if (lang === "en" || lang === "es" || lang === "ber") return dicts.fr[key] ?? String(key);
+  if (lang === "en" || lang === "ber") return dicts.fr[key] ?? String(key);
   return String(key);
 }
 
@@ -1160,7 +1118,7 @@ type I18nCtx = {
 
 const I18nContext = createContext<I18nCtx | null>(null);
 
-const SUPPORTED: readonly Lang[] = ["ar", "fr", "en", "es", "ber"];
+const SUPPORTED: readonly Lang[] = ["ar", "fr", "en", "ber"];
 
 function detectInitialLang(): Lang {
   if (typeof window === "undefined") return "ar";
