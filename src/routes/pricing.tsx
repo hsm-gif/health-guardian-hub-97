@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, Stethoscope } from "lucide-react";
+import { Check } from "lucide-react";
+import { BrandWordmark } from "@/components/andalusia/PlatformLogo";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/pricing")({
@@ -67,9 +68,8 @@ function PricingPage() {
     <div className="min-h-screen bg-background">
       <header className="border-b">
         <div className="container mx-auto flex h-14 items-center justify-between px-4">
-          <Link to="/" className="flex items-center gap-2 font-semibold">
-            <Stethoscope className="h-5 w-5 text-primary" />
-            MediLink
+          <Link to="/" aria-label="MediLink">
+            <BrandWordmark size="sm" />
           </Link>
           <Button asChild size="sm" variant="outline">
             <Link to="/">Accueil</Link>
