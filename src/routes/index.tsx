@@ -36,6 +36,7 @@ import { useI18n, LANGS, type Lang } from "@/lib/i18n";
 import { PlatformLogo, BrandWordmark } from "@/components/andalusia/PlatformLogo";
 import { ZelligePattern } from "@/components/andalusia/ZelligePattern";
 import { MoorishArch } from "@/components/andalusia/MoorishArch";
+import { ArchMedicalMarquee } from "@/components/andalusia/ArchMedicalMarquee";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
