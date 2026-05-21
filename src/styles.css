@@ -2,6 +2,7 @@
 @source "../src";
 @import "tw-animate-css";
 @import "leaflet/dist/leaflet.css";
+@import url("https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600;700&display=swap");
 
 @custom-variant dark (&:is(.dark *));
 
@@ -47,38 +48,46 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.99 0.005 230);
-  --foreground: oklch(0.22 0.04 240);
+  /* Andalusian × WHO palette */
+  --ivory: #fdfbf7;
+  --lapis: oklch(0.32 0.13 265);
+  --lapis-ink: oklch(0.24 0.12 265);
+  --emerald-deep: oklch(0.38 0.10 165);
+  --brass: oklch(0.78 0.13 75);
+  --brass-ink: oklch(0.58 0.14 70);
+
+  --background: var(--ivory);
+  --foreground: oklch(0.22 0.05 265);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.04 240);
+  --card-foreground: oklch(0.22 0.05 265);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.04 240);
-  --primary: oklch(0.55 0.13 220);
+  --popover-foreground: oklch(0.22 0.05 265);
+  --primary: var(--lapis);
   --primary-foreground: oklch(0.99 0 0);
-  --primary-soft: oklch(0.95 0.03 220);
-  --secondary: oklch(0.96 0.01 230);
-  --secondary-foreground: oklch(0.3 0.04 240);
-  --muted: oklch(0.96 0.01 230);
-  --muted-foreground: oklch(0.5 0.02 240);
-  --accent: oklch(0.93 0.05 200);
-  --accent-foreground: oklch(0.25 0.05 220);
+  --primary-soft: oklch(0.94 0.04 265);
+  --secondary: oklch(0.96 0.01 80);
+  --secondary-foreground: var(--lapis-ink);
+  --muted: oklch(0.96 0.01 80);
+  --muted-foreground: oklch(0.5 0.03 265);
+  --accent: var(--brass);
+  --accent-foreground: oklch(0.22 0.05 265);
   --destructive: oklch(0.6 0.22 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --success: oklch(0.65 0.15 155);
+  --success: var(--emerald-deep);
   --success-foreground: oklch(0.99 0 0);
-  --warning: oklch(0.75 0.17 75);
-  --warning-foreground: oklch(0.2 0.05 75);
-  --border: oklch(0.9 0.01 230);
-  --input: oklch(0.92 0.01 230);
-  --ring: oklch(0.55 0.13 220);
-  --sidebar: oklch(0.98 0.005 230);
-  --sidebar-foreground: oklch(0.22 0.04 240);
-  --sidebar-primary: oklch(0.55 0.13 220);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.95 0.02 220);
-  --sidebar-accent-foreground: oklch(0.25 0.05 220);
-  --sidebar-border: oklch(0.9 0.01 230);
-  --sidebar-ring: oklch(0.55 0.13 220);
+  --warning: var(--brass);
+  --warning-foreground: oklch(0.22 0.05 265);
+  --border: oklch(0.88 0.015 80);
+  --input: oklch(0.92 0.01 80);
+  --ring: var(--brass);
+  --sidebar: var(--emerald-deep);
+  --sidebar-foreground: oklch(0.97 0.01 80);
+  --sidebar-primary: var(--brass);
+  --sidebar-primary-foreground: oklch(0.22 0.05 265);
+  --sidebar-accent: oklch(0.32 0.10 165);
+  --sidebar-accent-foreground: oklch(0.97 0.01 80);
+  --sidebar-border: oklch(0.32 0.08 165);
+  --sidebar-ring: var(--brass);
 }
 
 .dark {
@@ -130,6 +139,12 @@
   html[dir="rtl"] body {
     font-family: "Cairo", "Tajawal", system-ui, sans-serif;
   }
+}
+
+/* Andalusian display font utility */
+.font-kufic {
+  font-family: "Reem Kufi", "Cairo", system-ui, sans-serif;
+  letter-spacing: -0.01em;
 }
 
 /* Print styles for prescriptions */
