@@ -29,7 +29,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { ZelligePattern } from "@/components/andalusia/ZelligePattern";
 import { MoorishArch } from "@/components/andalusia/MoorishArch";
-import { PlatformLogo } from "@/components/andalusia/PlatformLogo";
+import { PlatformLogo, BrandWordmark } from "@/components/andalusia/PlatformLogo";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
