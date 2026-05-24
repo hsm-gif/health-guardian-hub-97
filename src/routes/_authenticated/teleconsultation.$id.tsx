@@ -36,6 +36,8 @@ import {
   User as UserIcon,
   ShieldCheck,
   UserPlus,
+  Wallet,
+  CheckCircle2,
   X,
 } from "lucide-react";
 import {
@@ -53,6 +55,10 @@ import {
   createGuestInvite,
   listGuestInvites,
   revokeGuestInvite,
+  setTeleconsultationPrice,
+  requestTeleconsultationPayment,
+  markTeleconsultationPaid,
+  listTeleconsultationPayments,
 } from "@/lib/teleconsultations.functions";
 import {
   Select,
@@ -348,6 +354,7 @@ function DoctorTools({
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [paymentOpen, setPaymentOpen] = useState(false);
   const [notes, setNotes] = useState(initialNotes);
   const [capturing, setCapturing] = useState(false);
   const notesTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -495,6 +502,13 @@ function DoctorTools({
         >
           <UserPlus className="h-3 w-3 mr-1" /> Inviter
         </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setPaymentOpen(true)}
+        >
+          <Wallet className="h-3 w-3 mr-1" /> Paiement
+        </Button>
         {patientId && (
           <Button size="sm" variant="outline" asChild>
             <Link to="/patients/$id" params={{ id: patientId }} target="_blank">
@@ -509,6 +523,13 @@ function DoctorTools({
         open={inviteOpen}
         onOpenChange={setInviteOpen}
       />
+
+      <PaymentPanel
+        teleconsultationId={id}
+        open={paymentOpen}
+        onOpenChange={setPaymentOpen}
+      />
+
 
       {/* Notes panel */}
       <Dialog open={notesOpen} onOpenChange={setNotesOpen}>
@@ -575,5 +596,424 @@ function DoctorTools({
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+function GuestInvitePanel({
+  teleconsultationId,
+  open,
+  onOpenChange,
+}: {
+  teleconsultationId: string;
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+}) {
+  const createFn = useServerFn(createGuestInvite);
+  const listFn = useServerFn(listGuestInvites);
+  const revokeFn = useServerFn(revokeGuestInvite);
+
+  const [guestName, setGuestName] = useState("");
+  const [guestRole, setGuestRole] = useState<
+    "family" | "translator" | "second_opinion" | "other"
+  >("family");
+  const [ttlHours, setTtlHours] = useState(2);
+  const [creating, setCreating] = useState(false);
+
+  const { data, refetch } = useQuery({
+    queryKey: ["tc-guest-invites", teleconsultationId],
+    queryFn: () => listFn({ data: { teleconsultationId } }),
+    enabled: open,
+  });
+
+  const invites = (data?.invites ?? []) as Array<{
+    id: string;
+    token: string;
+    guest_name: string;
+    guest_role: string;
+    expires_at: string;
+    revoked_at: string | null;
+    used_at: string | null;
+  }>;
+
+  const handleCreate = async () => {
+    if (!guestName.trim()) return;
+    setCreating(true);
+    try {
+      await createFn({
+        data: {
+          teleconsultationId,
+          guestName: guestName.trim(),
+          guestRole,
+          ttlHours,
+        },
+      });
+      setGuestName("");
+      toast.success("Invitation créée");
+      refetch();
+    } catch (e) {
+      toast.error((e as Error).message ?? "Erreur");
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const copy = (token: string) => {
+    const url = `${window.location.origin}/g/${token}`;
+    navigator.clipboard.writeText(url);
+    toast.success("Lien copié");
+  };
+
+  const handleRevoke = async (inviteId: string) => {
+    await revokeFn({ data: { inviteId } });
+    toast.success("Invitation révoquée");
+    refetch();
+  };
+
+  const statusOf = (i: { revoked_at: string | null; used_at: string | null; expires_at: string }) => {
+    if (i.revoked_at) return { label: "Révoqué", variant: "destructive" as const };
+    if (new Date(i.expires_at).getTime() < Date.now())
+      return { label: "Expiré", variant: "secondary" as const };
+    if (i.used_at) return { label: "Utilisé", variant: "default" as const };
+    return { label: "Actif", variant: "default" as const };
+  };
+
+  const roleLabel: Record<string, string> = {
+    family: "Proche / Famille",
+    translator: "Traducteur",
+    second_opinion: "Second avis",
+    other: "Autre",
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-xl">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <UserPlus className="h-4 w-4" /> Inviter un participant
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-3 border-b pb-4">
+          <div className="space-y-2">
+            <Label htmlFor="guest-name">Nom de l'invité</Label>
+            <Input
+              id="guest-name"
+              value={guestName}
+              onChange={(e) => setGuestName(e.target.value)}
+              placeholder="Ex. Mme Dupont"
+              maxLength={120}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label>Rôle</Label>
+              <Select value={guestRole} onValueChange={(v) => setGuestRole(v as typeof guestRole)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="family">Proche / Famille</SelectItem>
+                  <SelectItem value="translator">Traducteur</SelectItem>
+                  <SelectItem value="second_opinion">Second avis (confrère)</SelectItem>
+                  <SelectItem value="other">Autre</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="ttl">Validité (heures)</Label>
+              <Input
+                id="ttl"
+                type="number"
+                min={1}
+                max={48}
+                value={ttlHours}
+                onChange={(e) =>
+                  setTtlHours(Math.max(1, Math.min(48, Number(e.target.value) || 2)))
+                }
+              />
+            </div>
+          </div>
+          <Button
+            onClick={handleCreate}
+            disabled={creating || !guestName.trim()}
+            className="w-full"
+          >
+            {creating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Générer un lien d'invitation
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            L'invité rejoint via un lien unique — sans création de compte.
+          </p>
+        </div>
+
+        <div className="space-y-2 max-h-72 overflow-y-auto">
+          {invites.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              Aucune invitation pour cette séance.
+            </p>
+          ) : (
+            invites.map((i) => {
+              const s = statusOf(i);
+              return (
+                <div
+                  key={i.id}
+                  className="flex items-center gap-2 rounded-md border p-2 text-sm"
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="font-medium truncate">{i.guest_name}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {roleLabel[i.guest_role] ?? i.guest_role} · expire le{" "}
+                      {new Date(i.expires_at).toLocaleString("fr-FR")}
+                    </div>
+                  </div>
+                  <Badge variant={s.variant}>{s.label}</Badge>
+                  {s.label === "Actif" && (
+                    <>
+                      <Button size="sm" variant="outline" onClick={() => copy(i.token)}>
+                        <Copy className="h-3 w-3" />
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => handleRevoke(i.id)}>
+                        <X className="h-3 w-3" />
+                      </Button>
+                    </>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function PaymentPanel({
+  teleconsultationId,
+  open,
+  onOpenChange,
+}: {
+  teleconsultationId: string;
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+}) {
+  const detailFn = useServerFn(getTeleconsultationDetail);
+  const setPriceFn = useServerFn(setTeleconsultationPrice);
+  const requestPayFn = useServerFn(requestTeleconsultationPayment);
+  const markPaidFn = useServerFn(markTeleconsultationPaid);
+  const listPayFn = useServerFn(listTeleconsultationPayments);
+
+  const { data: detail, refetch: refetchDetail } = useQuery({
+    queryKey: ["tc-detail-pay", teleconsultationId],
+    queryFn: () => detailFn({ data: { teleconsultationId } }),
+    enabled: open,
+  });
+  const { data: txData, refetch: refetchTx } = useQuery({
+    queryKey: ["tc-payments", teleconsultationId],
+    queryFn: () => listPayFn({ data: { teleconsultationId } }),
+    enabled: open,
+  });
+
+  const tc = detail?.teleconsultation as
+    | { price: number | null; currency: string | null; payment_status: string | null }
+    | undefined;
+  const transactions = (txData?.transactions ?? []) as Array<{
+    id: string;
+    provider_code: string;
+    amount_cents: number;
+    currency: string;
+    status: string;
+    created_at: string;
+  }>;
+
+  const [price, setPrice] = useState<string>("");
+  const [currency, setCurrency] = useState<string>("DZD");
+  const [provider, setProvider] = useState<"satim_cib" | "edahabia" | "stripe">("satim_cib");
+  const [saving, setSaving] = useState(false);
+  const [requesting, setRequesting] = useState(false);
+
+  useEffect(() => {
+    if (tc) {
+      setPrice(tc.price ? String(tc.price) : "");
+      if (tc.currency) setCurrency(tc.currency);
+    }
+  }, [tc]);
+
+  const saveSetPrice = async () => {
+    const p = Number(price);
+    if (!Number.isFinite(p) || p < 0) {
+      toast.error("Tarif invalide");
+      return;
+    }
+    setSaving(true);
+    try {
+      await setPriceFn({
+        data: { teleconsultationId, price: p, currency: currency.toUpperCase() },
+      });
+      toast.success("Tarif enregistré");
+      refetchDetail();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const requestPay = async () => {
+    setRequesting(true);
+    try {
+      await requestPayFn({
+        data: { teleconsultationId, providerCode: provider },
+      });
+      toast.success("Demande de paiement envoyée");
+      refetchDetail();
+      refetchTx();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setRequesting(false);
+    }
+  };
+
+  const markPaid = async () => {
+    try {
+      await markPaidFn({ data: { teleconsultationId } });
+      toast.success("Paiement confirmé");
+      refetchDetail();
+      refetchTx();
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  const statusBadge = (s: string | null) => {
+    if (s === "paid") return <Badge className="bg-green-600 hover:bg-green-600">Payé</Badge>;
+    if (s === "pending") return <Badge variant="secondary">En attente</Badge>;
+    if (s === "failed") return <Badge variant="destructive">Échec</Badge>;
+    return <Badge variant="outline">Non défini</Badge>;
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-xl">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Wallet className="h-4 w-4" /> Paiement de la téléconsultation
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="flex items-center gap-2 text-sm">
+          <span className="text-muted-foreground">Statut :</span>
+          {statusBadge(tc?.payment_status ?? null)}
+          {tc?.price ? (
+            <span className="ml-auto font-medium">
+              {tc.price} {tc.currency ?? "DZD"}
+            </span>
+          ) : null}
+        </div>
+
+        <div className="space-y-3 border-y py-4">
+          <div className="grid grid-cols-3 gap-3">
+            <div className="col-span-2 space-y-2">
+              <Label htmlFor="tc-price">Tarif</Label>
+              <Input
+                id="tc-price"
+                type="number"
+                min={0}
+                step="0.01"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                placeholder="0.00"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="tc-cur">Devise</Label>
+              <Select value={currency} onValueChange={setCurrency}>
+                <SelectTrigger id="tc-cur">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="DZD">DZD</SelectItem>
+                  <SelectItem value="EUR">EUR</SelectItem>
+                  <SelectItem value="USD">USD</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <Button onClick={saveSetPrice} disabled={saving} variant="outline" className="w-full">
+            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Enregistrer le tarif
+          </Button>
+        </div>
+
+        <div className="space-y-3">
+          <div className="grid grid-cols-3 gap-3">
+            <div className="col-span-2 space-y-2">
+              <Label>Méthode de paiement</Label>
+              <Select value={provider} onValueChange={(v) => setProvider(v as typeof provider)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="satim_cib">SATIM — Carte CIB</SelectItem>
+                  <SelectItem value="edahabia">Edahabia</SelectItem>
+                  <SelectItem value="stripe">Stripe (international)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-end">
+              <Button
+                onClick={requestPay}
+                disabled={requesting || !tc?.price}
+                className="w-full"
+              >
+                {requesting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Demander
+              </Button>
+            </div>
+          </div>
+          <Button
+            onClick={markPaid}
+            variant="outline"
+            className="w-full"
+            disabled={tc?.payment_status === "paid"}
+          >
+            <CheckCircle2 className="mr-2 h-4 w-4" />
+            Marquer comme payé
+          </Button>
+        </div>
+
+        {transactions.length > 0 && (
+          <div className="space-y-2 max-h-48 overflow-y-auto border-t pt-3">
+            <p className="text-xs font-medium text-muted-foreground">Transactions</p>
+            {transactions.map((t) => (
+              <div
+                key={t.id}
+                className="flex items-center justify-between rounded-md border p-2 text-xs"
+              >
+                <div>
+                  <div className="font-medium">
+                    {(t.amount_cents / 100).toFixed(2)} {t.currency}
+                  </div>
+                  <div className="text-muted-foreground">
+                    {t.provider_code} · {new Date(t.created_at).toLocaleString("fr-FR")}
+                  </div>
+                </div>
+                <Badge
+                  variant={
+                    t.status === "succeeded"
+                      ? "default"
+                      : t.status === "pending"
+                        ? "secondary"
+                        : "destructive"
+                  }
+                >
+                  {t.status}
+                </Badge>
+              </div>
+            ))}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -3294,6 +3294,7 @@ export type Database = {
           provider_txn_id: string | null
           raw_response: Json
           status: string
+          teleconsultation_id: string | null
           updated_at: string
           user_id: string | null
         }
@@ -3310,6 +3311,7 @@ export type Database = {
           provider_txn_id?: string | null
           raw_response?: Json
           status?: string
+          teleconsultation_id?: string | null
           updated_at?: string
           user_id?: string | null
         }
@@ -3326,6 +3328,7 @@ export type Database = {
           provider_txn_id?: string | null
           raw_response?: Json
           status?: string
+          teleconsultation_id?: string | null
           updated_at?: string
           user_id?: string | null
         }
@@ -3336,6 +3339,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "payment_providers"
             referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "payment_transactions_teleconsultation_id_fkey"
+            columns: ["teleconsultation_id"]
+            isOneToOne: false
+            referencedRelation: "teleconsultations"
+            referencedColumns: ["id"]
           },
         ]
       }

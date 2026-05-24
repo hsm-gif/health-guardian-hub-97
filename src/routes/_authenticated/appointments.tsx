@@ -1,11 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
 import {
   CalendarIcon, Check, X, CheckCheck, Trash2, Copy, Phone, Mail,
-  FileText, FlaskConical, Stethoscope, Pill, ChevronDown, ChevronUp, UserPlus, Unlink,
+  FileText, FlaskConical, Stethoscope, Pill, ChevronDown, ChevronUp, UserPlus, Unlink, Video,
 } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { startTeleconsultationFromAppointment } from "@/lib/teleconsultations.functions";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -64,6 +66,8 @@ const normalizePhone = (p: string | null | undefined) =>
 function AppointmentsPage() {
   const { t } = useI18n();
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const startTcFn = useServerFn(startTeleconsultationFromAppointment);
   const [items, setItems] = useState<Appointment[]>([]);
   const [patients, setPatients] = useState<PatientLite[]>([]);
   const [enrichments, setEnrichments] = useState<Record<string, Enrichment>>({});
@@ -71,6 +75,20 @@ function AppointmentsPage() {
   const [tab, setTab] = useState("upcoming");
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [startingTc, setStartingTc] = useState<string | null>(null);
+
+  const startTc = async (apptId: string) => {
+    setStartingTc(apptId);
+    try {
+      const r = await startTcFn({ data: { appointmentId: apptId } });
+      toast.success(r.reused ? "Téléconsultation rouverte" : "Téléconsultation créée");
+      navigate({ to: "/teleconsultation/$id", params: { id: r.teleconsultationId } });
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setStartingTc(null);
+    }
+  };
 
   const load = async () => {
     if (!user) return;
@@ -324,6 +342,15 @@ function AppointmentsPage() {
                                   <Pill className="me-1 h-4 w-4" />
                                   {t("new_prescription")}
                                 </Link>
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                disabled={startingTc === a.id}
+                                onClick={() => startTc(a.id)}
+                              >
+                                <Video className="me-1 h-4 w-4" />
+                                Téléconsultation
                               </Button>
                             </>
                           ) : (
