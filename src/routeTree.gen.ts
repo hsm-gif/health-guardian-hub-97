@@ -35,6 +35,7 @@ import { Route as RTokenRouteImport } from './routes/r.$token'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
+import { Route as JTokenRouteImport } from './routes/j.$token'
 import { Route as DisplaySlugRouteImport } from './routes/display.$slug'
 import { Route as ClinicSlugRouteImport } from './routes/clinic.$slug'
 import { Route as BookDoctorIdRouteImport } from './routes/book.$doctorId'
@@ -268,6 +269,11 @@ const LegalTermsRoute = LegalTermsRouteImport.update({
 const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
   id: '/legal/privacy',
   path: '/legal/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JTokenRoute = JTokenRouteImport.update({
+  id: '/j/$token',
+  path: '/j/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DisplaySlugRoute = DisplaySlugRouteImport.update({
@@ -898,6 +904,7 @@ export interface FileRoutesByFullPath {
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
+  '/j/$token': typeof JTokenRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/p/$slug': typeof PSlugRoute
@@ -1030,6 +1037,7 @@ export interface FileRoutesByTo {
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
+  '/j/$token': typeof JTokenRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/p/$slug': typeof PSlugRoute
@@ -1164,6 +1172,7 @@ export interface FileRoutesById {
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
+  '/j/$token': typeof JTokenRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/p/$slug': typeof PSlugRoute
@@ -1298,6 +1307,7 @@ export interface FileRouteTypes {
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
+    | '/j/$token'
     | '/legal/privacy'
     | '/legal/terms'
     | '/p/$slug'
@@ -1430,6 +1440,7 @@ export interface FileRouteTypes {
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
+    | '/j/$token'
     | '/legal/privacy'
     | '/legal/terms'
     | '/p/$slug'
@@ -1563,6 +1574,7 @@ export interface FileRouteTypes {
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
+    | '/j/$token'
     | '/legal/privacy'
     | '/legal/terms'
     | '/p/$slug'
@@ -1677,6 +1689,7 @@ export interface RootRouteChildren {
   BookDoctorIdRoute: typeof BookDoctorIdRoute
   ClinicSlugRoute: typeof ClinicSlugRoute
   DisplaySlugRoute: typeof DisplaySlugRoute
+  JTokenRoute: typeof JTokenRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalTermsRoute: typeof LegalTermsRoute
   PSlugRoute: typeof PSlugRoute
@@ -1887,6 +1900,13 @@ declare module '@tanstack/react-router' {
       path: '/legal/privacy'
       fullPath: '/legal/privacy'
       preLoaderRoute: typeof LegalPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/j/$token': {
+      id: '/j/$token'
+      path: '/j/$token'
+      fullPath: '/j/$token'
+      preLoaderRoute: typeof JTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/display/$slug': {
@@ -2878,6 +2898,7 @@ const rootRouteChildren: RootRouteChildren = {
   BookDoctorIdRoute: BookDoctorIdRoute,
   ClinicSlugRoute: ClinicSlugRoute,
   DisplaySlugRoute: DisplaySlugRoute,
+  JTokenRoute: JTokenRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalTermsRoute: LegalTermsRoute,
   PSlugRoute: PSlugRoute,
