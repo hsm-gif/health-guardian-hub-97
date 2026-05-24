@@ -1,0 +1,201 @@
+import { useMemo, useState } from "react";
+import { Check, ChevronsUpDown, Plus, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+} from "@/components/ui/command";
+import { cn } from "@/lib/utils";
+
+export type SmartOption = {
+  value: string;
+  label?: string;
+  hint?: string;
+};
+
+export function SmartCombobox({
+  value,
+  onChange,
+  options,
+  placeholder = "Choisir...",
+  searchPlaceholder = "Rechercher...",
+  allowFreeText = true,
+  onCreate,
+  createLabel = "Ajouter",
+  loading,
+  disabled,
+  className,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: SmartOption[];
+  placeholder?: string;
+  searchPlaceholder?: string;
+  allowFreeText?: boolean;
+  onCreate?: (v: string) => Promise<void> | void;
+  createLabel?: string;
+  loading?: boolean;
+  disabled?: boolean;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [creating, setCreating] = useState(false);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return options;
+    return options.filter(
+      (o) =>
+        o.value.toLowerCase().includes(q) ||
+        (o.label ?? "").toLowerCase().includes(q) ||
+        (o.hint ?? "").toLowerCase().includes(q),
+    );
+  }, [options, search]);
+
+  const exactMatch = useMemo(
+    () =>
+      options.some(
+        (o) => o.value.toLowerCase() === search.trim().toLowerCase(),
+      ),
+    [options, search],
+  );
+
+  const select = (v: string) => {
+    onChange(v);
+    setOpen(false);
+    setSearch("");
+  };
+
+  const handleCreate = async () => {
+    const v = search.trim();
+    if (!v) return;
+    setCreating(true);
+    try {
+      if (onCreate) await onCreate(v);
+      onChange(v);
+      setOpen(false);
+      setSearch("");
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleFreeText = () => {
+    const v = search.trim();
+    if (!v) return;
+    onChange(v);
+    setOpen(false);
+    setSearch("");
+  };
+
+  const selected = options.find((o) => o.value === value);
+  const display = selected?.label || value || placeholder;
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          role="combobox"
+          disabled={disabled}
+          className={cn(
+            "w-full justify-between font-normal",
+            !value && "text-muted-foreground",
+            className,
+          )}
+        >
+          <span className="truncate">{display}</span>
+          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        className="w-[--radix-popover-trigger-width] p-0"
+        align="start"
+      >
+        <Command shouldFilter={false}>
+          <CommandInput
+            placeholder={searchPlaceholder}
+            value={search}
+            onValueChange={setSearch}
+          />
+          <CommandList>
+            <CommandEmpty>
+              <div className="px-2 py-3 text-sm text-muted-foreground">
+                {loading ? "Chargement..." : "Aucun résultat."}
+              </div>
+            </CommandEmpty>
+            {filtered.length > 0 && (
+              <CommandGroup>
+                {filtered.slice(0, 100).map((o) => (
+                  <CommandItem
+                    key={o.value}
+                    value={o.value}
+                    onSelect={() => select(o.value)}
+                  >
+                    <Check
+                      className={cn(
+                        "mr-2 h-4 w-4",
+                        value === o.value ? "opacity-100" : "opacity-0",
+                      )}
+                    />
+                    <div className="flex flex-col">
+                      <span>{o.label ?? o.value}</span>
+                      {o.hint && (
+                        <span className="text-xs text-muted-foreground">
+                          {o.hint}
+                        </span>
+                      )}
+                    </div>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
+            {search.trim() && !exactMatch && (onCreate || allowFreeText) && (
+              <>
+                <CommandSeparator />
+                <CommandGroup>
+                  {onCreate ? (
+                    <CommandItem
+                      onSelect={handleCreate}
+                      disabled={creating}
+                      value={`__create__${search}`}
+                    >
+                      {creating ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      ) : (
+                        <Plus className="mr-2 h-4 w-4" />
+                      )}
+                      {createLabel} « {search.trim()} »
+                    </CommandItem>
+                  ) : (
+                    allowFreeText && (
+                      <CommandItem
+                        onSelect={handleFreeText}
+                        value={`__free__${search}`}
+                      >
+                        <Plus className="mr-2 h-4 w-4" />
+                        Utiliser « {search.trim()} »
+                      </CommandItem>
+                    )
+                  )}
+                </CommandGroup>
+              </>
+            )}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+}
