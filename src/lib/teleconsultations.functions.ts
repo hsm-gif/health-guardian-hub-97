@@ -884,3 +884,118 @@ export const startTeleconsultationFromAppointment = createServerFn({ method: "PO
 
     return { teleconsultationId: tc.id, reused: false };
   });
+
+// ============ Lot 6 — Patient reschedule requests ============
+
+export const requestRescheduleByPatient = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    z.object({
+      teleconsultationId: z.string().uuid(),
+      proposedAt: z.string().datetime(),
+      note: z.string().max(500).optional(),
+    }).parse,
+  )
+  .handler(async ({ data, context }) => {
+    const { userId, supabase } = context;
+    const { data: tc } = await supabaseAdmin
+      .from("teleconsultations")
+      .select("id, doctor_id, patient_id, title")
+      .eq("id", data.teleconsultationId)
+      .maybeSingle();
+    if (!tc) throw new Error("Téléconsultation introuvable");
+    if (tc.patient_id !== userId) throw new Error("Réservé au patient");
+
+    const { data: row, error } = await supabase
+      .from("teleconsultation_reschedule_requests")
+      .insert({
+        teleconsultation_id: tc.id,
+        patient_id: userId,
+        proposed_at: data.proposedAt,
+        note: data.note ?? null,
+      })
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+
+    await notify(
+      tc.doctor_id,
+      "Demande de replanification",
+      `Le patient propose : ${new Date(data.proposedAt).toLocaleString("fr-FR")}`,
+      `/teleconsultation/${tc.id}`,
+    );
+    return { request: row };
+  });
+
+export const listRescheduleRequests = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ teleconsultationId: z.string().uuid() }).parse)
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: rows, error } = await supabase
+      .from("teleconsultation_reschedule_requests")
+      .select("*")
+      .eq("teleconsultation_id", data.teleconsultationId)
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return { items: rows ?? [] };
+  });
+
+export const respondToRescheduleRequest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    z.object({
+      requestId: z.string().uuid(),
+      accept: z.boolean(),
+    }).parse,
+  )
+  .handler(async ({ data, context }) => {
+    const { userId } = context;
+    const { data: req } = await supabaseAdmin
+      .from("teleconsultation_reschedule_requests")
+      .select("id, teleconsultation_id, patient_id, proposed_at, status")
+      .eq("id", data.requestId)
+      .maybeSingle();
+    if (!req) throw new Error("Demande introuvable");
+    if (req.status !== "pending") throw new Error("Déjà traitée");
+
+    const { data: tc } = await supabaseAdmin
+      .from("teleconsultations")
+      .select("id, doctor_id")
+      .eq("id", req.teleconsultation_id)
+      .maybeSingle();
+    if (!tc || tc.doctor_id !== userId) throw new Error("Non autorisé");
+
+    const newStatus = data.accept ? "accepted" : "rejected";
+    await supabaseAdmin
+      .from("teleconsultation_reschedule_requests")
+      .update({
+        status: newStatus,
+        responded_at: new Date().toISOString(),
+        responded_by: userId,
+      })
+      .eq("id", req.id);
+
+    if (data.accept) {
+      await supabaseAdmin
+        .from("teleconsultations")
+        .update({
+          scheduled_at: req.proposed_at,
+          status: "scheduled",
+          reminder_sent_24h: false,
+          reminder_sent_15m: false,
+        })
+        .eq("id", tc.id);
+    }
+
+    await notify(
+      req.patient_id,
+      data.accept ? "Replanification acceptée" : "Replanification refusée",
+      data.accept
+        ? `Nouveau créneau : ${new Date(req.proposed_at).toLocaleString("fr-FR")}`
+        : "Le médecin a refusé le créneau proposé.",
+      `/teleconsultation/${tc.id}`,
+    );
+    return { ok: true };
+  });
+
