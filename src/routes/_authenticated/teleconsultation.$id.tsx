@@ -192,7 +192,7 @@ function TeleconsultationRoom() {
         </div>
       </div>
 
-      <div className="flex-1 rounded-lg overflow-hidden border">
+      <div className="flex-1 relative rounded-lg overflow-hidden border">
         <LiveKitRoom
           token={token}
           serverUrl={wsUrl}
