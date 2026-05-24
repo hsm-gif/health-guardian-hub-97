@@ -683,3 +683,204 @@ export const joinAsGuest = createServerFn({ method: "POST" })
       },
     };
   });
+
+// ============ Payments (Lot 5) ============
+
+export const setTeleconsultationPrice = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    z.object({
+      teleconsultationId: z.string().uuid(),
+      price: z.number().min(0).max(1_000_000),
+      currency: z.string().length(3).default("DZD"),
+    }).parse,
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { error } = await supabase
+      .from("teleconsultations")
+      .update({ price: data.price, currency: data.currency })
+      .eq("id", data.teleconsultationId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const requestTeleconsultationPayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    z.object({
+      teleconsultationId: z.string().uuid(),
+      providerCode: z.enum(["satim_cib", "edahabia", "stripe"]),
+    }).parse,
+  )
+  .handler(async ({ data, context }) => {
+    const { userId } = context;
+    const { data: tc, error: tcErr } = await supabaseAdmin
+      .from("teleconsultations")
+      .select("id, doctor_id, patient_id, patient_name, price, currency")
+      .eq("id", data.teleconsultationId)
+      .single();
+    if (tcErr || !tc) throw new Error("Téléconsultation introuvable");
+    if (tc.doctor_id !== userId) throw new Error("Non autorisé");
+    if (!tc.price || tc.price <= 0) throw new Error("Définissez d'abord un tarif");
+
+    const amountCents = Math.round(Number(tc.price) * 100);
+    const currency = tc.currency ?? "DZD";
+
+    const { data: txn, error: txErr } = await supabaseAdmin
+      .from("payment_transactions")
+      .insert({
+        user_id: tc.patient_id ?? tc.doctor_id,
+        provider_code: data.providerCode,
+        amount_cents: amountCents,
+        currency,
+        status: "pending",
+        payment_method: data.providerCode,
+        teleconsultation_id: tc.id,
+      })
+      .select("id")
+      .single();
+    if (txErr) throw new Error(txErr.message);
+
+    await supabaseAdmin
+      .from("teleconsultations")
+      .update({ payment_status: "pending" })
+      .eq("id", tc.id);
+
+    if (tc.patient_id) {
+      await supabaseAdmin.from("notifications").insert({
+        user_id: tc.patient_id,
+        kind: "teleconsultation",
+        title: "Paiement de téléconsultation demandé",
+        body: `Montant: ${tc.price} ${currency}. Méthode: ${data.providerCode}.`,
+        link: `/teleconsultation/${tc.id}`,
+      });
+    }
+
+    return { ok: true, transactionId: txn.id };
+  });
+
+export const markTeleconsultationPaid = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ teleconsultationId: z.string().uuid() }).parse)
+  .handler(async ({ data, context }) => {
+    const { userId } = context;
+    const { data: tc, error: tcErr } = await supabaseAdmin
+      .from("teleconsultations")
+      .select("id, doctor_id, patient_id, price, currency")
+      .eq("id", data.teleconsultationId)
+      .single();
+    if (tcErr || !tc) throw new Error("Introuvable");
+    if (tc.doctor_id !== userId) throw new Error("Non autorisé");
+
+    await supabaseAdmin
+      .from("teleconsultations")
+      .update({ payment_status: "paid" })
+      .eq("id", tc.id);
+
+    await supabaseAdmin
+      .from("payment_transactions")
+      .update({ status: "succeeded" })
+      .eq("teleconsultation_id", tc.id)
+      .eq("status", "pending");
+
+    if (tc.patient_id) {
+      await supabaseAdmin.from("notifications").insert({
+        user_id: tc.patient_id,
+        kind: "teleconsultation",
+        title: "Paiement confirmé",
+        body: `Le règlement de votre téléconsultation a été enregistré.`,
+        link: `/teleconsultation/${tc.id}`,
+      });
+    }
+    return { ok: true };
+  });
+
+export const listTeleconsultationPayments = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ teleconsultationId: z.string().uuid() }).parse)
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: rows, error } = await supabase
+      .from("payment_transactions")
+      .select("id, provider_code, amount_cents, currency, status, created_at")
+      .eq("teleconsultation_id", data.teleconsultationId)
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return { transactions: rows ?? [] };
+  });
+
+// ============ Appointment → TC (Lot 5) ============
+
+export const startTeleconsultationFromAppointment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ appointmentId: z.string().uuid() }).parse)
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+
+    // Reuse existing TC if any
+    const { data: existing } = await supabase
+      .from("teleconsultations")
+      .select("id")
+      .eq("appointment_id", data.appointmentId)
+      .eq("doctor_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (existing) return { teleconsultationId: existing.id, reused: true };
+
+    const { data: appt, error: apptErr } = await supabase
+      .from("appointments")
+      .select("id, patient_id, patient_name, patient_email, requested_at, reason, doctor_id")
+      .eq("id", data.appointmentId)
+      .single();
+    if (apptErr || !appt) throw new Error("Rendez-vous introuvable");
+    if (appt.doctor_id !== userId) throw new Error("Non autorisé");
+
+    let patientId = appt.patient_id;
+    if (!patientId && appt.patient_email) {
+      const { data: uid } = await supabaseAdmin.rpc("find_user_id_by_email", {
+        _email: appt.patient_email,
+      });
+      if (uid) patientId = uid as string;
+    }
+
+    const roomName = `tc-${crypto.randomUUID()}`;
+    const bytes = crypto.getRandomValues(new Uint8Array(8));
+    const shareToken = Array.from(bytes)
+      .map((b) => b.toString(36).padStart(2, "0"))
+      .join("")
+      .slice(0, 10);
+
+    const { data: tc, error } = await supabase
+      .from("teleconsultations")
+      .insert({
+        doctor_id: userId,
+        appointment_id: appt.id,
+        patient_id: patientId,
+        patient_name: appt.patient_name,
+        patient_email: appt.patient_email ?? null,
+        title: appt.reason ?? "Téléconsultation",
+        scheduled_at: appt.requested_at,
+        duration_minutes: 30,
+        waiting_room_enabled: true,
+        share_token: shareToken,
+        room_name: roomName,
+        status: "scheduled",
+      })
+      .select("id")
+      .single();
+    if (error) throw new Error(error.message);
+
+    if (patientId) {
+      await supabaseAdmin.from("notifications").insert({
+        user_id: patientId,
+        kind: "teleconsultation",
+        title: "Téléconsultation programmée",
+        body: `${appt.reason ?? "Rendez-vous"} — ${new Date(appt.requested_at).toLocaleString("fr-FR")}`,
+        link: `/teleconsultation/${tc.id}`,
+      });
+    }
+
+    return { teleconsultationId: tc.id, reused: false };
+  });
