@@ -307,7 +307,7 @@ function TeleconsultationRoom() {
             patientId={detail?.teleconsultation?.patient_id ?? null}
             initialNotes={detail?.teleconsultation?.notes_live ?? ""}
           />
-          <VideoConference chatMessageFormatter={(m) => m} />
+          <VideoConference />
           <RoomAudioRenderer />
         </LiveKitRoom>
       </div>
