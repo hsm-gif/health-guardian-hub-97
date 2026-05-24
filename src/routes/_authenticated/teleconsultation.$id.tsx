@@ -1032,3 +1032,214 @@ function PaymentPanel({
     </Dialog>
   );
 }
+
+// ============ Lot 6 — Real-time subtitles (Web Speech + LiveKit DataChannel) ============
+
+type Caption = { name: string; text: string; ts: number };
+
+function SubtitlesOverlay() {
+  const { localParticipant } = useLocalParticipant();
+  const [enabled, setEnabled] = useState(false);
+  const [captions, setCaptions] = useState<Caption[]>([]);
+  const recRef = useRef<any>(null);
+
+  const { send } = useDataChannel("subtitles", (msg) => {
+    try {
+      const txt = new TextDecoder().decode(msg.payload);
+      const parsed = JSON.parse(txt);
+      if (parsed?.text && parsed?.name) {
+        setCaptions((c) => [
+          ...c.slice(-4),
+          { name: String(parsed.name).slice(0, 60), text: String(parsed.text).slice(0, 240), ts: Date.now() },
+        ]);
+      }
+    } catch {
+      /* ignore */
+    }
+  });
+
+  // Web Speech API recognition
+  useEffect(() => {
+    if (!enabled) return;
+    const SR =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) {
+      toast.error("Sous-titres non supportés par ce navigateur (Chrome/Edge requis)");
+      setEnabled(false);
+      return;
+    }
+    const rec = new SR();
+    recRef.current = rec;
+    rec.continuous = true;
+    rec.interimResults = false;
+    rec.lang = navigator.language || "fr-FR";
+    rec.onresult = (e: any) => {
+      const last = e.results[e.results.length - 1];
+      if (!last?.isFinal) return;
+      const text = String(last[0]?.transcript ?? "").trim();
+      if (!text) return;
+      const myName =
+        localParticipant?.name || localParticipant?.identity?.slice(0, 8) || "Participant";
+      const payload = JSON.stringify({ name: myName, text });
+      try {
+        send?.(new TextEncoder().encode(payload), { reliable: true } as never);
+      } catch {
+        /* ignore send error */
+      }
+      setCaptions((c) => [...c.slice(-4), { name: "Vous", text, ts: Date.now() }]);
+    };
+    rec.onerror = () => {};
+    rec.onend = () => {
+      // Auto-restart while toggle stays on
+      if (enabled) {
+        try {
+          rec.start();
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+    try {
+      rec.start();
+    } catch {
+      /* ignore */
+    }
+    return () => {
+      try {
+        rec.stop();
+      } catch {
+        /* ignore */
+      }
+      recRef.current = null;
+    };
+  }, [enabled, send, localParticipant]);
+
+  // Expire old captions
+  useEffect(() => {
+    const t = setInterval(() => {
+      setCaptions((c) => c.filter((x) => Date.now() - x.ts < 8000));
+    }, 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  return (
+    <>
+      <Button
+        size="sm"
+        variant={enabled ? "default" : "outline"}
+        className="absolute left-4 top-14 z-10"
+        onClick={() => setEnabled((v) => !v)}
+      >
+        <Captions className="h-3 w-3 mr-1" />
+        Sous-titres {enabled ? "ON" : "OFF"}
+      </Button>
+      {captions.length > 0 && (
+        <div className="absolute bottom-24 left-1/2 -translate-x-1/2 z-10 w-[min(90%,720px)] space-y-1 pointer-events-none">
+          {captions.slice(-3).map((c, i) => (
+            <div
+              key={`${c.ts}-${i}`}
+              className="rounded-md bg-background/90 backdrop-blur px-3 py-1.5 text-sm border shadow"
+            >
+              <span className="font-medium mr-2">{c.name}:</span>
+              {c.text}
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+// ============ Lot 6 — Reschedule requests (doctor) ============
+
+function RescheduleRequestsButton({ teleconsultationId }: { teleconsultationId: string }) {
+  const [open, setOpen] = useState(false);
+  const listFn = useServerFn(listRescheduleRequests);
+  const respondFn = useServerFn(respondToRescheduleRequest);
+  const { data, refetch } = useQuery({
+    queryKey: ["tc-reschedule-requests", teleconsultationId],
+    queryFn: () => listFn({ data: { teleconsultationId } }),
+    refetchInterval: 10000,
+  });
+  const items = data?.items ?? [];
+  const pending = items.filter((r: any) => r.status === "pending");
+
+  const handle = async (id: string, accept: boolean) => {
+    try {
+      await respondFn({ data: { requestId: id, accept } });
+      toast.success(accept ? "Créneau accepté" : "Demande refusée");
+      refetch();
+    } catch (e: any) {
+      toast.error(e.message ?? "Erreur");
+    }
+  };
+
+  return (
+    <>
+      <Button
+        size="sm"
+        variant={pending.length > 0 ? "default" : "outline"}
+        onClick={() => setOpen(true)}
+      >
+        <CalendarClock className="h-3 w-3 mr-1" />
+        Replanif.
+        {pending.length > 0 && (
+          <Badge variant="secondary" className="ml-1 h-4 px-1 text-[10px]">
+            {pending.length}
+          </Badge>
+        )}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CalendarClock className="h-4 w-4" /> Demandes de replanification
+            </DialogTitle>
+          </DialogHeader>
+          {items.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-6 text-center">
+              Aucune demande pour le moment.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {items.map((r: any) => (
+                <div
+                  key={r.id}
+                  className="rounded-md border p-3 flex items-start justify-between gap-3"
+                >
+                  <div className="text-sm">
+                    <div className="font-medium">
+                      {new Date(r.proposed_at).toLocaleString("fr-FR")}
+                    </div>
+                    {r.note && (
+                      <div className="text-xs text-muted-foreground mt-1">
+                        {r.note}
+                      </div>
+                    )}
+                    <Badge variant="outline" className="mt-2 text-[10px]">
+                      {r.status}
+                    </Badge>
+                  </div>
+                  {r.status === "pending" && (
+                    <div className="flex gap-2 shrink-0">
+                      <Button size="sm" onClick={() => handle(r.id, true)}>
+                        <CheckCircle2 className="h-3 w-3 mr-1" /> Accepter
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handle(r.id, false)}
+                      >
+                        <X className="h-3 w-3 mr-1" /> Refuser
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
