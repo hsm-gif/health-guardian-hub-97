@@ -80,8 +80,10 @@ function TeleconsultationsPage() {
 
   // Reschedule dialog
   const [reschedId, setReschedId] = useState<string | null>(null);
+  const [reschedMode, setReschedMode] = useState<"doctor" | "patient">("doctor");
   const [reschedDate, setReschedDate] = useState("");
   const [reschedTime, setReschedTime] = useState("");
+  const [reschedNote, setReschedNote] = useState("");
 
   const openCreate = (m: Mode) => {
     setMode(m);
