@@ -1,25 +1,37 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   LiveKitRoom,
   VideoConference,
   RoomAudioRenderer,
-  ControlBar,
+  PreJoin,
+  useLocalParticipant,
+  type LocalUserChoices,
 } from "@livekit/components-react";
+import { Track } from "livekit-client";
 import "@livekit/components-styles";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Copy, Loader2, UserCheck } from "lucide-react";
+import { Camera, Copy, Loader2, Trash2, UserCheck, Images } from "lucide-react";
 import {
   getTeleconsultationToken,
   endTeleconsultation,
   requestJoinTeleconsultation,
   listParticipants,
   admitParticipant,
+  saveSnapshot,
+  listSnapshots,
+  deleteSnapshot,
 } from "@/lib/teleconsultations.functions";
 
 export const Route = createFileRoute("/_authenticated/teleconsultation/$id")({
@@ -32,8 +44,6 @@ function TeleconsultationRoom() {
   const getToken = useServerFn(getTeleconsultationToken);
   const endFn = useServerFn(endTeleconsultation);
   const requestJoin = useServerFn(requestJoinTeleconsultation);
-  const admitFn = useServerFn(admitParticipant);
-  const listFn = useServerFn(listParticipants);
 
   const [token, setToken] = useState<string | null>(null);
   const [wsUrl, setWsUrl] = useState<string | null>(null);
@@ -41,6 +51,7 @@ function TeleconsultationRoom() {
   const [error, setError] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
   const [waiting, setWaiting] = useState(false);
+  const [userChoices, setUserChoices] = useState<LocalUserChoices | null>(null);
 
   const tryConnect = async () => {
     setError(null);
@@ -65,7 +76,6 @@ function TeleconsultationRoom() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  // Poll while waiting in lobby
   useEffect(() => {
     if (!waiting) return;
     const interval = setInterval(() => tryConnect(), 4000);
@@ -77,9 +87,8 @@ function TeleconsultationRoom() {
     setJoining(true);
     try {
       const r = await requestJoin({ data: { teleconsultationId: id } });
-      if (r.admitted) {
-        await tryConnect();
-      } else {
+      if (r.admitted) await tryConnect();
+      else {
         setWaiting(true);
         toast.info("En attente d'admission par le médecin");
       }
@@ -138,9 +147,26 @@ function TeleconsultationRoom() {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
-        <Button onClick={handleRequestJoin} disabled={joining}>
-          Rejoindre la consultation
-        </Button>
+      </div>
+    );
+  }
+
+  // Pre-join screen (cam/mic preview)
+  if (!userChoices) {
+    return (
+      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center gap-4">
+        <h1 className="text-xl font-semibold">Vérifiez votre caméra et micro</h1>
+        <div className="w-full max-w-2xl rounded-lg overflow-hidden border bg-muted/30">
+          <PreJoin
+            defaults={{
+              username: role === "doctor" ? "Médecin" : "Patient",
+              videoEnabled: true,
+              audioEnabled: true,
+            }}
+            onSubmit={(choices) => setUserChoices(choices)}
+            data-lk-theme="default"
+          />
+        </div>
       </div>
     );
   }
@@ -166,78 +192,185 @@ function TeleconsultationRoom() {
         </div>
       </div>
 
-      {role === "doctor" && (
-        <LobbyPanel
-          id={id}
-          listFn={listFn}
-          admitFn={admitFn}
-        />
-      )}
-
-      <div className="flex-1 rounded-lg overflow-hidden border">
+      <div className="flex-1 relative rounded-lg overflow-hidden border">
         <LiveKitRoom
           token={token}
           serverUrl={wsUrl}
           connect
-          video
-          audio
+          video={userChoices.videoEnabled}
+          audio={userChoices.audioEnabled}
           onDisconnected={() => {
             if (role !== "doctor") navigate({ to: "/teleconsultations" });
           }}
           data-lk-theme="default"
           style={{ height: "100%" }}
         >
+          <DoctorTools id={id} role={role} />
           <VideoConference />
           <RoomAudioRenderer />
-          <ControlBar />
         </LiveKitRoom>
       </div>
     </div>
   );
 }
 
-function LobbyPanel({
-  id,
-  listFn,
-  admitFn,
-}: {
-  id: string;
-  listFn: ReturnType<typeof useServerFn<typeof listParticipants>>;
-  admitFn: ReturnType<typeof useServerFn<typeof admitParticipant>>;
-}) {
-  const { data, refetch } = useQuery({
+function DoctorTools({ id, role }: { id: string; role: "doctor" | "patient" }) {
+  const { localParticipant } = useLocalParticipant();
+  const saveFn = useServerFn(saveSnapshot);
+  const listFn = useServerFn(listSnapshots);
+  const deleteFn = useServerFn(deleteSnapshot);
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const [capturing, setCapturing] = useState(false);
+
+  const participantsListFn = useServerFn(listParticipants);
+  const admitFn = useServerFn(admitParticipant);
+
+  const { data: participants, refetch: refetchParticipants } = useQuery({
     queryKey: ["tc-participants", id],
-    queryFn: () => listFn({ data: { teleconsultationId: id } }),
+    queryFn: () => participantsListFn({ data: { teleconsultationId: id } }),
     refetchInterval: 4000,
+    enabled: role === "doctor",
   });
-  const pending = (data?.items ?? []).filter((p: any) => !p.admitted && p.role !== "doctor");
-  if (pending.length === 0) return null;
+  const pending = (participants?.items ?? []).filter(
+    (p: any) => !p.admitted && p.role !== "doctor",
+  );
+
+  const { data: snapshots, refetch: refetchSnapshots } = useQuery({
+    queryKey: ["tc-snapshots", id],
+    queryFn: () => listFn({ data: { teleconsultationId: id } }),
+    enabled: galleryOpen,
+  });
+
+  const handleCapture = async () => {
+    const pub = localParticipant.getTrackPublication(Track.Source.Camera);
+    const track = pub?.videoTrack?.mediaStreamTrack;
+    if (!track) {
+      toast.error("Caméra indisponible");
+      return;
+    }
+    setCapturing(true);
+    try {
+      const stream = new MediaStream([track]);
+      const video = document.createElement("video");
+      video.srcObject = stream;
+      video.muted = true;
+      await video.play();
+      await new Promise((r) => setTimeout(r, 100));
+      const settings = track.getSettings();
+      const w = settings.width ?? video.videoWidth ?? 1280;
+      const h = settings.height ?? video.videoHeight ?? 720;
+      const max = 1280;
+      const scale = Math.min(1, max / Math.max(w, h));
+      const cw = Math.round(w * scale);
+      const ch = Math.round(h * scale);
+      const canvas = document.createElement("canvas");
+      canvas.width = cw;
+      canvas.height = ch;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas error");
+      ctx.drawImage(video, 0, 0, cw, ch);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+      video.pause();
+
+      await saveFn({ data: { teleconsultationId: id, dataUrl } });
+      toast.success("Photo capturée");
+      if (galleryOpen) refetchSnapshots();
+    } catch (e: any) {
+      toast.error(e.message ?? "Erreur capture");
+    } finally {
+      setCapturing(false);
+    }
+  };
+
+  if (role !== "doctor") return null;
+
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm">
-          Salle d'attente ({pending.length})
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-wrap gap-2">
-        {pending.map((p: any) => (
-          <Button
-            key={p.id}
-            size="sm"
-            variant="outline"
-            onClick={async () => {
-              await admitFn({
-                data: { teleconsultationId: id, userId: p.user_id },
-              });
-              toast.success("Admis");
-              refetch();
-            }}
-          >
-            <UserCheck className="h-3 w-3 mr-1" />
-            Admettre {p.user_id.slice(0, 6)}
-          </Button>
-        ))}
-      </CardContent>
-    </Card>
+    <>
+      {pending.length > 0 && (
+        <Card className="m-2">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm">
+              Salle d'attente ({pending.length})
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+            {pending.map((p: any) => (
+              <Button
+                key={p.id}
+                size="sm"
+                variant="outline"
+                onClick={async () => {
+                  await admitFn({
+                    data: { teleconsultationId: id, userId: p.user_id },
+                  });
+                  toast.success("Admis");
+                  refetchParticipants();
+                }}
+              >
+                <UserCheck className="h-3 w-3 mr-1" />
+                Admettre {p.user_id.slice(0, 6)}
+              </Button>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      <div className="absolute right-4 top-20 z-10 flex flex-col gap-2">
+        <Button size="sm" onClick={handleCapture} disabled={capturing}>
+          <Camera className="h-3 w-3 mr-1" />
+          {capturing ? "..." : "Capturer"}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setGalleryOpen(true)}
+        >
+          <Images className="h-3 w-3 mr-1" /> Galerie
+        </Button>
+      </div>
+
+      <Dialog open={galleryOpen} onOpenChange={setGalleryOpen}>
+        <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              Photos de la session ({snapshots?.items.length ?? 0})
+            </DialogTitle>
+          </DialogHeader>
+          {snapshots?.items.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-8 text-center">
+              Aucune photo capturée pour cette session.
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              {snapshots?.items.map((s: any) => (
+                <div key={s.id} className="relative group">
+                  {s.url && (
+                    <img
+                      src={s.url}
+                      alt={s.caption ?? "snapshot"}
+                      className="w-full h-40 object-cover rounded border"
+                    />
+                  )}
+                  <div className="text-xs text-muted-foreground mt-1">
+                    {new Date(s.created_at).toLocaleString("fr-FR")}
+                  </div>
+                  <Button
+                    size="icon"
+                    variant="destructive"
+                    className="absolute top-1 right-1 h-7 w-7 opacity-0 group-hover:opacity-100"
+                    onClick={async () => {
+                      await deleteFn({ data: { snapshotId: s.id } });
+                      refetchSnapshots();
+                    }}
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

@@ -6200,6 +6200,44 @@ export type Database = {
           },
         ]
       }
+      teleconsultation_snapshots: {
+        Row: {
+          caption: string | null
+          created_at: string
+          id: string
+          patient_id: string | null
+          storage_path: string
+          taken_by: string
+          teleconsultation_id: string
+        }
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          id?: string
+          patient_id?: string | null
+          storage_path: string
+          taken_by: string
+          teleconsultation_id: string
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          id?: string
+          patient_id?: string | null
+          storage_path?: string
+          taken_by?: string
+          teleconsultation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teleconsultation_snapshots_teleconsultation_id_fkey"
+            columns: ["teleconsultation_id"]
+            isOneToOne: false
+            referencedRelation: "teleconsultations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       teleconsultations: {
         Row: {
           appointment_id: string | null
