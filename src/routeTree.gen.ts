@@ -35,6 +35,7 @@ import { Route as RTokenRouteImport } from './routes/r.$token'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
+import { Route as JTokenRouteImport } from './routes/j.$token'
 import { Route as DisplaySlugRouteImport } from './routes/display.$slug'
 import { Route as ClinicSlugRouteImport } from './routes/clinic.$slug'
 import { Route as BookDoctorIdRouteImport } from './routes/book.$doctorId'
@@ -120,6 +121,7 @@ import { Route as ApiPublicRfqTokenRouteImport } from './routes/api/public/rfq/$
 import { Route as ApiPublicResultsTokenRouteImport } from './routes/api/public/results/$token'
 import { Route as ApiPublicHooksWaitlistExpireRouteImport } from './routes/api/public/hooks/waitlist-expire'
 import { Route as ApiPublicHooksVerificationsExpiryRouteImport } from './routes/api/public/hooks/verifications-expiry'
+import { Route as ApiPublicHooksTeleconsultationRemindersRouteImport } from './routes/api/public/hooks/teleconsultation-reminders'
 import { Route as ApiPublicHooksSmsRemindersRouteImport } from './routes/api/public/hooks/sms-reminders'
 import { Route as ApiPublicHooksInventoryExpiryScanRouteImport } from './routes/api/public/hooks/inventory-expiry-scan'
 import { Route as ApiPublicHl7IngestRouteImport } from './routes/api/public/hl7/ingest'
@@ -268,6 +270,11 @@ const LegalTermsRoute = LegalTermsRouteImport.update({
 const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
   id: '/legal/privacy',
   path: '/legal/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JTokenRoute = JTokenRouteImport.update({
+  id: '/j/$token',
+  path: '/j/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DisplaySlugRoute = DisplaySlugRouteImport.update({
@@ -739,6 +746,12 @@ const ApiPublicHooksVerificationsExpiryRoute =
     path: '/api/public/hooks/verifications-expiry',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksTeleconsultationRemindersRoute =
+  ApiPublicHooksTeleconsultationRemindersRouteImport.update({
+    id: '/api/public/hooks/teleconsultation-reminders',
+    path: '/api/public/hooks/teleconsultation-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksSmsRemindersRoute =
   ApiPublicHooksSmsRemindersRouteImport.update({
     id: '/api/public/hooks/sms-reminders',
@@ -898,6 +911,7 @@ export interface FileRoutesByFullPath {
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
+  '/j/$token': typeof JTokenRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/p/$slug': typeof PSlugRoute
@@ -972,6 +986,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
   '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
+  '/api/public/hooks/teleconsultation-reminders': typeof ApiPublicHooksTeleconsultationRemindersRoute
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
   '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
@@ -1030,6 +1045,7 @@ export interface FileRoutesByTo {
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
+  '/j/$token': typeof JTokenRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/p/$slug': typeof PSlugRoute
@@ -1104,6 +1120,7 @@ export interface FileRoutesByTo {
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
   '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
+  '/api/public/hooks/teleconsultation-reminders': typeof ApiPublicHooksTeleconsultationRemindersRoute
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
   '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
@@ -1164,6 +1181,7 @@ export interface FileRoutesById {
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
+  '/j/$token': typeof JTokenRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/p/$slug': typeof PSlugRoute
@@ -1238,6 +1256,7 @@ export interface FileRoutesById {
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
   '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
+  '/api/public/hooks/teleconsultation-reminders': typeof ApiPublicHooksTeleconsultationRemindersRoute
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
   '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
@@ -1298,6 +1317,7 @@ export interface FileRouteTypes {
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
+    | '/j/$token'
     | '/legal/privacy'
     | '/legal/terms'
     | '/p/$slug'
@@ -1372,6 +1392,7 @@ export interface FileRouteTypes {
     | '/api/public/hl7/ingest'
     | '/api/public/hooks/inventory-expiry-scan'
     | '/api/public/hooks/sms-reminders'
+    | '/api/public/hooks/teleconsultation-reminders'
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/hooks/waitlist-expire'
     | '/api/public/results/$token'
@@ -1430,6 +1451,7 @@ export interface FileRouteTypes {
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
+    | '/j/$token'
     | '/legal/privacy'
     | '/legal/terms'
     | '/p/$slug'
@@ -1504,6 +1526,7 @@ export interface FileRouteTypes {
     | '/api/public/hl7/ingest'
     | '/api/public/hooks/inventory-expiry-scan'
     | '/api/public/hooks/sms-reminders'
+    | '/api/public/hooks/teleconsultation-reminders'
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/hooks/waitlist-expire'
     | '/api/public/results/$token'
@@ -1563,6 +1586,7 @@ export interface FileRouteTypes {
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
+    | '/j/$token'
     | '/legal/privacy'
     | '/legal/terms'
     | '/p/$slug'
@@ -1637,6 +1661,7 @@ export interface FileRouteTypes {
     | '/api/public/hl7/ingest'
     | '/api/public/hooks/inventory-expiry-scan'
     | '/api/public/hooks/sms-reminders'
+    | '/api/public/hooks/teleconsultation-reminders'
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/hooks/waitlist-expire'
     | '/api/public/results/$token'
@@ -1677,6 +1702,7 @@ export interface RootRouteChildren {
   BookDoctorIdRoute: typeof BookDoctorIdRoute
   ClinicSlugRoute: typeof ClinicSlugRoute
   DisplaySlugRoute: typeof DisplaySlugRoute
+  JTokenRoute: typeof JTokenRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalTermsRoute: typeof LegalTermsRoute
   PSlugRoute: typeof PSlugRoute
@@ -1689,6 +1715,7 @@ export interface RootRouteChildren {
   ApiPublicHl7IngestRoute: typeof ApiPublicHl7IngestRoute
   ApiPublicHooksInventoryExpiryScanRoute: typeof ApiPublicHooksInventoryExpiryScanRoute
   ApiPublicHooksSmsRemindersRoute: typeof ApiPublicHooksSmsRemindersRoute
+  ApiPublicHooksTeleconsultationRemindersRoute: typeof ApiPublicHooksTeleconsultationRemindersRoute
   ApiPublicHooksVerificationsExpiryRoute: typeof ApiPublicHooksVerificationsExpiryRoute
   ApiPublicHooksWaitlistExpireRoute: typeof ApiPublicHooksWaitlistExpireRoute
   ApiPublicResultsTokenRoute: typeof ApiPublicResultsTokenRouteWithChildren
@@ -1887,6 +1914,13 @@ declare module '@tanstack/react-router' {
       path: '/legal/privacy'
       fullPath: '/legal/privacy'
       preLoaderRoute: typeof LegalPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/j/$token': {
+      id: '/j/$token'
+      path: '/j/$token'
+      fullPath: '/j/$token'
+      preLoaderRoute: typeof JTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/display/$slug': {
@@ -2484,6 +2518,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksVerificationsExpiryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/teleconsultation-reminders': {
+      id: '/api/public/hooks/teleconsultation-reminders'
+      path: '/api/public/hooks/teleconsultation-reminders'
+      fullPath: '/api/public/hooks/teleconsultation-reminders'
+      preLoaderRoute: typeof ApiPublicHooksTeleconsultationRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/sms-reminders': {
       id: '/api/public/hooks/sms-reminders'
       path: '/api/public/hooks/sms-reminders'
@@ -2878,6 +2919,7 @@ const rootRouteChildren: RootRouteChildren = {
   BookDoctorIdRoute: BookDoctorIdRoute,
   ClinicSlugRoute: ClinicSlugRoute,
   DisplaySlugRoute: DisplaySlugRoute,
+  JTokenRoute: JTokenRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalTermsRoute: LegalTermsRoute,
   PSlugRoute: PSlugRoute,
@@ -2891,6 +2933,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksInventoryExpiryScanRoute:
     ApiPublicHooksInventoryExpiryScanRoute,
   ApiPublicHooksSmsRemindersRoute: ApiPublicHooksSmsRemindersRoute,
+  ApiPublicHooksTeleconsultationRemindersRoute:
+    ApiPublicHooksTeleconsultationRemindersRoute,
   ApiPublicHooksVerificationsExpiryRoute:
     ApiPublicHooksVerificationsExpiryRoute,
   ApiPublicHooksWaitlistExpireRoute: ApiPublicHooksWaitlistExpireRoute,
