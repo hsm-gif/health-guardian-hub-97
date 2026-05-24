@@ -354,6 +354,7 @@ function DoctorTools({
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [paymentOpen, setPaymentOpen] = useState(false);
   const [notes, setNotes] = useState(initialNotes);
   const [capturing, setCapturing] = useState(false);
   const notesTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
