@@ -786,3 +786,234 @@ function GuestInvitePanel({
     </Dialog>
   );
 }
+
+function PaymentPanel({
+  teleconsultationId,
+  open,
+  onOpenChange,
+}: {
+  teleconsultationId: string;
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+}) {
+  const detailFn = useServerFn(getTeleconsultationDetail);
+  const setPriceFn = useServerFn(setTeleconsultationPrice);
+  const requestPayFn = useServerFn(requestTeleconsultationPayment);
+  const markPaidFn = useServerFn(markTeleconsultationPaid);
+  const listPayFn = useServerFn(listTeleconsultationPayments);
+
+  const { data: detail, refetch: refetchDetail } = useQuery({
+    queryKey: ["tc-detail-pay", teleconsultationId],
+    queryFn: () => detailFn({ data: { teleconsultationId } }),
+    enabled: open,
+  });
+  const { data: txData, refetch: refetchTx } = useQuery({
+    queryKey: ["tc-payments", teleconsultationId],
+    queryFn: () => listPayFn({ data: { teleconsultationId } }),
+    enabled: open,
+  });
+
+  const tc = detail?.teleconsultation as
+    | { price: number | null; currency: string | null; payment_status: string | null }
+    | undefined;
+  const transactions = (txData?.transactions ?? []) as Array<{
+    id: string;
+    provider_code: string;
+    amount_cents: number;
+    currency: string;
+    status: string;
+    created_at: string;
+  }>;
+
+  const [price, setPrice] = useState<string>("");
+  const [currency, setCurrency] = useState<string>("DZD");
+  const [provider, setProvider] = useState<"satim_cib" | "edahabia" | "stripe">("satim_cib");
+  const [saving, setSaving] = useState(false);
+  const [requesting, setRequesting] = useState(false);
+
+  useEffect(() => {
+    if (tc) {
+      setPrice(tc.price ? String(tc.price) : "");
+      if (tc.currency) setCurrency(tc.currency);
+    }
+  }, [tc]);
+
+  const saveSetPrice = async () => {
+    const p = Number(price);
+    if (!Number.isFinite(p) || p < 0) {
+      toast.error("Tarif invalide");
+      return;
+    }
+    setSaving(true);
+    try {
+      await setPriceFn({
+        data: { teleconsultationId, price: p, currency: currency.toUpperCase() },
+      });
+      toast.success("Tarif enregistré");
+      refetchDetail();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const requestPay = async () => {
+    setRequesting(true);
+    try {
+      await requestPayFn({
+        data: { teleconsultationId, providerCode: provider },
+      });
+      toast.success("Demande de paiement envoyée");
+      refetchDetail();
+      refetchTx();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setRequesting(false);
+    }
+  };
+
+  const markPaid = async () => {
+    try {
+      await markPaidFn({ data: { teleconsultationId } });
+      toast.success("Paiement confirmé");
+      refetchDetail();
+      refetchTx();
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  const statusBadge = (s: string | null) => {
+    if (s === "paid") return <Badge className="bg-green-600 hover:bg-green-600">Payé</Badge>;
+    if (s === "pending") return <Badge variant="secondary">En attente</Badge>;
+    if (s === "failed") return <Badge variant="destructive">Échec</Badge>;
+    return <Badge variant="outline">Non défini</Badge>;
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-xl">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Wallet className="h-4 w-4" /> Paiement de la téléconsultation
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="flex items-center gap-2 text-sm">
+          <span className="text-muted-foreground">Statut :</span>
+          {statusBadge(tc?.payment_status ?? null)}
+          {tc?.price ? (
+            <span className="ml-auto font-medium">
+              {tc.price} {tc.currency ?? "DZD"}
+            </span>
+          ) : null}
+        </div>
+
+        <div className="space-y-3 border-y py-4">
+          <div className="grid grid-cols-3 gap-3">
+            <div className="col-span-2 space-y-2">
+              <Label htmlFor="tc-price">Tarif</Label>
+              <Input
+                id="tc-price"
+                type="number"
+                min={0}
+                step="0.01"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                placeholder="0.00"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="tc-cur">Devise</Label>
+              <Select value={currency} onValueChange={setCurrency}>
+                <SelectTrigger id="tc-cur">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="DZD">DZD</SelectItem>
+                  <SelectItem value="EUR">EUR</SelectItem>
+                  <SelectItem value="USD">USD</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <Button onClick={saveSetPrice} disabled={saving} variant="outline" className="w-full">
+            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Enregistrer le tarif
+          </Button>
+        </div>
+
+        <div className="space-y-3">
+          <div className="grid grid-cols-3 gap-3">
+            <div className="col-span-2 space-y-2">
+              <Label>Méthode de paiement</Label>
+              <Select value={provider} onValueChange={(v) => setProvider(v as typeof provider)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="satim_cib">SATIM — Carte CIB</SelectItem>
+                  <SelectItem value="edahabia">Edahabia</SelectItem>
+                  <SelectItem value="stripe">Stripe (international)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-end">
+              <Button
+                onClick={requestPay}
+                disabled={requesting || !tc?.price}
+                className="w-full"
+              >
+                {requesting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Demander
+              </Button>
+            </div>
+          </div>
+          <Button
+            onClick={markPaid}
+            variant="outline"
+            className="w-full"
+            disabled={tc?.payment_status === "paid"}
+          >
+            <CheckCircle2 className="mr-2 h-4 w-4" />
+            Marquer comme payé
+          </Button>
+        </div>
+
+        {transactions.length > 0 && (
+          <div className="space-y-2 max-h-48 overflow-y-auto border-t pt-3">
+            <p className="text-xs font-medium text-muted-foreground">Transactions</p>
+            {transactions.map((t) => (
+              <div
+                key={t.id}
+                className="flex items-center justify-between rounded-md border p-2 text-xs"
+              >
+                <div>
+                  <div className="font-medium">
+                    {(t.amount_cents / 100).toFixed(2)} {t.currency}
+                  </div>
+                  <div className="text-muted-foreground">
+                    {t.provider_code} · {new Date(t.created_at).toLocaleString("fr-FR")}
+                  </div>
+                </div>
+                <Badge
+                  variant={
+                    t.status === "succeeded"
+                      ? "default"
+                      : t.status === "pending"
+                        ? "secondary"
+                        : "destructive"
+                  }
+                >
+                  {t.status}
+                </Badge>
+              </div>
+            ))}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
