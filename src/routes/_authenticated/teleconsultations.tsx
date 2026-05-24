@@ -524,13 +524,14 @@ function TcList({
               <Button size="sm" variant="outline" onClick={() => onCopy(tc)}>
                 <Copy className="h-3 w-3 mr-1" /> Lien
               </Button>
-              {isDoctor && onReschedule && tc.status === "scheduled" && (
+              {onReschedule && tc.status === "scheduled" && (
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => onReschedule(tc.id)}
                 >
-                  <CalendarIcon className="h-3 w-3 mr-1" /> Reprogrammer
+                  <CalendarIcon className="h-3 w-3 mr-1" />
+                  {isDoctor ? "Reprogrammer" : "Autre créneau"}
                 </Button>
               )}
               {isDoctor && onCancel && tc.status !== "ended" && tc.status !== "cancelled" && (
