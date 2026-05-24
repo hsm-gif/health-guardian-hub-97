@@ -1,0 +1,9 @@
+
+ALTER TABLE public.teleconsultations
+  ADD COLUMN IF NOT EXISTS notes_live TEXT,
+  ADD COLUMN IF NOT EXISTS consent_given_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS recording_url TEXT,
+  ADD COLUMN IF NOT EXISTS recording_started_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS price NUMERIC(10,2),
+  ADD COLUMN IF NOT EXISTS currency TEXT DEFAULT 'DZD',
+  ADD COLUMN IF NOT EXISTS payment_status TEXT DEFAULT 'none';
