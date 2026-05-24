@@ -6257,6 +6257,50 @@ export type Database = {
           },
         ]
       }
+      teleconsultation_reschedule_requests: {
+        Row: {
+          created_at: string
+          id: string
+          note: string | null
+          patient_id: string
+          proposed_at: string
+          responded_at: string | null
+          responded_by: string | null
+          status: string
+          teleconsultation_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          note?: string | null
+          patient_id: string
+          proposed_at: string
+          responded_at?: string | null
+          responded_by?: string | null
+          status?: string
+          teleconsultation_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          note?: string | null
+          patient_id?: string
+          proposed_at?: string
+          responded_at?: string | null
+          responded_by?: string | null
+          status?: string
+          teleconsultation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teleconsultation_reschedule_requests_teleconsultation_id_fkey"
+            columns: ["teleconsultation_id"]
+            isOneToOne: false
+            referencedRelation: "teleconsultations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       teleconsultation_snapshots: {
         Row: {
           caption: string | null
