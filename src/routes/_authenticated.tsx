@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
+import { IdleLogoutGuard } from "@/components/IdleLogoutGuard";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -253,6 +254,7 @@ function AuthLayout() {
   return (
     <div className="min-h-screen">
       <AppHeader />
+      <IdleLogoutGuard />
       <main className="container mx-auto px-4 py-6">
         <Outlet />
       </main>
