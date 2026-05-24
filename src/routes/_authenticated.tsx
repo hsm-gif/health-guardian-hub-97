@@ -7,6 +7,7 @@ import {
 import { useEffect, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { IdleLogoutGuard } from "@/components/IdleLogoutGuard";
+import { TrialBanner } from "@/components/TrialBanner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -88,6 +89,7 @@ function AuthLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [verificationStatus, setVerificationStatus] = useState<string | null>(null);
+  const [accountStatus, setAccountStatus] = useState<string | null>(null);
   const [mfaState, setMfaState] = useState<"loading" | "ok" | "needs_challenge" | "needs_enrollment">("loading");
 
   const isPro = isDoctor || isClinicAdmin || isLab || isSupplier || isPlatformAdmin;
@@ -95,14 +97,18 @@ function AuthLayout() {
   useEffect(() => {
     if (!user) {
       setVerificationStatus(null);
+      setAccountStatus(null);
       return;
     }
     supabase
       .from("profiles")
-      .select("verification_status")
+      .select("verification_status, account_status")
       .eq("id", user.id)
       .maybeSingle()
-      .then(({ data }) => setVerificationStatus(data?.verification_status ?? "unverified"));
+      .then(({ data }) => {
+        setVerificationStatus(data?.verification_status ?? "unverified");
+        setAccountStatus((data as { account_status?: string } | null)?.account_status ?? "active");
+      });
   }, [user]);
 
   useEffect(() => {
@@ -127,6 +133,17 @@ function AuthLayout() {
     if (loading) return;
     if (!user) {
       navigate({ to: "/login" });
+      return;
+    }
+
+    // Compte gelé (essai expiré) — bloquer toutes les pages sauf la page de gel
+    if (
+      isPro &&
+      accountStatus === "frozen" &&
+      pathname !== "/account/frozen" &&
+      pathname !== "/contact"
+    ) {
+      navigate({ to: "/account/frozen" });
       return;
     }
 
@@ -240,6 +257,7 @@ function AuthLayout() {
     pathname,
     navigate,
     verificationStatus,
+    accountStatus,
     mfaState,
     isPro,
   ]);
@@ -255,6 +273,7 @@ function AuthLayout() {
   return (
     <div className="min-h-screen">
       <AppHeader />
+      <TrialBanner />
       <IdleLogoutGuard />
       <main className="container mx-auto px-4 py-6">
         <Outlet />

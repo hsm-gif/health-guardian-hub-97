@@ -39,6 +39,7 @@ import { Route as DisplaySlugRouteImport } from './routes/display.$slug'
 import { Route as ClinicSlugRouteImport } from './routes/clinic.$slug'
 import { Route as BookDoctorIdRouteImport } from './routes/book.$doctorId'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as AccountFrozenRouteImport } from './routes/account.frozen'
 import { Route as AuthenticatedWishlistRouteImport } from './routes/_authenticated/wishlist'
 import { Route as AuthenticatedVerificationRouteImport } from './routes/_authenticated/verification'
 import { Route as AuthenticatedTeleconsultationsRouteImport } from './routes/_authenticated/teleconsultations'
@@ -287,6 +288,11 @@ const BookDoctorIdRoute = BookDoctorIdRouteImport.update({
 const BlogSlugRoute = BlogSlugRouteImport.update({
   id: '/blog/$slug',
   path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountFrozenRoute = AccountFrozenRouteImport.update({
+  id: '/account/frozen',
+  path: '/account/frozen',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedWishlistRoute = AuthenticatedWishlistRouteImport.update({
@@ -887,6 +893,7 @@ export interface FileRoutesByFullPath {
   '/teleconsultations': typeof AuthenticatedTeleconsultationsRoute
   '/verification': typeof AuthenticatedVerificationRoute
   '/wishlist': typeof AuthenticatedWishlistRoute
+  '/account/frozen': typeof AccountFrozenRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
@@ -1018,6 +1025,7 @@ export interface FileRoutesByTo {
   '/teleconsultations': typeof AuthenticatedTeleconsultationsRoute
   '/verification': typeof AuthenticatedVerificationRoute
   '/wishlist': typeof AuthenticatedWishlistRoute
+  '/account/frozen': typeof AccountFrozenRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
@@ -1151,6 +1159,7 @@ export interface FileRoutesById {
   '/_authenticated/teleconsultations': typeof AuthenticatedTeleconsultationsRoute
   '/_authenticated/verification': typeof AuthenticatedVerificationRoute
   '/_authenticated/wishlist': typeof AuthenticatedWishlistRoute
+  '/account/frozen': typeof AccountFrozenRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
@@ -1284,6 +1293,7 @@ export interface FileRouteTypes {
     | '/teleconsultations'
     | '/verification'
     | '/wishlist'
+    | '/account/frozen'
     | '/blog/$slug'
     | '/book/$doctorId'
     | '/clinic/$slug'
@@ -1415,6 +1425,7 @@ export interface FileRouteTypes {
     | '/teleconsultations'
     | '/verification'
     | '/wishlist'
+    | '/account/frozen'
     | '/blog/$slug'
     | '/book/$doctorId'
     | '/clinic/$slug'
@@ -1547,6 +1558,7 @@ export interface FileRouteTypes {
     | '/_authenticated/teleconsultations'
     | '/_authenticated/verification'
     | '/_authenticated/wishlist'
+    | '/account/frozen'
     | '/blog/$slug'
     | '/book/$doctorId'
     | '/clinic/$slug'
@@ -1660,6 +1672,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SupplierSignupRoute: typeof SupplierSignupRoute
+  AccountFrozenRoute: typeof AccountFrozenRoute
   BlogSlugRoute: typeof BlogSlugRoute
   BookDoctorIdRoute: typeof BookDoctorIdRoute
   ClinicSlugRoute: typeof ClinicSlugRoute
@@ -1902,6 +1915,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/$slug'
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/frozen': {
+      id: '/account/frozen'
+      path: '/account/frozen'
+      fullPath: '/account/frozen'
+      preLoaderRoute: typeof AccountFrozenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/wishlist': {
@@ -2853,6 +2873,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SupplierSignupRoute: SupplierSignupRoute,
+  AccountFrozenRoute: AccountFrozenRoute,
   BlogSlugRoute: BlogSlugRoute,
   BookDoctorIdRoute: BookDoctorIdRoute,
   ClinicSlugRoute: ClinicSlugRoute,
