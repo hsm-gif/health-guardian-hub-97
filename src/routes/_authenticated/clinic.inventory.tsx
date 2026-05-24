@@ -399,15 +399,35 @@ function ClinicInventoryPage() {
             </div>
             <div>
               <Label>Catégorie</Label>
-              <Input value={editing.category ?? ""} onChange={(e) => setEditing({ ...editing, category: e.target.value })} />
+              <SmartCombobox
+                value={editing.category ?? ""}
+                onChange={(v) => setEditing({ ...editing, category: v })}
+                options={categories.map((c) => ({ value: c }))}
+                placeholder="Choisir / ajouter..."
+                searchPlaceholder="Rechercher une catégorie..."
+                createLabel="Ajouter la catégorie"
+              />
             </div>
             <div>
               <Label>Unité</Label>
-              <Input value={editing.unit ?? ""} onChange={(e) => setEditing({ ...editing, unit: e.target.value })} placeholder="boîte, blister, mg…" />
+              <SmartCombobox
+                value={editing.unit ?? ""}
+                onChange={(v) => setEditing({ ...editing, unit: v })}
+                options={units.map((u) => ({ value: u }))}
+                placeholder="boîte, blister, mg…"
+                searchPlaceholder="Rechercher une unité..."
+                createLabel="Ajouter l'unité"
+              />
             </div>
             <div>
               <Label>Devise</Label>
-              <Input value={editing.currency ?? "DZD"} onChange={(e) => setEditing({ ...editing, currency: e.target.value })} />
+              <SmartCombobox
+                value={editing.currency ?? "DZD"}
+                onChange={(v) => setEditing({ ...editing, currency: v })}
+                options={CURRENCY_OPTIONS.map((c) => ({ value: c }))}
+                allowFreeText={false}
+                placeholder="DZD"
+              />
             </div>
             <div>
               <Label>Quantité</Label>
