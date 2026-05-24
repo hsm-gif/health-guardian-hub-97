@@ -36,6 +36,8 @@ import {
   User as UserIcon,
   ShieldCheck,
   UserPlus,
+  Wallet,
+  CheckCircle2,
   X,
 } from "lucide-react";
 import {
