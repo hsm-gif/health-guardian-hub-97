@@ -502,6 +502,13 @@ function DoctorTools({
         >
           <UserPlus className="h-3 w-3 mr-1" /> Inviter
         </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setPaymentOpen(true)}
+        >
+          <Wallet className="h-3 w-3 mr-1" /> Paiement
+        </Button>
         {patientId && (
           <Button size="sm" variant="outline" asChild>
             <Link to="/patients/$id" params={{ id: patientId }} target="_blank">
@@ -516,6 +523,13 @@ function DoctorTools({
         open={inviteOpen}
         onOpenChange={setInviteOpen}
       />
+
+      <PaymentPanel
+        teleconsultationId={id}
+        open={paymentOpen}
+        onOpenChange={setPaymentOpen}
+      />
+
 
       {/* Notes panel */}
       <Dialog open={notesOpen} onOpenChange={setNotesOpen}>
