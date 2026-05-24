@@ -89,6 +89,7 @@ function AuthLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [verificationStatus, setVerificationStatus] = useState<string | null>(null);
+  const [accountStatus, setAccountStatus] = useState<string | null>(null);
   const [mfaState, setMfaState] = useState<"loading" | "ok" | "needs_challenge" | "needs_enrollment">("loading");
 
   const isPro = isDoctor || isClinicAdmin || isLab || isSupplier || isPlatformAdmin;
@@ -96,14 +97,18 @@ function AuthLayout() {
   useEffect(() => {
     if (!user) {
       setVerificationStatus(null);
+      setAccountStatus(null);
       return;
     }
     supabase
       .from("profiles")
-      .select("verification_status")
+      .select("verification_status, account_status")
       .eq("id", user.id)
       .maybeSingle()
-      .then(({ data }) => setVerificationStatus(data?.verification_status ?? "unverified"));
+      .then(({ data }) => {
+        setVerificationStatus(data?.verification_status ?? "unverified");
+        setAccountStatus((data as { account_status?: string } | null)?.account_status ?? "active");
+      });
   }, [user]);
 
   useEffect(() => {
