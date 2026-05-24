@@ -257,6 +257,7 @@ function AuthLayout() {
     pathname,
     navigate,
     verificationStatus,
+    accountStatus,
     mfaState,
     isPro,
   ]);
@@ -272,6 +273,7 @@ function AuthLayout() {
   return (
     <div className="min-h-screen">
       <AppHeader />
+      <TrialBanner />
       <IdleLogoutGuard />
       <main className="container mx-auto px-4 py-6">
         <Outlet />
