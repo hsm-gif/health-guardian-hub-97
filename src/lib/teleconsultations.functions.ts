@@ -359,3 +359,107 @@ export const listMyTeleconsultations = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { items: data ?? [] };
   });
+
+// ===== Snapshots =====
+const SNAPSHOT_BUCKET = "teleconsultation-snapshots";
+
+export const saveSnapshot = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    z.object({
+      teleconsultationId: z.string().uuid(),
+      dataUrl: z.string().max(8_000_000), // ~6MB jpeg b64
+      caption: z.string().max(500).optional(),
+    }).parse,
+  )
+  .handler(async ({ data, context }) => {
+    const { userId } = context;
+    const { data: tc, error: tcErr } = await supabaseAdmin
+      .from("teleconsultations")
+      .select("id,doctor_id,patient_id")
+      .eq("id", data.teleconsultationId)
+      .single();
+    if (tcErr || !tc) throw new Error("Téléconsultation introuvable");
+    if (tc.doctor_id !== userId) throw new Error("Seul le médecin peut capturer");
+
+    const match = data.dataUrl.match(/^data:image\/(\w+);base64,(.+)$/);
+    if (!match) throw new Error("Format image invalide");
+    const ext = match[1] === "jpeg" ? "jpg" : match[1];
+    const bytes = Buffer.from(match[2], "base64");
+    const path = `${tc.id}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+
+    const { error: upErr } = await supabaseAdmin.storage
+      .from(SNAPSHOT_BUCKET)
+      .upload(path, bytes, {
+        contentType: `image/${match[1]}`,
+        upsert: false,
+      });
+    if (upErr) throw new Error(upErr.message);
+
+    const { data: row, error: insErr } = await supabaseAdmin
+      .from("teleconsultation_snapshots")
+      .insert({
+        teleconsultation_id: tc.id,
+        taken_by: userId,
+        patient_id: tc.patient_id,
+        storage_path: path,
+        caption: data.caption ?? null,
+      })
+      .select()
+      .single();
+    if (insErr) {
+      await supabaseAdmin.storage.from(SNAPSHOT_BUCKET).remove([path]);
+      throw new Error(insErr.message);
+    }
+    return { snapshot: row };
+  });
+
+export const listSnapshots = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ teleconsultationId: z.string().uuid() }).parse)
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: rows, error } = await supabase
+      .from("teleconsultation_snapshots")
+      .select("*")
+      .eq("teleconsultation_id", data.teleconsultationId)
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    const items = await Promise.all(
+      (rows ?? []).map(async (r) => {
+        const { data: signed } = await supabaseAdmin.storage
+          .from(SNAPSHOT_BUCKET)
+          .createSignedUrl(r.storage_path, 3600);
+        return { ...r, url: signed?.signedUrl ?? null };
+      }),
+    );
+    return { items };
+  });
+
+export const deleteSnapshot = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ snapshotId: z.string().uuid() }).parse)
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: row, error } = await supabase
+      .from("teleconsultation_snapshots")
+      .select("id,storage_path,teleconsultation_id")
+      .eq("id", data.snapshotId)
+      .single();
+    if (error || !row) throw new Error("Introuvable");
+
+    // verify doctor
+    const { data: tc } = await supabaseAdmin
+      .from("teleconsultations")
+      .select("doctor_id")
+      .eq("id", row.teleconsultation_id)
+      .single();
+    if (!tc || tc.doctor_id !== userId) throw new Error("Non autorisé");
+
+    await supabaseAdmin.storage.from(SNAPSHOT_BUCKET).remove([row.storage_path]);
+    await supabaseAdmin
+      .from("teleconsultation_snapshots")
+      .delete()
+      .eq("id", data.snapshotId);
+    return { ok: true };
+  });
