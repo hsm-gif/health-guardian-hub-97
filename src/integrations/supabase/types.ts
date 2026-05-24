@@ -3905,6 +3905,7 @@ export type Database = {
       profiles: {
         Row: {
           accept_messages: boolean
+          account_status: Database["public"]["Enums"]["account_status_t"]
           avatar_url: string | null
           bio: string | null
           certifications: string[]
@@ -3930,6 +3931,8 @@ export type Database = {
           services: string[]
           specialties: string[]
           specialty: string | null
+          trial_ends_at: string | null
+          trial_started_at: string | null
           updated_at: string
           verification_status: string
           verified_at: string | null
@@ -3939,6 +3942,7 @@ export type Database = {
         }
         Insert: {
           accept_messages?: boolean
+          account_status?: Database["public"]["Enums"]["account_status_t"]
           avatar_url?: string | null
           bio?: string | null
           certifications?: string[]
@@ -3964,6 +3968,8 @@ export type Database = {
           services?: string[]
           specialties?: string[]
           specialty?: string | null
+          trial_ends_at?: string | null
+          trial_started_at?: string | null
           updated_at?: string
           verification_status?: string
           verified_at?: string | null
@@ -3973,6 +3979,7 @@ export type Database = {
         }
         Update: {
           accept_messages?: boolean
+          account_status?: Database["public"]["Enums"]["account_status_t"]
           avatar_url?: string | null
           bio?: string | null
           certifications?: string[]
@@ -3998,6 +4005,8 @@ export type Database = {
           services?: string[]
           specialties?: string[]
           specialty?: string | null
+          trial_ends_at?: string | null
+          trial_started_at?: string | null
           updated_at?: string
           verification_status?: string
           verified_at?: string | null
@@ -7040,6 +7049,7 @@ export type Database = {
         Args: { _entry_id: string }
         Returns: number
       }
+      freeze_expired_trials: { Args: never; Returns: number }
       generate_inventory_alerts: { Args: never; Returns: number }
       generate_rfq_number: { Args: never; Returns: string }
       has_role: {
@@ -7134,6 +7144,7 @@ export type Database = {
       }
     }
     Enums: {
+      account_status_t: "trialing" | "active" | "frozen"
       accounting_export_format:
         | "sage_pnm"
         | "ciel_ximport"
@@ -7301,6 +7312,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      account_status_t: ["trialing", "active", "frozen"],
       accounting_export_format: [
         "sage_pnm",
         "ciel_ximport",
