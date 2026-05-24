@@ -66,6 +66,8 @@ const normalizePhone = (p: string | null | undefined) =>
 function AppointmentsPage() {
   const { t } = useI18n();
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const startTcFn = useServerFn(startTeleconsultationFromAppointment);
   const [items, setItems] = useState<Appointment[]>([]);
   const [patients, setPatients] = useState<PatientLite[]>([]);
   const [enrichments, setEnrichments] = useState<Record<string, Enrichment>>({});
@@ -73,6 +75,20 @@ function AppointmentsPage() {
   const [tab, setTab] = useState("upcoming");
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [startingTc, setStartingTc] = useState<string | null>(null);
+
+  const startTc = async (apptId: string) => {
+    setStartingTc(apptId);
+    try {
+      const r = await startTcFn({ data: { appointmentId: apptId } });
+      toast.success(r.reused ? "Téléconsultation rouverte" : "Téléconsultation créée");
+      navigate({ to: "/teleconsultation/$id", params: { id: r.teleconsultationId } });
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setStartingTc(null);
+    }
+  };
 
   const load = async () => {
     if (!user) return;
