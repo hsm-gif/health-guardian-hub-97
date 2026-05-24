@@ -35,6 +35,8 @@ import {
   StickyNote,
   User as UserIcon,
   ShieldCheck,
+  UserPlus,
+  X,
 } from "lucide-react";
 import {
   getTeleconsultationToken,
@@ -48,7 +50,19 @@ import {
   saveTeleconsultationNotes,
   getTeleconsultationDetail,
   acceptTeleconsultationConsent,
+  createGuestInvite,
+  listGuestInvites,
+  revokeGuestInvite,
 } from "@/lib/teleconsultations.functions";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/_authenticated/teleconsultation/$id")({
   component: TeleconsultationRoom,
@@ -333,6 +347,7 @@ function DoctorTools({
   const saveNotesFn = useServerFn(saveTeleconsultationNotes);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
   const [notes, setNotes] = useState(initialNotes);
   const [capturing, setCapturing] = useState(false);
   const notesTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -473,6 +488,13 @@ function DoctorTools({
         >
           <StickyNote className="h-3 w-3 mr-1" /> Notes
         </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setInviteOpen(true)}
+        >
+          <UserPlus className="h-3 w-3 mr-1" /> Inviter
+        </Button>
         {patientId && (
           <Button size="sm" variant="outline" asChild>
             <Link to="/patients/$id" params={{ id: patientId }} target="_blank">
@@ -481,6 +503,12 @@ function DoctorTools({
           </Button>
         )}
       </div>
+
+      <GuestInvitePanel
+        teleconsultationId={id}
+        open={inviteOpen}
+        onOpenChange={setInviteOpen}
+      />
 
       {/* Notes panel */}
       <Dialog open={notesOpen} onOpenChange={setNotesOpen}>

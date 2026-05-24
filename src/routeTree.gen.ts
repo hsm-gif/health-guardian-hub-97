@@ -36,6 +36,7 @@ import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as JTokenRouteImport } from './routes/j.$token'
+import { Route as GTokenRouteImport } from './routes/g.$token'
 import { Route as DisplaySlugRouteImport } from './routes/display.$slug'
 import { Route as ClinicSlugRouteImport } from './routes/clinic.$slug'
 import { Route as BookDoctorIdRouteImport } from './routes/book.$doctorId'
@@ -276,6 +277,11 @@ const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
 const JTokenRoute = JTokenRouteImport.update({
   id: '/j/$token',
   path: '/j/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GTokenRoute = GTokenRouteImport.update({
+  id: '/g/$token',
+  path: '/g/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DisplaySlugRoute = DisplaySlugRouteImport.update({
@@ -918,6 +924,7 @@ export interface FileRoutesByFullPath {
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
+  '/g/$token': typeof GTokenRoute
   '/j/$token': typeof JTokenRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
@@ -1053,6 +1060,7 @@ export interface FileRoutesByTo {
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
+  '/g/$token': typeof GTokenRoute
   '/j/$token': typeof JTokenRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
@@ -1190,6 +1198,7 @@ export interface FileRoutesById {
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
+  '/g/$token': typeof GTokenRoute
   '/j/$token': typeof JTokenRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
@@ -1327,6 +1336,7 @@ export interface FileRouteTypes {
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
+    | '/g/$token'
     | '/j/$token'
     | '/legal/privacy'
     | '/legal/terms'
@@ -1462,6 +1472,7 @@ export interface FileRouteTypes {
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
+    | '/g/$token'
     | '/j/$token'
     | '/legal/privacy'
     | '/legal/terms'
@@ -1598,6 +1609,7 @@ export interface FileRouteTypes {
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
+    | '/g/$token'
     | '/j/$token'
     | '/legal/privacy'
     | '/legal/terms'
@@ -1715,6 +1727,7 @@ export interface RootRouteChildren {
   BookDoctorIdRoute: typeof BookDoctorIdRoute
   ClinicSlugRoute: typeof ClinicSlugRoute
   DisplaySlugRoute: typeof DisplaySlugRoute
+  GTokenRoute: typeof GTokenRoute
   JTokenRoute: typeof JTokenRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalTermsRoute: typeof LegalTermsRoute
@@ -1935,6 +1948,13 @@ declare module '@tanstack/react-router' {
       path: '/j/$token'
       fullPath: '/j/$token'
       preLoaderRoute: typeof JTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/g/$token': {
+      id: '/g/$token'
+      path: '/g/$token'
+      fullPath: '/g/$token'
+      preLoaderRoute: typeof GTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/display/$slug': {
@@ -2940,6 +2960,7 @@ const rootRouteChildren: RootRouteChildren = {
   BookDoctorIdRoute: BookDoctorIdRoute,
   ClinicSlugRoute: ClinicSlugRoute,
   DisplaySlugRoute: DisplaySlugRoute,
+  GTokenRoute: GTokenRoute,
   JTokenRoute: JTokenRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalTermsRoute: LegalTermsRoute,
@@ -2977,3 +2998,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
