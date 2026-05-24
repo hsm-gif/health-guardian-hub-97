@@ -23,6 +23,9 @@ import {
   Check,
 } from "lucide-react";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { getPublicStats } from "@/lib/public-stats.functions";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import {
@@ -331,11 +334,18 @@ function Hero() {
 /* ======================== TRUST STRIP ======================== */
 function TrustStrip() {
   const { t } = useI18n();
+  const fetchStats = useServerFn(getPublicStats);
+  const { data } = useQuery({
+    queryKey: ["public-stats"],
+    queryFn: () => fetchStats(),
+    staleTime: 60_000,
+  });
+  const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(n);
   const stats = [
-    { k: "10 000+", v: t("landing_stat_patients") },
-    { k: "500+", v: t("landing_stat_doctors") },
-    { k: "120+", v: t("landing_stat_clinics") },
-    { k: "99,9 %", v: t("landing_stat_uptime") },
+    { k: data ? fmt(data.patients) : "—", v: t("landing_stat_patients") },
+    { k: data ? fmt(data.doctors) : "—", v: t("landing_stat_doctors") },
+    { k: data ? fmt(data.clinics) : "—", v: t("landing_stat_clinics") },
+    { k: data ? `${data.uptime.toFixed(1).replace(".", ",")} %` : "—", v: t("landing_stat_uptime") },
   ];
   return (
     <section className="border-b border-[color:var(--brass)]/15 bg-white">
