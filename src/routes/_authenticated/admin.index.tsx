@@ -17,7 +17,7 @@ import {
   KeyRound,
   Webhook,
   Newspaper,
-  BarChart3, Flag, Globe, Brain,
+  BarChart3, Flag, Globe, Brain, Lock,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
@@ -46,6 +46,7 @@ const TILES = [
   { to: "/admin/moderation", label: "Modération", desc: "Signalements & décisions IA", icon: Flag },
   { to: "/admin/sso", label: "SSO entreprise", desc: "SAML, domaines & provisioning", icon: Globe },
   { to: "/admin/rag", label: "RAG médical", desc: "Corpus, sources & requêtes", icon: Brain },
+  { to: "/admin/permissions", label: "Matrice permissions", desc: "Cloisonnement RGPD par rôle", icon: Lock },
 ] as const;
 
 function AdminOverview() {
