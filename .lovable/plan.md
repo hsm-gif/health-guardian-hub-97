@@ -1,53 +1,72 @@
-## MediLink Pitch Deck — Plan
+## Objectif
 
-**Deliverable:** `/mnt/documents/MediLink_Pitch_Deck.pptx` (10 slides, 16:9, English, client-focused with investor-ready slides).
+Aligner la téléconsultation sur l'UX Google Meet, adaptée au SaaS médical :
+- Création instantanée OU programmée (date/heure)
+- Patient = utilisateur **inscrit** sur la plateforme (recherche par email)
+- Partage de lien sécurisé (token court)
+- Rappels automatiques (médecin + patient) par notification in-app + SMS/email
+- Salle d'attente (waiting room) côté patient avant que le médecin autorise
+- Calendrier des téléconsultations à venir
 
-### Phase 1 — Feature Triage (from codebase analysis)
+## Changements base de données
 
-**Client Pain → Relief (top 3):**
-1. **Patient no-shows & empty slots** → Online booking 24/7 + SMS reminders + waitlist auto-fill (`book.$doctorId`, `waitlist`, `sms-reminders`)
-2. **Lost time on prescriptions & lab coordination** → AI-assisted prescriptions, e-prescription with QR verification, direct lab orders (HL7/ASTM) and result return (`PrescriptionsTab`, `verify-prescription`, `lab.*`)
-3. **Billing leakage & manual accounting** → Auto-invoicing, multi-gateway payments (Stripe/Satim/Edahabia), accounting export (`billing`, `accounting-export`, `payments`)
+Ajouter à `teleconsultations` :
+- `scheduled_at` (timestamptz, nullable) — si null = instantané
+- `duration_minutes` (int, default 30)
+- `title` (text) — sujet du RDV
+- `share_token` (text, unique) — lien partageable court
+- `patient_email` (text) — email cible (vérifie inscription)
+- `reminder_sent_24h`, `reminder_sent_15m` (bool) — anti-double envoi
+- `waiting_room_enabled` (bool, default true)
+- Nouveau status `'scheduled'` dans le CHECK
 
-**Investor Moat (top 3):**
-1. **All-in-one vertical stack** (EMR + Lab + Pharmacy + Marketplace + Telemed + FHIR) — switching cost + cross-sell
-2. **Network effects** — doctor↔lab↔pharmacy↔supplier↔patient on one graph (RFQ, storefronts, referrals)
-3. **Regulatory & AI defensibility** — FHIR/HL7/DICOM, CPS card, medical audit log, AI scribe/CDS quota system
+Nouvelle table `teleconsultation_participants` (lobby / présence) :
+- `teleconsultation_id`, `user_id`, `joined_at`, `admitted` (bool), `role`
 
-### Phase 2 — 10-Slide Narrative
+RLS : patient peut voir/joindre si `patient_id = auth.uid()` OU possède le `share_token` (lookup via serverFn admin).
 
-| # | Slide | Headline | Key points |
-|---|---|---|---|
-| 1 | Hook | "Healthcare runs on fax, phone tag, and paper." | 30% no-shows · 4hrs/day on admin · fragmented records |
-| 2 | Solution | "MediLink — one platform for the entire care journey." | Patients · Doctors · Clinics · Labs · Suppliers |
-| 3 | How It Works | 3 steps: Book → Treat → Get paid | Patient books → Doctor treats with AI tools → Auto-billing & accounting |
-| 4 | Client Value | "Reclaim 10+ hours per week per practitioner" | 24/7 booking · AI prescriptions · Auto-invoicing |
-| 5 | Aha Moment | Clinic command center mockup | Live queue · KPIs · Inventory · Telemed in one screen |
-| 6 | Market | $50B+ global e-health · MENA underserved | TAM/SAM/SOM stacked bars |
-| 7 | Business Model | Freemium patient · Tiered SaaS pro · Transaction fees | Patient Free / Clinic 9,900 DZD / Lab on quote / +1.5% payments |
-| 8 | Competitive Edge | "Mediflow has notes. We have the network." | Comparison table vs single-purpose competitors |
-| 9 | Roadmap | Q1–Q4 2026 | Today: 9 roles live · Next: insurance API, mobile app, AI radiology |
-| 10 | CTA | "Pilot your clinic in 7 days. Free trial." | Demo link + commercial contact |
+## Server functions
 
-### Phase 3 — Visual Identity
+`src/lib/teleconsultations.functions.ts` — étendre :
+- `createTeleconsultation` : accepte `{ patientEmail, title, scheduledAt?, durationMinutes?, waitingRoom? }`. Résout `patient_id` via `auth.users` (admin). Si email non inscrit → erreur claire "Le patient doit être inscrit". Génère `share_token`.
+- `listMyTeleconsultations` : déjà OK, étendre tri par `scheduled_at` puis `created_at`.
+- `getTeleconsultationByToken` : lookup public via share_token → renvoie infos minimales + exige login.
+- `requestJoin` (patient) : insère dans participants avec `admitted=false` si waiting room.
+- `admitParticipant` (médecin) : passe `admitted=true`.
+- `cancelTeleconsultation`, `rescheduleTeleconsultation`.
+- `getTeleconsultationToken` : refuse si `admitted=false` et waiting room actif.
 
-- **Palette:** Teal Trust — `#028090` primary, `#00A896` secondary, `#02C39A` accent, off-white `#F5F5F5`, charcoal `#1A2233` text. Matches medical/clean tone.
-- **Typography:** Cambria headers (40-54pt) + Calibri body (20-24pt), large stat callouts 90-120pt.
-- **Motif:** Thin teal left-border on every content slide; circular icon badges; 60% visual / 40% text rule.
-- **Per-slide visuals:**
-  - S1: Dark hero, giant stat "73%" with caption
-  - S4: 3 icon-cards in a row (clock, pill, dollar)
-  - S5: Mocked-up dashboard rectangle taking 60% width
-  - S6: Horizontal stacked bars TAM/SAM/SOM
-  - S7: 3 pricing cards, middle highlighted
-  - S8: 2-column comparison table (MediLink vs Others)
-  - S9: Horizontal 4-step timeline
-  - S10: Dark closing, single big CTA
+## Rappels automatiques
 
-### Technical Approach
+Route cron `src/routes/api/public/hooks/teleconsultation-reminders.ts` :
+- Trouve les TC `scheduled` avec `scheduled_at` dans ~24h et ~15min, envoie notifications (table `notifications` existante) au médecin et patient + SMS si dispo, marque les flags.
+- `pg_cron` toutes les 5 min appelle ce hook.
 
-1. Generate with `pptxgenjs` (Node) into `/mnt/documents/MediLink_Pitch_Deck.pptx`
-2. QA: convert to PDF via LibreOffice → render each slide to JPG → inspect for overflow/overlap/contrast → fix and re-render
-3. Deliver via `<presentation-artifact>` tag
+## UI
 
-No app code changes — pure artifact generation.
+### `src/routes/_authenticated/teleconsultations.tsx`
+- Onglets : **À venir** / **Instantanées** / **Terminées**
+- Bouton "Nouvelle réunion" avec menu :
+  - **Démarrer une réunion instantanée** → crée + ouvre la salle
+  - **Programmer dans le calendrier** → dialog avec date, heure, durée, titre, email patient, salle d'attente
+  - **Obtenir un lien à partager** → crée sans démarrer, copie share_token URL
+- Carte par TC : titre, patient, heure programmée, badges (À venir / En direct / Terminée), actions (Rejoindre, Copier lien, Reprogrammer, Annuler)
+
+### `src/routes/_authenticated/teleconsultation.$id.tsx`
+- Préchambre (lobby) : aperçu caméra/micro, bouton "Demander à rejoindre" si patient et waiting room
+- Médecin voit liste des demandes d'admission avec bouton "Admettre"
+- Bouton "Copier le lien d'invitation"
+
+### Nouvelle route publique `src/routes/j.$token.tsx`
+- Lien court partagé. Si non connecté → redirige vers `/login?redirect=...` avec message "Vous devez être inscrit pour rejoindre". Si connecté → redirige vers la salle.
+
+## Notifications & rappels in-app
+Insérer dans la table `notifications` existante lors de la création (invitation) et par le cron (rappels).
+
+## Hors scope
+- Enregistrement vidéo, sous-titres live, breakout rooms (à itérer ensuite)
+- Intégration Google Calendar externe (juste calendrier interne ici)
+
+## Notes techniques
+- Le lookup email→user_id se fait via `supabaseAdmin.auth.admin.listUsers` filtré, ou via la table `profiles` si elle contient l'email.
+- Toutes les nouvelles serverFns suivent le pattern `requireSupabaseAuth` sauf `getTeleconsultationByToken` qui est public.
