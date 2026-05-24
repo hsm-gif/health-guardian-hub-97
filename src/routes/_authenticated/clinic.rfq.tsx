@@ -15,6 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Plus, Send, Trash2, Award, X, Copy } from "lucide-react";
+import { SmartCombobox } from "@/components/common/SmartCombobox";
+import { CURRENCY_OPTIONS, UNIT_DEFAULTS, useDistinctValues } from "@/hooks/use-distinct-values";
 
 export const Route = createFileRoute("/_authenticated/clinic/rfq")({
   component: RFQPage,
@@ -48,6 +50,13 @@ function RFQPage() {
     items: [{ name: "", sku: "", quantity: 1, unit: "unit", notes: "" }],
     supplier_ids: [] as string[],
   });
+
+  const { data: unitOptions = [] } = useDistinctValues(
+    "clinic_inventory",
+    "unit",
+    { column: "clinic_id", value: clinicId },
+    UNIT_DEFAULTS,
+  );
 
   useEffect(() => {
     if (!user) return;
@@ -120,7 +129,15 @@ function RFQPage() {
                 <div><Label>Titre</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
                 <div className="grid grid-cols-2 gap-3">
                   <div><Label>Date limite</Label><Input type="datetime-local" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} /></div>
-                  <div><Label>Devise</Label><Input value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })} /></div>
+                  <div>
+                    <Label>Devise</Label>
+                    <SmartCombobox
+                      value={form.currency}
+                      onChange={(v) => setForm({ ...form, currency: v })}
+                      options={CURRENCY_OPTIONS.map((c) => ({ value: c }))}
+                      allowFreeText={false}
+                    />
+                  </div>
                 </div>
                 <div><Label>Notes</Label><Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
                 <div>
@@ -130,7 +147,16 @@ function RFQPage() {
                       <Input className="col-span-4" placeholder="Nom" value={it.name} onChange={(e) => { const v=[...form.items]; v[idx].name=e.target.value; setForm({...form,items:v});}} />
                       <Input className="col-span-2" placeholder="SKU" value={it.sku} onChange={(e) => { const v=[...form.items]; v[idx].sku=e.target.value; setForm({...form,items:v});}} />
                       <Input className="col-span-2" type="number" min={1} value={it.quantity} onChange={(e) => { const v=[...form.items]; v[idx].quantity=Number(e.target.value); setForm({...form,items:v});}} />
-                      <Input className="col-span-2" placeholder="Unité" value={it.unit} onChange={(e) => { const v=[...form.items]; v[idx].unit=e.target.value; setForm({...form,items:v});}} />
+                      <div className="col-span-2">
+                        <SmartCombobox
+                          value={it.unit}
+                          onChange={(v) => { const arr=[...form.items]; arr[idx].unit=v; setForm({...form,items:arr}); }}
+                          options={unitOptions.map((u) => ({ value: u }))}
+                          placeholder="Unité"
+                          searchPlaceholder="Unité..."
+                          createLabel="Ajouter"
+                        />
+                      </div>
                       <Button className="col-span-2" variant="ghost" size="icon" onClick={() => { const v=form.items.filter((_,i)=>i!==idx); setForm({...form,items:v.length?v:[{name:"",sku:"",quantity:1,unit:"unit",notes:""}]});}}><Trash2 className="h-4 w-4"/></Button>
                     </div>
                   ))}
