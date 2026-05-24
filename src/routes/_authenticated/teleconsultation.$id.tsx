@@ -487,6 +487,13 @@ function DoctorTools({
         >
           <StickyNote className="h-3 w-3 mr-1" /> Notes
         </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setInviteOpen(true)}
+        >
+          <UserPlus className="h-3 w-3 mr-1" /> Inviter
+        </Button>
         {patientId && (
           <Button size="sm" variant="outline" asChild>
             <Link to="/patients/$id" params={{ id: patientId }} target="_blank">
@@ -495,6 +502,12 @@ function DoctorTools({
           </Button>
         )}
       </div>
+
+      <GuestInvitePanel
+        teleconsultationId={id}
+        open={inviteOpen}
+        onOpenChange={setInviteOpen}
+      />
 
       {/* Notes panel */}
       <Dialog open={notesOpen} onOpenChange={setNotesOpen}>
