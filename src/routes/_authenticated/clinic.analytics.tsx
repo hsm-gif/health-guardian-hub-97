@@ -23,6 +23,8 @@ import {
 import {
   Loader2, Plus, Trash2, TrendingUp, TrendingDown, Users, DollarSign, Wallet, ReceiptText,
 } from "lucide-react";
+import { SmartCombobox } from "@/components/common/SmartCombobox";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend,
   BarChart, Bar,
@@ -78,6 +80,19 @@ function ClinicAnalyticsPage() {
   const [from, setFrom] = useState(daysAgo(29));
   const [to, setTo] = useState(today());
   const [loading, setLoading] = useState(false);
+  const qcAnalytics = useQueryClient();
+  const { data: supplierList = [] } = useQuery({
+    queryKey: ["suppliers-picker"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("suppliers")
+        .select("id, name, city")
+        .eq("active", true)
+        .order("name");
+      if (error) throw error;
+      return (data ?? []) as { id: string; name: string; city: string | null }[];
+    },
+  });
   const [revenues, setRevenues] = useState<Revenue[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [patientsCount, setPatientsCount] = useState(0);
@@ -532,7 +547,24 @@ function ClinicAnalyticsPage() {
                     </div>
                     <div className="sm:col-span-2">
                       <Label>Fournisseur</Label>
-                      <Input value={expForm.supplier_name || ""} onChange={(e) => setExpForm({ ...expForm, supplier_name: e.target.value })} />
+                      <SmartCombobox
+                        value={expForm.supplier_name || ""}
+                        onChange={(v) => setExpForm({ ...expForm, supplier_name: v })}
+                        options={supplierList.map((s) => ({ value: s.name, hint: s.city ?? undefined }))}
+                        placeholder="Choisir / ajouter un fournisseur..."
+                        searchPlaceholder="Rechercher un fournisseur..."
+                        createLabel="Créer le fournisseur"
+                        onCreate={async (name) => {
+                          const { error } = await supabase.from("suppliers").insert({
+                            name,
+                            active: true,
+                            owner_id: user?.id ?? null,
+                          });
+                          if (error) { toast.error(error.message); return; }
+                          toast.success("Fournisseur ajouté");
+                          qcAnalytics.invalidateQueries({ queryKey: ["suppliers-picker"] });
+                        }}
+                      />
                     </div>
                     <div className="sm:col-span-2">
                       <Label>Référence</Label>
