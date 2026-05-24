@@ -21,6 +21,8 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
 import { Loader2, Plus, Trash2, Upload, ExternalLink, Store, Package } from "lucide-react";
+import { SmartCombobox } from "@/components/common/SmartCombobox";
+import { useDistinctValues, CURRENCY_OPTIONS } from "@/hooks/use-distinct-values";
 
 export const Route = createFileRoute("/_authenticated/shop/manage")({
   component: ShopManagePage,
@@ -60,6 +62,12 @@ function ShopManagePage() {
   const [pDialog, setPDialog] = useState(false);
   const [pForm, setPForm] = useState<Partial<Product>>(emptyProduct());
   const [editingId, setEditingId] = useState<string | null>(null);
+
+  const { data: shopCategories = [] } = useDistinctValues(
+    "supplier_products",
+    "shop_category",
+    { column: "supplier_id", value: shop?.supplier_id },
+  );
 
   useEffect(() => {
     if (!user) return;
@@ -228,7 +236,26 @@ function ShopManagePage() {
                     <div><Label>Prix</Label><Input type="number" value={pForm.unit_price || 0} onChange={(e) => setPForm({ ...pForm, unit_price: Number(e.target.value) })} /></div>
                     <div><Label>Stock</Label><Input type="number" value={pForm.stock || 0} onChange={(e) => setPForm({ ...pForm, stock: Number(e.target.value) })} /></div>
                     <div><Label>SKU</Label><Input value={pForm.sku || ""} onChange={(e) => setPForm({ ...pForm, sku: e.target.value })} /></div>
-                    <div><Label>Catégorie</Label><Input value={pForm.shop_category || ""} onChange={(e) => setPForm({ ...pForm, shop_category: e.target.value })} /></div>
+                    <div>
+                      <Label>Catégorie</Label>
+                      <SmartCombobox
+                        value={pForm.shop_category || ""}
+                        onChange={(v) => setPForm({ ...pForm, shop_category: v })}
+                        options={shopCategories.map((c) => ({ value: c }))}
+                        placeholder="Choisir / ajouter..."
+                        searchPlaceholder="Rechercher une catégorie..."
+                        createLabel="Ajouter la catégorie"
+                      />
+                    </div>
+                    <div>
+                      <Label>Devise</Label>
+                      <SmartCombobox
+                        value={pForm.currency || "DZD"}
+                        onChange={(v) => setPForm({ ...pForm, currency: v })}
+                        options={CURRENCY_OPTIONS.map((c) => ({ value: c }))}
+                        allowFreeText={false}
+                      />
+                    </div>
                     <div className="sm:col-span-2">
                       <Label>Images</Label>
                       <div className="flex gap-2 flex-wrap mt-1">

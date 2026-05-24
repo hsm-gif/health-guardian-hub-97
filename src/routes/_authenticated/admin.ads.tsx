@@ -20,6 +20,8 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Loader2, Plus, Trash2, CheckCircle2, XCircle, ExternalLink, FileText } from "lucide-react";
+import { SmartCombobox } from "@/components/common/SmartCombobox";
+import { CURRENCY_OPTIONS } from "@/hooks/use-distinct-values";
 
 export const Route = createFileRoute("/_authenticated/admin/ads")({
   component: AdminAdsPage,
@@ -404,7 +406,15 @@ function PackagesTab() {
                 <div><Label>Durée (jours)</Label><Input type="number" value={form.duration_days} onChange={(e) => setForm({ ...form, duration_days: Number(e.target.value) })} /></div>
                 <div><Label>Vues incluses</Label><Input type="number" value={form.impressions} onChange={(e) => setForm({ ...form, impressions: Number(e.target.value) })} /></div>
                 <div><Label>Prix</Label><Input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: Number(e.target.value) })} /></div>
-                <div><Label>Devise</Label><Input value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })} /></div>
+                <div>
+                  <Label>Devise</Label>
+                  <SmartCombobox
+                    value={form.currency}
+                    onChange={(v) => setForm({ ...form, currency: v })}
+                    options={CURRENCY_OPTIONS.map((c) => ({ value: c }))}
+                    allowFreeText={false}
+                  />
+                </div>
               </div>
               <DialogFooter><Button onClick={submit}>Créer</Button></DialogFooter>
             </div>

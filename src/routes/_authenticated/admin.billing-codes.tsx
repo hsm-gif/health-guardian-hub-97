@@ -11,6 +11,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { SmartCombobox } from "@/components/common/SmartCombobox";
+import { useDistinctValues } from "@/hooks/use-distinct-values";
 
 export const Route = createFileRoute("/_authenticated/admin/billing-codes")({
   component: AdminBillingCodes,
@@ -33,6 +35,8 @@ export function AdminBillingCodes() {
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ code: "", label_fr: "", label_ar: "", category: "", unit_price: "0" });
+
+  const { data: billingCats = [] } = useDistinctValues("billing_codes", "category");
 
   const load = async () => {
     setLoading(true);
@@ -103,7 +107,16 @@ export function AdminBillingCodes() {
             <div><Label>Libellé FR</Label><Input value={form.label_fr} onChange={(e) => setForm({ ...form, label_fr: e.target.value })} /></div>
             <div><Label>Libellé AR</Label><Input value={form.label_ar} onChange={(e) => setForm({ ...form, label_ar: e.target.value })} dir="rtl" /></div>
             <div className="grid grid-cols-2 gap-3">
-              <div><Label>Catégorie</Label><Input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} /></div>
+              <div>
+                <Label>Catégorie</Label>
+                <SmartCombobox
+                  value={form.category}
+                  onChange={(v) => setForm({ ...form, category: v })}
+                  options={billingCats.map((c) => ({ value: c }))}
+                  placeholder="Choisir / ajouter..."
+                  createLabel="Ajouter la catégorie"
+                />
+              </div>
               <div><Label>Prix (DZD)</Label><Input type="number" value={form.unit_price} onChange={(e) => setForm({ ...form, unit_price: e.target.value })} /></div>
             </div>
           </div>

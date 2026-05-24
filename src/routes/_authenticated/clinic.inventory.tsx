@@ -20,6 +20,9 @@ import {
 import {
   Loader2, Plus, Trash2, Pencil, AlertTriangle, RefreshCcw, BellOff,
 } from "lucide-react";
+import { SmartCombobox } from "@/components/common/SmartCombobox";
+import { useDistinctValues, CURRENCY_OPTIONS, UNIT_DEFAULTS } from "@/hooks/use-distinct-values";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/_authenticated/clinic/inventory")({
   component: ClinicInventoryPage,
@@ -79,6 +82,33 @@ function ClinicInventoryPage() {
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Partial<Item>>(emptyItem());
+  const qc = useQueryClient();
+
+  const { data: categoriesRaw = [] } = useDistinctValues(
+    "clinic_inventory",
+    "category",
+    { column: "clinic_id", value: clinicId },
+  );
+  const categories = useMemo(() => categoriesRaw, [categoriesRaw]);
+  const { data: unitsRaw = [] } = useDistinctValues(
+    "clinic_inventory",
+    "unit",
+    { column: "clinic_id", value: clinicId },
+    UNIT_DEFAULTS,
+  );
+  const units = useMemo(() => unitsRaw, [unitsRaw]);
+  const { data: suppliers = [] } = useQuery({
+    queryKey: ["suppliers-picker"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("suppliers")
+        .select("id, name, city")
+        .eq("active", true)
+        .order("name");
+      if (error) throw error;
+      return (data ?? []) as { id: string; name: string; city: string | null }[];
+    },
+  });
 
   useEffect(() => {
     if (!user) return;
@@ -396,15 +426,35 @@ function ClinicInventoryPage() {
             </div>
             <div>
               <Label>Catégorie</Label>
-              <Input value={editing.category ?? ""} onChange={(e) => setEditing({ ...editing, category: e.target.value })} />
+              <SmartCombobox
+                value={editing.category ?? ""}
+                onChange={(v) => setEditing({ ...editing, category: v })}
+                options={categories.map((c) => ({ value: c }))}
+                placeholder="Choisir / ajouter..."
+                searchPlaceholder="Rechercher une catégorie..."
+                createLabel="Ajouter la catégorie"
+              />
             </div>
             <div>
               <Label>Unité</Label>
-              <Input value={editing.unit ?? ""} onChange={(e) => setEditing({ ...editing, unit: e.target.value })} placeholder="boîte, blister, mg…" />
+              <SmartCombobox
+                value={editing.unit ?? ""}
+                onChange={(v) => setEditing({ ...editing, unit: v })}
+                options={units.map((u) => ({ value: u }))}
+                placeholder="boîte, blister, mg…"
+                searchPlaceholder="Rechercher une unité..."
+                createLabel="Ajouter l'unité"
+              />
             </div>
             <div>
               <Label>Devise</Label>
-              <Input value={editing.currency ?? "DZD"} onChange={(e) => setEditing({ ...editing, currency: e.target.value })} />
+              <SmartCombobox
+                value={editing.currency ?? "DZD"}
+                onChange={(v) => setEditing({ ...editing, currency: v })}
+                options={CURRENCY_OPTIONS.map((c) => ({ value: c }))}
+                allowFreeText={false}
+                placeholder="DZD"
+              />
             </div>
             <div>
               <Label>Quantité</Label>
@@ -432,7 +482,27 @@ function ClinicInventoryPage() {
             </div>
             <div className="md:col-span-2">
               <Label>Fournisseur</Label>
-              <Input value={editing.supplier_name ?? ""} onChange={(e) => setEditing({ ...editing, supplier_name: e.target.value })} />
+              <SmartCombobox
+                value={editing.supplier_name ?? ""}
+                onChange={(v) => setEditing({ ...editing, supplier_name: v })}
+                options={suppliers.map((s) => ({ value: s.name, hint: s.city ?? undefined }))}
+                placeholder="Choisir / ajouter un fournisseur..."
+                searchPlaceholder="Rechercher un fournisseur..."
+                createLabel="Créer le fournisseur"
+                onCreate={async (name) => {
+                  const { error } = await supabase.from("suppliers").insert({
+                    name,
+                    active: true,
+                    owner_id: user?.id ?? null,
+                  });
+                  if (error) {
+                    toast.error(error.message);
+                    return;
+                  }
+                  toast.success("Fournisseur ajouté");
+                  qc.invalidateQueries({ queryKey: ["suppliers-picker"] });
+                }}
+              />
             </div>
             <div className="md:col-span-2">
               <Label>Notes</Label>
