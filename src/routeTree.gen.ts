@@ -121,6 +121,7 @@ import { Route as ApiPublicRfqTokenRouteImport } from './routes/api/public/rfq/$
 import { Route as ApiPublicResultsTokenRouteImport } from './routes/api/public/results/$token'
 import { Route as ApiPublicHooksWaitlistExpireRouteImport } from './routes/api/public/hooks/waitlist-expire'
 import { Route as ApiPublicHooksVerificationsExpiryRouteImport } from './routes/api/public/hooks/verifications-expiry'
+import { Route as ApiPublicHooksTeleconsultationRemindersRouteImport } from './routes/api/public/hooks/teleconsultation-reminders'
 import { Route as ApiPublicHooksSmsRemindersRouteImport } from './routes/api/public/hooks/sms-reminders'
 import { Route as ApiPublicHooksInventoryExpiryScanRouteImport } from './routes/api/public/hooks/inventory-expiry-scan'
 import { Route as ApiPublicHl7IngestRouteImport } from './routes/api/public/hl7/ingest'
@@ -745,6 +746,12 @@ const ApiPublicHooksVerificationsExpiryRoute =
     path: '/api/public/hooks/verifications-expiry',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksTeleconsultationRemindersRoute =
+  ApiPublicHooksTeleconsultationRemindersRouteImport.update({
+    id: '/api/public/hooks/teleconsultation-reminders',
+    path: '/api/public/hooks/teleconsultation-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksSmsRemindersRoute =
   ApiPublicHooksSmsRemindersRouteImport.update({
     id: '/api/public/hooks/sms-reminders',
@@ -979,6 +986,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
   '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
+  '/api/public/hooks/teleconsultation-reminders': typeof ApiPublicHooksTeleconsultationRemindersRoute
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
   '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
@@ -1112,6 +1120,7 @@ export interface FileRoutesByTo {
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
   '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
+  '/api/public/hooks/teleconsultation-reminders': typeof ApiPublicHooksTeleconsultationRemindersRoute
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
   '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
@@ -1247,6 +1256,7 @@ export interface FileRoutesById {
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
   '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
+  '/api/public/hooks/teleconsultation-reminders': typeof ApiPublicHooksTeleconsultationRemindersRoute
   '/api/public/hooks/verifications-expiry': typeof ApiPublicHooksVerificationsExpiryRoute
   '/api/public/hooks/waitlist-expire': typeof ApiPublicHooksWaitlistExpireRoute
   '/api/public/results/$token': typeof ApiPublicResultsTokenRouteWithChildren
@@ -1382,6 +1392,7 @@ export interface FileRouteTypes {
     | '/api/public/hl7/ingest'
     | '/api/public/hooks/inventory-expiry-scan'
     | '/api/public/hooks/sms-reminders'
+    | '/api/public/hooks/teleconsultation-reminders'
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/hooks/waitlist-expire'
     | '/api/public/results/$token'
@@ -1515,6 +1526,7 @@ export interface FileRouteTypes {
     | '/api/public/hl7/ingest'
     | '/api/public/hooks/inventory-expiry-scan'
     | '/api/public/hooks/sms-reminders'
+    | '/api/public/hooks/teleconsultation-reminders'
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/hooks/waitlist-expire'
     | '/api/public/results/$token'
@@ -1649,6 +1661,7 @@ export interface FileRouteTypes {
     | '/api/public/hl7/ingest'
     | '/api/public/hooks/inventory-expiry-scan'
     | '/api/public/hooks/sms-reminders'
+    | '/api/public/hooks/teleconsultation-reminders'
     | '/api/public/hooks/verifications-expiry'
     | '/api/public/hooks/waitlist-expire'
     | '/api/public/results/$token'
@@ -1702,6 +1715,7 @@ export interface RootRouteChildren {
   ApiPublicHl7IngestRoute: typeof ApiPublicHl7IngestRoute
   ApiPublicHooksInventoryExpiryScanRoute: typeof ApiPublicHooksInventoryExpiryScanRoute
   ApiPublicHooksSmsRemindersRoute: typeof ApiPublicHooksSmsRemindersRoute
+  ApiPublicHooksTeleconsultationRemindersRoute: typeof ApiPublicHooksTeleconsultationRemindersRoute
   ApiPublicHooksVerificationsExpiryRoute: typeof ApiPublicHooksVerificationsExpiryRoute
   ApiPublicHooksWaitlistExpireRoute: typeof ApiPublicHooksWaitlistExpireRoute
   ApiPublicResultsTokenRoute: typeof ApiPublicResultsTokenRouteWithChildren
@@ -2504,6 +2518,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksVerificationsExpiryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/teleconsultation-reminders': {
+      id: '/api/public/hooks/teleconsultation-reminders'
+      path: '/api/public/hooks/teleconsultation-reminders'
+      fullPath: '/api/public/hooks/teleconsultation-reminders'
+      preLoaderRoute: typeof ApiPublicHooksTeleconsultationRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/sms-reminders': {
       id: '/api/public/hooks/sms-reminders'
       path: '/api/public/hooks/sms-reminders'
@@ -2912,6 +2933,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksInventoryExpiryScanRoute:
     ApiPublicHooksInventoryExpiryScanRoute,
   ApiPublicHooksSmsRemindersRoute: ApiPublicHooksSmsRemindersRoute,
+  ApiPublicHooksTeleconsultationRemindersRoute:
+    ApiPublicHooksTeleconsultationRemindersRoute,
   ApiPublicHooksVerificationsExpiryRoute:
     ApiPublicHooksVerificationsExpiryRoute,
   ApiPublicHooksWaitlistExpireRoute: ApiPublicHooksWaitlistExpireRoute,
