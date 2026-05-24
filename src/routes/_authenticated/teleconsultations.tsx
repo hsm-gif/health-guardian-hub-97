@@ -331,12 +331,20 @@ function TeleconsultationsPage() {
             </div>
             <div>
               <Label htmlFor="pname">Nom du patient *</Label>
-              <Input
-                id="pname"
-                value={patientName}
-                onChange={(e) => setPatientName(e.target.value)}
-                placeholder="Ex. Mohamed B."
-              />
+              {user ? (
+                <PatientPicker
+                  doctorId={user.id}
+                  value={{ name: patientName }}
+                  onChange={(v) => setPatientName(v.name)}
+                />
+              ) : (
+                <Input
+                  id="pname"
+                  value={patientName}
+                  onChange={(e) => setPatientName(e.target.value)}
+                  placeholder="Ex. Mohamed B."
+                />
+              )}
             </div>
             <div>
               <Label htmlFor="pemail">
