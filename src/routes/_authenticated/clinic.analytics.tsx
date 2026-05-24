@@ -418,7 +418,16 @@ function ClinicAnalyticsPage() {
                     </div>
                     <div className="sm:col-span-2">
                       <Label>Patient</Label>
-                      <Input value={revForm.patient_name || ""} onChange={(e) => setRevForm({ ...revForm, patient_name: e.target.value })} />
+                      {user ? (
+                        <PatientPicker
+                          doctorId={user.id}
+                          value={{ name: revForm.patient_name || "" }}
+                          onChange={(v) => setRevForm({ ...revForm, patient_name: v.name })}
+                          allowFreeText
+                        />
+                      ) : (
+                        <Input value={revForm.patient_name || ""} onChange={(e) => setRevForm({ ...revForm, patient_name: e.target.value })} />
+                      )}
                     </div>
                     <div className="sm:col-span-2">
                       <Label>Notes</Label>
