@@ -6162,6 +6162,53 @@ export type Database = {
         }
         Relationships: []
       }
+      teleconsultation_guest_invites: {
+        Row: {
+          created_at: string
+          created_by: string
+          expires_at: string
+          guest_name: string
+          guest_role: string
+          id: string
+          revoked_at: string | null
+          teleconsultation_id: string
+          token: string
+          used_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          expires_at: string
+          guest_name: string
+          guest_role?: string
+          id?: string
+          revoked_at?: string | null
+          teleconsultation_id: string
+          token: string
+          used_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          guest_name?: string
+          guest_role?: string
+          id?: string
+          revoked_at?: string | null
+          teleconsultation_id?: string
+          token?: string
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teleconsultation_guest_invites_teleconsultation_id_fkey"
+            columns: ["teleconsultation_id"]
+            isOneToOne: false
+            referencedRelation: "teleconsultations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       teleconsultation_participants: {
         Row: {
           admitted: boolean
