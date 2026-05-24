@@ -82,6 +82,33 @@ function ClinicInventoryPage() {
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Partial<Item>>(emptyItem());
+  const qc = useQueryClient();
+
+  const { data: categoriesRaw = [] } = useDistinctValues(
+    "clinic_inventory",
+    "category",
+    { column: "clinic_id", value: clinicId },
+  );
+  const categories = useMemo(() => categoriesRaw, [categoriesRaw]);
+  const { data: unitsRaw = [] } = useDistinctValues(
+    "clinic_inventory",
+    "unit",
+    { column: "clinic_id", value: clinicId },
+    UNIT_DEFAULTS,
+  );
+  const units = useMemo(() => unitsRaw, [unitsRaw]);
+  const { data: suppliers = [] } = useQuery({
+    queryKey: ["suppliers-picker"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("suppliers")
+        .select("id, name, city")
+        .eq("active", true)
+        .order("name");
+      if (error) throw error;
+      return (data ?? []) as { id: string; name: string; city: string | null }[];
+    },
+  });
 
   useEffect(() => {
     if (!user) return;
@@ -455,7 +482,27 @@ function ClinicInventoryPage() {
             </div>
             <div className="md:col-span-2">
               <Label>Fournisseur</Label>
-              <Input value={editing.supplier_name ?? ""} onChange={(e) => setEditing({ ...editing, supplier_name: e.target.value })} />
+              <SmartCombobox
+                value={editing.supplier_name ?? ""}
+                onChange={(v) => setEditing({ ...editing, supplier_name: v })}
+                options={suppliers.map((s) => ({ value: s.name, hint: s.city ?? undefined }))}
+                placeholder="Choisir / ajouter un fournisseur..."
+                searchPlaceholder="Rechercher un fournisseur..."
+                createLabel="Créer le fournisseur"
+                onCreate={async (name) => {
+                  const { error } = await supabase.from("suppliers").insert({
+                    name,
+                    active: true,
+                    owner_id: user?.id ?? null,
+                  });
+                  if (error) {
+                    toast.error(error.message);
+                    return;
+                  }
+                  toast.success("Fournisseur ajouté");
+                  qc.invalidateQueries({ queryKey: ["suppliers-picker"] });
+                }}
+              />
             </div>
             <div className="md:col-span-2">
               <Label>Notes</Label>
