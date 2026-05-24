@@ -1,11 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
 import {
   CalendarIcon, Check, X, CheckCheck, Trash2, Copy, Phone, Mail,
-  FileText, FlaskConical, Stethoscope, Pill, ChevronDown, ChevronUp, UserPlus, Unlink,
+  FileText, FlaskConical, Stethoscope, Pill, ChevronDown, ChevronUp, UserPlus, Unlink, Video,
 } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { startTeleconsultationFromAppointment } from "@/lib/teleconsultations.functions";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
