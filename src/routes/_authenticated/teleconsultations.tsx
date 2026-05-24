@@ -414,7 +414,14 @@ function TeleconsultationsPage() {
       <Dialog open={!!reschedId} onOpenChange={(o) => !o && setReschedId(null)}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Reprogrammer</DialogTitle>
+            <DialogTitle>
+              {reschedMode === "doctor" ? "Reprogrammer" : "Demander un autre créneau"}
+            </DialogTitle>
+            {reschedMode === "patient" && (
+              <DialogDescription>
+                Votre demande sera envoyée au médecin pour validation.
+              </DialogDescription>
+            )}
           </DialogHeader>
           <div className="grid grid-cols-2 gap-2">
             <div>
@@ -434,6 +441,17 @@ function TeleconsultationsPage() {
               />
             </div>
           </div>
+          {reschedMode === "patient" && (
+            <div>
+              <Label>Motif (optionnel)</Label>
+              <Input
+                value={reschedNote}
+                onChange={(e) => setReschedNote(e.target.value)}
+                placeholder="Indisponibilité, urgence…"
+                maxLength={500}
+              />
+            </div>
+          )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setReschedId(null)}>
               Annuler
