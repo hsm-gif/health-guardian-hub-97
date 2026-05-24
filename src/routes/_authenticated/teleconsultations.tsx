@@ -52,7 +52,7 @@ export const Route = createFileRoute("/_authenticated/teleconsultations")({
 type Mode = "instant" | "schedule" | "link";
 
 function TeleconsultationsPage() {
-  const { isDoctor, isClinicAdmin } = useAuth();
+  const { user, isDoctor, isClinicAdmin } = useAuth();
   const navigate = useNavigate();
   const listFn = useServerFn(listMyTeleconsultations);
   const createFn = useServerFn(createTeleconsultation);
