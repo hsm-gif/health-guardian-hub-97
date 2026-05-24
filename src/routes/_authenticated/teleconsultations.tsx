@@ -173,15 +173,25 @@ function TeleconsultationsPage() {
 
   const submitReschedule = async () => {
     if (!reschedId || !reschedDate || !reschedTime) return;
+    const iso = new Date(`${reschedDate}T${reschedTime}`).toISOString();
     try {
-      await rescheduleFn({
-        data: {
-          teleconsultationId: reschedId,
-          scheduledAt: new Date(`${reschedDate}T${reschedTime}`).toISOString(),
-        },
-      });
-      toast.success("Reprogrammée");
+      if (reschedMode === "doctor") {
+        await rescheduleFn({
+          data: { teleconsultationId: reschedId, scheduledAt: iso },
+        });
+        toast.success("Reprogrammée");
+      } else {
+        await patientReschedFn({
+          data: {
+            teleconsultationId: reschedId,
+            proposedAt: iso,
+            note: reschedNote || undefined,
+          },
+        });
+        toast.success("Demande envoyée au médecin");
+      }
       setReschedId(null);
+      setReschedNote("");
       await refetch();
     } catch (e: any) {
       toast.error(e.message ?? "Erreur");
