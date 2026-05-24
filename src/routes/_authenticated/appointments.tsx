@@ -343,6 +343,15 @@ function AppointmentsPage() {
                                   {t("new_prescription")}
                                 </Link>
                               </Button>
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                disabled={startingTc === a.id}
+                                onClick={() => startTc(a.id)}
+                              >
+                                <Video className="me-1 h-4 w-4" />
+                                Téléconsultation
+                              </Button>
                             </>
                           ) : (
                             <div className="flex items-center gap-2">
