@@ -178,7 +178,15 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
                     <SelectContent>{rooms.map((r) => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
-                <div><Label>Patient</Label><Input value={bookingForm.patient_name} onChange={(e) => setBookingForm({ ...bookingForm, patient_name: e.target.value })} /></div>
+                <div><Label>Patient</Label>{user ? (
+                  <PatientPicker
+                    doctorId={user.id}
+                    value={{ name: bookingForm.patient_name }}
+                    onChange={(v) => setBookingForm({ ...bookingForm, patient_name: v.name })}
+                  />
+                ) : (
+                  <Input value={bookingForm.patient_name} onChange={(e) => setBookingForm({ ...bookingForm, patient_name: e.target.value })} />
+                )}</div>
                 <div><Label>Motif</Label><Input value={bookingForm.purpose} onChange={(e) => setBookingForm({ ...bookingForm, purpose: e.target.value })} placeholder="Intervention, consultation..." /></div>
                 <div className="grid grid-cols-2 gap-3">
                   <div><Label>Début</Label><Input type="datetime-local" value={bookingForm.starts_at} onChange={(e) => setBookingForm({ ...bookingForm, starts_at: e.target.value })} /></div>
