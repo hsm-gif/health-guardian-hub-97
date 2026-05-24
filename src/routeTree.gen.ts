@@ -135,6 +135,7 @@ import { Route as AuthenticatedAdminPaymentsTransactionsRouteImport } from './ro
 import { Route as AuthenticatedAdminPaymentsStripeRouteImport } from './routes/_authenticated/admin.payments.stripe'
 import { Route as AuthenticatedAdminPaymentsSatimRouteImport } from './routes/_authenticated/admin.payments.satim'
 import { Route as AuthenticatedAdminPaymentsEdahabiaRouteImport } from './routes/_authenticated/admin.payments.edahabia'
+import { Route as ApiPublicTeleconsultationsIdIcsRouteImport } from './routes/api/public/teleconsultations/$id.ics'
 import { Route as ApiPublicResultsTokenVerifyRouteImport } from './routes/api/public/results/$token/verify'
 import { Route as ApiPublicPaymentsStripeWebhookRouteImport } from './routes/api/public/payments/stripe/webhook'
 import { Route as ApiPublicPaymentsSatimCallbackRouteImport } from './routes/api/public/payments/satim/callback'
@@ -829,6 +830,12 @@ const AuthenticatedAdminPaymentsEdahabiaRoute =
     path: '/edahabia',
     getParentRoute: () => AuthenticatedAdminPaymentsRoute,
   } as any)
+const ApiPublicTeleconsultationsIdIcsRoute =
+  ApiPublicTeleconsultationsIdIcsRouteImport.update({
+    id: '/api/public/teleconsultations/$id/ics',
+    path: '/api/public/teleconsultations/$id/ics',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicResultsTokenVerifyRoute =
   ApiPublicResultsTokenVerifyRouteImport.update({
     id: '/verify',
@@ -1002,6 +1009,7 @@ export interface FileRoutesByFullPath {
   '/api/public/payments/satim/callback': typeof ApiPublicPaymentsSatimCallbackRoute
   '/api/public/payments/stripe/webhook': typeof ApiPublicPaymentsStripeWebhookRoute
   '/api/public/results/$token/verify': typeof ApiPublicResultsTokenVerifyRoute
+  '/api/public/teleconsultations/$id/ics': typeof ApiPublicTeleconsultationsIdIcsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1136,6 +1144,7 @@ export interface FileRoutesByTo {
   '/api/public/payments/satim/callback': typeof ApiPublicPaymentsSatimCallbackRoute
   '/api/public/payments/stripe/webhook': typeof ApiPublicPaymentsStripeWebhookRoute
   '/api/public/results/$token/verify': typeof ApiPublicResultsTokenVerifyRoute
+  '/api/public/teleconsultations/$id/ics': typeof ApiPublicTeleconsultationsIdIcsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1272,6 +1281,7 @@ export interface FileRoutesById {
   '/api/public/payments/satim/callback': typeof ApiPublicPaymentsSatimCallbackRoute
   '/api/public/payments/stripe/webhook': typeof ApiPublicPaymentsStripeWebhookRoute
   '/api/public/results/$token/verify': typeof ApiPublicResultsTokenVerifyRoute
+  '/api/public/teleconsultations/$id/ics': typeof ApiPublicTeleconsultationsIdIcsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1408,6 +1418,7 @@ export interface FileRouteTypes {
     | '/api/public/payments/satim/callback'
     | '/api/public/payments/stripe/webhook'
     | '/api/public/results/$token/verify'
+    | '/api/public/teleconsultations/$id/ics'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1542,6 +1553,7 @@ export interface FileRouteTypes {
     | '/api/public/payments/satim/callback'
     | '/api/public/payments/stripe/webhook'
     | '/api/public/results/$token/verify'
+    | '/api/public/teleconsultations/$id/ics'
   id:
     | '__root__'
     | '/'
@@ -1677,6 +1689,7 @@ export interface FileRouteTypes {
     | '/api/public/payments/satim/callback'
     | '/api/public/payments/stripe/webhook'
     | '/api/public/results/$token/verify'
+    | '/api/public/teleconsultations/$id/ics'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1730,6 +1743,7 @@ export interface RootRouteChildren {
   ApiPublicPaymentsEdahabiaCallbackRoute: typeof ApiPublicPaymentsEdahabiaCallbackRoute
   ApiPublicPaymentsSatimCallbackRoute: typeof ApiPublicPaymentsSatimCallbackRoute
   ApiPublicPaymentsStripeWebhookRoute: typeof ApiPublicPaymentsStripeWebhookRoute
+  ApiPublicTeleconsultationsIdIcsRoute: typeof ApiPublicTeleconsultationsIdIcsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -2616,6 +2630,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPaymentsEdahabiaRouteImport
       parentRoute: typeof AuthenticatedAdminPaymentsRoute
     }
+    '/api/public/teleconsultations/$id/ics': {
+      id: '/api/public/teleconsultations/$id/ics'
+      path: '/api/public/teleconsultations/$id/ics'
+      fullPath: '/api/public/teleconsultations/$id/ics'
+      preLoaderRoute: typeof ApiPublicTeleconsultationsIdIcsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/results/$token/verify': {
       id: '/api/public/results/$token/verify'
       path: '/verify'
@@ -2951,6 +2972,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicPaymentsEdahabiaCallbackRoute,
   ApiPublicPaymentsSatimCallbackRoute: ApiPublicPaymentsSatimCallbackRoute,
   ApiPublicPaymentsStripeWebhookRoute: ApiPublicPaymentsStripeWebhookRoute,
+  ApiPublicTeleconsultationsIdIcsRoute: ApiPublicTeleconsultationsIdIcsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -11,43 +11,104 @@ async function notify(userId: string, title: string, body: string, link: string)
   });
 }
 
+type TC = {
+  id: string;
+  title: string | null;
+  scheduled_at: string | null;
+  doctor_id: string;
+  patient_id: string | null;
+  patient_name: string | null;
+  patient_email: string | null;
+  share_token: string | null;
+};
+
+async function sendSmsToPatient(
+  origin: string,
+  tc: TC,
+  message: string,
+) {
+  if (!tc.patient_id) return;
+  // Resolve patient phone from profiles
+  const { data: prof } = await supabaseAdmin
+    .from("profiles")
+    .select("phone")
+    .eq("id", tc.patient_id)
+    .maybeSingle();
+  const phone = prof?.phone as string | null | undefined;
+  if (!phone) return;
+
+  const joinUrl = tc.share_token ? `${origin}/j/${tc.share_token}` : `${origin}/teleconsultation/${tc.id}`;
+  const body = `${message} ${joinUrl}`.slice(0, 320);
+
+  await supabaseAdmin.from("sms_messages").insert({
+    clinic_id: tc.doctor_id,
+    created_by: tc.doctor_id,
+    to_phone: phone,
+    to_name: tc.patient_name,
+    body,
+    kind: "teleconsultation_reminder",
+    related_type: "teleconsultation",
+    related_id: tc.id,
+    status: "simulated",
+    sent_at: new Date().toISOString(),
+  });
+}
+
 export const Route = createFileRoute("/api/public/hooks/teleconsultation-reminders")({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }) => {
+        const origin = new URL(request.url).origin;
         const now = Date.now();
         const in24hStart = new Date(now + 23 * 60 * 60 * 1000).toISOString();
         const in24hEnd = new Date(now + 25 * 60 * 60 * 1000).toISOString();
         const in15mStart = new Date(now + 10 * 60 * 1000).toISOString();
         const in15mEnd = new Date(now + 20 * 60 * 1000).toISOString();
 
-        const results = { sent24h: 0, sent15m: 0 };
+        const results = { sent24h: 0, sent15m: 0, sms: 0 };
+
+        const cols = "id,title,scheduled_at,doctor_id,patient_id,patient_name,patient_email,share_token";
 
         // 24h reminders
         const { data: r24 } = await supabaseAdmin
           .from("teleconsultations")
-          .select("id,title,scheduled_at,doctor_id,patient_id,patient_name")
+          .select(cols)
           .eq("status", "scheduled")
           .eq("reminder_sent_24h", false)
           .gte("scheduled_at", in24hStart)
           .lte("scheduled_at", in24hEnd);
 
-        for (const tc of r24 ?? []) {
+        for (const tc of (r24 ?? []) as TC[]) {
           const when = new Date(tc.scheduled_at!).toLocaleString("fr-FR");
           const subject = tc.title ?? "Téléconsultation";
+          const icsUrl = tc.share_token
+            ? `${origin}/api/public/teleconsultations/${tc.id}/ics?token=${tc.share_token}`
+            : null;
+          const linkLine = icsUrl ? ` — Ajouter au calendrier: ${icsUrl}` : "";
+
           await notify(
             tc.doctor_id,
             "Rappel : téléconsultation demain",
-            `${subject} avec ${tc.patient_name ?? "patient"} — ${when}`,
+            `${subject} avec ${tc.patient_name ?? "patient"} — ${when}${linkLine}`,
             `/teleconsultation/${tc.id}`,
           );
           if (tc.patient_id) {
             await notify(
               tc.patient_id,
               "Rappel : téléconsultation demain",
-              `${subject} — ${when}`,
+              `${subject} — ${when}${linkLine}`,
               `/teleconsultation/${tc.id}`,
             );
+          }
+          try {
+            await sendSmsToPatient(
+              origin,
+              tc,
+              `Rappel: téléconsultation ${when}.`,
+            );
+            results.sms++;
+          } catch (e) {
+            console.error("sms send failed", e);
           }
           await supabaseAdmin
             .from("teleconsultations")
@@ -59,13 +120,13 @@ export const Route = createFileRoute("/api/public/hooks/teleconsultation-reminde
         // 15 min reminders
         const { data: r15 } = await supabaseAdmin
           .from("teleconsultations")
-          .select("id,title,scheduled_at,doctor_id,patient_id,patient_name")
+          .select(cols)
           .eq("status", "scheduled")
           .eq("reminder_sent_15m", false)
           .gte("scheduled_at", in15mStart)
           .lte("scheduled_at", in15mEnd);
 
-        for (const tc of r15 ?? []) {
+        for (const tc of (r15 ?? []) as TC[]) {
           const subject = tc.title ?? "Téléconsultation";
           await notify(
             tc.doctor_id,
@@ -80,6 +141,16 @@ export const Route = createFileRoute("/api/public/hooks/teleconsultation-reminde
               `${subject} dans ~15 min — préparez-vous`,
               `/teleconsultation/${tc.id}`,
             );
+          }
+          try {
+            await sendSmsToPatient(
+              origin,
+              tc,
+              `Votre téléconsultation commence dans ~15 min.`,
+            );
+            results.sms++;
+          } catch (e) {
+            console.error("sms send failed", e);
           }
           await supabaseAdmin
             .from("teleconsultations")
