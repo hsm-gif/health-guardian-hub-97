@@ -55,6 +55,10 @@ import {
   createGuestInvite,
   listGuestInvites,
   revokeGuestInvite,
+  setTeleconsultationPrice,
+  requestTeleconsultationPayment,
+  markTeleconsultationPaid,
+  listTeleconsultationPayments,
 } from "@/lib/teleconsultations.functions";
 import {
   Select,
