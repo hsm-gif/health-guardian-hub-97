@@ -6162,48 +6162,113 @@ export type Database = {
         }
         Relationships: []
       }
+      teleconsultation_participants: {
+        Row: {
+          admitted: boolean
+          admitted_at: string | null
+          id: string
+          requested_at: string
+          role: string
+          teleconsultation_id: string
+          user_id: string
+        }
+        Insert: {
+          admitted?: boolean
+          admitted_at?: string | null
+          id?: string
+          requested_at?: string
+          role?: string
+          teleconsultation_id: string
+          user_id: string
+        }
+        Update: {
+          admitted?: boolean
+          admitted_at?: string | null
+          id?: string
+          requested_at?: string
+          role?: string
+          teleconsultation_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teleconsultation_participants_teleconsultation_id_fkey"
+            columns: ["teleconsultation_id"]
+            isOneToOne: false
+            referencedRelation: "teleconsultations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       teleconsultations: {
         Row: {
           appointment_id: string | null
+          cancelled_at: string | null
           created_at: string
           doctor_id: string
+          duration_minutes: number
           ended_at: string | null
           id: string
           notes: string | null
+          patient_email: string | null
           patient_id: string | null
           patient_name: string | null
+          reminder_sent_15m: boolean
+          reminder_sent_24h: boolean
           room_name: string
+          scheduled_at: string | null
+          share_token: string | null
           started_at: string | null
           status: string
+          title: string | null
           updated_at: string
+          waiting_room_enabled: boolean
         }
         Insert: {
           appointment_id?: string | null
+          cancelled_at?: string | null
           created_at?: string
           doctor_id: string
+          duration_minutes?: number
           ended_at?: string | null
           id?: string
           notes?: string | null
+          patient_email?: string | null
           patient_id?: string | null
           patient_name?: string | null
+          reminder_sent_15m?: boolean
+          reminder_sent_24h?: boolean
           room_name: string
+          scheduled_at?: string | null
+          share_token?: string | null
           started_at?: string | null
           status?: string
+          title?: string | null
           updated_at?: string
+          waiting_room_enabled?: boolean
         }
         Update: {
           appointment_id?: string | null
+          cancelled_at?: string | null
           created_at?: string
           doctor_id?: string
+          duration_minutes?: number
           ended_at?: string | null
           id?: string
           notes?: string | null
+          patient_email?: string | null
           patient_id?: string | null
           patient_name?: string | null
+          reminder_sent_15m?: boolean
+          reminder_sent_24h?: boolean
           room_name?: string
+          scheduled_at?: string | null
+          share_token?: string | null
           started_at?: string | null
           status?: string
+          title?: string | null
           updated_at?: string
+          waiting_room_enabled?: boolean
         }
         Relationships: [
           {
@@ -7049,6 +7114,7 @@ export type Database = {
         Args: { _entry_id: string }
         Returns: number
       }
+      find_user_id_by_email: { Args: { _email: string }; Returns: string }
       freeze_expired_trials: { Args: never; Returns: number }
       generate_inventory_alerts: { Args: never; Returns: number }
       generate_rfq_number: { Args: never; Returns: string }
