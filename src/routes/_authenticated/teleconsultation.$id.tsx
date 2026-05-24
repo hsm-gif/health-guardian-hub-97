@@ -523,6 +523,7 @@ function DoctorTools({
         >
           <Wallet className="h-3 w-3 mr-1" /> Paiement
         </Button>
+        <RescheduleRequestsButton teleconsultationId={id} />
         {patientId && (
           <Button size="sm" variant="outline" asChild>
             <Link to="/patients/$id" params={{ id: patientId }} target="_blank">
