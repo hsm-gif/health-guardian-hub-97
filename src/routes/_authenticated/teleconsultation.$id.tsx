@@ -446,11 +446,20 @@ function DoctorTools({
     </div>
   );
 
-  if (role !== "doctor") return qualityBadge;
+  if (role !== "doctor") {
+    return (
+      <>
+        {qualityBadge}
+        <SubtitlesOverlay />
+      </>
+    );
+  }
 
   return (
     <>
       {qualityBadge}
+      <SubtitlesOverlay />
+
 
       {pending.length > 0 && (
         <Card className="m-2">
