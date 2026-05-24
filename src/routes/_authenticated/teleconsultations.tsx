@@ -57,6 +57,7 @@ function TeleconsultationsPage() {
   const createFn = useServerFn(createTeleconsultation);
   const cancelFn = useServerFn(cancelTeleconsultation);
   const rescheduleFn = useServerFn(rescheduleTeleconsultation);
+  const patientReschedFn = useServerFn(requestRescheduleByPatient);
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ["teleconsultations"],
