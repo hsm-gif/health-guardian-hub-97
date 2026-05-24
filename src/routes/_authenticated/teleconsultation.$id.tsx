@@ -32,7 +32,6 @@ import {
   Trash2,
   UserCheck,
   Images,
-  MessageSquare,
   StickyNote,
   User as UserIcon,
   ShieldCheck,
