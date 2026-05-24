@@ -43,6 +43,7 @@ import {
   requestRescheduleByPatient,
 } from "@/lib/teleconsultations.functions";
 import { useAuth } from "@/lib/auth";
+import { PatientPicker } from "@/components/patients/PatientPicker";
 
 export const Route = createFileRoute("/_authenticated/teleconsultations")({
   component: TeleconsultationsPage,
