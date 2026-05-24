@@ -7,7 +7,6 @@ import {
   VideoConference,
   RoomAudioRenderer,
   PreJoin,
-  Chat,
   ConnectionQualityIndicator,
   useLocalParticipant,
   type LocalUserChoices,
