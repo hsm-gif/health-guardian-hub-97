@@ -136,6 +136,17 @@ function AuthLayout() {
       return;
     }
 
+    // Compte gelé (essai expiré) — bloquer toutes les pages sauf la page de gel
+    if (
+      isPro &&
+      accountStatus === "frozen" &&
+      pathname !== "/account/frozen" &&
+      pathname !== "/contact"
+    ) {
+      navigate({ to: "/account/frozen" });
+      return;
+    }
+
     // Force password change for any user flagged
     if (mustChangePassword && pathname !== "/change-password") {
       navigate({ to: "/change-password" });
