@@ -1,7 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Copy, ArrowRight, Stethoscope, Building2, Users, FlaskConical, Truck, HeartPulse } from "lucide-react";
-import { toast } from "sonner";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  ArrowRight,
+  Check,
+  Clock,
+  Mail,
+  ShieldCheck,
+  Sparkles,
+  Lock,
+} from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
@@ -9,148 +16,133 @@ export const Route = createFileRoute("/demo")({
   component: DemoPage,
   head: () => ({
     meta: [
-      { title: "Démo — Comptes d'essai MediLink" },
+      { title: "Essai gratuit 7 jours — MediLink" },
       {
         name: "description",
         content:
-          "Testez la plateforme MediLink avec des comptes d'essai prêts à l'emploi : médecin, clinique, patient, laboratoire, fournisseur.",
+          "Testez gratuitement MediLink pendant 7 jours. Toutes les fonctionnalités, sans engagement. Activation du compte après essai auprès du service commercial.",
       },
     ],
   }),
 });
 
-type Account = {
-  role: string;
-  email: string;
-  password: string;
-  icon: typeof Stethoscope;
-  description: string;
-  highlights: string[];
-};
-
-const ACCOUNTS: Account[] = [
+const STEPS = [
   {
-    role: "Médecin",
-    email: "doctor.demo@medilink.test",
-    password: "Demo2026!",
-    icon: Stethoscope,
-    description: "Vue praticien — consultation, ordonnances, dossiers patients.",
-    highlights: ["Patients", "Visites & diagnostic", "Ordonnances", "Téléconsultation"],
+    icon: Sparkles,
+    title: "Créez votre compte",
+    text: "Inscription en moins de 2 minutes — médecin, clinique, laboratoire ou fournisseur.",
   },
   {
-    role: "Admin clinique",
-    email: "clinic.demo@medilink.test",
-    password: "Demo2026!",
-    icon: Building2,
-    description: "Gestion complète d'un cabinet ou polyclinique.",
-    highlights: ["Équipe", "Stock & inventaire", "Comptabilité", "Analytics"],
+    icon: Clock,
+    title: "7 jours d'accès complet",
+    text: "Toutes les fonctionnalités sont débloquées immédiatement. Pas de carte bancaire requise.",
   },
   {
-    role: "Patient",
-    email: "patient.demo@medilink.test",
-    password: "Demo2026!",
-    icon: HeartPulse,
-    description: "Portail patient — RDV, ordonnances, téléconsultation.",
-    highlights: ["Prise de RDV", "Mes ordonnances", "Mes résultats"],
+    icon: Lock,
+    title: "Gel automatique au 8ᵉ jour",
+    text: "Vos données restent en sécurité. Le compte est mis en pause jusqu'à l'activation.",
   },
   {
-    role: "Laboratoire",
-    email: "lab.demo@medilink.test",
-    password: "Demo2026!",
-    icon: FlaskConical,
-    description: "Vue technicien — échantillons, résultats, facturation.",
-    highlights: ["Échantillons", "Résultats", "Factures labo"],
-  },
-  {
-    role: "Fournisseur",
-    email: "supplier.demo@medilink.test",
-    password: "Demo2026!",
-    icon: Truck,
-    description: "Catalogue, commandes, boutique en ligne.",
-    highlights: ["Produits", "Commandes", "Boutique"],
+    icon: Mail,
+    title: "Activation commerciale",
+    text: "Contactez notre équipe commerciale pour débloquer votre compte définitivement.",
   },
 ];
 
-function CredentialRow({ label, value }: { label: string; value: string }) {
-  const copy = () => {
-    navigator.clipboard.writeText(value);
-    toast.success(`${label} copié`);
-  };
-  return (
-    <div className="flex items-center justify-between gap-2 rounded-md border bg-muted/30 px-3 py-2 text-sm">
-      <div className="min-w-0 flex-1">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="font-mono truncate">{value}</p>
-      </div>
-      <Button size="icon" variant="ghost" onClick={copy} aria-label={`Copier ${label}`}>
-        <Copy className="h-4 w-4" />
-      </Button>
-    </div>
-  );
-}
+const INCLUDED = [
+  "Dossiers patients & ordonnances illimités",
+  "Rendez-vous, téléconsultation, rappels",
+  "Facturation, comptabilité, stock",
+  "Multi-utilisateurs avec rôles et permissions",
+  "Multilingue (FR/EN/AR/ES) + mode sombre",
+  "Sauvegarde et export complet en 1 clic",
+];
 
 function DemoPage() {
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto py-12 px-4 max-w-5xl">
-        <div className="text-center mb-10 space-y-3">
+      <div className="container mx-auto py-16 px-4 max-w-4xl">
+        <div className="text-center mb-12 space-y-4">
           <Badge variant="secondary" className="mb-2">
-            <Users className="h-3 w-3" /> Accès libre
+            <Sparkles className="h-3 w-3" /> Essai gratuit
           </Badge>
-          <h1 className="text-4xl font-bold">Testez MediLink en 1 clic</h1>
+          <h1 className="text-4xl md:text-5xl font-bold">
+            7 jours pour découvrir MediLink
+          </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Comptes d'essai prêts à l'emploi pour explorer chaque rôle de la
-            plateforme. Données fictives — aucun engagement.
+            Toutes les fonctionnalités, sans carte bancaire, sans engagement.
+            Au-delà des 7 jours, votre compte est mis en pause et activé
+            par notre service commercial.
           </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+            <Button asChild size="lg">
+              <Link to="/signup">
+                Démarrer mon essai
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link to="/contact">
+                <Mail className="h-4 w-4" />
+                Parler au service commercial
+              </Link>
+            </Button>
+          </div>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          {ACCOUNTS.map((acc) => {
-            const Icon = acc.icon;
+        <div className="grid gap-4 md:grid-cols-2 mb-10">
+          {STEPS.map((s, i) => {
+            const Icon = s.icon;
             return (
-              <Card key={acc.email}>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <Card key={s.title}>
+                <CardContent className="pt-6">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                       <Icon className="h-5 w-5" />
                     </span>
-                    {acc.role}
-                  </CardTitle>
-                  <p className="text-sm text-muted-foreground">{acc.description}</p>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <CredentialRow label="Email" value={acc.email} />
-                  <CredentialRow label="Mot de passe" value={acc.password} />
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {acc.highlights.map((h) => (
-                      <Badge key={h} variant="outline" className="text-xs">
-                        {h}
-                      </Badge>
-                    ))}
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">
+                        Étape {i + 1}
+                      </p>
+                      <h3 className="font-semibold mb-1">{s.title}</h3>
+                      <p className="text-sm text-muted-foreground">{s.text}</p>
+                    </div>
                   </div>
-                  <Button asChild className="w-full" size="sm">
-                    <Link to="/login">
-                      Se connecter
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </Button>
                 </CardContent>
               </Card>
             );
           })}
         </div>
 
-        <Card className="mt-8 border-amber-500/30 bg-amber-500/5">
-          <CardContent className="pt-6 text-sm text-muted-foreground">
-            <p>
-              <strong className="text-foreground">⚠️ Comptes partagés.</strong>{" "}
-              Toutes les données saisies sur ces comptes sont visibles par les
-              autres testeurs et peuvent être réinitialisées sans préavis.
-              Pour évaluer la plateforme en conditions réelles,{" "}
-              <Link to="/contact" className="text-primary underline">
-                contactez-nous
-              </Link>
-              .
+        <Card className="mb-10">
+          <CardContent className="pt-6">
+            <h2 className="font-semibold text-lg mb-4 flex items-center gap-2">
+              <ShieldCheck className="h-5 w-5 text-primary" />
+              Ce qui est inclus pendant l'essai
+            </h2>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {INCLUDED.map((item) => (
+                <li key={item} className="flex items-start gap-2 text-sm">
+                  <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+
+        <Card className="border-amber-500/30 bg-amber-500/5">
+          <CardContent className="pt-6 text-sm space-y-2">
+            <p className="font-semibold flex items-center gap-2 text-foreground">
+              <Clock className="h-4 w-4 text-amber-600" />
+              Que se passe-t-il après 7 jours&nbsp;?
+            </p>
+            <p className="text-muted-foreground">
+              Votre compte est automatiquement <strong>gelé</strong> :
+              connexion possible, mais accès en lecture seule jusqu'à
+              activation. <strong>Vos données sont conservées</strong> en
+              sécurité. Pour réactiver, il suffit de contacter notre service
+              commercial — aucune donnée n'est perdue.
             </p>
           </CardContent>
         </Card>
