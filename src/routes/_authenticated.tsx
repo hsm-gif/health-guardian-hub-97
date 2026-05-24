@@ -66,6 +66,7 @@ const CLINIC_ADMIN_ONLY_PREFIXES = [
   "/clinic/manage",
   "/clinic/inventory",
   "/clinic/analytics",
+  "/clinic/backup",
 ];
 
 const PLATFORM_ADMIN_ONLY_PREFIXES = ["/admin"];

@@ -81,6 +81,7 @@ import { Route as AuthenticatedClinicMedicalAuditRouteImport } from './routes/_a
 import { Route as AuthenticatedClinicManageRouteImport } from './routes/_authenticated/clinic.manage'
 import { Route as AuthenticatedClinicInventoryLotsRouteImport } from './routes/_authenticated/clinic.inventory-lots'
 import { Route as AuthenticatedClinicInventoryRouteImport } from './routes/_authenticated/clinic.inventory'
+import { Route as AuthenticatedClinicBackupRouteImport } from './routes/_authenticated/clinic.backup'
 import { Route as AuthenticatedClinicAnalyticsRouteImport } from './routes/_authenticated/clinic.analytics'
 import { Route as AuthenticatedClinicAccountingExportRouteImport } from './routes/_authenticated/clinic.accounting-export'
 import { Route as AuthenticatedClinicAccountingRouteImport } from './routes/_authenticated/clinic.accounting'
@@ -518,6 +519,12 @@ const AuthenticatedClinicInventoryRoute =
     path: '/clinic/inventory',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedClinicBackupRoute =
+  AuthenticatedClinicBackupRouteImport.update({
+    id: '/clinic/backup',
+    path: '/clinic/backup',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedClinicAnalyticsRoute =
   AuthenticatedClinicAnalyticsRouteImport.update({
     id: '/clinic/analytics',
@@ -914,6 +921,7 @@ export interface FileRoutesByFullPath {
   '/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
   '/clinic/accounting-export': typeof AuthenticatedClinicAccountingExportRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
+  '/clinic/backup': typeof AuthenticatedClinicBackupRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/clinic/inventory-lots': typeof AuthenticatedClinicInventoryLotsRoute
   '/clinic/manage': typeof AuthenticatedClinicManageRoute
@@ -1043,6 +1051,7 @@ export interface FileRoutesByTo {
   '/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
   '/clinic/accounting-export': typeof AuthenticatedClinicAccountingExportRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
+  '/clinic/backup': typeof AuthenticatedClinicBackupRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/clinic/inventory-lots': typeof AuthenticatedClinicInventoryLotsRoute
   '/clinic/manage': typeof AuthenticatedClinicManageRoute
@@ -1174,6 +1183,7 @@ export interface FileRoutesById {
   '/_authenticated/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
   '/_authenticated/clinic/accounting-export': typeof AuthenticatedClinicAccountingExportRoute
   '/_authenticated/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
+  '/_authenticated/clinic/backup': typeof AuthenticatedClinicBackupRoute
   '/_authenticated/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/_authenticated/clinic/inventory-lots': typeof AuthenticatedClinicInventoryLotsRoute
   '/_authenticated/clinic/manage': typeof AuthenticatedClinicManageRoute
@@ -1305,6 +1315,7 @@ export interface FileRouteTypes {
     | '/clinic/accounting'
     | '/clinic/accounting-export'
     | '/clinic/analytics'
+    | '/clinic/backup'
     | '/clinic/inventory'
     | '/clinic/inventory-lots'
     | '/clinic/manage'
@@ -1434,6 +1445,7 @@ export interface FileRouteTypes {
     | '/clinic/accounting'
     | '/clinic/accounting-export'
     | '/clinic/analytics'
+    | '/clinic/backup'
     | '/clinic/inventory'
     | '/clinic/inventory-lots'
     | '/clinic/manage'
@@ -1564,6 +1576,7 @@ export interface FileRouteTypes {
     | '/_authenticated/clinic/accounting'
     | '/_authenticated/clinic/accounting-export'
     | '/_authenticated/clinic/analytics'
+    | '/_authenticated/clinic/backup'
     | '/_authenticated/clinic/inventory'
     | '/_authenticated/clinic/inventory-lots'
     | '/_authenticated/clinic/manage'
@@ -2172,6 +2185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClinicInventoryRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/clinic/backup': {
+      id: '/_authenticated/clinic/backup'
+      path: '/clinic/backup'
+      fullPath: '/clinic/backup'
+      preLoaderRoute: typeof AuthenticatedClinicBackupRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/clinic/analytics': {
       id: '/_authenticated/clinic/analytics'
       path: '/clinic/analytics'
@@ -2653,6 +2673,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedClinicAccountingRoute: typeof AuthenticatedClinicAccountingRoute
   AuthenticatedClinicAccountingExportRoute: typeof AuthenticatedClinicAccountingExportRoute
   AuthenticatedClinicAnalyticsRoute: typeof AuthenticatedClinicAnalyticsRoute
+  AuthenticatedClinicBackupRoute: typeof AuthenticatedClinicBackupRoute
   AuthenticatedClinicInventoryRoute: typeof AuthenticatedClinicInventoryRoute
   AuthenticatedClinicInventoryLotsRoute: typeof AuthenticatedClinicInventoryLotsRoute
   AuthenticatedClinicManageRoute: typeof AuthenticatedClinicManageRoute
@@ -2732,6 +2753,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedClinicAccountingExportRoute:
     AuthenticatedClinicAccountingExportRoute,
   AuthenticatedClinicAnalyticsRoute: AuthenticatedClinicAnalyticsRoute,
+  AuthenticatedClinicBackupRoute: AuthenticatedClinicBackupRoute,
   AuthenticatedClinicInventoryRoute: AuthenticatedClinicInventoryRoute,
   AuthenticatedClinicInventoryLotsRoute: AuthenticatedClinicInventoryLotsRoute,
   AuthenticatedClinicManageRoute: AuthenticatedClinicManageRoute,
