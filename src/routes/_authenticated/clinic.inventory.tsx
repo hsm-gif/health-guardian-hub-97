@@ -20,6 +20,9 @@ import {
 import {
   Loader2, Plus, Trash2, Pencil, AlertTriangle, RefreshCcw, BellOff,
 } from "lucide-react";
+import { SmartCombobox } from "@/components/common/SmartCombobox";
+import { useDistinctValues, CURRENCY_OPTIONS, UNIT_DEFAULTS } from "@/hooks/use-distinct-values";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/_authenticated/clinic/inventory")({
   component: ClinicInventoryPage,
