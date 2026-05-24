@@ -6507,6 +6507,7 @@ export type Database = {
       }
       visits: {
         Row: {
+          confidential_note: string | null
           created_at: string
           diagnosis: string | null
           doctor_id: string
@@ -6517,6 +6518,7 @@ export type Database = {
           visit_date: string
         }
         Insert: {
+          confidential_note?: string | null
           created_at?: string
           diagnosis?: string | null
           doctor_id: string
@@ -6527,6 +6529,7 @@ export type Database = {
           visit_date?: string
         }
         Update: {
+          confidential_note?: string | null
           created_at?: string
           diagnosis?: string | null
           doctor_id?: string

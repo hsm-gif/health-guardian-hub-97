@@ -262,6 +262,9 @@ function Hero() {
             >
               <Link to="/signup">{t("landing_hero_cta_pro")}</Link>
             </Button>
+            <Button asChild size="lg" variant="ghost" className="text-[color:var(--lapis-ink)] hover:bg-[color:var(--lapis)]/10">
+              <Link to="/demo">Essayer la démo →</Link>
+            </Button>
           </div>
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[color:var(--lapis-ink)]/70">
             <li className="inline-flex items-center gap-1.5">

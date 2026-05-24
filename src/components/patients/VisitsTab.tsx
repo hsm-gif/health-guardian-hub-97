@@ -16,7 +16,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { useAuth } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
+import { Lock } from "lucide-react";
 
 export function VisitsTab({
   patientId,
@@ -28,6 +30,7 @@ export function VisitsTab({
   autoOpen?: boolean;
 }) {
   const { t, lang } = useI18n();
+  const { isDoctor } = useAuth();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -36,6 +39,7 @@ export function VisitsTab({
   const [symptoms, setSymptoms] = useState("");
   const [diagnosis, setDiagnosis] = useState("");
   const [notes, setNotes] = useState("");
+  const [confidentialNote, setConfidentialNote] = useState("");
   const [meds, setMeds] = useState<
     { medication: string; dosage: string; frequency: string; duration: string }[]
   >([]);
@@ -57,6 +61,7 @@ export function VisitsTab({
     setSymptoms("");
     setDiagnosis("");
     setNotes("");
+    setConfidentialNote("");
     setMeds([]);
   };
 
@@ -70,6 +75,7 @@ export function VisitsTab({
         symptoms,
         diagnosis,
         notes,
+        confidential_note: confidentialNote || null,
       })
       .select()
       .single();
@@ -135,6 +141,17 @@ export function VisitsTab({
                   </p>
                 )}
                 {v.notes && <p className="mt-1 text-sm">{v.notes}</p>}
+                {v.confidential_note && isDoctor && (
+                  <div className="mt-2 flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-2 text-sm">
+                    <Lock className="h-3.5 w-3.5 mt-0.5 shrink-0 text-amber-600" />
+                    <div>
+                      <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
+                        {t("confidential_note") || "Note confidentielle (médecin uniquement)"}
+                      </p>
+                      <p className="text-sm">{v.confidential_note}</p>
+                    </div>
+                  </div>
+                )}
                 {v.prescriptions?.length > 0 && (
                   <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
                     <Pill className="h-3 w-3" />
@@ -180,6 +197,22 @@ export function VisitsTab({
                 onChange={(e) => setNotes(e.target.value)}
               />
             </div>
+
+            {isDoctor && (
+              <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-3">
+                <Label className="flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
+                  <Lock className="h-3.5 w-3.5" />
+                  {t("confidential_note") || "Note confidentielle (médecin uniquement)"}
+                </Label>
+                <Textarea
+                  rows={2}
+                  value={confidentialNote}
+                  onChange={(e) => setConfidentialNote(e.target.value)}
+                  placeholder={t("confidential_note_hint") || "Non visible par l'équipe paramédicale"}
+                  className="mt-1.5"
+                />
+              </div>
+            )}
 
             <div className="space-y-2 border-t pt-3">
               <div className="flex items-center justify-between">

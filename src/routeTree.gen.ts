@@ -20,6 +20,7 @@ import { Route as MfaChallengeRouteImport } from './routes/mfa-challenge'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as DemoRouteImport } from './routes/demo'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as AboutRouteImport } from './routes/about'
@@ -81,6 +82,7 @@ import { Route as AuthenticatedClinicMedicalAuditRouteImport } from './routes/_a
 import { Route as AuthenticatedClinicManageRouteImport } from './routes/_authenticated/clinic.manage'
 import { Route as AuthenticatedClinicInventoryLotsRouteImport } from './routes/_authenticated/clinic.inventory-lots'
 import { Route as AuthenticatedClinicInventoryRouteImport } from './routes/_authenticated/clinic.inventory'
+import { Route as AuthenticatedClinicBackupRouteImport } from './routes/_authenticated/clinic.backup'
 import { Route as AuthenticatedClinicAnalyticsRouteImport } from './routes/_authenticated/clinic.analytics'
 import { Route as AuthenticatedClinicAccountingExportRouteImport } from './routes/_authenticated/clinic.accounting-export'
 import { Route as AuthenticatedClinicAccountingRouteImport } from './routes/_authenticated/clinic.accounting'
@@ -95,6 +97,7 @@ import { Route as AuthenticatedAdminRagRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAdminPromoCodesRouteImport } from './routes/_authenticated/admin.promo-codes'
 import { Route as AuthenticatedAdminPricingRouteImport } from './routes/_authenticated/admin.pricing'
 import { Route as AuthenticatedAdminPlansRouteImport } from './routes/_authenticated/admin.plans'
+import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin.permissions'
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin.payments'
 import { Route as AuthenticatedAdminModerationRouteImport } from './routes/_authenticated/admin.moderation'
 import { Route as AuthenticatedAdminLabelTemplatesRouteImport } from './routes/_authenticated/admin.label-templates'
@@ -190,6 +193,11 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -517,6 +525,12 @@ const AuthenticatedClinicInventoryRoute =
     path: '/clinic/inventory',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedClinicBackupRoute =
+  AuthenticatedClinicBackupRouteImport.update({
+    id: '/clinic/backup',
+    path: '/clinic/backup',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedClinicAnalyticsRoute =
   AuthenticatedClinicAnalyticsRouteImport.update({
     id: '/clinic/analytics',
@@ -596,6 +610,12 @@ const AuthenticatedAdminPlansRoute = AuthenticatedAdminPlansRouteImport.update({
   path: '/admin/plans',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAdminPermissionsRoute =
+  AuthenticatedAdminPermissionsRouteImport.update({
+    id: '/admin/permissions',
+    path: '/admin/permissions',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminPaymentsRoute =
   AuthenticatedAdminPaymentsRouteImport.update({
     id: '/admin/payments',
@@ -835,6 +855,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
+  '/demo': typeof DemoRoute
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
@@ -892,6 +913,7 @@ export interface FileRoutesByFullPath {
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/admin/moderation': typeof AuthenticatedAdminModerationRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRouteWithChildren
+  '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
@@ -906,6 +928,7 @@ export interface FileRoutesByFullPath {
   '/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
   '/clinic/accounting-export': typeof AuthenticatedClinicAccountingExportRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
+  '/clinic/backup': typeof AuthenticatedClinicBackupRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/clinic/inventory-lots': typeof AuthenticatedClinicInventoryLotsRoute
   '/clinic/manage': typeof AuthenticatedClinicManageRoute
@@ -963,6 +986,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
+  '/demo': typeof DemoRoute
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
@@ -1020,6 +1044,7 @@ export interface FileRoutesByTo {
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/admin/moderation': typeof AuthenticatedAdminModerationRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRouteWithChildren
+  '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
@@ -1034,6 +1059,7 @@ export interface FileRoutesByTo {
   '/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
   '/clinic/accounting-export': typeof AuthenticatedClinicAccountingExportRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
+  '/clinic/backup': typeof AuthenticatedClinicBackupRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/clinic/inventory-lots': typeof AuthenticatedClinicInventoryLotsRoute
   '/clinic/manage': typeof AuthenticatedClinicManageRoute
@@ -1093,6 +1119,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
+  '/demo': typeof DemoRoute
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
@@ -1150,6 +1177,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/_authenticated/admin/moderation': typeof AuthenticatedAdminModerationRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRouteWithChildren
+  '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/_authenticated/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/_authenticated/admin/pricing': typeof AuthenticatedAdminPricingRoute
   '/_authenticated/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
@@ -1164,6 +1192,7 @@ export interface FileRoutesById {
   '/_authenticated/clinic/accounting': typeof AuthenticatedClinicAccountingRoute
   '/_authenticated/clinic/accounting-export': typeof AuthenticatedClinicAccountingExportRoute
   '/_authenticated/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
+  '/_authenticated/clinic/backup': typeof AuthenticatedClinicBackupRoute
   '/_authenticated/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/_authenticated/clinic/inventory-lots': typeof AuthenticatedClinicInventoryLotsRoute
   '/_authenticated/clinic/manage': typeof AuthenticatedClinicManageRoute
@@ -1223,6 +1252,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/compare'
     | '/contact'
+    | '/demo'
     | '/faq'
     | '/forgot-password'
     | '/login'
@@ -1280,6 +1310,7 @@ export interface FileRouteTypes {
     | '/admin/label-templates'
     | '/admin/moderation'
     | '/admin/payments'
+    | '/admin/permissions'
     | '/admin/plans'
     | '/admin/pricing'
     | '/admin/promo-codes'
@@ -1294,6 +1325,7 @@ export interface FileRouteTypes {
     | '/clinic/accounting'
     | '/clinic/accounting-export'
     | '/clinic/analytics'
+    | '/clinic/backup'
     | '/clinic/inventory'
     | '/clinic/inventory-lots'
     | '/clinic/manage'
@@ -1351,6 +1383,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/compare'
     | '/contact'
+    | '/demo'
     | '/faq'
     | '/forgot-password'
     | '/login'
@@ -1408,6 +1441,7 @@ export interface FileRouteTypes {
     | '/admin/label-templates'
     | '/admin/moderation'
     | '/admin/payments'
+    | '/admin/permissions'
     | '/admin/plans'
     | '/admin/pricing'
     | '/admin/promo-codes'
@@ -1422,6 +1456,7 @@ export interface FileRouteTypes {
     | '/clinic/accounting'
     | '/clinic/accounting-export'
     | '/clinic/analytics'
+    | '/clinic/backup'
     | '/clinic/inventory'
     | '/clinic/inventory-lots'
     | '/clinic/manage'
@@ -1480,6 +1515,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/compare'
     | '/contact'
+    | '/demo'
     | '/faq'
     | '/forgot-password'
     | '/login'
@@ -1537,6 +1573,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/label-templates'
     | '/_authenticated/admin/moderation'
     | '/_authenticated/admin/payments'
+    | '/_authenticated/admin/permissions'
     | '/_authenticated/admin/plans'
     | '/_authenticated/admin/pricing'
     | '/_authenticated/admin/promo-codes'
@@ -1551,6 +1588,7 @@ export interface FileRouteTypes {
     | '/_authenticated/clinic/accounting'
     | '/_authenticated/clinic/accounting-export'
     | '/_authenticated/clinic/analytics'
+    | '/_authenticated/clinic/backup'
     | '/_authenticated/clinic/inventory'
     | '/_authenticated/clinic/inventory-lots'
     | '/_authenticated/clinic/manage'
@@ -1610,6 +1648,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   CompareRoute: typeof CompareRoute
   ContactRoute: typeof ContactRoute
+  DemoRoute: typeof DemoRoute
   FaqRoute: typeof FaqRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
@@ -1730,6 +1769,13 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -2159,6 +2205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClinicInventoryRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/clinic/backup': {
+      id: '/_authenticated/clinic/backup'
+      path: '/clinic/backup'
+      fullPath: '/clinic/backup'
+      preLoaderRoute: typeof AuthenticatedClinicBackupRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/clinic/analytics': {
       id: '/_authenticated/clinic/analytics'
       path: '/clinic/analytics'
@@ -2255,6 +2308,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/plans'
       fullPath: '/admin/plans'
       preLoaderRoute: typeof AuthenticatedAdminPlansRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/admin/permissions': {
+      id: '/_authenticated/admin/permissions'
+      path: '/admin/permissions'
+      fullPath: '/admin/permissions'
+      preLoaderRoute: typeof AuthenticatedAdminPermissionsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/admin/payments': {
@@ -2618,6 +2678,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminLabelTemplatesRoute: typeof AuthenticatedAdminLabelTemplatesRoute
   AuthenticatedAdminModerationRoute: typeof AuthenticatedAdminModerationRoute
   AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRouteWithChildren
+  AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
   AuthenticatedAdminPlansRoute: typeof AuthenticatedAdminPlansRoute
   AuthenticatedAdminPricingRoute: typeof AuthenticatedAdminPricingRoute
   AuthenticatedAdminPromoCodesRoute: typeof AuthenticatedAdminPromoCodesRoute
@@ -2632,6 +2693,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedClinicAccountingRoute: typeof AuthenticatedClinicAccountingRoute
   AuthenticatedClinicAccountingExportRoute: typeof AuthenticatedClinicAccountingExportRoute
   AuthenticatedClinicAnalyticsRoute: typeof AuthenticatedClinicAnalyticsRoute
+  AuthenticatedClinicBackupRoute: typeof AuthenticatedClinicBackupRoute
   AuthenticatedClinicInventoryRoute: typeof AuthenticatedClinicInventoryRoute
   AuthenticatedClinicInventoryLotsRoute: typeof AuthenticatedClinicInventoryLotsRoute
   AuthenticatedClinicManageRoute: typeof AuthenticatedClinicManageRoute
@@ -2695,6 +2757,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminLabelTemplatesRoute: AuthenticatedAdminLabelTemplatesRoute,
   AuthenticatedAdminModerationRoute: AuthenticatedAdminModerationRoute,
   AuthenticatedAdminPaymentsRoute: AuthenticatedAdminPaymentsRouteWithChildren,
+  AuthenticatedAdminPermissionsRoute: AuthenticatedAdminPermissionsRoute,
   AuthenticatedAdminPlansRoute: AuthenticatedAdminPlansRoute,
   AuthenticatedAdminPricingRoute: AuthenticatedAdminPricingRoute,
   AuthenticatedAdminPromoCodesRoute: AuthenticatedAdminPromoCodesRoute,
@@ -2710,6 +2773,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedClinicAccountingExportRoute:
     AuthenticatedClinicAccountingExportRoute,
   AuthenticatedClinicAnalyticsRoute: AuthenticatedClinicAnalyticsRoute,
+  AuthenticatedClinicBackupRoute: AuthenticatedClinicBackupRoute,
   AuthenticatedClinicInventoryRoute: AuthenticatedClinicInventoryRoute,
   AuthenticatedClinicInventoryLotsRoute: AuthenticatedClinicInventoryLotsRoute,
   AuthenticatedClinicManageRoute: AuthenticatedClinicManageRoute,
@@ -2777,6 +2841,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   CompareRoute: CompareRoute,
   ContactRoute: ContactRoute,
+  DemoRoute: DemoRoute,
   FaqRoute: FaqRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,

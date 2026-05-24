@@ -1,0 +1,2 @@
+ALTER TABLE public.visits ADD COLUMN IF NOT EXISTS confidential_note text;
+COMMENT ON COLUMN public.visits.confidential_note IS 'Note privée visible uniquement par le médecin créateur de la visite (RLS existante: auth.uid() = doctor_id).';
