@@ -1,87 +1,53 @@
-# Analyse MediFlow Pro → Inspirations pour notre plateforme
+## MediLink Pitch Deck — Plan
 
-## 1. Ce que nous avons déjà (✅ couvert)
+**Deliverable:** `/mnt/documents/MediLink_Pitch_Deck.pptx` (10 slides, 16:9, English, client-focused with investor-ready slides).
 
-| Fonctionnalité MediFlow | Statut chez nous |
-|---|---|
-| Dashboard (RDV, revenus, file d'attente) | ✅ `dashboard.tsx`, `clinic.queue.tsx`, `clinic.analytics.tsx` |
-| Gestion patients + EMR | ✅ `patients.tsx`, `patients_.$id.tsx` (History, Visits, Files, Coding, DICOM, Scribe, CDS, AI) |
-| Système de RDV | ✅ `appointments.tsx`, `book.$doctorId.tsx` |
-| Ordonnance électronique + impression | ✅ `PrescriptionsTab`, `PrescriptionPrintDialog`, `verify-prescription.$token` |
-| Facturation | ✅ `billing.tsx`, `invoices.functions.ts`, `lab.invoices.tsx` |
-| Rôles multiples (6+) | ✅ 9 rôles dans `auth.tsx` (vs 6 chez eux) |
-| Audit log | ✅ `audit-log.tsx`, `clinic.medical-audit.tsx` |
-| Multilingue + RTL | ✅ 4 langues (FR/EN/AR/ES) via `i18n.tsx` |
-| Dark/Light mode | ✅ |
-| Responsive | ✅ |
-| Labo / pharmacie / fournisseurs | ✅ (on va bien plus loin qu'eux) |
+### Phase 1 — Feature Triage (from codebase analysis)
 
-**Conclusion** : notre périmètre est ~3× plus large (téléconsultation, FHIR, DICOM, IA, marketplace, storefronts, RFQ, comptabilité, CPS, etc.).
+**Client Pain → Relief (top 3):**
+1. **Patient no-shows & empty slots** → Online booking 24/7 + SMS reminders + waitlist auto-fill (`book.$doctorId`, `waitlist`, `sms-reminders`)
+2. **Lost time on prescriptions & lab coordination** → AI-assisted prescriptions, e-prescription with QR verification, direct lab orders (HL7/ASTM) and result return (`PrescriptionsTab`, `verify-prescription`, `lab.*`)
+3. **Billing leakage & manual accounting** → Auto-invoicing, multi-gateway payments (Stripe/Satim/Edahabia), accounting export (`billing`, `accounting-export`, `payments`)
 
----
+**Investor Moat (top 3):**
+1. **All-in-one vertical stack** (EMR + Lab + Pharmacy + Marketplace + Telemed + FHIR) — switching cost + cross-sell
+2. **Network effects** — doctor↔lab↔pharmacy↔supplier↔patient on one graph (RFQ, storefronts, referrals)
+3. **Regulatory & AI defensibility** — FHIR/HL7/DICOM, CPS card, medical audit log, AI scribe/CDS quota system
 
-## 2. Inspirations à intégrer (gaps réels)
+### Phase 2 — 10-Slide Narrative
 
-### 🔒 Sécurité — quick wins
-1. **Auto-logout après inactivité (15 min)** — pas trouvé dans le code. Ajouter un hook `useIdleLogout` au layout `_authenticated.tsx` avec compte à rebours visible 1 min avant.
-2. **Journal des tentatives de connexion non autorisées** — étendre `medical_audit_log` avec un type `unauthorized_access_attempt` déclenché sur 401/403 côté serverFn.
-3. **Matrice de permissions visible par rôle** — page admin qui montre "qui peut voir quoi" (table rôles × ressources) pour transparence RGPD.
+| # | Slide | Headline | Key points |
+|---|---|---|---|
+| 1 | Hook | "Healthcare runs on fax, phone tag, and paper." | 30% no-shows · 4hrs/day on admin · fragmented records |
+| 2 | Solution | "MediLink — one platform for the entire care journey." | Patients · Doctors · Clinics · Labs · Suppliers |
+| 3 | How It Works | 3 steps: Book → Treat → Get paid | Patient books → Doctor treats with AI tools → Auto-billing & accounting |
+| 4 | Client Value | "Reclaim 10+ hours per week per practitioner" | 24/7 booking · AI prescriptions · Auto-invoicing |
+| 5 | Aha Moment | Clinic command center mockup | Live queue · KPIs · Inventory · Telemed in one screen |
+| 6 | Market | $50B+ global e-health · MENA underserved | TAM/SAM/SOM stacked bars |
+| 7 | Business Model | Freemium patient · Tiered SaaS pro · Transaction fees | Patient Free / Clinic 9,900 DZD / Lab on quote / +1.5% payments |
+| 8 | Competitive Edge | "Mediflow has notes. We have the network." | Comparison table vs single-purpose competitors |
+| 9 | Roadmap | Q1–Q4 2026 | Today: 9 roles live · Next: insurance API, mobile app, AI radiology |
+| 10 | CTA | "Pilot your clinic in 7 days. Free trial." | Demo link + commercial contact |
 
-### 👁️ Cloisonnement par rôle — à renforcer
-MediFlow met en avant la granularité : *réception ne voit pas le diagnostic, infirmière voit seulement les signes vitaux, etc.*
-- Auditer `patients_.$id.tsx` : masquer onglets Diagnostic/Notes confidentielles pour `assistant` (réception).
-- Ajouter champ **"note confidentielle médecin uniquement"** dans `VisitsTab` (visible seulement si `isDoctor`).
-- Vue infirmière dédiée : signes vitaux uniquement (`/nurse/vitals`).
+### Phase 3 — Visual Identity
 
-### 💾 Sauvegarde & portabilité
-- **Export complet "1 clic"** des données d'une clinique (JSON + PDFs zippés) — argument commercial fort vs concurrents "cloud-locked".
-- **Import / restauration** depuis cet export.
-- Page dédiée `clinic.backup.tsx`.
+- **Palette:** Teal Trust — `#028090` primary, `#00A896` secondary, `#02C39A` accent, off-white `#F5F5F5`, charcoal `#1A2233` text. Matches medical/clean tone.
+- **Typography:** Cambria headers (40-54pt) + Calibri body (20-24pt), large stat callouts 90-120pt.
+- **Motif:** Thin teal left-border on every content slide; circular icon badges; 60% visual / 40% text rule.
+- **Per-slide visuals:**
+  - S1: Dark hero, giant stat "73%" with caption
+  - S4: 3 icon-cards in a row (clock, pill, dollar)
+  - S5: Mocked-up dashboard rectangle taking 60% width
+  - S6: Horizontal stacked bars TAM/SAM/SOM
+  - S7: 3 pricing cards, middle highlighted
+  - S8: 2-column comparison table (MediLink vs Others)
+  - S9: Horizontal 4-step timeline
+  - S10: Dark closing, single big CTA
 
-### 🎨 UX inspirées
-- **Badge "tentative refusée"** dans le header admin (compteur temps réel via Realtime sur audit log).
-- **Indicateur de session** (temps restant avant auto-logout) dans `AppHeader`.
-- **Démo / comptes d'essai** documentés en page publique (comme leur section "جرب النسخة التجريبية") — utile pour onboarding commercial.
+### Technical Approach
 
----
+1. Generate with `pptxgenjs` (Node) into `/mnt/documents/MediLink_Pitch_Deck.pptx`
+2. QA: convert to PDF via LibreOffice → render each slide to JPG → inspect for overflow/overlap/contrast → fix and re-render
+3. Deliver via `<presentation-artifact>` tag
 
-## 3. Ce qu'on ne copie PAS (anti-patterns)
-
-- ❌ « Pas de serveur / données sur ton appareil » → incompatible avec multi-praticiens, téléconsultation, FHIR, partage labo. Notre modèle cloud chiffré + RLS est supérieur.
-- ❌ « Pas d'abonnement » → modèle non viable pour un SaaS médical maintenu (mises à jour réglementaires, IA, support).
-- ❌ Seulement AR/EN → on a déjà FR/EN/AR/ES.
-
----
-
-## 4. Plan d'implémentation proposé (par lots)
-
-**Lot 1 — Sécurité visible (priorité haute)**
-- Hook `useIdleLogout` (15 min, configurable) + modal d'avertissement à 14 min
-- Indicateur session restante dans `AppHeader`
-- Log `unauthorized_access_attempt` dans le middleware `requireSupabaseAuth`
-
-**Lot 2 — Cloisonnement données médicales**
-- Champ `confidential_note` (visible doctor only) sur `visits`
-- Audit onglets `patients_.$id.tsx` selon rôle (cacher au lieu de désactiver)
-- Page matrice de permissions admin
-
-**Lot 3 — Backup / portabilité clinique**
-- ServerFn `exportClinicData` → ZIP (patients, visites, ordonnances, factures, fichiers)
-- Page `clinic.backup.tsx` avec bouton export + historique des exports
-- ServerFn `importClinicData` (validation stricte)
-
-**Lot 4 — Polish commercial**
-- Section "Démo / comptes d'essai" sur la page d'accueil ou `/pricing`
-- Badge temps réel tentatives refusées (admin)
-
----
-
-## 5. Question avant build
-
-Par quoi commencer ?
-1. **Lot 1 (sécurité visible)** — rapide, gros impact perçu
-2. **Lot 2 (cloisonnement rôles)** — important conformité RGPD
-3. **Lot 3 (backup)** — argument commercial différenciant
-4. **Tout l'ensemble** dans l'ordre 1→2→3→4
-
-Dis-moi le lot (ou plusieurs) et je passe en mode build.
+No app code changes — pure artifact generation.
