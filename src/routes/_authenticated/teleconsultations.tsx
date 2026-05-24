@@ -40,6 +40,7 @@ import {
   listMyTeleconsultations,
   cancelTeleconsultation,
   rescheduleTeleconsultation,
+  requestRescheduleByPatient,
 } from "@/lib/teleconsultations.functions";
 import { useAuth } from "@/lib/auth";
 
