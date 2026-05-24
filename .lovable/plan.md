@@ -1,66 +1,87 @@
-## Objectif
+# Analyse MediFlow Pro → Inspirations pour notre plateforme
 
-Garantir une traduction complète (FR / AR / EN / Tamazight) et sémantiquement correcte sur les pages prioritaires : **Public + Auth + Dashboard** (~15 pages).
+## 1. Ce que nous avons déjà (✅ couvert)
 
-## État actuel constaté
+| Fonctionnalité MediFlow | Statut chez nous |
+|---|---|
+| Dashboard (RDV, revenus, file d'attente) | ✅ `dashboard.tsx`, `clinic.queue.tsx`, `clinic.analytics.tsx` |
+| Gestion patients + EMR | ✅ `patients.tsx`, `patients_.$id.tsx` (History, Visits, Files, Coding, DICOM, Scribe, CDS, AI) |
+| Système de RDV | ✅ `appointments.tsx`, `book.$doctorId.tsx` |
+| Ordonnance électronique + impression | ✅ `PrescriptionsTab`, `PrescriptionPrintDialog`, `verify-prescription.$token` |
+| Facturation | ✅ `billing.tsx`, `invoices.functions.ts`, `lab.invoices.tsx` |
+| Rôles multiples (6+) | ✅ 9 rôles dans `auth.tsx` (vs 6 chez eux) |
+| Audit log | ✅ `audit-log.tsx`, `clinic.medical-audit.tsx` |
+| Multilingue + RTL | ✅ 4 langues (FR/EN/AR/ES) via `i18n.tsx` |
+| Dark/Light mode | ✅ |
+| Responsive | ✅ |
+| Labo / pharmacie / fournisseurs | ✅ (on va bien plus loin qu'eux) |
 
-| Locale | Clés définies | État |
-|---|---|---|
-| FR | ~328 + landing | Canonique, complet |
-| AR | ~328 + landing | Complet |
-| EN | ~33 + landing | Tombe en FR pour le reste |
-| Tamazight (`ber`) | landing seul | Tombe en FR pour le reste |
-| `es` | ~33 (mort) | Plus dans `LANGS` → à supprimer |
+**Conclusion** : notre périmètre est ~3× plus large (téléconsultation, FHIR, DICOM, IA, marketplace, storefronts, RFQ, comptabilité, CPS, etc.).
 
-De plus, certaines pages contiennent des libellés français codés en dur (ex. `notifications.tsx`, dialogues d'auth, en-têtes admin) qui ignorent la langue choisie.
+---
 
-## Périmètre (pages prioritaires)
+## 2. Inspirations à intégrer (gaps réels)
 
-Routes publiques & auth :
-`index.tsx`, `login.tsx`, `signup.tsx`, `forgot-password.tsx`, `reset-password.tsx`, `mfa-challenge.tsx`, `about.tsx`, `contact.tsx`, `faq.tsx`, `pricing.tsx`, `press.tsx`, `legal.privacy.tsx`, `legal.terms.tsx`.
+### 🔒 Sécurité — quick wins
+1. **Auto-logout après inactivité (15 min)** — pas trouvé dans le code. Ajouter un hook `useIdleLogout` au layout `_authenticated.tsx` avec compte à rebours visible 1 min avant.
+2. **Journal des tentatives de connexion non autorisées** — étendre `medical_audit_log` avec un type `unauthorized_access_attempt` déclenché sur 401/403 côté serverFn.
+3. **Matrice de permissions visible par rôle** — page admin qui montre "qui peut voir quoi" (table rôles × ressources) pour transparence RGPD.
 
-Auth + dashboard :
-`_authenticated/dashboard.tsx`, `_authenticated/profile.tsx`, `_authenticated/notifications.tsx`, `_authenticated/change-password.tsx`, `_authenticated/security.tsx`, `components/AppHeader.tsx`, `components/OfflineBanner.tsx`.
+### 👁️ Cloisonnement par rôle — à renforcer
+MediFlow met en avant la granularité : *réception ne voit pas le diagnostic, infirmière voit seulement les signes vitaux, etc.*
+- Auditer `patients_.$id.tsx` : masquer onglets Diagnostic/Notes confidentielles pour `assistant` (réception).
+- Ajouter champ **"note confidentielle médecin uniquement"** dans `VisitsTab` (visible seulement si `isDoctor`).
+- Vue infirmière dédiée : signes vitaux uniquement (`/nurse/vitals`).
 
-## Étapes
+### 💾 Sauvegarde & portabilité
+- **Export complet "1 clic"** des données d'une clinique (JSON + PDFs zippés) — argument commercial fort vs concurrents "cloud-locked".
+- **Import / restauration** depuis cet export.
+- Page dédiée `clinic.backup.tsx`.
 
-1. **Nettoyage i18n**
-   - Retirer le dict `es` mort et le type `Lang` correspondant.
-   - Fixer le fallback : `en`/`ber` → `fr`. Aucune chaîne brute renvoyée si la clé existe en FR.
+### 🎨 UX inspirées
+- **Badge "tentative refusée"** dans le header admin (compteur temps réel via Realtime sur audit log).
+- **Indicateur de session** (temps restant avant auto-logout) dans `AppHeader`.
+- **Démo / comptes d'essai** documentés en page publique (comme leur section "جرب النسخة التجريبية") — utile pour onboarding commercial.
 
-2. **Extraction des chaînes en dur** sur les pages du périmètre
-   - Scanner chaque fichier ciblé, repérer les littéraux JSX français (titres, labels, placeholders, toasts, aria-label, meta).
-   - Remplacer par `t("…")` avec une convention de nommage cohérente (`page_section_role`, ex. `notifications_empty_title`).
-   - Ajouter toutes les nouvelles clés dans `ar` et `fr` (source de vérité humaine bilingue).
+---
 
-3. **Auto-traduction EN + Tamazight via Lovable AI Gateway**
-   - Script `scripts/translate-i18n.ts` exécuté localement (Bun) :
-     - lit le dict `fr` de `src/lib/i18n.tsx`,
-     - pour chaque clé absente de `en` puis de `ber`, appelle `https://ai.gateway.lovable.dev/v1/chat/completions` avec `google/gemini-3-flash-preview`,
-     - prompt système strict (« traduis FR→EN » / « FR→Tamaziɣt en alphabet latin amazigh standard, contexte médical »),
-     - sortie en lots de 30 clés en JSON structuré (tool calling) pour éviter les hallucinations,
-     - écrit `landingEn` complet et un nouveau dict `ber` complet directement dans `src/lib/i18n.tsx` (entre des marqueurs `// AUTOGEN-START / AUTOGEN-END`).
-   - Glossaire forcé : `MediLink` (jamais traduit), `RDV → Appointment / asuref`, `Ordonnance → Prescription / tarrayt`, etc., injecté dans le prompt système.
+## 3. Ce qu'on ne copie PAS (anti-patterns)
 
-4. **Vérification**
-   - Lancer le script, vérifier que `en` et `ber` couvrent 100% des clés de `fr`.
-   - Switch manuel des 4 langues sur 3 pages clés (landing, login, dashboard) via le préview pour confirmer le rendu (RTL pour AR, LTR pour les 3 autres).
-   - Vérifier qu'aucune chaîne française ne fuit en mode EN/BER.
+- ❌ « Pas de serveur / données sur ton appareil » → incompatible avec multi-praticiens, téléconsultation, FHIR, partage labo. Notre modèle cloud chiffré + RLS est supérieur.
+- ❌ « Pas d'abonnement » → modèle non viable pour un SaaS médical maintenu (mises à jour réglementaires, IA, support).
+- ❌ Seulement AR/EN → on a déjà FR/EN/AR/ES.
 
-## Détails techniques
+---
 
-- `auto-translate.functions.ts` existant n'est pas réutilisé : il est conçu pour des chaînes utilisateur dynamiques en runtime. Pour l'i18n statique on génère **au build-time** (script local) afin de figer les traductions dans le bundle et garder le préview rapide.
-- Le script utilise `tool_choice` forcé pour recevoir un objet `{ translations: { key: value } }` strict — pas de markdown ni d'explications parasites.
-- Coût estimé : ~376 clés × 2 langues, en lots de 30 → ~25 appels Gemini Flash, soit quelques centièmes de crédit.
-- Aucun changement de schéma DB, aucun changement de logique métier.
+## 4. Plan d'implémentation proposé (par lots)
 
-## Hors périmètre (à traiter dans un prochain message)
+**Lot 1 — Sécurité visible (priorité haute)**
+- Hook `useIdleLogout` (15 min, configurable) + modal d'avertissement à 14 min
+- Indicateur session restante dans `AppHeader`
+- Log `unauthorized_access_attempt` dans le middleware `requireSupabaseAuth`
 
-- Modules patients, cliniques, laboratoire, boutique, ads, admin (~85 pages restantes). Même méthode applicable ensuite, message par message.
-- Tamazight en tifinagh : actuellement on garde le translittéré latin (plus lisible web). Conversion tifinagh possible plus tard si demandée.
+**Lot 2 — Cloisonnement données médicales**
+- Champ `confidential_note` (visible doctor only) sur `visits`
+- Audit onglets `patients_.$id.tsx` selon rôle (cacher au lieu de désactiver)
+- Page matrice de permissions admin
 
-## Fichiers modifiés
+**Lot 3 — Backup / portabilité clinique**
+- ServerFn `exportClinicData` → ZIP (patients, visites, ordonnances, factures, fichiers)
+- Page `clinic.backup.tsx` avec bouton export + historique des exports
+- ServerFn `importClinicData` (validation stricte)
 
-- `src/lib/i18n.tsx` — nettoyage `es`, ajout de clés, dicts EN + BER complétés.
-- ~15 fichiers de routes/composants du périmètre — remplacement des littéraux par `t()`.
-- `scripts/translate-i18n.ts` — nouveau, utilitaire one-shot.
+**Lot 4 — Polish commercial**
+- Section "Démo / comptes d'essai" sur la page d'accueil ou `/pricing`
+- Badge temps réel tentatives refusées (admin)
+
+---
+
+## 5. Question avant build
+
+Par quoi commencer ?
+1. **Lot 1 (sécurité visible)** — rapide, gros impact perçu
+2. **Lot 2 (cloisonnement rôles)** — important conformité RGPD
+3. **Lot 3 (backup)** — argument commercial différenciant
+4. **Tout l'ensemble** dans l'ordre 1→2→3→4
+
+Dis-moi le lot (ou plusieurs) et je passe en mode build.
