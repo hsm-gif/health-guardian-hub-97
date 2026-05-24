@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Send } from "lucide-react";
+import { SmartCombobox } from "@/components/common/SmartCombobox";
+import { CURRENCY_OPTIONS } from "@/hooks/use-distinct-values";
 
 export const Route = createFileRoute("/rfq/$token")({
   component: SupplierRFQPortal,
@@ -88,7 +90,15 @@ function SupplierRFQPortal() {
             ))}
           </div>
           <div className="grid grid-cols-3 gap-3">
-            <div><Label>Devise</Label><Input value={meta.currency} onChange={(e) => setMeta({ ...meta, currency: e.target.value })}/></div>
+            <div>
+              <Label>Devise</Label>
+              <SmartCombobox
+                value={meta.currency}
+                onChange={(v) => setMeta({ ...meta, currency: v })}
+                options={CURRENCY_OPTIONS.map((c) => ({ value: c }))}
+                allowFreeText={false}
+              />
+            </div>
             <div><Label>Valide jusqu'au</Label><Input type="date" value={meta.valid_until} onChange={(e) => setMeta({ ...meta, valid_until: e.target.value })}/></div>
             <div><Label>Délai global (j)</Label><Input type="number" min={0} value={meta.delivery_days} onChange={(e) => setMeta({ ...meta, delivery_days: Number(e.target.value) })}/></div>
           </div>
