@@ -270,8 +270,10 @@ function TeleconsultationsPage() {
               onCancel={handleCancel}
               onReschedule={(id) => {
                 setReschedId(id);
+                setReschedMode(canCreate ? "doctor" : "patient");
                 setReschedDate("");
                 setReschedTime("");
+                setReschedNote("");
               }}
               isDoctor={canCreate}
               emptyText="Aucune téléconsultation programmée."
