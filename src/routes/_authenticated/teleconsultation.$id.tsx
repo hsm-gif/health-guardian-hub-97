@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -7,6 +7,7 @@ import {
   VideoConference,
   RoomAudioRenderer,
   PreJoin,
+  ConnectionQualityIndicator,
   useLocalParticipant,
   type LocalUserChoices,
 } from "@livekit/components-react";
@@ -15,6 +16,8 @@ import "@livekit/components-styles";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -22,7 +25,17 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Camera, Copy, Loader2, Trash2, UserCheck, Images } from "lucide-react";
+import {
+  Camera,
+  Copy,
+  Loader2,
+  Trash2,
+  UserCheck,
+  Images,
+  StickyNote,
+  User as UserIcon,
+  ShieldCheck,
+} from "lucide-react";
 import {
   getTeleconsultationToken,
   endTeleconsultation,
@@ -32,6 +45,9 @@ import {
   saveSnapshot,
   listSnapshots,
   deleteSnapshot,
+  saveTeleconsultationNotes,
+  getTeleconsultationDetail,
+  acceptTeleconsultationConsent,
 } from "@/lib/teleconsultations.functions";
 
 export const Route = createFileRoute("/_authenticated/teleconsultation/$id")({
@@ -44,6 +60,8 @@ function TeleconsultationRoom() {
   const getToken = useServerFn(getTeleconsultationToken);
   const endFn = useServerFn(endTeleconsultation);
   const requestJoin = useServerFn(requestJoinTeleconsultation);
+  const acceptConsent = useServerFn(acceptTeleconsultationConsent);
+  const detailFn = useServerFn(getTeleconsultationDetail);
 
   const [token, setToken] = useState<string | null>(null);
   const [wsUrl, setWsUrl] = useState<string | null>(null);
@@ -52,6 +70,17 @@ function TeleconsultationRoom() {
   const [joining, setJoining] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const [userChoices, setUserChoices] = useState<LocalUserChoices | null>(null);
+  const [consentChecked, setConsentChecked] = useState(false);
+  const [consentDone, setConsentDone] = useState(false);
+
+  const { data: detail } = useQuery({
+    queryKey: ["tc-detail", id],
+    queryFn: () => detailFn({ data: { teleconsultationId: id } }),
+  });
+
+  useEffect(() => {
+    if (detail?.teleconsultation?.consent_given_at) setConsentDone(true);
+  }, [detail]);
 
   const tryConnect = async () => {
     setError(null);
@@ -96,6 +125,15 @@ function TeleconsultationRoom() {
       toast.error(e.message ?? "Erreur");
     } finally {
       setJoining(false);
+    }
+  };
+
+  const handleAcceptConsent = async () => {
+    try {
+      await acceptConsent({ data: { teleconsultationId: id } });
+      setConsentDone(true);
+    } catch (e: any) {
+      toast.error(e.message ?? "Erreur");
     }
   };
 
@@ -151,6 +189,59 @@ function TeleconsultationRoom() {
     );
   }
 
+  // Consent screen (patient only, once)
+  if (role === "patient" && !consentDone) {
+    return (
+      <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center p-4">
+        <Card className="max-w-lg w-full">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <ShieldCheck className="h-5 w-5 text-primary" />
+              Consentement de téléconsultation
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 text-sm">
+            <p>
+              En rejoignant cette téléconsultation, vous reconnaissez :
+            </p>
+            <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
+              <li>Avoir été informé(e) du caractère médical à distance de la consultation.</li>
+              <li>
+                Que la session peut être enregistrée par le médecin uniquement à des fins
+                médicales, avec une bannière affichée le cas échéant.
+              </li>
+              <li>
+                Que vos données sont traitées conformément au RGPD et conservées dans votre
+                dossier médical.
+              </li>
+              <li>
+                Pouvoir interrompre la consultation à tout moment.
+              </li>
+            </ul>
+            <label className="flex items-start gap-2 cursor-pointer pt-2">
+              <Checkbox
+                checked={consentChecked}
+                onCheckedChange={(v) => setConsentChecked(!!v)}
+              />
+              <span>J'accepte les conditions ci-dessus et je donne mon consentement.</span>
+            </label>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button
+                variant="outline"
+                onClick={() => navigate({ to: "/teleconsultations" })}
+              >
+                Refuser
+              </Button>
+              <Button disabled={!consentChecked} onClick={handleAcceptConsent}>
+                Continuer
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   // Pre-join screen (cam/mic preview)
   if (!userChoices) {
     return (
@@ -179,6 +270,11 @@ function TeleconsultationRoom() {
           <Badge variant="outline">
             {role === "doctor" ? "Médecin" : "Patient"}
           </Badge>
+          {detail?.teleconsultation?.patient_name && (
+            <span className="text-sm font-normal text-muted-foreground">
+              · {detail.teleconsultation.patient_name}
+            </span>
+          )}
         </h1>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={copyInvite}>
@@ -205,7 +301,12 @@ function TeleconsultationRoom() {
           data-lk-theme="default"
           style={{ height: "100%" }}
         >
-          <DoctorTools id={id} role={role} />
+          <DoctorTools
+            id={id}
+            role={role}
+            patientId={detail?.teleconsultation?.patient_id ?? null}
+            initialNotes={detail?.teleconsultation?.notes_live ?? ""}
+          />
           <VideoConference />
           <RoomAudioRenderer />
         </LiveKitRoom>
@@ -214,13 +315,27 @@ function TeleconsultationRoom() {
   );
 }
 
-function DoctorTools({ id, role }: { id: string; role: "doctor" | "patient" }) {
+function DoctorTools({
+  id,
+  role,
+  patientId,
+  initialNotes,
+}: {
+  id: string;
+  role: "doctor" | "patient";
+  patientId: string | null;
+  initialNotes: string;
+}) {
   const { localParticipant } = useLocalParticipant();
   const saveFn = useServerFn(saveSnapshot);
   const listFn = useServerFn(listSnapshots);
   const deleteFn = useServerFn(deleteSnapshot);
+  const saveNotesFn = useServerFn(saveTeleconsultationNotes);
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [notes, setNotes] = useState(initialNotes);
   const [capturing, setCapturing] = useState(false);
+  const notesTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const participantsListFn = useServerFn(listParticipants);
   const admitFn = useServerFn(admitParticipant);
@@ -240,6 +355,20 @@ function DoctorTools({ id, role }: { id: string; role: "doctor" | "patient" }) {
     queryFn: () => listFn({ data: { teleconsultationId: id } }),
     enabled: galleryOpen,
   });
+
+  // Autosave live notes (debounced 1.5s)
+  useEffect(() => {
+    if (role !== "doctor") return;
+    if (notes === initialNotes) return;
+    if (notesTimer.current) clearTimeout(notesTimer.current);
+    notesTimer.current = setTimeout(() => {
+      saveNotesFn({ data: { teleconsultationId: id, notes } }).catch(() => {});
+    }, 1500);
+    return () => {
+      if (notesTimer.current) clearTimeout(notesTimer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notes, role]);
 
   const handleCapture = async () => {
     const pub = localParticipant.getTrackPublication(Track.Source.Camera);
@@ -282,10 +411,20 @@ function DoctorTools({ id, role }: { id: string; role: "doctor" | "patient" }) {
     }
   };
 
-  if (role !== "doctor") return null;
+  // Connection quality (visible for everyone)
+  const qualityBadge = (
+    <div className="absolute left-4 top-4 z-10 flex items-center gap-1 rounded-md bg-background/80 backdrop-blur px-2 py-1 text-xs border">
+      <ConnectionQualityIndicator />
+      <span className="text-muted-foreground">Qualité</span>
+    </div>
+  );
+
+  if (role !== "doctor") return qualityBadge;
 
   return (
     <>
+      {qualityBadge}
+
       {pending.length > 0 && (
         <Card className="m-2">
           <CardHeader className="pb-2">
@@ -327,8 +466,44 @@ function DoctorTools({ id, role }: { id: string; role: "doctor" | "patient" }) {
         >
           <Images className="h-3 w-3 mr-1" /> Galerie
         </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setNotesOpen(true)}
+        >
+          <StickyNote className="h-3 w-3 mr-1" /> Notes
+        </Button>
+        {patientId && (
+          <Button size="sm" variant="outline" asChild>
+            <Link to="/patients/$id" params={{ id: patientId }} target="_blank">
+              <UserIcon className="h-3 w-3 mr-1" /> Dossier
+            </Link>
+          </Button>
+        )}
       </div>
 
+      {/* Notes panel */}
+      <Dialog open={notesOpen} onOpenChange={setNotesOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <StickyNote className="h-4 w-4" /> Notes médicales (auto-enregistrées)
+            </DialogTitle>
+          </DialogHeader>
+          <Textarea
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            rows={14}
+            placeholder="Observations, diagnostic, prescription envisagée…"
+            className="font-mono text-sm"
+          />
+          <p className="text-xs text-muted-foreground">
+            Sauvegarde automatique 1,5 s après la dernière frappe.
+          </p>
+        </DialogContent>
+      </Dialog>
+
+      {/* Snapshots gallery */}
       <Dialog open={galleryOpen} onOpenChange={setGalleryOpen}>
         <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>

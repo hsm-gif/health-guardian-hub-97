@@ -463,3 +463,68 @@ export const deleteSnapshot = createServerFn({ method: "POST" })
       .eq("id", data.snapshotId);
     return { ok: true };
   });
+
+// ===== Live notes (doctor) =====
+export const saveTeleconsultationNotes = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    z.object({
+      teleconsultationId: z.string().uuid(),
+      notes: z.string().max(20000),
+    }).parse,
+  )
+  .handler(async ({ data, context }) => {
+    const { userId } = context;
+    const { data: tc, error: tcErr } = await supabaseAdmin
+      .from("teleconsultations")
+      .select("doctor_id")
+      .eq("id", data.teleconsultationId)
+      .single();
+    if (tcErr || !tc) throw new Error("Téléconsultation introuvable");
+    if (tc.doctor_id !== userId) throw new Error("Seul le médecin peut éditer les notes");
+    const { error } = await supabaseAdmin
+      .from("teleconsultations")
+      .update({ notes_live: data.notes })
+      .eq("id", data.teleconsultationId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const getTeleconsultationDetail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ teleconsultationId: z.string().uuid() }).parse)
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: tc, error } = await supabase
+      .from("teleconsultations")
+      .select("*")
+      .eq("id", data.teleconsultationId)
+      .single();
+    if (error || !tc) throw new Error("Introuvable");
+    return { teleconsultation: tc };
+  });
+
+// ===== Consent (patient) =====
+export const acceptTeleconsultationConsent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ teleconsultationId: z.string().uuid() }).parse)
+  .handler(async ({ data, context }) => {
+    const { userId } = context;
+    const { data: tc, error: tcErr } = await supabaseAdmin
+      .from("teleconsultations")
+      .select("id,patient_id,consent_given_at")
+      .eq("id", data.teleconsultationId)
+      .single();
+    if (tcErr || !tc) throw new Error("Téléconsultation introuvable");
+    if (tc.patient_id && tc.patient_id !== userId) {
+      // Only the assigned patient records consent; doctor / guest skip
+      return { ok: true, skipped: true };
+    }
+    if (!tc.consent_given_at) {
+      await supabaseAdmin
+        .from("teleconsultations")
+        .update({ consent_given_at: new Date().toISOString() })
+        .eq("id", tc.id);
+    }
+    return { ok: true };
+  });

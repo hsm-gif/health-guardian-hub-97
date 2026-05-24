@@ -6242,15 +6242,22 @@ export type Database = {
         Row: {
           appointment_id: string | null
           cancelled_at: string | null
+          consent_given_at: string | null
           created_at: string
+          currency: string | null
           doctor_id: string
           duration_minutes: number
           ended_at: string | null
           id: string
           notes: string | null
+          notes_live: string | null
           patient_email: string | null
           patient_id: string | null
           patient_name: string | null
+          payment_status: string | null
+          price: number | null
+          recording_started_at: string | null
+          recording_url: string | null
           reminder_sent_15m: boolean
           reminder_sent_24h: boolean
           room_name: string
@@ -6265,15 +6272,22 @@ export type Database = {
         Insert: {
           appointment_id?: string | null
           cancelled_at?: string | null
+          consent_given_at?: string | null
           created_at?: string
+          currency?: string | null
           doctor_id: string
           duration_minutes?: number
           ended_at?: string | null
           id?: string
           notes?: string | null
+          notes_live?: string | null
           patient_email?: string | null
           patient_id?: string | null
           patient_name?: string | null
+          payment_status?: string | null
+          price?: number | null
+          recording_started_at?: string | null
+          recording_url?: string | null
           reminder_sent_15m?: boolean
           reminder_sent_24h?: boolean
           room_name: string
@@ -6288,15 +6302,22 @@ export type Database = {
         Update: {
           appointment_id?: string | null
           cancelled_at?: string | null
+          consent_given_at?: string | null
           created_at?: string
+          currency?: string | null
           doctor_id?: string
           duration_minutes?: number
           ended_at?: string | null
           id?: string
           notes?: string | null
+          notes_live?: string | null
           patient_email?: string | null
           patient_id?: string | null
           patient_name?: string | null
+          payment_status?: string | null
+          price?: number | null
+          recording_started_at?: string | null
+          recording_url?: string | null
           reminder_sent_15m?: boolean
           reminder_sent_24h?: boolean
           room_name?: string
