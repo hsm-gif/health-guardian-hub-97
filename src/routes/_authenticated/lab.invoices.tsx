@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { PatientPicker } from "@/components/patients/PatientPicker";
 import { useI18n } from "@/lib/i18n";
 import {
   generateInvoicePdf,
