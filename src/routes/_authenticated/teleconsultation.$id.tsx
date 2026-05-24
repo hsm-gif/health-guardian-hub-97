@@ -40,6 +40,8 @@ import {
   Wallet,
   CheckCircle2,
   X,
+  Captions,
+  CalendarClock,
 } from "lucide-react";
 import {
   getTeleconsultationToken,
