@@ -35,6 +35,8 @@ import {
   StickyNote,
   User as UserIcon,
   ShieldCheck,
+  UserPlus,
+  X,
 } from "lucide-react";
 import {
   getTeleconsultationToken,
@@ -48,7 +50,19 @@ import {
   saveTeleconsultationNotes,
   getTeleconsultationDetail,
   acceptTeleconsultationConsent,
+  createGuestInvite,
+  listGuestInvites,
+  revokeGuestInvite,
 } from "@/lib/teleconsultations.functions";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/_authenticated/teleconsultation/$id")({
   component: TeleconsultationRoom,
