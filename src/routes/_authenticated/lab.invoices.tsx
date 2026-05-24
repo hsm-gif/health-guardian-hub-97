@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { PatientPicker } from "@/components/patients/PatientPicker";
 import { useI18n } from "@/lib/i18n";
 import {
   generateInvoicePdf,
@@ -316,10 +317,24 @@ function LabInvoicesPage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>{t("patient_name")}</Label>
-                <Input
-                  value={form.patient_name}
-                  onChange={(e) => setForm({ ...form, patient_name: e.target.value })}
-                />
+                {user ? (
+                  <PatientPicker
+                    doctorId={user.id}
+                    value={{ name: form.patient_name, phone: form.patient_phone }}
+                    onChange={(v) =>
+                      setForm({
+                        ...form,
+                        patient_name: v.name,
+                        patient_phone: v.phone ?? form.patient_phone,
+                      })
+                    }
+                  />
+                ) : (
+                  <Input
+                    value={form.patient_name}
+                    onChange={(e) => setForm({ ...form, patient_name: e.target.value })}
+                  />
+                )}
               </div>
               <div>
                 <Label>{t("phone")}</Label>

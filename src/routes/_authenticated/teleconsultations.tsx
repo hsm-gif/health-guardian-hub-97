@@ -43,6 +43,7 @@ import {
   requestRescheduleByPatient,
 } from "@/lib/teleconsultations.functions";
 import { useAuth } from "@/lib/auth";
+import { PatientPicker } from "@/components/patients/PatientPicker";
 
 export const Route = createFileRoute("/_authenticated/teleconsultations")({
   component: TeleconsultationsPage,
@@ -51,7 +52,7 @@ export const Route = createFileRoute("/_authenticated/teleconsultations")({
 type Mode = "instant" | "schedule" | "link";
 
 function TeleconsultationsPage() {
-  const { isDoctor, isClinicAdmin } = useAuth();
+  const { user, isDoctor, isClinicAdmin } = useAuth();
   const navigate = useNavigate();
   const listFn = useServerFn(listMyTeleconsultations);
   const createFn = useServerFn(createTeleconsultation);
@@ -330,12 +331,20 @@ function TeleconsultationsPage() {
             </div>
             <div>
               <Label htmlFor="pname">Nom du patient *</Label>
-              <Input
-                id="pname"
-                value={patientName}
-                onChange={(e) => setPatientName(e.target.value)}
-                placeholder="Ex. Mohamed B."
-              />
+              {user ? (
+                <PatientPicker
+                  doctorId={user.id}
+                  value={{ name: patientName }}
+                  onChange={(v) => setPatientName(v.name)}
+                />
+              ) : (
+                <Input
+                  id="pname"
+                  value={patientName}
+                  onChange={(e) => setPatientName(e.target.value)}
+                  placeholder="Ex. Mohamed B."
+                />
+              )}
             </div>
             <div>
               <Label htmlFor="pemail">

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { PatientPicker } from "@/components/patients/PatientPicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -417,7 +418,16 @@ function ClinicAnalyticsPage() {
                     </div>
                     <div className="sm:col-span-2">
                       <Label>Patient</Label>
-                      <Input value={revForm.patient_name || ""} onChange={(e) => setRevForm({ ...revForm, patient_name: e.target.value })} />
+                      {user ? (
+                        <PatientPicker
+                          doctorId={user.id}
+                          value={{ name: revForm.patient_name || "" }}
+                          onChange={(v) => setRevForm({ ...revForm, patient_name: v.name })}
+                          allowFreeText
+                        />
+                      ) : (
+                        <Input value={revForm.patient_name || ""} onChange={(e) => setRevForm({ ...revForm, patient_name: e.target.value })} />
+                      )}
                     </div>
                     <div className="sm:col-span-2">
                       <Label>Notes</Label>
