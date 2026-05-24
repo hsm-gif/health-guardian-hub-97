@@ -62,6 +62,8 @@ import {
   requestTeleconsultationPayment,
   markTeleconsultationPaid,
   listTeleconsultationPayments,
+  listRescheduleRequests,
+  respondToRescheduleRequest,
 } from "@/lib/teleconsultations.functions";
 import {
   Select,
