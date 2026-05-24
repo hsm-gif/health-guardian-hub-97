@@ -66,9 +66,7 @@ function ShopManagePage() {
   const { data: shopCategories = [] } = useDistinctValues(
     "supplier_products",
     "shop_category",
-    shop?.supplier_id
-      ? { column: "supplier_id", value: shop.supplier_id }
-      : null,
+    { column: "supplier_id", value: shop?.supplier_id },
   );
 
   useEffect(() => {
