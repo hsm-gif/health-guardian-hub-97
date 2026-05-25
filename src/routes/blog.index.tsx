@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { listPublishedPosts } from "@/lib/blog.functions";
+import { listPublishedPosts, listTrendingPosts } from "@/lib/blog.functions";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { Flame, Eye, ArrowBigUp, MessageCircle } from "lucide-react";
 
 const BASE_URL = "https://health-guardian-hub-97.lovable.app";
 

@@ -768,13 +768,66 @@ export type Database = {
         }
         Relationships: []
       }
+      blog_comments: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          parent_id: string | null
+          post_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          parent_id?: string | null
+          post_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          parent_id?: string | null
+          post_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "blog_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blog_comments_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       blog_posts: {
         Row: {
           author_id: string | null
+          author_role: string | null
+          clinic_id: string | null
+          comment_count: number
           content_md: string
+          cover_alt: string | null
           cover_url: string | null
           created_at: string
           excerpt: string | null
+          featured_rank: number | null
           id: string
           published_at: string | null
           reading_minutes: number
@@ -785,13 +838,20 @@ export type Database = {
           tags: string[]
           title: string
           updated_at: string
+          view_count: number
+          vote_score: number
         }
         Insert: {
           author_id?: string | null
+          author_role?: string | null
+          clinic_id?: string | null
+          comment_count?: number
           content_md?: string
+          cover_alt?: string | null
           cover_url?: string | null
           created_at?: string
           excerpt?: string | null
+          featured_rank?: number | null
           id?: string
           published_at?: string | null
           reading_minutes?: number
@@ -802,13 +862,20 @@ export type Database = {
           tags?: string[]
           title: string
           updated_at?: string
+          view_count?: number
+          vote_score?: number
         }
         Update: {
           author_id?: string | null
+          author_role?: string | null
+          clinic_id?: string | null
+          comment_count?: number
           content_md?: string
+          cover_alt?: string | null
           cover_url?: string | null
           created_at?: string
           excerpt?: string | null
+          featured_rank?: number | null
           id?: string
           published_at?: string | null
           reading_minutes?: number
@@ -819,8 +886,79 @@ export type Database = {
           tags?: string[]
           title?: string
           updated_at?: string
+          view_count?: number
+          vote_score?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "blog_posts_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      blog_views: {
+        Row: {
+          id: string
+          post_id: string
+          view_day: string
+          viewed_at: string
+          viewer_hash: string
+        }
+        Insert: {
+          id?: string
+          post_id: string
+          view_day?: string
+          viewed_at?: string
+          viewer_hash: string
+        }
+        Update: {
+          id?: string
+          post_id?: string
+          view_day?: string
+          viewed_at?: string
+          viewer_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_views_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      blog_votes: {
+        Row: {
+          created_at: string
+          post_id: string
+          user_id: string
+          value: number
+        }
+        Insert: {
+          created_at?: string
+          post_id: string
+          user_id: string
+          value: number
+        }
+        Update: {
+          created_at?: string
+          post_id?: string
+          user_id?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_votes_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       calendar_links: {
         Row: {
@@ -7711,6 +7849,7 @@ export type Database = {
         Args: { _inv: string }
         Returns: undefined
       }
+      refresh_trending_posts: { Args: never; Returns: undefined }
       scan_inventory_expiry: { Args: never; Returns: number }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }

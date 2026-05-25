@@ -2,12 +2,15 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getPostBySlug } from "@/lib/blog.functions";
+import { PostInteractions } from "@/components/blog/PostInteractions";
 import {
   articleJsonLd,
   breadcrumbJsonLd,
   jsonLdScript,
 } from "@/lib/seo-jsonld";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Flame, Stethoscope, Building2 } from "lucide-react";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 
 const BASE_URL = "https://health-guardian-hub-97.lovable.app";
 
@@ -24,20 +27,12 @@ export const Route = createFileRoute("/blog/$slug")({
     return {
       meta: [
         { title: `${p.seo_title ?? p.title} — Blog Santé` },
-        {
-          name: "description",
-          content: p.seo_description ?? p.excerpt ?? p.title,
-        },
+        { name: "description", content: p.seo_description ?? p.excerpt ?? p.title },
         { property: "og:title", content: p.title },
-        {
-          property: "og:description",
-          content: p.excerpt ?? p.title,
-        },
+        { property: "og:description", content: p.excerpt ?? p.title },
         { property: "og:type", content: "article" },
         { property: "og:url", content: url },
-        ...(p.cover_url
-          ? [{ property: "og:image", content: p.cover_url }]
-          : []),
+        ...(p.cover_url ? [{ property: "og:image", content: p.cover_url }] : []),
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
@@ -82,6 +77,8 @@ export const Route = createFileRoute("/blog/$slug")({
 
 function BlogPostPage() {
   const { post } = Route.useLoaderData();
+  const isHtml = post.content_md.trim().startsWith("<");
+
   return (
     <article className="container mx-auto max-w-3xl px-4 py-12">
       <Link
@@ -90,6 +87,11 @@ function BlogPostPage() {
       >
         <ArrowLeft className="h-4 w-4" /> Blog
       </Link>
+      {post.featured_rank && post.featured_rank <= 10 && (
+        <Badge className="mb-3 gap-1">
+          <Flame className="h-3 w-3" /> Tendance
+        </Badge>
+      )}
       <h1 className="mb-3 text-4xl font-bold">{post.title}</h1>
       <p className="mb-6 text-sm text-muted-foreground">
         {post.published_at &&
@@ -104,13 +106,62 @@ function BlogPostPage() {
       {post.cover_url && (
         <img
           src={post.cover_url}
-          alt=""
+          alt={post.cover_alt ?? ""}
           className="mb-8 aspect-video w-full rounded-lg object-cover"
         />
       )}
+
+      {post.author && (
+        <div className="mb-8 flex items-center gap-3 rounded-xl border bg-card p-4">
+          <Avatar className="h-12 w-12">
+            {post.author.avatar_url ? <AvatarImage src={post.author.avatar_url} /> : null}
+            <AvatarFallback>{(post.author.full_name ?? "?").charAt(0)}</AvatarFallback>
+          </Avatar>
+          <div className="flex-1">
+            <p className="font-semibold">{post.author.full_name ?? "Auteur"}</p>
+            <p className="text-xs text-muted-foreground">
+              {post.author.is_doctor ? "Médecin" : "Rédacteur"}
+              {post.author.clinic ? ` · ${post.author.clinic.name}` : ""}
+            </p>
+          </div>
+          <div className="flex gap-2">
+            {post.author.is_doctor && (
+              <Link
+                to="/book/$doctorId"
+                params={{ doctorId: post.author.id }}
+                className="inline-flex items-center gap-1 rounded-md border px-3 py-1.5 text-xs hover:bg-accent"
+              >
+                <Stethoscope className="h-3.5 w-3.5" /> Voir le profil
+              </Link>
+            )}
+            {post.author.clinic && (
+              <Link
+                to="/clinic/$slug"
+                params={{ slug: post.author.clinic.slug }}
+                className="inline-flex items-center gap-1 rounded-md border px-3 py-1.5 text-xs hover:bg-accent"
+              >
+                <Building2 className="h-3.5 w-3.5" /> Cabinet
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="prose prose-slate max-w-none dark:prose-invert">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content_md}</ReactMarkdown>
+        {isHtml ? (
+          <div dangerouslySetInnerHTML={{ __html: post.content_md }} />
+        ) : (
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content_md}</ReactMarkdown>
+        )}
       </div>
+
+      <PostInteractions
+        postId={post.id}
+        slug={post.slug}
+        initialScore={post.vote_score ?? 0}
+        initialViews={post.view_count ?? 0}
+        initialComments={post.comment_count ?? 0}
+      />
     </article>
   );
 }

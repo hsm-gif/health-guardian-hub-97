@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   listAllPosts,
+  listMyPosts,
   upsertPost,
   deletePost,
   getPostBySlug,
@@ -30,13 +31,14 @@ export const Route = createFileRoute("/_authenticated/admin/blog")({
 });
 
 function AdminBlog() {
-  const { isPlatformAdmin, loading } = useAuth();
+  const { isPlatformAdmin, isDoctor, loading } = useAuth();
+  const canAuthor = isPlatformAdmin || isDoctor;
   const navigate = useNavigate();
   useEffect(() => {
-    if (!loading && !isPlatformAdmin) navigate({ to: "/dashboard" });
-  }, [loading, isPlatformAdmin, navigate]);
+    if (!loading && !canAuthor) navigate({ to: "/dashboard" });
+  }, [loading, canAuthor, navigate]);
 
-  const listFn = useServerFn(listAllPosts);
+  const listFn = useServerFn(isPlatformAdmin ? listAllPosts : listMyPosts);
   const upsertFn = useServerFn(upsertPost);
   const deleteFn = useServerFn(deletePost);
   const getFn = useServerFn(getPostBySlug);
@@ -56,10 +58,11 @@ function AdminBlog() {
   }>(null);
 
   const { data } = useQuery({
-    queryKey: ["admin", "blog", "list"],
+    queryKey: ["admin", "blog", "list", isPlatformAdmin ? "all" : "mine"],
     queryFn: () => listFn(),
-    enabled: isPlatformAdmin,
+    enabled: canAuthor,
   });
+
 
   const saveMut = useMutation({
     mutationFn: () => {
