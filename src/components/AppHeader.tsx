@@ -313,6 +313,40 @@ export function AppHeader() {
                   })}
                 </nav>
                 <div className="border-t p-2">
+                  {isPatient && (
+                    <>
+                      <SheetClose asChild>
+                        <Link to="/patient/requests" className="flex items-center gap-3 rounded-md px-3 py-3 text-sm hover:bg-accent">
+                          <ClipboardList className="h-4 w-4" /> Mes demandes
+                        </Link>
+                      </SheetClose>
+                      <SheetClose asChild>
+                        <Link to="/patient/results" className="flex items-center gap-3 rounded-md px-3 py-3 text-sm hover:bg-accent">
+                          <FlaskConical className="h-4 w-4" /> Mes résultats
+                        </Link>
+                      </SheetClose>
+                      <SheetClose asChild>
+                        <Link to="/patient/transactions" className="flex items-center gap-3 rounded-md px-3 py-3 text-sm hover:bg-accent">
+                          <CreditCard className="h-4 w-4" /> Transactions
+                        </Link>
+                      </SheetClose>
+                      <SheetClose asChild>
+                        <Link to="/support" className="flex items-center gap-3 rounded-md px-3 py-3 text-sm hover:bg-accent">
+                          <LifeBuoy className="h-4 w-4" /> Assistance
+                        </Link>
+                      </SheetClose>
+                      <SheetClose asChild>
+                        <Link to="/about" className="flex items-center gap-3 rounded-md px-3 py-3 text-sm hover:bg-accent">
+                          <Info className="h-4 w-4" /> Qui sommes-nous ?
+                        </Link>
+                      </SheetClose>
+                      <SheetClose asChild>
+                        <Link to="/settings/account" className="flex items-center gap-3 rounded-md px-3 py-3 text-sm hover:bg-accent">
+                          <Settings className="h-4 w-4" /> Paramètres
+                        </Link>
+                      </SheetClose>
+                    </>
+                  )}
                   <SheetClose asChild>
                     <Link to="/profile" className="flex items-center gap-3 rounded-md px-3 py-3 text-sm hover:bg-accent">
                       <UserCircle2 className="h-4 w-4" /> {t("profile") || "Profil"}
@@ -342,6 +376,10 @@ export function AppHeader() {
                   >
                     <LogOut className="h-4 w-4" /> {t("logout")}
                   </button>
+                  <div className="mt-2 flex items-center justify-between border-t pt-3 px-3 text-xs text-muted-foreground">
+                    <span>Version</span>
+                    <span className="font-medium">1.0.0</span>
+                  </div>
                 </div>
               </SheetContent>
             </Sheet>
