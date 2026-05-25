@@ -1,26 +1,36 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { CreditCard, Check, X, ChevronRight, ListChecks } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/auth";
 import {
   listPaymentProviders,
   updatePaymentProvider,
 } from "@/lib/payments.functions";
 
 export function PaymentsOverview() {
+  const { isPlatformAdmin, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!authLoading && !isPlatformAdmin) navigate({ to: "/dashboard" });
+  }, [authLoading, isPlatformAdmin, navigate]);
+
   const list = useServerFn(listPaymentProviders);
   const update = useServerFn(updatePaymentProvider);
   const qc = useQueryClient();
   const { data, isLoading } = useQuery({
     queryKey: ["payment-providers"],
     queryFn: () => list(),
+    enabled: isPlatformAdmin,
   });
+
+  if (authLoading || !isPlatformAdmin) return null;
 
   const mut = useMutation({
     mutationFn: update,
