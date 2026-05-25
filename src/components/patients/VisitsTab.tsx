@@ -324,6 +324,15 @@ export function VisitsTab({
                     />
                   </div>
                   <Input
+                    placeholder={t("dosage")}
+                    value={m.dosage}
+                    onChange={(e) => {
+                      const c = [...meds];
+                      c[i].dosage = e.target.value;
+                      setMeds(c);
+                    }}
+                  />
+                  <Input
                     placeholder={t("frequency")}
                     value={m.frequency}
                     onChange={(e) => {
