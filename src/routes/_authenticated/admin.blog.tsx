@@ -30,11 +30,12 @@ export const Route = createFileRoute("/_authenticated/admin/blog")({
 });
 
 function AdminBlog() {
-  const { isPlatformAdmin, loading } = useAuth();
+  const { isPlatformAdmin, isDoctor, loading } = useAuth();
+  const canAuthor = isPlatformAdmin || isDoctor;
   const navigate = useNavigate();
   useEffect(() => {
-    if (!loading && !isPlatformAdmin) navigate({ to: "/dashboard" });
-  }, [loading, isPlatformAdmin, navigate]);
+    if (!loading && !canAuthor) navigate({ to: "/dashboard" });
+  }, [loading, canAuthor, navigate]);
 
   const listFn = useServerFn(listAllPosts);
   const upsertFn = useServerFn(upsertPost);
