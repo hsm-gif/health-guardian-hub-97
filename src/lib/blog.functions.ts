@@ -321,6 +321,8 @@ export const getMyVote = createServerFn({ method: "POST" })
     return { value: (row?.value ?? 0) as 0 | 1 | -1 };
   });
 
+export type BlogReactionKind = "like" | "love" | "haha" | "wow" | "sad" | "angry";
+
 export type BlogComment = {
   id: string;
   post_id: string;
@@ -331,11 +333,19 @@ export type BlogComment = {
   created_at: string;
   author_name: string | null;
   author_avatar: string | null;
+  author_verified: boolean;
+  author_is_doctor: boolean;
+  reactions: Record<BlogReactionKind, number>;
+  my_reaction: BlogReactionKind | null;
+};
+
+const EMPTY_REACTIONS: Record<BlogReactionKind, number> = {
+  like: 0, love: 0, haha: 0, wow: 0, sad: 0, angry: 0,
 };
 
 /** Public threaded comments for a post (approved only). */
 export const listComments = createServerFn({ method: "GET" })
-  .inputValidator((input: { post_id: string }) => input)
+  .inputValidator((input: { post_id: string; viewer_id?: string | null }) => input)
   .handler(async ({ data }) => {
     const { data: rows, error } = await supabaseAdmin
       .from("blog_comments")
@@ -344,20 +354,86 @@ export const listComments = createServerFn({ method: "GET" })
       .eq("status", "approved")
       .order("created_at", { ascending: true });
     if (error) throw new Error(error.message);
-    const authorIds = Array.from(new Set((rows ?? []).map((r) => r.author_id)));
-    const { data: profs } = authorIds.length
-      ? await supabaseAdmin
-          .from("profiles")
-          .select("id,full_name,avatar_url")
-          .in("id", authorIds)
-      : { data: [] as any[] };
-    const byId = new Map((profs ?? []).map((p) => [p.id, p]));
-    const comments: BlogComment[] = (rows ?? []).map((r) => ({
+    const list = rows ?? [];
+    const authorIds = Array.from(new Set(list.map((r) => r.author_id)));
+    const commentIds = list.map((r) => r.id);
+    const [profsRes, rolesRes, reactionsRes] = await Promise.all([
+      authorIds.length
+        ? supabaseAdmin
+            .from("profiles")
+            .select("id,full_name,avatar_url,verified_badge")
+            .in("id", authorIds)
+        : Promise.resolve({ data: [] as any[] } as any),
+      authorIds.length
+        ? supabaseAdmin
+            .from("user_roles")
+            .select("user_id,role")
+            .in("user_id", authorIds)
+        : Promise.resolve({ data: [] as any[] } as any),
+      commentIds.length
+        ? supabaseAdmin
+            .from("blog_comment_reactions")
+            .select("comment_id,user_id,kind")
+            .in("comment_id", commentIds)
+        : Promise.resolve({ data: [] as any[] } as any),
+    ]);
+    const byId = new Map(((profsRes.data ?? []) as any[]).map((p: any) => [p.id, p]));
+    const doctorSet = new Set(
+      ((rolesRes.data ?? []) as any[])
+        .filter((r: any) => r.role === "doctor")
+        .map((r: any) => r.user_id),
+    );
+    const reactionMap = new Map<string, Record<BlogReactionKind, number>>();
+    const myReactionMap = new Map<string, BlogReactionKind>();
+    for (const r of (reactionsRes.data ?? []) as any[]) {
+      const agg = reactionMap.get(r.comment_id) ?? { ...EMPTY_REACTIONS };
+      agg[r.kind as BlogReactionKind] = (agg[r.kind as BlogReactionKind] ?? 0) + 1;
+      reactionMap.set(r.comment_id, agg);
+      if (data.viewer_id && r.user_id === data.viewer_id) {
+        myReactionMap.set(r.comment_id, r.kind as BlogReactionKind);
+      }
+    }
+    const comments: BlogComment[] = list.map((r) => ({
       ...r,
       author_name: byId.get(r.author_id)?.full_name ?? null,
       author_avatar: byId.get(r.author_id)?.avatar_url ?? null,
+      author_verified: !!byId.get(r.author_id)?.verified_badge,
+      author_is_doctor: doctorSet.has(r.author_id),
+      reactions: reactionMap.get(r.id) ?? { ...EMPTY_REACTIONS },
+      my_reaction: myReactionMap.get(r.id) ?? null,
     })) as BlogComment[];
     return { comments };
+  });
+
+/** Set/toggle a reaction on a comment. Same kind = remove. */
+export const toggleCommentReaction = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { comment_id: string; kind: BlogReactionKind }) => input)
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: existing } = await supabase
+      .from("blog_comment_reactions")
+      .select("kind")
+      .eq("comment_id", data.comment_id)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (existing && existing.kind === data.kind) {
+      const { error } = await supabase
+        .from("blog_comment_reactions")
+        .delete()
+        .eq("comment_id", data.comment_id)
+        .eq("user_id", userId);
+      if (error) throw new Error(error.message);
+      return { kind: null as BlogReactionKind | null };
+    }
+    const { error } = await supabase
+      .from("blog_comment_reactions")
+      .upsert(
+        { comment_id: data.comment_id, user_id: userId, kind: data.kind },
+        { onConflict: "comment_id,user_id" },
+      );
+    if (error) throw new Error(error.message);
+    return { kind: data.kind };
   });
 
 const CommentSchema = z.object({

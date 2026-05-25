@@ -1,104 +1,73 @@
-# Blog médical — dashboard de rédaction & engagement
+## Améliorations commentaires + partage du blog
 
-## Objectif
-Étendre le blog existant pour permettre aux **administrateurs plateforme ET aux médecins** de rédiger des articles riches (photos, vidéos, embeds), afficher le profil de l'auteur (médecin / cabinet) avec lien direct, ouvrir les **commentaires** et **votes**, compter les **lectures** et **promouvoir** automatiquement les articles les plus consultés. Bouton de raccourci "Rédiger un article" sur le dashboard médecin.
+### 1. Base de données (nouvelle migration)
 
-## Modèle de données (migration)
+Ajouter une table `blog_comment_reactions` pour les réactions style Facebook :
 
-Nouvelles colonnes sur `blog_posts` :
-- `author_role` text — `'platform_admin' | 'doctor'`
-- `clinic_id` uuid null — lien vers le cabinet du médecin (FK `clinics.id`)
-- `cover_alt` text — accessibilité
-- `view_count` int default 0
-- `vote_score` int default 0 (cache: upvotes − downvotes)
-- `comment_count` int default 0
-- `featured_rank` int null — calculé périodiquement pour le carrousel "Tendances"
+```sql
+create type blog_reaction_kind as enum ('like','love','haha','wow','sad','angry');
 
-Nouvelles tables :
-- `blog_comments` (id, post_id, author_id, parent_id null, body, status `pending|approved|hidden`, created_at)
-- `blog_votes` (post_id, user_id, value `1|-1`, PK composite) — un vote par utilisateur
-- `blog_views` (id, post_id, viewer_hash, viewed_at) — dédup 24 h par hash (ip+ua) pour anti-spam
+create table public.blog_comment_reactions (
+  id uuid primary key default gen_random_uuid(),
+  comment_id uuid not null references public.blog_comments(id) on delete cascade,
+  user_id uuid not null,
+  kind blog_reaction_kind not null,
+  created_at timestamptz not null default now(),
+  unique (comment_id, user_id)
+);
 
-RLS :
-- `blog_posts` : politique élargie — un médecin (rôle `doctor`) peut INSERT/UPDATE ses propres articles ; admin garde le contrôle total. Lecture publique des `published`.
-- `blog_comments` : lecture publique des `approved` ; auteur peut créer si authentifié ; admin/auteur de l'article peuvent modérer.
-- `blog_votes` : authentifié uniquement ; user_id = auth.uid().
-- `blog_views` : insert public (anon ok), select admin uniquement.
+alter table public.blog_comment_reactions enable row level security;
 
-Triggers :
-- recalcul `comment_count` sur insert/delete de `blog_comments` (status approved).
-- recalcul `vote_score` sur insert/update/delete de `blog_votes`.
+-- lecture publique des compteurs / propres réactions modifiables
+create policy "reactions are readable" on public.blog_comment_reactions for select using (true);
+create policy "user can insert own" on public.blog_comment_reactions for insert with check (auth.uid() = user_id);
+create policy "user can update own" on public.blog_comment_reactions for update using (auth.uid() = user_id);
+create policy "user can delete own" on public.blog_comment_reactions for delete using (auth.uid() = user_id);
 
-Fonction SQL `refresh_trending_posts()` : top 10 par formule `view_count * 0.6 + vote_score * 5 + recency_decay`, met à jour `featured_rank`. Appelée à chaque incrément de vue (throttlée côté serveur).
+create index on public.blog_comment_reactions(comment_id);
+```
 
-## Server functions (`src/lib/blog.functions.ts`)
+Les **réponses imbriquées** (commentaire sur commentaire) utilisent déjà la colonne `parent_id` existante de `blog_comments` — pas besoin de schéma supplémentaire.
 
-Ajouts :
-- `listMyPosts()` — articles du médecin connecté (drafts + publiés).
-- `upsertPost` étendu : accepte `clinic_id`, autorise rôle `doctor` (gate `assertCanAuthor`).
-- `recordView({ slug })` — public, dédup 24 h par hash, incrémente `view_count`, appelle `refresh_trending_posts` si seuil atteint.
-- `listTrendingPosts({ limit })` — public, `featured_rank IS NOT NULL ORDER BY featured_rank`.
-- `togglePostVote({ post_id, value })` — auth.
-- `listComments({ post_id })` — public, status approved, threaded.
-- `addComment({ post_id, parent_id?, body })` — auth ; status `approved` par défaut sauf si nouvel utilisateur (`pending`).
-- `moderateComment({ id, status })` — admin ou auteur de l'article.
-- `getPostBySlug` étendu : joint le profil auteur (`profiles.full_name`, `avatar_url`, rôle) + clinique (`name, slug`) pour affichage de la carte auteur.
+### 2. Server functions (`src/lib/blog.functions.ts`)
 
-## Éditeur riche (composant `src/components/blog/RichEditor.tsx`)
+- Étendre `listComments` pour retourner aussi : `author_verified` (depuis `profiles.verified_badge`), `author_is_doctor` (depuis `user_roles`), agrégat des réactions par `kind` et la réaction de l'utilisateur courant si connecté.
+- Ajouter `toggleCommentReaction({ comment_id, kind })` — insert/update/delete selon l'état actuel (même `kind` = retirer).
+- `addComment` accepte déjà `parent_id` — aucun changement, mais on l'utilisera côté UI pour répondre à n'importe quel commentaire (pas seulement aux racines).
 
-Basé sur **Tiptap** (`@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/extension-image`, `@tiptap/extension-link`, `@tiptap/extension-youtube`, `@tiptap/extension-placeholder`, `@tiptap/extension-typography`).
+### 3. UI commentaires (`src/components/blog/PostInteractions.tsx`)
 
-Barre d'outils flottante :
-- titres H2/H3, gras/italique/souligné, listes, citations, code
-- insertion d'image (upload vers bucket `blog-media` via signed URL — drag & drop + paste)
-- insertion vidéo YouTube/Vimeo (URL → embed)
-- séparateur, lien
-- bouton "Insérer mon profil/cabinet" qui injecte une carte spéciale `<author-card />` rendue côté lecture en lien vers `/book/$doctorId` ou `/clinic/$slug`
+Refonte de `CommentItem` :
+- **Auteur** : avatar + nom cliquable → `/u/$id` (profil public), `<VerifiedBadge verified={...} />` à droite du nom si vérifié, petit libellé "Médecin" si applicable.
+- **Barre de réactions** style Facebook : bouton "J'aime" par défaut avec popover au survol/clic montrant 6 émojis (👍 ❤️ 😂 😮 😢 😡). Compteurs affichés à côté. Réaction active mise en évidence.
+- **Bouton Répondre** : ouvre un mini-éditeur inline (réutilise `addComment` avec `parent_id`). Les réponses peuvent elles-mêmes être répondues (rendu récursif limité visuellement à 3 niveaux d'indentation pour rester lisible, mais le threading reste illimité).
+- Les réponses chargent et affichent leurs propres réactions.
 
-Le contenu est stocké en **HTML sanitizé** (DOMPurify côté serveur) dans `content_md` (renommé conceptuellement, schéma inchangé). Conversion une-fois des anciens markdown via `marked` au rendu si la valeur ne commence pas par `<`.
+### 4. Partage style X/Twitter (`src/components/blog/SharePost.tsx` — nouveau)
 
-Bucket Storage `blog-media` : public-read, write authentifié, RLS par dossier `{user_id}/...`.
+Composant bouton + popover affiché sous le titre de l'article :
+- **Copier le lien** (clipboard) avec toast.
+- **X (Twitter)** : `https://twitter.com/intent/tweet?text=...&url=...`
+- **Facebook** : `https://www.facebook.com/sharer/sharer.php?u=...`
+- **LinkedIn** : `https://www.linkedin.com/sharing/share-offsite/?url=...`
+- **WhatsApp** : `https://wa.me/?text=...`
+- **Telegram** : `https://t.me/share/url?url=...&text=...`
+- **Email** : `mailto:?subject=...&body=...`
+- Utilise `navigator.share()` si disponible (mobile) en option principale, sinon affiche le popover. Style identique à l'icône "Share" minimaliste de X.
 
-## Pages
+Intégré dans `src/routes/blog.$slug.tsx` à côté de la métadonnée (date / temps de lecture).
 
-### `/_authenticated/doctor.blog.tsx` (nouveau — médecin)
-Liste "Mes articles" + bouton "Nouvel article" → éditeur plein écran. Statut, vues, score, commentaires en attente.
+### 5. Détails techniques
 
-### `/_authenticated/doctor.blog.edit.$id.tsx` et `.new.tsx`
-Éditeur Tiptap pro : panneau latéral pour titre, slug auto, excerpt, cover image (upload), tags, SEO, statut, sélection clinique. Aperçu en direct.
+- **VerifiedBadge** : composant déjà présent (`src/components/VerifiedBadge.tsx`), réutilisé tel quel.
+- **Lien profil** : utilise la route existante `/u/$id` (`src/routes/u.$id.tsx`).
+- **Popover** : `@/components/ui/popover` (shadcn déjà disponible).
+- **Sécurité** : rate-limit existant sur `addComment` reste actif ; les réactions sont protégées par les politiques RLS (`auth.uid() = user_id`).
 
-### `/_authenticated/admin.blog.tsx` (existant — refactor)
-Remplacer `<Textarea>` par le même `<RichEditor>`. Ajouter colonnes vues / score / commentaires + bouton modération.
+### Fichiers touchés
 
-### `/_authenticated/admin.blog.comments.tsx` (nouveau)
-File d'attente de modération globale.
-
-### `/blog/$slug.tsx` (existant — enrichi)
-- rendu HTML sanitizé
-- **carte auteur** : avatar, nom, rôle, lien vers profil médecin (`/book/$doctorId`) ou cabinet (`/clinic/$slug`)
-- compteur de lectures, badge "Tendance" si `featured_rank ≤ 10`
-- boutons vote ↑/↓ (auth requis, redirige sinon)
-- fil de **commentaires** threadé (1 niveau de réponse), formulaire en bas
-- `recordView` appelé une fois au mount
-
-### `/blog/index.tsx` (existant — enrichi)
-- bandeau "Tendances" en haut (carrousel des `listTrendingPosts`)
-- chaque carte affiche vues + score
-- filtre par tag conservé
-
-### `/_authenticated/dashboard.tsx` (médecin)
-Ajouter une carte CTA proéminente "Rédiger un article" (icône `PenSquare`) → `/_authenticated/doctor/blog/new`. Visible uniquement si rôle `doctor`.
-
-## Sécurité & qualité
-- HTML sanitizé serveur via `isomorphic-dompurify` avant insert/update.
-- Upload limité à 10 Mo, MIME image/* et video/mp4 uniquement.
-- Rate-limit `addComment` (1 / 10 s par user), `recordView` (1 / slug / 24 h / hash).
-- Validation Zod sur tous les endpoints.
-
-## Hors périmètre
-- Notifications email pour commentaires (peut être ajouté plus tard).
-- Versioning d'article / draft autosave (uniquement save manuel pour l'instant).
-- Traduction multi-langue des articles.
-
-## Question ouverte
-Les commentaires de **patients non vérifiés** doivent-ils être en `pending` (modération a priori) ou `approved` immédiatement avec signalement a posteriori ? Mon défaut : **approved immédiatement** + bouton signalement, pour ne pas freiner l'engagement. Dites-moi si vous préférez modération a priori.
+- `supabase/migrations/<nouvelle>.sql` (créé)
+- `src/lib/blog.functions.ts` (étendu)
+- `src/components/blog/PostInteractions.tsx` (refonte commentaires)
+- `src/components/blog/SharePost.tsx` (créé)
+- `src/routes/blog.$slug.tsx` (intégration bouton partage)
