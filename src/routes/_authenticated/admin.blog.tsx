@@ -27,13 +27,18 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Newspaper, Plus, Trash2, Edit3, ArrowLeft } from "lucide-react";
 
+import { Sparkles, Loader2, ImageIcon } from "lucide-react";
+import { AiArticleDialog, type GeneratedArticle } from "@/components/blog/AiArticleDialog";
+import { AiUsageWidget } from "@/components/AiUsageWidget";
+import { generateBlogImage } from "@/lib/blog-ai.functions";
+
 export const Route = createFileRoute("/_authenticated/admin/blog")({
   component: AdminBlog,
 });
 
 function AdminBlog() {
-  const { isPlatformAdmin, isDoctor, loading } = useAuth();
-  const canAuthor = isPlatformAdmin || isDoctor;
+  const { isPlatformAdmin, isDoctor, isSupplier, loading } = useAuth();
+  const canAuthor = isPlatformAdmin || isDoctor || isSupplier;
   const navigate = useNavigate();
   useEffect(() => {
     if (!loading && !canAuthor) navigate({ to: "/dashboard" });
@@ -43,7 +48,10 @@ function AdminBlog() {
   const upsertFn = useServerFn(upsertPost);
   const deleteFn = useServerFn(deletePost);
   const getFn = useServerFn(getPostBySlug);
+  const generateImageFn = useServerFn(generateBlogImage);
   const qc = useQueryClient();
+  const [aiOpen, setAiOpen] = useState(false);
+  const [genImgPending, setGenImgPending] = useState(false);
 
   const [editing, setEditing] = useState<null | {
     id?: string;
