@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Check, ChevronsUpDown, Plus, Loader2 } from "lucide-react";
+import { Check, ChevronsUpDown, Plus, Loader2, AlertCircle } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -63,13 +64,25 @@ export function SmartCombobox({
     );
   }, [options, search]);
 
-  const exactMatch = useMemo(
-    () =>
-      options.some(
-        (o) => o.value.toLowerCase() === search.trim().toLowerCase(),
-      ),
-    [options, search],
-  );
+  const normalize = (s: string) =>
+    s
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g, " ");
+
+  const duplicateOption = useMemo(() => {
+    const q = normalize(search);
+    if (!q) return null;
+    return (
+      options.find(
+        (o) => normalize(o.value) === q || normalize(o.label ?? "") === q,
+      ) ?? null
+    );
+  }, [options, search]);
+
+  const exactMatch = !!duplicateOption;
 
   const select = (v: string) => {
     onChange(v);
@@ -80,12 +93,23 @@ export function SmartCombobox({
   const handleCreate = async () => {
     const v = search.trim();
     if (!v) return;
+    if (duplicateOption) {
+      toast.error(
+        `« ${v} » existe déjà${
+          duplicateOption.value !== v ? ` (sous « ${duplicateOption.label ?? duplicateOption.value} »)` : ""
+        }. Sélection automatique.`,
+      );
+      select(duplicateOption.value);
+      return;
+    }
     setCreating(true);
     try {
       if (onCreate) await onCreate(v);
       onChange(v);
       setOpen(false);
       setSearch("");
+    } catch (e: any) {
+      toast.error(e?.message || "Impossible d'ajouter cet élément.");
     } finally {
       setCreating(false);
     }
@@ -94,10 +118,16 @@ export function SmartCombobox({
   const handleFreeText = () => {
     const v = search.trim();
     if (!v) return;
+    if (duplicateOption) {
+      toast.error(`« ${v} » existe déjà. Sélection automatique.`);
+      select(duplicateOption.value);
+      return;
+    }
     onChange(v);
     setOpen(false);
     setSearch("");
   };
+
 
   const selected = options.find((o) => o.value === value);
   const display = selected?.label || value || placeholder;
@@ -162,37 +192,49 @@ export function SmartCombobox({
                 ))}
               </CommandGroup>
             )}
-            {search.trim() && !exactMatch && (onCreate || allowFreeText) && (
-              <>
-                <CommandSeparator />
-                <CommandGroup>
-                  {onCreate ? (
+          {search.trim() && duplicateOption && (
+            <>
+              <CommandSeparator />
+              <div className="flex items-start gap-2 px-3 py-2 text-xs text-muted-foreground">
+                <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0 text-amber-500" />
+                <span>
+                  « {search.trim()} » existe déjà sous «{" "}
+                  {duplicateOption.label ?? duplicateOption.value} ».
+                </span>
+              </div>
+            </>
+          )}
+          {search.trim() && !exactMatch && (onCreate || allowFreeText) && (
+            <>
+              <CommandSeparator />
+              <CommandGroup>
+                {onCreate ? (
+                  <CommandItem
+                    onSelect={handleCreate}
+                    disabled={creating}
+                    value={`__create__${search}`}
+                  >
+                    {creating ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Plus className="mr-2 h-4 w-4" />
+                    )}
+                    {createLabel} « {search.trim()} »
+                  </CommandItem>
+                ) : (
+                  allowFreeText && (
                     <CommandItem
-                      onSelect={handleCreate}
-                      disabled={creating}
-                      value={`__create__${search}`}
+                      onSelect={handleFreeText}
+                      value={`__free__${search}`}
                     >
-                      {creating ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      ) : (
-                        <Plus className="mr-2 h-4 w-4" />
-                      )}
-                      {createLabel} « {search.trim()} »
+                      <Plus className="mr-2 h-4 w-4" />
+                      Utiliser « {search.trim()} »
                     </CommandItem>
-                  ) : (
-                    allowFreeText && (
-                      <CommandItem
-                        onSelect={handleFreeText}
-                        value={`__free__${search}`}
-                      >
-                        <Plus className="mr-2 h-4 w-4" />
-                        Utiliser « {search.trim()} »
-                      </CommandItem>
-                    )
-                  )}
-                </CommandGroup>
-              </>
-            )}
+                  )
+                )}
+              </CommandGroup>
+            </>
+          )}
           </CommandList>
         </Command>
       </PopoverContent>
