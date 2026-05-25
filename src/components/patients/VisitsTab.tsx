@@ -40,11 +40,32 @@ export function VisitsTab({
   }, [autoOpen]);
   const [symptoms, setSymptoms] = useState("");
   const [diagnosis, setDiagnosis] = useState("");
+  const [diseaseId, setDiseaseId] = useState("");
+  const [diseaseLabel, setDiseaseLabel] = useState("");
   const [notes, setNotes] = useState("");
   const [confidentialNote, setConfidentialNote] = useState("");
   const [meds, setMeds] = useState<
-    { medication: string; dosage: string; frequency: string; duration: string }[]
+    {
+      medication: string;
+      medication_id: string;
+      dosage: string;
+      frequency: string;
+      duration: string;
+    }[]
   >([]);
+
+  const { data: diseaseList = [] } = useQuery({
+    queryKey: ["std-diseases"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("standard_diseases")
+        .select("id, icd10_code, name_fr")
+        .order("name_fr");
+      if (error) throw error;
+      return data;
+    },
+    staleTime: 5 * 60_000,
+  });
 
   const { data = [] } = useQuery({
     queryKey: ["visits", patientId],
