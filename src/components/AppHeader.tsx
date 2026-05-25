@@ -34,6 +34,12 @@ import {
   Video,
   Heart,
   GitCompare,
+  GitCompare,
+  ClipboardList,
+  FlaskConical,
+  CreditCard,
+  LifeBuoy,
+  Info,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
