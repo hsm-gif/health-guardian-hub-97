@@ -34,7 +34,6 @@ import {
   Video,
   Heart,
   GitCompare,
-  GitCompare,
   ClipboardList,
   FlaskConical,
   CreditCard,
