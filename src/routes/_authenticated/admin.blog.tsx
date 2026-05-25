@@ -38,7 +38,6 @@ function AdminBlog() {
     if (!loading && !canAuthor) navigate({ to: "/dashboard" });
   }, [loading, canAuthor, navigate]);
 
-  const listFn = useServerFn(listAllPosts);
   const listFn = useServerFn(isPlatformAdmin ? listAllPosts : listMyPosts);
   const upsertFn = useServerFn(upsertPost);
   const deleteFn = useServerFn(deletePost);
