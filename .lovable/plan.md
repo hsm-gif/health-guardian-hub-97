@@ -1,73 +1,91 @@
-## Améliorations commentaires + partage du blog
 
-### 1. Base de données (nouvelle migration)
+# Refonte du blog — style portail MSN / Yahoo
 
-Ajouter une table `blog_comment_reactions` pour les réactions style Facebook :
+Objectif : transformer `/blog` (et `/blog/$slug`) d'une grille simple en un **portail éditorial dense** inspiré de MSN, Yahoo News, Apple News et The Verge.
 
-```sql
-create type blog_reaction_kind as enum ('like','love','haha','wow','sad','angry');
+## 1. Page d'accueil du blog (`src/routes/blog.index.tsx`)
 
-create table public.blog_comment_reactions (
-  id uuid primary key default gen_random_uuid(),
-  comment_id uuid not null references public.blog_comments(id) on delete cascade,
-  user_id uuid not null,
-  kind blog_reaction_kind not null,
-  created_at timestamptz not null default now(),
-  unique (comment_id, user_id)
-);
+Nouvelle architecture en bandes empilées, façon portail :
 
-alter table public.blog_comment_reactions enable row level security;
-
--- lecture publique des compteurs / propres réactions modifiables
-create policy "reactions are readable" on public.blog_comment_reactions for select using (true);
-create policy "user can insert own" on public.blog_comment_reactions for insert with check (auth.uid() = user_id);
-create policy "user can update own" on public.blog_comment_reactions for update using (auth.uid() = user_id);
-create policy "user can delete own" on public.blog_comment_reactions for delete using (auth.uid() = user_id);
-
-create index on public.blog_comment_reactions(comment_id);
+```text
+┌─────────────────────────────────────────────────────────┐
+│  Barre de catégories horizontale (scrollable)           │
+│  Santé · Prévention · Nutrition · Pédiatrie · ...       │
+├─────────────────────────────────────────────────────────┤
+│ ┌─────────────────────┐ ┌──────────┐ ┌──────────┐       │
+│ │                     │ │ Article  │ │ Article  │       │
+│ │   LEAD STORY        │ │  #2      │ │  #3      │       │
+│ │   (grande photo,    │ ├──────────┤ ├──────────┤       │
+│ │   titre XL)         │ │ Article  │ │ Article  │       │
+│ │                     │ │  #4      │ │  #5      │       │
+│ └─────────────────────┘ └──────────┘ └──────────┘       │
+├─────────────────────────────────────────────────────────┤
+│  🔥 TENDANCES — rail horizontal scroll                  │
+│  [card][card][card][card][card] →                       │
+├─────────────────────────────────────────────────────────┤
+│  Bande "À la une" : 4 cartes moyennes en grille         │
+├─────────────────────────────────────────────────────────┤
+│  Section par catégorie (Nutrition) : 1 héros + 3 liste  │
+│  Section par catégorie (Prévention) : idem              │
+│  Section par catégorie (Innovations) : idem             │
+├─────────────────────────────────────────────────────────┤
+│  Grille "Plus d'articles" (12 cartes compactes)         │
+└─────────────────────────────────────────────────────────┘
 ```
 
-Les **réponses imbriquées** (commentaire sur commentaire) utilisent déjà la colonne `parent_id` existante de `blog_comments` — pas besoin de schéma supplémentaire.
+Détails visuels :
+- Typographie éditoriale serif pour les titres (déjà disponible via tokens), sans-serif pour le corps.
+- Cartes denses avec **catégorie en label coloré au-dessus du titre**, méta-infos (auteur médecin + badge vérifié, date, temps de lecture, vues, commentaires) sous le titre.
+- Hover : léger zoom image + soulignement titre, pas d'élévation lourde.
+- Compteurs `Eye`, `MessageCircle`, `ArrowBigUp` discrets en bas de carte.
+- Mode sombre/clair conservé via tokens `src/styles.css`.
 
-### 2. Server functions (`src/lib/blog.functions.ts`)
+Logique de répartition côté client (pas de nouvelle requête serveur) :
+- Réutiliser `listPublishedPosts` (déjà appelé) + `listTrendingPosts` (déjà existant).
+- Trier/grouper en mémoire : `lead = posts[0]`, `secondary = posts.slice(1,5)`, `trending = listTrendingPosts`, `byCategory = groupBy(tags[0])`, `rest = posts.slice(N)`.
+- Si une catégorie a < 4 articles, la section est masquée.
 
-- Étendre `listComments` pour retourner aussi : `author_verified` (depuis `profiles.verified_badge`), `author_is_doctor` (depuis `user_roles`), agrégat des réactions par `kind` et la réaction de l'utilisateur courant si connecté.
-- Ajouter `toggleCommentReaction({ comment_id, kind })` — insert/update/delete selon l'état actuel (même `kind` = retirer).
-- `addComment` accepte déjà `parent_id` — aucun changement, mais on l'utilisera côté UI pour répondre à n'importe quel commentaire (pas seulement aux racines).
+## 2. Barre de catégories
 
-### 3. UI commentaires (`src/components/blog/PostInteractions.tsx`)
+- Nouvelle sous-composant `BlogCategoryBar.tsx` (rail horizontal, sticky sous le header).
+- Catégories dérivées des `tags` distincts des posts publiés (côté client, set + tri par fréquence, top 10).
+- Filtrage local : clic sur catégorie → filtre la grille principale via `useState`, pas de nouvelle route.
 
-Refonte de `CommentItem` :
-- **Auteur** : avatar + nom cliquable → `/u/$id` (profil public), `<VerifiedBadge verified={...} />` à droite du nom si vérifié, petit libellé "Médecin" si applicable.
-- **Barre de réactions** style Facebook : bouton "J'aime" par défaut avec popover au survol/clic montrant 6 émojis (👍 ❤️ 😂 😮 😢 😡). Compteurs affichés à côté. Réaction active mise en évidence.
-- **Bouton Répondre** : ouvre un mini-éditeur inline (réutilise `addComment` avec `parent_id`). Les réponses peuvent elles-mêmes être répondues (rendu récursif limité visuellement à 3 niveaux d'indentation pour rester lisible, mais le threading reste illimité).
-- Les réponses chargent et affichent leurs propres réactions.
+## 3. Page article (`src/routes/blog.$slug.tsx`)
 
-### 4. Partage style X/Twitter (`src/components/blog/SharePost.tsx` — nouveau)
+Adopter une mise en page magazine type Yahoo/MSN article :
+- **Hero pleine largeur** avec image de couverture + dégradé bas + titre superposé blanc.
+- Sous-titre / excerpt en gros sous le hero.
+- Bandeau auteur sticky horizontal : avatar + nom + badge vérifié + bouton "Voir profil" + bouton "Suivre" (existe déjà via `MessageUserButton` patterns), + `SharePost` à droite.
+- Colonne d'article centrée (max-width ~720px) avec typographie éditoriale agrandie.
+- Sidebar droite sur ≥ lg : "À lire aussi" (3 articles de même catégorie), "Tendances" (top 5 par vues).
+- En bas de l'article : grille "Articles recommandés" (6 cartes) avant les commentaires.
+- Commentaires : conserver le `PostInteractions` existant tel quel.
 
-Composant bouton + popover affiché sous le titre de l'article :
-- **Copier le lien** (clipboard) avec toast.
-- **X (Twitter)** : `https://twitter.com/intent/tweet?text=...&url=...`
-- **Facebook** : `https://www.facebook.com/sharer/sharer.php?u=...`
-- **LinkedIn** : `https://www.linkedin.com/sharing/share-offsite/?url=...`
-- **WhatsApp** : `https://wa.me/?text=...`
-- **Telegram** : `https://t.me/share/url?url=...&text=...`
-- **Email** : `mailto:?subject=...&body=...`
-- Utilise `navigator.share()` si disponible (mobile) en option principale, sinon affiche le popover. Style identique à l'icône "Share" minimaliste de X.
+## 4. Tokens & styles
 
-Intégré dans `src/routes/blog.$slug.tsx` à côté de la métadonnée (date / temps de lecture).
+- Ajouter dans `src/styles.css` quelques tokens dédiés : `--blog-category-accent`, `--blog-hero-overlay`, classes utilitaires pour les labels de catégorie colorés (couleur par hash du tag).
+- Aucune couleur en dur dans les composants — uniquement via tokens.
 
-### 5. Détails techniques
+## Fichiers touchés
 
-- **VerifiedBadge** : composant déjà présent (`src/components/VerifiedBadge.tsx`), réutilisé tel quel.
-- **Lien profil** : utilise la route existante `/u/$id` (`src/routes/u.$id.tsx`).
-- **Popover** : `@/components/ui/popover` (shadcn déjà disponible).
-- **Sécurité** : rate-limit existant sur `addComment` reste actif ; les réactions sont protégées par les politiques RLS (`auth.uid() = user_id`).
+- **Modifié** : `src/routes/blog.index.tsx` (refonte complète JSX, même data fetch).
+- **Modifié** : `src/routes/blog.$slug.tsx` (nouvelle mise en page magazine).
+- **Créé** : `src/components/blog/BlogCategoryBar.tsx`.
+- **Créé** : `src/components/blog/BlogHeroLead.tsx` (la carte lead géante).
+- **Créé** : `src/components/blog/BlogCard.tsx` (carte réutilisable, variantes `lead | medium | compact | rail`).
+- **Créé** : `src/components/blog/BlogTrendingRail.tsx`.
+- **Créé** : `src/components/blog/BlogCategorySection.tsx` (1 héros + liste à droite).
+- **Créé** : `src/components/blog/BlogSidebar.tsx` (pour la page article).
+- **Modifié** : `src/styles.css` (tokens et utilitaires).
 
-### Fichiers touchés
+## Hors scope
 
-- `supabase/migrations/<nouvelle>.sql` (créé)
-- `src/lib/blog.functions.ts` (étendu)
-- `src/components/blog/PostInteractions.tsx` (refonte commentaires)
-- `src/components/blog/SharePost.tsx` (créé)
-- `src/routes/blog.$slug.tsx` (intégration bouton partage)
+- Aucun changement à `blog.functions.ts` (mêmes endpoints réutilisés).
+- Aucun changement au schéma DB.
+- Aucun changement au système de commentaires/réactions/partage (déjà livré).
+- Aucun changement à la page admin / éditeur.
+
+## Note
+
+Souhaites-tu que je te propose 3 directions visuelles rendues (palette/typo/layout MSN vs Yahoo vs The Verge) avant d'implémenter, ou j'implémente directement le portail décrit ci-dessus ?
