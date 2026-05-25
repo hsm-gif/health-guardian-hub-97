@@ -1684,6 +1684,64 @@ export type Database = {
         }
         Relationships: []
       }
+      diagnoses: {
+        Row: {
+          certainty: string
+          created_at: string
+          disease_id: string
+          doctor_id: string
+          id: string
+          is_primary: boolean
+          notes: string | null
+          patient_id: string
+          visit_id: string
+        }
+        Insert: {
+          certainty?: string
+          created_at?: string
+          disease_id: string
+          doctor_id: string
+          id?: string
+          is_primary?: boolean
+          notes?: string | null
+          patient_id: string
+          visit_id: string
+        }
+        Update: {
+          certainty?: string
+          created_at?: string
+          disease_id?: string
+          doctor_id?: string
+          id?: string
+          is_primary?: boolean
+          notes?: string | null
+          patient_id?: string
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diagnoses_disease_id_fkey"
+            columns: ["disease_id"]
+            isOneToOne: false
+            referencedRelation: "standard_diseases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "diagnoses_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "diagnoses_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dicom_instances: {
         Row: {
           created_at: string
@@ -1880,6 +1938,116 @@ export type Database = {
           source?: string | null
         }
         Relationships: []
+      }
+      epi_alert_rules: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          disease_id: string
+          id: string
+          min_cases: number
+          notify_authority: boolean
+          pct_spike: number
+          scope: string
+          updated_at: string
+          window_days: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          disease_id: string
+          id?: string
+          min_cases?: number
+          notify_authority?: boolean
+          pct_spike?: number
+          scope?: string
+          updated_at?: string
+          window_days?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          disease_id?: string
+          id?: string
+          min_cases?: number
+          notify_authority?: boolean
+          pct_spike?: number
+          scope?: string
+          updated_at?: string
+          window_days?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "epi_alert_rules_disease_id_fkey"
+            columns: ["disease_id"]
+            isOneToOne: false
+            referencedRelation: "standard_diseases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      epi_alerts: {
+        Row: {
+          baseline: number | null
+          case_count: number
+          created_at: string
+          demographic: Json | null
+          detected_at: string
+          disease_id: string
+          id: string
+          pct_change: number | null
+          report_payload: Json | null
+          reported_at: string | null
+          rule_id: string | null
+          status: string
+        }
+        Insert: {
+          baseline?: number | null
+          case_count: number
+          created_at?: string
+          demographic?: Json | null
+          detected_at?: string
+          disease_id: string
+          id?: string
+          pct_change?: number | null
+          report_payload?: Json | null
+          reported_at?: string | null
+          rule_id?: string | null
+          status?: string
+        }
+        Update: {
+          baseline?: number | null
+          case_count?: number
+          created_at?: string
+          demographic?: Json | null
+          detected_at?: string
+          disease_id?: string
+          id?: string
+          pct_change?: number | null
+          report_payload?: Json | null
+          reported_at?: string | null
+          rule_id?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "epi_alerts_disease_id_fkey"
+            columns: ["disease_id"]
+            isOneToOne: false
+            referencedRelation: "standard_diseases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "epi_alerts_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "epi_alert_rules"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       faq_entries: {
         Row: {
@@ -3765,6 +3933,80 @@ export type Database = {
           },
         ]
       }
+      prescription_items: {
+        Row: {
+          created_at: string
+          doctor_id: string
+          dosage: string | null
+          duration_days: number | null
+          frequency: string | null
+          id: string
+          medication_id: string
+          notes: string | null
+          patient_id: string
+          prescription_id: string | null
+          quantity: number | null
+          visit_id: string
+        }
+        Insert: {
+          created_at?: string
+          doctor_id: string
+          dosage?: string | null
+          duration_days?: number | null
+          frequency?: string | null
+          id?: string
+          medication_id: string
+          notes?: string | null
+          patient_id: string
+          prescription_id?: string | null
+          quantity?: number | null
+          visit_id: string
+        }
+        Update: {
+          created_at?: string
+          doctor_id?: string
+          dosage?: string | null
+          duration_days?: number | null
+          frequency?: string | null
+          id?: string
+          medication_id?: string
+          notes?: string | null
+          patient_id?: string
+          prescription_id?: string | null
+          quantity?: number | null
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prescription_items_medication_id_fkey"
+            columns: ["medication_id"]
+            isOneToOne: false
+            referencedRelation: "standard_medications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prescription_items_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prescription_items_prescription_id_fkey"
+            columns: ["prescription_id"]
+            isOneToOne: false
+            referencedRelation: "prescriptions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prescription_items_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       prescriptions: {
         Row: {
           created_at: string
@@ -5192,6 +5434,84 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      standard_diseases: {
+        Row: {
+          active: boolean
+          category: string
+          created_at: string
+          icd10_code: string
+          id: string
+          is_notifiable: boolean
+          name_ar: string
+          name_fr: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          category?: string
+          created_at?: string
+          icd10_code: string
+          id?: string
+          is_notifiable?: boolean
+          name_ar: string
+          name_fr: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category?: string
+          created_at?: string
+          icd10_code?: string
+          id?: string
+          is_notifiable?: boolean
+          name_ar?: string
+          name_fr?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      standard_medications: {
+        Row: {
+          active: boolean
+          atc_class: string | null
+          brand_name: string | null
+          code: string
+          created_at: string
+          form: string | null
+          generic_name: string
+          id: string
+          requires_prescription: boolean
+          strength: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          atc_class?: string | null
+          brand_name?: string | null
+          code: string
+          created_at?: string
+          form?: string | null
+          generic_name: string
+          id?: string
+          requires_prescription?: boolean
+          strength?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          atc_class?: string | null
+          brand_name?: string | null
+          code?: string
+          created_at?: string
+          form?: string | null
+          generic_name?: string
+          id?: string
+          requires_prescription?: boolean
+          strength?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       storefront_ai_logs: {
         Row: {
@@ -7273,6 +7593,44 @@ export type Database = {
       compute_waitlist_priority: {
         Args: { _entry_id: string }
         Returns: number
+      }
+      epi_detect_anomalies: { Args: never; Returns: number }
+      epi_diagnoses_by_demographic: {
+        Args: { _from: string; _to: string }
+        Returns: {
+          age_bucket: string
+          case_count: number
+          disease_id: string
+          disease_name: string
+          sex: string
+        }[]
+      }
+      epi_seasonal_trend: {
+        Args: { _disease_id: string; _weeks?: number }
+        Returns: {
+          current_year_count: number
+          last_year_count: number
+          week_start: string
+        }[]
+      }
+      epi_top_medications: {
+        Args: { _from: string; _limit?: number; _to: string }
+        Returns: {
+          brand_name: string
+          case_count: number
+          generic_name: string
+          medication_id: string
+        }[]
+      }
+      epi_treatment_failure: {
+        Args: { _window_days?: number }
+        Returns: {
+          disease_id: string
+          disease_name: string
+          failure_pct: number
+          recurrent_cases: number
+          total_cases: number
+        }[]
       }
       find_user_id_by_email: { Args: { _email: string }; Returns: string }
       freeze_expired_trials: { Args: never; Returns: number }
