@@ -1,96 +1,101 @@
+## Public Health & Epidemiology KPI Dashboard
 
-## Objectif
+A new admin/clinic surface that turns existing consultations + prescriptions into structured public-health intelligence: standardized dictionaries (ICD-10 / RxNorm), anomaly detection, demographic breakdowns, and one-click reporting to a health authority.
 
-Reproduire le modèle déjà appliqué pour les patients (`PatientPicker`) sur **toutes les autres saisies répétitives** du site : au lieu d'un `Input` texte libre, afficher une **liste déroulante chercheuse** alimentée par les valeurs déjà présentes en base, avec en bas de la liste un bouton **"+ Ajouter …"** qui enregistre la nouvelle valeur immédiatement et la sélectionne.
+### What already exists (reuse, don't duplicate)
 
-Aucun changement de schéma DB n'est nécessaire : on agrège les valeurs distinctes existantes dans les tables déjà présentes ; pour les entités déjà persistées (fournisseurs, codes d'actes), on lit directement la table.
+- `diseases` table (id, name_fr, name_ar) — extend with ICD-10 + category, keep RLS.
+- `patients` (gender, date_of_birth, address) — add optional `postal_code`, `region` for geo grouping.
+- `visits` + `prescriptions` (free-text `medication`) — keep, but add structured FK columns.
+- `medical_codes`, `billing_codes` — leave untouched (different domain).
+- Route convention: new file `src/routes/_authenticated/admin.epidemiology.tsx` (gated by `platform_admin` like `admin.kpi.tsx`).
 
-## Composant générique à créer
+### 1. Schema migration
 
-`src/components/common/SmartCombobox.tsx`
+New tables:
+- `standard_diseases` — `icd10_code` (unique), `name_fr`, `name_ar`, `category` (infectious / chronic / mental / …), `is_notifiable` boolean. Seed ~80 common ICD-10 codes.
+- `standard_medications` — `rxnorm_id` / `national_code` (unique), `generic_name`, `brand_name`, `atc_class`, `requires_prescription`.
+- `diagnoses` — `consultation_id` (FK visits), `disease_id` (FK standard_diseases), `is_primary`, `certainty`.
+- `prescription_items` — `consultation_id` (FK visits), `medication_id` (FK standard_medications), `dosage`, `frequency`, `duration_days`, `quantity`.
+- `epi_alert_rules` — per-clinic threshold config: `disease_id`, `window_days`, `min_cases`, `pct_spike`, `scope` (clinic / region / national), `notify_authority` bool.
+- `epi_alerts` — generated anomalies: `rule_id`, `disease_id`, `detected_at`, `case_count`, `baseline`, `demographic` jsonb, `status` (open / acknowledged / reported), `report_payload` jsonb.
 
-Auto-complétion `Command` + `Popover` (même base que `PatientPicker`), avec props :
+Non-destructive additions:
+- `prescriptions.medication_id uuid` (nullable FK) — legacy `medication` text stays for backfill.
+- `visits.has_structured_diagnosis boolean default false`.
+- `patients.postal_code text`, `patients.region text`.
 
-```
-{
-  value: string;
-  onChange: (v: string) => void;
-  options: { value: string; label?: string; hint?: string }[];
-  placeholder?: string;
-  allowFreeText?: boolean;   // défaut true
-  onCreate?: (v: string) => Promise<void> | void;  // si fourni, affiche "+ Ajouter «X»"
-  loading?: boolean;
-}
-```
+RLS:
+- Dictionaries (`standard_diseases`, `standard_medications`): public SELECT (active rows), platform_admin write.
+- `diagnoses` / `prescription_items`: doctor owns via parent visit/prescription (`is_visit_owner(...)`); clinic_admin + platform_admin read aggregated via SECURITY DEFINER RPCs only — no broad SELECT.
+- `epi_alert_rules`: clinic_admin manages own clinic's rules; platform_admin manages global.
+- `epi_alerts`: platform_admin full; clinic_admin sees own scope.
 
-Comportement :
-- Filtre client-side sur `value` + `label` + `hint`.
-- Sélection → `onChange(value)`.
-- Si la requête de recherche ne correspond à aucune option et `onCreate` est défini → ligne "+ Ajouter «texte saisi»" en bas. Au clic : `onCreate(texte)`, puis `onChange(texte)`, puis fermeture.
-- Compatible saisie libre (mode `allowFreeText`) pour ne casser aucun flux.
+Aggregation RPCs (SECURITY DEFINER, return only counts — never PII):
+- `epi_diagnoses_by_demographic(from, to, region?)` → rows of `{disease_id, age_bucket, sex, count}`.
+- `epi_top_medications(from, to, limit)` → `{medication_id, count}`.
+- `epi_seasonal_trend(disease_id, year)` → daily counts vs same week prior year.
+- `epi_treatment_failure(window_days=14)` → patients with same disease_id within window across visits.
+- `epi_detect_anomalies()` → runs all active rules, inserts into `epi_alerts`. Called by `/api/public/hooks/epi-scan` (cron).
 
-## Hooks de données partagés
+### 2. Server functions
 
-`src/hooks/use-distinct-values.ts` — `useQuery` réutilisable qui charge les valeurs distinctes d'une colonne, avec clé stable `["distinct", table, column, scopeId]` pour cache partagé entre tous les pickers.
+`src/lib/epidemiology.functions.ts` (all `createServerFn` + `requireSupabaseAuth`):
+- `getEpiKpis(range)` — scorecards: total diagnoses this week vs last, top medication, open alert count.
+- `getDemographicBreakdown(range, diseaseId?)` — calls `epi_diagnoses_by_demographic`.
+- `getTopMedications(range)` — pie data.
+- `getSeasonalTrend(diseaseId)` — line series current vs last year.
+- `getTreatmentFailures(range)` — bar/table.
+- `listAlerts(status?)`, `acknowledgeAlert(id)`, `generateAuthorityReport(alertId)` — builds a signed PDF/JSON payload, marks `status='reported'`.
+- `listAlertRules()`, `upsertAlertRule(payload)`, `deleteAlertRule(id)`.
+- `searchStandardMedications(q)`, `searchStandardDiseases(q)` — for autocomplete pickers.
 
-Sources par champ :
+Public route `src/routes/api/public/hooks/epi-scan.ts` — HMAC-verified cron that calls `epi_detect_anomalies()`.
 
-| Champ | Source |
-|---|---|
-| `unit` (unité de mesure) | distinct sur `inventory_items.unit` + valeurs par défaut (`unité, boîte, blister, flacon, mg, ml, g`) |
-| `category` produit | distinct sur `inventory_items.category` |
-| `currency` (devise) | liste figée DZD/EUR/USD/MAD/TND + distinct existants ; **pas de bouton "ajouter"** (devise = code ISO) |
-| `sku` | distinct sur `inventory_items.sku` (lecture seule pour suggestion ; reste éditable libre) |
-| `shop_category` | distinct sur `shop_products.shop_category` |
-| `supplier_name` (texte libre dans dépense) | distinct sur `suppliers.name` + dépenses passées ; bouton "+ Ajouter" crée une ligne dans `suppliers` |
-| Fournisseur (id) | table `suppliers` |
-| Acte / code de facturation | table `medical_billing_codes` |
+### 3. UI — `/admin/epidemiology`
 
-Le scope (`clinic_id` ou `doctor_id`) vient du contexte de la page comme pour `PatientPicker`.
+Layout (Shadcn + Tailwind, semantic tokens only):
+- **Header** — title, `DateRangePicker` (preset: 7d / 30d / 90d / YTD), region filter, bell icon with `<AlertsPopover>` showing open alerts count.
+- **Hero Alert Banner** — conditional `<EpiAlertBanner>` rendered when any `epi_alerts.status='open'`. Destructive-tinted card with summary text + "Generate & Send Report to Health Authority" button → calls `generateAuthorityReport`.
+- **KPI Scorecards row** — 3 cards: Total Diagnoses (with WoW delta arrow), Top Prescribed Medication, Active Alerts.
+- **Charts grid** (2×2 on lg, stacked on mobile), all Recharts:
+  - `DemographicBarChart` — grouped bars, X = age bucket (0-9, 10-18, 19-39, 40-64, 65+), color = sex.
+  - `MedicationPieChart` — top 5 + "Other".
+  - `SeasonalTrendChart` — dual-line (this year vs last year) with disease selector.
+  - `TreatmentFailureChart` — bar of failure rate % per disease.
+- **Alert Rules card** — list + "New rule" button opening `<AlertRuleDialog>` (disease combobox, threshold inputs, window days, notify-authority switch).
 
-## Emplacements à mettre à jour
+### 4. Doctor consultation enhancements
 
-1. **`src/routes/_authenticated/clinic.inventory.tsx`** (dialog édition d'article)
-   - `category` → `SmartCombobox` (catégories existantes + ajout immédiat).
-   - `unit` → `SmartCombobox` (unités existantes + ajout).
-   - `currency` → `SmartCombobox` figé (pas d'ajout).
-   - `supplier_name` → `SmartCombobox` alimenté par `suppliers.name`, ajout = insert dans `suppliers`.
-   - `sku` : suggestions seulement, reste éditable libre.
+In existing `src/components/patients/PrescriptionsTab.tsx` and `ScribeTab.tsx`:
+- Add `<MedicationCombobox>` (built on existing `SmartCombobox` pattern) that searches `standard_medications` — replaces free-text `medication` field. Falls back to free text only when no match (flagged for later cleanup).
+- Add `<DiagnosisCombobox>` to visits — writes a row in `diagnoses`.
 
-2. **`src/routes/_authenticated/shop.manage.tsx`** (formulaire produit)
-   - `shop_category` → `SmartCombobox` (catégories distinctes des produits boutique + ajout).
-   - `sku` → suggestions distinctes.
-   - `currency` → `SmartCombobox` figé.
+### 5. Files to create / edit
 
-3. **`src/routes/_authenticated/clinic.rfq.tsx`** (création RFQ)
-   - `unit` (par ligne d'article) → `SmartCombobox` unités.
-   - `sku` (par ligne) → suggestions.
-   - `currency` → `SmartCombobox` figé.
+Create:
+- `supabase/migrations/<ts>_epidemiology.sql` — tables, RLS, RPCs, seed dictionaries.
+- `src/lib/epidemiology.functions.ts`
+- `src/routes/_authenticated/admin.epidemiology.tsx`
+- `src/routes/api/public/hooks/epi-scan.ts`
+- `src/components/epi/EpiAlertBanner.tsx`
+- `src/components/epi/EpiScorecards.tsx`
+- `src/components/epi/DemographicBarChart.tsx`
+- `src/components/epi/MedicationPieChart.tsx`
+- `src/components/epi/SeasonalTrendChart.tsx`
+- `src/components/epi/TreatmentFailureChart.tsx`
+- `src/components/epi/AlertRuleDialog.tsx`
+- `src/components/epi/MedicationCombobox.tsx`
+- `src/components/epi/DiagnosisCombobox.tsx`
 
-4. **`src/routes/_authenticated/clinic.analytics.tsx`** (formulaire dépense)
-   - `expForm.supplier_name` → `SmartCombobox` fournisseurs + bouton "+ Ajouter fournisseur" (insert direct dans `suppliers`).
+Edit:
+- `src/components/patients/PrescriptionsTab.tsx` — swap text input for `MedicationCombobox`.
+- `src/components/patients/VisitsTab.tsx` — add diagnosis picker.
+- `src/components/AppHeader.tsx` — add admin nav entry "Épidémiologie".
 
-5. **`src/routes/_authenticated/clinic.inventory-lots.tsx`**
-   - Si un champ unité/fournisseur est saisi libre dans le dialog : même remplacement.
+### Open questions before I build
 
-6. **`src/routes/_authenticated/lab.invoices.tsx`** (ajout de ligne)
-   - Le `Select` "acte" existant : pas de changement de comportement, mais ajout du bouton **"+ Nouveau code/acte"** en bas de la liste, qui ouvre un mini-dialog (`code`, `label_fr`, `unit_price`, `currency`) → insert dans `medical_billing_codes` puis sélection.
-
-7. **`src/routes/_authenticated/admin.billing-codes.tsx`** (admin)
-   - `category` → `SmartCombobox` catégories d'actes existantes + ajout libre.
-
-8. **`src/routes/rfq.$token.tsx` / `src/routes/_authenticated/admin.ads.tsx`** : `currency` → `SmartCombobox` figé.
-
-## Détails techniques
-
-- Réutilisation des primitives existantes (`Command`, `Popover`, `Button`) — aucun nouveau composant UI bas niveau.
-- Insertions directes côté client via `supabase.from(...).insert(...)` quand RLS l'autorise déjà (fournisseur appartenant à `auth.uid()` / clinic). Sinon : nouvelle server function `createSupplierQuick` dans `src/lib/suppliers.functions.ts` (cas fournisseur "rapide" depuis le formulaire dépense).
-- Pour les colonnes "valeur libre agrégée" (unit, category, shop_category), aucune table de référence n'est créée : la "création" est implicite — taper la nouvelle valeur la rend disponible aux pickers suivants (cache `useQuery` invalidé après save de l'item parent).
-- Devises : liste figée ISO ; pas de saisie libre acceptée (validation longueur = 3).
-- Aucun changement de design tokens.
-
-## Hors scope
-
-- Refonte des écrans admin de gestion de référentiels (catégories, unités) — déjà gérés implicitement.
-- Internationalisation de nouvelles chaînes (réutilise les clés `t()` existantes ; les libellés purs "+ Ajouter" sont en français comme le reste du site).
-- Changements RLS : on n'utilise que des inserts déjà couverts par les politiques actuelles, sinon on passe par une server function dédiée.
+1. Audience for the dashboard — platform_admin only, or also clinic_admin (scoped to their clinic)?
+2. "Send report to Health Authority" — generate a downloadable PDF/CSV only, or also POST to a configurable webhook endpoint?
+3. ICD-10 / RxNorm seed — start with a curated ~80 disease + ~150 med subset (FR/AR labels), or import a full dataset later?
+4. Should I migrate existing free-text `prescriptions.medication` rows to `prescription_items` via a best-effort match script, or only apply structure to new prescriptions going forward?
