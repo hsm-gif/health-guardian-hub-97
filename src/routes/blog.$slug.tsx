@@ -94,16 +94,24 @@ function BlogPostPage() {
         </Badge>
       )}
       <h1 className="mb-3 text-4xl font-bold">{post.title}</h1>
-      <p className="mb-6 text-sm text-muted-foreground">
-        {post.published_at &&
-          new Date(post.published_at).toLocaleDateString("fr-FR", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          })}
-        {" · "}
-        {post.reading_minutes} min de lecture
-      </p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">
+          {post.published_at &&
+            new Date(post.published_at).toLocaleDateString("fr-FR", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+          {" · "}
+          {post.reading_minutes} min de lecture
+        </p>
+        <SharePost
+          url={`${BASE_URL}/blog/${post.slug}`}
+          title={post.title}
+          text={post.excerpt ?? post.title}
+        />
+      </div>
+
       {post.cover_url && (
         <img
           src={post.cover_url}
