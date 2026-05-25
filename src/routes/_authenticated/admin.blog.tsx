@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { RichEditor } from "@/components/blog/RichEditor";
 import {
   Select,
   SelectContent,
@@ -190,14 +191,13 @@ function AdminBlog() {
               />
             </div>
             <div>
-              <Label>Contenu (Markdown)</Label>
-              <Textarea
-                rows={16}
+              <Label>Contenu</Label>
+              <RichEditor
                 value={editing.content_md}
-                onChange={(e) =>
-                  setEditing({ ...editing, content_md: e.target.value })
+                onChange={(html) =>
+                  setEditing({ ...editing, content_md: html })
                 }
-                className="font-mono text-sm"
+                placeholder="Rédigez un article professionnel : titres, images, vidéos…"
               />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">

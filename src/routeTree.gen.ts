@@ -141,6 +141,7 @@ import { Route as AuthenticatedAdminPaymentsTransactionsRouteImport } from './ro
 import { Route as AuthenticatedAdminPaymentsStripeRouteImport } from './routes/_authenticated/admin.payments.stripe'
 import { Route as AuthenticatedAdminPaymentsSatimRouteImport } from './routes/_authenticated/admin.payments.satim'
 import { Route as AuthenticatedAdminPaymentsEdahabiaRouteImport } from './routes/_authenticated/admin.payments.edahabia'
+import { Route as AuthenticatedAdminBlogCommentsRouteImport } from './routes/_authenticated/admin.blog.comments'
 import { Route as ApiPublicTeleconsultationsIdIcsRouteImport } from './routes/api/public/teleconsultations/$id.ics'
 import { Route as ApiPublicResultsTokenVerifyRouteImport } from './routes/api/public/results/$token/verify'
 import { Route as ApiPublicPaymentsStripeWebhookRouteImport } from './routes/api/public/payments/stripe/webhook'
@@ -871,6 +872,12 @@ const AuthenticatedAdminPaymentsEdahabiaRoute =
     path: '/edahabia',
     getParentRoute: () => AuthenticatedAdminPaymentsRoute,
   } as any)
+const AuthenticatedAdminBlogCommentsRoute =
+  AuthenticatedAdminBlogCommentsRouteImport.update({
+    id: '/comments',
+    path: '/comments',
+    getParentRoute: () => AuthenticatedAdminBlogRoute,
+  } as any)
 const ApiPublicTeleconsultationsIdIcsRoute =
   ApiPublicTeleconsultationsIdIcsRouteImport.update({
     id: '/api/public/teleconsultations/$id/ics',
@@ -974,7 +981,7 @@ export interface FileRoutesByFullPath {
   '/admin/ai-settings': typeof AuthenticatedAdminAiSettingsRoute
   '/admin/api-keys': typeof AuthenticatedAdminApiKeysRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
-  '/admin/blog': typeof AuthenticatedAdminBlogRoute
+  '/admin/blog': typeof AuthenticatedAdminBlogRouteWithChildren
   '/admin/cps': typeof AuthenticatedAdminCpsRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
@@ -1027,6 +1034,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/lab/': typeof AuthenticatedLabIndexRoute
   '/shop/': typeof AuthenticatedShopIndexRoute
+  '/admin/blog/comments': typeof AuthenticatedAdminBlogCommentsRoute
   '/admin/payments/edahabia': typeof AuthenticatedAdminPaymentsEdahabiaRoute
   '/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
   '/admin/payments/stripe': typeof AuthenticatedAdminPaymentsStripeRoute
@@ -1115,7 +1123,7 @@ export interface FileRoutesByTo {
   '/admin/ai-settings': typeof AuthenticatedAdminAiSettingsRoute
   '/admin/api-keys': typeof AuthenticatedAdminApiKeysRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
-  '/admin/blog': typeof AuthenticatedAdminBlogRoute
+  '/admin/blog': typeof AuthenticatedAdminBlogRouteWithChildren
   '/admin/cps': typeof AuthenticatedAdminCpsRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
@@ -1168,6 +1176,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/lab': typeof AuthenticatedLabIndexRoute
   '/shop': typeof AuthenticatedShopIndexRoute
+  '/admin/blog/comments': typeof AuthenticatedAdminBlogCommentsRoute
   '/admin/payments/edahabia': typeof AuthenticatedAdminPaymentsEdahabiaRoute
   '/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
   '/admin/payments/stripe': typeof AuthenticatedAdminPaymentsStripeRoute
@@ -1258,7 +1267,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/ai-settings': typeof AuthenticatedAdminAiSettingsRoute
   '/_authenticated/admin/api-keys': typeof AuthenticatedAdminApiKeysRoute
   '/_authenticated/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
-  '/_authenticated/admin/blog': typeof AuthenticatedAdminBlogRoute
+  '/_authenticated/admin/blog': typeof AuthenticatedAdminBlogRouteWithChildren
   '/_authenticated/admin/cps': typeof AuthenticatedAdminCpsRoute
   '/_authenticated/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/_authenticated/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
@@ -1311,6 +1320,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/lab/': typeof AuthenticatedLabIndexRoute
   '/_authenticated/shop/': typeof AuthenticatedShopIndexRoute
+  '/_authenticated/admin/blog/comments': typeof AuthenticatedAdminBlogCommentsRoute
   '/_authenticated/admin/payments/edahabia': typeof AuthenticatedAdminPaymentsEdahabiaRoute
   '/_authenticated/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
   '/_authenticated/admin/payments/stripe': typeof AuthenticatedAdminPaymentsStripeRoute
@@ -1454,6 +1464,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/lab/'
     | '/shop/'
+    | '/admin/blog/comments'
     | '/admin/payments/edahabia'
     | '/admin/payments/satim'
     | '/admin/payments/stripe'
@@ -1595,6 +1606,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/lab'
     | '/shop'
+    | '/admin/blog/comments'
     | '/admin/payments/edahabia'
     | '/admin/payments/satim'
     | '/admin/payments/stripe'
@@ -1737,6 +1749,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/'
     | '/_authenticated/lab/'
     | '/_authenticated/shop/'
+    | '/_authenticated/admin/blog/comments'
     | '/_authenticated/admin/payments/edahabia'
     | '/_authenticated/admin/payments/satim'
     | '/_authenticated/admin/payments/stripe'
@@ -2750,6 +2763,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPaymentsEdahabiaRouteImport
       parentRoute: typeof AuthenticatedAdminPaymentsRoute
     }
+    '/_authenticated/admin/blog/comments': {
+      id: '/_authenticated/admin/blog/comments'
+      path: '/comments'
+      fullPath: '/admin/blog/comments'
+      preLoaderRoute: typeof AuthenticatedAdminBlogCommentsRouteImport
+      parentRoute: typeof AuthenticatedAdminBlogRoute
+    }
     '/api/public/teleconsultations/$id/ics': {
       id: '/api/public/teleconsultations/$id/ics'
       path: '/api/public/teleconsultations/$id/ics'
@@ -2838,6 +2858,20 @@ const AuthenticatedSuppliersRouteWithChildren =
     AuthenticatedSuppliersRouteChildren,
   )
 
+interface AuthenticatedAdminBlogRouteChildren {
+  AuthenticatedAdminBlogCommentsRoute: typeof AuthenticatedAdminBlogCommentsRoute
+}
+
+const AuthenticatedAdminBlogRouteChildren: AuthenticatedAdminBlogRouteChildren =
+  {
+    AuthenticatedAdminBlogCommentsRoute: AuthenticatedAdminBlogCommentsRoute,
+  }
+
+const AuthenticatedAdminBlogRouteWithChildren =
+  AuthenticatedAdminBlogRoute._addFileChildren(
+    AuthenticatedAdminBlogRouteChildren,
+  )
+
 interface AuthenticatedAdminPaymentsRouteChildren {
   AuthenticatedAdminPaymentsEdahabiaRoute: typeof AuthenticatedAdminPaymentsEdahabiaRoute
   AuthenticatedAdminPaymentsSatimRoute: typeof AuthenticatedAdminPaymentsSatimRoute
@@ -2886,7 +2920,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminAiSettingsRoute: typeof AuthenticatedAdminAiSettingsRoute
   AuthenticatedAdminApiKeysRoute: typeof AuthenticatedAdminApiKeysRoute
   AuthenticatedAdminBillingCodesRoute: typeof AuthenticatedAdminBillingCodesRoute
-  AuthenticatedAdminBlogRoute: typeof AuthenticatedAdminBlogRoute
+  AuthenticatedAdminBlogRoute: typeof AuthenticatedAdminBlogRouteWithChildren
   AuthenticatedAdminCpsRoute: typeof AuthenticatedAdminCpsRoute
   AuthenticatedAdminDiseasesRoute: typeof AuthenticatedAdminDiseasesRoute
   AuthenticatedAdminDoctorsRoute: typeof AuthenticatedAdminDoctorsRoute
@@ -2967,7 +3001,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminAiSettingsRoute: AuthenticatedAdminAiSettingsRoute,
   AuthenticatedAdminApiKeysRoute: AuthenticatedAdminApiKeysRoute,
   AuthenticatedAdminBillingCodesRoute: AuthenticatedAdminBillingCodesRoute,
-  AuthenticatedAdminBlogRoute: AuthenticatedAdminBlogRoute,
+  AuthenticatedAdminBlogRoute: AuthenticatedAdminBlogRouteWithChildren,
   AuthenticatedAdminCpsRoute: AuthenticatedAdminCpsRoute,
   AuthenticatedAdminDiseasesRoute: AuthenticatedAdminDiseasesRoute,
   AuthenticatedAdminDoctorsRoute: AuthenticatedAdminDoctorsRoute,
