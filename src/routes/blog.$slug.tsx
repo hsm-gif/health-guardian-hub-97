@@ -268,7 +268,7 @@ function BlogPostPage() {
             {/* tags */}
             {post.tags?.length > 0 && (
               <div className="mt-8 flex flex-wrap gap-2 border-t pt-6">
-                {post.tags.map((t) => (
+                {post.tags.map((t: string) => (
                   <Badge key={t} variant="secondary" className="text-[11px]">
                     #{t}
                   </Badge>
