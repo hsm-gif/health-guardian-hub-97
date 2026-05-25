@@ -1,67 +1,54 @@
+
 ## Objectif
 
-1. Ajouter un lien de navigation contextuel **"Retour à l'accueil"** (visiteur) / **"Mon profil"** (utilisateur connecté) visible sur le blog et sur toutes les pages.
-2. Intégrer des **emplacements publicitaires natifs** dans le blog (index + article) au style portail MSN / Yahoo.
+1. Autoriser les **fournisseurs** (`supplier`) à rédiger des articles de blog (en plus des médecins et admins).
+2. Ajouter dans l'éditeur la possibilité de **générer un article complet et une image de couverture par IA**, accessible aux médecins, fournisseurs et admins.
+3. Afficher à chaque utilisateur un **compteur de tokens / images** mensuel, plafonné selon son abonnement. L'infra existe déjà : `ai_usage_counters`, `ai_usage_logs`, `subscription_plans.text_tokens_monthly / image_count_monthly`, et `src/lib/ai-quota.ts` (`assertQuota` + `recordUsage`).
 
----
+## 1. Base de données (migration)
 
-## 1. Lien contextuel "Accueil / Profil"
+- Mettre à jour la politique RLS `blog_posts_doctor_own` → la renommer `blog_posts_author_own` et autoriser `doctor`, `supplier`, `platform_admin` en `USING` + `WITH CHECK`.
+- `author_role` est un `text` libre → aucune contrainte CHECK à modifier, on y écrira `'supplier'` quand l'auteur est fournisseur.
+- Créer (si absent) un bucket Storage public `blog-covers` + policies (lecture publique, écriture authentifiée dans son propre dossier `{user_id}/...`) pour stocker les images générées par IA.
 
-### Nouveau composant `src/components/HomeOrProfileLink.tsx`
-- Lit `useAuth()` → si `user` connecté : libellé **« Mon profil »**, icône `UserCircle2`, destination `/profile`.
-- Sinon : libellé **« Retour à l'accueil »**, icône `Home`, destination `/`.
-- Variantes : `inline` (bouton ghost compact pour intégration dans un header de page) et `floating` (bouton fixe en bas à droite, visible sur mobile/desktop, masqué sur les routes `/`, `/login`, `/signup`, `/_authenticated/...`).
+## 2. Server functions (TanStack `createServerFn`)
 
-### Intégration globale
-- **`src/routes/__root.tsx`** : ajouter `<HomeOrProfileLink variant="floating" />` après `<Outlet />`, juste avant le `<Toaster />`. Présent sur toutes les pages publiques.
-- **`src/components/AppHeader.tsx`** : ajouter à côté du logo (desktop) un bouton inline `« Accueil »` ou `« Profil »` selon l'état de session, pour un accès immédiat sans dépendre du logo.
+**`src/lib/blog.functions.ts`** (modifié) :
+- `upsertPost` : ajouter `supplier` à la liste des rôles autorisés, et écrire `author_role = 'supplier'` quand c'est le cas.
 
-### Intégration spécifique blog
-- **`blog.index.tsx`** : ajouter un bouton inline en haut du header de page (à gauche du titre « Blog Santé »).
-- **`blog.$slug.tsx`** : remplacer/compléter le `<Link to="/blog">← Retour aux articles</Link>` existant par une rangée de fil d'Ariane comprenant `Accueil → Blog → Article` + bouton « Mon profil » à droite quand l'utilisateur est connecté.
+**`src/lib/blog-ai.functions.ts`** (créé) :
+- `generateBlogArticle({ topic, language: 'fr' | 'ar', tone, length })`
+  - `requireSupabaseAuth` → vérifie le rôle (doctor/supplier/admin) → `assertQuota({ tokens: estimate })` → `generateText` via Lovable AI Gateway, modèle par défaut `google/gemini-3-flash-preview`, avec `Output.object` schéma Zod `{ title, slug, excerpt, content_md, tags[], seo_title, seo_description }` → `recordUsage({ feature: 'blog_article', tokens_in, tokens_out })`.
+  - Retourne le brouillon que l'éditeur pré‑remplit.
+- `generateBlogImage({ prompt, postSlug? })`
+  - `assertQuota({ images: 1 })` → appel `https://ai.gateway.lovable.dev/v1/chat/completions` avec `google/gemini-3.1-flash-image-preview` et `modalities: ["image","text"]`, on lit le data‑URL renvoyé dans le delta, on l'upload via `supabaseAdmin.storage.from('blog-covers').upload(...)` → `recordUsage({ feature: 'blog_image', image_count: 1 })`.
+  - Retourne `{ url, alt }` à coller dans `cover_url` / `cover_alt`.
+- `getMyAiUsage()` (GET, auth) : retourne `{ plan_code, plan_name, text_tokens_used, text_tokens_monthly, image_count_used, image_count_monthly, period_end }` pour le widget compteur.
 
----
+Erreurs `QuotaExceededError` : renvoyées avec un message clair, affichées en toast côté UI avec lien `/pricing`.
 
-## 2. Emplacements publicitaires style MSN / Yahoo
+## 3. UI
 
-Réutilisation du composant existant `src/components/ads/AdSlot.tsx` (déjà branché sur la table `ad_creatives`, surfaces `feed`/`sidebar`, tracking impression/clic).
+- **Gate de la page éditeur** (`src/routes/_authenticated/admin.blog.tsx`) : autoriser `isPlatformAdmin || isDoctor || isSupplier` (les non‑admins voient seulement leurs articles via `listMyPosts`, déjà en place).
+- **Lien de navigation** : ajouter "Mon blog" dans la sidebar / menu utilisateur, visible si l'utilisateur peut être auteur.
+- **Éditeur** (`admin.blog.tsx`) :
+  - Bouton **"Générer avec l'IA"** → ouvre `AiArticleDialog` (sujet, langue FR/AR, ton, longueur) → appelle `generateBlogArticle` → remplit titre, slug, excerpt, contenu, tags, SEO.
+  - Bouton **"Générer la couverture IA"** à côté du champ `cover_url` → appelle `generateBlogImage` avec un prompt pré‑rempli depuis le titre.
+- **Widget compteur** (`src/components/AiUsageWidget.tsx`) :
+  - Deux barres de progression : tokens texte (used / monthly) et images (used / monthly), période, code du plan, lien "Mettre à niveau".
+  - Inséré en haut de l'éditeur blog et sur `/_authenticated/profile.tsx`.
 
-### Nouveau composant `src/components/blog/BlogAdBlock.tsx`
-- Wrapper visuel sur `AdSlot` avec :
-  - libellé « PUBLICITÉ » discret au-dessus (style portail).
-  - encadré avec fond subtil `bg-muted/30`, bord arrondi, espacement vertical, badge « Sponsorisé ».
-- Variantes : `banner` (pleine largeur, format paysage), `card` (insertion in-feed format carte article), `sidebar` (colonne droite article).
+## 4. Vérification
 
-### Placements dans `blog.index.tsx`
-- **Bandeau A** entre le hero et le rail « Tendances » → `<BlogAdBlock variant="banner" surface="feed" />`.
-- **Cartes in-feed** : injecter une carte sponsorisée tous les 4 articles dans la grille « À la une » et « Plus d'articles » → `<BlogAdBlock variant="card" />` au milieu des `BlogCard`.
-- **Bandeau B** entre deux sections par catégorie (après la 2ᵉ) → `<BlogAdBlock variant="banner" />` avec mots-clés dérivés de la catégorie courante (`keywords={[cat]}`).
+- `psql` pour vérifier la RLS mise à jour.
+- Connecté en tant que supplier : ouvrir `/admin/blog`, générer un article + une couverture, sauvegarder en brouillon puis publier.
+- Vérifier que le widget compteur reflète l'usage immédiatement.
 
-### Placements dans `blog.$slug.tsx`
-- **In-article** : insérer un bloc publicitaire au tiers et aux deux tiers du contenu Markdown (découpe du contenu rendu en sections).
-- **Sidebar** : ajouter `<BlogAdBlock variant="sidebar" surface="sidebar" keywords={post.tags} />` dans `BlogSidebar` entre « À lire aussi » et « Tendances ».
-- **Footer article** : `<BlogAdBlock variant="banner" />` juste avant la grille « Articles recommandés ».
+## Fichiers touchés
 
----
-
-## Détails techniques
-
-- Aucun changement DB nécessaire (table `ad_creatives` et serverFn `pickAdsFor` déjà en place).
-- Ciblage contextuel via `keywords={post.tags}` sur la page article pour ressembler à la pub contextuelle MSN/Yahoo.
-- Tracking impression/clic déjà géré par `AdSlot`.
-- Style : badge « Publicité » discret (gris, uppercase 10px) au-dessus, bordure plus légère que les cartes articles pour différencier visuellement sans masquer.
-
----
-
-## Fichiers
-
-**Créés**
-- `src/components/HomeOrProfileLink.tsx`
-- `src/components/blog/BlogAdBlock.tsx`
-
-**Modifiés**
-- `src/routes/__root.tsx` — bouton flottant global
-- `src/components/AppHeader.tsx` — bouton inline accueil/profil
-- `src/components/blog/BlogSidebar.tsx` — slot publicitaire sidebar
-- `src/routes/blog.index.tsx` — bandeaux + cartes in-feed + bouton contextuel
-- `src/routes/blog.$slug.tsx` — fil d'Ariane + pubs in-article et footer
+- Migration : RLS `blog_posts`, bucket `blog-covers`.
+- `src/lib/blog.functions.ts` (modifié), `src/lib/blog-ai.functions.ts` (créé).
+- `src/components/AiUsageWidget.tsx` (créé), `src/components/blog/AiArticleDialog.tsx` (créé).
+- `src/routes/_authenticated/admin.blog.tsx` (gate + boutons IA + widget).
+- `src/routes/_authenticated/profile.tsx` (widget).
+- `src/components/AppHeader.tsx` ou sidebar (lien "Mon blog" pour suppliers/doctors).

@@ -197,21 +197,23 @@ export const upsertPost = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => UpsertSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    // Verify author can post (doctor or platform_admin)
+    // Verify author can post (doctor, supplier or platform_admin)
     const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
     const r = (roles ?? []).map((x) => x.role);
     const isAdmin = r.includes("platform_admin");
     const isDoctor = r.includes("doctor");
-    if (!isAdmin && !isDoctor) {
-      throw new Error("Réservé aux médecins et administrateurs.");
+    const isSupplier = r.includes("supplier");
+    if (!isAdmin && !isDoctor && !isSupplier) {
+      throw new Error("Réservé aux médecins, fournisseurs et administrateurs.");
     }
     const safeHtml = sanitizeHtml(data.content_md);
     const wordCount = safeHtml.replace(/<[^>]+>/g, " ").trim().split(/\s+/).length;
+    const authorRole = isAdmin ? "platform_admin" : isDoctor ? "doctor" : "supplier";
     const payload: Record<string, unknown> = {
       ...data,
       content_md: safeHtml,
       author_id: userId,
-      author_role: isAdmin ? "platform_admin" : "doctor",
+      author_role: authorRole,
       published_at: data.status === "published" ? new Date().toISOString() : null,
       reading_minutes:
         data.reading_minutes ?? Math.max(1, Math.round(wordCount / 200)),

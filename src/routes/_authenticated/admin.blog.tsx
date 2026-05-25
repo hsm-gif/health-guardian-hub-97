@@ -25,15 +25,18 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Newspaper, Plus, Trash2, Edit3, ArrowLeft } from "lucide-react";
+import { Newspaper, Plus, Trash2, Edit3, ArrowLeft, Sparkles, Loader2, ImageIcon } from "lucide-react";
+import { AiArticleDialog, type GeneratedArticle } from "@/components/blog/AiArticleDialog";
+import { AiUsageWidget } from "@/components/AiUsageWidget";
+import { generateBlogImage } from "@/lib/blog-ai.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/blog")({
   component: AdminBlog,
 });
 
 function AdminBlog() {
-  const { isPlatformAdmin, isDoctor, loading } = useAuth();
-  const canAuthor = isPlatformAdmin || isDoctor;
+  const { isPlatformAdmin, isDoctor, isSupplier, loading } = useAuth();
+  const canAuthor = isPlatformAdmin || isDoctor || isSupplier;
   const navigate = useNavigate();
   useEffect(() => {
     if (!loading && !canAuthor) navigate({ to: "/dashboard" });
@@ -43,7 +46,10 @@ function AdminBlog() {
   const upsertFn = useServerFn(upsertPost);
   const deleteFn = useServerFn(deletePost);
   const getFn = useServerFn(getPostBySlug);
+  const generateImageFn = useServerFn(generateBlogImage);
   const qc = useQueryClient();
+  const [aiOpen, setAiOpen] = useState(false);
+  const [genImgPending, setGenImgPending] = useState(false);
 
   const [editing, setEditing] = useState<null | {
     id?: string;
@@ -136,14 +142,27 @@ function AdminBlog() {
 
   if (editing) {
     return (
+      <>
       <div className="space-y-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setEditing(null)}
-        >
-          <ArrowLeft className="mr-2 h-4 w-4" /> Retour à la liste
-        </Button>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setEditing(null)}
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" /> Retour à la liste
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setAiOpen(true)}
+          >
+            <Sparkles className="mr-2 h-4 w-4" /> Générer avec l'IA
+          </Button>
+        </div>
+
+        <AiUsageWidget compact />
+
         <Card>
           <CardContent className="space-y-4 p-6">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -182,13 +201,56 @@ function AdminBlog() {
               />
             </div>
             <div>
-              <Label>Image de couverture (URL)</Label>
+              <div className="flex items-center justify-between">
+                <Label>Image de couverture (URL)</Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={genImgPending}
+                  onClick={async () => {
+                    const prompt = editing.title || editing.excerpt;
+                    if (!prompt || prompt.trim().length < 3) {
+                      toast.error("Renseignez d'abord un titre ou un extrait.");
+                      return;
+                    }
+                    setGenImgPending(true);
+                    try {
+                      const res = await generateImageFn({ data: { prompt } });
+                      setEditing((prev) =>
+                        prev ? { ...prev, cover_url: res.url } : prev,
+                      );
+                      toast.success("Image de couverture générée");
+                      qc.invalidateQueries({ queryKey: ["ai-usage", "me"] });
+                    } catch (e) {
+                      toast.error((e as Error).message);
+                    } finally {
+                      setGenImgPending(false);
+                    }
+                  }}
+                >
+                  {genImgPending ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <ImageIcon className="mr-2 h-4 w-4" />
+                  )}
+                  Générer la couverture IA
+                </Button>
+              </div>
               <Input
                 value={editing.cover_url}
                 onChange={(e) =>
                   setEditing({ ...editing, cover_url: e.target.value })
                 }
+                placeholder="https://… ou utilisez le bouton IA"
               />
+              {editing.cover_url && (
+                <img
+                  src={editing.cover_url}
+                  alt=""
+                  className="mt-2 h-32 w-full rounded-md object-cover"
+                />
+              )}
             </div>
             <div>
               <Label>Contenu</Label>
@@ -272,8 +334,32 @@ function AdminBlog() {
           </CardContent>
         </Card>
       </div>
+        <AiArticleDialog
+          open={aiOpen}
+          onOpenChange={setAiOpen}
+          onGenerated={(a: GeneratedArticle) => {
+            setEditing((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    title: a.title,
+                    slug: a.slug || prev.slug,
+                    excerpt: a.excerpt,
+                    content_md: a.content_md,
+                    tags: a.tags.join(", "),
+                    seo_title: a.seo_title,
+                    seo_description: a.seo_description,
+                  }
+                : prev,
+            );
+            qc.invalidateQueries({ queryKey: ["ai-usage", "me"] });
+          }}
+        />
+      </>
     );
   }
+
+
 
   return (
     <div className="space-y-6">
