@@ -193,6 +193,9 @@ function BlogIndex() {
             <BlogTrendingRail posts={trending.posts} />
           )}
 
+          {/* AD BANNER A */}
+          <BlogAdBlock variant="banner" surface="feed" />
+
           {/* FEATURED GRID */}
           {featuredGrid.length > 0 && (
             <section className="mb-10">
@@ -210,9 +213,14 @@ function BlogIndex() {
             </section>
           )}
 
-          {/* PER-CATEGORY SECTIONS */}
-          {categoryGroups.map((g) => (
-            <BlogCategorySection key={g.cat} title={g.cat} posts={g.items} />
+          {/* PER-CATEGORY SECTIONS — ad after the 2nd */}
+          {categoryGroups.map((g, idx) => (
+            <div key={g.cat}>
+              <BlogCategorySection title={g.cat} posts={g.items} />
+              {idx === 1 && (
+                <BlogAdBlock variant="banner" surface="feed" keywords={[g.cat]} />
+              )}
+            </div>
           ))}
 
           {/* MORE */}
