@@ -4168,6 +4168,7 @@ export type Database = {
           clinic_name: string | null
           country: string | null
           created_at: string
+          deletion_requested_at: string | null
           equipment: string[]
           full_name: string | null
           id: string
@@ -4205,6 +4206,7 @@ export type Database = {
           clinic_name?: string | null
           country?: string | null
           created_at?: string
+          deletion_requested_at?: string | null
           equipment?: string[]
           full_name?: string | null
           id: string
@@ -4242,6 +4244,7 @@ export type Database = {
           clinic_name?: string | null
           country?: string | null
           created_at?: string
+          deletion_requested_at?: string | null
           equipment?: string[]
           full_name?: string | null
           id?: string
@@ -7730,7 +7733,7 @@ export type Database = {
       }
     }
     Enums: {
-      account_status_t: "trialing" | "active" | "frozen"
+      account_status_t: "trialing" | "active" | "frozen" | "pending_deletion"
       accounting_export_format:
         | "sage_pnm"
         | "ciel_ximport"
@@ -7898,7 +7901,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      account_status_t: ["trialing", "active", "frozen"],
+      account_status_t: ["trialing", "active", "frozen", "pending_deletion"],
       accounting_export_format: [
         "sage_pnm",
         "ciel_ximport",
