@@ -24,6 +24,7 @@ import { formatDate } from "@/lib/format";
 import { PrescriptionPrintDialog } from "./PrescriptionPrintDialog";
 import { AiAnalysisPanel } from "./AiAnalysisPanel";
 import { CdsPanel } from "./CdsPanel";
+import { MedicationCombobox } from "@/components/epi/MedicationCombobox";
 import {
   signPrescription,
   revokePrescription,
