@@ -2,12 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
+import { X, SlidersHorizontal } from "lucide-react";
 import {
   listPublishedPosts,
   listTrendingPosts,
   type BlogPostSummary,
 } from "@/lib/blog.functions";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { BlogCategoryBar } from "@/components/blog/BlogCategoryBar";
 import { BlogTrendingRail } from "@/components/blog/BlogTrendingRail";
@@ -128,10 +130,44 @@ function BlogIndex() {
           </div>
         </div>
       ) : !filtered.length ? (
-        <p className="py-20 text-center text-muted-foreground">
-          Aucun article {activeCat ? `dans « ${activeCat} »` : "publié pour le moment"}.
-        </p>
+        <div className="py-20 text-center">
+          <SlidersHorizontal className="mx-auto mb-3 h-8 w-8 text-muted-foreground/60" />
+          <p className="text-muted-foreground">
+            Aucun article {activeCat ? `dans « ${activeCat} »` : "publié pour le moment"}.
+          </p>
+          {activeCat && (
+            <Button variant="outline" size="sm" className="mt-4" onClick={() => setActiveCat(null)}>
+              <X className="mr-1.5 h-3.5 w-3.5" />
+              Réinitialiser le filtre
+            </Button>
+          )}
+        </div>
+      ) : activeCat ? (
+        /* ─── FILTERED BY CATEGORY ─── */
+        <>
+          <div className="mb-6 flex items-center justify-between">
+            <div>
+              <h2 className="font-kufic text-xl font-bold">
+                Articles dans « {activeCat} »
+              </h2>
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                {filtered.length} article{filtered.length > 1 ? "s" : ""} trouvé{filtered.length > 1 ? "s" : ""}
+              </p>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => setActiveCat(null)}>
+              <X className="mr-1.5 h-3.5 w-3.5" />
+              Effacer le filtre
+            </Button>
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {filtered.map((p) => (
+              <BlogCard key={p.id} post={p} variant="medium" />
+            ))}
+          </div>
+        </>
       ) : (
+        /* ─── PORTAIL MSN/YAHOO (pas de filtre) ─── */
         <>
           {/* HERO ROW: lead + 4 secondary stacked */}
           {lead && (
@@ -148,7 +184,7 @@ function BlogIndex() {
           )}
 
           {/* TRENDING RAIL */}
-          {trending?.posts && trending.posts.length > 0 && !activeCat && (
+          {trending?.posts && trending.posts.length > 1 && (
             <BlogTrendingRail posts={trending.posts} />
           )}
 
