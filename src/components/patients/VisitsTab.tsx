@@ -293,7 +293,13 @@ export function VisitsTab({
                   onClick={() =>
                     setMeds([
                       ...meds,
-                      { medication: "", dosage: "", frequency: "", duration: "" },
+                      {
+                        medication: "",
+                        medication_id: "",
+                        dosage: "",
+                        frequency: "",
+                        duration: "",
+                      },
                     ])
                   }
                 >
@@ -302,24 +308,21 @@ export function VisitsTab({
               </div>
               {meds.map((m, i) => (
                 <div key={i} className="grid grid-cols-2 gap-2 rounded border p-2">
-                  <Input
-                    placeholder={t("medication")}
-                    value={m.medication}
-                    onChange={(e) => {
-                      const c = [...meds];
-                      c[i].medication = e.target.value;
-                      setMeds(c);
-                    }}
-                  />
-                  <Input
-                    placeholder={t("dosage")}
-                    value={m.dosage}
-                    onChange={(e) => {
-                      const c = [...meds];
-                      c[i].dosage = e.target.value;
-                      setMeds(c);
-                    }}
-                  />
+                  <div className="col-span-2">
+                    <MedicationCombobox
+                      value={m.medication_id}
+                      onChange={(id) => {
+                        const c = [...meds];
+                        c[i].medication_id = id;
+                        setMeds(c);
+                      }}
+                      onMetaChange={(meta) => {
+                        const c = [...meds];
+                        c[i].medication = meta.brand || meta.generic;
+                        setMeds(c);
+                      }}
+                    />
+                  </div>
                   <Input
                     placeholder={t("frequency")}
                     value={m.frequency}
