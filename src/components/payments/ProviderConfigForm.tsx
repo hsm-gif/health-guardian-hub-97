@@ -43,6 +43,12 @@ export function ProviderConfigForm({
   webhookPath: string;
   helpUrl?: string;
 }) {
+  const { isPlatformAdmin, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!authLoading && !isPlatformAdmin) navigate({ to: "/dashboard" });
+  }, [authLoading, isPlatformAdmin, navigate]);
+
   const list = useServerFn(listPaymentProviders);
   const upd = useServerFn(updatePaymentProvider);
   const setSecret = useServerFn(setProviderSecret);
@@ -52,6 +58,7 @@ export function ProviderConfigForm({
   const { data, isLoading } = useQuery({
     queryKey: ["payment-providers"],
     queryFn: () => list(),
+    enabled: isPlatformAdmin,
   });
   const provider = data?.providers.find((p) => p.code === code);
 
