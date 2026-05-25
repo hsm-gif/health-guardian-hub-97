@@ -413,6 +413,55 @@ export const moderateComment = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+/** Moderation queue: comments on posts the user authored, or all if platform_admin. */
+export const listModerationComments = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { status?: "pending" | "approved" | "hidden" } | undefined) => input ?? {})
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const status = data.status ?? "pending";
+    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+    const isAdmin = (roles ?? []).some((r) => r.role === "platform_admin");
+    let q = supabaseAdmin
+      .from("blog_comments")
+      .select("id,post_id,author_id,parent_id,body,status,created_at")
+      .eq("status", status)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (!isAdmin) {
+      const { data: myPosts } = await supabaseAdmin
+        .from("blog_posts")
+        .select("id")
+        .eq("author_id", userId);
+      const ids = (myPosts ?? []).map((p) => p.id);
+      if (ids.length === 0) return { comments: [] };
+      q = q.in("post_id", ids);
+    }
+    const { data: rows, error } = await q;
+    if (error) throw new Error(error.message);
+    const authorIds = Array.from(new Set((rows ?? []).map((r) => r.author_id)));
+    const postIds = Array.from(new Set((rows ?? []).map((r) => r.post_id)));
+    const [{ data: profs }, { data: posts }] = await Promise.all([
+      authorIds.length
+        ? supabaseAdmin.from("profiles").select("id,full_name,avatar_url").in("id", authorIds)
+        : Promise.resolve({ data: [] as any[] }),
+      postIds.length
+        ? supabaseAdmin.from("blog_posts").select("id,title,slug").in("id", postIds)
+        : Promise.resolve({ data: [] as any[] }),
+    ]);
+    const byAuthor = new Map((profs ?? []).map((p) => [p.id, p]));
+    const byPost = new Map((posts ?? []).map((p) => [p.id, p]));
+    return {
+      comments: (rows ?? []).map((r) => ({
+        ...r,
+        author_name: byAuthor.get(r.author_id)?.full_name ?? null,
+        author_avatar: byAuthor.get(r.author_id)?.avatar_url ?? null,
+        post_title: byPost.get(r.post_id)?.title ?? null,
+        post_slug: byPost.get(r.post_id)?.slug ?? null,
+      })),
+    };
+  });
+
 /** Public list of FAQ entries grouped by category. */
 export const listFaq = createServerFn({ method: "GET" }).handler(async () => {
   const { data, error } = await supabaseAdmin
