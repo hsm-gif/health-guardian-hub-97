@@ -8,14 +8,35 @@ import {
   getMyVote,
   listComments,
   addComment,
+  toggleCommentReaction,
   type BlogComment,
+  type BlogReactionKind,
 } from "@/lib/blog.functions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { ArrowBigUp, ArrowBigDown, Eye, MessageCircle } from "lucide-react";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { ArrowBigUp, ArrowBigDown, Eye, MessageCircle, Stethoscope } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { toast } from "sonner";
+
+const REACTIONS: { kind: BlogReactionKind; emoji: string; label: string }[] = [
+  { kind: "like", emoji: "👍", label: "J'aime" },
+  { kind: "love", emoji: "❤️", label: "J'adore" },
+  { kind: "haha", emoji: "😂", label: "Haha" },
+  { kind: "wow", emoji: "😮", label: "Wow" },
+  { kind: "sad", emoji: "😢", label: "Triste" },
+  { kind: "angry", emoji: "😡", label: "Grrr" },
+];
+
+function reactionEmoji(kind: BlogReactionKind) {
+  return REACTIONS.find((r) => r.kind === kind)?.emoji ?? "👍";
+}
 
 export function PostInteractions({
   postId,
@@ -37,8 +58,8 @@ export function PostInteractions({
   const myVoteFn = useServerFn(getMyVote);
   const listFn = useServerFn(listComments);
   const addFn = useServerFn(addComment);
+  const reactFn = useServerFn(toggleCommentReaction);
 
-  // Fire-and-forget view increment once on mount
   useEffect(() => {
     const hint = `${navigator.userAgent}-${slug}`;
     recordFn({ data: { slug, viewerHint: hint } }).catch(() => {});
@@ -51,17 +72,17 @@ export function PostInteractions({
   });
 
   const { data: commentsData } = useQuery({
-    queryKey: ["blog", "comments", postId],
-    queryFn: () => listFn({ data: { post_id: postId } }),
+    queryKey: ["blog", "comments", postId, user?.id ?? null],
+    queryFn: () =>
+      listFn({ data: { post_id: postId, viewer_id: user?.id ?? null } }),
   });
 
   const [score, setScore] = useState(initialScore);
   const voteMut = useMutation({
     mutationFn: (v: 1 | -1) => voteFn({ data: { post_id: postId, value: v } }),
-    onSuccess: (res, v) => {
+    onSuccess: (res) => {
       const prev = myVote?.value ?? 0;
-      const next = res.value;
-      setScore((s) => s - prev + next);
+      setScore((s) => s - prev + res.value);
       qc.invalidateQueries({ queryKey: ["blog", "my-vote", postId] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -69,7 +90,8 @@ export function PostInteractions({
 
   const [body, setBody] = useState("");
   const addMut = useMutation({
-    mutationFn: () => addFn({ data: { post_id: postId, body } }),
+    mutationFn: (input: { body: string; parent_id?: string | null }) =>
+      addFn({ data: { post_id: postId, body: input.body, parent_id: input.parent_id ?? null } }),
     onSuccess: () => {
       setBody("");
       qc.invalidateQueries({ queryKey: ["blog", "comments", postId] });
@@ -78,9 +100,19 @@ export function PostInteractions({
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const reactMut = useMutation({
+    mutationFn: (v: { comment_id: string; kind: BlogReactionKind }) =>
+      reactFn({ data: v }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["blog", "comments", postId] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const comments = commentsData?.comments ?? [];
-  const roots = comments.filter((c) => !c.parent_id);
-  const childrenOf = (id: string) => comments.filter((c) => c.parent_id === id);
+  const childrenOf = (id: string | null) =>
+    comments.filter((c) => c.parent_id === id);
+  const roots = childrenOf(null);
 
   return (
     <div className="mt-12 space-y-8 border-t pt-8">
@@ -136,7 +168,7 @@ export function PostInteractions({
               <Button
                 size="sm"
                 disabled={!body.trim() || addMut.isPending}
-                onClick={() => addMut.mutate()}
+                onClick={() => addMut.mutate({ body })}
               >
                 Publier
               </Button>
@@ -149,7 +181,17 @@ export function PostInteractions({
         ) : (
           <ul className="space-y-4">
             {roots.map((c) => (
-              <CommentItem key={c.id} c={c} replies={childrenOf(c.id)} />
+              <CommentNode
+                key={c.id}
+                c={c}
+                childrenOf={childrenOf}
+                depth={0}
+                canReply={!!user}
+                onReply={(parent_id, b) => addMut.mutate({ body: b, parent_id })}
+                onReact={(comment_id, kind) =>
+                  reactMut.mutate({ comment_id, kind })
+                }
+              />
             ))}
           </ul>
         )}
@@ -158,33 +200,193 @@ export function PostInteractions({
   );
 }
 
-function CommentItem({ c, replies }: { c: BlogComment; replies: BlogComment[] }) {
+function CommentNode({
+  c,
+  childrenOf,
+  depth,
+  canReply,
+  onReply,
+  onReact,
+}: {
+  c: BlogComment;
+  childrenOf: (id: string | null) => BlogComment[];
+  depth: number;
+  canReply: boolean;
+  onReply: (parent_id: string, body: string) => void;
+  onReact: (comment_id: string, kind: BlogReactionKind) => void;
+}) {
+  const [replying, setReplying] = useState(false);
+  const [reply, setReply] = useState("");
+  const replies = childrenOf(c.id);
+  const totalReactions = Object.values(c.reactions).reduce((a, b) => a + b, 0);
+  const topReactions = (Object.entries(c.reactions) as [BlogReactionKind, number][])
+    .filter(([, n]) => n > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([k]) => k);
+  const indent = Math.min(depth, 3);
+
   return (
-    <li className="rounded-lg border bg-card p-4">
+    <li
+      className="rounded-lg border bg-card p-4"
+      style={indent > 0 ? { marginLeft: indent * 16 } : undefined}
+    >
       <div className="flex items-center gap-2">
-        <Avatar className="h-8 w-8">
-          {c.author_avatar ? <AvatarImage src={c.author_avatar} /> : null}
-          <AvatarFallback>{(c.author_name ?? "?").charAt(0)}</AvatarFallback>
-        </Avatar>
-        <div className="text-sm">
-          <p className="font-medium">{c.author_name ?? "Utilisateur"}</p>
+        <Link to="/u/$id" params={{ id: c.author_id }} className="shrink-0">
+          <Avatar className="h-8 w-8">
+            {c.author_avatar ? <AvatarImage src={c.author_avatar} /> : null}
+            <AvatarFallback>{(c.author_name ?? "?").charAt(0)}</AvatarFallback>
+          </Avatar>
+        </Link>
+        <div className="min-w-0 text-sm">
+          <div className="flex items-center gap-1">
+            <Link
+              to="/u/$id"
+              params={{ id: c.author_id }}
+              className="font-medium hover:underline"
+            >
+              {c.author_name ?? "Utilisateur"}
+            </Link>
+            <VerifiedBadge verified={c.author_verified} size={14} />
+            {c.author_is_doctor && (
+              <span
+                title="Médecin"
+                className="inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary"
+              >
+                <Stethoscope className="h-2.5 w-2.5" /> Médecin
+              </span>
+            )}
+          </div>
           <p className="text-xs text-muted-foreground">
             {new Date(c.created_at).toLocaleString("fr-FR")}
           </p>
         </div>
       </div>
       <p className="mt-2 whitespace-pre-wrap text-sm">{c.body}</p>
+
+      <div className="mt-2 flex items-center gap-3 text-xs">
+        <ReactionPicker
+          current={c.my_reaction}
+          onPick={(k) => onReact(c.id, k)}
+          disabled={!canReply}
+        />
+        {totalReactions > 0 && (
+          <span className="flex items-center gap-0.5 text-muted-foreground">
+            <span className="flex -space-x-0.5">
+              {topReactions.map((k) => (
+                <span key={k} className="text-sm leading-none">
+                  {reactionEmoji(k)}
+                </span>
+              ))}
+            </span>
+            <span className="ml-1">{totalReactions}</span>
+          </span>
+        )}
+        {canReply && (
+          <button
+            type="button"
+            className="font-medium text-muted-foreground hover:text-foreground"
+            onClick={() => setReplying((v) => !v)}
+          >
+            Répondre
+          </button>
+        )}
+      </div>
+
+      {replying && (
+        <div className="mt-2 space-y-2">
+          <Textarea
+            value={reply}
+            onChange={(e) => setReply(e.target.value)}
+            placeholder={`Répondre à ${c.author_name ?? "ce commentaire"}…`}
+            rows={2}
+            maxLength={2000}
+          />
+          <div className="flex justify-end gap-2">
+            <Button size="sm" variant="ghost" onClick={() => { setReplying(false); setReply(""); }}>
+              Annuler
+            </Button>
+            <Button
+              size="sm"
+              disabled={!reply.trim()}
+              onClick={() => {
+                onReply(c.id, reply);
+                setReply("");
+                setReplying(false);
+              }}
+            >
+              Publier
+            </Button>
+          </div>
+        </div>
+      )}
+
       {replies.length > 0 && (
-        <ul className="mt-3 space-y-2 border-l-2 pl-4">
+        <ul className="mt-3 space-y-3">
           {replies.map((r) => (
-            <li key={r.id} className="text-sm">
-              <span className="font-medium">{r.author_name ?? "Utilisateur"}</span>{" "}
-              <span className="text-muted-foreground">·</span>
-              <p className="whitespace-pre-wrap">{r.body}</p>
-            </li>
+            <CommentNode
+              key={r.id}
+              c={r}
+              childrenOf={childrenOf}
+              depth={depth + 1}
+              canReply={canReply}
+              onReply={onReply}
+              onReact={onReact}
+            />
           ))}
         </ul>
       )}
     </li>
+  );
+}
+
+function ReactionPicker({
+  current,
+  onPick,
+  disabled,
+}: {
+  current: BlogReactionKind | null;
+  onPick: (k: BlogReactionKind) => void;
+  disabled?: boolean;
+}) {
+  const label = current
+    ? REACTIONS.find((r) => r.kind === current)?.label ?? "J'aime"
+    : "J'aime";
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          disabled={disabled}
+          className={`inline-flex items-center gap-1 rounded-full px-2 py-1 font-medium hover:bg-accent disabled:opacity-50 ${
+            current ? "text-primary" : "text-muted-foreground"
+          }`}
+        >
+          {current ? (
+            <span className="text-base leading-none">{reactionEmoji(current)}</span>
+          ) : (
+            <span className="text-base leading-none">👍</span>
+          )}
+          <span>{label}</span>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="w-auto rounded-full p-1" sideOffset={4}>
+        <div className="flex items-center gap-1">
+          {REACTIONS.map((r) => (
+            <button
+              key={r.kind}
+              type="button"
+              title={r.label}
+              onClick={() => onPick(r.kind)}
+              className={`flex h-9 w-9 items-center justify-center rounded-full text-xl transition-transform hover:scale-125 ${
+                current === r.kind ? "bg-accent" : ""
+              }`}
+            >
+              {r.emoji}
+            </button>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
