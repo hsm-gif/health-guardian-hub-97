@@ -180,7 +180,7 @@ function MessagesPage() {
     if (!user) return;
     // Subscribe to all messages to refresh list
     const channel = supabase
-      .channel("messages-list")
+      .channel(`messages-list-${user.id}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "messages" },
