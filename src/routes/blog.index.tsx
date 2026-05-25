@@ -1,11 +1,17 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { listPublishedPosts, listTrendingPosts } from "@/lib/blog.functions";
-import { Card, CardContent } from "@/components/ui/card";
+import { useMemo, useState } from "react";
+import {
+  listPublishedPosts,
+  listTrendingPosts,
+  type BlogPostSummary,
+} from "@/lib/blog.functions";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
-import { Flame, Eye, ArrowBigUp, MessageCircle } from "lucide-react";
+import { BlogCard } from "@/components/blog/BlogCard";
+import { BlogCategoryBar } from "@/components/blog/BlogCategoryBar";
+import { BlogTrendingRail } from "@/components/blog/BlogTrendingRail";
+import { BlogCategorySection } from "@/components/blog/BlogCategorySection";
 
 const BASE_URL = "https://health-guardian-hub-97.lovable.app";
 
@@ -31,68 +37,160 @@ export const Route = createFileRoute("/blog/")({
   }),
 });
 
+function topCategories(posts: BlogPostSummary[], n = 8): string[] {
+  const counts = new Map<string, number>();
+  for (const p of posts) {
+    for (const t of p.tags ?? []) counts.set(t, (counts.get(t) ?? 0) + 1);
+  }
+  return Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, n)
+    .map(([t]) => t);
+}
+
+function groupByCategory(
+  posts: BlogPostSummary[],
+  cats: string[],
+): Array<{ cat: string; items: BlogPostSummary[] }> {
+  const groups: Array<{ cat: string; items: BlogPostSummary[] }> = [];
+  for (const cat of cats) {
+    const items = posts.filter((p) => p.tags?.includes(cat));
+    if (items.length >= 3) groups.push({ cat, items });
+  }
+  return groups;
+}
+
 function BlogIndex() {
   const fetcher = useServerFn(listPublishedPosts);
+  const trendingFetcher = useServerFn(listTrendingPosts);
   const { data, isLoading } = useQuery({
     queryKey: ["blog", "list"],
-    queryFn: () => fetcher({ data: { limit: 30 } }),
+    queryFn: () => fetcher({ data: { limit: 50 } }),
+  });
+  const { data: trending } = useQuery({
+    queryKey: ["blog", "trending"],
+    queryFn: () => trendingFetcher({ data: { limit: 8 } }),
   });
 
+  const [activeCat, setActiveCat] = useState<string | null>(null);
+
+  const posts = data?.posts ?? [];
+  const cats = useMemo(() => topCategories(posts), [posts]);
+  const filtered = useMemo(
+    () => (activeCat ? posts.filter((p) => p.tags?.includes(activeCat)) : posts),
+    [posts, activeCat],
+  );
+
+  const lead = filtered[0];
+  const topRow = filtered.slice(1, 5);
+  const featuredGrid = filtered.slice(5, 9);
+  const categoryGroups = useMemo(
+    () =>
+      activeCat ? [] : groupByCategory(posts.slice(9), cats.slice(0, 4)),
+    [posts, cats, activeCat],
+  );
+  const usedIds = new Set([
+    ...(lead ? [lead.id] : []),
+    ...topRow.map((p) => p.id),
+    ...featuredGrid.map((p) => p.id),
+    ...categoryGroups.flatMap((g) => g.items.slice(0, 5).map((p) => p.id)),
+  ]);
+  const more = filtered.filter((p) => !usedIds.has(p.id)).slice(0, 12);
+
   return (
-    <div className="container mx-auto max-w-5xl px-4 py-12">
-      <h1 className="mb-2 text-4xl font-bold">Blog Santé</h1>
-      <p className="mb-8 text-muted-foreground">
-        Articles, conseils et innovations pour mieux soigner.
-      </p>
+    <div className="container mx-auto max-w-7xl px-4 py-6">
+      <header className="mb-4 flex items-end justify-between gap-4 border-b pb-4">
+        <div>
+          <h1 className="font-kufic text-4xl font-bold tracking-tight md:text-5xl">
+            Blog Santé
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Articles, conseils et innovations pour mieux soigner.
+          </p>
+        </div>
+        <p className="hidden text-xs uppercase tracking-wider text-muted-foreground md:block">
+          {new Date().toLocaleDateString("fr-FR", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+          })}
+        </p>
+      </header>
+
+      <BlogCategoryBar categories={cats} active={activeCat} onSelect={setActiveCat} />
 
       {isLoading ? (
-        <div className="grid gap-6 sm:grid-cols-2">
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-48 w-full" />
-          ))}
+        <div className="grid gap-4 md:grid-cols-3">
+          <Skeleton className="h-[420px] md:col-span-2" />
+          <div className="grid gap-4">
+            <Skeleton className="h-[200px]" />
+            <Skeleton className="h-[200px]" />
+          </div>
         </div>
-      ) : !data?.posts.length ? (
-        <p className="text-muted-foreground">Aucun article publié pour le moment.</p>
+      ) : !filtered.length ? (
+        <p className="py-20 text-center text-muted-foreground">
+          Aucun article {activeCat ? `dans « ${activeCat} »` : "publié pour le moment"}.
+        </p>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2">
-          {data.posts.map((p) => (
-            <Link key={p.id} to="/blog/$slug" params={{ slug: p.slug }} className="group">
-              <Card className="h-full overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md">
-                {p.cover_url && (
-                  <img
-                    src={p.cover_url}
-                    alt=""
-                    loading="lazy"
-                    className="aspect-video w-full object-cover"
-                  />
-                )}
-                <CardContent className="p-5">
-                  <div className="mb-2 flex flex-wrap gap-1.5">
-                    {p.tags.slice(0, 3).map((t) => (
-                      <Badge key={t} variant="secondary" className="text-[10px]">
-                        {t}
-                      </Badge>
-                    ))}
-                  </div>
-                  <h2 className="text-xl font-semibold group-hover:text-primary">
-                    {p.title}
-                  </h2>
-                  {p.excerpt && (
-                    <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">
-                      {p.excerpt}
-                    </p>
-                  )}
-                  <p className="mt-3 text-xs text-muted-foreground">
-                    {p.published_at &&
-                      new Date(p.published_at).toLocaleDateString("fr-FR")}
-                    {" · "}
-                    {p.reading_minutes} min
-                  </p>
-                </CardContent>
-              </Card>
-            </Link>
+        <>
+          {/* HERO ROW: lead + 4 secondary stacked */}
+          {lead && (
+            <section className="mb-10 grid gap-4 md:grid-cols-3">
+              <div className="md:col-span-2">
+                <BlogCard post={lead} variant="lead" />
+              </div>
+              <div className="grid gap-3">
+                {topRow.slice(0, 4).map((p) => (
+                  <BlogCard key={p.id} post={p} variant="list" />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* TRENDING RAIL */}
+          {trending?.posts && trending.posts.length > 0 && !activeCat && (
+            <BlogTrendingRail posts={trending.posts} />
+          )}
+
+          {/* FEATURED GRID */}
+          {featuredGrid.length > 0 && (
+            <section className="mb-10">
+              <div className="mb-4 flex items-center gap-2">
+                <h2 className="font-kufic text-xl font-bold uppercase tracking-wide">
+                  À la une
+                </h2>
+                <div className="ml-2 h-px flex-1 bg-border" />
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {featuredGrid.map((p) => (
+                  <BlogCard key={p.id} post={p} variant="medium" />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* PER-CATEGORY SECTIONS */}
+          {categoryGroups.map((g) => (
+            <BlogCategorySection key={g.cat} title={g.cat} posts={g.items} />
           ))}
-        </div>
+
+          {/* MORE */}
+          {more.length > 0 && (
+            <section className="mb-10">
+              <div className="mb-4 flex items-center gap-2">
+                <h2 className="font-kufic text-xl font-bold uppercase tracking-wide">
+                  Plus d'articles
+                </h2>
+                <div className="ml-2 h-px flex-1 bg-border" />
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {more.map((p) => (
+                  <BlogCard key={p.id} post={p} variant="medium" />
+                ))}
+              </div>
+            </section>
+          )}
+        </>
       )}
     </div>
   );
