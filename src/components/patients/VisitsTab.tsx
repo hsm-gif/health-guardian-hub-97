@@ -19,6 +19,8 @@ import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
 import { Lock } from "lucide-react";
+import { DiagnosisCombobox } from "@/components/epi/DiagnosisCombobox";
+import { MedicationCombobox } from "@/components/epi/MedicationCombobox";
 
 export function VisitsTab({
   patientId,
