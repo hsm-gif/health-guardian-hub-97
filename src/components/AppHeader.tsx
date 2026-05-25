@@ -125,7 +125,7 @@ export function AppHeader() {
     };
     refresh();
     const ch = supabase
-      .channel("header-unread")
+      .channel(`header-unread-${user.id}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "messages" },
