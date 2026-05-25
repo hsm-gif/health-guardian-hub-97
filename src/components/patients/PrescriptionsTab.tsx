@@ -64,6 +64,7 @@ export function PrescriptionsTab({
   const revokeFn = useServerFn(revokePrescription);
   const [form, setForm] = useState({
     medication: "",
+    medication_id: "",
     dosage: "",
     frequency: "",
     duration: "",
