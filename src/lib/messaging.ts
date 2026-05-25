@@ -123,12 +123,55 @@ export async function openOrCreateClinicConversation(clinicId: string) {
 }
 
 export type Attachment = {
+  /** Signed URL (short-lived). May be empty/expired; resolve via getSignedAttachmentUrl. */
   url: string;
+  /** Storage object path inside the chat-attachments bucket. Source of truth. */
+  path?: string;
   name: string;
   mime: string;
   size: number;
   kind: "image" | "audio" | "video" | "file";
 };
+
+const SIGNED_URL_TTL_SECONDS = 60 * 60; // 1 hour
+
+/** Extract a storage path from a legacy public URL of the chat-attachments bucket. */
+function extractChatAttachmentPath(url: string): string | null {
+  if (!url) return null;
+  const m = url.match(/\/storage\/v1\/object\/(?:public|sign)\/chat-attachments\/([^?]+)/);
+  if (!m) return null;
+  try {
+    return decodeURIComponent(m[1]);
+  } catch {
+    return m[1];
+  }
+}
+
+const signedUrlCache = new Map<string, { url: string; expiresAt: number }>();
+
+/**
+ * Return a fresh signed URL for a chat attachment. Caches signed URLs in
+ * memory for most of their TTL. Works with both new attachments (which carry
+ * `path`) and legacy ones (where `path` is derived from the public URL).
+ */
+export async function getSignedAttachmentUrl(att: Attachment): Promise<string> {
+  const path = att.path ?? extractChatAttachmentPath(att.url);
+  if (!path) return att.url;
+  const cached = signedUrlCache.get(path);
+  if (cached && cached.expiresAt > Date.now() + 30_000) return cached.url;
+  const { data, error } = await supabase.storage
+    .from("chat-attachments")
+    .createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
+  if (error || !data?.signedUrl) {
+    // Fall back to stored URL so the UI at least renders an error state
+    return att.url;
+  }
+  signedUrlCache.set(path, {
+    url: data.signedUrl,
+    expiresAt: Date.now() + (SIGNED_URL_TTL_SECONDS - 60) * 1000,
+  });
+  return data.signedUrl;
+}
 
 export async function uploadChatAttachment(
   conversationId: string,
@@ -143,7 +186,9 @@ export async function uploadChatAttachment(
     .from("chat-attachments")
     .upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
   if (error) throw error;
-  const { data: pub } = supabase.storage.from("chat-attachments").getPublicUrl(path);
+  const { data: signed } = await supabase.storage
+    .from("chat-attachments")
+    .createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
   const mime = file.type || "application/octet-stream";
   const kind: Attachment["kind"] = mime.startsWith("image/")
     ? "image"
@@ -152,8 +197,16 @@ export async function uploadChatAttachment(
       : mime.startsWith("video/")
         ? "video"
         : "file";
-  return { url: pub.publicUrl, name: file.name, mime, size: file.size, kind };
+  return {
+    url: signed?.signedUrl ?? "",
+    path,
+    name: file.name,
+    mime,
+    size: file.size,
+    kind,
+  };
 }
+
 
 export async function sendMessage(
   conversationId: string,
