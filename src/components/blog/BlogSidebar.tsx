@@ -1,6 +1,7 @@
 import { Flame } from "lucide-react";
 import type { BlogPostSummary } from "@/lib/blog.functions";
 import { BlogCard } from "./BlogCard";
+import { BlogAdBlock } from "./BlogAdBlock";
 
 export function BlogSidebar({
   related,
@@ -23,6 +24,7 @@ export function BlogSidebar({
           </div>
         </div>
       )}
+      <BlogAdBlock variant="sidebar" surface="sidebar" />
       {trending.length > 0 && (
         <div>
           <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">

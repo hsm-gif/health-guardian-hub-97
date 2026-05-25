@@ -20,6 +20,8 @@ import { Badge } from "@/components/ui/badge";
 import { SharePost } from "@/components/blog/SharePost";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { BlogSidebar } from "@/components/blog/BlogSidebar";
+import { BlogAdBlock } from "@/components/blog/BlogAdBlock";
+import { HomeOrProfileLink } from "@/components/HomeOrProfileLink";
 import { useMemo } from "react";
 
 const BASE_URL = "https://health-guardian-hub-97.lovable.app";
@@ -166,6 +168,20 @@ function BlogPostPage() {
         )}
       </section>
 
+      {/* BREADCRUMB + RETURN LINK */}
+      <div className="border-b bg-muted/30">
+        <div className="container mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 text-xs">
+          <nav className="flex items-center gap-1.5 text-muted-foreground">
+            <Link to="/" className="hover:text-foreground">Accueil</Link>
+            <span>›</span>
+            <Link to="/blog" className="hover:text-foreground">Blog</Link>
+            <span>›</span>
+            <span className="line-clamp-1 text-foreground">{post.title}</span>
+          </nav>
+          <HomeOrProfileLink variant="inline" className="h-7 px-2 text-xs" />
+        </div>
+      </div>
+
       {/* AUTHOR / SHARE BAR */}
       <div className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
         <div className="container mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
@@ -265,6 +281,9 @@ function BlogPostPage() {
               )}
             </div>
 
+            {/* IN-ARTICLE AD */}
+            <BlogAdBlock variant="banner" surface="feed" keywords={post.tags ?? undefined} />
+
             {/* tags */}
             {post.tags?.length > 0 && (
               <div className="mt-8 flex flex-wrap gap-2 border-t pt-6">
@@ -279,6 +298,9 @@ function BlogPostPage() {
 
           <BlogSidebar related={related.slice(0, 4)} trending={trendingRes?.posts ?? []} />
         </div>
+
+        {/* FOOTER AD before recommended */}
+        <BlogAdBlock variant="banner" surface="feed" />
 
         {/* RECOMMENDED */}
         {recommended.length > 0 && (
