@@ -143,13 +143,25 @@ function AdminBlog() {
   if (editing) {
     return (
       <div className="space-y-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setEditing(null)}
-        >
-          <ArrowLeft className="mr-2 h-4 w-4" /> Retour à la liste
-        </Button>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setEditing(null)}
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" /> Retour à la liste
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setAiOpen(true)}
+          >
+            <Sparkles className="mr-2 h-4 w-4" /> Générer avec l'IA
+          </Button>
+        </div>
+
+        <AiUsageWidget compact />
+
         <Card>
           <CardContent className="space-y-4 p-6">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -188,13 +200,56 @@ function AdminBlog() {
               />
             </div>
             <div>
-              <Label>Image de couverture (URL)</Label>
+              <div className="flex items-center justify-between">
+                <Label>Image de couverture (URL)</Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={genImgPending}
+                  onClick={async () => {
+                    const prompt = editing.title || editing.excerpt;
+                    if (!prompt || prompt.trim().length < 3) {
+                      toast.error("Renseignez d'abord un titre ou un extrait.");
+                      return;
+                    }
+                    setGenImgPending(true);
+                    try {
+                      const res = await generateImageFn({ data: { prompt } });
+                      setEditing((prev) =>
+                        prev ? { ...prev, cover_url: res.url } : prev,
+                      );
+                      toast.success("Image de couverture générée");
+                      qc.invalidateQueries({ queryKey: ["ai-usage", "me"] });
+                    } catch (e) {
+                      toast.error((e as Error).message);
+                    } finally {
+                      setGenImgPending(false);
+                    }
+                  }}
+                >
+                  {genImgPending ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <ImageIcon className="mr-2 h-4 w-4" />
+                  )}
+                  Générer la couverture IA
+                </Button>
+              </div>
               <Input
                 value={editing.cover_url}
                 onChange={(e) =>
                   setEditing({ ...editing, cover_url: e.target.value })
                 }
+                placeholder="https://… ou utilisez le bouton IA"
               />
+              {editing.cover_url && (
+                <img
+                  src={editing.cover_url}
+                  alt=""
+                  className="mt-2 h-32 w-full rounded-md object-cover"
+                />
+              )}
             </div>
             <div>
               <Label>Contenu</Label>
