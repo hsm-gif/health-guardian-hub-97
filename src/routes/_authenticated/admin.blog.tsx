@@ -25,9 +25,7 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Newspaper, Plus, Trash2, Edit3, ArrowLeft } from "lucide-react";
-
-import { Sparkles, Loader2, ImageIcon } from "lucide-react";
+import { Newspaper, Plus, Trash2, Edit3, ArrowLeft, Sparkles, Loader2, ImageIcon } from "lucide-react";
 import { AiArticleDialog, type GeneratedArticle } from "@/components/blog/AiArticleDialog";
 import { AiUsageWidget } from "@/components/AiUsageWidget";
 import { generateBlogImage } from "@/lib/blog-ai.functions";
