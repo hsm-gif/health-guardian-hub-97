@@ -11,6 +11,7 @@ import {
 import { ArrowLeft, Flame, Stethoscope, Building2 } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { SharePost } from "@/components/blog/SharePost";
 
 const BASE_URL = "https://health-guardian-hub-97.lovable.app";
 
