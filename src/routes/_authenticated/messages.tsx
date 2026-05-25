@@ -662,23 +662,43 @@ function MessagesPage() {
   );
 }
 
+function useSignedAttachmentUrl(a: Attachment): string {
+  const [url, setUrl] = useState<string>(a.url ?? "");
+  useEffect(() => {
+    let cancelled = false;
+    // Always re-resolve via signed URL so legacy public URLs also work.
+    getSignedAttachmentUrl(a)
+      .then((u) => {
+        if (!cancelled) setUrl(u);
+      })
+      .catch(() => {
+        if (!cancelled) setUrl(a.url ?? "");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [a.path, a.url]);
+  return url;
+}
+
 function AttachmentView({ a, mine }: { a: Attachment; mine: boolean }) {
+  const url = useSignedAttachmentUrl(a);
   if (a.kind === "image") {
     return (
-      <a href={a.url} target="_blank" rel="noreferrer" className="block">
-        <img src={a.url} alt={a.name} className="max-h-60 max-w-full rounded-md object-cover" />
+      <a href={url} target="_blank" rel="noreferrer" className="block">
+        <img src={url} alt={a.name} className="max-h-60 max-w-full rounded-md object-cover" />
       </a>
     );
   }
   if (a.kind === "audio") {
-    return <audio src={a.url} controls className="w-full max-w-[260px]" />;
+    return <audio src={url} controls className="w-full max-w-[260px]" />;
   }
   if (a.kind === "video") {
-    return <video src={a.url} controls className="max-h-60 max-w-full rounded-md" />;
+    return <video src={url} controls className="max-h-60 max-w-full rounded-md" />;
   }
   return (
     <a
-      href={a.url}
+      href={url}
       target="_blank"
       rel="noreferrer"
       className={cn(
@@ -691,3 +711,4 @@ function AttachmentView({ a, mine }: { a: Attachment; mine: boolean }) {
     </a>
   );
 }
+
