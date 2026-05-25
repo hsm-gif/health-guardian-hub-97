@@ -93,6 +93,7 @@ export function ProviderConfigForm({
     },
   });
 
+  if (authLoading || !isPlatformAdmin) return null;
   if (isLoading || !provider) return <div>Chargement…</div>;
 
   const webhookUrl = `${typeof window !== "undefined" ? window.location.origin : ""}${webhookPath}`;
