@@ -768,6 +768,38 @@ export type Database = {
         }
         Relationships: []
       }
+      blog_comment_reactions: {
+        Row: {
+          comment_id: string
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["blog_reaction_kind"]
+          user_id: string
+        }
+        Insert: {
+          comment_id: string
+          created_at?: string
+          id?: string
+          kind: Database["public"]["Enums"]["blog_reaction_kind"]
+          user_id: string
+        }
+        Update: {
+          comment_id?: string
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["blog_reaction_kind"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_comment_reactions_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "blog_comments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       blog_comments: {
         Row: {
           author_id: string
@@ -7888,6 +7920,7 @@ export type Database = {
         | "supplier"
         | "platform_admin"
         | "lab_biologist"
+      blog_reaction_kind: "like" | "love" | "haha" | "wow" | "sad" | "angry"
       clinic_member_role: "super_admin" | "admin" | "manager" | "staff"
       clinic_resource_kind: "room" | "equipment"
       promo_discount_type: "percent" | "fixed"
@@ -8058,6 +8091,7 @@ export const Constants = {
         "platform_admin",
         "lab_biologist",
       ],
+      blog_reaction_kind: ["like", "love", "haha", "wow", "sad", "angry"],
       clinic_member_role: ["super_admin", "admin", "manager", "staff"],
       clinic_resource_kind: ["room", "equipment"],
       promo_discount_type: ["percent", "fixed"],
