@@ -83,6 +83,8 @@ export function VisitsTab({
   const reset = () => {
     setSymptoms("");
     setDiagnosis("");
+    setDiseaseId("");
+    setDiseaseLabel("");
     setNotes("");
     setConfidentialNote("");
     setMeds([]);
@@ -96,7 +98,7 @@ export function VisitsTab({
         patient_id: patientId,
         doctor_id: doctorId,
         symptoms,
-        diagnosis,
+        diagnosis: diseaseLabel || diagnosis,
         notes,
         confidential_note: confidentialNote || null,
       })
@@ -106,17 +108,51 @@ export function VisitsTab({
       toast.error(error?.message ?? t("error"));
       return;
     }
+    if (diseaseId) {
+      await supabase.from("diagnoses").insert({
+        visit_id: visit.id,
+        disease_id: diseaseId,
+        doctor_id: doctorId,
+        patient_id: patientId,
+        is_primary: true,
+        notes: diagnosis || null,
+      });
+    }
     if (meds.length > 0) {
-      const valid = meds.filter((m) => m.medication.trim());
+      const valid = meds.filter((m) => m.medication.trim() || m.medication_id);
       if (valid.length > 0) {
-        await supabase.from("prescriptions").insert(
-          valid.map((m) => ({
-            ...m,
-            visit_id: visit.id,
-            patient_id: patientId,
-            doctor_id: doctorId,
-          }))
-        );
+        const { data: created } = await supabase
+          .from("prescriptions")
+          .insert(
+            valid.map((m) => ({
+              medication: m.medication,
+              dosage: m.dosage,
+              frequency: m.frequency,
+              duration: m.duration,
+              visit_id: visit.id,
+              patient_id: patientId,
+              doctor_id: doctorId,
+            })),
+          )
+          .select();
+        const items = valid
+          .map((m, i) =>
+            m.medication_id
+              ? {
+                  visit_id: visit.id,
+                  prescription_id: created?.[i]?.id ?? null,
+                  medication_id: m.medication_id,
+                  doctor_id: doctorId,
+                  patient_id: patientId,
+                  dosage: m.dosage || null,
+                  frequency: m.frequency || null,
+                }
+              : null,
+          )
+          .filter(Boolean) as any[];
+        if (items.length > 0) {
+          await supabase.from("prescription_items").insert(items);
+        }
       }
     }
     toast.success(t("saved"));
