@@ -242,10 +242,20 @@ export function VisitsTab({
             </div>
             <div>
               <Label>{t("diagnosis")}</Label>
+              <DiagnosisCombobox
+                value={diseaseId}
+                onChange={(id) => {
+                  setDiseaseId(id);
+                  const d = (diseaseList as any[]).find((x) => x.id === id);
+                  if (d) setDiseaseLabel(`${d.icd10_code} — ${d.name_fr}`);
+                }}
+              />
               <Textarea
                 rows={2}
                 value={diagnosis}
                 onChange={(e) => setDiagnosis(e.target.value)}
+                placeholder="Notes cliniques (optionnel)"
+                className="mt-2"
               />
             </div>
             <div>
