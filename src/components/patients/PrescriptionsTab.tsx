@@ -144,19 +144,36 @@ export function PrescriptionsTab({
       toast.error(vErr?.message ?? t("error"));
       return;
     }
-    const { error } = await supabase.from("prescriptions").insert({
-      ...form,
-      visit_id: visit.id,
-      patient_id: patient.id,
-      doctor_id: doctorId,
-    });
+    const { medication_id, ...rxPayload } = form;
+    const { data: presc, error } = await supabase
+      .from("prescriptions")
+      .insert({
+        ...rxPayload,
+        visit_id: visit.id,
+        patient_id: patient.id,
+        doctor_id: doctorId,
+      })
+      .select()
+      .single();
     if (error) {
       toast.error(error.message);
       return;
     }
+    if (medication_id && presc) {
+      await supabase.from("prescription_items").insert({
+        visit_id: visit.id,
+        prescription_id: presc.id,
+        medication_id,
+        doctor_id: doctorId,
+        patient_id: patient.id,
+        dosage: form.dosage || null,
+        frequency: form.frequency || null,
+        notes: form.notes || null,
+      });
+    }
     toast.success(t("saved"));
     setOpen(false);
-    setForm({ medication: "", dosage: "", frequency: "", duration: "", notes: "" });
+    setForm({ medication: "", medication_id: "", dosage: "", frequency: "", duration: "", notes: "" });
     qc.invalidateQueries({ queryKey: ["prescriptions", patient.id] });
     qc.invalidateQueries({ queryKey: ["visits", patient.id] });
   };
