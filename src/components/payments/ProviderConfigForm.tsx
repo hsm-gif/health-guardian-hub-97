@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { ArrowLeft, Copy, Save, Trash2 } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useAuth } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,6 +43,12 @@ export function ProviderConfigForm({
   webhookPath: string;
   helpUrl?: string;
 }) {
+  const { isPlatformAdmin, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!authLoading && !isPlatformAdmin) navigate({ to: "/dashboard" });
+  }, [authLoading, isPlatformAdmin, navigate]);
+
   const list = useServerFn(listPaymentProviders);
   const upd = useServerFn(updatePaymentProvider);
   const setSecret = useServerFn(setProviderSecret);
@@ -51,6 +58,7 @@ export function ProviderConfigForm({
   const { data, isLoading } = useQuery({
     queryKey: ["payment-providers"],
     queryFn: () => list(),
+    enabled: isPlatformAdmin,
   });
   const provider = data?.providers.find((p) => p.code === code);
 
@@ -85,6 +93,7 @@ export function ProviderConfigForm({
     },
   });
 
+  if (authLoading || !isPlatformAdmin) return null;
   if (isLoading || !provider) return <div>Chargement…</div>;
 
   const webhookUrl = `${typeof window !== "undefined" ? window.location.origin : ""}${webhookPath}`;
