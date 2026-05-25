@@ -216,14 +216,22 @@ function AuthLayout() {
       return;
     }
 
-    // Platform admin-only routes (/admin/*)
+    // Platform admin-only routes (/admin/*) — except /admin/blog which doctors can also access
     if (
       PLATFORM_ADMIN_ONLY_PREFIXES.some((p) => pathname.startsWith(p)) &&
+      !pathname.startsWith("/admin/blog") &&
       !isPlatformAdmin
     ) {
       navigate({ to: "/dashboard" });
       return;
     }
+
+    // /admin/blog is accessible to platform admins and doctors
+    if (pathname.startsWith("/admin/blog") && !isPlatformAdmin && !isDoctor) {
+      navigate({ to: "/dashboard" });
+      return;
+    }
+
 
     // Clinic admin-only routes (/clinic/manage|inventory|analytics)
     if (
