@@ -217,8 +217,8 @@ export const upsertPost = createServerFn({ method: "POST" })
         data.reading_minutes ?? Math.max(1, Math.round(wordCount / 200)),
     };
     const { data: row, error } = data.id
-      ? await supabase.from("blog_posts").update(payload).eq("id", data.id).select("id").single()
-      : await supabase.from("blog_posts").insert(payload).select("id").single();
+      ? await supabase.from("blog_posts").update(payload as any).eq("id", data.id).select("id").single()
+      : await supabase.from("blog_posts").insert(payload as any).select("id").single();
     if (error) throw new Error(error.message);
     return { id: row.id };
   });
