@@ -333,8 +333,31 @@ function AdminBlog() {
           </CardContent>
         </Card>
       </div>
+        <AiArticleDialog
+          open={aiOpen}
+          onOpenChange={setAiOpen}
+          onGenerated={(a: GeneratedArticle) => {
+            setEditing((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    title: a.title,
+                    slug: a.slug || prev.slug,
+                    excerpt: a.excerpt,
+                    content_md: a.content_md,
+                    tags: a.tags.join(", "),
+                    seo_title: a.seo_title,
+                    seo_description: a.seo_description,
+                  }
+                : prev,
+            );
+            qc.invalidateQueries({ queryKey: ["ai-usage", "me"] });
+          }}
+        />
+    </div>
     );
   }
+
 
   return (
     <div className="space-y-6">
