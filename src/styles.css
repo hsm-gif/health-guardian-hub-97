@@ -147,6 +147,16 @@
   letter-spacing: -0.01em;
 }
 
+/* Hide scrollbars for horizontal rails (MSN/Yahoo-style portals) */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+
 /* Print styles for prescriptions */
 @media screen {
   .print-only {
