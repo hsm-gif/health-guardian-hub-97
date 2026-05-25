@@ -7702,6 +7702,8 @@ export type Database = {
           source_id: string
         }[]
       }
+      realtime_topic_clinic_id: { Args: never; Returns: string }
+      realtime_topic_conversation_id: { Args: never; Returns: string }
       recompute_inventory_quantity: {
         Args: { _inv: string }
         Returns: undefined
