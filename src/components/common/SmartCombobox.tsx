@@ -204,36 +204,37 @@ export function SmartCombobox({
               </div>
             </>
           )}
-              <>
-                <CommandSeparator />
-                <CommandGroup>
-                  {onCreate ? (
+          {search.trim() && !exactMatch && (onCreate || allowFreeText) && (
+            <>
+              <CommandSeparator />
+              <CommandGroup>
+                {onCreate ? (
+                  <CommandItem
+                    onSelect={handleCreate}
+                    disabled={creating}
+                    value={`__create__${search}`}
+                  >
+                    {creating ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Plus className="mr-2 h-4 w-4" />
+                    )}
+                    {createLabel} « {search.trim()} »
+                  </CommandItem>
+                ) : (
+                  allowFreeText && (
                     <CommandItem
-                      onSelect={handleCreate}
-                      disabled={creating}
-                      value={`__create__${search}`}
+                      onSelect={handleFreeText}
+                      value={`__free__${search}`}
                     >
-                      {creating ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      ) : (
-                        <Plus className="mr-2 h-4 w-4" />
-                      )}
-                      {createLabel} « {search.trim()} »
+                      <Plus className="mr-2 h-4 w-4" />
+                      Utiliser « {search.trim()} »
                     </CommandItem>
-                  ) : (
-                    allowFreeText && (
-                      <CommandItem
-                        onSelect={handleFreeText}
-                        value={`__free__${search}`}
-                      >
-                        <Plus className="mr-2 h-4 w-4" />
-                        Utiliser « {search.trim()} »
-                      </CommandItem>
-                    )
-                  )}
-                </CommandGroup>
-              </>
-            )}
+                  )
+                )}
+              </CommandGroup>
+            </>
+          )}
           </CommandList>
         </Command>
       </PopoverContent>
