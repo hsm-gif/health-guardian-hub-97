@@ -39,6 +39,7 @@ function AdminBlog() {
   }, [loading, canAuthor, navigate]);
 
   const listFn = useServerFn(listAllPosts);
+  const listFn = useServerFn(isPlatformAdmin ? listAllPosts : listMyPosts);
   const upsertFn = useServerFn(upsertPost);
   const deleteFn = useServerFn(deletePost);
   const getFn = useServerFn(getPostBySlug);
@@ -58,10 +59,11 @@ function AdminBlog() {
   }>(null);
 
   const { data } = useQuery({
-    queryKey: ["admin", "blog", "list"],
+    queryKey: ["admin", "blog", "list", isPlatformAdmin ? "all" : "mine"],
     queryFn: () => listFn(),
-    enabled: isPlatformAdmin,
+    enabled: canAuthor,
   });
+
 
   const saveMut = useMutation({
     mutationFn: () => {
