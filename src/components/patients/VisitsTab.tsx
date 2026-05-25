@@ -19,6 +19,8 @@ import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
 import { Lock } from "lucide-react";
+import { DiagnosisCombobox } from "@/components/epi/DiagnosisCombobox";
+import { MedicationCombobox } from "@/components/epi/MedicationCombobox";
 
 export function VisitsTab({
   patientId,
@@ -38,11 +40,32 @@ export function VisitsTab({
   }, [autoOpen]);
   const [symptoms, setSymptoms] = useState("");
   const [diagnosis, setDiagnosis] = useState("");
+  const [diseaseId, setDiseaseId] = useState("");
+  const [diseaseLabel, setDiseaseLabel] = useState("");
   const [notes, setNotes] = useState("");
   const [confidentialNote, setConfidentialNote] = useState("");
   const [meds, setMeds] = useState<
-    { medication: string; dosage: string; frequency: string; duration: string }[]
+    {
+      medication: string;
+      medication_id: string;
+      dosage: string;
+      frequency: string;
+      duration: string;
+    }[]
   >([]);
+
+  const { data: diseaseList = [] } = useQuery({
+    queryKey: ["std-diseases"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("standard_diseases")
+        .select("id, icd10_code, name_fr")
+        .order("name_fr");
+      if (error) throw error;
+      return data;
+    },
+    staleTime: 5 * 60_000,
+  });
 
   const { data = [] } = useQuery({
     queryKey: ["visits", patientId],
@@ -60,6 +83,8 @@ export function VisitsTab({
   const reset = () => {
     setSymptoms("");
     setDiagnosis("");
+    setDiseaseId("");
+    setDiseaseLabel("");
     setNotes("");
     setConfidentialNote("");
     setMeds([]);
@@ -73,7 +98,7 @@ export function VisitsTab({
         patient_id: patientId,
         doctor_id: doctorId,
         symptoms,
-        diagnosis,
+        diagnosis: diseaseLabel || diagnosis,
         notes,
         confidential_note: confidentialNote || null,
       })
@@ -83,17 +108,51 @@ export function VisitsTab({
       toast.error(error?.message ?? t("error"));
       return;
     }
+    if (diseaseId) {
+      await supabase.from("diagnoses").insert({
+        visit_id: visit.id,
+        disease_id: diseaseId,
+        doctor_id: doctorId,
+        patient_id: patientId,
+        is_primary: true,
+        notes: diagnosis || null,
+      });
+    }
     if (meds.length > 0) {
-      const valid = meds.filter((m) => m.medication.trim());
+      const valid = meds.filter((m) => m.medication.trim() || m.medication_id);
       if (valid.length > 0) {
-        await supabase.from("prescriptions").insert(
-          valid.map((m) => ({
-            ...m,
-            visit_id: visit.id,
-            patient_id: patientId,
-            doctor_id: doctorId,
-          }))
-        );
+        const { data: created } = await supabase
+          .from("prescriptions")
+          .insert(
+            valid.map((m) => ({
+              medication: m.medication,
+              dosage: m.dosage,
+              frequency: m.frequency,
+              duration: m.duration,
+              visit_id: visit.id,
+              patient_id: patientId,
+              doctor_id: doctorId,
+            })),
+          )
+          .select();
+        const items = valid
+          .map((m, i) =>
+            m.medication_id
+              ? {
+                  visit_id: visit.id,
+                  prescription_id: created?.[i]?.id ?? null,
+                  medication_id: m.medication_id,
+                  doctor_id: doctorId,
+                  patient_id: patientId,
+                  dosage: m.dosage || null,
+                  frequency: m.frequency || null,
+                }
+              : null,
+          )
+          .filter(Boolean) as any[];
+        if (items.length > 0) {
+          await supabase.from("prescription_items").insert(items);
+        }
       }
     }
     toast.success(t("saved"));
@@ -183,10 +242,20 @@ export function VisitsTab({
             </div>
             <div>
               <Label>{t("diagnosis")}</Label>
+              <DiagnosisCombobox
+                value={diseaseId}
+                onChange={(id) => {
+                  setDiseaseId(id);
+                  const d = (diseaseList as any[]).find((x) => x.id === id);
+                  if (d) setDiseaseLabel(`${d.icd10_code} — ${d.name_fr}`);
+                }}
+              />
               <Textarea
                 rows={2}
                 value={diagnosis}
                 onChange={(e) => setDiagnosis(e.target.value)}
+                placeholder="Notes cliniques (optionnel)"
+                className="mt-2"
               />
             </div>
             <div>
@@ -224,7 +293,13 @@ export function VisitsTab({
                   onClick={() =>
                     setMeds([
                       ...meds,
-                      { medication: "", dosage: "", frequency: "", duration: "" },
+                      {
+                        medication: "",
+                        medication_id: "",
+                        dosage: "",
+                        frequency: "",
+                        duration: "",
+                      },
                     ])
                   }
                 >
@@ -233,15 +308,21 @@ export function VisitsTab({
               </div>
               {meds.map((m, i) => (
                 <div key={i} className="grid grid-cols-2 gap-2 rounded border p-2">
-                  <Input
-                    placeholder={t("medication")}
-                    value={m.medication}
-                    onChange={(e) => {
-                      const c = [...meds];
-                      c[i].medication = e.target.value;
-                      setMeds(c);
-                    }}
-                  />
+                  <div className="col-span-2">
+                    <MedicationCombobox
+                      value={m.medication_id}
+                      onChange={(id) => {
+                        const c = [...meds];
+                        c[i].medication_id = id;
+                        setMeds(c);
+                      }}
+                      onMetaChange={(meta) => {
+                        const c = [...meds];
+                        c[i].medication = meta.brand || meta.generic;
+                        setMeds(c);
+                      }}
+                    />
+                  </div>
                   <Input
                     placeholder={t("dosage")}
                     value={m.dosage}
