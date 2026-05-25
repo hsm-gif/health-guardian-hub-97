@@ -153,3 +153,25 @@ export const listDoctorsPublic = createServerFn({ method: "GET" }).handler(
     return { doctors: profiles ?? [] };
   },
 );
+
+/**
+ * Soft-deletes the current user's account: marks profile as pending_deletion
+ * with a timestamp. A 30-day grace window allows admin reconciliation.
+ * Client is expected to sign the user out after a successful call.
+ */
+export const requestAccountDeletion = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({ confirm: z.literal("SUPPRIMER") }).parse(d),
+  )
+  .handler(async ({ context }) => {
+    const { error } = await supabaseAdmin
+      .from("profiles")
+      .update({
+        account_status: "pending_deletion",
+        deletion_requested_at: new Date().toISOString(),
+      })
+      .eq("id", context.userId);
+    if (error) throw new Response(error.message, { status: 400 });
+    return { ok: true };
+  });
