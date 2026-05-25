@@ -54,7 +54,7 @@ const SANITIZE_OPTS = {
 };
 
 function sanitizeHtml(input: string): string {
-  return DOMPurify.sanitize(input, SANITIZE_OPTS as any);
+  return String(DOMPurify.sanitize(input, SANITIZE_OPTS as any));
 }
 
 /** Public list of published posts (newest first). */
