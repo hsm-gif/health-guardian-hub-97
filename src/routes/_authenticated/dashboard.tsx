@@ -21,6 +21,7 @@ import {
   Stethoscope,
   Settings,
   Home as HomeIcon,
+  PenSquare,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -154,7 +155,9 @@ function Dashboard() {
     { to: "/appointments", label: "Nouveau RDV", icon: CalendarDays },
     { to: "/teleconsultations", label: "Téléconsultation", icon: Video },
     { to: "/patients", label: "Patient", icon: Users },
-    { to: "/settings/prescription", label: "Ordonnance", icon: Pill },
+    ...(isDoctor || isPlatformAdmin
+      ? [{ to: "/admin/blog", label: "Rédiger un article", icon: PenSquare }]
+      : [{ to: "/settings/prescription", label: "Ordonnance", icon: Pill }]),
   ];
 
   const displayName =
