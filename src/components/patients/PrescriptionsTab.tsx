@@ -293,11 +293,21 @@ export function PrescriptionsTab({
             <div className="space-y-3">
               <div>
                 <Label>{t("medication")} *</Label>
-                <Input
-                  required
-                  value={form.medication}
-                  onChange={(e) => setForm({ ...form, medication: e.target.value })}
+                <MedicationCombobox
+                  value={form.medication_id}
+                  onChange={(id) => setForm((f) => ({ ...f, medication_id: id }))}
+                  onMetaChange={(m) =>
+                    setForm((f) => ({
+                      ...f,
+                      medication: m.brand || m.generic,
+                    }))
+                  }
                 />
+                {!form.medication_id && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Choisir un médicament standard pour activer la sauvegarde.
+                  </p>
+                )}
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
