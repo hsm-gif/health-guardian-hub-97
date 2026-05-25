@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import DOMPurify from "isomorphic-dompurify";
 
 export type BlogPostSummary = {
   id: string;
@@ -12,15 +13,49 @@ export type BlogPostSummary = {
   tags: string[];
   published_at: string | null;
   reading_minutes: number;
+  view_count?: number;
+  vote_score?: number;
+  comment_count?: number;
+  featured_rank?: number | null;
+};
+
+export type AuthorCard = {
+  id: string;
+  full_name: string | null;
+  avatar_url: string | null;
+  is_doctor: boolean;
+  clinic: { id: string; slug: string; name: string } | null;
 };
 
 export type BlogPostFull = BlogPostSummary & {
   content_md: string;
+  cover_alt: string | null;
   seo_title: string | null;
   seo_description: string | null;
   author_id: string | null;
+  author_role: string | null;
+  clinic_id: string | null;
   status: "draft" | "published" | "archived";
+  author?: AuthorCard | null;
 };
+
+const SANITIZE_OPTS = {
+  ALLOWED_TAGS: [
+    "p","br","strong","em","u","s","blockquote","code","pre","ul","ol","li",
+    "h1","h2","h3","h4","a","img","figure","figcaption","hr","iframe","div","span",
+  ],
+  ALLOWED_ATTR: [
+    "href","target","rel","src","alt","title","class","loading",
+    "data-author-card","data-clinic-slug","data-doctor-id",
+    "allow","allowfullscreen","frameborder","width","height",
+  ],
+  ALLOWED_URI_REGEXP: /^(https?:|mailto:|tel:|\/|#)/i,
+  ADD_TAGS: ["iframe"],
+};
+
+function sanitizeHtml(input: string): string {
+  return DOMPurify.sanitize(input, SANITIZE_OPTS as any);
+}
 
 /** Public list of published posts (newest first). */
 export const listPublishedPosts = createServerFn({ method: "GET" })
@@ -30,7 +65,7 @@ export const listPublishedPosts = createServerFn({ method: "GET" })
     let q = supabaseAdmin
       .from("blog_posts")
       .select(
-        "id,slug,title,excerpt,cover_url,tags,published_at,reading_minutes",
+        "id,slug,title,excerpt,cover_url,tags,published_at,reading_minutes,view_count,vote_score,comment_count,featured_rank",
       )
       .eq("status", "published")
       .order("published_at", { ascending: false, nullsFirst: false })
@@ -41,7 +76,45 @@ export const listPublishedPosts = createServerFn({ method: "GET" })
     return { posts: (rows ?? []) as BlogPostSummary[] };
   });
 
-/** Public read of a single post by slug. */
+/** Trending posts (featured_rank set, ascending rank). */
+export const listTrendingPosts = createServerFn({ method: "GET" })
+  .inputValidator((input: { limit?: number } | undefined) => input ?? {})
+  .handler(async ({ data }) => {
+    const limit = Math.min(data.limit ?? 6, 10);
+    const { data: rows, error } = await supabaseAdmin
+      .from("blog_posts")
+      .select(
+        "id,slug,title,excerpt,cover_url,tags,published_at,reading_minutes,view_count,vote_score,comment_count,featured_rank",
+      )
+      .eq("status", "published")
+      .not("featured_rank", "is", null)
+      .order("featured_rank", { ascending: true })
+      .limit(limit);
+    if (error) throw new Error(error.message);
+    return { posts: (rows ?? []) as BlogPostSummary[] };
+  });
+
+async function loadAuthorCard(authorId: string | null, clinicId: string | null): Promise<AuthorCard | null> {
+  if (!authorId) return null;
+  const [{ data: profile }, { data: roles }, clinic] = await Promise.all([
+    supabaseAdmin.from("profiles").select("id,full_name,avatar_url").eq("id", authorId).maybeSingle(),
+    supabaseAdmin.from("user_roles").select("role").eq("user_id", authorId),
+    clinicId
+      ? supabaseAdmin.from("clinics").select("id,slug,name").eq("id", clinicId).maybeSingle()
+      : Promise.resolve({ data: null } as any),
+  ]);
+  if (!profile) return null;
+  const isDoctor = (roles ?? []).some((r) => r.role === "doctor");
+  return {
+    id: profile.id,
+    full_name: profile.full_name,
+    avatar_url: profile.avatar_url,
+    is_doctor: isDoctor,
+    clinic: clinic?.data ?? null,
+  };
+}
+
+/** Public read of a single post by slug, with author card. */
 export const getPostBySlug = createServerFn({ method: "GET" })
   .inputValidator((input: { slug: string }) => input)
   .handler(async ({ data }) => {
@@ -52,7 +125,9 @@ export const getPostBySlug = createServerFn({ method: "GET" })
       .eq("status", "published")
       .maybeSingle();
     if (error) throw new Error(error.message);
-    return { post: (row ?? null) as BlogPostFull | null };
+    if (!row) return { post: null };
+    const author = await loadAuthorCard(row.author_id, row.clinic_id);
+    return { post: { ...row, author } as BlogPostFull };
   });
 
 /** Admin: list ALL posts (drafts + archived included). */
@@ -63,29 +138,58 @@ export const listAllPosts = createServerFn({ method: "POST" })
     const { data, error } = await supabase
       .from("blog_posts")
       .select(
-        "id,slug,title,status,published_at,tags,updated_at,reading_minutes",
+        "id,slug,title,status,published_at,tags,updated_at,reading_minutes,view_count,vote_score,comment_count",
       )
       .order("updated_at", { ascending: false });
     if (error) throw new Error(error.message);
     return { posts: data ?? [] };
   });
 
+/** Doctor: list MY posts only. */
+export const listMyPosts = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    const { data, error } = await supabase
+      .from("blog_posts")
+      .select(
+        "id,slug,title,status,published_at,tags,updated_at,reading_minutes,view_count,vote_score,comment_count",
+      )
+      .eq("author_id", userId)
+      .order("updated_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return { posts: data ?? [] };
+  });
+
+/** Get a post by id for editing (own or admin). */
+export const getPostById = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { id: string }) => input)
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: row, error } = await supabase
+      .from("blog_posts")
+      .select("*")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    return { post: row };
+  });
+
 const UpsertSchema = z.object({
   id: z.string().uuid().optional(),
-  slug: z
-    .string()
-    .min(1)
-    .max(120)
-    .regex(/^[a-z0-9-]+$/),
+  slug: z.string().min(1).max(120).regex(/^[a-z0-9-]+$/),
   title: z.string().min(1).max(200),
   excerpt: z.string().max(500).nullable().optional(),
   cover_url: z.string().url().nullable().optional(),
-  content_md: z.string().max(50000),
+  cover_alt: z.string().max(200).nullable().optional(),
+  content_md: z.string().max(200000),
   tags: z.array(z.string().min(1).max(40)).max(10).optional().default([]),
   seo_title: z.string().max(120).nullable().optional(),
   seo_description: z.string().max(200).nullable().optional(),
   status: z.enum(["draft", "published", "archived"]),
   reading_minutes: z.number().int().min(1).max(60).optional(),
+  clinic_id: z.string().uuid().nullable().optional(),
 });
 
 export const upsertPost = createServerFn({ method: "POST" })
@@ -93,22 +197,27 @@ export const upsertPost = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => UpsertSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const payload = {
+    // Verify author can post (doctor or platform_admin)
+    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+    const r = (roles ?? []).map((x) => x.role);
+    const isAdmin = r.includes("platform_admin");
+    const isDoctor = r.includes("doctor");
+    if (!isAdmin && !isDoctor) {
+      throw new Error("Réservé aux médecins et administrateurs.");
+    }
+    const safeHtml = sanitizeHtml(data.content_md);
+    const wordCount = safeHtml.replace(/<[^>]+>/g, " ").trim().split(/\s+/).length;
+    const payload: Record<string, unknown> = {
       ...data,
+      content_md: safeHtml,
       author_id: userId,
-      published_at:
-        data.status === "published" ? new Date().toISOString() : null,
+      author_role: isAdmin ? "platform_admin" : "doctor",
+      published_at: data.status === "published" ? new Date().toISOString() : null,
       reading_minutes:
-        data.reading_minutes ??
-        Math.max(1, Math.round(data.content_md.split(/\s+/).length / 200)),
+        data.reading_minutes ?? Math.max(1, Math.round(wordCount / 200)),
     };
     const { data: row, error } = data.id
-      ? await supabase
-          .from("blog_posts")
-          .update(payload)
-          .eq("id", data.id)
-          .select("id")
-          .single()
+      ? await supabase.from("blog_posts").update(payload).eq("id", data.id).select("id").single()
       : await supabase.from("blog_posts").insert(payload).select("id").single();
     if (error) throw new Error(error.message);
     return { id: row.id };
@@ -119,9 +228,186 @@ export const deletePost = createServerFn({ method: "POST" })
   .inputValidator((input: { id: string }) => input)
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const { error } = await supabase
+    const { error } = await supabase.from("blog_posts").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+/** Record a view (dedup per day per viewer hash). Public — uses admin. */
+export const recordView = createServerFn({ method: "POST" })
+  .inputValidator((input: { slug: string; viewerHint?: string }) => input)
+  .handler(async ({ data }) => {
+    const { data: post } = await supabaseAdmin
       .from("blog_posts")
-      .delete()
+      .select("id")
+      .eq("slug", data.slug)
+      .eq("status", "published")
+      .maybeSingle();
+    if (!post) return { ok: false };
+    const hint = data.viewerHint ?? "anon";
+    // Hash to keep table small + no raw fingerprints.
+    const enc = new TextEncoder().encode(hint);
+    const buf = await crypto.subtle.digest("SHA-256", enc);
+    const viewer_hash = Array.from(new Uint8Array(buf))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("")
+      .slice(0, 32);
+    const { error: insErr } = await supabaseAdmin.from("blog_views").insert({
+      post_id: post.id,
+      viewer_hash,
+    });
+    if (insErr) {
+      // unique violation = already counted today; not an error
+      if (!insErr.message.toLowerCase().includes("duplicate")) {
+        // swallow other errors silently to avoid breaking page render
+      }
+      return { ok: false };
+    }
+    // Increment counter
+    const { data: cur } = await supabaseAdmin
+      .from("blog_posts")
+      .select("view_count")
+      .eq("id", post.id)
+      .single();
+    const newCount = (cur?.view_count ?? 0) + 1;
+    await supabaseAdmin.from("blog_posts").update({ view_count: newCount }).eq("id", post.id);
+    // Refresh trending periodically (every 10 views)
+    if (newCount % 10 === 0) {
+      await supabaseAdmin.rpc("refresh_trending_posts");
+    }
+    return { ok: true };
+  });
+
+/** Toggle a vote (1 or -1). Same value = remove vote. */
+export const togglePostVote = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { post_id: string; value: 1 | -1 }) => input)
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: existing } = await supabase
+      .from("blog_votes")
+      .select("value")
+      .eq("post_id", data.post_id)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (existing && existing.value === data.value) {
+      const { error } = await supabase
+        .from("blog_votes")
+        .delete()
+        .eq("post_id", data.post_id)
+        .eq("user_id", userId);
+      if (error) throw new Error(error.message);
+      return { value: 0 };
+    }
+    const { error } = await supabase
+      .from("blog_votes")
+      .upsert({ post_id: data.post_id, user_id: userId, value: data.value });
+    if (error) throw new Error(error.message);
+    return { value: data.value };
+  });
+
+/** Get current user's vote for a post (or 0). */
+export const getMyVote = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { post_id: string }) => input)
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: row } = await supabase
+      .from("blog_votes")
+      .select("value")
+      .eq("post_id", data.post_id)
+      .eq("user_id", userId)
+      .maybeSingle();
+    return { value: (row?.value ?? 0) as 0 | 1 | -1 };
+  });
+
+export type BlogComment = {
+  id: string;
+  post_id: string;
+  author_id: string;
+  parent_id: string | null;
+  body: string;
+  status: "pending" | "approved" | "hidden";
+  created_at: string;
+  author_name: string | null;
+  author_avatar: string | null;
+};
+
+/** Public threaded comments for a post (approved only). */
+export const listComments = createServerFn({ method: "GET" })
+  .inputValidator((input: { post_id: string }) => input)
+  .handler(async ({ data }) => {
+    const { data: rows, error } = await supabaseAdmin
+      .from("blog_comments")
+      .select("id,post_id,author_id,parent_id,body,status,created_at")
+      .eq("post_id", data.post_id)
+      .eq("status", "approved")
+      .order("created_at", { ascending: true });
+    if (error) throw new Error(error.message);
+    const authorIds = Array.from(new Set((rows ?? []).map((r) => r.author_id)));
+    const { data: profs } = authorIds.length
+      ? await supabaseAdmin
+          .from("profiles")
+          .select("id,full_name,avatar_url")
+          .in("id", authorIds)
+      : { data: [] as any[] };
+    const byId = new Map((profs ?? []).map((p) => [p.id, p]));
+    const comments: BlogComment[] = (rows ?? []).map((r) => ({
+      ...r,
+      author_name: byId.get(r.author_id)?.full_name ?? null,
+      author_avatar: byId.get(r.author_id)?.avatar_url ?? null,
+    })) as BlogComment[];
+    return { comments };
+  });
+
+const CommentSchema = z.object({
+  post_id: z.string().uuid(),
+  parent_id: z.string().uuid().nullable().optional(),
+  body: z.string().trim().min(1).max(2000),
+});
+
+export const addComment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => CommentSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    // basic 10s rate-limit
+    const { data: recent } = await supabase
+      .from("blog_comments")
+      .select("created_at")
+      .eq("author_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (recent && recent[0]) {
+      const ageMs = Date.now() - new Date(recent[0].created_at).getTime();
+      if (ageMs < 10000) {
+        throw new Error("Veuillez patienter quelques secondes avant de poster un autre commentaire.");
+      }
+    }
+    const { data: row, error } = await supabase
+      .from("blog_comments")
+      .insert({
+        post_id: data.post_id,
+        parent_id: data.parent_id ?? null,
+        body: data.body,
+        author_id: userId,
+        status: "approved",
+      })
+      .select("id")
+      .single();
+    if (error) throw new Error(error.message);
+    return { id: row.id };
+  });
+
+/** Moderate (author of post or admin). */
+export const moderateComment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { id: string; status: "approved" | "hidden" }) => input)
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { error } = await supabase
+      .from("blog_comments")
+      .update({ status: data.status })
       .eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
