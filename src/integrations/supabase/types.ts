@@ -5303,6 +5303,145 @@ export type Database = {
         }
         Relationships: []
       }
+      social_group_join_requests: {
+        Row: {
+          created_at: string
+          group_id: string
+          id: string
+          message: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          group_id: string
+          id?: string
+          message?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          group_id?: string
+          id?: string
+          message?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_group_join_requests_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "social_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_group_members: {
+        Row: {
+          group_id: string
+          joined_at: string
+          role: Database["public"]["Enums"]["group_role"]
+          status: Database["public"]["Enums"]["group_membership_status"]
+          user_id: string
+        }
+        Insert: {
+          group_id: string
+          joined_at?: string
+          role?: Database["public"]["Enums"]["group_role"]
+          status?: Database["public"]["Enums"]["group_membership_status"]
+          user_id: string
+        }
+        Update: {
+          group_id?: string
+          joined_at?: string
+          role?: Database["public"]["Enums"]["group_role"]
+          status?: Database["public"]["Enums"]["group_membership_status"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_group_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "social_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_group_posts: {
+        Row: {
+          created_at: string
+          group_id: string
+          post_id: string
+        }
+        Insert: {
+          created_at?: string
+          group_id: string
+          post_id: string
+        }
+        Update: {
+          created_at?: string
+          group_id?: string
+          post_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_group_posts_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "social_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "social_group_posts_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: true
+            referencedRelation: "social_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_groups: {
+        Row: {
+          avatar_url: string | null
+          cover_url: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          members_count: number
+          name: string
+          privacy: Database["public"]["Enums"]["group_privacy"]
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          cover_url?: string | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          id?: string
+          members_count?: number
+          name: string
+          privacy?: Database["public"]["Enums"]["group_privacy"]
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          cover_url?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          members_count?: number
+          name?: string
+          privacy?: Database["public"]["Enums"]["group_privacy"]
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       social_posts: {
         Row: {
           audience: string
@@ -7809,6 +7948,14 @@ export type Database = {
       freeze_expired_trials: { Args: never; Returns: number }
       generate_inventory_alerts: { Args: never; Returns: number }
       generate_rfq_number: { Args: never; Returns: string }
+      has_group_role: {
+        Args: {
+          _group_id: string
+          _role: Database["public"]["Enums"]["group_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -7828,6 +7975,14 @@ export type Database = {
           }
       is_conversation_participant: {
         Args: { _conv: string; _user: string }
+        Returns: boolean
+      }
+      is_group_admin_or_mod: {
+        Args: { _group_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_group_member: {
+        Args: { _group_id: string; _user_id: string }
         Returns: boolean
       }
       is_patient_owner: { Args: { _patient_id: string }; Returns: boolean }
@@ -7923,6 +8078,9 @@ export type Database = {
       blog_reaction_kind: "like" | "love" | "haha" | "wow" | "sad" | "angry"
       clinic_member_role: "super_admin" | "admin" | "manager" | "staff"
       clinic_resource_kind: "room" | "equipment"
+      group_membership_status: "pending" | "active" | "banned"
+      group_privacy: "public" | "private" | "secret"
+      group_role: "admin" | "moderator" | "member"
       promo_discount_type: "percent" | "fixed"
       promo_order_kind: "supplier" | "storefront"
       promo_scope: "global" | "supplier" | "storefront" | "product"
@@ -8094,6 +8252,9 @@ export const Constants = {
       blog_reaction_kind: ["like", "love", "haha", "wow", "sad", "angry"],
       clinic_member_role: ["super_admin", "admin", "manager", "staff"],
       clinic_resource_kind: ["room", "equipment"],
+      group_membership_status: ["pending", "active", "banned"],
+      group_privacy: ["public", "private", "secret"],
+      group_role: ["admin", "moderator", "member"],
       promo_discount_type: ["percent", "fixed"],
       promo_order_kind: ["supplier", "storefront"],
       promo_scope: ["global", "supplier", "storefront", "product"],

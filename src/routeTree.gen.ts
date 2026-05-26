@@ -71,6 +71,7 @@ import { Route as AuthenticatedSuppliersOrdersRouteImport } from './routes/_auth
 import { Route as AuthenticatedStorefrontsOrdersRouteImport } from './routes/_authenticated/storefronts_.orders'
 import { Route as AuthenticatedStorefrontsNewRouteImport } from './routes/_authenticated/storefronts_.new'
 import { Route as AuthenticatedStorefrontsMyOrdersRouteImport } from './routes/_authenticated/storefronts_.my-orders'
+import { Route as AuthenticatedSocialGroupsRouteImport } from './routes/_authenticated/social.groups'
 import { Route as AuthenticatedShopManageRouteImport } from './routes/_authenticated/shop.manage'
 import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/_authenticated/settings.prescription'
 import { Route as AuthenticatedSettingsCalendarRouteImport } from './routes/_authenticated/settings.calendar'
@@ -137,6 +138,7 @@ import { Route as AuthenticatedStorefrontsIdExperimentsRouteImport } from './rou
 import { Route as AuthenticatedStorefrontsIdEventsRouteImport } from './routes/_authenticated/storefronts_.$id.events'
 import { Route as AuthenticatedStorefrontsIdEditRouteImport } from './routes/_authenticated/storefronts_.$id.edit'
 import { Route as AuthenticatedStorefrontsIdAnalyticsRouteImport } from './routes/_authenticated/storefronts_.$id.analytics'
+import { Route as AuthenticatedSocialGroupsSlugRouteImport } from './routes/_authenticated/social.groups.$slug'
 import { Route as AuthenticatedAdminPaymentsTransactionsRouteImport } from './routes/_authenticated/admin.payments.transactions'
 import { Route as AuthenticatedAdminPaymentsStripeRouteImport } from './routes/_authenticated/admin.payments.stripe'
 import { Route as AuthenticatedAdminPaymentsSatimRouteImport } from './routes/_authenticated/admin.payments.satim'
@@ -470,6 +472,12 @@ const AuthenticatedStorefrontsMyOrdersRoute =
     id: '/storefronts_/my-orders',
     path: '/storefronts/my-orders',
     getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedSocialGroupsRoute =
+  AuthenticatedSocialGroupsRouteImport.update({
+    id: '/groups',
+    path: '/groups',
+    getParentRoute: () => AuthenticatedSocialRoute,
   } as any)
 const AuthenticatedShopManageRoute = AuthenticatedShopManageRouteImport.update({
   id: '/shop/manage',
@@ -848,6 +856,12 @@ const AuthenticatedStorefrontsIdAnalyticsRoute =
     path: '/storefronts/$id/analytics',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedSocialGroupsSlugRoute =
+  AuthenticatedSocialGroupsSlugRouteImport.update({
+    id: '/$slug',
+    path: '/$slug',
+    getParentRoute: () => AuthenticatedSocialGroupsRoute,
+  } as any)
 const AuthenticatedAdminPaymentsTransactionsRoute =
   AuthenticatedAdminPaymentsTransactionsRouteImport.update({
     id: '/transactions',
@@ -954,7 +968,7 @@ export interface FileRoutesByFullPath {
   '/patients': typeof AuthenticatedPatientsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/security': typeof AuthenticatedSecurityRoute
-  '/social': typeof AuthenticatedSocialRoute
+  '/social': typeof AuthenticatedSocialRouteWithChildren
   '/storefronts': typeof AuthenticatedStorefrontsRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/support': typeof AuthenticatedSupportRoute
@@ -1025,6 +1039,7 @@ export interface FileRoutesByFullPath {
   '/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
+  '/social/groups': typeof AuthenticatedSocialGroupsRouteWithChildren
   '/storefronts/my-orders': typeof AuthenticatedStorefrontsMyOrdersRoute
   '/storefronts/new': typeof AuthenticatedStorefrontsNewRoute
   '/storefronts/orders': typeof AuthenticatedStorefrontsOrdersRoute
@@ -1039,6 +1054,7 @@ export interface FileRoutesByFullPath {
   '/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
   '/admin/payments/stripe': typeof AuthenticatedAdminPaymentsStripeRoute
   '/admin/payments/transactions': typeof AuthenticatedAdminPaymentsTransactionsRoute
+  '/social/groups/$slug': typeof AuthenticatedSocialGroupsSlugRoute
   '/storefronts/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/storefronts/$id/events': typeof AuthenticatedStorefrontsIdEventsRoute
@@ -1096,7 +1112,7 @@ export interface FileRoutesByTo {
   '/patients': typeof AuthenticatedPatientsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/security': typeof AuthenticatedSecurityRoute
-  '/social': typeof AuthenticatedSocialRoute
+  '/social': typeof AuthenticatedSocialRouteWithChildren
   '/storefronts': typeof AuthenticatedStorefrontsRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/support': typeof AuthenticatedSupportRoute
@@ -1167,6 +1183,7 @@ export interface FileRoutesByTo {
   '/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
+  '/social/groups': typeof AuthenticatedSocialGroupsRouteWithChildren
   '/storefronts/my-orders': typeof AuthenticatedStorefrontsMyOrdersRoute
   '/storefronts/new': typeof AuthenticatedStorefrontsNewRoute
   '/storefronts/orders': typeof AuthenticatedStorefrontsOrdersRoute
@@ -1181,6 +1198,7 @@ export interface FileRoutesByTo {
   '/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
   '/admin/payments/stripe': typeof AuthenticatedAdminPaymentsStripeRoute
   '/admin/payments/transactions': typeof AuthenticatedAdminPaymentsTransactionsRoute
+  '/social/groups/$slug': typeof AuthenticatedSocialGroupsSlugRoute
   '/storefronts/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/storefronts/$id/events': typeof AuthenticatedStorefrontsIdEventsRoute
@@ -1240,7 +1258,7 @@ export interface FileRoutesById {
   '/_authenticated/patients': typeof AuthenticatedPatientsRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/security': typeof AuthenticatedSecurityRoute
-  '/_authenticated/social': typeof AuthenticatedSocialRoute
+  '/_authenticated/social': typeof AuthenticatedSocialRouteWithChildren
   '/_authenticated/storefronts': typeof AuthenticatedStorefrontsRoute
   '/_authenticated/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/_authenticated/support': typeof AuthenticatedSupportRoute
@@ -1311,6 +1329,7 @@ export interface FileRoutesById {
   '/_authenticated/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/_authenticated/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/_authenticated/shop/manage': typeof AuthenticatedShopManageRoute
+  '/_authenticated/social/groups': typeof AuthenticatedSocialGroupsRouteWithChildren
   '/_authenticated/storefronts_/my-orders': typeof AuthenticatedStorefrontsMyOrdersRoute
   '/_authenticated/storefronts_/new': typeof AuthenticatedStorefrontsNewRoute
   '/_authenticated/storefronts_/orders': typeof AuthenticatedStorefrontsOrdersRoute
@@ -1325,6 +1344,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
   '/_authenticated/admin/payments/stripe': typeof AuthenticatedAdminPaymentsStripeRoute
   '/_authenticated/admin/payments/transactions': typeof AuthenticatedAdminPaymentsTransactionsRoute
+  '/_authenticated/social/groups/$slug': typeof AuthenticatedSocialGroupsSlugRoute
   '/_authenticated/storefronts_/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/_authenticated/storefronts_/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/_authenticated/storefronts_/$id/events': typeof AuthenticatedStorefrontsIdEventsRoute
@@ -1455,6 +1475,7 @@ export interface FileRouteTypes {
     | '/settings/calendar'
     | '/settings/prescription'
     | '/shop/manage'
+    | '/social/groups'
     | '/storefronts/my-orders'
     | '/storefronts/new'
     | '/storefronts/orders'
@@ -1469,6 +1490,7 @@ export interface FileRouteTypes {
     | '/admin/payments/satim'
     | '/admin/payments/stripe'
     | '/admin/payments/transactions'
+    | '/social/groups/$slug'
     | '/storefronts/$id/analytics'
     | '/storefronts/$id/edit'
     | '/storefronts/$id/events'
@@ -1597,6 +1619,7 @@ export interface FileRouteTypes {
     | '/settings/calendar'
     | '/settings/prescription'
     | '/shop/manage'
+    | '/social/groups'
     | '/storefronts/my-orders'
     | '/storefronts/new'
     | '/storefronts/orders'
@@ -1611,6 +1634,7 @@ export interface FileRouteTypes {
     | '/admin/payments/satim'
     | '/admin/payments/stripe'
     | '/admin/payments/transactions'
+    | '/social/groups/$slug'
     | '/storefronts/$id/analytics'
     | '/storefronts/$id/edit'
     | '/storefronts/$id/events'
@@ -1740,6 +1764,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/calendar'
     | '/_authenticated/settings/prescription'
     | '/_authenticated/shop/manage'
+    | '/_authenticated/social/groups'
     | '/_authenticated/storefronts_/my-orders'
     | '/_authenticated/storefronts_/new'
     | '/_authenticated/storefronts_/orders'
@@ -1754,6 +1779,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/payments/satim'
     | '/_authenticated/admin/payments/stripe'
     | '/_authenticated/admin/payments/transactions'
+    | '/_authenticated/social/groups/$slug'
     | '/_authenticated/storefronts_/$id/analytics'
     | '/_authenticated/storefronts_/$id/edit'
     | '/_authenticated/storefronts_/$id/events'
@@ -2273,6 +2299,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStorefrontsMyOrdersRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/social/groups': {
+      id: '/_authenticated/social/groups'
+      path: '/groups'
+      fullPath: '/social/groups'
+      preLoaderRoute: typeof AuthenticatedSocialGroupsRouteImport
+      parentRoute: typeof AuthenticatedSocialRoute
+    }
     '/_authenticated/shop/manage': {
       id: '/_authenticated/shop/manage'
       path: '/shop/manage'
@@ -2735,6 +2768,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStorefrontsIdAnalyticsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/social/groups/$slug': {
+      id: '/_authenticated/social/groups/$slug'
+      path: '/$slug'
+      fullPath: '/social/groups/$slug'
+      preLoaderRoute: typeof AuthenticatedSocialGroupsSlugRouteImport
+      parentRoute: typeof AuthenticatedSocialGroupsRoute
+    }
     '/_authenticated/admin/payments/transactions': {
       id: '/_authenticated/admin/payments/transactions'
       path: '/transactions'
@@ -2844,6 +2884,31 @@ const AuthenticatedPatientRouteChildren: AuthenticatedPatientRouteChildren = {
 const AuthenticatedPatientRouteWithChildren =
   AuthenticatedPatientRoute._addFileChildren(AuthenticatedPatientRouteChildren)
 
+interface AuthenticatedSocialGroupsRouteChildren {
+  AuthenticatedSocialGroupsSlugRoute: typeof AuthenticatedSocialGroupsSlugRoute
+}
+
+const AuthenticatedSocialGroupsRouteChildren: AuthenticatedSocialGroupsRouteChildren =
+  {
+    AuthenticatedSocialGroupsSlugRoute: AuthenticatedSocialGroupsSlugRoute,
+  }
+
+const AuthenticatedSocialGroupsRouteWithChildren =
+  AuthenticatedSocialGroupsRoute._addFileChildren(
+    AuthenticatedSocialGroupsRouteChildren,
+  )
+
+interface AuthenticatedSocialRouteChildren {
+  AuthenticatedSocialGroupsRoute: typeof AuthenticatedSocialGroupsRouteWithChildren
+}
+
+const AuthenticatedSocialRouteChildren: AuthenticatedSocialRouteChildren = {
+  AuthenticatedSocialGroupsRoute: AuthenticatedSocialGroupsRouteWithChildren,
+}
+
+const AuthenticatedSocialRouteWithChildren =
+  AuthenticatedSocialRoute._addFileChildren(AuthenticatedSocialRouteChildren)
+
 interface AuthenticatedSuppliersRouteChildren {
   AuthenticatedSuppliersOrdersRoute: typeof AuthenticatedSuppliersOrdersRoute
 }
@@ -2909,7 +2974,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedPatientsRoute: typeof AuthenticatedPatientsRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedSecurityRoute: typeof AuthenticatedSecurityRoute
-  AuthenticatedSocialRoute: typeof AuthenticatedSocialRoute
+  AuthenticatedSocialRoute: typeof AuthenticatedSocialRouteWithChildren
   AuthenticatedStorefrontsRoute: typeof AuthenticatedStorefrontsRoute
   AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRouteWithChildren
   AuthenticatedSupportRoute: typeof AuthenticatedSupportRoute
@@ -2990,7 +3055,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedPatientsRoute: AuthenticatedPatientsRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedSecurityRoute: AuthenticatedSecurityRoute,
-  AuthenticatedSocialRoute: AuthenticatedSocialRoute,
+  AuthenticatedSocialRoute: AuthenticatedSocialRouteWithChildren,
   AuthenticatedStorefrontsRoute: AuthenticatedStorefrontsRoute,
   AuthenticatedSuppliersRoute: AuthenticatedSuppliersRouteWithChildren,
   AuthenticatedSupportRoute: AuthenticatedSupportRoute,
