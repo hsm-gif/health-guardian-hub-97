@@ -47,7 +47,7 @@ export function UserPosts({ userId, ar }: { userId: string; ar: boolean }) {
         .select("post_id")
         .in("post_id", postIds);
       if (error) throw error;
-      return new Set((data ?? []).map((r: { post_id: string }) => r.post_id));
+      return (data ?? []).map((r: { post_id: string }) => r.post_id);
     },
   });
 
