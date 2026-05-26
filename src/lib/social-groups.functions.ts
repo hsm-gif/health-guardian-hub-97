@@ -86,6 +86,30 @@ export const joinGroup = createServerFn({ method: "POST" })
         .from("social_group_join_requests")
         .insert({ group_id: g.id, user_id: userId, message: data.message ?? null });
       if (error && !error.message.includes("duplicate")) throw new Error(error.message);
+
+      // Notify all admins/moderators of the group
+      const { data: groupInfo } = await supabase
+        .from("social_groups")
+        .select("name, slug")
+        .eq("id", g.id)
+        .single();
+      const { data: mods } = await supabase
+        .from("social_group_members")
+        .select("user_id")
+        .eq("group_id", g.id)
+        .eq("status", "active")
+        .in("role", ["admin", "moderator"]);
+      if (mods && groupInfo) {
+        for (const m of mods) {
+          await supabase.rpc("notify_user", {
+            _user_id: m.user_id,
+            _kind: "group_join_request",
+            _title: "Nouvelle demande d'adhésion",
+            _body: `Un utilisateur souhaite rejoindre « ${groupInfo.name} »`,
+            _link: `/social/groups/${groupInfo.slug}?tab=requests`,
+          });
+        }
+      }
       return { joined: false, requested: true };
     }
   });
