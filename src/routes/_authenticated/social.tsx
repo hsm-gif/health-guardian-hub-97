@@ -490,7 +490,7 @@ function SocialFeedPage() {
         const showComments = openComments[post.id];
 
         return (
-          <Card key={post.id} className={cn(post.treated && "border-emerald-500/50")}>
+          <Card key={post.id} id={`post-${post.id}`} className={cn("scroll-mt-20", post.treated && "border-emerald-500/50")}>
             <CardContent className="space-y-3 p-4">
               <div className="flex items-start gap-3">
                 <Avatar className="h-10 w-10">
