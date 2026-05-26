@@ -12,7 +12,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
 import { I18nProvider } from "@/lib/i18n";
 import { OfflineBanner } from "@/components/OfflineBanner";
-import { BackAndHomeNav } from "@/components/BackAndHomeNav";
+
 
 
 import appCss from "../styles.css?url";
@@ -107,7 +107,6 @@ function RootComponent() {
         <AuthProvider>
           <OfflineBanner />
           <Outlet />
-          <BackAndHomeNav variant="floating" />
           <Toaster richColors position="top-center" />
         </AuthProvider>
       </I18nProvider>

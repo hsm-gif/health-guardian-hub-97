@@ -390,8 +390,7 @@ export function AppHeader() {
             <BrandWordmark size="sm" />
           </Link>
 
-          <BackAndHomeNav variant="compact" className="md:hidden" />
-          <BackAndHomeNav variant="inline" className="hidden md:flex" />
+          <BackAndHomeNav />
 
           {user && (
             <nav className="hidden flex-1 items-center justify-center gap-1 md:flex flex-wrap">

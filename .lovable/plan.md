@@ -1,67 +1,57 @@
-## Objectif
+## Analyse de la redondance constatée
 
-Garantir, sur toutes les pages de la plateforme (public ou connecté, tous rôles), un accès permanent à deux actions de navigation :
+Sur `/clinic/manage` (et en réalité sur toutes les pages authentifiées), on retrouve jusqu'à **3 boutons « Accueil »** et **2 boutons « Retour »** simultanément :
 
-1. **Retour** vers la page précédente
-2. **Accueil** (page d'accueil publique `/` si non connecté, sinon tableau de bord adapté au rôle)
+| # | Source | Où | Variante |
+|---|--------|-----|---------|
+| 1 | `BackAndHomeNav variant="inline"` dans `AppHeader.tsx` (ligne 394) | Header desktop, juste après le logo | Retour + Accueil |
+| 2 | Élément `navItems` « Accueil » → `/dashboard` dans `AppHeader.tsx` (ligne 164/176/193/201/245/252) | Barre de nav principale du header | Accueil |
+| 3 | `BackAndHomeNav variant="floating"` dans `__root.tsx` (ligne 110) | Pastille flottante bottom-right | Retour + Accueil |
+| 4 | `BackAndHomeNav variant="compact"` dans `AppHeader.tsx` (ligne 393) | Mobile, à côté du burger | Retour + Accueil (icônes) |
+| 5 | Pages individuelles (`blog.index.tsx`, `blog.$slug.tsx`, `admin.blog.tsx`) appellent encore `BackAndHomeNav variant="inline"` | En haut du contenu | Retour + Accueil |
 
-Aujourd'hui, seul un bouton flottant "Profil/Accueil" existe (`HomeOrProfileLink`) — il n'y a pas d'action "Retour" cohérente, et la cible "Accueil" pour un utilisateur connecté est `/profile` au lieu du dashboard de son rôle.
+Résultat : sur desktop l'utilisateur voit Accueil/Retour 3 fois ; sur mobile 2 fois + le tab bar du bas qui contient déjà « Accueil ».
 
-## Approche
+## Règle cible (logique unique)
 
-### 1. Nouveau composant `BackAndHomeNav`
+Un seul point pour « Retour » et un seul pour « Accueil », par contexte :
 
-`src/components/BackAndHomeNav.tsx` — remplace `HomeOrProfileLink` pour la navigation transversale. Deux variantes :
+- **Header (desktop & mobile)** : un seul bouton « Retour » discret à gauche après le logo. Pas de bouton « Accueil » dédié — l'icône Home reste accessible via le logo (toujours → `/`) et via l'item de menu « Accueil/Dashboard » du rôle quand il est pertinent.
+- **Pastille flottante** : supprimée. Elle fait doublon avec le header et chevauche le `BottomTabBar` mobile.
+- **BottomTabBar mobile** : conserve l'onglet « Accueil » du rôle (c'est le pattern natif mobile).
+- **Pages individuelles** : retirer tous les `BackAndHomeNav` posés à la main — le header s'en charge.
+- **Item « Accueil » du `navItems`** : conservé tel quel (c'est la nav principale par rôle, ce n'est pas un doublon du bouton Retour).
 
-- **`floating`** : pilule flottante en bas (RTL/LTR aware) avec deux boutons côte à côte : ← Retour | ⌂ Accueil
-- **`inline`** : deux petits `Button ghost` utilisables dans le header desktop
+## Modifications
 
-Comportement :
+### 1. `src/components/BackAndHomeNav.tsx`
+- Garder seulement la variante `compact` (= un bouton « Retour » + rien d'autre) et la renommer mentalement en « back-only ». Supprimer `floating` et `inline` (ou les laisser exporter mais ne plus les utiliser).
+- Le composant n'affiche plus le bouton Home — le logo de l'app sert d'ancre Accueil universelle.
+- Masquer le bouton Retour sur les pages racine (`/`, dashboards de rôle) où il n'y a nulle part où revenir.
 
-- **Bouton Retour** :
-  - Si `window.history.length > 1` ET la dernière entrée appartient à l'app → `router.history.back()`
-  - Sinon → fallback vers la "home cible" (voir ci-dessous)
-  - Désactivé visuellement quand on est déjà à la home cible
-- **Bouton Accueil** :
-  - Non connecté → `/`
-  - `isPlatformAdmin` → `/admin`
-  - `isClinicAdmin` ou `isDoctor` → `/dashboard`
-  - `isPatient` → `/patient`
-  - `isLab` → `/lab`
-  - `isSupplier` → `/shop`
-  - Sinon connecté → `/profile`
+### 2. `src/routes/__root.tsx`
+- Supprimer `<BackAndHomeNav variant="floating" />` et son import.
 
-### 2. Affichage / masquage
+### 3. `src/components/AppHeader.tsx`
+- Remplacer les deux lignes (`compact` md:hidden + `inline` hidden md:flex`) par **un seul** `<BackAndHomeNav />` (back-only), affiché sur toutes tailles, placé juste après le logo.
+- Garder le `Link` du logo `BrandWordmark` → `/` comme ancre Accueil implicite.
+- L'item « Accueil » des `navItems` (par rôle) reste — c'est de la navigation, pas un bouton retour.
 
-Pilule flottante masquée uniquement sur :
-- routes d'authentification (`/login`, `/signup`, `/forgot-password`, `/reset-password`, `/mfa-challenge`, `/verify-prescription/*`)
-- la home cible elle-même (évite un bouton "Accueil" sur la page d'accueil)
-- les écrans plein-écran de téléconsultation (`/teleconsultation/$id`) pour ne pas gêner la vidéo
+### 4. Pages qui appellent encore `BackAndHomeNav` manuellement
+Retirer ces appels (le header s'en charge) :
+- `src/routes/blog.index.tsx`
+- `src/routes/blog.$slug.tsx`
+- `src/routes/_authenticated/admin.blog.tsx` (à vérifier)
 
-Visible partout ailleurs, y compris pages publiques (`/pricing`, `/about`, `/blog/*`, `/p/*`, `/shop/*`, etc.) et pages authentifiées.
+## Résultat attendu sur `/clinic/manage`
 
-### 3. Intégration
+- 1 seul bouton « Retour » (header, à gauche).
+- 1 logo MediLink (clic → `/`).
+- 1 item de nav « Accueil » dans la barre de navigation par rôle (→ `/dashboard`).
+- 0 pastille flottante, 0 bouton dupliqué en bas-droite, 0 bouton dans le contenu.
 
-- `src/routes/__root.tsx` : remplacer `<HomeOrProfileLink variant="floating" />` par `<BackAndHomeNav variant="floating" />`
-- `src/components/AppHeader.tsx` : remplacer le `<HomeOrProfileLink variant="inline" />` du header desktop par `<BackAndHomeNav variant="inline" />`, et ajouter une version compacte (icônes seules) dans la barre mobile à côté du menu burger pour que le retour reste accessible sans ouvrir le drawer
-- L'ancien `HomeOrProfileLink.tsx` est supprimé (plus utilisé)
+Soit **3 éléments distincts ayant chacun un rôle différent** au lieu de 3 boutons identiques.
 
-### 4. Détails UX
+## Hors-scope (audit complet)
 
-- Respect RTL : la pilule flottante est en `bottom-4 end-4`, icônes inversées (← devient → en RTL)
-- Marges : `bottom-20` sur mobile pour ne pas chevaucher la `BottomTabBar` du header
-- `aria-label` traduits (FR par défaut, en accord avec l'i18n existant du header)
-- `no-print` pour ne pas apparaître dans les exports PDF
-- `tabIndex` et focus visible pour l'accessibilité clavier
-
-## Hors périmètre
-
-- Pas de refonte de la barre de navigation existante ni de la `BottomTabBar`
-- Pas de modification des routes ou de la logique métier
-- Pas d'historique de navigation persisté (on s'appuie sur l'historique navigateur natif via TanStack Router)
-
-## Fichiers touchés
-
-- **créé** : `src/components/BackAndHomeNav.tsx`
-- **édité** : `src/routes/__root.tsx`, `src/components/AppHeader.tsx`
-- **supprimé** : `src/components/HomeOrProfileLink.tsx`
+L'audit exhaustif bouton-par-bouton sur toutes les ~80 routes prendrait beaucoup de temps. Cette refonte élimine déjà la source principale de redondance (les 3 composants de navigation globaux). Si vous voulez ensuite un audit page-par-page (ex. doublons « Enregistrer », « Annuler », CTAs multiples sur dashboards), je peux le faire en tâche dédiée après cette première passe.
