@@ -64,7 +64,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCompare } from "@/hooks/use-compare";
 import { BrandWordmark } from "@/components/andalusia/PlatformLogo";
-import { HomeOrProfileLink } from "@/components/HomeOrProfileLink";
+import { BackAndHomeNav } from "@/components/BackAndHomeNav";
 
 type NavItem = { to: string; label: string; icon: LucideIcon };
 
@@ -390,7 +390,8 @@ export function AppHeader() {
             <BrandWordmark size="sm" />
           </Link>
 
-          <HomeOrProfileLink variant="inline" className="hidden md:inline-flex" />
+          <BackAndHomeNav variant="compact" className="md:hidden" />
+          <BackAndHomeNav variant="inline" className="hidden md:flex" />
 
           {user && (
             <nav className="hidden flex-1 items-center justify-center gap-1 md:flex flex-wrap">

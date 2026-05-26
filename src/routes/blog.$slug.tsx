@@ -21,7 +21,7 @@ import { SharePost } from "@/components/blog/SharePost";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { BlogSidebar } from "@/components/blog/BlogSidebar";
 import { BlogAdBlock } from "@/components/blog/BlogAdBlock";
-import { HomeOrProfileLink } from "@/components/HomeOrProfileLink";
+import { BackAndHomeNav } from "@/components/BackAndHomeNav";
 import { useMemo } from "react";
 
 const BASE_URL = "https://health-guardian-hub-97.lovable.app";
@@ -178,7 +178,7 @@ function BlogPostPage() {
             <span>›</span>
             <span className="line-clamp-1 text-foreground">{post.title}</span>
           </nav>
-          <HomeOrProfileLink variant="inline" className="h-7 px-2 text-xs" />
+          <BackAndHomeNav variant="inline" className="h-7" />
         </div>
       </div>
 

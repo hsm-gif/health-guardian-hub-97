@@ -1,54 +1,67 @@
-
 ## Objectif
 
-1. Autoriser les **fournisseurs** (`supplier`) à rédiger des articles de blog (en plus des médecins et admins).
-2. Ajouter dans l'éditeur la possibilité de **générer un article complet et une image de couverture par IA**, accessible aux médecins, fournisseurs et admins.
-3. Afficher à chaque utilisateur un **compteur de tokens / images** mensuel, plafonné selon son abonnement. L'infra existe déjà : `ai_usage_counters`, `ai_usage_logs`, `subscription_plans.text_tokens_monthly / image_count_monthly`, et `src/lib/ai-quota.ts` (`assertQuota` + `recordUsage`).
+Garantir, sur toutes les pages de la plateforme (public ou connecté, tous rôles), un accès permanent à deux actions de navigation :
 
-## 1. Base de données (migration)
+1. **Retour** vers la page précédente
+2. **Accueil** (page d'accueil publique `/` si non connecté, sinon tableau de bord adapté au rôle)
 
-- Mettre à jour la politique RLS `blog_posts_doctor_own` → la renommer `blog_posts_author_own` et autoriser `doctor`, `supplier`, `platform_admin` en `USING` + `WITH CHECK`.
-- `author_role` est un `text` libre → aucune contrainte CHECK à modifier, on y écrira `'supplier'` quand l'auteur est fournisseur.
-- Créer (si absent) un bucket Storage public `blog-covers` + policies (lecture publique, écriture authentifiée dans son propre dossier `{user_id}/...`) pour stocker les images générées par IA.
+Aujourd'hui, seul un bouton flottant "Profil/Accueil" existe (`HomeOrProfileLink`) — il n'y a pas d'action "Retour" cohérente, et la cible "Accueil" pour un utilisateur connecté est `/profile` au lieu du dashboard de son rôle.
 
-## 2. Server functions (TanStack `createServerFn`)
+## Approche
 
-**`src/lib/blog.functions.ts`** (modifié) :
-- `upsertPost` : ajouter `supplier` à la liste des rôles autorisés, et écrire `author_role = 'supplier'` quand c'est le cas.
+### 1. Nouveau composant `BackAndHomeNav`
 
-**`src/lib/blog-ai.functions.ts`** (créé) :
-- `generateBlogArticle({ topic, language: 'fr' | 'ar', tone, length })`
-  - `requireSupabaseAuth` → vérifie le rôle (doctor/supplier/admin) → `assertQuota({ tokens: estimate })` → `generateText` via Lovable AI Gateway, modèle par défaut `google/gemini-3-flash-preview`, avec `Output.object` schéma Zod `{ title, slug, excerpt, content_md, tags[], seo_title, seo_description }` → `recordUsage({ feature: 'blog_article', tokens_in, tokens_out })`.
-  - Retourne le brouillon que l'éditeur pré‑remplit.
-- `generateBlogImage({ prompt, postSlug? })`
-  - `assertQuota({ images: 1 })` → appel `https://ai.gateway.lovable.dev/v1/chat/completions` avec `google/gemini-3.1-flash-image-preview` et `modalities: ["image","text"]`, on lit le data‑URL renvoyé dans le delta, on l'upload via `supabaseAdmin.storage.from('blog-covers').upload(...)` → `recordUsage({ feature: 'blog_image', image_count: 1 })`.
-  - Retourne `{ url, alt }` à coller dans `cover_url` / `cover_alt`.
-- `getMyAiUsage()` (GET, auth) : retourne `{ plan_code, plan_name, text_tokens_used, text_tokens_monthly, image_count_used, image_count_monthly, period_end }` pour le widget compteur.
+`src/components/BackAndHomeNav.tsx` — remplace `HomeOrProfileLink` pour la navigation transversale. Deux variantes :
 
-Erreurs `QuotaExceededError` : renvoyées avec un message clair, affichées en toast côté UI avec lien `/pricing`.
+- **`floating`** : pilule flottante en bas (RTL/LTR aware) avec deux boutons côte à côte : ← Retour | ⌂ Accueil
+- **`inline`** : deux petits `Button ghost` utilisables dans le header desktop
 
-## 3. UI
+Comportement :
 
-- **Gate de la page éditeur** (`src/routes/_authenticated/admin.blog.tsx`) : autoriser `isPlatformAdmin || isDoctor || isSupplier` (les non‑admins voient seulement leurs articles via `listMyPosts`, déjà en place).
-- **Lien de navigation** : ajouter "Mon blog" dans la sidebar / menu utilisateur, visible si l'utilisateur peut être auteur.
-- **Éditeur** (`admin.blog.tsx`) :
-  - Bouton **"Générer avec l'IA"** → ouvre `AiArticleDialog` (sujet, langue FR/AR, ton, longueur) → appelle `generateBlogArticle` → remplit titre, slug, excerpt, contenu, tags, SEO.
-  - Bouton **"Générer la couverture IA"** à côté du champ `cover_url` → appelle `generateBlogImage` avec un prompt pré‑rempli depuis le titre.
-- **Widget compteur** (`src/components/AiUsageWidget.tsx`) :
-  - Deux barres de progression : tokens texte (used / monthly) et images (used / monthly), période, code du plan, lien "Mettre à niveau".
-  - Inséré en haut de l'éditeur blog et sur `/_authenticated/profile.tsx`.
+- **Bouton Retour** :
+  - Si `window.history.length > 1` ET la dernière entrée appartient à l'app → `router.history.back()`
+  - Sinon → fallback vers la "home cible" (voir ci-dessous)
+  - Désactivé visuellement quand on est déjà à la home cible
+- **Bouton Accueil** :
+  - Non connecté → `/`
+  - `isPlatformAdmin` → `/admin`
+  - `isClinicAdmin` ou `isDoctor` → `/dashboard`
+  - `isPatient` → `/patient`
+  - `isLab` → `/lab`
+  - `isSupplier` → `/shop`
+  - Sinon connecté → `/profile`
 
-## 4. Vérification
+### 2. Affichage / masquage
 
-- `psql` pour vérifier la RLS mise à jour.
-- Connecté en tant que supplier : ouvrir `/admin/blog`, générer un article + une couverture, sauvegarder en brouillon puis publier.
-- Vérifier que le widget compteur reflète l'usage immédiatement.
+Pilule flottante masquée uniquement sur :
+- routes d'authentification (`/login`, `/signup`, `/forgot-password`, `/reset-password`, `/mfa-challenge`, `/verify-prescription/*`)
+- la home cible elle-même (évite un bouton "Accueil" sur la page d'accueil)
+- les écrans plein-écran de téléconsultation (`/teleconsultation/$id`) pour ne pas gêner la vidéo
+
+Visible partout ailleurs, y compris pages publiques (`/pricing`, `/about`, `/blog/*`, `/p/*`, `/shop/*`, etc.) et pages authentifiées.
+
+### 3. Intégration
+
+- `src/routes/__root.tsx` : remplacer `<HomeOrProfileLink variant="floating" />` par `<BackAndHomeNav variant="floating" />`
+- `src/components/AppHeader.tsx` : remplacer le `<HomeOrProfileLink variant="inline" />` du header desktop par `<BackAndHomeNav variant="inline" />`, et ajouter une version compacte (icônes seules) dans la barre mobile à côté du menu burger pour que le retour reste accessible sans ouvrir le drawer
+- L'ancien `HomeOrProfileLink.tsx` est supprimé (plus utilisé)
+
+### 4. Détails UX
+
+- Respect RTL : la pilule flottante est en `bottom-4 end-4`, icônes inversées (← devient → en RTL)
+- Marges : `bottom-20` sur mobile pour ne pas chevaucher la `BottomTabBar` du header
+- `aria-label` traduits (FR par défaut, en accord avec l'i18n existant du header)
+- `no-print` pour ne pas apparaître dans les exports PDF
+- `tabIndex` et focus visible pour l'accessibilité clavier
+
+## Hors périmètre
+
+- Pas de refonte de la barre de navigation existante ni de la `BottomTabBar`
+- Pas de modification des routes ou de la logique métier
+- Pas d'historique de navigation persisté (on s'appuie sur l'historique navigateur natif via TanStack Router)
 
 ## Fichiers touchés
 
-- Migration : RLS `blog_posts`, bucket `blog-covers`.
-- `src/lib/blog.functions.ts` (modifié), `src/lib/blog-ai.functions.ts` (créé).
-- `src/components/AiUsageWidget.tsx` (créé), `src/components/blog/AiArticleDialog.tsx` (créé).
-- `src/routes/_authenticated/admin.blog.tsx` (gate + boutons IA + widget).
-- `src/routes/_authenticated/profile.tsx` (widget).
-- `src/components/AppHeader.tsx` ou sidebar (lien "Mon blog" pour suppliers/doctors).
+- **créé** : `src/components/BackAndHomeNav.tsx`
+- **édité** : `src/routes/__root.tsx`, `src/components/AppHeader.tsx`
+- **supprimé** : `src/components/HomeOrProfileLink.tsx`
