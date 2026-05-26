@@ -17,16 +17,8 @@ const HIDDEN_PREFIXES = [
   "/teleconsultation/",
 ];
 
-// Routes considered "root" per role — no Back button needed there
-const ROOT_PATHS = new Set<string>([
-  "/",
-  "/admin",
-  "/dashboard",
-  "/patient",
-  "/lab",
-  "/shop",
-  "/profile",
-]);
+// Root path per role — used as fallback when there's no history to go back to.
+
 
 function useHomeFallback(): string {
   const { user, isPlatformAdmin, isClinicAdmin, isDoctor, isPatient, isLab, isSupplier } =
@@ -58,7 +50,7 @@ export function BackAndHomeNav({ className = "" }: { className?: string }) {
   const labelBack = isRtl ? "رجوع" : "Retour";
 
   if (HIDDEN_PREFIXES.some((p) => path.startsWith(p))) return null;
-  if (ROOT_PATHS.has(path)) return null;
+
 
   const handleBack = () => {
     const canGoBack = typeof window !== "undefined" && window.history.length > 1;
