@@ -1,0 +1,287 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+function slugify(name: string): string {
+  return name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60) || "group";
+}
+
+const createSchema = z.object({
+  name: z.string().trim().min(3).max(80),
+  description: z.string().trim().max(500).optional().nullable(),
+  privacy: z.enum(["public", "private", "secret"]),
+  avatar_url: z.string().url().optional().nullable(),
+  cover_url: z.string().url().optional().nullable(),
+});
+
+export const createGroup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => createSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const base = slugify(data.name);
+    let slug = base;
+    for (let i = 0; i < 6; i++) {
+      const { data: existing } = await supabase
+        .from("social_groups")
+        .select("id")
+        .eq("slug", slug)
+        .maybeSingle();
+      if (!existing) break;
+      slug = `${base}-${Math.random().toString(36).slice(2, 6)}`;
+    }
+    const { data: group, error } = await supabase
+      .from("social_groups")
+      .insert({
+        name: data.name,
+        slug,
+        description: data.description ?? null,
+        privacy: data.privacy,
+        avatar_url: data.avatar_url ?? null,
+        cover_url: data.cover_url ?? null,
+        created_by: userId,
+      })
+      .select("id, slug")
+      .single();
+    if (error) throw new Error(error.message);
+    return group;
+  });
+
+export const joinGroup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({ group_id: z.string().uuid(), message: z.string().max(300).optional() }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: g, error: gErr } = await supabase
+      .from("social_groups")
+      .select("id, privacy")
+      .eq("id", data.group_id)
+      .single();
+    if (gErr || !g) throw new Error("Groupe introuvable");
+
+    const { data: banned } = await supabase
+      .from("social_group_members")
+      .select("status")
+      .eq("group_id", g.id)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (banned?.status === "banned") throw new Error("Vous êtes banni de ce groupe");
+
+    if (g.privacy === "public") {
+      const { error } = await supabase
+        .from("social_group_members")
+        .insert({ group_id: g.id, user_id: userId, role: "member", status: "active" });
+      if (error && !error.message.includes("duplicate")) throw new Error(error.message);
+      return { joined: true };
+    } else {
+      const { error } = await supabase
+        .from("social_group_join_requests")
+        .insert({ group_id: g.id, user_id: userId, message: data.message ?? null });
+      if (error && !error.message.includes("duplicate")) throw new Error(error.message);
+      return { joined: false, requested: true };
+    }
+  });
+
+export const leaveGroup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ group_id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: me } = await supabase
+      .from("social_group_members")
+      .select("role")
+      .eq("group_id", data.group_id)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (me?.role === "admin") {
+      const { count } = await supabase
+        .from("social_group_members")
+        .select("user_id", { count: "exact", head: true })
+        .eq("group_id", data.group_id)
+        .eq("role", "admin")
+        .eq("status", "active");
+      if ((count ?? 0) <= 1) {
+        throw new Error("Impossible de quitter : vous êtes le dernier administrateur. Promouvez d'abord un autre membre.");
+      }
+    }
+    const { error } = await supabase
+      .from("social_group_members")
+      .delete()
+      .eq("group_id", data.group_id)
+      .eq("user_id", userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const setMemberRole = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({
+      group_id: z.string().uuid(),
+      user_id: z.string().uuid(),
+      role: z.enum(["admin", "moderator", "member"]),
+    }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    // Last-admin protection
+    if (data.role !== "admin") {
+      const { data: target } = await supabase
+        .from("social_group_members")
+        .select("role")
+        .eq("group_id", data.group_id)
+        .eq("user_id", data.user_id)
+        .maybeSingle();
+      if (target?.role === "admin") {
+        const { count } = await supabase
+          .from("social_group_members")
+          .select("user_id", { count: "exact", head: true })
+          .eq("group_id", data.group_id)
+          .eq("role", "admin")
+          .eq("status", "active");
+        if ((count ?? 0) <= 1) throw new Error("Impossible de rétrograder le dernier administrateur.");
+      }
+    }
+    const { error } = await supabase
+      .from("social_group_members")
+      .update({ role: data.role })
+      .eq("group_id", data.group_id)
+      .eq("user_id", data.user_id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const removeMember = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({
+      group_id: z.string().uuid(),
+      user_id: z.string().uuid(),
+      ban: z.boolean().optional(),
+    }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: target } = await supabase
+      .from("social_group_members")
+      .select("role")
+      .eq("group_id", data.group_id)
+      .eq("user_id", data.user_id)
+      .maybeSingle();
+    if (target?.role === "admin") {
+      const { count } = await supabase
+        .from("social_group_members")
+        .select("user_id", { count: "exact", head: true })
+        .eq("group_id", data.group_id)
+        .eq("role", "admin")
+        .eq("status", "active");
+      if ((count ?? 0) <= 1) throw new Error("Impossible de retirer le dernier administrateur.");
+    }
+    if (data.ban) {
+      const { error } = await supabase
+        .from("social_group_members")
+        .update({ status: "banned", role: "member" })
+        .eq("group_id", data.group_id)
+        .eq("user_id", data.user_id);
+      if (error) throw new Error(error.message);
+    } else {
+      const { error } = await supabase
+        .from("social_group_members")
+        .delete()
+        .eq("group_id", data.group_id)
+        .eq("user_id", data.user_id);
+      if (error) throw new Error(error.message);
+    }
+    return { ok: true };
+  });
+
+export const processJoinRequest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({
+      request_id: z.string().uuid(),
+      decision: z.enum(["approve", "reject"]),
+    }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: req, error: rErr } = await supabase
+      .from("social_group_join_requests")
+      .select("id, group_id, user_id")
+      .eq("id", data.request_id)
+      .single();
+    if (rErr || !req) throw new Error("Demande introuvable");
+    if (data.decision === "approve") {
+      const { error } = await supabase
+        .from("social_group_members")
+        .upsert(
+          { group_id: req.group_id, user_id: req.user_id, role: "member", status: "active" },
+          { onConflict: "group_id,user_id" },
+        );
+      if (error) throw new Error(error.message);
+    }
+    await supabase.from("social_group_join_requests").delete().eq("id", req.id);
+    return { ok: true };
+  });
+
+export const updateGroup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({
+      group_id: z.string().uuid(),
+      name: z.string().trim().min(3).max(80).optional(),
+      description: z.string().trim().max(500).nullable().optional(),
+      privacy: z.enum(["public", "private", "secret"]).optional(),
+      avatar_url: z.string().url().nullable().optional(),
+      cover_url: z.string().url().nullable().optional(),
+    }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { group_id, ...patch } = data;
+    const { error } = await supabase.from("social_groups").update(patch).eq("id", group_id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const createGroupPost = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({
+      group_id: z.string().uuid(),
+      content: z.string().trim().min(1).max(1000),
+      image_url: z.string().url().nullable().optional(),
+    }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: post, error } = await supabase
+      .from("social_posts")
+      .insert({
+        author_id: userId,
+        content: data.content,
+        audience: "public",
+        is_anonymous: false,
+        sick_severity: 0,
+        image_url: data.image_url ?? null,
+      })
+      .select("id")
+      .single();
+    if (error || !post) throw new Error(error?.message ?? "Échec création");
+    const { error: linkErr } = await supabase
+      .from("social_group_posts")
+      .insert({ post_id: post.id, group_id: data.group_id });
+    if (linkErr) {
+      await supabase.from("social_posts").delete().eq("id", post.id);
+      throw new Error(linkErr.message);
+    }
+    return { id: post.id };
+  });
