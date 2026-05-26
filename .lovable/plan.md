@@ -1,57 +1,86 @@
-## Analyse de la redondance constatée
+## Objectif
 
-Sur `/clinic/manage` (et en réalité sur toutes les pages authentifiées), on retrouve jusqu'à **3 boutons « Accueil »** et **2 boutons « Retour »** simultanément :
+Ajouter dans `/social` un système de **groupes** inspiré de Facebook : tout utilisateur peut créer un groupe, devient automatiquement **admin**, et peut gérer ses membres, modérer les publications et nommer d'autres admins/modérateurs.
 
-| # | Source | Où | Variante |
-|---|--------|-----|---------|
-| 1 | `BackAndHomeNav variant="inline"` dans `AppHeader.tsx` (ligne 394) | Header desktop, juste après le logo | Retour + Accueil |
-| 2 | Élément `navItems` « Accueil » → `/dashboard` dans `AppHeader.tsx` (ligne 164/176/193/201/245/252) | Barre de nav principale du header | Accueil |
-| 3 | `BackAndHomeNav variant="floating"` dans `__root.tsx` (ligne 110) | Pastille flottante bottom-right | Retour + Accueil |
-| 4 | `BackAndHomeNav variant="compact"` dans `AppHeader.tsx` (ligne 393) | Mobile, à côté du burger | Retour + Accueil (icônes) |
-| 5 | Pages individuelles (`blog.index.tsx`, `blog.$slug.tsx`, `admin.blog.tsx`) appellent encore `BackAndHomeNav variant="inline"` | En haut du contenu | Retour + Accueil |
+## Modèle de données (migration)
 
-Résultat : sur desktop l'utilisateur voit Accueil/Retour 3 fois ; sur mobile 2 fois + le tab bar du bas qui contient déjà « Accueil ».
+Trois nouvelles tables + enum :
 
-## Règle cible (logique unique)
+- `group_role` enum : `admin`, `moderator`, `member`
+- `group_privacy` enum : `public` (visible + posts visibles à tous), `private` (visible mais contenu réservé aux membres), `secret` (invisible sauf invitation)
+- `group_membership_status` enum : `pending`, `active`, `banned`
 
-Un seul point pour « Retour » et un seul pour « Accueil », par contexte :
+**`social_groups`** : `name`, `slug` (unique), `description`, `cover_url`, `avatar_url`, `privacy`, `created_by`, `members_count`
+**`social_group_members`** : `group_id`, `user_id`, `role`, `status`, `joined_at` ; PK composite (group_id, user_id)
+**`social_group_posts`** : table de liaison `post_id` ↔ `group_id` (un post peut appartenir à un groupe ; on garde `social_posts` intact)
+**`social_group_join_requests`** : `group_id`, `user_id`, `message`, `created_at` (pour groupes privés)
 
-- **Header (desktop & mobile)** : un seul bouton « Retour » discret à gauche après le logo. Pas de bouton « Accueil » dédié — l'icône Home reste accessible via le logo (toujours → `/`) et via l'item de menu « Accueil/Dashboard » du rôle quand il est pertinent.
-- **Pastille flottante** : supprimée. Elle fait doublon avec le header et chevauche le `BottomTabBar` mobile.
-- **BottomTabBar mobile** : conserve l'onglet « Accueil » du rôle (c'est le pattern natif mobile).
-- **Pages individuelles** : retirer tous les `BackAndHomeNav` posés à la main — le header s'en charge.
-- **Item « Accueil » du `navItems`** : conservé tel quel (c'est la nav principale par rôle, ce n'est pas un doublon du bouton Retour).
+Trigger : à la création d'un groupe, insérer automatiquement le créateur comme `admin` / `active` ; trigger de comptage `members_count`.
 
-## Modifications
+## Sécurité (RLS) — fonctions security definer
 
-### 1. `src/components/BackAndHomeNav.tsx`
-- Garder seulement la variante `compact` (= un bouton « Retour » + rien d'autre) et la renommer mentalement en « back-only ». Supprimer `floating` et `inline` (ou les laisser exporter mais ne plus les utiliser).
-- Le composant n'affiche plus le bouton Home — le logo de l'app sert d'ancre Accueil universelle.
-- Masquer le bouton Retour sur les pages racine (`/`, dashboards de rôle) où il n'y a nulle part où revenir.
+- `public.is_group_member(_group_id uuid, _user_id uuid) returns boolean`
+- `public.has_group_role(_group_id uuid, _user_id uuid, _role group_role) returns boolean`
+- `public.is_group_admin_or_mod(_group_id uuid, _user_id uuid) returns boolean`
 
-### 2. `src/routes/__root.tsx`
-- Supprimer `<BackAndHomeNav variant="floating" />` et son import.
+Policies clés :
+- **Lecture groupe** : `public`/`private` visibles à tous ; `secret` uniquement aux membres.
+- **Lecture posts de groupe** : `public` → tous ; `private`/`secret` → membres actifs uniquement.
+- **Création de groupe** : tout authentifié (`auth.uid() = created_by`).
+- **Édition/suppression groupe** : `has_group_role(..., 'admin')`.
+- **Postage dans le groupe** : membre actif uniquement.
+- **Suppression d'un post du groupe / modération** : auteur du post OU `is_group_admin_or_mod`.
+- **Promouvoir/rétrograder/exclure membre** : `admin` uniquement.
+- **Approuver demande d'adhésion** : `admin` ou `moderator`.
 
-### 3. `src/components/AppHeader.tsx`
-- Remplacer les deux lignes (`compact` md:hidden + `inline` hidden md:flex`) par **un seul** `<BackAndHomeNav />` (back-only), affiché sur toutes tailles, placé juste après le logo.
-- Garder le `Link` du logo `BrandWordmark` → `/` comme ancre Accueil implicite.
-- L'item « Accueil » des `navItems` (par rôle) reste — c'est de la navigation, pas un bouton retour.
+## Server functions (`src/lib/social-groups.functions.ts`)
 
-### 4. Pages qui appellent encore `BackAndHomeNav` manuellement
-Retirer ces appels (le header s'en charge) :
-- `src/routes/blog.index.tsx`
-- `src/routes/blog.$slug.tsx`
-- `src/routes/_authenticated/admin.blog.tsx` (à vérifier)
+Opérations sensibles passent par `createServerFn` + `requireSupabaseAuth` :
+- `createGroup({ name, description, privacy, avatar_url?, cover_url? })`
+- `joinGroup({ group_id, message? })` — direct si `public`, sinon crée une demande
+- `leaveGroup({ group_id })` (refusé si seul admin restant)
+- `approveJoinRequest({ request_id, decision: "approve" | "reject" })`
+- `setMemberRole({ group_id, user_id, role })` (admin seulement)
+- `removeMember({ group_id, user_id })` (admin/mod, pas un autre admin)
+- `updateGroup({ group_id, ... })`
+- `deleteGroupPost({ post_id })` — vérifie modération
 
-## Résultat attendu sur `/clinic/manage`
+Lectures simples (listes de groupes, membres, feed) restent en client Supabase + RLS.
 
-- 1 seul bouton « Retour » (header, à gauche).
-- 1 logo MediLink (clic → `/`).
-- 1 item de nav « Accueil » dans la barre de navigation par rôle (→ `/dashboard`).
-- 0 pastille flottante, 0 bouton dupliqué en bas-droite, 0 bouton dans le contenu.
+## UI
 
-Soit **3 éléments distincts ayant chacun un rôle différent** au lieu de 3 boutons identiques.
+### 1. Nouvel onglet « Groupes » dans `/social`
+Sidebar gauche ajoute un lien **Groupes** + section "Mes groupes" (3-5 derniers avec avatar).
 
-## Hors-scope (audit complet)
+### 2. Nouvelles routes
+- `src/routes/_authenticated/social.groups.tsx` — découverte : recherche, "Groupes suggérés", "Mes groupes", bouton **+ Créer un groupe** (dialog).
+- `src/routes/_authenticated/social.groups_.$slug.tsx` — page d'un groupe à la Facebook :
+  - Bandeau couverture + avatar + nom + privacy badge + bouton **Rejoindre / Demander à rejoindre / Quitter / Inviter**.
+  - Onglets : **Discussion** (feed du groupe + composer si membre), **À propos**, **Membres**, **Demandes** (admin/mod), **Paramètres** (admin).
+  - Composer réutilise la logique de `social.tsx` mais cible `group_id`.
 
-L'audit exhaustif bouton-par-bouton sur toutes les ~80 routes prendrait beaucoup de temps. Cette refonte élimine déjà la source principale de redondance (les 3 composants de navigation globaux). Si vous voulez ensuite un audit page-par-page (ex. doublons « Enregistrer », « Annuler », CTAs multiples sur dashboards), je peux le faire en tâche dédiée après cette première passe.
+### 3. Composants
+- `src/components/social/CreateGroupDialog.tsx`
+- `src/components/social/GroupCard.tsx` (preview pour la découverte)
+- `src/components/social/GroupMemberRow.tsx` (avec menu : promouvoir admin/modérateur, rétrograder, exclure)
+- `src/components/social/JoinRequestRow.tsx`
+- `src/components/social/GroupSettingsForm.tsx`
+
+### 4. Modifications de `social.tsx`
+- Le feed principal reste celui de la timeline globale.
+- Ajout dans la sidebar de la section "Mes groupes" et lien vers `/social/groups`.
+- Aucune régression sur les posts existants (le `group_id` est nullable).
+
+## Validations & garde-fous
+
+- Zod côté serveur : `name` 3–80, `description` ≤ 500, `slug` auto-généré et unique (suffixe numérique si collision).
+- Impossible de retirer le dernier admin d'un groupe.
+- Upload couverture/avatar : bucket `social-media` existant, sous-dossier `groups/{group_id}/`.
+- Un utilisateur banni ne peut plus redemander d'adhésion (vérifié côté serverFn).
+
+## Hors-scope (itérations futures)
+
+- Notifications push pour invitations/approbations
+- Règles de groupe affichées avant publication
+- Événements / sondages dans un groupe
+- Recherche full-text avancée
