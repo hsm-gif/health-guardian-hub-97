@@ -387,6 +387,18 @@ function SocialFeedPage() {
               {lang === "ar" ? "صورة" : "Image"}
             </Button>
 
+            {canPoll && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setPollOpen(true)}
+              >
+                <BarChart3 className="h-4 w-4" />
+                Sondage
+              </Button>
+            )}
+
             <Select value={audience} onValueChange={(v) => setAudience(v as Audience)}>
               <SelectTrigger className="h-8 w-auto gap-1 border-dashed text-xs">
                 <SelectValue />
