@@ -71,6 +71,7 @@ import { Route as AuthenticatedSuppliersOrdersRouteImport } from './routes/_auth
 import { Route as AuthenticatedStorefrontsOrdersRouteImport } from './routes/_authenticated/storefronts_.orders'
 import { Route as AuthenticatedStorefrontsNewRouteImport } from './routes/_authenticated/storefronts_.new'
 import { Route as AuthenticatedStorefrontsMyOrdersRouteImport } from './routes/_authenticated/storefronts_.my-orders'
+import { Route as AuthenticatedSocialGroupsRouteImport } from './routes/_authenticated/social.groups'
 import { Route as AuthenticatedShopManageRouteImport } from './routes/_authenticated/shop.manage'
 import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/_authenticated/settings.prescription'
 import { Route as AuthenticatedSettingsCalendarRouteImport } from './routes/_authenticated/settings.calendar'
@@ -470,6 +471,12 @@ const AuthenticatedStorefrontsMyOrdersRoute =
     id: '/storefronts_/my-orders',
     path: '/storefronts/my-orders',
     getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedSocialGroupsRoute =
+  AuthenticatedSocialGroupsRouteImport.update({
+    id: '/groups',
+    path: '/groups',
+    getParentRoute: () => AuthenticatedSocialRoute,
   } as any)
 const AuthenticatedShopManageRoute = AuthenticatedShopManageRouteImport.update({
   id: '/shop/manage',
@@ -954,7 +961,7 @@ export interface FileRoutesByFullPath {
   '/patients': typeof AuthenticatedPatientsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/security': typeof AuthenticatedSecurityRoute
-  '/social': typeof AuthenticatedSocialRoute
+  '/social': typeof AuthenticatedSocialRouteWithChildren
   '/storefronts': typeof AuthenticatedStorefrontsRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/support': typeof AuthenticatedSupportRoute
@@ -1025,6 +1032,7 @@ export interface FileRoutesByFullPath {
   '/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
+  '/social/groups': typeof AuthenticatedSocialGroupsRoute
   '/storefronts/my-orders': typeof AuthenticatedStorefrontsMyOrdersRoute
   '/storefronts/new': typeof AuthenticatedStorefrontsNewRoute
   '/storefronts/orders': typeof AuthenticatedStorefrontsOrdersRoute
@@ -1096,7 +1104,7 @@ export interface FileRoutesByTo {
   '/patients': typeof AuthenticatedPatientsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/security': typeof AuthenticatedSecurityRoute
-  '/social': typeof AuthenticatedSocialRoute
+  '/social': typeof AuthenticatedSocialRouteWithChildren
   '/storefronts': typeof AuthenticatedStorefrontsRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/support': typeof AuthenticatedSupportRoute
@@ -1167,6 +1175,7 @@ export interface FileRoutesByTo {
   '/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
+  '/social/groups': typeof AuthenticatedSocialGroupsRoute
   '/storefronts/my-orders': typeof AuthenticatedStorefrontsMyOrdersRoute
   '/storefronts/new': typeof AuthenticatedStorefrontsNewRoute
   '/storefronts/orders': typeof AuthenticatedStorefrontsOrdersRoute
@@ -1240,7 +1249,7 @@ export interface FileRoutesById {
   '/_authenticated/patients': typeof AuthenticatedPatientsRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/security': typeof AuthenticatedSecurityRoute
-  '/_authenticated/social': typeof AuthenticatedSocialRoute
+  '/_authenticated/social': typeof AuthenticatedSocialRouteWithChildren
   '/_authenticated/storefronts': typeof AuthenticatedStorefrontsRoute
   '/_authenticated/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/_authenticated/support': typeof AuthenticatedSupportRoute
@@ -1311,6 +1320,7 @@ export interface FileRoutesById {
   '/_authenticated/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/_authenticated/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/_authenticated/shop/manage': typeof AuthenticatedShopManageRoute
+  '/_authenticated/social/groups': typeof AuthenticatedSocialGroupsRoute
   '/_authenticated/storefronts_/my-orders': typeof AuthenticatedStorefrontsMyOrdersRoute
   '/_authenticated/storefronts_/new': typeof AuthenticatedStorefrontsNewRoute
   '/_authenticated/storefronts_/orders': typeof AuthenticatedStorefrontsOrdersRoute
@@ -1455,6 +1465,7 @@ export interface FileRouteTypes {
     | '/settings/calendar'
     | '/settings/prescription'
     | '/shop/manage'
+    | '/social/groups'
     | '/storefronts/my-orders'
     | '/storefronts/new'
     | '/storefronts/orders'
@@ -1597,6 +1608,7 @@ export interface FileRouteTypes {
     | '/settings/calendar'
     | '/settings/prescription'
     | '/shop/manage'
+    | '/social/groups'
     | '/storefronts/my-orders'
     | '/storefronts/new'
     | '/storefronts/orders'
@@ -1740,6 +1752,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/calendar'
     | '/_authenticated/settings/prescription'
     | '/_authenticated/shop/manage'
+    | '/_authenticated/social/groups'
     | '/_authenticated/storefronts_/my-orders'
     | '/_authenticated/storefronts_/new'
     | '/_authenticated/storefronts_/orders'
@@ -2272,6 +2285,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/storefronts/my-orders'
       preLoaderRoute: typeof AuthenticatedStorefrontsMyOrdersRouteImport
       parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/social/groups': {
+      id: '/_authenticated/social/groups'
+      path: '/groups'
+      fullPath: '/social/groups'
+      preLoaderRoute: typeof AuthenticatedSocialGroupsRouteImport
+      parentRoute: typeof AuthenticatedSocialRoute
     }
     '/_authenticated/shop/manage': {
       id: '/_authenticated/shop/manage'
@@ -2844,6 +2864,17 @@ const AuthenticatedPatientRouteChildren: AuthenticatedPatientRouteChildren = {
 const AuthenticatedPatientRouteWithChildren =
   AuthenticatedPatientRoute._addFileChildren(AuthenticatedPatientRouteChildren)
 
+interface AuthenticatedSocialRouteChildren {
+  AuthenticatedSocialGroupsRoute: typeof AuthenticatedSocialGroupsRoute
+}
+
+const AuthenticatedSocialRouteChildren: AuthenticatedSocialRouteChildren = {
+  AuthenticatedSocialGroupsRoute: AuthenticatedSocialGroupsRoute,
+}
+
+const AuthenticatedSocialRouteWithChildren =
+  AuthenticatedSocialRoute._addFileChildren(AuthenticatedSocialRouteChildren)
+
 interface AuthenticatedSuppliersRouteChildren {
   AuthenticatedSuppliersOrdersRoute: typeof AuthenticatedSuppliersOrdersRoute
 }
@@ -2909,7 +2940,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedPatientsRoute: typeof AuthenticatedPatientsRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedSecurityRoute: typeof AuthenticatedSecurityRoute
-  AuthenticatedSocialRoute: typeof AuthenticatedSocialRoute
+  AuthenticatedSocialRoute: typeof AuthenticatedSocialRouteWithChildren
   AuthenticatedStorefrontsRoute: typeof AuthenticatedStorefrontsRoute
   AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRouteWithChildren
   AuthenticatedSupportRoute: typeof AuthenticatedSupportRoute
@@ -2990,7 +3021,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedPatientsRoute: AuthenticatedPatientsRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedSecurityRoute: AuthenticatedSecurityRoute,
-  AuthenticatedSocialRoute: AuthenticatedSocialRoute,
+  AuthenticatedSocialRoute: AuthenticatedSocialRouteWithChildren,
   AuthenticatedStorefrontsRoute: AuthenticatedStorefrontsRoute,
   AuthenticatedSuppliersRoute: AuthenticatedSuppliersRouteWithChildren,
   AuthenticatedSupportRoute: AuthenticatedSupportRoute,
