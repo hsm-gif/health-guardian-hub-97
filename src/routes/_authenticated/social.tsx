@@ -151,7 +151,7 @@ function SocialFeedPage() {
   });
 
   const pollsIndexQuery = useQuery({
-    queryKey: ["posts_with_polls", postIds],
+    queryKey: ["posts_with_polls_v2", postIds],
     enabled: postIds.length > 0,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -551,7 +551,7 @@ function SocialFeedPage() {
                       />
                     </a>
                   )}
-                  {pollsIndexQuery.data?.includes(post.id) && <PollBlock postId={post.id} />}
+                  {Array.isArray(pollsIndexQuery.data) && pollsIndexQuery.data.includes(post.id) && <PollBlock postId={post.id} />}
                 </div>
               </div>
 
