@@ -15,7 +15,7 @@ import { BlogCategoryBar } from "@/components/blog/BlogCategoryBar";
 import { BlogTrendingRail } from "@/components/blog/BlogTrendingRail";
 import { BlogCategorySection } from "@/components/blog/BlogCategorySection";
 import { BlogAdBlock } from "@/components/blog/BlogAdBlock";
-import { BackAndHomeNav } from "@/components/BackAndHomeNav";
+
 
 const BASE_URL = "https://health-guardian-hub-97.lovable.app";
 
@@ -105,9 +105,6 @@ function BlogIndex() {
     <div className="container mx-auto max-w-7xl px-4 py-6">
       <header className="mb-4 flex items-end justify-between gap-4 border-b pb-4">
         <div>
-          <div className="mb-2">
-            <BackAndHomeNav variant="inline" className="-ml-2" />
-          </div>
           <h1 className="font-kufic text-4xl font-bold tracking-tight md:text-5xl">
             Blog Santé
           </h1>
