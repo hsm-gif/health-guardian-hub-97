@@ -121,6 +121,7 @@ import { Route as AuthenticatedAdminBillingCodesRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminApiKeysRouteImport } from './routes/_authenticated/admin.api-keys'
 import { Route as AuthenticatedAdminAiSettingsRouteImport } from './routes/_authenticated/admin.ai-settings'
 import { Route as AuthenticatedAdminAdsRouteImport } from './routes/_authenticated/admin.ads'
+import { Route as AuthenticatedSocialGroupsIndexRouteImport } from './routes/_authenticated/social.groups.index'
 import { Route as ApiPublicV1PatientsRouteImport } from './routes/api/public/v1/patients'
 import { Route as ApiPublicV1OrdersRouteImport } from './routes/api/public/v1/orders'
 import { Route as ApiPublicV1AppointmentsRouteImport } from './routes/api/public/v1/appointments'
@@ -761,6 +762,12 @@ const AuthenticatedAdminAdsRoute = AuthenticatedAdminAdsRouteImport.update({
   path: '/admin/ads',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedSocialGroupsIndexRoute =
+  AuthenticatedSocialGroupsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedSocialGroupsRoute,
+  } as any)
 const ApiPublicV1PatientsRoute = ApiPublicV1PatientsRouteImport.update({
   id: '/api/public/v1/patients',
   path: '/api/public/v1/patients',
@@ -1081,6 +1088,7 @@ export interface FileRoutesByFullPath {
   '/api/public/v1/appointments': typeof ApiPublicV1AppointmentsRoute
   '/api/public/v1/orders': typeof ApiPublicV1OrdersRoute
   '/api/public/v1/patients': typeof ApiPublicV1PatientsRoute
+  '/social/groups/': typeof AuthenticatedSocialGroupsIndexRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
@@ -1190,7 +1198,6 @@ export interface FileRoutesByTo {
   '/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
-  '/social/groups': typeof AuthenticatedSocialGroupsRouteWithChildren
   '/storefronts/my-orders': typeof AuthenticatedStorefrontsMyOrdersRoute
   '/storefronts/new': typeof AuthenticatedStorefrontsNewRoute
   '/storefronts/orders': typeof AuthenticatedStorefrontsOrdersRoute
@@ -1225,6 +1232,7 @@ export interface FileRoutesByTo {
   '/api/public/v1/appointments': typeof ApiPublicV1AppointmentsRoute
   '/api/public/v1/orders': typeof ApiPublicV1OrdersRoute
   '/api/public/v1/patients': typeof ApiPublicV1PatientsRoute
+  '/social/groups': typeof AuthenticatedSocialGroupsIndexRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
@@ -1372,6 +1380,7 @@ export interface FileRoutesById {
   '/api/public/v1/appointments': typeof ApiPublicV1AppointmentsRoute
   '/api/public/v1/orders': typeof ApiPublicV1OrdersRoute
   '/api/public/v1/patients': typeof ApiPublicV1PatientsRoute
+  '/_authenticated/social/groups/': typeof AuthenticatedSocialGroupsIndexRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
@@ -1519,6 +1528,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/appointments'
     | '/api/public/v1/orders'
     | '/api/public/v1/patients'
+    | '/social/groups/'
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
@@ -1628,7 +1638,6 @@ export interface FileRouteTypes {
     | '/settings/calendar'
     | '/settings/prescription'
     | '/shop/manage'
-    | '/social/groups'
     | '/storefronts/my-orders'
     | '/storefronts/new'
     | '/storefronts/orders'
@@ -1663,6 +1672,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/appointments'
     | '/api/public/v1/orders'
     | '/api/public/v1/patients'
+    | '/social/groups'
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
@@ -1809,6 +1819,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/appointments'
     | '/api/public/v1/orders'
     | '/api/public/v1/patients'
+    | '/_authenticated/social/groups/'
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
@@ -2660,6 +2671,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAdsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/social/groups/': {
+      id: '/_authenticated/social/groups/'
+      path: '/'
+      fullPath: '/social/groups/'
+      preLoaderRoute: typeof AuthenticatedSocialGroupsIndexRouteImport
+      parentRoute: typeof AuthenticatedSocialGroupsRoute
+    }
     '/api/public/v1/patients': {
       id: '/api/public/v1/patients'
       path: '/api/public/v1/patients'
@@ -2904,11 +2922,13 @@ const AuthenticatedPatientRouteWithChildren =
 
 interface AuthenticatedSocialGroupsRouteChildren {
   AuthenticatedSocialGroupsSlugRoute: typeof AuthenticatedSocialGroupsSlugRoute
+  AuthenticatedSocialGroupsIndexRoute: typeof AuthenticatedSocialGroupsIndexRoute
 }
 
 const AuthenticatedSocialGroupsRouteChildren: AuthenticatedSocialGroupsRouteChildren =
   {
     AuthenticatedSocialGroupsSlugRoute: AuthenticatedSocialGroupsSlugRoute,
+    AuthenticatedSocialGroupsIndexRoute: AuthenticatedSocialGroupsIndexRoute,
   }
 
 const AuthenticatedSocialGroupsRouteWithChildren =
