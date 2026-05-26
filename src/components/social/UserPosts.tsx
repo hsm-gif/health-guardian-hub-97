@@ -112,7 +112,7 @@ export function UserPosts({ userId, ar }: { userId: string; ar: boolean }) {
                   />
                 </a>
               )}
-              {pollsIndexQuery.data?.has(post.id) && <PollBlock postId={post.id} />}
+              {pollsIndexQuery.data?.includes(post.id) && <PollBlock postId={post.id} />}
             </div>
           ))}
         </div>
