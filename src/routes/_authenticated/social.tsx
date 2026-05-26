@@ -701,6 +701,7 @@ function SocialFeedPage() {
         onOpenChange={(v) => !v && setSponsorPostId(null)}
         postId={sponsorPostId ?? ""}
       />
+      <PollComposer open={pollOpen} onOpenChange={setPollOpen} />
     </div>
   );
 }
