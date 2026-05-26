@@ -39,7 +39,7 @@ export function UserPosts({ userId, ar }: { userId: string; ar: boolean }) {
   const postIds = (postsQuery.data ?? []).map((p) => p.id);
 
   const pollsIndexQuery = useQuery({
-    queryKey: ["user_posts_with_polls", postIds],
+    queryKey: ["user_posts_with_polls_v2", postIds],
     enabled: postIds.length > 0,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -112,7 +112,7 @@ export function UserPosts({ userId, ar }: { userId: string; ar: boolean }) {
                   />
                 </a>
               )}
-              {pollsIndexQuery.data?.includes(post.id) && <PollBlock postId={post.id} />}
+              {Array.isArray(pollsIndexQuery.data) && pollsIndexQuery.data.includes(post.id) && <PollBlock postId={post.id} />}
             </div>
           ))}
         </div>
