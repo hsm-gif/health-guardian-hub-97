@@ -1,86 +1,51 @@
-## Objectif
 
-Ajouter dans `/social` un système de **groupes** inspiré de Facebook : tout utilisateur peut créer un groupe, devient automatiquement **admin**, et peut gérer ses membres, modérer les publications et nommer d'autres admins/modérateurs.
+## 1. Polls dans les publications (style X / Twitter)
 
-## Modèle de données (migration)
+### Base de données (migration)
+- `social_post_polls` — un par post : `post_id (PK, FK→social_posts)`, `question text`, `closes_at timestamptz`, `allow_multiple bool default false`
+- `social_post_poll_options` — `id, poll_post_id, label text, position int` (2 à 4 options)
+- `social_post_poll_votes` — `poll_post_id, option_id, user_id`, contrainte d'unicité `(poll_post_id, user_id)` quand `allow_multiple=false`
+- RLS :
+  - Lecture des polls / options : suivre la visibilité du post parent (réutilise les policies existantes via `EXISTS social_posts`)
+  - Vote : authentifié, `user_id = auth.uid()`, refusé si `closes_at < now()`
+  - Création poll / options : auteur du post uniquement
+- Fonction `security definer` `get_poll_results(_post_id uuid)` → renvoie `[{option_id, label, votes, percent}]` + total, agrégé côté SQL (évite de lire tous les votes côté client)
 
-Trois nouvelles tables + enum :
+### Server functions (`src/lib/social-polls.functions.ts`)
+- `createPostWithPoll` (étend la création) : crée le post + poll + options dans une transaction logique (validation Zod : 2-4 options, longueur ≤ 80, durée 1h/6h/1j/3j/7j)
+- `votePoll({ post_id, option_ids[] })` : valide ouverture, applique unicité, autorise changement de vote tant que sondage ouvert
+- `getPollResults({ post_id })` : appelle la RPC, renvoie aussi `my_vote`
 
-- `group_role` enum : `admin`, `moderator`, `member`
-- `group_privacy` enum : `public` (visible + posts visibles à tous), `private` (visible mais contenu réservé aux membres), `secret` (invisible sauf invitation)
-- `group_membership_status` enum : `pending`, `active`, `banned`
+### UI
+- **Composer** (`social.tsx` / `CreatePostDialog`) : nouveau bouton « Sondage » qui ouvre un panneau avec champ question, 2-4 options (ajouter/retirer), durée (select), case « choix multiples ». Désactive l'upload image quand un sondage est actif (cohérent avec X).
+- **PostCard** : si `poll` présent, rend un bloc :
+  - Avant vote : liste cliquable d'options (pleine largeur, bordure)
+  - Après vote ou sondage fermé : barres de progression + pourcentage + total de votes + temps restant / « Terminé »
+  - Réutilise `useQuery` + invalidation à la mutation
+- Restriction métier : bouton « Sondage » visible uniquement pour `doctor`, `clinic_admin`, `supplier`, `lab_technician`, `platform_admin` (médecins & prestataires)
 
-**`social_groups`** : `name`, `slug` (unique), `description`, `cover_url`, `avatar_url`, `privacy`, `created_by`, `members_count`
-**`social_group_members`** : `group_id`, `user_id`, `role`, `status`, `joined_at` ; PK composite (group_id, user_id)
-**`social_group_posts`** : table de liaison `post_id` ↔ `group_id` (un post peut appartenir à un groupe ; on garde `social_posts` intact)
-**`social_group_join_requests`** : `group_id`, `user_id`, `message`, `created_at` (pour groupes privés)
+## 2. Lien direct vers les publications partagées depuis le profil utilisateur (style LinkedIn)
 
-Trigger : à la création d'un groupe, insérer automatiquement le créateur comme `admin` / `active` ; trigger de comptage `members_count`.
+Le profil public existe déjà à `/u/$id` mais ne montre pas les publications.
 
-## Sécurité (RLS) — fonctions security definer
+### Changements
+- Ajout d'un onglet / section « Publications » sur `/u/$id` :
+  - Liste paginée des `social_posts` de cet auteur, audience = `public`, non anonymes, triés `created_at desc`
+  - Limite initiale 10, bouton « Voir plus »
+  - Réutilise un composant `<PostCard>` extrait depuis `social.tsx` (refactor léger) pour rendre identique au feed (texte, image, sondage, réactions, lien vers le post)
+- Bouton « Partager » sur chaque post (déjà dans le feed) copie l'URL `/u/{authorId}#post-{postId}` et scroll vers l'ancre — ancres `id="post-{id}"` ajoutées sur PostCard
+- Sur `/profile` (page perso), même section « Mes publications » au-dessus des préférences pour cohérence
 
-- `public.is_group_member(_group_id uuid, _user_id uuid) returns boolean`
-- `public.has_group_role(_group_id uuid, _user_id uuid, _role group_role) returns boolean`
-- `public.is_group_admin_or_mod(_group_id uuid, _user_id uuid) returns boolean`
+### SEO / partage
+- `head()` de `/u/$id` enrichi via `loader` : ajoute `og:description` = bio du médecin, `og:image` = avatar_url
 
-Policies clés :
-- **Lecture groupe** : `public`/`private` visibles à tous ; `secret` uniquement aux membres.
-- **Lecture posts de groupe** : `public` → tous ; `private`/`secret` → membres actifs uniquement.
-- **Création de groupe** : tout authentifié (`auth.uid() = created_by`).
-- **Édition/suppression groupe** : `has_group_role(..., 'admin')`.
-- **Postage dans le groupe** : membre actif uniquement.
-- **Suppression d'un post du groupe / modération** : auteur du post OU `is_group_admin_or_mod`.
-- **Promouvoir/rétrograder/exclure membre** : `admin` uniquement.
-- **Approuver demande d'adhésion** : `admin` ou `moderator`.
+## 3. Hors scope
+- Notifications de vote / fermeture de sondage
+- Édition d'un sondage après publication (standard X : impossible)
+- Republication / repost (LinkedIn « reshare »)
+- Analytique avancée des sondages
 
-## Server functions (`src/lib/social-groups.functions.ts`)
-
-Opérations sensibles passent par `createServerFn` + `requireSupabaseAuth` :
-- `createGroup({ name, description, privacy, avatar_url?, cover_url? })`
-- `joinGroup({ group_id, message? })` — direct si `public`, sinon crée une demande
-- `leaveGroup({ group_id })` (refusé si seul admin restant)
-- `approveJoinRequest({ request_id, decision: "approve" | "reject" })`
-- `setMemberRole({ group_id, user_id, role })` (admin seulement)
-- `removeMember({ group_id, user_id })` (admin/mod, pas un autre admin)
-- `updateGroup({ group_id, ... })`
-- `deleteGroupPost({ post_id })` — vérifie modération
-
-Lectures simples (listes de groupes, membres, feed) restent en client Supabase + RLS.
-
-## UI
-
-### 1. Nouvel onglet « Groupes » dans `/social`
-Sidebar gauche ajoute un lien **Groupes** + section "Mes groupes" (3-5 derniers avec avatar).
-
-### 2. Nouvelles routes
-- `src/routes/_authenticated/social.groups.tsx` — découverte : recherche, "Groupes suggérés", "Mes groupes", bouton **+ Créer un groupe** (dialog).
-- `src/routes/_authenticated/social.groups_.$slug.tsx` — page d'un groupe à la Facebook :
-  - Bandeau couverture + avatar + nom + privacy badge + bouton **Rejoindre / Demander à rejoindre / Quitter / Inviter**.
-  - Onglets : **Discussion** (feed du groupe + composer si membre), **À propos**, **Membres**, **Demandes** (admin/mod), **Paramètres** (admin).
-  - Composer réutilise la logique de `social.tsx` mais cible `group_id`.
-
-### 3. Composants
-- `src/components/social/CreateGroupDialog.tsx`
-- `src/components/social/GroupCard.tsx` (preview pour la découverte)
-- `src/components/social/GroupMemberRow.tsx` (avec menu : promouvoir admin/modérateur, rétrograder, exclure)
-- `src/components/social/JoinRequestRow.tsx`
-- `src/components/social/GroupSettingsForm.tsx`
-
-### 4. Modifications de `social.tsx`
-- Le feed principal reste celui de la timeline globale.
-- Ajout dans la sidebar de la section "Mes groupes" et lien vers `/social/groups`.
-- Aucune régression sur les posts existants (le `group_id` est nullable).
-
-## Validations & garde-fous
-
-- Zod côté serveur : `name` 3–80, `description` ≤ 500, `slug` auto-généré et unique (suffixe numérique si collision).
-- Impossible de retirer le dernier admin d'un groupe.
-- Upload couverture/avatar : bucket `social-media` existant, sous-dossier `groups/{group_id}/`.
-- Un utilisateur banni ne peut plus redemander d'adhésion (vérifié côté serverFn).
-
-## Hors-scope (itérations futures)
-
-- Notifications push pour invitations/approbations
-- Règles de groupe affichées avant publication
-- Événements / sondages dans un groupe
-- Recherche full-text avancée
+## Détails techniques
+- Refactor : extraire `PostCard`, `Reactions`, `CommentList` de `social.tsx` vers `src/components/social/PostCard.tsx` pour réutilisation sur `/u/$id` et `/profile`
+- Validation Zod côté serveur pour tous les inputs polls
+- Realtime non requis pour MVP (revalidation via `queryClient.invalidateQueries(["poll", postId])` après vote)
