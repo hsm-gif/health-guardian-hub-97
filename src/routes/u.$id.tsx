@@ -396,6 +396,8 @@ function PublicProfilePage() {
         <ListSection icon={Languages} title={ar ? "اللغات" : "Languages"} items={p.languages} emptyText="—" />
       )}
 
+      <UserPosts userId={id} ar={ar} />
+
       <DoctorReviews doctorId={id} ar={ar} />
 
       <Dialog open={qrOpen} onOpenChange={setQrOpen}>
