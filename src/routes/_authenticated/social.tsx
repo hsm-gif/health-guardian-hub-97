@@ -150,6 +150,19 @@ function SocialFeedPage() {
     },
   });
 
+  const pollsIndexQuery = useQuery({
+    queryKey: ["posts_with_polls", postIds],
+    enabled: postIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("social_post_polls")
+        .select("post_id")
+        .in("post_id", postIds);
+      if (error) throw error;
+      return new Set((data ?? []).map((r: { post_id: string }) => r.post_id));
+    },
+  });
+
   const commentsQuery = useQuery({
     queryKey: ["social_comments", postIds],
     enabled: postIds.length > 0,
