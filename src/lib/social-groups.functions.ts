@@ -253,6 +253,25 @@ export const processJoinRequest = createServerFn({ method: "POST" })
       if (error) throw new Error(error.message);
     }
     await supabase.from("social_group_join_requests").delete().eq("id", req.id);
+
+    // Notify the requester of the decision
+    const { data: groupInfo } = await supabase
+      .from("social_groups")
+      .select("name, slug")
+      .eq("id", req.group_id)
+      .single();
+    if (groupInfo) {
+      const approved = data.decision === "approve";
+      await supabase.rpc("notify_user", {
+        _user_id: req.user_id,
+        _kind: approved ? "group_join_approved" : "group_join_rejected",
+        _title: approved ? "Demande acceptée" : "Demande refusée",
+        _body: approved
+          ? `Vous êtes membre de « ${groupInfo.name} »`
+          : `Votre demande pour « ${groupInfo.name} » a été refusée`,
+        _link: approved ? `/social/groups/${groupInfo.slug}` : `/social/groups`,
+      });
+    }
     return { ok: true };
   });
 
