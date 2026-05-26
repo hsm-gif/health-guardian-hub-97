@@ -5303,6 +5303,44 @@ export type Database = {
         }
         Relationships: []
       }
+      social_group_invites: {
+        Row: {
+          created_at: string
+          group_id: string
+          id: string
+          invited_by: string
+          invited_user_id: string
+          responded_at: string | null
+          status: Database["public"]["Enums"]["group_invite_status"]
+        }
+        Insert: {
+          created_at?: string
+          group_id: string
+          id?: string
+          invited_by: string
+          invited_user_id: string
+          responded_at?: string | null
+          status?: Database["public"]["Enums"]["group_invite_status"]
+        }
+        Update: {
+          created_at?: string
+          group_id?: string
+          id?: string
+          invited_by?: string
+          invited_user_id?: string
+          responded_at?: string | null
+          status?: Database["public"]["Enums"]["group_invite_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_group_invites_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "social_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       social_group_join_requests: {
         Row: {
           created_at: string
@@ -5372,16 +5410,19 @@ export type Database = {
           created_at: string
           group_id: string
           post_id: string
+          status: Database["public"]["Enums"]["group_post_status"]
         }
         Insert: {
           created_at?: string
           group_id: string
           post_id: string
+          status?: Database["public"]["Enums"]["group_post_status"]
         }
         Update: {
           created_at?: string
           group_id?: string
           post_id?: string
+          status?: Database["public"]["Enums"]["group_post_status"]
         }
         Relationships: [
           {
@@ -5410,6 +5451,7 @@ export type Database = {
           id: string
           members_count: number
           name: string
+          post_approval: boolean
           privacy: Database["public"]["Enums"]["group_privacy"]
           slug: string
           updated_at: string
@@ -5423,6 +5465,7 @@ export type Database = {
           id?: string
           members_count?: number
           name: string
+          post_approval?: boolean
           privacy?: Database["public"]["Enums"]["group_privacy"]
           slug: string
           updated_at?: string
@@ -5436,6 +5479,7 @@ export type Database = {
           id?: string
           members_count?: number
           name?: string
+          post_approval?: boolean
           privacy?: Database["public"]["Enums"]["group_privacy"]
           slug?: string
           updated_at?: string
@@ -8197,7 +8241,9 @@ export type Database = {
       blog_reaction_kind: "like" | "love" | "haha" | "wow" | "sad" | "angry"
       clinic_member_role: "super_admin" | "admin" | "manager" | "staff"
       clinic_resource_kind: "room" | "equipment"
+      group_invite_status: "pending" | "accepted" | "declined" | "cancelled"
       group_membership_status: "pending" | "active" | "banned"
+      group_post_status: "approved" | "pending" | "rejected"
       group_privacy: "public" | "private" | "secret"
       group_role: "admin" | "moderator" | "member"
       promo_discount_type: "percent" | "fixed"
@@ -8371,7 +8417,9 @@ export const Constants = {
       blog_reaction_kind: ["like", "love", "haha", "wow", "sad", "angry"],
       clinic_member_role: ["super_admin", "admin", "manager", "staff"],
       clinic_resource_kind: ["room", "equipment"],
+      group_invite_status: ["pending", "accepted", "declined", "cancelled"],
       group_membership_status: ["pending", "active", "banned"],
+      group_post_status: ["approved", "pending", "rejected"],
       group_privacy: ["public", "private", "secret"],
       group_role: ["admin", "moderator", "member"],
       promo_discount_type: ["percent", "fixed"],
