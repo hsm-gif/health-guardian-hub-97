@@ -62,6 +62,7 @@ import { Route as AuthenticatedCartRouteImport } from './routes/_authenticated/c
 import { Route as AuthenticatedBillingRouteImport } from './routes/_authenticated/billing'
 import { Route as AuthenticatedAuditLogRouteImport } from './routes/_authenticated/audit-log'
 import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authenticated/appointments'
+import { Route as AuthenticatedSocialIndexRouteImport } from './routes/_authenticated/social.index'
 import { Route as AuthenticatedShopIndexRouteImport } from './routes/_authenticated/shop.index'
 import { Route as AuthenticatedLabIndexRouteImport } from './routes/_authenticated/lab.index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
@@ -422,6 +423,12 @@ const AuthenticatedAppointmentsRoute =
     id: '/appointments',
     path: '/appointments',
     getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedSocialIndexRoute =
+  AuthenticatedSocialIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedSocialRoute,
   } as any)
 const AuthenticatedShopIndexRoute = AuthenticatedShopIndexRouteImport.update({
   id: '/shop/',
@@ -1049,6 +1056,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/lab/': typeof AuthenticatedLabIndexRoute
   '/shop/': typeof AuthenticatedShopIndexRoute
+  '/social/': typeof AuthenticatedSocialIndexRoute
   '/admin/blog/comments': typeof AuthenticatedAdminBlogCommentsRoute
   '/admin/payments/edahabia': typeof AuthenticatedAdminPaymentsEdahabiaRoute
   '/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
@@ -1112,7 +1120,6 @@ export interface FileRoutesByTo {
   '/patients': typeof AuthenticatedPatientsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/security': typeof AuthenticatedSecurityRoute
-  '/social': typeof AuthenticatedSocialRouteWithChildren
   '/storefronts': typeof AuthenticatedStorefrontsRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
   '/support': typeof AuthenticatedSupportRoute
@@ -1193,6 +1200,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/lab': typeof AuthenticatedLabIndexRoute
   '/shop': typeof AuthenticatedShopIndexRoute
+  '/social': typeof AuthenticatedSocialIndexRoute
   '/admin/blog/comments': typeof AuthenticatedAdminBlogCommentsRoute
   '/admin/payments/edahabia': typeof AuthenticatedAdminPaymentsEdahabiaRoute
   '/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
@@ -1339,6 +1347,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/lab/': typeof AuthenticatedLabIndexRoute
   '/_authenticated/shop/': typeof AuthenticatedShopIndexRoute
+  '/_authenticated/social/': typeof AuthenticatedSocialIndexRoute
   '/_authenticated/admin/blog/comments': typeof AuthenticatedAdminBlogCommentsRoute
   '/_authenticated/admin/payments/edahabia': typeof AuthenticatedAdminPaymentsEdahabiaRoute
   '/_authenticated/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
@@ -1485,6 +1494,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/lab/'
     | '/shop/'
+    | '/social/'
     | '/admin/blog/comments'
     | '/admin/payments/edahabia'
     | '/admin/payments/satim'
@@ -1548,7 +1558,6 @@ export interface FileRouteTypes {
     | '/patients'
     | '/profile'
     | '/security'
-    | '/social'
     | '/storefronts'
     | '/suppliers'
     | '/support'
@@ -1629,6 +1638,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/lab'
     | '/shop'
+    | '/social'
     | '/admin/blog/comments'
     | '/admin/payments/edahabia'
     | '/admin/payments/satim'
@@ -1774,6 +1784,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/'
     | '/_authenticated/lab/'
     | '/_authenticated/shop/'
+    | '/_authenticated/social/'
     | '/_authenticated/admin/blog/comments'
     | '/_authenticated/admin/payments/edahabia'
     | '/_authenticated/admin/payments/satim'
@@ -2235,6 +2246,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/appointments'
       preLoaderRoute: typeof AuthenticatedAppointmentsRouteImport
       parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/social/': {
+      id: '/_authenticated/social/'
+      path: '/'
+      fullPath: '/social/'
+      preLoaderRoute: typeof AuthenticatedSocialIndexRouteImport
+      parentRoute: typeof AuthenticatedSocialRoute
     }
     '/_authenticated/shop/': {
       id: '/_authenticated/shop/'
@@ -2900,10 +2918,12 @@ const AuthenticatedSocialGroupsRouteWithChildren =
 
 interface AuthenticatedSocialRouteChildren {
   AuthenticatedSocialGroupsRoute: typeof AuthenticatedSocialGroupsRouteWithChildren
+  AuthenticatedSocialIndexRoute: typeof AuthenticatedSocialIndexRoute
 }
 
 const AuthenticatedSocialRouteChildren: AuthenticatedSocialRouteChildren = {
   AuthenticatedSocialGroupsRoute: AuthenticatedSocialGroupsRouteWithChildren,
+  AuthenticatedSocialIndexRoute: AuthenticatedSocialIndexRoute,
 }
 
 const AuthenticatedSocialRouteWithChildren =
