@@ -8030,6 +8030,16 @@ export type Database = {
           source_id: string
         }[]
       }
+      notify_user: {
+        Args: {
+          _body: string
+          _kind: string
+          _link: string
+          _title: string
+          _user_id: string
+        }
+        Returns: undefined
+      }
       realtime_topic_clinic_id: { Args: never; Returns: string }
       realtime_topic_conversation_id: { Args: never; Returns: string }
       recompute_inventory_quantity: {
