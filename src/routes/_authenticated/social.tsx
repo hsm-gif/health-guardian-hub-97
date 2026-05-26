@@ -597,6 +597,22 @@ function SocialFeedPage() {
                   )}
                 </button>
 
+                <button
+                  onClick={() => {
+                    const url = `${window.location.origin}/u/${post.author_id}#post-${post.id}`;
+                    if (navigator.share) {
+                      navigator.share({ url, title: "Publication" }).catch(() => undefined);
+                    } else {
+                      navigator.clipboard.writeText(url);
+                      toast.success(lang === "ar" ? "تم نسخ الرابط" : "Lien copié");
+                    }
+                  }}
+                  className="flex items-center gap-1 rounded-full px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent"
+                  title="Partager"
+                >
+                  <Share2 className="h-4 w-4" />
+                </button>
+
                 {isDoctor && !post.treated && post.sick_severity > 0 && (
                   <Button
                     size="sm"
