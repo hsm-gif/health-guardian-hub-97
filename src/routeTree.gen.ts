@@ -138,6 +138,7 @@ import { Route as AuthenticatedStorefrontsIdExperimentsRouteImport } from './rou
 import { Route as AuthenticatedStorefrontsIdEventsRouteImport } from './routes/_authenticated/storefronts_.$id.events'
 import { Route as AuthenticatedStorefrontsIdEditRouteImport } from './routes/_authenticated/storefronts_.$id.edit'
 import { Route as AuthenticatedStorefrontsIdAnalyticsRouteImport } from './routes/_authenticated/storefronts_.$id.analytics'
+import { Route as AuthenticatedSocialGroupsSlugRouteImport } from './routes/_authenticated/social.groups_.$slug'
 import { Route as AuthenticatedAdminPaymentsTransactionsRouteImport } from './routes/_authenticated/admin.payments.transactions'
 import { Route as AuthenticatedAdminPaymentsStripeRouteImport } from './routes/_authenticated/admin.payments.stripe'
 import { Route as AuthenticatedAdminPaymentsSatimRouteImport } from './routes/_authenticated/admin.payments.satim'
@@ -855,6 +856,12 @@ const AuthenticatedStorefrontsIdAnalyticsRoute =
     path: '/storefronts/$id/analytics',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedSocialGroupsSlugRoute =
+  AuthenticatedSocialGroupsSlugRouteImport.update({
+    id: '/groups_/$slug',
+    path: '/groups/$slug',
+    getParentRoute: () => AuthenticatedSocialRoute,
+  } as any)
 const AuthenticatedAdminPaymentsTransactionsRoute =
   AuthenticatedAdminPaymentsTransactionsRouteImport.update({
     id: '/transactions',
@@ -1047,6 +1054,7 @@ export interface FileRoutesByFullPath {
   '/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
   '/admin/payments/stripe': typeof AuthenticatedAdminPaymentsStripeRoute
   '/admin/payments/transactions': typeof AuthenticatedAdminPaymentsTransactionsRoute
+  '/social/groups/$slug': typeof AuthenticatedSocialGroupsSlugRoute
   '/storefronts/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/storefronts/$id/events': typeof AuthenticatedStorefrontsIdEventsRoute
@@ -1190,6 +1198,7 @@ export interface FileRoutesByTo {
   '/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
   '/admin/payments/stripe': typeof AuthenticatedAdminPaymentsStripeRoute
   '/admin/payments/transactions': typeof AuthenticatedAdminPaymentsTransactionsRoute
+  '/social/groups/$slug': typeof AuthenticatedSocialGroupsSlugRoute
   '/storefronts/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/storefronts/$id/events': typeof AuthenticatedStorefrontsIdEventsRoute
@@ -1335,6 +1344,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
   '/_authenticated/admin/payments/stripe': typeof AuthenticatedAdminPaymentsStripeRoute
   '/_authenticated/admin/payments/transactions': typeof AuthenticatedAdminPaymentsTransactionsRoute
+  '/_authenticated/social/groups_/$slug': typeof AuthenticatedSocialGroupsSlugRoute
   '/_authenticated/storefronts_/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/_authenticated/storefronts_/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
   '/_authenticated/storefronts_/$id/events': typeof AuthenticatedStorefrontsIdEventsRoute
@@ -1480,6 +1490,7 @@ export interface FileRouteTypes {
     | '/admin/payments/satim'
     | '/admin/payments/stripe'
     | '/admin/payments/transactions'
+    | '/social/groups/$slug'
     | '/storefronts/$id/analytics'
     | '/storefronts/$id/edit'
     | '/storefronts/$id/events'
@@ -1623,6 +1634,7 @@ export interface FileRouteTypes {
     | '/admin/payments/satim'
     | '/admin/payments/stripe'
     | '/admin/payments/transactions'
+    | '/social/groups/$slug'
     | '/storefronts/$id/analytics'
     | '/storefronts/$id/edit'
     | '/storefronts/$id/events'
@@ -1767,6 +1779,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/payments/satim'
     | '/_authenticated/admin/payments/stripe'
     | '/_authenticated/admin/payments/transactions'
+    | '/_authenticated/social/groups_/$slug'
     | '/_authenticated/storefronts_/$id/analytics'
     | '/_authenticated/storefronts_/$id/edit'
     | '/_authenticated/storefronts_/$id/events'
@@ -2755,6 +2768,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStorefrontsIdAnalyticsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/social/groups_/$slug': {
+      id: '/_authenticated/social/groups_/$slug'
+      path: '/groups/$slug'
+      fullPath: '/social/groups/$slug'
+      preLoaderRoute: typeof AuthenticatedSocialGroupsSlugRouteImport
+      parentRoute: typeof AuthenticatedSocialRoute
+    }
     '/_authenticated/admin/payments/transactions': {
       id: '/_authenticated/admin/payments/transactions'
       path: '/transactions'
@@ -2866,10 +2886,12 @@ const AuthenticatedPatientRouteWithChildren =
 
 interface AuthenticatedSocialRouteChildren {
   AuthenticatedSocialGroupsRoute: typeof AuthenticatedSocialGroupsRoute
+  AuthenticatedSocialGroupsSlugRoute: typeof AuthenticatedSocialGroupsSlugRoute
 }
 
 const AuthenticatedSocialRouteChildren: AuthenticatedSocialRouteChildren = {
   AuthenticatedSocialGroupsRoute: AuthenticatedSocialGroupsRoute,
+  AuthenticatedSocialGroupsSlugRoute: AuthenticatedSocialGroupsSlugRoute,
 }
 
 const AuthenticatedSocialRouteWithChildren =

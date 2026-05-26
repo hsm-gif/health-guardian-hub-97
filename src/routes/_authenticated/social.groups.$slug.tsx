@@ -30,7 +30,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 
-export const Route = createFileRoute("/_authenticated/social/groups_/$slug")({
+export const Route = createFileRoute("/_authenticated/social/groups/$slug")({
   component: GroupDetailPage,
   notFoundComponent: () => (
     <div className="py-20 text-center text-sm text-muted-foreground">Groupe introuvable.</div>
