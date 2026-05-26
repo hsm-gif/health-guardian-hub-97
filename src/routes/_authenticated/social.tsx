@@ -21,7 +21,11 @@ import {
   Package,
   Users,
   Sparkles,
+  BarChart3,
+  Share2,
 } from "lucide-react";
+import { PollBlock } from "@/components/social/PollBlock";
+import { PollComposer } from "@/components/social/PollComposer";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { SponsorPostDialog } from "@/components/ads/SponsorPostDialog";
 import React from "react";
