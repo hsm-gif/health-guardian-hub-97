@@ -285,6 +285,7 @@ export const updateGroup = createServerFn({ method: "POST" })
       privacy: z.enum(["public", "private", "secret"]).optional(),
       avatar_url: z.string().url().nullable().optional(),
       cover_url: z.string().url().nullable().optional(),
+      post_approval: z.boolean().optional(),
     }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -292,6 +293,146 @@ export const updateGroup = createServerFn({ method: "POST" })
     const { group_id, ...patch } = data;
     const { error } = await supabase.from("social_groups").update(patch).eq("id", group_id);
     if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const inviteToGroup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({
+      group_id: z.string().uuid(),
+      user_ids: z.array(z.string().uuid()).min(1).max(50),
+    }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    // Filter out users already members or with pending invite
+    const { data: existingMembers } = await supabase
+      .from("social_group_members")
+      .select("user_id")
+      .eq("group_id", data.group_id)
+      .in("user_id", data.user_ids);
+    const { data: existingInvites } = await supabase
+      .from("social_group_invites")
+      .select("invited_user_id")
+      .eq("group_id", data.group_id)
+      .eq("status", "pending")
+      .in("invited_user_id", data.user_ids);
+    const skip = new Set<string>([
+      ...(existingMembers ?? []).map((m) => m.user_id),
+      ...(existingInvites ?? []).map((i) => i.invited_user_id),
+    ]);
+    const toInvite = data.user_ids.filter((u) => !skip.has(u));
+    if (toInvite.length === 0) return { invited: 0, skipped: data.user_ids.length };
+    const rows = toInvite.map((u) => ({
+      group_id: data.group_id,
+      invited_by: userId,
+      invited_user_id: u,
+    }));
+    const { error } = await supabase.from("social_group_invites").insert(rows);
+    if (error) throw new Error(error.message);
+    return { invited: toInvite.length, skipped: skip.size };
+  });
+
+export const respondToInvite = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({
+      invite_id: z.string().uuid(),
+      decision: z.enum(["accept", "decline"]),
+    }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: inv, error: e1 } = await supabase
+      .from("social_group_invites")
+      .select("id, invited_user_id, status")
+      .eq("id", data.invite_id)
+      .single();
+    if (e1 || !inv) throw new Error("Invitation introuvable");
+    if (inv.invited_user_id !== userId) throw new Error("Non autorisé");
+    if (inv.status !== "pending") throw new Error("Invitation déjà traitée");
+    const { error } = await supabase
+      .from("social_group_invites")
+      .update({ status: data.decision === "accept" ? "accepted" : "declined" })
+      .eq("id", inv.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const cancelInvite = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ invite_id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { error } = await supabase
+      .from("social_group_invites")
+      .delete()
+      .eq("id", data.invite_id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const moderateGroupPost = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({
+      post_id: z.string().uuid(),
+      decision: z.enum(["approve", "reject"]),
+    }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: link, error: e1 } = await supabase
+      .from("social_group_posts")
+      .select("post_id, group_id, status")
+      .eq("post_id", data.post_id)
+      .single();
+    if (e1 || !link) throw new Error("Publication introuvable");
+    const { data: post } = await supabase
+      .from("social_posts")
+      .select("author_id")
+      .eq("id", link.post_id)
+      .single();
+    const { data: g } = await supabase
+      .from("social_groups")
+      .select("name, slug")
+      .eq("id", link.group_id)
+      .single();
+    const newStatus = data.decision === "approve" ? "approved" : "rejected";
+    const { error } = await supabase
+      .from("social_group_posts")
+      .update({ status: newStatus })
+      .eq("post_id", data.post_id);
+    if (error) throw new Error(error.message);
+    if (post && g) {
+      await supabase.rpc("notify_user", {
+        _user_id: post.author_id,
+        _kind: data.decision === "approve" ? "group_post_approved" : "group_post_rejected",
+        _title: data.decision === "approve" ? "Publication approuvée" : "Publication refusée",
+        _body:
+          data.decision === "approve"
+            ? `Votre publication dans « ${g.name} » est en ligne`
+            : `Votre publication dans « ${g.name} » a été refusée`,
+        _link: `/social/groups/${g.slug}`,
+      });
+    }
+    return { ok: true };
+  });
+
+export const deleteGroupPost = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ post_id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    // RLS on social_group_posts already restricts to author or mod
+    const { error: e1 } = await supabase
+      .from("social_group_posts")
+      .delete()
+      .eq("post_id", data.post_id);
+    if (e1) throw new Error(e1.message);
+    const { error: e2 } = await supabase.from("social_posts").delete().eq("id", data.post_id);
+    if (e2) throw new Error(e2.message);
     return { ok: true };
   });
 
