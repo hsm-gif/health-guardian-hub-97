@@ -19,6 +19,7 @@ import { ShareProfileButton } from "@/components/ShareProfileButton";
 import { MessageUserButton } from "@/components/MessageUserButton";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { DoctorReviews } from "@/components/DoctorReviews";
+import { UserPosts } from "@/components/social/UserPosts";
 
 export const Route = createFileRoute("/u/$id")({
   component: PublicProfilePage,
@@ -395,6 +396,8 @@ function PublicProfilePage() {
       {(p.languages?.length ?? 0) > 0 && (
         <ListSection icon={Languages} title={ar ? "اللغات" : "Languages"} items={p.languages} emptyText="—" />
       )}
+
+      <UserPosts userId={id} ar={ar} />
 
       <DoctorReviews doctorId={id} ar={ar} />
 

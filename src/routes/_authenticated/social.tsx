@@ -21,7 +21,11 @@ import {
   Package,
   Users,
   Sparkles,
+  BarChart3,
+  Share2,
 } from "lucide-react";
+import { PollBlock } from "@/components/social/PollBlock";
+import { PollComposer } from "@/components/social/PollComposer";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { SponsorPostDialog } from "@/components/ads/SponsorPostDialog";
 import React from "react";
@@ -110,7 +114,9 @@ function SocialFeedPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [openComments, setOpenComments] = useState<Record<string, boolean>>({});
   const [sponsorPostId, setSponsorPostId] = useState<string | null>(null);
+  const [pollOpen, setPollOpen] = useState(false);
   const canSponsor = roles.some((r) => ["doctor", "clinic_admin", "lab_technician", "supplier"].includes(r));
+  const canPoll = roles.some((r) => ["doctor", "clinic_admin", "lab_technician", "supplier", "platform_admin"].includes(r));
 
   const postsQuery = useQuery({
     queryKey: ["social_posts"],
@@ -141,6 +147,19 @@ function SocialFeedPage() {
         .in("post_id", postIds);
       if (error) throw error;
       return (data ?? []) as Reaction[];
+    },
+  });
+
+  const pollsIndexQuery = useQuery({
+    queryKey: ["posts_with_polls", postIds],
+    enabled: postIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("social_post_polls")
+        .select("post_id")
+        .in("post_id", postIds);
+      if (error) throw error;
+      return new Set((data ?? []).map((r: { post_id: string }) => r.post_id));
     },
   });
 
@@ -368,6 +387,18 @@ function SocialFeedPage() {
               {lang === "ar" ? "صورة" : "Image"}
             </Button>
 
+            {canPoll && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setPollOpen(true)}
+              >
+                <BarChart3 className="h-4 w-4" />
+                Sondage
+              </Button>
+            )}
+
             <Select value={audience} onValueChange={(v) => setAudience(v as Audience)}>
               <SelectTrigger className="h-8 w-auto gap-1 border-dashed text-xs">
                 <SelectValue />
@@ -459,7 +490,7 @@ function SocialFeedPage() {
         const showComments = openComments[post.id];
 
         return (
-          <Card key={post.id} className={cn(post.treated && "border-emerald-500/50")}>
+          <Card key={post.id} id={`post-${post.id}`} className={cn("scroll-mt-20", post.treated && "border-emerald-500/50")}>
             <CardContent className="space-y-3 p-4">
               <div className="flex items-start gap-3">
                 <Avatar className="h-10 w-10">
@@ -520,6 +551,7 @@ function SocialFeedPage() {
                       />
                     </a>
                   )}
+                  {pollsIndexQuery.data?.has(post.id) && <PollBlock postId={post.id} />}
                 </div>
               </div>
 
@@ -563,6 +595,22 @@ function SocialFeedPage() {
                   {comments.length > 0 && (
                     <span className="tabular-nums">{comments.length}</span>
                   )}
+                </button>
+
+                <button
+                  onClick={() => {
+                    const url = `${window.location.origin}/u/${post.author_id}#post-${post.id}`;
+                    if (navigator.share) {
+                      navigator.share({ url, title: "Publication" }).catch(() => undefined);
+                    } else {
+                      navigator.clipboard.writeText(url);
+                      toast.success(lang === "ar" ? "تم نسخ الرابط" : "Lien copié");
+                    }
+                  }}
+                  className="flex items-center gap-1 rounded-full px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent"
+                  title="Partager"
+                >
+                  <Share2 className="h-4 w-4" />
                 </button>
 
                 {isDoctor && !post.treated && post.sick_severity > 0 && (
@@ -653,6 +701,7 @@ function SocialFeedPage() {
         onOpenChange={(v) => !v && setSponsorPostId(null)}
         postId={sponsorPostId ?? ""}
       />
+      <PollComposer open={pollOpen} onOpenChange={setPollOpen} />
     </div>
   );
 }
