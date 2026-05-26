@@ -5442,6 +5442,106 @@ export type Database = {
         }
         Relationships: []
       }
+      social_post_poll_options: {
+        Row: {
+          id: string
+          label: string
+          option_position: number
+          post_id: string
+        }
+        Insert: {
+          id?: string
+          label: string
+          option_position: number
+          post_id: string
+        }
+        Update: {
+          id?: string
+          label?: string
+          option_position?: number
+          post_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_post_poll_options_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "social_post_polls"
+            referencedColumns: ["post_id"]
+          },
+        ]
+      }
+      social_post_poll_votes: {
+        Row: {
+          created_at: string
+          id: string
+          option_id: string
+          post_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          option_id: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          option_id?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_post_poll_votes_option_id_fkey"
+            columns: ["option_id"]
+            isOneToOne: false
+            referencedRelation: "social_post_poll_options"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "social_post_poll_votes_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "social_post_polls"
+            referencedColumns: ["post_id"]
+          },
+        ]
+      }
+      social_post_polls: {
+        Row: {
+          allow_multiple: boolean
+          closes_at: string
+          created_at: string
+          post_id: string
+          question: string
+        }
+        Insert: {
+          allow_multiple?: boolean
+          closes_at: string
+          created_at?: string
+          post_id: string
+          question: string
+        }
+        Update: {
+          allow_multiple?: boolean
+          closes_at?: string
+          created_at?: string
+          post_id?: string
+          question?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_post_polls_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: true
+            referencedRelation: "social_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       social_posts: {
         Row: {
           audience: string
@@ -7948,6 +8048,15 @@ export type Database = {
       freeze_expired_trials: { Args: never; Returns: number }
       generate_inventory_alerts: { Args: never; Returns: number }
       generate_rfq_number: { Args: never; Returns: string }
+      get_poll_results: {
+        Args: { _post_id: string }
+        Returns: {
+          label: string
+          option_id: string
+          option_position: number
+          votes: number
+        }[]
+      }
       has_group_role: {
         Args: {
           _group_id: string
