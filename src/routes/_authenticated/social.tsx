@@ -312,6 +312,12 @@ function SocialFeedPage() {
     <div className="mx-auto flex w-full max-w-6xl gap-6">
       <div className="flex-1 min-w-0 space-y-4">
 
+      <div className="flex justify-end">
+        <Button asChild variant="outline" size="sm">
+          <Link to="/social/groups"><Users className="h-4 w-4" /> {lang === "ar" ? "المجموعات" : "Groupes"}</Link>
+        </Button>
+      </div>
+
       <Card>
         <CardContent className="space-y-3 p-4">
           <Textarea
