@@ -12,7 +12,7 @@ type Clinic = { id: string; name: string; logo_url: string | null };
 type Queue = {
   id: string;
   ticket_number: number;
-  patient_name: string;
+  
   status: string;
   called_at: string | null;
 };
@@ -48,7 +48,7 @@ function WaitingRoomDisplay() {
       const reload = async () => {
         const { data: q } = await supabase
           .from("waiting_room_queue")
-          .select("id,ticket_number,patient_name,status,called_at")
+          .select("id,ticket_number,status,called_at")
           .eq("clinic_id", c.id)
           .in("status", ["waiting", "called", "serving"])
           .order("ticket_number", { ascending: true });
@@ -114,7 +114,7 @@ function WaitingRoomDisplay() {
           <div className="my-4 text-[12rem] font-bold leading-none text-primary tabular-nums">
             {current ? String(current.ticket_number).padStart(3, "0") : "---"}
           </div>
-          <div className="text-3xl">{current?.patient_name ?? "—"}</div>
+          <div className="text-3xl">{current ? "Veuillez vous présenter" : "—"}</div>
         </div>
 
         <div className="mt-6">
