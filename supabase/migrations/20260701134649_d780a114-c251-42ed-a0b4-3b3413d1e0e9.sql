@@ -1,0 +1,2 @@
+REVOKE SELECT ON TABLE public.waiting_room_queue FROM anon;
+GRANT SELECT (id, clinic_id, ticket_number, status, priority, called_at, served_at, done_at, created_at) ON public.waiting_room_queue TO anon;
