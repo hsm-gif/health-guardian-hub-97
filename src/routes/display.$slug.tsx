@@ -12,7 +12,7 @@ type Clinic = { id: string; name: string; logo_url: string | null };
 type Queue = {
   id: string;
   ticket_number: number;
-  patient_name: string;
+  
   status: string;
   called_at: string | null;
 };
