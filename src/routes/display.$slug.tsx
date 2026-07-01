@@ -114,7 +114,7 @@ function WaitingRoomDisplay() {
           <div className="my-4 text-[12rem] font-bold leading-none text-primary tabular-nums">
             {current ? String(current.ticket_number).padStart(3, "0") : "---"}
           </div>
-          <div className="text-3xl">{current?.patient_name ?? "—"}</div>
+          <div className="text-3xl">{current ? "Veuillez vous présenter" : "—"}</div>
         </div>
 
         <div className="mt-6">
