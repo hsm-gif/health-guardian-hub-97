@@ -48,7 +48,7 @@ function WaitingRoomDisplay() {
       const reload = async () => {
         const { data: q } = await supabase
           .from("waiting_room_queue")
-          .select("id,ticket_number,patient_name,status,called_at")
+          .select("id,ticket_number,status,called_at")
           .eq("clinic_id", c.id)
           .in("status", ["waiting", "called", "serving"])
           .order("ticket_number", { ascending: true });
