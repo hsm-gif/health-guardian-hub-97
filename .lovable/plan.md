@@ -1,64 +1,71 @@
+## Audit de sécurité — synthèse
 
-## Objectif
+Sources utilisées : scanner Lovable (Supabase/Supabase‑Lov/Supply‑chain — 0 résultat persistant après les correctifs récents), linter Postgres Supabase (108 avertissements), revue statique du code (`src/lib/*.functions.ts`, `src/routes/api/public/**`, middlewares Supabase, storage).
 
-Produire un rapport Word (.docx) en français, orienté **direction / investisseurs**, décrivant en détail les modules fonctionnels de la plateforme santé. Le document sera livré dans `/mnt/documents/` et téléchargeable directement.
+### Score global
+- **Aucun finding critique actif** côté scanner (les 3 findings critiques précédents — bucket `chat_attachments` public, realtime `messages`, `waiting_room_queue` PII — ont été corrigés).
+- **108 warnings** au linter Postgres, tous concentrés sur 4 catégories récurrentes.
+- Quelques **points d'amélioration applicatifs** identifiés à la lecture du code.
 
-## Livrable
+### Findings par catégorie (linter Postgres)
 
-Un fichier `rapport-fonctionnalites-plateforme.docx` d'environ 15–20 pages structuré comme un rapport professionnel :
-- Page de garde (titre, sous-titre, date, mention "Confidentiel — Direction")
-- Sommaire
-- Résumé exécutif (1 page : positionnement, chiffres-clés modules, différenciation)
-- Corps du rapport par modules fonctionnels
-- Annexe : matrice fonctionnalités × rôles utilisateurs
+| # | Catégorie | Count | Sévérité réelle | Effort |
+|---|---|---|---|---|
+| 1 | `SECURITY DEFINER` exécutables par `anon`/`authenticated` (0028 + 0029) | ~98 | Moyen — surface d'attaque élargie, plusieurs fonctions n'ont pas besoin d'être publiques | Moyen |
+| 2 | `function_search_path_mutable` (0011) | 1 | Moyen — injection via `search_path` sur fonctions SECURITY DEFINER | Faible |
+| 3 | `extension_in_public` (0014) | 4 | Faible — hygiène, extensions à isoler dans `extensions` schema | Faible |
+| 4 | `public_bucket_allows_listing` (0025) | 5 | Moyen — policies `storage.objects` trop larges, permet le listing des fichiers | Faible |
 
-## Structure du corps du rapport
+### Observations applicatives complémentaires
+- `payment_provider_secrets` et `calendar_links` chiffrés AES‑GCM, mais la clé se replie sur `SUPABASE_SERVICE_ROLE_KEY` si `PAYMENT_ENCRYPTION_KEY`/`APP_SECRETS_KEY` absents — **à figer sur une vraie clé dédiée**.
+- Les routes `src/routes/api/public/**` (webhooks Stripe / SATIM / EDAHABIA, HL7/ASTM, hooks cron) : vérifier que **chaque handler vérifie une signature ou un secret partagé** (audit ciblé nécessaire, à documenter).
+- `api_keys` : rotation possible mais pas de politique d'expiration automatique — ajouter `expires_at` et une purge planifiée.
+- MFA TOTP présente mais **non forcée serveur‑side** pour les rôles sensibles (admin, doctor) — le blocage n'existe qu'au niveau UI.
+- Pas de rate‑limiting global sur les `createServerFn` (uniquement sur `api_keys` publiques) — envisager un limiteur par IP/utilisateur sur les endpoints coûteux (AI Gateway, exports).
+- `robots.txt` / `sitemap.xml` : vérifier qu'aucune route `_authenticated` ne fuit dans le sitemap.
+- Password HIBP check et durée de session Supabase Auth : à activer/aligner via `configure_auth`.
 
-Chaque module = section H1 avec : *pitch business*, *fonctionnalités clés* (puces), *utilisateurs concernés*, *valeur apportée*.
+---
 
-1. **Vue d'ensemble de la plateforme** — écosystème santé multi-acteurs (patients, médecins, cliniques, fournisseurs, laboratoires, administrateurs).
-2. **Espace Patient** — dossier médical, rendez-vous, résultats, ordonnances, téléconsultation, transactions, demandes.
-3. **Espace Médecin & Cabinet** — agenda, patients, téléconsultation, ordonnances, scribe IA, prescriptions vérifiables, comptabilité, inventaire, staff, salle d'attente publique.
-4. **Espace Clinique** — gestion multi-praticiens, files d'attente, ressources, RFQ, audit médical, sauvegarde, export comptable, analytics.
-5. **Laboratoire** — échantillons, factures, workflows.
-6. **Boutique & Marketplace santé** — storefronts, panier, wishlist, commandes, marketing, expériences A/B, événements, templates, analytics.
-7. **Fournisseurs (Suppliers)** — inscription, catalogue, RFQ, commandes.
-8. **Téléconsultation** — vidéo, snapshots, scribe.
-9. **Réseau social médical** — feed, profils publics, groupes façon Facebook (public/privé/secret, invitations, modération, photos), sondages façon X, partages type LinkedIn.
-10. **Blog médical éditorial** — style MSN/Yahoo, éditeur Tiptap, IA génération article+couverture, catégories, tendances, commentaires imbriqués avec réactions, partage social, publicités.
-11. **Messagerie & Notifications** — temps réel, canaux sécurisés.
-12. **Salle d'attente publique** — écran display + affichage publicités.
-13. **Publicité (Ads)** — carrousels, ciblage, analytics impressions/clics, "mes annonces".
-14. **Paiements** — Stripe, SATIM, Edahabia, transactions, remboursements, codes promo.
-15. **IA & IA Gateway** — génération d'articles, images, scribe médical, RAG, paramètres, quotas jetons par abonnement.
-16. **Administration plateforme** — utilisateurs, médecins, fournisseurs, vérifications, KPI, modération, permissions, plans, tarifs, SSO, SMS, webhooks, épidémiologie, codes de facturation, partenaires FHIR, CPS.
-17. **Conformité & Sécurité** — RLS Supabase, MFA, audit-log, vérification prescriptions, chiffrement, RGPD/HDS-friendly, hardening récent (chat-attachments, realtime, PII salle d'attente).
-18. **Interopérabilité** — FHIR, API keys, SSO/SAML, webhooks, RSS/Sitemap.
-19. **Multilingue & Accessibilité** — français par défaut, navigation "Retour" universelle.
-20. **Roadmap & annexes** — matrice rôles/fonctions.
+## Plan d'améliorations (par vagues)
 
-## Approche technique de génération
+### Vague 1 — Durcissement base de données (1 migration)
+1. Auditer les ~98 fonctions `SECURITY DEFINER` et **révoquer `EXECUTE FROM PUBLIC/anon/authenticated`** sur toutes celles qui ne sont pas appelées depuis le front (garder seulement `has_role`, `log_medical_audit`, RPC réellement utilisées ; passer les autres en `SECURITY INVOKER` ou restreindre le `GRANT EXECUTE`).
+2. Ajouter `SET search_path = public` (ou `pg_catalog, public`) sur la fonction restante en 0011.
+3. Déplacer les 4 extensions hors de `public` (schéma `extensions`).
+4. Resserrer les policies `storage.objects` des 5 buckets publics restants : autoriser `SELECT` ciblé par `owner_id`/préfixe au lieu d'un `SELECT *` (empêche le listing).
 
-- Utiliser la skill DOCX (docx-js) : `bun add -g docx` déjà supporté.
-- Charte visuelle : palette santé/tech sobre (bleu profond `#0F3D5C` pour titres, accent turquoise `#14B8A6`, gris texte `#1F2937`). Police Arial (universelle, requise par la skill).
-- Styles overridés : Heading1 32pt bleu, Heading2 24pt bleu, Heading3 18pt turquoise, corps 11pt.
-- Page de garde avec bandeau coloré (paragraphe avec shading) + titre XL.
-- Sommaire auto (`TableOfContents`).
-- Puces via `LevelFormat.BULLET` (jamais de •  unicode).
-- Une **matrice fonctionnalités × rôles** en annexe sous forme de tableau (colonnes DXA correctement sommées, `ShadingType.CLEAR`).
-- Encadrés "Valeur business" avec paragraphes ombragés turquoise pâle.
-- Pied de page avec numéro de page et mention confidentielle.
+### Vague 2 — Sécurité applicative
+5. Générer une vraie clé `PAYMENT_ENCRYPTION_KEY` dédiée (via `generate_secret`) et supprimer le fallback `SUPABASE_SERVICE_ROLE_KEY` dans `server-crypto.server.ts`.
+6. Passer en revue les 20+ endpoints `src/routes/api/public/**` : imposer une vérif de signature HMAC / secret partagé pour chaque webhook et cron ; refuser toute mutation sans preuve d'appelant. Ajouter un test de charge unitaire par endpoint.
+7. Ajouter une **table `api_key_expiry`** ou colonne `expires_at` sur `api_keys` + tâche cron de purge/notification.
+8. Créer une **RPC `enforce_mfa_for_role`** appelée dans les policies/RPC sensibles (admin, doctor) — refuser l'accès si `aal < aal2`.
 
-## Étapes d'exécution
+### Vague 3 — Politiques Auth Supabase
+9. Activer **HIBP password check** via `configure_auth`.
+10. Réduire la durée de session (JWT expiry ≤ 60 min) et activer rotation des refresh tokens.
+11. Activer les social providers proprement (Google déjà OK, désactiver les non utilisés).
+12. Vérifier que le rate limiting Supabase Auth (signup/OTP) est actif.
 
-1. Recenser précisément les modules en scannant `src/routes/` (déjà fait) + un rapide passage sur `src/components/` et `src/lib/*.functions.ts` pour compléter la liste des fonctionnalités backend.
-2. Écrire le script Node `/tmp/build-report.js` qui compose le document via `docx-js`.
-3. Générer `/mnt/documents/rapport-fonctionnalites-plateforme.docx`.
-4. **QA visuel obligatoire** : convertir en PDF via LibreOffice, puis en JPEG par page (`pdftoppm`), inspecter chaque page pour débordements, ruptures de mise en page, tableaux tronqués, coquilles. Corriger et régénérer jusqu'à obtenir un rendu propre.
-5. Livrer via une balise `<presentation-artifact>`.
+### Vague 4 — Hygiène & observabilité
+13. Ajouter un **rate limiter simple** (table `rate_limits`) partagé par les server‑fn AI/exports (déjà en place pour `api_keys`, à généraliser).
+14. Vérifier `sitemap.xml`/`robots.txt` — exclure toutes les routes sous `/_authenticated`.
+15. Mettre à jour `@security-memory` : consigner ce qui est intentionnellement public (blog, storefronts, profils publics `u.$id`) et ce qui est fermé.
+16. Programmer un scan périodique (Aikido/Wiz déjà connectés côté workspace) + revue mensuelle du linter.
 
-## Ce que le rapport ne contiendra pas
+### Livrables
+- 1 migration SQL (vague 1) + fixes de code (vagues 2–4) répartis en petits PR logiques.
+- Rapport `@security-memory` mis à jour.
+- Nouveau scan de contrôle après chaque vague, puis `mark_as_fixed` sur les findings correspondants.
 
-- Aucun secret, ID Supabase, ni URL de dashboard.
-- Aucune capture d'écran de l'app (rapport texte structuré ; les visuels pourront être ajoutés à la demande dans une v2).
-- Pas de code source ni détails d'implémentation techniques bas-niveau (public : direction).
+### Estimation
+- Vague 1 : ~1 grosse migration (impact large mais mécanique).
+- Vague 2 : audit + patches ciblés (le plus long — dépend du nombre de webhooks à durcir).
+- Vagues 3 et 4 : rapide, principalement configuration.
+
+### Ce qui n'est PAS inclus (à confirmer avant d'ajouter)
+- Réécriture du modèle de rôles (déjà correct : `user_roles` + `has_role`).
+- Chiffrement au repos des DICOM/labo (dépend de la conformité visée — HDS, HIPAA…).
+- Pentest externe / audit tiers.
+
+Confirmez si je démarre par la **Vague 1** (migration de durcissement DB, la plus impactante) ou si vous préférez une autre priorité.
