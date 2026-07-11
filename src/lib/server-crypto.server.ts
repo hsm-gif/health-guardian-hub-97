@@ -1,11 +1,17 @@
 // Server-only AES-256-GCM helpers, shared across payment/calendar/etc. secrets.
 async function getKey(): Promise<CryptoKey> {
+  // Dedicated encryption key only. We used to fall back to SUPABASE_SERVICE_ROLE_KEY
+  // for bootstrap; that coupled at-rest secret encryption to the DB admin key
+  // (rotation of one broke the other). PAYMENT_ENCRYPTION_KEY must be set.
   const raw =
     process.env.PAYMENT_ENCRYPTION_KEY ??
     process.env.APP_SECRETS_KEY ??
-    process.env.SUPABASE_SERVICE_ROLE_KEY ??
     "";
-  if (!raw) throw new Error("Aucune clé de chiffrement disponible (PAYMENT_ENCRYPTION_KEY).");
+  if (!raw) {
+    throw new Error(
+      "Aucune clé de chiffrement disponible : configurer PAYMENT_ENCRYPTION_KEY.",
+    );
+  }
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
   return crypto.subtle.importKey("raw", hash, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
 }
