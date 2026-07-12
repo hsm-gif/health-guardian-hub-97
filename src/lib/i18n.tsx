@@ -913,7 +913,7 @@ const en: Dict = {
   patient_portal: "Patient portal",
   profile: "Profile",
   notifications: "Notifications",
-  change_password: "Password",
+  change_password: "change password",
   search_patients: "Search a doctor, clinic, specialty...",
   landing_nav_home: "Home",
   landing_nav_about: "About",
