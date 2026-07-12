@@ -75,9 +75,9 @@ function PublicProfilePage() {
     queryKey: ["public_profile", id],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("profiles")
+        .from("public_profiles" as never)
         .select(
-          "id, full_name, avatar_url, bio, phone, phone_country_code, specialty, country, city, region, clinic_name, clinic_address, website, years_experience, specialties, equipment, certifications, products, services, languages, verified_badge",
+          "id, full_name, avatar_url, bio, specialty, country, city, region, clinic_name, clinic_address, website, years_experience, specialties, equipment, certifications, products, services, languages, verified_badge",
         )
         .eq("id", id)
         .maybeSingle();

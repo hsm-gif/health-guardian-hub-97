@@ -45,7 +45,7 @@ export function DoctorReviews({ doctorId, ar = false }: Props) {
       const ids = Array.from(new Set(rows.map((r) => r.reviewer_id)));
       if (ids.length) {
         const { data: profs } = await supabase
-          .from("profiles")
+          .from("public_profiles" as never)
           .select("id, full_name, avatar_url")
           .in("id", ids);
         const map = new Map((profs ?? []).map((p) => [p.id, p]));
