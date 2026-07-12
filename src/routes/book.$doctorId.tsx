@@ -96,7 +96,7 @@ function BookPage() {
           .maybeSingle(),
         supabase.from("pricing_rules").select("*").eq("active", true),
       ]);
-      setDoctor(prof as DoctorInfo);
+      setDoctor(prof as unknown as DoctorInfo);
       setRules((pr ?? []) as PricingRule[]);
       setLoading(false);
     })();

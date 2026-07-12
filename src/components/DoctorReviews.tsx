@@ -48,7 +48,7 @@ export function DoctorReviews({ doctorId, ar = false }: Props) {
           .from("public_profiles" as never)
           .select("id, full_name, avatar_url")
           .in("id", ids);
-        const map = new Map((profs ?? []).map((p) => [p.id, p]));
+        const map = new Map(((profs ?? []) as { id: string; full_name: string | null; avatar_url: string | null }[]).map((p) => [p.id, p]));
         rows.forEach((r) => (r.reviewer = map.get(r.reviewer_id) ?? null));
       }
       return rows;
