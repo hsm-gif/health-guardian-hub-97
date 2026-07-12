@@ -7987,6 +7987,87 @@ export type Database = {
         }
         Relationships: []
       }
+      public_profiles: {
+        Row: {
+          accept_messages: boolean | null
+          avatar_url: string | null
+          bio: string | null
+          certifications: string[] | null
+          city: string | null
+          clinic_address: string | null
+          clinic_lat: number | null
+          clinic_lng: number | null
+          clinic_name: string | null
+          country: string | null
+          created_at: string | null
+          equipment: string[] | null
+          full_name: string | null
+          id: string | null
+          languages: string[] | null
+          products: string[] | null
+          region: string | null
+          services: string[] | null
+          specialties: string[] | null
+          specialty: string | null
+          verification_status: string | null
+          verified_badge: boolean | null
+          website: string | null
+          years_experience: number | null
+        }
+        Insert: {
+          accept_messages?: boolean | null
+          avatar_url?: string | null
+          bio?: string | null
+          certifications?: string[] | null
+          city?: string | null
+          clinic_address?: string | null
+          clinic_lat?: number | null
+          clinic_lng?: number | null
+          clinic_name?: string | null
+          country?: string | null
+          created_at?: string | null
+          equipment?: string[] | null
+          full_name?: string | null
+          id?: string | null
+          languages?: string[] | null
+          products?: string[] | null
+          region?: string | null
+          services?: string[] | null
+          specialties?: string[] | null
+          specialty?: string | null
+          verification_status?: string | null
+          verified_badge?: boolean | null
+          website?: string | null
+          years_experience?: number | null
+        }
+        Update: {
+          accept_messages?: boolean | null
+          avatar_url?: string | null
+          bio?: string | null
+          certifications?: string[] | null
+          city?: string | null
+          clinic_address?: string | null
+          clinic_lat?: number | null
+          clinic_lng?: number | null
+          clinic_name?: string | null
+          country?: string | null
+          created_at?: string | null
+          equipment?: string[] | null
+          full_name?: string | null
+          id?: string | null
+          languages?: string[] | null
+          products?: string[] | null
+          region?: string | null
+          services?: string[] | null
+          specialties?: string[] | null
+          specialty?: string | null
+          verification_status?: string | null
+          verified_badge?: boolean | null
+          website?: string | null
+          years_experience?: number | null
+        }
+        Relationships: []
+      }
       storefront_conversion_daily: {
         Row: {
           add_to_carts: number | null
@@ -8027,6 +8108,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      waiting_room_queue_public: {
+        Row: {
+          called_at: string | null
+          clinic_id: string | null
+          id: string | null
+          status: string | null
+          ticket_number: number | null
+        }
+        Insert: {
+          called_at?: string | null
+          clinic_id?: string | null
+          id?: string | null
+          status?: string | null
+          ticket_number?: number | null
+        }
+        Update: {
+          called_at?: string | null
+          clinic_id?: string | null
+          id?: string | null
+          status?: string | null
+          ticket_number?: number | null
+        }
+        Relationships: []
       }
     }
     Functions: {
