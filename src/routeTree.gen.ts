@@ -85,6 +85,7 @@ import { Route as AuthenticatedPatientTransactionsRouteImport } from './routes/_
 import { Route as AuthenticatedPatientResultsRouteImport } from './routes/_authenticated/patient.results'
 import { Route as AuthenticatedPatientRequestsRouteImport } from './routes/_authenticated/patient.requests'
 import { Route as AuthenticatedLiveNewRouteImport } from './routes/_authenticated/live.new'
+import { Route as AuthenticatedLiveIdRouteImport } from './routes/_authenticated/live.$id'
 import { Route as AuthenticatedLabSamplesRouteImport } from './routes/_authenticated/lab.samples'
 import { Route as AuthenticatedLabInvoicesRouteImport } from './routes/_authenticated/lab.invoices'
 import { Route as AuthenticatedClinicStaffRouteImport } from './routes/_authenticated/clinic.staff'
@@ -556,6 +557,11 @@ const AuthenticatedPatientRequestsRoute =
 const AuthenticatedLiveNewRoute = AuthenticatedLiveNewRouteImport.update({
   id: '/live/new',
   path: '/live/new',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedLiveIdRoute = AuthenticatedLiveIdRouteImport.update({
+  id: '/live/$id',
+  path: '/live/$id',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedLabSamplesRoute = AuthenticatedLabSamplesRouteImport.update({
@@ -1071,6 +1077,7 @@ export interface FileRoutesByFullPath {
   '/clinic/staff': typeof AuthenticatedClinicStaffRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
+  '/live/$id': typeof AuthenticatedLiveIdRoute
   '/live/new': typeof AuthenticatedLiveNewRoute
   '/patient/requests': typeof AuthenticatedPatientRequestsRoute
   '/patient/results': typeof AuthenticatedPatientResultsRoute
@@ -1220,6 +1227,7 @@ export interface FileRoutesByTo {
   '/clinic/staff': typeof AuthenticatedClinicStaffRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
+  '/live/$id': typeof AuthenticatedLiveIdRoute
   '/live/new': typeof AuthenticatedLiveNewRoute
   '/patient/requests': typeof AuthenticatedPatientRequestsRoute
   '/patient/results': typeof AuthenticatedPatientResultsRoute
@@ -1371,6 +1379,7 @@ export interface FileRoutesById {
   '/_authenticated/clinic/staff': typeof AuthenticatedClinicStaffRoute
   '/_authenticated/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/_authenticated/lab/samples': typeof AuthenticatedLabSamplesRoute
+  '/_authenticated/live/$id': typeof AuthenticatedLiveIdRoute
   '/_authenticated/live/new': typeof AuthenticatedLiveNewRoute
   '/_authenticated/patient/requests': typeof AuthenticatedPatientRequestsRoute
   '/_authenticated/patient/results': typeof AuthenticatedPatientResultsRoute
@@ -1523,6 +1532,7 @@ export interface FileRouteTypes {
     | '/clinic/staff'
     | '/lab/invoices'
     | '/lab/samples'
+    | '/live/$id'
     | '/live/new'
     | '/patient/requests'
     | '/patient/results'
@@ -1672,6 +1682,7 @@ export interface FileRouteTypes {
     | '/clinic/staff'
     | '/lab/invoices'
     | '/lab/samples'
+    | '/live/$id'
     | '/live/new'
     | '/patient/requests'
     | '/patient/results'
@@ -1822,6 +1833,7 @@ export interface FileRouteTypes {
     | '/_authenticated/clinic/staff'
     | '/_authenticated/lab/invoices'
     | '/_authenticated/lab/samples'
+    | '/_authenticated/live/$id'
     | '/_authenticated/live/new'
     | '/_authenticated/patient/requests'
     | '/_authenticated/patient/results'
@@ -2466,6 +2478,13 @@ declare module '@tanstack/react-router' {
       path: '/live/new'
       fullPath: '/live/new'
       preLoaderRoute: typeof AuthenticatedLiveNewRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/live/$id': {
+      id: '/_authenticated/live/$id'
+      path: '/live/$id'
+      fullPath: '/live/$id'
+      preLoaderRoute: typeof AuthenticatedLiveIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/lab/samples': {
@@ -3150,6 +3169,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedClinicStaffRoute: typeof AuthenticatedClinicStaffRoute
   AuthenticatedLabInvoicesRoute: typeof AuthenticatedLabInvoicesRoute
   AuthenticatedLabSamplesRoute: typeof AuthenticatedLabSamplesRoute
+  AuthenticatedLiveIdRoute: typeof AuthenticatedLiveIdRoute
   AuthenticatedLiveNewRoute: typeof AuthenticatedLiveNewRoute
   AuthenticatedPatientsIdRoute: typeof AuthenticatedPatientsIdRoute
   AuthenticatedSettingsAccountRoute: typeof AuthenticatedSettingsAccountRoute
@@ -3235,6 +3255,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedClinicStaffRoute: AuthenticatedClinicStaffRoute,
   AuthenticatedLabInvoicesRoute: AuthenticatedLabInvoicesRoute,
   AuthenticatedLabSamplesRoute: AuthenticatedLabSamplesRoute,
+  AuthenticatedLiveIdRoute: AuthenticatedLiveIdRoute,
   AuthenticatedLiveNewRoute: AuthenticatedLiveNewRoute,
   AuthenticatedPatientsIdRoute: AuthenticatedPatientsIdRoute,
   AuthenticatedSettingsAccountRoute: AuthenticatedSettingsAccountRoute,
