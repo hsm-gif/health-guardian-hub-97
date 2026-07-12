@@ -487,7 +487,7 @@ export function AppHeader() {
                   <DropdownMenuItem asChild>
                     <Link to="/change-password">
                       <KeyRound className="h-4 w-4" />{" "}
-                      {t("change_password") || "Mot de passe"}
+                      {t("change_password")}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
