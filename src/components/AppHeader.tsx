@@ -365,7 +365,7 @@ export function AppHeader() {
                   </SheetClose>
                   <SheetClose asChild>
                     <Link to="/change-password" className="flex items-center gap-3 rounded-md px-3 py-3 text-sm hover:bg-accent">
-                      <KeyRound className="h-4 w-4" /> {t("change_password") || "Mot de passe"}
+                      <KeyRound className="h-4 w-4" /> {t("change_password")}
                     </Link>
                   </SheetClose>
                   <button
@@ -487,7 +487,7 @@ export function AppHeader() {
                   <DropdownMenuItem asChild>
                     <Link to="/change-password">
                       <KeyRound className="h-4 w-4" />{" "}
-                      {t("change_password") || "Mot de passe"}
+                      {t("change_password")}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
