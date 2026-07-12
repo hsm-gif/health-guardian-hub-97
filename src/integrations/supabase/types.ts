@@ -2309,6 +2309,48 @@ export type Database = {
         }
         Relationships: []
       }
+      gift_catalog: {
+        Row: {
+          animation_type: string
+          category: string
+          code: string
+          coin_cost: number
+          created_at: string
+          icon: string
+          id: string
+          is_active: boolean
+          label_ar: string
+          label_fr: string
+          sort_order: number
+        }
+        Insert: {
+          animation_type?: string
+          category?: string
+          code: string
+          coin_cost: number
+          created_at?: string
+          icon: string
+          id?: string
+          is_active?: boolean
+          label_ar: string
+          label_fr: string
+          sort_order?: number
+        }
+        Update: {
+          animation_type?: string
+          category?: string
+          code?: string
+          coin_cost?: number
+          created_at?: string
+          icon?: string
+          id?: string
+          is_active?: boolean
+          label_ar?: string
+          label_fr?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
       identity_verifications: {
         Row: {
           ai_reasoning: string | null
@@ -3094,6 +3136,186 @@ export type Database = {
           width_mm?: number
         }
         Relationships: []
+      }
+      live_chat_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          is_hidden: boolean
+          stream_id: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          is_hidden?: boolean
+          stream_id: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          is_hidden?: boolean
+          stream_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_chat_messages_stream_id_fkey"
+            columns: ["stream_id"]
+            isOneToOne: false
+            referencedRelation: "live_streams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_gifts_sent: {
+        Row: {
+          coin_cost: number
+          created_at: string
+          gift_id: string
+          id: string
+          qty: number
+          sender_id: string
+          stream_id: string
+        }
+        Insert: {
+          coin_cost: number
+          created_at?: string
+          gift_id: string
+          id?: string
+          qty?: number
+          sender_id: string
+          stream_id: string
+        }
+        Update: {
+          coin_cost?: number
+          created_at?: string
+          gift_id?: string
+          id?: string
+          qty?: number
+          sender_id?: string
+          stream_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_gifts_sent_gift_id_fkey"
+            columns: ["gift_id"]
+            isOneToOne: false
+            referencedRelation: "gift_catalog"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "live_gifts_sent_stream_id_fkey"
+            columns: ["stream_id"]
+            isOneToOne: false
+            referencedRelation: "live_streams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_streams: {
+        Row: {
+          category: string
+          cover_url: string | null
+          created_at: string
+          description: string | null
+          ended_at: string | null
+          host_id: string
+          id: string
+          livekit_room: string
+          replay_video_id: string | null
+          scheduled_at: string | null
+          started_at: string | null
+          status: string
+          title: string
+          total_gifts_coins: number
+          updated_at: string
+          viewer_count: number
+          viewer_count_peak: number
+          visibility: string
+        }
+        Insert: {
+          category?: string
+          cover_url?: string | null
+          created_at?: string
+          description?: string | null
+          ended_at?: string | null
+          host_id: string
+          id?: string
+          livekit_room: string
+          replay_video_id?: string | null
+          scheduled_at?: string | null
+          started_at?: string | null
+          status?: string
+          title: string
+          total_gifts_coins?: number
+          updated_at?: string
+          viewer_count?: number
+          viewer_count_peak?: number
+          visibility?: string
+        }
+        Update: {
+          category?: string
+          cover_url?: string | null
+          created_at?: string
+          description?: string | null
+          ended_at?: string | null
+          host_id?: string
+          id?: string
+          livekit_room?: string
+          replay_video_id?: string | null
+          scheduled_at?: string | null
+          started_at?: string | null
+          status?: string
+          title?: string
+          total_gifts_coins?: number
+          updated_at?: string
+          viewer_count?: number
+          viewer_count_peak?: number
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_streams_replay_video_id_fkey"
+            columns: ["replay_video_id"]
+            isOneToOne: false
+            referencedRelation: "short_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_viewers: {
+        Row: {
+          joined_at: string
+          left_at: string | null
+          stream_id: string
+          user_id: string
+        }
+        Insert: {
+          joined_at?: string
+          left_at?: string | null
+          stream_id: string
+          user_id: string
+        }
+        Update: {
+          joined_at?: string
+          left_at?: string | null
+          stream_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_viewers_stream_id_fkey"
+            columns: ["stream_id"]
+            isOneToOne: false
+            referencedRelation: "live_streams"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       medical_audit_log: {
         Row: {
@@ -5219,6 +5441,167 @@ export type Database = {
           },
         ]
       }
+      short_video_comments: {
+        Row: {
+          author_id: string
+          content: string
+          created_at: string
+          id: string
+          is_hidden: boolean
+          video_id: string
+        }
+        Insert: {
+          author_id: string
+          content: string
+          created_at?: string
+          id?: string
+          is_hidden?: boolean
+          video_id: string
+        }
+        Update: {
+          author_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          is_hidden?: boolean
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "short_video_comments_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "short_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      short_video_likes: {
+        Row: {
+          created_at: string
+          user_id: string
+          video_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+          video_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "short_video_likes_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "short_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      short_video_views: {
+        Row: {
+          created_at: string
+          video_id: string
+          view_date: string
+          viewer_id: string
+        }
+        Insert: {
+          created_at?: string
+          video_id: string
+          view_date?: string
+          viewer_id: string
+        }
+        Update: {
+          created_at?: string
+          video_id?: string
+          view_date?: string
+          viewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "short_video_views_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "short_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      short_videos: {
+        Row: {
+          author_id: string
+          caption: string | null
+          category: string
+          comments_count: number
+          created_at: string
+          duration_seconds: number
+          id: string
+          is_pinned: boolean
+          likes_count: number
+          moderation_status: string
+          shares_count: number
+          source_live_id: string | null
+          source_type: string
+          thumbnail_url: string | null
+          updated_at: string
+          video_url: string
+          views_count: number
+          visibility: string
+        }
+        Insert: {
+          author_id: string
+          caption?: string | null
+          category?: string
+          comments_count?: number
+          created_at?: string
+          duration_seconds: number
+          id?: string
+          is_pinned?: boolean
+          likes_count?: number
+          moderation_status?: string
+          shares_count?: number
+          source_live_id?: string | null
+          source_type?: string
+          thumbnail_url?: string | null
+          updated_at?: string
+          video_url: string
+          views_count?: number
+          visibility?: string
+        }
+        Update: {
+          author_id?: string
+          caption?: string | null
+          category?: string
+          comments_count?: number
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          is_pinned?: boolean
+          likes_count?: number
+          moderation_status?: string
+          shares_count?: number
+          source_live_id?: string | null
+          source_type?: string
+          thumbnail_url?: string | null
+          updated_at?: string
+          video_url?: string
+          views_count?: number
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "short_videos_source_live_fk"
+            columns: ["source_live_id"]
+            isOneToOne: false
+            referencedRelation: "live_streams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sms_messages: {
         Row: {
           body: string
@@ -7311,6 +7694,33 @@ export type Database = {
         }
         Relationships: []
       }
+      user_coins: {
+        Row: {
+          balance: number
+          daily_last_reset: string | null
+          total_earned: number
+          total_spent: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          daily_last_reset?: string | null
+          total_earned?: number
+          total_spent?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          daily_last_reset?: string | null
+          total_earned?: number
+          total_spent?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_e2e_keys: {
         Row: {
           algorithm: string
@@ -8143,6 +8553,7 @@ export type Database = {
         }
         Returns: string
       }
+      claim_daily_coins: { Args: never; Returns: Json }
       clinic_member_has_role: {
         Args: {
           _clinic_id: string
@@ -8306,6 +8717,10 @@ export type Database = {
       }
       refresh_trending_posts: { Args: never; Returns: undefined }
       scan_inventory_expiry: { Args: never; Returns: number }
+      send_live_gift: {
+        Args: { _gift_code: string; _qty: number; _stream_id: string }
+        Returns: Json
+      }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       verify_prescription_by_token: {

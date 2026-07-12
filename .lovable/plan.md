@@ -1,71 +1,127 @@
-## Audit de sécurité — synthèse
 
-Sources utilisées : scanner Lovable (Supabase/Supabase‑Lov/Supply‑chain — 0 résultat persistant après les correctifs récents), linter Postgres Supabase (108 avertissements), revue statique du code (`src/lib/*.functions.ts`, `src/routes/api/public/**`, middlewares Supabase, storage).
+# Plan — Réseau social : feed vidéo vertical + Live streaming
 
-### Score global
-- **Aucun finding critique actif** côté scanner (les 3 findings critiques précédents — bucket `chat_attachments` public, realtime `messages`, `waiting_room_queue` PII — ont été corrigés).
-- **108 warnings** au linter Postgres, tous concentrés sur 4 catégories récurrentes.
-- Quelques **points d'amélioration applicatifs** identifiés à la lecture du code.
+Basé sur vos réponses : cadeaux gratuits (gamification), live pour médecins + utilisateurs (catégories séparées), feed alimenté par replays + uploads, livraison des deux en parallèle.
 
-### Findings par catégorie (linter Postgres)
+## Analyse de l'existant
 
-| # | Catégorie | Count | Sévérité réelle | Effort |
-|---|---|---|---|---|
-| 1 | `SECURITY DEFINER` exécutables par `anon`/`authenticated` (0028 + 0029) | ~98 | Moyen — surface d'attaque élargie, plusieurs fonctions n'ont pas besoin d'être publiques | Moyen |
-| 2 | `function_search_path_mutable` (0011) | 1 | Moyen — injection via `search_path` sur fonctions SECURITY DEFINER | Faible |
-| 3 | `extension_in_public` (0014) | 4 | Faible — hygiène, extensions à isoler dans `extensions` schema | Faible |
-| 4 | `public_bucket_allows_listing` (0025) | 5 | Moyen — policies `storage.objects` trop larges, permet le listing des fichiers | Faible |
+- `social_posts` supporte déjà `image_url` — pas de champ vidéo.
+- Aucun composant de feed vertical, ni infrastructure de live pour les usages sociaux.
+- **LiveKit est déjà intégré** (`teleconsultations.functions.ts`) avec `LIVEKIT_URL/API_KEY/API_SECRET` → réutilisable tel quel pour les lives sociaux (gros gain de temps).
+- `moderation_decisions` + `post_reports` déjà en place → réutilisables pour vidéos et lives.
+- Storage : buckets `social-groups` publics existent, pas de bucket vidéo dédié.
 
-### Observations applicatives complémentaires
-- `payment_provider_secrets` et `calendar_links` chiffrés AES‑GCM, mais la clé se replie sur `SUPABASE_SERVICE_ROLE_KEY` si `PAYMENT_ENCRYPTION_KEY`/`APP_SECRETS_KEY` absents — **à figer sur une vraie clé dédiée**.
-- Les routes `src/routes/api/public/**` (webhooks Stripe / SATIM / EDAHABIA, HL7/ASTM, hooks cron) : vérifier que **chaque handler vérifie une signature ou un secret partagé** (audit ciblé nécessaire, à documenter).
-- `api_keys` : rotation possible mais pas de politique d'expiration automatique — ajouter `expires_at` et une purge planifiée.
-- MFA TOTP présente mais **non forcée serveur‑side** pour les rôles sensibles (admin, doctor) — le blocage n'existe qu'au niveau UI.
-- Pas de rate‑limiting global sur les `createServerFn` (uniquement sur `api_keys` publiques) — envisager un limiteur par IP/utilisateur sur les endpoints coûteux (AI Gateway, exports).
-- `robots.txt` / `sitemap.xml` : vérifier qu'aucune route `_authenticated` ne fuit dans le sitemap.
-- Password HIBP check et durée de session Supabase Auth : à activer/aligner via `configure_auth`.
+## Architecture cible
 
----
+```text
+Feed vertical (/reels)                  Live (/live et /live/$id)
+────────────────                        ─────────────────────────
+short_videos ──┐                         live_streams (LiveKit room)
+uploads .mp4   │  swipe vertical         ├─ live_chat_messages
+replays live ──┘  (like TikTok)          ├─ live_gifts (envois)
+                                         └─ live_viewers (présence)
 
-## Plan d'améliorations (par vagues)
+Gamification cadeaux (pas d'argent réel)
+────────────────────────────────────────
+gift_catalog (rose, applaudissement, cœur, trophée, badge médical…)
+user_coins (solde de coins gratuits rechargé quotidiennement + gagnés par activité)
+gift_transactions (envoi → débit envoyeur / crédit streamer en "popularité")
+creator_stats (total cadeaux reçus, classement)
+```
 
-### Vague 1 — Durcissement base de données (1 migration)
-1. Auditer les ~98 fonctions `SECURITY DEFINER` et **révoquer `EXECUTE FROM PUBLIC/anon/authenticated`** sur toutes celles qui ne sont pas appelées depuis le front (garder seulement `has_role`, `log_medical_audit`, RPC réellement utilisées ; passer les autres en `SECURITY INVOKER` ou restreindre le `GRANT EXECUTE`).
-2. Ajouter `SET search_path = public` (ou `pg_catalog, public`) sur la fonction restante en 0011.
-3. Déplacer les 4 extensions hors de `public` (schéma `extensions`).
-4. Resserrer les policies `storage.objects` des 5 buckets publics restants : autoriser `SELECT` ciblé par `owner_id`/préfixe au lieu d'un `SELECT *` (empêche le listing).
+## Livrables — deux vagues en parallèle
 
-### Vague 2 — Sécurité applicative
-5. Générer une vraie clé `PAYMENT_ENCRYPTION_KEY` dédiée (via `generate_secret`) et supprimer le fallback `SUPABASE_SERVICE_ROLE_KEY` dans `server-crypto.server.ts`.
-6. Passer en revue les 20+ endpoints `src/routes/api/public/**` : imposer une vérif de signature HMAC / secret partagé pour chaque webhook et cron ; refuser toute mutation sans preuve d'appelant. Ajouter un test de charge unitaire par endpoint.
-7. Ajouter une **table `api_key_expiry`** ou colonne `expires_at` sur `api_keys` + tâche cron de purge/notification.
-8. Créer une **RPC `enforce_mfa_for_role`** appelée dans les policies/RPC sensibles (admin, doctor) — refuser l'accès si `aal < aal2`.
+### Vague A — Feed vidéo vertical (style X/TikTok)
 
-### Vague 3 — Politiques Auth Supabase
-9. Activer **HIBP password check** via `configure_auth`.
-10. Réduire la durée de session (JWT expiry ≤ 60 min) et activer rotation des refresh tokens.
-11. Activer les social providers proprement (Google déjà OK, désactiver les non utilisés).
-12. Vérifier que le rate limiting Supabase Auth (signup/OTP) est actif.
+**Base de données** (1 migration)
+- Table `short_videos` : `author_id`, `video_url`, `thumbnail_url`, `duration_seconds`, `caption`, `category` (`medical` | `social`), `visibility` (`public`/`followers`), `source_type` (`upload` | `live_replay`), `source_live_id`, compteurs (`views`, `likes`, `comments`, `shares`), `is_pinned`, `moderation_status`.
+- Table `short_video_likes`, `short_video_comments` (réutilise le modèle de `blog_comments`).
+- Table `short_video_views` (dedup par user+video 1×/jour pour éviter le farming).
+- Vue `short_videos_feed` filtrée par visibilité + modération.
+- Bucket storage privé `reels` + policies (owner write, lecture publique via URL signée courte OU public si le compte est public — aligné sur `visibility`).
+- Grants + RLS sur chaque table publique (conformément aux règles du projet).
 
-### Vague 4 — Hygiène & observabilité
-13. Ajouter un **rate limiter simple** (table `rate_limits`) partagé par les server‑fn AI/exports (déjà en place pour `api_keys`, à généraliser).
-14. Vérifier `sitemap.xml`/`robots.txt` — exclure toutes les routes sous `/_authenticated`.
-15. Mettre à jour `@security-memory` : consigner ce qui est intentionnellement public (blog, storefronts, profils publics `u.$id`) et ce qui est fermé.
-16. Programmer un scan périodique (Aikido/Wiz déjà connectés côté workspace) + revue mensuelle du linter.
+**Backend server functions** (`src/lib/reels.functions.ts`)
+- `listFeed({ cursor, category })` — pagination infinite, tri par (recence × engagement), exclut déjà-vus.
+- `getVideo(id)`, `likeVideo`, `unlikeVideo`, `recordView`.
+- `createShortVideo` (upload) : validation Zod (durée ≤ 90s, taille ≤ 100 MB, MIME `video/mp4|webm`).
+- `deleteShortVideo`.
+- Extraction thumbnail : côté client via `<video>`+`canvas` avant upload (le Worker ne peut pas exécuter ffmpeg).
+- Modération auto au create via `scoreToxicity` sur la caption.
 
-### Livrables
-- 1 migration SQL (vague 1) + fixes de code (vagues 2–4) répartis en petits PR logiques.
-- Rapport `@security-memory` mis à jour.
-- Nouveau scan de contrôle après chaque vague, puis `mark_as_fixed` sur les findings correspondants.
+**Frontend**
+- Route `_authenticated/reels.tsx` : player vertical plein écran, snap-scroll (`scroll-snap-type: y mandatory`), autoplay du visible, pause sinon, préchargement N+1/N+2.
+- Composant `<ReelPlayer>` : contrôles overlay (like, commenter, partager, profil auteur, follow), double-tap = like.
+- Route `_authenticated/reels.upload.tsx` : upload + preview + génération thumbnail + caption + catégorie.
+- Onglet "Reels" ajouté dans le header social et sur `u.$id` (profil public).
 
-### Estimation
-- Vague 1 : ~1 grosse migration (impact large mais mécanique).
-- Vague 2 : audit + patches ciblés (le plus long — dépend du nombre de webhooks à durcir).
-- Vagues 3 et 4 : rapide, principalement configuration.
+### Vague B — Live streaming + chat + cadeaux
 
-### Ce qui n'est PAS inclus (à confirmer avant d'ajouter)
-- Réécriture du modèle de rôles (déjà correct : `user_roles` + `has_role`).
-- Chiffrement au repos des DICOM/labo (dépend de la conformité visée — HDS, HIPAA…).
-- Pentest externe / audit tiers.
+**Base de données** (1 migration)
+- Table `live_streams` : `host_id`, `title`, `category` (`medical` | `social`), `status` (`scheduled`/`live`/`ended`), `livekit_room`, `started_at`, `ended_at`, `viewer_count_peak`, `total_gifts`, `replay_video_id` (FK → `short_videos`), `visibility`, `min_role` (pour la catégorie médicale : `doctor`/`verified` requis).
+- Table `live_chat_messages` : `stream_id`, `user_id`, `content`, `is_hidden` (mod), `created_at`.
+- Table `live_gifts_sent` : `stream_id`, `sender_id`, `gift_id`, `qty`, `coin_cost`, `created_at`.
+- Table `gift_catalog` : `code`, `label_fr/ar`, `icon_url`, `coin_cost`, `animation_type`, `is_active`.
+- Table `user_coins` : `user_id`, `balance`, `daily_last_reset`, `total_earned`.
+- Table `live_viewers` (présence) : `stream_id`, `user_id`, `joined_at`, `left_at`.
+- Realtime activé sur `live_chat_messages` + `live_gifts_sent` (les 2 seules tables temps réel).
+- **Vérification `min_role`** : trigger PL/pgSQL sur `live_streams` insert → si `category='medical'`, exige `has_role(host, 'doctor'|'clinic_admin'|'lab_technician')`.
 
-Confirmez si je démarre par la **Vague 1** (migration de durcissement DB, la plus impactante) ou si vous préférez une autre priorité.
+**Backend** (`src/lib/live.functions.ts`)
+- `createLiveStream({ title, category, visibility })` — check rôle si medical, crée room LiveKit, retourne host token.
+- `joinLiveStream(id)` — mint viewer token LiveKit, insert `live_viewers`.
+- `endLiveStream(id)` — arrête room, déclenche création replay (job async : LiveKit recording → mp4 → insert `short_videos` avec `source_type=live_replay`).
+- `sendChatMessage(streamId, content)` — validation (max 300 chars), toxicité async, insert.
+- `sendGift(streamId, giftCode, qty)` — débit atomique `user_coins`, insert `live_gifts_sent`, incrément `live_streams.total_gifts`.
+- `claimDailyCoins()` — 100 coins gratuits/jour + bonus activité (post, comment).
+- Cron `/api/public/hooks/live-recording-webhook` : webhook LiveKit egress → upload replay dans bucket `reels`.
+
+**Frontend**
+- Route `_authenticated/live.index.tsx` : liste des lives actifs, filtrage catégorie (médical/social), grille type Twitch.
+- Route `_authenticated/live.$id.tsx` : lecteur LiveKit + chat temps réel (Realtime channel) + rail de cadeaux + animations Lottie/CSS pour cadeaux envoyés + compteur viewers.
+- Route `_authenticated/live.new.tsx` : formulaire pré-live (titre, catégorie, visibilité) + preview caméra + bouton "Passer en live".
+- Composant `<GiftPicker>` : catalogue avec coût coins, solde utilisateur affiché, animation d'envoi.
+- Composant `<CoinBalance>` : header, avec CTA "Réclamer 100 coins" quotidien.
+- Badge "LIVE" sur les avatars des hosts en direct dans le feed social principal.
+
+### Vague C — Modération, sécurité, observabilité
+
+- Étendre `post_reports` → polymorphique : `target_type` (`post` | `video` | `live` | `chat_msg`).
+- Panneau admin `_authenticated/admin.moderation.tsx` étendu : onglets Vidéos, Lives, Chat.
+- Rate limits par utilisateur : max 5 uploads reels/jour, 1 live simultané, 60 messages chat/min, 20 cadeaux/min.
+- Audit trail dans `medical_audit_log` pour les lives medical (traçabilité conseil médical).
+- Coût LiveKit : monitorer `staff_time_entries` équivalent → table `live_usage_daily` (minutes cumulées, coût estimé).
+
+## Détails techniques
+
+- **Player vertical** : HTML `<video>` natif + IntersectionObserver (pas de lib externe). Autoplay muted par défaut (contrainte navigateur), toggle son.
+- **Upload chunked** : Supabase Storage `resumable` upload pour vidéos > 6 MB.
+- **Live token** : réutilise `livekit-server-sdk` déjà installé (`teleconsultations.functions.ts`). Rooms nommées `social:{stream_id}` vs `medical:{stream_id}` pour audit clair.
+- **Realtime chat** : `supabase.channel('live:{id}')` + `postgres_changes` sur `live_chat_messages` filtré par `stream_id`. Backpressure : limite 500 messages en mémoire côté client.
+- **Cadeaux** : animations CSS pures (float + fade), pas de lib. Solde débité côté serveur via RPC atomique (`update user_coins set balance = balance - :cost where balance >= :cost returning *`).
+- **i18n** : toutes les nouvelles UI en français + arabe (existant dans le projet).
+- **SEO** : `/reels` et `/live` restent authenticated → pas d'og:image particulier. Profil public `u.$id` reçoit un compteur "X reels" et "En live".
+
+## Ce qui n'est PAS inclus
+
+- Monétisation réelle des cadeaux (Stripe Connect, KYC créateur) — vous avez choisi la gamification pure.
+- Duo/stitch/remix vidéo (peut venir en vague D).
+- Filtres/effets caméra en direct (nécessite MediaPipe/WebGL, gros chantier séparé).
+- Multi-host live (co-hosting) — LiveKit le permet mais UX complexe.
+- Sous-titres auto AI (peut venir plus tard via Lovable AI Gateway).
+
+## Estimation & séquencement
+
+- **Vague A (Reels)** : ~2 migrations, 1 server-fn module, 2 routes, 3 composants. Livrable en 1 grosse itération.
+- **Vague B (Live + cadeaux)** : ~2 migrations, 1 server-fn module, 1 webhook cron, 3 routes, 4 composants. Deux itérations.
+- **Vague C (Modération)** : petits patches, s'intègre en continu.
+
+Ordre recommandé de fusion :
+1. Migration DB des deux vagues (peut être un seul PR SQL cohérent).
+2. Server functions reels + live en parallèle.
+3. UI reels d'abord (plus rapide à valider visuellement), puis UI live.
+4. Modération + rate-limits en dernier avant ouverture.
+
+## Confirmation
+
+Dites-moi si je démarre par la **migration DB unifiée** couvrant `short_videos`, `live_streams`, `gift_catalog` et `user_coins`, ou si vous préférez que je séquence différemment (par ex. commencer strictement par Reels avant de toucher au Live).

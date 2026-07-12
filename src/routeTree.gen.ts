@@ -50,6 +50,7 @@ import { Route as AuthenticatedSuppliersRouteImport } from './routes/_authentica
 import { Route as AuthenticatedStorefrontsRouteImport } from './routes/_authenticated/storefronts'
 import { Route as AuthenticatedSocialRouteImport } from './routes/_authenticated/social'
 import { Route as AuthenticatedSecurityRouteImport } from './routes/_authenticated/security'
+import { Route as AuthenticatedReelsRouteImport } from './routes/_authenticated/reels'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedPatientsRouteImport } from './routes/_authenticated/patients'
 import { Route as AuthenticatedPatientRouteImport } from './routes/_authenticated/patient'
@@ -64,6 +65,7 @@ import { Route as AuthenticatedAuditLogRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authenticated/appointments'
 import { Route as AuthenticatedSocialIndexRouteImport } from './routes/_authenticated/social.index'
 import { Route as AuthenticatedShopIndexRouteImport } from './routes/_authenticated/shop.index'
+import { Route as AuthenticatedLiveIndexRouteImport } from './routes/_authenticated/live.index'
 import { Route as AuthenticatedLabIndexRouteImport } from './routes/_authenticated/lab.index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as UIdSlugRouteImport } from './routes/u.$id.$slug'
@@ -77,10 +79,12 @@ import { Route as AuthenticatedShopManageRouteImport } from './routes/_authentic
 import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/_authenticated/settings.prescription'
 import { Route as AuthenticatedSettingsCalendarRouteImport } from './routes/_authenticated/settings.calendar'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings.account'
+import { Route as AuthenticatedReelsUploadRouteImport } from './routes/_authenticated/reels.upload'
 import { Route as AuthenticatedPatientsIdRouteImport } from './routes/_authenticated/patients_.$id'
 import { Route as AuthenticatedPatientTransactionsRouteImport } from './routes/_authenticated/patient.transactions'
 import { Route as AuthenticatedPatientResultsRouteImport } from './routes/_authenticated/patient.results'
 import { Route as AuthenticatedPatientRequestsRouteImport } from './routes/_authenticated/patient.requests'
+import { Route as AuthenticatedLiveNewRouteImport } from './routes/_authenticated/live.new'
 import { Route as AuthenticatedLabSamplesRouteImport } from './routes/_authenticated/lab.samples'
 import { Route as AuthenticatedLabInvoicesRouteImport } from './routes/_authenticated/lab.invoices'
 import { Route as AuthenticatedClinicStaffRouteImport } from './routes/_authenticated/clinic.staff'
@@ -362,6 +366,11 @@ const AuthenticatedSecurityRoute = AuthenticatedSecurityRouteImport.update({
   path: '/security',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedReelsRoute = AuthenticatedReelsRouteImport.update({
+  id: '/reels',
+  path: '/reels',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -434,6 +443,11 @@ const AuthenticatedSocialIndexRoute =
 const AuthenticatedShopIndexRoute = AuthenticatedShopIndexRouteImport.update({
   id: '/shop/',
   path: '/shop/',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedLiveIndexRoute = AuthenticatedLiveIndexRouteImport.update({
+  id: '/live/',
+  path: '/live/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedLabIndexRoute = AuthenticatedLabIndexRouteImport.update({
@@ -510,6 +524,12 @@ const AuthenticatedSettingsAccountRoute =
     path: '/settings/account',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedReelsUploadRoute =
+  AuthenticatedReelsUploadRouteImport.update({
+    id: '/upload',
+    path: '/upload',
+    getParentRoute: () => AuthenticatedReelsRoute,
+  } as any)
 const AuthenticatedPatientsIdRoute = AuthenticatedPatientsIdRouteImport.update({
   id: '/patients_/$id',
   path: '/patients/$id',
@@ -533,6 +553,11 @@ const AuthenticatedPatientRequestsRoute =
     path: '/requests',
     getParentRoute: () => AuthenticatedPatientRoute,
   } as any)
+const AuthenticatedLiveNewRoute = AuthenticatedLiveNewRouteImport.update({
+  id: '/live/new',
+  path: '/live/new',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedLabSamplesRoute = AuthenticatedLabSamplesRouteImport.update({
   id: '/lab/samples',
   path: '/lab/samples',
@@ -981,6 +1006,7 @@ export interface FileRoutesByFullPath {
   '/patient': typeof AuthenticatedPatientRouteWithChildren
   '/patients': typeof AuthenticatedPatientsRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/reels': typeof AuthenticatedReelsRouteWithChildren
   '/security': typeof AuthenticatedSecurityRoute
   '/social': typeof AuthenticatedSocialRouteWithChildren
   '/storefronts': typeof AuthenticatedStorefrontsRoute
@@ -1045,10 +1071,12 @@ export interface FileRoutesByFullPath {
   '/clinic/staff': typeof AuthenticatedClinicStaffRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
+  '/live/new': typeof AuthenticatedLiveNewRoute
   '/patient/requests': typeof AuthenticatedPatientRequestsRoute
   '/patient/results': typeof AuthenticatedPatientResultsRoute
   '/patient/transactions': typeof AuthenticatedPatientTransactionsRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
+  '/reels/upload': typeof AuthenticatedReelsUploadRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
@@ -1062,6 +1090,7 @@ export interface FileRoutesByFullPath {
   '/u/$id/$slug': typeof UIdSlugRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/lab/': typeof AuthenticatedLabIndexRoute
+  '/live/': typeof AuthenticatedLiveIndexRoute
   '/shop/': typeof AuthenticatedShopIndexRoute
   '/social/': typeof AuthenticatedSocialIndexRoute
   '/admin/blog/comments': typeof AuthenticatedAdminBlogCommentsRoute
@@ -1127,6 +1156,7 @@ export interface FileRoutesByTo {
   '/patient': typeof AuthenticatedPatientRouteWithChildren
   '/patients': typeof AuthenticatedPatientsRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/reels': typeof AuthenticatedReelsRouteWithChildren
   '/security': typeof AuthenticatedSecurityRoute
   '/storefronts': typeof AuthenticatedStorefrontsRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
@@ -1190,10 +1220,12 @@ export interface FileRoutesByTo {
   '/clinic/staff': typeof AuthenticatedClinicStaffRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
+  '/live/new': typeof AuthenticatedLiveNewRoute
   '/patient/requests': typeof AuthenticatedPatientRequestsRoute
   '/patient/results': typeof AuthenticatedPatientResultsRoute
   '/patient/transactions': typeof AuthenticatedPatientTransactionsRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
+  '/reels/upload': typeof AuthenticatedReelsUploadRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
@@ -1206,6 +1238,7 @@ export interface FileRoutesByTo {
   '/u/$id/$slug': typeof UIdSlugRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/lab': typeof AuthenticatedLabIndexRoute
+  '/live': typeof AuthenticatedLiveIndexRoute
   '/shop': typeof AuthenticatedShopIndexRoute
   '/social': typeof AuthenticatedSocialIndexRoute
   '/admin/blog/comments': typeof AuthenticatedAdminBlogCommentsRoute
@@ -1273,6 +1306,7 @@ export interface FileRoutesById {
   '/_authenticated/patient': typeof AuthenticatedPatientRouteWithChildren
   '/_authenticated/patients': typeof AuthenticatedPatientsRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/reels': typeof AuthenticatedReelsRouteWithChildren
   '/_authenticated/security': typeof AuthenticatedSecurityRoute
   '/_authenticated/social': typeof AuthenticatedSocialRouteWithChildren
   '/_authenticated/storefronts': typeof AuthenticatedStorefrontsRoute
@@ -1337,10 +1371,12 @@ export interface FileRoutesById {
   '/_authenticated/clinic/staff': typeof AuthenticatedClinicStaffRoute
   '/_authenticated/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/_authenticated/lab/samples': typeof AuthenticatedLabSamplesRoute
+  '/_authenticated/live/new': typeof AuthenticatedLiveNewRoute
   '/_authenticated/patient/requests': typeof AuthenticatedPatientRequestsRoute
   '/_authenticated/patient/results': typeof AuthenticatedPatientResultsRoute
   '/_authenticated/patient/transactions': typeof AuthenticatedPatientTransactionsRoute
   '/_authenticated/patients_/$id': typeof AuthenticatedPatientsIdRoute
+  '/_authenticated/reels/upload': typeof AuthenticatedReelsUploadRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/_authenticated/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
@@ -1354,6 +1390,7 @@ export interface FileRoutesById {
   '/u/$id/$slug': typeof UIdSlugRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/lab/': typeof AuthenticatedLabIndexRoute
+  '/_authenticated/live/': typeof AuthenticatedLiveIndexRoute
   '/_authenticated/shop/': typeof AuthenticatedShopIndexRoute
   '/_authenticated/social/': typeof AuthenticatedSocialIndexRoute
   '/_authenticated/admin/blog/comments': typeof AuthenticatedAdminBlogCommentsRoute
@@ -1421,6 +1458,7 @@ export interface FileRouteTypes {
     | '/patient'
     | '/patients'
     | '/profile'
+    | '/reels'
     | '/security'
     | '/social'
     | '/storefronts'
@@ -1485,10 +1523,12 @@ export interface FileRouteTypes {
     | '/clinic/staff'
     | '/lab/invoices'
     | '/lab/samples'
+    | '/live/new'
     | '/patient/requests'
     | '/patient/results'
     | '/patient/transactions'
     | '/patients/$id'
+    | '/reels/upload'
     | '/settings/account'
     | '/settings/calendar'
     | '/settings/prescription'
@@ -1502,6 +1542,7 @@ export interface FileRouteTypes {
     | '/u/$id/$slug'
     | '/admin/'
     | '/lab/'
+    | '/live/'
     | '/shop/'
     | '/social/'
     | '/admin/blog/comments'
@@ -1567,6 +1608,7 @@ export interface FileRouteTypes {
     | '/patient'
     | '/patients'
     | '/profile'
+    | '/reels'
     | '/security'
     | '/storefronts'
     | '/suppliers'
@@ -1630,10 +1672,12 @@ export interface FileRouteTypes {
     | '/clinic/staff'
     | '/lab/invoices'
     | '/lab/samples'
+    | '/live/new'
     | '/patient/requests'
     | '/patient/results'
     | '/patient/transactions'
     | '/patients/$id'
+    | '/reels/upload'
     | '/settings/account'
     | '/settings/calendar'
     | '/settings/prescription'
@@ -1646,6 +1690,7 @@ export interface FileRouteTypes {
     | '/u/$id/$slug'
     | '/admin'
     | '/lab'
+    | '/live'
     | '/shop'
     | '/social'
     | '/admin/blog/comments'
@@ -1712,6 +1757,7 @@ export interface FileRouteTypes {
     | '/_authenticated/patient'
     | '/_authenticated/patients'
     | '/_authenticated/profile'
+    | '/_authenticated/reels'
     | '/_authenticated/security'
     | '/_authenticated/social'
     | '/_authenticated/storefronts'
@@ -1776,10 +1822,12 @@ export interface FileRouteTypes {
     | '/_authenticated/clinic/staff'
     | '/_authenticated/lab/invoices'
     | '/_authenticated/lab/samples'
+    | '/_authenticated/live/new'
     | '/_authenticated/patient/requests'
     | '/_authenticated/patient/results'
     | '/_authenticated/patient/transactions'
     | '/_authenticated/patients_/$id'
+    | '/_authenticated/reels/upload'
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/calendar'
     | '/_authenticated/settings/prescription'
@@ -1793,6 +1841,7 @@ export interface FileRouteTypes {
     | '/u/$id/$slug'
     | '/_authenticated/admin/'
     | '/_authenticated/lab/'
+    | '/_authenticated/live/'
     | '/_authenticated/shop/'
     | '/_authenticated/social/'
     | '/_authenticated/admin/blog/comments'
@@ -2174,6 +2223,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSecurityRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/reels': {
+      id: '/_authenticated/reels'
+      path: '/reels'
+      fullPath: '/reels'
+      preLoaderRoute: typeof AuthenticatedReelsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/profile': {
       id: '/_authenticated/profile'
       path: '/profile'
@@ -2272,6 +2328,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedShopIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/live/': {
+      id: '/_authenticated/live/'
+      path: '/live'
+      fullPath: '/live/'
+      preLoaderRoute: typeof AuthenticatedLiveIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/lab/': {
       id: '/_authenticated/lab/'
       path: '/lab'
@@ -2363,6 +2426,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsAccountRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/reels/upload': {
+      id: '/_authenticated/reels/upload'
+      path: '/upload'
+      fullPath: '/reels/upload'
+      preLoaderRoute: typeof AuthenticatedReelsUploadRouteImport
+      parentRoute: typeof AuthenticatedReelsRoute
+    }
     '/_authenticated/patients_/$id': {
       id: '/_authenticated/patients_/$id'
       path: '/patients/$id'
@@ -2390,6 +2460,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/patient/requests'
       preLoaderRoute: typeof AuthenticatedPatientRequestsRouteImport
       parentRoute: typeof AuthenticatedPatientRoute
+    }
+    '/_authenticated/live/new': {
+      id: '/_authenticated/live/new'
+      path: '/live/new'
+      fullPath: '/live/new'
+      preLoaderRoute: typeof AuthenticatedLiveNewRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/lab/samples': {
       id: '/_authenticated/lab/samples'
@@ -2920,6 +2997,17 @@ const AuthenticatedPatientRouteChildren: AuthenticatedPatientRouteChildren = {
 const AuthenticatedPatientRouteWithChildren =
   AuthenticatedPatientRoute._addFileChildren(AuthenticatedPatientRouteChildren)
 
+interface AuthenticatedReelsRouteChildren {
+  AuthenticatedReelsUploadRoute: typeof AuthenticatedReelsUploadRoute
+}
+
+const AuthenticatedReelsRouteChildren: AuthenticatedReelsRouteChildren = {
+  AuthenticatedReelsUploadRoute: AuthenticatedReelsUploadRoute,
+}
+
+const AuthenticatedReelsRouteWithChildren =
+  AuthenticatedReelsRoute._addFileChildren(AuthenticatedReelsRouteChildren)
+
 interface AuthenticatedSocialGroupsRouteChildren {
   AuthenticatedSocialGroupsSlugRoute: typeof AuthenticatedSocialGroupsSlugRoute
   AuthenticatedSocialGroupsIndexRoute: typeof AuthenticatedSocialGroupsIndexRoute
@@ -3013,6 +3101,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedPatientRoute: typeof AuthenticatedPatientRouteWithChildren
   AuthenticatedPatientsRoute: typeof AuthenticatedPatientsRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedReelsRoute: typeof AuthenticatedReelsRouteWithChildren
   AuthenticatedSecurityRoute: typeof AuthenticatedSecurityRoute
   AuthenticatedSocialRoute: typeof AuthenticatedSocialRouteWithChildren
   AuthenticatedStorefrontsRoute: typeof AuthenticatedStorefrontsRoute
@@ -3061,6 +3150,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedClinicStaffRoute: typeof AuthenticatedClinicStaffRoute
   AuthenticatedLabInvoicesRoute: typeof AuthenticatedLabInvoicesRoute
   AuthenticatedLabSamplesRoute: typeof AuthenticatedLabSamplesRoute
+  AuthenticatedLiveNewRoute: typeof AuthenticatedLiveNewRoute
   AuthenticatedPatientsIdRoute: typeof AuthenticatedPatientsIdRoute
   AuthenticatedSettingsAccountRoute: typeof AuthenticatedSettingsAccountRoute
   AuthenticatedSettingsCalendarRoute: typeof AuthenticatedSettingsCalendarRoute
@@ -3072,6 +3162,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedTeleconsultationIdRoute: typeof AuthenticatedTeleconsultationIdRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedLabIndexRoute: typeof AuthenticatedLabIndexRoute
+  AuthenticatedLiveIndexRoute: typeof AuthenticatedLiveIndexRoute
   AuthenticatedShopIndexRoute: typeof AuthenticatedShopIndexRoute
   AuthenticatedStorefrontsIdAnalyticsRoute: typeof AuthenticatedStorefrontsIdAnalyticsRoute
   AuthenticatedStorefrontsIdEditRoute: typeof AuthenticatedStorefrontsIdEditRoute
@@ -3094,6 +3185,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedPatientRoute: AuthenticatedPatientRouteWithChildren,
   AuthenticatedPatientsRoute: AuthenticatedPatientsRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedReelsRoute: AuthenticatedReelsRouteWithChildren,
   AuthenticatedSecurityRoute: AuthenticatedSecurityRoute,
   AuthenticatedSocialRoute: AuthenticatedSocialRouteWithChildren,
   AuthenticatedStorefrontsRoute: AuthenticatedStorefrontsRoute,
@@ -3143,6 +3235,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedClinicStaffRoute: AuthenticatedClinicStaffRoute,
   AuthenticatedLabInvoicesRoute: AuthenticatedLabInvoicesRoute,
   AuthenticatedLabSamplesRoute: AuthenticatedLabSamplesRoute,
+  AuthenticatedLiveNewRoute: AuthenticatedLiveNewRoute,
   AuthenticatedPatientsIdRoute: AuthenticatedPatientsIdRoute,
   AuthenticatedSettingsAccountRoute: AuthenticatedSettingsAccountRoute,
   AuthenticatedSettingsCalendarRoute: AuthenticatedSettingsCalendarRoute,
@@ -3155,6 +3248,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedTeleconsultationIdRoute: AuthenticatedTeleconsultationIdRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedLabIndexRoute: AuthenticatedLabIndexRoute,
+  AuthenticatedLiveIndexRoute: AuthenticatedLiveIndexRoute,
   AuthenticatedShopIndexRoute: AuthenticatedShopIndexRoute,
   AuthenticatedStorefrontsIdAnalyticsRoute:
     AuthenticatedStorefrontsIdAnalyticsRoute,
