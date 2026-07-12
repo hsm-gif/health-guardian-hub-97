@@ -331,7 +331,13 @@ function SocialFeedPage() {
     <div className="mx-auto flex w-full max-w-6xl gap-6">
       <div className="flex-1 min-w-0 space-y-4">
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button asChild variant="outline" size="sm">
+          <Link to="/reels"><Activity className="h-4 w-4" /> {lang === "ar" ? "الفيديوهات" : "Reels"}</Link>
+        </Button>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/live"><Sparkles className="h-4 w-4 text-red-500" /> {lang === "ar" ? "البث المباشر" : "Live"}</Link>
+        </Button>
         <Button asChild variant="outline" size="sm">
           <Link to="/social/groups"><Users className="h-4 w-4" /> {lang === "ar" ? "المجموعات" : "Groupes"}</Link>
         </Button>
