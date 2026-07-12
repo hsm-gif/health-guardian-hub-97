@@ -35,7 +35,7 @@ export function ClinicAffiliatedDoctors({ clinicId }: { clinicId: string }) {
       let profiles: NonNullable<Row["doctor"]>[] = [];
       if (ids.length) {
         const { data: profs } = await supabase
-          .from("profiles")
+          .from("public_profiles" as never)
           .select("id,full_name,specialty,avatar_url")
           .in("id", ids);
         profiles = (profs as NonNullable<Row["doctor"]>[]) ?? [];

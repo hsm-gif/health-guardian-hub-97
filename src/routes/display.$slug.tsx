@@ -47,10 +47,9 @@ function WaitingRoomDisplay() {
 
       const reload = async () => {
         const { data: q } = await supabase
-          .from("waiting_room_queue")
+          .from("waiting_room_queue_public" as never)
           .select("id,ticket_number,status,called_at")
           .eq("clinic_id", c.id)
-          .in("status", ["waiting", "called", "serving"])
           .order("ticket_number", { ascending: true });
         setQueue((q ?? []) as Queue[]);
       };
@@ -58,15 +57,10 @@ function WaitingRoomDisplay() {
 
       setLoading(false);
 
-
-      channel = supabase
-        .channel(`wr-${c.id}`)
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "waiting_room_queue", filter: `clinic_id=eq.${c.id}` },
-          () => reload(),
-        )
-        .subscribe();
+      // Anonymous display screens poll the safe view instead of subscribing
+      // to the base table (which now excludes anon reads to protect PII).
+      const interval = setInterval(reload, 5000);
+      channel = { unsubscribe: () => clearInterval(interval) } as never;
     })();
     return () => {
       if (channel) supabase.removeChannel(channel);

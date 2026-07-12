@@ -90,13 +90,13 @@ function BookPage() {
     (async () => {
       const [{ data: prof }, { data: pr }] = await Promise.all([
         supabase
-          .from("profiles")
-          .select("full_name, specialty, clinic_name, clinic_address, phone, clinic_lat, clinic_lng")
+          .from("public_profiles" as never)
+          .select("full_name, specialty, clinic_name, clinic_address, clinic_lat, clinic_lng")
           .eq("id", doctorId)
           .maybeSingle(),
         supabase.from("pricing_rules").select("*").eq("active", true),
       ]);
-      setDoctor(prof as DoctorInfo);
+      setDoctor(prof as unknown as DoctorInfo);
       setRules((pr ?? []) as PricingRule[]);
       setLoading(false);
     })();
