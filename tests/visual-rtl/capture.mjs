@@ -13,7 +13,10 @@ async function run() {
   await rm(OUT_DIR, { recursive: true, force: true });
   await mkdir(OUT_DIR, { recursive: true });
 
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({
+    headless: true,
+    executablePath: process.env.CHROMIUM_PATH || "/bin/chromium",
+  });
   const context = await browser.newContext({ viewport: VIEWPORT, locale: "ar" });
   const page = await context.newPage();
 
