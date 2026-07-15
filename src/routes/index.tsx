@@ -147,7 +147,7 @@ function LandingNav() {
           <Button asChild className="hidden shadow-sm sm:inline-flex">
             <Link to={user ? "/dashboard" : "/login"}>
               {user ? t("landing_nav_dashboard") : t("landing_nav_login")}
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
 
@@ -185,7 +185,7 @@ function LandingNav() {
                     className="mt-3 inline-flex items-center justify-center gap-2 rounded-md bg-primary px-3 py-3 text-base font-semibold text-primary-foreground"
                   >
                     {user ? t("landing_nav_dashboard") : t("landing_nav_login")}
-                    <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                    <ArrowRight className="h-4 w-4" />
                   </Link>
                 </SheetClose>
               </nav>
@@ -250,7 +250,7 @@ function Hero() {
           <Button asChild size="lg" className="shadow-md">
             <Link to={user ? "/dashboard" : "/signup"}>
               {t("landing_hero_cta_patient")}
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline">
@@ -378,7 +378,7 @@ function BentoFeatures() {
           </div>
           <Button asChild variant="outline">
             <Link to="/demo">
-              Voir la démo <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              Voir la démo <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
         </BentoTile>
@@ -460,7 +460,7 @@ function FinalCTA() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button asChild size="lg" variant="secondary">
               <Link to={user ? "/dashboard" : "/signup"}>
-                Créer un compte <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                Créer un compte <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="border-white/40 bg-white/10 text-white hover:bg-white/20">

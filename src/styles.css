@@ -161,6 +161,7 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -168,8 +169,15 @@
     letter-spacing: -0.02em;
   }
 
+  /* ============ RTL / Arabic typography ============ */
   html[dir="rtl"] body {
     font-family: "Cairo", "Tajawal", system-ui, sans-serif;
+    /* Arabic reads more comfortably with a taller line-height */
+    line-height: 1.75;
+    /* Reset LTR-oriented tracking */
+    letter-spacing: 0;
+    /* Enable Arabic ligatures and contextual forms */
+    font-feature-settings: "kern", "liga", "calt", "rlig", "init", "medi", "fina";
   }
   html[dir="rtl"] h1,
   html[dir="rtl"] h2,
@@ -178,7 +186,81 @@
   html[dir="rtl"] h5,
   html[dir="rtl"] h6 {
     font-family: "Cairo", "Tajawal", system-ui, sans-serif;
+    /* Arabic scripts don't take negative tracking well */
+    letter-spacing: 0;
+    line-height: 1.35;
+    font-weight: 700;
   }
+  html[dir="rtl"] p,
+  html[dir="rtl"] li,
+  html[dir="rtl"] label,
+  html[dir="rtl"] a {
+    letter-spacing: 0;
+  }
+  /* Uppercase / all-caps are meaningless in Arabic and only distort glyphs */
+  html[dir="rtl"] .uppercase,
+  html[dir="rtl"] [class*="tracking-"] {
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  /* Latin numerals / codes stay LTR inside RTL flow */
+  html[dir="rtl"] .num-ltr,
+  html[dir="rtl"] time,
+  html[dir="rtl"] code,
+  html[dir="rtl"] kbd,
+  html[dir="rtl"] samp,
+  html[dir="rtl"] .font-mono {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  /* Form inputs: dates / numbers / emails are conventionally LTR */
+  html[dir="rtl"] input[type="email"],
+  html[dir="rtl"] input[type="tel"],
+  html[dir="rtl"] input[type="url"],
+  html[dir="rtl"] input[type="number"],
+  html[dir="rtl"] input[type="date"],
+  html[dir="rtl"] input[type="time"],
+  html[dir="rtl"] input[type="datetime-local"] {
+    direction: ltr;
+    text-align: right;
+  }
+}
+
+/* ================= RTL directional icons ================= */
+/* Opt-in flip for arrows/chevrons via .rtl-flip. Combine with existing
+   Tailwind `rtl:rotate-180` where appropriate. */
+[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
+}
+
+/* Auto-mirror common directional lucide icons in RTL. Directional arrows
+   should always flip in an RTL flow — this is the correct default. Opt out
+   on a specific icon with .no-rtl-flip (e.g. data-viz arrows, map compass). */
+[dir="rtl"] :is(
+  .lucide-arrow-right,
+  .lucide-arrow-left,
+  .lucide-arrow-up-right,
+  .lucide-arrow-down-right,
+  .lucide-arrow-up-left,
+  .lucide-arrow-down-left,
+  .lucide-chevron-right,
+  .lucide-chevron-left,
+  .lucide-chevrons-right,
+  .lucide-chevrons-left,
+  .lucide-move-right,
+  .lucide-move-left,
+  .lucide-corner-up-right,
+  .lucide-corner-up-left,
+  .lucide-corner-down-right,
+  .lucide-corner-down-left,
+  .lucide-undo,
+  .lucide-redo,
+  .lucide-log-out,
+  .lucide-log-in,
+  .lucide-panel-left,
+  .lucide-panel-right
+):not(.no-rtl-flip) {
+  transform: scaleX(-1);
 }
 
 /* Legacy display utility — now maps to modern display font. */
@@ -186,10 +268,18 @@
   font-family: var(--font-display);
   letter-spacing: -0.02em;
 }
+html[dir="rtl"] .font-kufic {
+  font-family: "Cairo", "Tajawal", system-ui, sans-serif;
+  letter-spacing: 0;
+}
 
 .font-display {
   font-family: var(--font-display);
   letter-spacing: -0.02em;
+}
+html[dir="rtl"] .font-display {
+  font-family: "Cairo", "Tajawal", system-ui, sans-serif;
+  letter-spacing: 0;
 }
 
 /* Hide scrollbars for horizontal rails */
