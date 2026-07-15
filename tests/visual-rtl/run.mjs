@@ -10,4 +10,6 @@ function step(script) {
 }
 
 step("capture.mjs");
+step("assert-no-french.mjs");
 step("compare.mjs");
+
