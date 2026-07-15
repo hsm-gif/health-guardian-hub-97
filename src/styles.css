@@ -7,7 +7,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Cairo", "Inter", system-ui, sans-serif;
+  --font-sans: "DM Sans", "Cairo", "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "DM Sans", system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -47,82 +48,106 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  /* Andalusian × WHO palette */
-  --ivory: #fdfbf7;
-  --lapis: oklch(0.32 0.13 265);
-  --lapis-ink: oklch(0.24 0.12 265);
-  --emerald-deep: oklch(0.38 0.10 165);
-  --brass: oklch(0.78 0.13 75);
-  --brass-ink: oklch(0.58 0.14 70);
+  --radius: 0.875rem;
 
-  --background: var(--ivory);
-  --foreground: oklch(0.22 0.05 265);
+  /* Cloud White modern palette */
+  --background: oklch(0.985 0.003 240);            /* #fafbfc */
+  --foreground: oklch(0.21 0.03 265);              /* slate-900 */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.05 265);
+  --card-foreground: oklch(0.21 0.03 265);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.05 265);
-  --primary: var(--lapis);
+  --popover-foreground: oklch(0.21 0.03 265);
+  --primary: oklch(0.62 0.19 256);                 /* #3b82f6 electric blue */
   --primary-foreground: oklch(0.99 0 0);
-  --primary-soft: oklch(0.94 0.04 265);
-  --secondary: oklch(0.96 0.01 80);
-  --secondary-foreground: var(--lapis-ink);
-  --muted: oklch(0.96 0.01 80);
-  --muted-foreground: oklch(0.5 0.03 265);
-  --accent: var(--brass);
-  --accent-foreground: oklch(0.22 0.05 265);
+  --primary-soft: oklch(0.95 0.03 250);
+  --secondary: oklch(0.96 0.005 250);
+  --secondary-foreground: oklch(0.24 0.03 265);
+  --muted: oklch(0.96 0.005 250);
+  --muted-foreground: oklch(0.55 0.02 250);        /* slate-500 */
+  --accent: oklch(0.72 0.14 250);                  /* soft sky */
+  --accent-foreground: oklch(0.21 0.03 265);
   --destructive: oklch(0.6 0.22 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --success: var(--emerald-deep);
+  --success: oklch(0.62 0.15 155);
   --success-foreground: oklch(0.99 0 0);
-  --warning: var(--brass);
-  --warning-foreground: oklch(0.22 0.05 265);
-  --border: oklch(0.88 0.015 80);
-  --input: oklch(0.92 0.01 80);
-  --ring: var(--brass);
-  --sidebar: var(--emerald-deep);
-  --sidebar-foreground: oklch(0.97 0.01 80);
-  --sidebar-primary: var(--brass);
-  --sidebar-primary-foreground: oklch(0.22 0.05 265);
-  --sidebar-accent: oklch(0.32 0.10 165);
-  --sidebar-accent-foreground: oklch(0.97 0.01 80);
-  --sidebar-border: oklch(0.32 0.08 165);
-  --sidebar-ring: var(--brass);
+  --warning: oklch(0.78 0.15 75);
+  --warning-foreground: oklch(0.21 0.03 265);
+  --border: oklch(0.93 0.008 245);                 /* #e8ecf1 */
+  --input: oklch(0.94 0.007 245);
+  --ring: oklch(0.62 0.19 256);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.24 0.03 265);
+  --sidebar-primary: oklch(0.62 0.19 256);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.96 0.005 250);
+  --sidebar-accent-foreground: oklch(0.24 0.03 265);
+  --sidebar-border: oklch(0.93 0.008 245);
+  --sidebar-ring: oklch(0.62 0.19 256);
+
+  /* Legacy alias tokens — remapped to Cloud White so the whole codebase
+     inherits the modern look without touching every className. */
+  --ivory: oklch(0.985 0.003 240);
+  --lapis: oklch(0.62 0.19 256);
+  --lapis-ink: oklch(0.21 0.03 265);
+  --emerald-deep: oklch(0.62 0.15 155);
+  --brass: oklch(0.72 0.14 250);
+  --brass-ink: oklch(0.62 0.19 256);
+
+  /* Modern surface & shadow tokens */
+  --surface-1: oklch(1 0 0);
+  --surface-2: oklch(0.98 0.004 245);
+  --surface-3: oklch(0.96 0.006 245);
+  --gradient-subtle: linear-gradient(180deg, oklch(1 0 0) 0%, oklch(0.97 0.006 245) 100%);
+  --gradient-primary: linear-gradient(135deg, oklch(0.62 0.19 256) 0%, oklch(0.72 0.14 250) 100%);
+  --shadow-xs: 0 1px 2px 0 oklch(0.21 0.03 265 / 0.04);
+  --shadow-sm: 0 1px 2px 0 oklch(0.21 0.03 265 / 0.05), 0 2px 4px -2px oklch(0.21 0.03 265 / 0.04);
+  --shadow-md: 0 4px 8px -2px oklch(0.21 0.03 265 / 0.06), 0 8px 24px -8px oklch(0.21 0.03 265 / 0.08);
+  --shadow-lg: 0 12px 24px -8px oklch(0.21 0.03 265 / 0.10), 0 24px 48px -16px oklch(0.21 0.03 265 / 0.12);
 }
 
 .dark {
-  --background: oklch(0.18 0.03 240);
-  --foreground: oklch(0.97 0.005 230);
-  --card: oklch(0.22 0.03 240);
-  --card-foreground: oklch(0.97 0.005 230);
-  --popover: oklch(0.22 0.03 240);
-  --popover-foreground: oklch(0.97 0.005 230);
-  --primary: oklch(0.7 0.13 220);
-  --primary-foreground: oklch(0.18 0.03 240);
-  --primary-soft: oklch(0.3 0.05 220);
-  --secondary: oklch(0.28 0.03 240);
-  --secondary-foreground: oklch(0.97 0.005 230);
-  --muted: oklch(0.28 0.03 240);
-  --muted-foreground: oklch(0.7 0.02 230);
-  --accent: oklch(0.32 0.05 220);
-  --accent-foreground: oklch(0.97 0.005 230);
+  --background: oklch(0.16 0.02 260);
+  --foreground: oklch(0.97 0.005 250);
+  --card: oklch(0.20 0.025 260);
+  --card-foreground: oklch(0.97 0.005 250);
+  --popover: oklch(0.20 0.025 260);
+  --popover-foreground: oklch(0.97 0.005 250);
+  --primary: oklch(0.70 0.17 256);
+  --primary-foreground: oklch(0.16 0.02 260);
+  --primary-soft: oklch(0.28 0.06 255);
+  --secondary: oklch(0.24 0.025 260);
+  --secondary-foreground: oklch(0.97 0.005 250);
+  --muted: oklch(0.24 0.025 260);
+  --muted-foreground: oklch(0.70 0.02 250);
+  --accent: oklch(0.30 0.05 255);
+  --accent-foreground: oklch(0.97 0.005 250);
   --destructive: oklch(0.65 0.2 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --success: oklch(0.7 0.15 155);
-  --success-foreground: oklch(0.18 0.03 240);
+  --success: oklch(0.70 0.15 155);
+  --success-foreground: oklch(0.16 0.02 260);
   --warning: oklch(0.78 0.17 75);
-  --warning-foreground: oklch(0.18 0.03 240);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.7 0.13 220);
-  --sidebar: oklch(0.22 0.03 240);
-  --sidebar-foreground: oklch(0.97 0.005 230);
-  --sidebar-primary: oklch(0.7 0.13 220);
-  --sidebar-primary-foreground: oklch(0.18 0.03 240);
-  --sidebar-accent: oklch(0.28 0.03 240);
-  --sidebar-accent-foreground: oklch(0.97 0.005 230);
-  --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.7 0.13 220);
+  --warning-foreground: oklch(0.16 0.02 260);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.70 0.17 256);
+  --sidebar: oklch(0.18 0.025 260);
+  --sidebar-foreground: oklch(0.97 0.005 250);
+  --sidebar-primary: oklch(0.70 0.17 256);
+  --sidebar-primary-foreground: oklch(0.16 0.02 260);
+  --sidebar-accent: oklch(0.24 0.025 260);
+  --sidebar-accent-foreground: oklch(0.97 0.005 250);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.70 0.17 256);
+
+  --ivory: oklch(0.16 0.02 260);
+  --lapis: oklch(0.70 0.17 256);
+  --lapis-ink: oklch(0.97 0.005 250);
+  --emerald-deep: oklch(0.70 0.15 155);
+  --brass: oklch(0.70 0.17 256);
+  --brass-ink: oklch(0.80 0.14 250);
+  --surface-1: oklch(0.20 0.025 260);
+  --surface-2: oklch(0.22 0.025 260);
+  --surface-3: oklch(0.24 0.025 260);
 }
 
 @layer base {
@@ -134,20 +159,40 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 
   html[dir="rtl"] body {
     font-family: "Cairo", "Tajawal", system-ui, sans-serif;
   }
+  html[dir="rtl"] h1,
+  html[dir="rtl"] h2,
+  html[dir="rtl"] h3,
+  html[dir="rtl"] h4,
+  html[dir="rtl"] h5,
+  html[dir="rtl"] h6 {
+    font-family: "Cairo", "Tajawal", system-ui, sans-serif;
+  }
 }
 
-/* Andalusian display font utility */
+/* Legacy display utility — now maps to modern display font. */
 .font-kufic {
-  font-family: "Reem Kufi", "Cairo", system-ui, sans-serif;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
-/* Hide scrollbars for horizontal rails (MSN/Yahoo-style portals) */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* Hide scrollbars for horizontal rails */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -155,7 +200,6 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
-
 
 /* Print styles for prescriptions */
 @media screen {
@@ -192,7 +236,7 @@
     padding: 0;
     margin: 0;
     z-index: 9999;
-    font-family: "Cairo", "Inter", serif;
+    font-family: "DM Sans", "Cairo", serif;
     font-size: 12pt;
     line-height: 1.5;
   }
