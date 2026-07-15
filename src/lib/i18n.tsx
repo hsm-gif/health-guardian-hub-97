@@ -808,7 +808,7 @@ const landingAr: Dict = {
   landing_trust_gdpr: "متوافق مع حماية البيانات",
   landing_trust_e2e: "تشفير كامل وآمن",
   landing_trust_247: "دعم 24/7",
-  landing_stat_patients: "مريض تمت مرافقتهم",
+  landing_stat_patients: "مرضى تمت مرافقتهم",
   landing_stat_doctors: "طبيب موثّق",
   landing_stat_clinics: "عيادة شريكة",
   landing_stat_uptime: "استقرار المنصة",
