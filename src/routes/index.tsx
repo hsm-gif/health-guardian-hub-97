@@ -153,7 +153,7 @@ function LandingNav() {
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Menu">
+              <Button variant="ghost" size="icon" className="md:hidden" aria-label={t("common_menu")}>
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
@@ -163,11 +163,12 @@ function LandingNav() {
                   <Wordmark size="sm" />
                 </Link>
                 <SheetClose asChild>
-                  <Button variant="ghost" size="icon" aria-label="Fermer">
+                  <Button variant="ghost" size="icon" aria-label={t("common_close")}>
                     <X className="h-5 w-5" />
                   </Button>
                 </SheetClose>
               </div>
+
               <nav className="flex flex-col p-3">
                 {navLinks.map((l) => (
                   <SheetClose asChild key={l.to}>
@@ -257,8 +258,9 @@ function Hero() {
             <Link to="/signup">{t("landing_hero_cta_pro")}</Link>
           </Button>
           <Button asChild size="lg" variant="ghost">
-            <Link to="/demo">Essayer la démo →</Link>
+            <Link to="/demo">{t("landing_hero_cta_demo")} <ArrowRight className="h-4 w-4" /></Link>
           </Button>
+
         </motion.div>
         <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
           <li className="inline-flex items-center gap-1.5">
@@ -328,7 +330,7 @@ function BentoFeatures() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-primary/10 to-primary/40" />
           <div className="relative">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white backdrop-blur">
-              <Sparkles className="h-3.5 w-3.5" /> Produit
+              <Sparkles className="h-3.5 w-3.5" /> {t("landing_bento_product_tag")}
             </span>
             <h3 className="mt-4 max-w-md text-3xl font-semibold leading-tight text-white">
               {t("landing_feature_emr_t")}
@@ -337,9 +339,10 @@ function BentoFeatures() {
           </div>
           <div className="relative mt-6 flex items-center gap-3 text-sm font-medium text-white">
             <Link to="/pricing" className="inline-flex items-center gap-1 rounded-md bg-white/15 px-3 py-1.5 backdrop-blur hover:bg-white/25">
-              Découvrir <ArrowRight className="h-3.5 w-3.5" />
+              {t("landing_bento_discover")} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
+
         </BentoTile>
 
         {/* Stat tile */}
@@ -378,10 +381,11 @@ function BentoFeatures() {
           </div>
           <Button asChild variant="outline">
             <Link to="/demo">
-              Voir la démo <ArrowRight className="h-4 w-4" />
+              {t("landing_bento_see_demo")} <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
         </BentoTile>
+
       </div>
     </section>
   );
@@ -442,6 +446,7 @@ function StatsStrip() {
 /* ==================== FINAL CTA ==================== */
 function FinalCTA() {
   const { user } = useAuth();
+  const { t } = useI18n();
   return (
     <section className="container mx-auto px-4 py-20">
       <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-10 text-center shadow-sm md:p-16">
@@ -452,19 +457,19 @@ function FinalCTA() {
         />
         <div className="relative">
           <h2 className="mx-auto max-w-2xl text-3xl font-semibold text-white md:text-5xl">
-            Prêt à moderniser votre pratique médicale ?
+            {t("landing_final_cta_title")}
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-white/85">
-            Rejoignez les praticiens et cliniques qui utilisent MediLink au quotidien.
+            {t("landing_final_cta_sub")}
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button asChild size="lg" variant="secondary">
               <Link to={user ? "/dashboard" : "/signup"}>
-                Créer un compte <ArrowRight className="h-4 w-4" />
+                {t("landing_final_cta_signup")} <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="border-white/40 bg-white/10 text-white hover:bg-white/20">
-              <Link to="/contact">Nous contacter</Link>
+              <Link to="/contact">{t("landing_final_cta_contact")}</Link>
             </Button>
           </div>
         </div>
@@ -472,6 +477,7 @@ function FinalCTA() {
     </section>
   );
 }
+
 
 /* ==================== FOOTER ==================== */
 function LandingFooter() {
@@ -485,27 +491,28 @@ function LandingFooter() {
             {t("landing_hero_subtitle")}
           </p>
         </div>
-        <FooterCol title="Produit" links={[
+        <FooterCol title={t("landing_footer_col_product")} links={[
           { to: "/pricing", label: t("landing_nav_pricing") },
-          { to: "/demo", label: "Démo" },
+          { to: "/demo", label: t("landing_footer_link_demo") },
           { to: "/blog", label: t("landing_nav_blog") },
         ]} />
-        <FooterCol title="Société" links={[
+        <FooterCol title={t("landing_footer_col_company")} links={[
           { to: "/about", label: t("landing_nav_about") },
           { to: "/contact", label: t("landing_nav_contact") },
-          { to: "/press", label: "Presse" },
+          { to: "/press", label: t("landing_footer_link_press") },
         ]} />
-        <FooterCol title="Légal" links={[
-          { to: "/legal/privacy", label: "Confidentialité" },
-          { to: "/legal/terms", label: "Conditions" },
+        <FooterCol title={t("landing_footer_col_legal")} links={[
+          { to: "/legal/privacy", label: t("landing_footer_link_privacy") },
+          { to: "/legal/terms", label: t("landing_footer_link_terms") },
         ]} />
       </div>
       <div className="border-t border-border">
         <div className="container mx-auto flex flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-muted-foreground md:flex-row">
           <p>© {new Date().getFullYear()} MediLink.</p>
-          <p>Fait avec soin pour les professionnels de santé.</p>
+          <p>{t("landing_footer_made_with")}</p>
         </div>
       </div>
+
     </footer>
   );
 }
