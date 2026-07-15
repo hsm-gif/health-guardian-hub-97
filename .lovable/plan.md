@@ -1,77 +1,51 @@
+## Diagnostic
 
-# Refonte complète — style moderne "Cloud White"
+Le sélecteur de langue fonctionne bien (le state `lang` change et `document.documentElement.dir` bascule à `rtl`), mais **le refactor "Cloud White" a introduit beaucoup de texte français en dur** dans les pages refaites — d'où l'impression "rien ne change quand je clique sur العربية". En plus, deux problèmes techniques amplifient l'effet :
 
-Objectif : remplacer définitivement l'identité andalouse (lapis/laiton, arches mauresques, zellige, kufic) par un système moderne SaaS, clair, aéré, avec une page d'accueil en bento grid.
+1. **Textes hard-codés en français** dans `src/routes/index.tsx` (et probablement `about.tsx`, `contact.tsx`, `pricing.tsx`, `dashboard.tsx`) :
+   - Hero/Bento : `"Produit"`, `"Découvrir"`, `"Voir la démo"`.
+   - Section FinalCTA entière : titre H2, sous-titre, boutons "Créer un compte" / "Nous contacter".
+   - Footer : titres colonnes `"Produit"`/`"Société"/`"Légal"`, liens `"Démo"`/`"Presse"`/`"Confidentialité"`/`"Conditions"`, mentions `"© MediLink"` et `"Fait avec soin…"`.
+   - `aria-label`s : `"Menu"`, `"Fermer"`.
 
-## Direction visuelle verrouillée
+2. **Flash d'hydratation** : `RootShell` sert `<html lang="ar" dir="rtl">` en SSR, puis `I18nProvider` re-détecte la langue au premier `useEffect` et flippe éventuellement à `ltr`. Résultat : la page monte en RTL, puis saute en LTR (ou l'inverse) — l'utilisateur voit un "flash" et croit que le clic ne prend jamais.
 
-- **Palette Cloud White** : `#fafbfc` fond, `#e8ecf1` surfaces, `#94a3b8` muted, `#3b82f6` primary (bleu électrique). Mode sombre repensé sur base slate profond + même bleu.
-- **Typographie** : Space Grotesk (titres) + DM Sans (texte). Chargées via `<link>` Google Fonts dans `__root.tsx`. Suppression de Cairo/Reem Kufi/Tajawal comme polices par défaut (Cairo conservée uniquement comme fallback RTL pour l'arabe).
-- **Formes** : radius 12–16px, bordures 1px `#e8ecf1`, ombres douces multi-couches (`0 1px 2px + 0 8px 24px -8px`), zéro gradient violet, zéro effet glassmorphism gratuit.
-- **Motion** : transitions 150–250ms ease-out, hover lift subtil (translateY -2px), aucune arche animée.
+3. **Layout RTL du Bento** : quelques cartes utilisent `flex items-start gap-4` et des marges directionnelles Tailwind (`ml-*`, `pl-*`) qui ne se retournent pas automatiquement. Les icônes lucide s'auto-mirrorent déjà via la règle globale (bien), mais l'ordre visuel des tuiles multi-colonnes reste à valider en RTL.
 
-## Portée (validée : refonte complète)
+## Ce que je vais faire
 
-### 1. Design system — `src/styles.css`
-- Réécrire `@theme inline` + `:root` + `.dark` avec la nouvelle palette (oklch dérivés des hex Cloud White).
-- Nouveaux tokens : `--shadow-xs/sm/md/lg`, `--gradient-subtle` (blanc → gris très clair), `--surface-1/2/3`.
-- Supprimer : `--ivory`, `--lapis*`, `--emerald-deep`, `--brass*`, `.font-kufic`, sidebar en émeraude.
-- `--font-sans: "DM Sans"`, ajout `--font-display: "Space Grotesk"`.
-- Nettoyer les blocs andalous, garder uniquement print styles + `.no-scrollbar`.
+### 1. i18n complet des pages du portail refait
 
-### 2. Suppression du kit andalou
-- Supprimer `src/components/andalusia/` en entier (MoorishArch, ZelligePattern, ArchMedicalMarquee, PlatformLogo/BrandWordmark).
-- Créer `src/components/brand/Logo.tsx` + `Wordmark.tsx` : monogramme géométrique moderne (carré arrondi + glyphe "M" sans-serif, accent bleu primary), zéro référence kufique.
-- Remplacer tous les imports `@/components/andalusia/*` par le nouveau brand kit (grep sur tout `src/`).
+Remplacer toute chaîne française littérale par `t("clé")` dans :
+- `src/routes/index.tsx` (Hero, Bento, FinalCTA, Footer, mobile sheet).
+- `src/routes/about.tsx`, `src/routes/contact.tsx`, `src/routes/pricing.tsx`.
+- `src/routes/_authenticated/dashboard.tsx` (sidebar, cartes profil, actions rapides, titres de sections).
 
-### 3. Routes publiques (refonte visuelle, contenu conservé)
-- `src/routes/index.tsx` → hero + **bento grid** de fonctionnalités (tuiles de tailles mixtes : grande tuile hero produit, 2 moyennes, 4 petites), section stats, CTA final.
-- `src/routes/about.tsx`, `pricing.tsx`, `contact.tsx`, `faq.tsx`, `press.tsx`, `demo.tsx`, `legal.privacy.tsx`, `legal.terms.tsx` : header/footer unifiés, typographie et espacements harmonisés, retrait de tout élément décoratif andalou.
-- `blog.index.tsx` / `blog.$slug.tsx` : cartes et sidebar reprises sur les nouveaux tokens.
-- Écrans d'auth (`login`, `signup`, `forgot-password`, `reset-password`, `mfa-challenge`, `supplier-signup`) : layout split-screen épuré, panneau gauche produit / droite formulaire.
+Ajouter les nouvelles clés (`landing_final_cta_title`, `landing_final_cta_sub`, `landing_footer_col_product`, `landing_footer_made_with`, `landing_bento_discover`, `common_menu`, `common_close`, etc.) dans les **4 dictionnaires** de `src/lib/i18n.tsx` : `ar`, `fr`, `en`, `ber`.
 
-### 4. Zone authentifiée
-- `src/components/AppHeader.tsx` : refonte visuelle (logo nouveau, nav plus dense, avatar + dropdown modernisés). Aucune logique métier touchée, seulement classes/markup.
-- `_authenticated/*` : réharmoniser cartes, boutons, badges via les nouveaux tokens (aucun changement fonctionnel). Les pages consommant déjà les tokens sémantiques (`bg-card`, `text-primary`, etc.) se mettent à jour automatiquement.
-- Composants transverses touchés visuellement : `TrialBanner`, `OfflineBanner`, `VerifiedBadge`, `AiUsageWidget`, `BackAndHomeNav`.
+### 2. Fix du flash d'hydratation RTL
 
-### 5. Métadonnées & shell
-- `__root.tsx` : `<link>` Google Fonts (preconnect + Space Grotesk + DM Sans), retrait de Cairo/Reem Kufi par défaut (conservé en fallback CSS pour RTL), mise à jour `theme-color` (`#3b82f6`), titre/description modernisés.
+- Injecter dans `RootShell` un `<script>` inline exécuté avant hydratation qui lit `localStorage.lang` (fallback `navigator.language`) et positionne `document.documentElement.lang`/`dir` immédiatement. Le résultat : plus de saut visible entre le rendu SSR (RTL par défaut) et l'état final choisi par l'utilisateur.
+- Aligner `detectInitialLang` dans `src/lib/i18n.tsx` sur la même logique pour éviter la divergence.
 
-## Diagramme bento (page d'accueil)
+### 3. Audit et corrections RTL layout
 
-```text
-+-------------------------+-------------+
-|      HERO (2x2)         |  Stat  (1)  |
-|  Titre + CTA + visuel   +-------------+
-|                         |  Feature(1) |
-+-----------+-------------+-------------+
-| Feature(1)|   Feature (2x1)           |
-+-----------+---------------+-----------+
-| Testim.(1)| Feature (1)   | CTA (1)   |
-+-----------+---------------+-----------+
-```
+- Convertir en propriétés logiques (`ms-*` / `me-*` / `ps-*` / `pe-*` / `start-*` / `end-*`) les marges/padding directionnels des composants Bento, Hero, LandingNav, LandingFooter et du header dashboard.
+- Vérifier que `tracking-[0.2em]` et `tracking-tight` sont bien annulés en `dir="rtl"` (déjà couverts par `[class*="tracking-"]` mais confirmer sur les titres Bento).
+- Sur le Wordmark et le sélecteur de langue mobile, vérifier l'ordre d'affichage et l'alignement.
 
-## Détails techniques
+### 4. Vérification automatisée
 
-- **Fichiers créés** : `src/components/brand/Logo.tsx`, `src/components/brand/Wordmark.tsx`, `src/components/home/BentoGrid.tsx`, `src/components/home/BentoTile.tsx`, `src/components/marketing/PublicHeader.tsx`, `src/components/marketing/PublicFooter.tsx`.
-- **Fichiers supprimés** : `src/components/andalusia/` (4 fichiers).
-- **Fichiers réécrits** : `src/styles.css`, `src/routes/__root.tsx` (head/links uniquement), `src/routes/index.tsx`, tous les routes publiques listées, `src/components/AppHeader.tsx`.
-- **Non touché** : logique métier, server functions (`src/lib/*.functions.ts`), migrations Supabase, types générés, intégrations Supabase, hooks métier, routes API.
-- **RTL** : `html[dir="rtl"] body` bascule la font-family sur Cairo pour préserver la lisibilité arabe. Space Grotesk/DM Sans restent la base LTR.
-- **Sécurité / perf** : aucune modif backend. Fonts chargés avec `display=swap` + preconnect.
+Étendre le harness `tests/visual-rtl/` :
+- Ajouter un check DOM : après chargement RTL, extraire toutes les chaînes latines visibles (>3 lettres) et échouer si l'une correspond à un mot français connu ("Produit", "Découvrir", "Confidentialité", etc.). Cela attrape les régressions de texte hard-codé.
+- Régénérer les baselines RTL une fois les corrections appliquées et relancer `node tests/visual-rtl/run.mjs` pour confirmer.
 
-## Ordre d'implémentation
+## Portée hors périmètre (à décider séparément)
 
-1. Installer/valider fonts via `<link>` + réécrire `src/styles.css` (nouveaux tokens).
-2. Créer `brand/Logo` + `brand/Wordmark`, supprimer `andalusia/`, remplacer tous les imports.
-3. Nouveaux `PublicHeader` / `PublicFooter` + refonte `index.tsx` (bento).
-4. Refonte des autres routes publiques + écrans d'auth.
-5. Refonte visuelle `AppHeader` + composants transverses.
-6. Vérification build + revue visuelle rapide (home, login, une page interne).
+Les pages admin (`admin.*`), clinic (`clinic.*`) et patient (`patient.*`) contiennent **beaucoup** de texte historiquement non traduit. Les traiter dans le même passage triplerait la charge. Je propose de les laisser telles quelles pour l'instant et d'ouvrir un chantier séparé "i18n complet des espaces authentifiés" si vous le souhaitez.
 
-## Hors périmètre
+## Détails techniques (pour référence)
 
-- Pas de changement de contenu éditorial (textes conservés).
-- Pas de refonte fonctionnelle des écrans internes (dashboards, patients, reels, live…) — seuls les tokens et le header changent, ce qui les modernise automatiquement.
-- Pas de suppression du support arabe/RTL.
+- Fichiers modifiés (attendu) : `src/lib/i18n.tsx`, `src/routes/__root.tsx`, `src/routes/index.tsx`, `src/routes/about.tsx`, `src/routes/contact.tsx`, `src/routes/pricing.tsx`, `src/routes/_authenticated/dashboard.tsx`, `src/styles.css` (uniquement si un ajustement d'override RTL est requis), `tests/visual-rtl/capture.mjs` (+ nouvel `assert-no-french.mjs`).
+- Pas de changement backend, pas de migration, pas de nouvelles dépendances.
+- Le script anti-flash inline dans `RootShell` reste minimal (< 200 octets) et ne dépend d'aucun module.
