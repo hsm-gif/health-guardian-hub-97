@@ -30,3 +30,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# RTL visual regression artefacts
+tests/visual-rtl/screenshots/current/
+tests/visual-rtl/screenshots/diff/
