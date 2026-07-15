@@ -1099,7 +1099,78 @@ const ber: Dict = {
 };
 // === AUTOGEN-END ===
 
+// === Cloud White refactor — additional landing keys ===
+const cloudWhiteFr: Dict = {
+  common_menu: "Menu",
+  common_close: "Fermer",
+  landing_hero_cta_demo: "Essayer la démo",
+  landing_bento_product_tag: "Produit",
+  landing_bento_discover: "Découvrir",
+  landing_bento_see_demo: "Voir la démo",
+  landing_final_cta_title: "Prêt à moderniser votre pratique médicale ?",
+  landing_final_cta_sub: "Rejoignez les praticiens et cliniques qui utilisent MediLink au quotidien.",
+  landing_final_cta_signup: "Créer un compte",
+  landing_final_cta_contact: "Nous contacter",
+  landing_footer_col_product: "Produit",
+  landing_footer_col_company: "Société",
+  landing_footer_link_demo: "Démo",
+  landing_footer_made_with: "Fait avec soin pour les professionnels de santé.",
+};
+const cloudWhiteAr: Dict = {
+  common_menu: "القائمة",
+  common_close: "إغلاق",
+  landing_hero_cta_demo: "جرّب العرض التوضيحي",
+  landing_bento_product_tag: "المنتج",
+  landing_bento_discover: "اكتشف",
+  landing_bento_see_demo: "شاهد العرض التوضيحي",
+  landing_final_cta_title: "هل أنت مستعد لتحديث ممارستك الطبية؟",
+  landing_final_cta_sub: "انضم إلى الأطباء والعيادات الذين يستخدمون MediLink يوميًا.",
+  landing_final_cta_signup: "إنشاء حساب",
+  landing_final_cta_contact: "تواصل معنا",
+  landing_footer_col_product: "المنتج",
+  landing_footer_col_company: "الشركة",
+  landing_footer_link_demo: "عرض توضيحي",
+  landing_footer_made_with: "صُنع بعناية لفائدة مهنيي الصحة.",
+};
+const cloudWhiteEn: Dict = {
+  common_menu: "Menu",
+  common_close: "Close",
+  landing_hero_cta_demo: "Try the demo",
+  landing_bento_product_tag: "Product",
+  landing_bento_discover: "Discover",
+  landing_bento_see_demo: "Watch the demo",
+  landing_final_cta_title: "Ready to modernize your medical practice?",
+  landing_final_cta_sub: "Join the practitioners and clinics using MediLink every day.",
+  landing_final_cta_signup: "Create an account",
+  landing_final_cta_contact: "Contact us",
+  landing_footer_col_product: "Product",
+  landing_footer_col_company: "Company",
+  landing_footer_link_demo: "Demo",
+  landing_footer_made_with: "Crafted with care for healthcare professionals.",
+};
+const cloudWhiteBer: Dict = {
+  common_menu: "Umuɣ",
+  common_close: "Mdel",
+  landing_hero_cta_demo: "Ɛreḍ tamsirt",
+  landing_bento_product_tag: "Afaris",
+  landing_bento_discover: "Snirem",
+  landing_bento_see_demo: "Wali tamsirt",
+  landing_final_cta_title: "Theggaḍ ad tessuled tarrayt-ik n usegmi ?",
+  landing_final_cta_sub: "Ddu d imejjayen d tesɣimin i yesseqdacen MediLink yal ass.",
+  landing_final_cta_signup: "Snulfu-d amiḍan",
+  landing_final_cta_contact: "Nermes-aɣ",
+  landing_footer_col_product: "Afaris",
+  landing_footer_col_company: "Takebbanit",
+  landing_footer_link_demo: "Tamsirt",
+  landing_footer_made_with: "Yettwaxdem s leɛnaya i imasayen n tezmert.",
+};
+Object.assign(fr, cloudWhiteFr);
+Object.assign(ar, cloudWhiteAr);
+Object.assign(en, cloudWhiteEn);
+Object.assign(ber, cloudWhiteBer);
+
 const dicts: Record<Lang, Dict> = { ar, fr, en, ber };
+
 
 // FR is the canonical fallback for EN/ES/BER; AR stays standalone.
 function resolveKey(lang: Lang, key: string): string {
