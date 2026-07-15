@@ -75,7 +75,7 @@ function PatientDetail() {
     <div className="space-y-4">
       <Button asChild variant="ghost" size="sm">
         <Link to="/patients">
-          <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+          <ArrowRight className="h-4 w-4" />
           {t("back")}
         </Link>
       </Button>
