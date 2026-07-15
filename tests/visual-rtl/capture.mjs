@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import { mkdir, rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { PUBLIC_ROUTES } from "./routes.ts";
+import { PUBLIC_ROUTES } from "./routes.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = join(__dirname, "screenshots", "current");
@@ -14,9 +14,7 @@ async function run() {
   await mkdir(OUT_DIR, { recursive: true });
 
   const browser = await chromium.launch({ headless: true });
-  const context = await browser.new_context
-    ? await browser.new_context({ viewport: VIEWPORT, locale: "ar" })
-    : await browser.newContext({ viewport: VIEWPORT, locale: "ar" });
+  const context = await browser.newContext({ viewport: VIEWPORT, locale: "ar" });
   const page = await context.newPage();
 
   // Seed localStorage so the app boots in RTL immediately.

@@ -1,6 +1,6 @@
 // Public routes to snapshot in RTL mode.
 // Dynamic-param routes and auth-only routes are excluded.
-export const PUBLIC_ROUTES: { name: string; path: string }[] = [
+export const PUBLIC_ROUTES = [
   { name: "home", path: "/" },
   { name: "about", path: "/about" },
   { name: "contact", path: "/contact" },
