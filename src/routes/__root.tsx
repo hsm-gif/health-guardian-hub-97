@@ -88,11 +88,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+// Runs before React hydrates: aligns <html lang/dir> with the user's
+// saved language preference so RTL/LTR never "flashes" from the SSR default.
+const LANG_BOOTSTRAP = `(()=>{try{var s=["ar","fr","en","ber"];var l=localStorage.getItem("lang");if(!l||s.indexOf(l)<0){var n=(navigator.language||"").slice(0,2).toLowerCase();l=s.indexOf(n)>=0?n:"ar";}var e=document.documentElement;e.lang=l;e.dir=l==="ar"?"rtl":"ltr";}catch(_){}})();`;
+
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ar" dir="rtl">
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: LANG_BOOTSTRAP }} />
       </head>
       <body>
         {children}
@@ -101,6 +106,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
     </html>
   );
 }
+
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
