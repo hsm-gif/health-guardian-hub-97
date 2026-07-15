@@ -28,9 +28,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
-import { ZelligePattern } from "@/components/brand/Decor";
-import { MoorishArch } from "@/components/brand/Decor";
-import { PlatformLogo, BrandWordmark } from "@/components/brand/Logo";
+import { Wordmark } from "@/components/brand/Logo";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -172,23 +170,16 @@ function Dashboard() {
   };
 
   return (
-    <div className="-mx-4 -my-6 grid min-h-[calc(100vh-3.5rem)] grid-cols-1 lg:grid-cols-[260px_1fr]">
+    <div className="-mx-4 -my-6 grid min-h-[calc(100vh-3.5rem)] grid-cols-1 lg:grid-cols-[260px_1fr] bg-background">
       {/* SIDEBAR */}
-      <aside className="relative hidden overflow-hidden bg-[color:var(--emerald-deep)] text-white lg:flex lg:flex-col">
-        <ZelligePattern
-          className="pointer-events-none absolute inset-0 text-[color:var(--brass)]"
-          opacity={0.07}
-          color="currentColor"
-          size={56}
-        />
-        <div className="relative z-10 flex items-center gap-2.5 border-b border-white/10 px-5 py-5">
-          <BrandWordmark size="md" invert />
+      <aside className="relative hidden overflow-hidden border-r border-border bg-card lg:flex lg:flex-col">
+        <div className="flex items-center gap-2.5 border-b border-border px-5 py-5">
+          <Wordmark size="md" />
         </div>
-        <nav className="relative z-10 flex-1 overflow-y-auto px-3 py-5">
+        <nav className="flex-1 overflow-y-auto px-3 py-5">
           {sideNav.map((g, gi) => (
             <div key={g.group} className={cn(gi > 0 && "mt-6")}>
-              {gi > 0 && <GeometricDivider />}
-              <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[color:var(--brass)]/80">
+              <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                 {g.group}
               </p>
               <ul className="space-y-0.5">
@@ -196,10 +187,10 @@ function Dashboard() {
                   <li key={it.to}>
                     <Link
                       to={it.to}
-                      className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm text-white/85 transition hover:bg-white/10 hover:text-white"
+                      className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"
                       activeProps={{
                         className:
-                          "bg-[color:var(--brass)]/15 text-white font-medium border-l-2 border-[color:var(--brass)]",
+                          "bg-primary/10 text-primary font-medium",
                       }}
                     >
                       <it.icon className="h-4 w-4" />
@@ -211,11 +202,8 @@ function Dashboard() {
             </div>
           ))}
         </nav>
-        <div className="relative z-10 border-t border-white/10 p-4 text-xs text-white/60">
-          <Link
-            to="/profile"
-            className="flex items-center gap-2 hover:text-[color:var(--brass)]"
-          >
+        <div className="border-t border-border p-4 text-xs text-muted-foreground">
+          <Link to="/profile" className="flex items-center gap-2 hover:text-primary">
             <Settings className="h-3.5 w-3.5" />
             Préférences
           </Link>
@@ -223,25 +211,18 @@ function Dashboard() {
       </aside>
 
       {/* MAIN */}
-      <div className="bg-[var(--ivory)] px-4 py-6 md:px-8 md:py-8">
+      <div className="px-4 py-6 md:px-8 md:py-8">
         {/* PROFILE CARD */}
         <motion.section
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="relative overflow-hidden rounded-tl-3xl rounded-br-3xl rounded-tr-lg rounded-bl-lg border border-[color:var(--brass)]/25 bg-gradient-to-br from-[color:var(--lapis)] via-[color:var(--lapis-ink)] to-[color:var(--emerald-deep)] text-white shadow-lg"
+          className="relative overflow-hidden rounded-2xl border border-border text-white shadow-md"
+          style={{ background: "var(--gradient-primary)" }}
         >
-          <ZelligePattern
-            className="absolute inset-0 text-[color:var(--brass)]"
-            opacity={0.12}
-            color="currentColor"
-            size={60}
-          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/25" />
           <div className="relative grid items-center gap-6 p-6 md:grid-cols-[auto_1fr_auto] md:p-8">
-            <MoorishArch
-              variant="horseshoe"
-              className="h-28 w-24 bg-white/10 ring-2 ring-[color:var(--brass)]/60 backdrop-blur"
-            >
+            <div className="h-24 w-24 overflow-hidden rounded-2xl bg-white/15 ring-2 ring-white/30 backdrop-blur">
               {profile?.avatar_url ? (
                 <img
                   src={profile.avatar_url}
@@ -250,26 +231,24 @@ function Dashboard() {
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center">
-                  <Stethoscope className="h-10 w-10 text-[color:var(--brass)]" />
+                  <Stethoscope className="h-10 w-10 text-white/90" />
                 </div>
               )}
-            </MoorishArch>
+            </div>
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-kufic truncate text-2xl font-bold md:text-3xl">
+                <h1 className="truncate font-display text-2xl font-semibold md:text-3xl">
                   {displayName}
                 </h1>
-                {profile?.verified_badge && (
-                  <BadgeCheck className="h-6 w-6 text-[color:var(--brass)]" />
-                )}
+                {profile?.verified_badge && <BadgeCheck className="h-6 w-6 text-white" />}
               </div>
-              <p className="mt-1 text-sm text-white/75">{user?.email}</p>
+              <p className="mt-1 text-sm text-white/80">{user?.email}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {roles.map((r) => (
                   <span
                     key={r}
-                    className="rounded-full border border-[color:var(--brass)]/40 bg-[color:var(--brass)]/10 px-2.5 py-0.5 text-xs font-medium text-[color:var(--brass)]"
+                    className="rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 text-xs font-medium text-white"
                   >
                     {roleLabels[r] ?? r}
                   </span>
@@ -298,13 +277,13 @@ function Dashboard() {
               >
                 <Link
                   to={a.to}
-                  className="group flex items-center gap-3 rounded-tl-2xl rounded-br-2xl rounded-tr-md rounded-bl-md border border-[color:var(--brass)]/30 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[color:var(--brass)] hover:shadow-md"
+                  className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
                 >
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[color:var(--lapis)] text-[color:var(--brass)]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <a.icon className="h-5 w-5" />
                   </div>
-                  <span className="font-medium text-[color:var(--lapis-ink)]">{a.label}</span>
-                  <ChevronRight className="ml-auto h-4 w-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-[color:var(--brass-ink)]" />
+                  <span className="font-medium text-foreground">{a.label}</span>
+                  <ChevronRight className="ml-auto h-4 w-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary" />
                 </Link>
               </motion.div>
             ))}
@@ -313,15 +292,13 @@ function Dashboard() {
 
         {/* CLINICAL DATA */}
         <section className="mt-8 grid gap-6 lg:grid-cols-3">
-          <Card className="border-[color:var(--brass)]/20 lg:col-span-2">
+          <Card className="lg:col-span-2">
             <CardContent className="p-5">
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="font-kufic text-lg font-semibold text-[color:var(--lapis-ink)]">
-                  Programme du jour
-                </h2>
+                <h2 className="font-display text-lg font-semibold">Programme du jour</h2>
                 <Link
                   to="/appointments"
-                  className="text-sm font-medium text-[color:var(--brass-ink)] hover:underline"
+                  className="text-sm font-medium text-primary hover:underline"
                 >
                   Tout voir →
                 </Link>
@@ -335,7 +312,7 @@ function Dashboard() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
-                    <thead className="border-b border-[color:var(--brass)]/20 text-left text-xs uppercase tracking-wider text-muted-foreground">
+                    <thead className="border-b border-border text-left text-xs uppercase tracking-wider text-muted-foreground">
                       <tr>
                         <th className="py-2 pr-3 font-medium">Heure</th>
                         <th className="py-2 pr-3 font-medium">Patient</th>
@@ -343,18 +320,16 @@ function Dashboard() {
                         <th className="py-2 pr-3 font-medium">Statut</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[color:var(--brass)]/10">
+                    <tbody className="divide-y divide-border">
                       {todayAppointments.map((a: any) => (
-                        <tr key={a.id} className="hover:bg-[color:var(--brass)]/5">
-                          <td className="py-2.5 pr-3 font-mono text-xs text-[color:var(--lapis-ink)]">
+                        <tr key={a.id} className="hover:bg-secondary/60">
+                          <td className="py-2.5 pr-3 font-mono text-xs">
                             {new Date(a.requested_at).toLocaleTimeString("fr-FR", {
                               hour: "2-digit",
                               minute: "2-digit",
                             })}
                           </td>
-                          <td className="py-2.5 pr-3 font-medium text-[color:var(--lapis-ink)]">
-                            {a.patient_name}
-                          </td>
+                          <td className="py-2.5 pr-3 font-medium">{a.patient_name}</td>
                           <td className="py-2.5 pr-3 text-muted-foreground">
                             {a.reason ?? "—"}
                           </td>
@@ -363,7 +338,7 @@ function Dashboard() {
                               variant={a.status === "confirmed" ? "default" : "secondary"}
                               className={
                                 a.status === "confirmed"
-                                  ? "bg-[color:var(--emerald-deep)] text-white"
+                                  ? "bg-success text-success-foreground"
                                   : ""
                               }
                             >
@@ -379,11 +354,9 @@ function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="border-[color:var(--brass)]/20">
+          <Card>
             <CardContent className="p-5">
-              <h2 className="font-kufic mb-4 text-lg font-semibold text-[color:var(--lapis-ink)]">
-                Indicateurs
-              </h2>
+              <h2 className="mb-4 font-display text-lg font-semibold">Indicateurs</h2>
               <ul className="space-y-3">
                 <SignalRow
                   icon={Clock}
@@ -411,10 +384,10 @@ function Dashboard() {
                   }
                 />
               </ul>
-              <div className="mt-5 border-t border-[color:var(--brass)]/15 pt-4">
+              <div className="mt-5 border-t border-border pt-4">
                 <Link
                   to="/messages"
-                  className="flex items-center gap-2 text-sm font-medium text-[color:var(--brass-ink)] hover:underline"
+                  className="flex items-center gap-2 text-sm font-medium text-primary hover:underline"
                 >
                   <MessagesSquare className="h-4 w-4" />
                   Voir mes messages
@@ -432,9 +405,9 @@ function Dashboard() {
 
 function MiniStat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-lg border border-white/15 bg-white/10 px-3 py-2.5 text-center backdrop-blur">
-      <p className="font-kufic text-xl font-bold text-white">{value}</p>
-      <p className="text-[10px] uppercase tracking-wider text-white/70">{label}</p>
+    <div className="rounded-lg border border-white/20 bg-white/10 px-3 py-2.5 text-center backdrop-blur">
+      <p className="font-display text-xl font-semibold text-white">{value}</p>
+      <p className="text-[10px] uppercase tracking-wider text-white/75">{label}</p>
     </div>
   );
 }
@@ -442,8 +415,8 @@ function MiniStat({ label, value }: { label: string; value: number }) {
 function SubHeader({ title }: { title: string }) {
   return (
     <div className="flex items-center gap-3">
-      <h2 className="font-kufic text-lg font-semibold text-[color:var(--lapis-ink)]">{title}</h2>
-      <div className="h-px flex-1 bg-gradient-to-r from-[color:var(--brass)]/40 to-transparent" />
+      <h2 className="font-display text-lg font-semibold">{title}</h2>
+      <div className="h-px flex-1 bg-border" />
     </div>
   );
 }
@@ -462,20 +435,15 @@ function SignalRow({
   accent?: boolean;
 }) {
   return (
-    <li className="flex items-center justify-between gap-3 rounded-md border border-[color:var(--brass)]/15 bg-[color:var(--ivory)] px-3 py-2.5">
-      <span className="flex items-center gap-2.5 text-sm text-[color:var(--lapis-ink)]">
-        <Icon
-          className={cn(
-            "h-4 w-4",
-            accent ? "text-destructive" : "text-[color:var(--brass-ink)]",
-          )}
-        />
+    <li className="flex items-center justify-between gap-3 rounded-md border border-border bg-secondary/40 px-3 py-2.5">
+      <span className="flex items-center gap-2.5 text-sm">
+        <Icon className={cn("h-4 w-4", accent ? "text-destructive" : "text-primary")} />
         {label}
       </span>
       <span
         className={cn(
-          "font-kufic text-sm font-bold",
-          accent ? "text-destructive" : "text-[color:var(--lapis-ink)]",
+          "font-display text-sm font-semibold",
+          accent ? "text-destructive" : "text-foreground",
         )}
       >
         {text ?? value}
@@ -495,26 +463,11 @@ function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--brass)]/10 text-[color:var(--brass-ink)]">
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
         <Icon className="h-6 w-6" />
       </div>
-      <p className="font-medium text-[color:var(--lapis-ink)]">{title}</p>
+      <p className="font-medium">{title}</p>
       <p className="max-w-sm text-sm text-muted-foreground">{desc}</p>
-    </div>
-  );
-}
-
-function GeometricDivider() {
-  return (
-    <div className="mb-4 flex items-center gap-2 px-3">
-      <span className="h-px flex-1 bg-[color:var(--brass)]/30" />
-      <svg width="10" height="10" viewBox="0 0 10 10" className="text-[color:var(--brass)]">
-        <polygon
-          points="5,0 6.5,3.5 10,5 6.5,6.5 5,10 3.5,6.5 0,5 3.5,3.5"
-          fill="currentColor"
-        />
-      </svg>
-      <span className="h-px flex-1 bg-[color:var(--brass)]/30" />
     </div>
   );
 }
