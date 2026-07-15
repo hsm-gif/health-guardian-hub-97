@@ -176,8 +176,8 @@
     line-height: 1.75;
     /* Reset LTR-oriented tracking */
     letter-spacing: 0;
-    /* Enable Arabic ligatures and contextual forms */
-    font-feature-settings: "kern", "liga", "calt", "rlig", "init", "medi", "fina";
+    /* Let the Arabic shaper pick contextual forms; forcing init/medi/fina breaks glyph joins. */
+    font-feature-settings: "kern", "liga", "calt", "rlig";
   }
   html[dir="rtl"] h1,
   html[dir="rtl"] h2,
@@ -224,6 +224,26 @@
     direction: ltr;
     text-align: right;
   }
+}
+
+/* Final RTL typography overrides live outside Tailwind layers so utility
+   classes such as tracking-tight / tracking-[...] cannot split Arabic glyphs. */
+html[dir="rtl"] :is(body, h1, h2, h3, h4, h5, h6, p, li, label, a, button, span, input, textarea, select) {
+  font-family: "Cairo", "Tajawal", system-ui, sans-serif;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures contextual;
+  font-feature-settings: "kern", "liga", "calt", "rlig";
+}
+
+html[dir="rtl"] :is(h1, h2, h3, h4, h5, h6, .font-display, .font-kufic) {
+  line-height: 1.28;
+  word-spacing: 0.04em;
+}
+
+html[dir="rtl"] :is(.tracking-tight, .tracking-tighter, .tracking-wide, .tracking-wider, .tracking-widest, [class*="tracking-"]) {
+  letter-spacing: 0 !important;
 }
 
 /* ================= RTL directional icons ================= */
