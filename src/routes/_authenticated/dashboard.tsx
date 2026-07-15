@@ -28,9 +28,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
-import { ZelligePattern } from "@/components/andalusia/ZelligePattern";
-import { MoorishArch } from "@/components/andalusia/MoorishArch";
-import { PlatformLogo, BrandWordmark } from "@/components/andalusia/PlatformLogo";
+import { ZelligePattern } from "@/components/brand/Decor";
+import { MoorishArch } from "@/components/brand/Decor";
+import { PlatformLogo, BrandWordmark } from "@/components/brand/Logo";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({

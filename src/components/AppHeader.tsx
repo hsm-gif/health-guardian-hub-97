@@ -63,7 +63,7 @@ import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCompare } from "@/hooks/use-compare";
-import { BrandWordmark } from "@/components/andalusia/PlatformLogo";
+import { BrandWordmark } from "@/components/brand/Logo";
 import { BackAndHomeNav } from "@/components/BackAndHomeNav";
 
 type NavItem = { to: string; label: string; icon: LucideIcon };

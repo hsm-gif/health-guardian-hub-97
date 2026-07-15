@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Mail, Phone, MapPin } from "lucide-react";
-import { BrandWordmark } from "@/components/andalusia/PlatformLogo";
+import { BrandWordmark } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/contact")({
