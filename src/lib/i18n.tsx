@@ -1201,10 +1201,16 @@ function detectInitialLang(): Lang {
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
+  // Initial state must match the SSR shell (`ar`) so the first render is
+  // consistent. A pre-hydration inline script in RootShell reads the saved
+  // preference from localStorage and updates <html lang/dir> before React
+  // hydrates, so the user never sees an FR→AR flash. Once mounted we sync the
+  // React state to the same detected value.
   const [lang, setLangState] = useState<Lang>("ar");
 
   useEffect(() => {
-    setLangState(detectInitialLang());
+    const detected = detectInitialLang();
+    setLangState(detected);
   }, []);
 
   useEffect(() => {
@@ -1213,6 +1219,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     }
   }, [lang]);
+
 
   const setLang = (l: Lang) => {
     setLangState(l);
