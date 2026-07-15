@@ -233,18 +233,33 @@
   transform: scaleX(-1);
 }
 
-/* Auto-mirror common directional lucide icons INSIDE elements marked with
-   .rtl-auto-icons (nav bars, breadcrumbs, list items, etc.). Opt-in only. */
-[dir="rtl"] .rtl-auto-icons :is(
+/* Auto-mirror common directional lucide icons in RTL. Directional arrows
+   should always flip in an RTL flow — this is the correct default. Opt out
+   on a specific icon with .no-rtl-flip (e.g. data-viz arrows, map compass). */
+[dir="rtl"] :is(
   .lucide-arrow-right,
   .lucide-arrow-left,
+  .lucide-arrow-up-right,
+  .lucide-arrow-down-right,
+  .lucide-arrow-up-left,
+  .lucide-arrow-down-left,
   .lucide-chevron-right,
   .lucide-chevron-left,
+  .lucide-chevrons-right,
+  .lucide-chevrons-left,
   .lucide-move-right,
   .lucide-move-left,
   .lucide-corner-up-right,
-  .lucide-corner-up-left
-) {
+  .lucide-corner-up-left,
+  .lucide-corner-down-right,
+  .lucide-corner-down-left,
+  .lucide-undo,
+  .lucide-redo,
+  .lucide-log-out,
+  .lucide-log-in,
+  .lucide-panel-left,
+  .lucide-panel-right
+):not(.no-rtl-flip) {
   transform: scaleX(-1);
 }
 
