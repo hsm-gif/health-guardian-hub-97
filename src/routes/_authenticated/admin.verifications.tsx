@@ -125,7 +125,7 @@ function AdminVerificationsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <ShieldCheck className="h-7 w-7 text-sky-600" />
+        <ShieldCheck className="h-7 w-7 text-info" />
         <div>
           <h1 className="text-2xl font-bold">Vérifications d'identité</h1>
           <p className="text-sm text-muted-foreground">
@@ -176,10 +176,10 @@ function AdminVerificationsPage() {
                 <Badge
                   className={
                     it.ai_recommendation === "approve"
-                      ? "bg-emerald-100 text-emerald-800"
+                      ? "bg-success/10 text-success"
                       : it.ai_recommendation === "reject"
-                        ? "bg-red-100 text-red-800"
-                        : "bg-amber-100 text-amber-800"
+                        ? "bg-destructive/10 text-destructive"
+                        : "bg-warning/10 text-warning-ink"
                   }
                 >
                   IA: {it.ai_recommendation}

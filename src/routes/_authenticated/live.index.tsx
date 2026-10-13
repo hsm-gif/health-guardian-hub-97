@@ -28,7 +28,7 @@ function LiveIndex() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold flex items-center gap-2">
-            <Radio className="h-6 w-6 text-red-500" /> Lives
+            <Radio className="h-6 w-6 text-destructive" /> Lives
           </h1>
           <p className="text-sm text-muted-foreground">
             Sessions en direct — sociales et médicales.
@@ -62,7 +62,7 @@ function LiveIndex() {
                 ) : (
                   <div className="flex h-full items-center justify-center text-4xl">🎥</div>
                 )}
-                <Badge className="absolute left-2 top-2 bg-red-600 text-white">
+                <Badge className="absolute left-2 top-2 bg-destructive text-white">
                   ● LIVE
                 </Badge>
                 <Badge className="absolute right-2 top-2" variant="secondary">

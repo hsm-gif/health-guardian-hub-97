@@ -148,7 +148,7 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
                 <Card key={r.id}>
                   <CardContent className="flex items-center justify-between p-3">
                     <div className="flex items-center gap-2">
-                      <DoorOpen className={`h-4 w-4 ${active.length ? "text-red-500" : "text-green-600"}`} />
+                      <DoorOpen className={`h-4 w-4 ${active.length ? "text-destructive" : "text-success"}`} />
                       <div>
                         <p className="text-sm font-medium">{r.name}</p>
                         <p className="text-[11px] text-muted-foreground">{ROOM_TYPES.find((t) => t.value === r.type)?.label} • {active.length ? "Occupée" : "Libre"}</p>

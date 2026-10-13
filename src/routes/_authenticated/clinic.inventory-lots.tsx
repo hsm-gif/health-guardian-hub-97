@@ -89,7 +89,7 @@ function LotsPage() {
     if (!d) return null;
     const days = Math.ceil((new Date(d).getTime() - Date.now()) / 86400000);
     if (days < 0) return <Badge variant="destructive">Périmé</Badge>;
-    if (days <= 30) return <Badge className="bg-orange-500">{days}j</Badge>;
+    if (days <= 30) return <Badge className="bg-warning">{days}j</Badge>;
     return <span className="text-xs text-muted-foreground">{days}j</span>;
   };
 

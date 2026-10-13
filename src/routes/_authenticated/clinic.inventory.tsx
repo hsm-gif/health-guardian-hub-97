@@ -233,7 +233,7 @@ function ClinicInventoryPage() {
   const expiryBadge = (date: string | null) => {
     if (!date) return null;
     if (date < todayStr) return <Badge variant="destructive">Expiré</Badge>;
-    if (date <= in30) return <Badge className="bg-amber-500 text-white">Bientôt</Badge>;
+    if (date <= in30) return <Badge className="bg-warning text-white">Bientôt</Badge>;
     return <Badge variant="outline">OK</Badge>;
   };
 
@@ -298,13 +298,13 @@ function ClinicInventoryPage() {
         <Card>
           <CardContent className="p-4">
             <div className="text-xs text-muted-foreground">Stock faible</div>
-            <div className="text-2xl font-bold text-amber-600">{stats.lowStock}</div>
+            <div className="text-2xl font-bold text-warning-ink">{stats.lowStock}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
             <div className="text-xs text-muted-foreground">Bientôt expiré</div>
-            <div className="text-2xl font-bold text-amber-600">{stats.expiringSoon}</div>
+            <div className="text-2xl font-bold text-warning-ink">{stats.expiringSoon}</div>
           </CardContent>
         </Card>
         <Card>
@@ -319,7 +319,7 @@ function ClinicInventoryPage() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <AlertTriangle className="h-4 w-4 text-amber-500" /> Alertes ({alerts.length})
+              <AlertTriangle className="h-4 w-4 text-warning-ink" /> Alertes ({alerts.length})
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -381,7 +381,7 @@ function ClinicInventoryPage() {
                         {it.sku && <div className="text-xs text-muted-foreground">{it.sku}</div>}
                       </TableCell>
                       <TableCell>{it.category || "—"}</TableCell>
-                      <TableCell className={`text-right ${low ? "font-semibold text-amber-600" : ""}`}>
+                      <TableCell className={`text-right ${low ? "font-semibold text-warning-ink" : ""}`}>
                         {it.quantity} {it.unit}
                       </TableCell>
                       <TableCell className="text-right text-muted-foreground">{it.min_quantity}</TableCell>

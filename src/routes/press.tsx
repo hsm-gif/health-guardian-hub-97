@@ -3,10 +3,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Mail, Newspaper, Image as ImageIcon, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+import { withPublicLayout } from "@/components/layout/PublicLayout";
 const BASE_URL = "https://health-guardian-hub-97.lovable.app";
 
 export const Route = createFileRoute("/press")({
-  component: PressPage,
+  component: withPublicLayout(PressPage),
   head: () => ({
     meta: [
       { title: "Espace Presse — Plateforme Santé" },

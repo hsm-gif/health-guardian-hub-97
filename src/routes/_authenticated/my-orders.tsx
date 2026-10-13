@@ -17,8 +17,8 @@ type Order = {
 };
 
 const statusColor: Record<string, string> = {
-  pending: "bg-yellow-500", confirmed: "bg-blue-500",
-  shipped: "bg-indigo-500", delivered: "bg-green-500", cancelled: "bg-red-500",
+  pending: "bg-warning", confirmed: "bg-info",
+  shipped: "bg-indigo-500", delivered: "bg-success", cancelled: "bg-destructive",
 };
 
 function MyOrdersPage() {
@@ -59,7 +59,7 @@ function MyOrdersPage() {
               <CardTitle className="text-base font-mono">{o.order_number}</CardTitle>
               <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString()}</p>
             </div>
-            <Badge className={statusColor[o.status] || "bg-gray-500"}>{o.status}</Badge>
+            <Badge className={statusColor[o.status] || "bg-muted-foreground"}>{o.status}</Badge>
           </CardHeader>
           <CardContent className="space-y-2">
             {o.items?.map((it, i) => (

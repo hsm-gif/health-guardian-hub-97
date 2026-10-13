@@ -12,6 +12,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Calendar } from "@/components/ui/calendar";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -19,7 +20,8 @@ import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { LoadingState } from "@/components/common/PageStates";
 
 export const Route = createFileRoute("/_authenticated/appointments")({
   component: AppointmentsPage,
@@ -53,10 +55,10 @@ type Enrichment = {
 };
 
 const STATUS_VARIANTS: Record<string, string> = {
-  pending: "bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300",
-  approved: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
-  rejected: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
-  completed: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300",
+  pending: "bg-warning/10 text-warning-ink  ",
+  approved: "bg-success/10 text-success  ",
+  rejected: "bg-destructive/10 text-destructive  ",
+  completed: "bg-info/10 text-info  ",
   cancelled: "bg-muted text-muted-foreground",
 };
 
@@ -237,13 +239,16 @@ function AppointmentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">{t("appointments")}</h1>
-        <Button onClick={copyLink} variant="outline" size="sm">
-          <Copy className="me-2 h-4 w-4" />
-          {t("copy_booking_link")}
-        </Button>
-      </div>
+      <PageHeader
+        title={t("appointments")}
+        className="mb-0"
+        actions={
+          <Button onClick={copyLink} variant="outline" size="sm">
+            <Copy className="me-2 h-4 w-4" />
+            {t("copy_booking_link")}
+          </Button>
+        }
+      />
 
       <div className="grid gap-6 lg:grid-cols-[auto_1fr]">
         <Card className="p-3">
@@ -287,7 +292,7 @@ function AppointmentsPage() {
             </TabsList>
             <TabsContent value={tab} className="mt-4 space-y-3">
               {loading ? (
-                <p className="text-muted-foreground">{t("loading")}</p>
+                <LoadingState />
               ) : filtered.length === 0 ? (
                 <Card className="p-8 text-center text-muted-foreground">{t("no_appointments")}</Card>
               ) : (
@@ -393,7 +398,7 @@ function AppointmentsPage() {
                           {a.status === "pending" && (
                             <>
                               <Button size="sm" variant="ghost" onClick={() => updateStatus(a.id, "approved")}>
-                                <Check className="h-4 w-4 text-emerald-600" />
+                                <Check className="h-4 w-4 text-success" />
                               </Button>
                               <Button size="sm" variant="ghost" onClick={() => updateStatus(a.id, "rejected")}>
                                 <X className="h-4 w-4 text-destructive" />
@@ -402,7 +407,7 @@ function AppointmentsPage() {
                           )}
                           {a.status === "approved" && (
                             <Button size="sm" variant="ghost" onClick={() => updateStatus(a.id, "completed")}>
-                              <CheckCheck className="h-4 w-4 text-blue-600" />
+                              <CheckCheck className="h-4 w-4 text-info" />
                             </Button>
                           )}
                           <Button size="sm" variant="ghost" onClick={() => remove(a.id)}>
@@ -442,7 +447,7 @@ function AppointmentsPage() {
                                 <p className="text-muted-foreground italic">{t("no_visits")}</p>
                               )
                             ) : (
-                              <p className="text-muted-foreground">{t("loading")}</p>
+                              <LoadingState />
                             )}
                           </div>
                           <div className="space-y-2">
@@ -454,7 +459,7 @@ function AppointmentsPage() {
                                 {enr.lab_count} {t("results")} · {enr.rx_count} {t("prescriptions")}
                               </p>
                             ) : (
-                              <p className="text-muted-foreground">{t("loading")}</p>
+                              <LoadingState />
                             )}
                           </div>
                           <div className="sm:col-span-2 space-y-2">
@@ -477,7 +482,7 @@ function AppointmentsPage() {
                                 <p className="text-muted-foreground italic text-xs">{t("no_history")}</p>
                               )
                             ) : (
-                              <p className="text-muted-foreground text-xs">{t("loading")}</p>
+                              <LoadingState className="py-4" />
                             )}
                           </div>
                         </div>

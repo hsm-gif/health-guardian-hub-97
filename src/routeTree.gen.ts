@@ -53,7 +53,6 @@ import { Route as AuthenticatedSecurityRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedReelsRouteImport } from './routes/_authenticated/reels'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedPatientsRouteImport } from './routes/_authenticated/patients'
-import { Route as AuthenticatedPatientRouteImport } from './routes/_authenticated/patient'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedMyOrdersRouteImport } from './routes/_authenticated/my-orders'
 import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
@@ -65,6 +64,7 @@ import { Route as AuthenticatedAuditLogRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authenticated/appointments'
 import { Route as AuthenticatedSocialIndexRouteImport } from './routes/_authenticated/social.index'
 import { Route as AuthenticatedShopIndexRouteImport } from './routes/_authenticated/shop.index'
+import { Route as AuthenticatedPatientIndexRouteImport } from './routes/_authenticated/patient.index'
 import { Route as AuthenticatedLiveIndexRouteImport } from './routes/_authenticated/live.index'
 import { Route as AuthenticatedLabIndexRouteImport } from './routes/_authenticated/lab.index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
@@ -150,12 +150,14 @@ import { Route as AuthenticatedAdminPaymentsTransactionsRouteImport } from './ro
 import { Route as AuthenticatedAdminPaymentsStripeRouteImport } from './routes/_authenticated/admin.payments.stripe'
 import { Route as AuthenticatedAdminPaymentsSatimRouteImport } from './routes/_authenticated/admin.payments.satim'
 import { Route as AuthenticatedAdminPaymentsEdahabiaRouteImport } from './routes/_authenticated/admin.payments.edahabia'
+import { Route as AuthenticatedAdminPaymentsChargilyRouteImport } from './routes/_authenticated/admin.payments.chargily'
 import { Route as AuthenticatedAdminBlogCommentsRouteImport } from './routes/_authenticated/admin.blog.comments'
 import { Route as ApiPublicTeleconsultationsIdIcsRouteImport } from './routes/api/public/teleconsultations/$id.ics'
 import { Route as ApiPublicResultsTokenVerifyRouteImport } from './routes/api/public/results/$token/verify'
 import { Route as ApiPublicPaymentsStripeWebhookRouteImport } from './routes/api/public/payments/stripe/webhook'
 import { Route as ApiPublicPaymentsSatimCallbackRouteImport } from './routes/api/public/payments/satim/callback'
 import { Route as ApiPublicPaymentsEdahabiaCallbackRouteImport } from './routes/api/public/payments/edahabia/callback'
+import { Route as ApiPublicPaymentsChargilyWebhookRouteImport } from './routes/api/public/payments/chargily/webhook'
 import { Route as ApiPublicLabHl7ResultsRouteImport } from './routes/api/public/lab/hl7/results'
 import { Route as ApiPublicLabAstmResultsRouteImport } from './routes/api/public/lab/astm/results'
 import { Route as ApiPublicFhirPatientIdRouteImport } from './routes/api/public/fhir/Patient.$id'
@@ -382,11 +384,6 @@ const AuthenticatedPatientsRoute = AuthenticatedPatientsRouteImport.update({
   path: '/patients',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedPatientRoute = AuthenticatedPatientRouteImport.update({
-  id: '/patient',
-  path: '/patient',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
 const AuthenticatedNotificationsRoute =
   AuthenticatedNotificationsRouteImport.update({
     id: '/notifications',
@@ -446,6 +443,12 @@ const AuthenticatedShopIndexRoute = AuthenticatedShopIndexRouteImport.update({
   path: '/shop/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedPatientIndexRoute =
+  AuthenticatedPatientIndexRouteImport.update({
+    id: '/patient/',
+    path: '/patient/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedLiveIndexRoute = AuthenticatedLiveIndexRouteImport.update({
   id: '/live/',
   path: '/live/',
@@ -538,21 +541,21 @@ const AuthenticatedPatientsIdRoute = AuthenticatedPatientsIdRouteImport.update({
 } as any)
 const AuthenticatedPatientTransactionsRoute =
   AuthenticatedPatientTransactionsRouteImport.update({
-    id: '/transactions',
-    path: '/transactions',
-    getParentRoute: () => AuthenticatedPatientRoute,
+    id: '/patient/transactions',
+    path: '/patient/transactions',
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedPatientResultsRoute =
   AuthenticatedPatientResultsRouteImport.update({
-    id: '/results',
-    path: '/results',
-    getParentRoute: () => AuthenticatedPatientRoute,
+    id: '/patient/results',
+    path: '/patient/results',
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedPatientRequestsRoute =
   AuthenticatedPatientRequestsRouteImport.update({
-    id: '/requests',
-    path: '/requests',
-    getParentRoute: () => AuthenticatedPatientRoute,
+    id: '/patient/requests',
+    path: '/patient/requests',
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedLiveNewRoute = AuthenticatedLiveNewRouteImport.update({
   id: '/live/new',
@@ -931,6 +934,12 @@ const AuthenticatedAdminPaymentsEdahabiaRoute =
     path: '/edahabia',
     getParentRoute: () => AuthenticatedAdminPaymentsRoute,
   } as any)
+const AuthenticatedAdminPaymentsChargilyRoute =
+  AuthenticatedAdminPaymentsChargilyRouteImport.update({
+    id: '/chargily',
+    path: '/chargily',
+    getParentRoute: () => AuthenticatedAdminPaymentsRoute,
+  } as any)
 const AuthenticatedAdminBlogCommentsRoute =
   AuthenticatedAdminBlogCommentsRouteImport.update({
     id: '/comments',
@@ -965,6 +974,12 @@ const ApiPublicPaymentsEdahabiaCallbackRoute =
   ApiPublicPaymentsEdahabiaCallbackRouteImport.update({
     id: '/api/public/payments/edahabia/callback',
     path: '/api/public/payments/edahabia/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicPaymentsChargilyWebhookRoute =
+  ApiPublicPaymentsChargilyWebhookRouteImport.update({
+    id: '/api/public/payments/chargily/webhook',
+    path: '/api/public/payments/chargily/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicLabHl7ResultsRoute = ApiPublicLabHl7ResultsRouteImport.update({
@@ -1009,7 +1024,6 @@ export interface FileRoutesByFullPath {
   '/messages': typeof AuthenticatedMessagesRoute
   '/my-orders': typeof AuthenticatedMyOrdersRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
-  '/patient': typeof AuthenticatedPatientRouteWithChildren
   '/patients': typeof AuthenticatedPatientsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/reels': typeof AuthenticatedReelsRouteWithChildren
@@ -1098,9 +1112,11 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/lab/': typeof AuthenticatedLabIndexRoute
   '/live/': typeof AuthenticatedLiveIndexRoute
+  '/patient/': typeof AuthenticatedPatientIndexRoute
   '/shop/': typeof AuthenticatedShopIndexRoute
   '/social/': typeof AuthenticatedSocialIndexRoute
   '/admin/blog/comments': typeof AuthenticatedAdminBlogCommentsRoute
+  '/admin/payments/chargily': typeof AuthenticatedAdminPaymentsChargilyRoute
   '/admin/payments/edahabia': typeof AuthenticatedAdminPaymentsEdahabiaRoute
   '/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
   '/admin/payments/stripe': typeof AuthenticatedAdminPaymentsStripeRoute
@@ -1128,6 +1144,7 @@ export interface FileRoutesByFullPath {
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
+  '/api/public/payments/chargily/webhook': typeof ApiPublicPaymentsChargilyWebhookRoute
   '/api/public/payments/edahabia/callback': typeof ApiPublicPaymentsEdahabiaCallbackRoute
   '/api/public/payments/satim/callback': typeof ApiPublicPaymentsSatimCallbackRoute
   '/api/public/payments/stripe/webhook': typeof ApiPublicPaymentsStripeWebhookRoute
@@ -1160,7 +1177,6 @@ export interface FileRoutesByTo {
   '/messages': typeof AuthenticatedMessagesRoute
   '/my-orders': typeof AuthenticatedMyOrdersRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
-  '/patient': typeof AuthenticatedPatientRouteWithChildren
   '/patients': typeof AuthenticatedPatientsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/reels': typeof AuthenticatedReelsRouteWithChildren
@@ -1247,9 +1263,11 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/lab': typeof AuthenticatedLabIndexRoute
   '/live': typeof AuthenticatedLiveIndexRoute
+  '/patient': typeof AuthenticatedPatientIndexRoute
   '/shop': typeof AuthenticatedShopIndexRoute
   '/social': typeof AuthenticatedSocialIndexRoute
   '/admin/blog/comments': typeof AuthenticatedAdminBlogCommentsRoute
+  '/admin/payments/chargily': typeof AuthenticatedAdminPaymentsChargilyRoute
   '/admin/payments/edahabia': typeof AuthenticatedAdminPaymentsEdahabiaRoute
   '/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
   '/admin/payments/stripe': typeof AuthenticatedAdminPaymentsStripeRoute
@@ -1277,6 +1295,7 @@ export interface FileRoutesByTo {
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
+  '/api/public/payments/chargily/webhook': typeof ApiPublicPaymentsChargilyWebhookRoute
   '/api/public/payments/edahabia/callback': typeof ApiPublicPaymentsEdahabiaCallbackRoute
   '/api/public/payments/satim/callback': typeof ApiPublicPaymentsSatimCallbackRoute
   '/api/public/payments/stripe/webhook': typeof ApiPublicPaymentsStripeWebhookRoute
@@ -1311,7 +1330,6 @@ export interface FileRoutesById {
   '/_authenticated/messages': typeof AuthenticatedMessagesRoute
   '/_authenticated/my-orders': typeof AuthenticatedMyOrdersRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
-  '/_authenticated/patient': typeof AuthenticatedPatientRouteWithChildren
   '/_authenticated/patients': typeof AuthenticatedPatientsRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/reels': typeof AuthenticatedReelsRouteWithChildren
@@ -1400,9 +1418,11 @@ export interface FileRoutesById {
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/lab/': typeof AuthenticatedLabIndexRoute
   '/_authenticated/live/': typeof AuthenticatedLiveIndexRoute
+  '/_authenticated/patient/': typeof AuthenticatedPatientIndexRoute
   '/_authenticated/shop/': typeof AuthenticatedShopIndexRoute
   '/_authenticated/social/': typeof AuthenticatedSocialIndexRoute
   '/_authenticated/admin/blog/comments': typeof AuthenticatedAdminBlogCommentsRoute
+  '/_authenticated/admin/payments/chargily': typeof AuthenticatedAdminPaymentsChargilyRoute
   '/_authenticated/admin/payments/edahabia': typeof AuthenticatedAdminPaymentsEdahabiaRoute
   '/_authenticated/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
   '/_authenticated/admin/payments/stripe': typeof AuthenticatedAdminPaymentsStripeRoute
@@ -1430,6 +1450,7 @@ export interface FileRoutesById {
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
+  '/api/public/payments/chargily/webhook': typeof ApiPublicPaymentsChargilyWebhookRoute
   '/api/public/payments/edahabia/callback': typeof ApiPublicPaymentsEdahabiaCallbackRoute
   '/api/public/payments/satim/callback': typeof ApiPublicPaymentsSatimCallbackRoute
   '/api/public/payments/stripe/webhook': typeof ApiPublicPaymentsStripeWebhookRoute
@@ -1464,7 +1485,6 @@ export interface FileRouteTypes {
     | '/messages'
     | '/my-orders'
     | '/notifications'
-    | '/patient'
     | '/patients'
     | '/profile'
     | '/reels'
@@ -1553,9 +1573,11 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/lab/'
     | '/live/'
+    | '/patient/'
     | '/shop/'
     | '/social/'
     | '/admin/blog/comments'
+    | '/admin/payments/chargily'
     | '/admin/payments/edahabia'
     | '/admin/payments/satim'
     | '/admin/payments/stripe'
@@ -1583,6 +1605,7 @@ export interface FileRouteTypes {
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
+    | '/api/public/payments/chargily/webhook'
     | '/api/public/payments/edahabia/callback'
     | '/api/public/payments/satim/callback'
     | '/api/public/payments/stripe/webhook'
@@ -1615,7 +1638,6 @@ export interface FileRouteTypes {
     | '/messages'
     | '/my-orders'
     | '/notifications'
-    | '/patient'
     | '/patients'
     | '/profile'
     | '/reels'
@@ -1702,9 +1724,11 @@ export interface FileRouteTypes {
     | '/admin'
     | '/lab'
     | '/live'
+    | '/patient'
     | '/shop'
     | '/social'
     | '/admin/blog/comments'
+    | '/admin/payments/chargily'
     | '/admin/payments/edahabia'
     | '/admin/payments/satim'
     | '/admin/payments/stripe'
@@ -1732,6 +1756,7 @@ export interface FileRouteTypes {
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
+    | '/api/public/payments/chargily/webhook'
     | '/api/public/payments/edahabia/callback'
     | '/api/public/payments/satim/callback'
     | '/api/public/payments/stripe/webhook'
@@ -1765,7 +1790,6 @@ export interface FileRouteTypes {
     | '/_authenticated/messages'
     | '/_authenticated/my-orders'
     | '/_authenticated/notifications'
-    | '/_authenticated/patient'
     | '/_authenticated/patients'
     | '/_authenticated/profile'
     | '/_authenticated/reels'
@@ -1854,9 +1878,11 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/'
     | '/_authenticated/lab/'
     | '/_authenticated/live/'
+    | '/_authenticated/patient/'
     | '/_authenticated/shop/'
     | '/_authenticated/social/'
     | '/_authenticated/admin/blog/comments'
+    | '/_authenticated/admin/payments/chargily'
     | '/_authenticated/admin/payments/edahabia'
     | '/_authenticated/admin/payments/satim'
     | '/_authenticated/admin/payments/stripe'
@@ -1884,6 +1910,7 @@ export interface FileRouteTypes {
     | '/api/public/fhir/Patient/$id'
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/results'
+    | '/api/public/payments/chargily/webhook'
     | '/api/public/payments/edahabia/callback'
     | '/api/public/payments/satim/callback'
     | '/api/public/payments/stripe/webhook'
@@ -1940,6 +1967,7 @@ export interface RootRouteChildren {
   ApiPublicFhirPatientIdRoute: typeof ApiPublicFhirPatientIdRoute
   ApiPublicLabAstmResultsRoute: typeof ApiPublicLabAstmResultsRoute
   ApiPublicLabHl7ResultsRoute: typeof ApiPublicLabHl7ResultsRoute
+  ApiPublicPaymentsChargilyWebhookRoute: typeof ApiPublicPaymentsChargilyWebhookRoute
   ApiPublicPaymentsEdahabiaCallbackRoute: typeof ApiPublicPaymentsEdahabiaCallbackRoute
   ApiPublicPaymentsSatimCallbackRoute: typeof ApiPublicPaymentsSatimCallbackRoute
   ApiPublicPaymentsStripeWebhookRoute: typeof ApiPublicPaymentsStripeWebhookRoute
@@ -2256,13 +2284,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPatientsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/patient': {
-      id: '/_authenticated/patient'
-      path: '/patient'
-      fullPath: '/patient'
-      preLoaderRoute: typeof AuthenticatedPatientRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
     '/_authenticated/notifications': {
       id: '/_authenticated/notifications'
       path: '/notifications'
@@ -2338,6 +2359,13 @@ declare module '@tanstack/react-router' {
       path: '/shop'
       fullPath: '/shop/'
       preLoaderRoute: typeof AuthenticatedShopIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/patient/': {
+      id: '/_authenticated/patient/'
+      path: '/patient'
+      fullPath: '/patient/'
+      preLoaderRoute: typeof AuthenticatedPatientIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/live/': {
@@ -2454,24 +2482,24 @@ declare module '@tanstack/react-router' {
     }
     '/_authenticated/patient/transactions': {
       id: '/_authenticated/patient/transactions'
-      path: '/transactions'
+      path: '/patient/transactions'
       fullPath: '/patient/transactions'
       preLoaderRoute: typeof AuthenticatedPatientTransactionsRouteImport
-      parentRoute: typeof AuthenticatedPatientRoute
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/patient/results': {
       id: '/_authenticated/patient/results'
-      path: '/results'
+      path: '/patient/results'
       fullPath: '/patient/results'
       preLoaderRoute: typeof AuthenticatedPatientResultsRouteImport
-      parentRoute: typeof AuthenticatedPatientRoute
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/patient/requests': {
       id: '/_authenticated/patient/requests'
-      path: '/requests'
+      path: '/patient/requests'
       fullPath: '/patient/requests'
       preLoaderRoute: typeof AuthenticatedPatientRequestsRouteImport
-      parentRoute: typeof AuthenticatedPatientRoute
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/live/new': {
       id: '/_authenticated/live/new'
@@ -2935,6 +2963,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPaymentsEdahabiaRouteImport
       parentRoute: typeof AuthenticatedAdminPaymentsRoute
     }
+    '/_authenticated/admin/payments/chargily': {
+      id: '/_authenticated/admin/payments/chargily'
+      path: '/chargily'
+      fullPath: '/admin/payments/chargily'
+      preLoaderRoute: typeof AuthenticatedAdminPaymentsChargilyRouteImport
+      parentRoute: typeof AuthenticatedAdminPaymentsRoute
+    }
     '/_authenticated/admin/blog/comments': {
       id: '/_authenticated/admin/blog/comments'
       path: '/comments'
@@ -2977,6 +3012,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentsEdahabiaCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/payments/chargily/webhook': {
+      id: '/api/public/payments/chargily/webhook'
+      path: '/api/public/payments/chargily/webhook'
+      fullPath: '/api/public/payments/chargily/webhook'
+      preLoaderRoute: typeof ApiPublicPaymentsChargilyWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/lab/hl7/results': {
       id: '/api/public/lab/hl7/results'
       path: '/api/public/lab/hl7/results'
@@ -3000,21 +3042,6 @@ declare module '@tanstack/react-router' {
     }
   }
 }
-
-interface AuthenticatedPatientRouteChildren {
-  AuthenticatedPatientRequestsRoute: typeof AuthenticatedPatientRequestsRoute
-  AuthenticatedPatientResultsRoute: typeof AuthenticatedPatientResultsRoute
-  AuthenticatedPatientTransactionsRoute: typeof AuthenticatedPatientTransactionsRoute
-}
-
-const AuthenticatedPatientRouteChildren: AuthenticatedPatientRouteChildren = {
-  AuthenticatedPatientRequestsRoute: AuthenticatedPatientRequestsRoute,
-  AuthenticatedPatientResultsRoute: AuthenticatedPatientResultsRoute,
-  AuthenticatedPatientTransactionsRoute: AuthenticatedPatientTransactionsRoute,
-}
-
-const AuthenticatedPatientRouteWithChildren =
-  AuthenticatedPatientRoute._addFileChildren(AuthenticatedPatientRouteChildren)
 
 interface AuthenticatedReelsRouteChildren {
   AuthenticatedReelsUploadRoute: typeof AuthenticatedReelsUploadRoute
@@ -3085,6 +3112,7 @@ const AuthenticatedAdminBlogRouteWithChildren =
   )
 
 interface AuthenticatedAdminPaymentsRouteChildren {
+  AuthenticatedAdminPaymentsChargilyRoute: typeof AuthenticatedAdminPaymentsChargilyRoute
   AuthenticatedAdminPaymentsEdahabiaRoute: typeof AuthenticatedAdminPaymentsEdahabiaRoute
   AuthenticatedAdminPaymentsSatimRoute: typeof AuthenticatedAdminPaymentsSatimRoute
   AuthenticatedAdminPaymentsStripeRoute: typeof AuthenticatedAdminPaymentsStripeRoute
@@ -3093,6 +3121,8 @@ interface AuthenticatedAdminPaymentsRouteChildren {
 
 const AuthenticatedAdminPaymentsRouteChildren: AuthenticatedAdminPaymentsRouteChildren =
   {
+    AuthenticatedAdminPaymentsChargilyRoute:
+      AuthenticatedAdminPaymentsChargilyRoute,
     AuthenticatedAdminPaymentsEdahabiaRoute:
       AuthenticatedAdminPaymentsEdahabiaRoute,
     AuthenticatedAdminPaymentsSatimRoute: AuthenticatedAdminPaymentsSatimRoute,
@@ -3117,7 +3147,6 @@ interface AuthenticatedRouteChildren {
   AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
   AuthenticatedMyOrdersRoute: typeof AuthenticatedMyOrdersRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
-  AuthenticatedPatientRoute: typeof AuthenticatedPatientRouteWithChildren
   AuthenticatedPatientsRoute: typeof AuthenticatedPatientsRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedReelsRoute: typeof AuthenticatedReelsRouteWithChildren
@@ -3171,6 +3200,9 @@ interface AuthenticatedRouteChildren {
   AuthenticatedLabSamplesRoute: typeof AuthenticatedLabSamplesRoute
   AuthenticatedLiveIdRoute: typeof AuthenticatedLiveIdRoute
   AuthenticatedLiveNewRoute: typeof AuthenticatedLiveNewRoute
+  AuthenticatedPatientRequestsRoute: typeof AuthenticatedPatientRequestsRoute
+  AuthenticatedPatientResultsRoute: typeof AuthenticatedPatientResultsRoute
+  AuthenticatedPatientTransactionsRoute: typeof AuthenticatedPatientTransactionsRoute
   AuthenticatedPatientsIdRoute: typeof AuthenticatedPatientsIdRoute
   AuthenticatedSettingsAccountRoute: typeof AuthenticatedSettingsAccountRoute
   AuthenticatedSettingsCalendarRoute: typeof AuthenticatedSettingsCalendarRoute
@@ -3183,6 +3215,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedLabIndexRoute: typeof AuthenticatedLabIndexRoute
   AuthenticatedLiveIndexRoute: typeof AuthenticatedLiveIndexRoute
+  AuthenticatedPatientIndexRoute: typeof AuthenticatedPatientIndexRoute
   AuthenticatedShopIndexRoute: typeof AuthenticatedShopIndexRoute
   AuthenticatedStorefrontsIdAnalyticsRoute: typeof AuthenticatedStorefrontsIdAnalyticsRoute
   AuthenticatedStorefrontsIdEditRoute: typeof AuthenticatedStorefrontsIdEditRoute
@@ -3202,7 +3235,6 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,
   AuthenticatedMyOrdersRoute: AuthenticatedMyOrdersRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
-  AuthenticatedPatientRoute: AuthenticatedPatientRouteWithChildren,
   AuthenticatedPatientsRoute: AuthenticatedPatientsRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedReelsRoute: AuthenticatedReelsRouteWithChildren,
@@ -3257,6 +3289,9 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedLabSamplesRoute: AuthenticatedLabSamplesRoute,
   AuthenticatedLiveIdRoute: AuthenticatedLiveIdRoute,
   AuthenticatedLiveNewRoute: AuthenticatedLiveNewRoute,
+  AuthenticatedPatientRequestsRoute: AuthenticatedPatientRequestsRoute,
+  AuthenticatedPatientResultsRoute: AuthenticatedPatientResultsRoute,
+  AuthenticatedPatientTransactionsRoute: AuthenticatedPatientTransactionsRoute,
   AuthenticatedPatientsIdRoute: AuthenticatedPatientsIdRoute,
   AuthenticatedSettingsAccountRoute: AuthenticatedSettingsAccountRoute,
   AuthenticatedSettingsCalendarRoute: AuthenticatedSettingsCalendarRoute,
@@ -3270,6 +3305,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedLabIndexRoute: AuthenticatedLabIndexRoute,
   AuthenticatedLiveIndexRoute: AuthenticatedLiveIndexRoute,
+  AuthenticatedPatientIndexRoute: AuthenticatedPatientIndexRoute,
   AuthenticatedShopIndexRoute: AuthenticatedShopIndexRoute,
   AuthenticatedStorefrontsIdAnalyticsRoute:
     AuthenticatedStorefrontsIdAnalyticsRoute,
@@ -3362,6 +3398,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicFhirPatientIdRoute: ApiPublicFhirPatientIdRoute,
   ApiPublicLabAstmResultsRoute: ApiPublicLabAstmResultsRoute,
   ApiPublicLabHl7ResultsRoute: ApiPublicLabHl7ResultsRoute,
+  ApiPublicPaymentsChargilyWebhookRoute: ApiPublicPaymentsChargilyWebhookRoute,
   ApiPublicPaymentsEdahabiaCallbackRoute:
     ApiPublicPaymentsEdahabiaCallbackRoute,
   ApiPublicPaymentsSatimCallbackRoute: ApiPublicPaymentsSatimCallbackRoute,

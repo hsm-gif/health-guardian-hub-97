@@ -13,8 +13,9 @@ import { useCompare } from "@/hooks/use-compare";
 import { CompareBar } from "@/components/shop/CompareBar";
 import { addToWishlist } from "@/lib/wishlist.functions";
 
+import { withPublicLayout } from "@/components/layout/PublicLayout";
 export const Route = createFileRoute("/shop/$slug")({
-  component: ShopPage,
+  component: withPublicLayout(ShopPage),
 });
 
 type Storefront = {

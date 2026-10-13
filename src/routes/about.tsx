@@ -1,7 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { BrandWordmark } from "@/components/brand/Logo";
-import { Button } from "@/components/ui/button";
+import { createFileRoute } from "@tanstack/react-router";
 
+import { withPublicLayout } from "@/components/layout/PublicLayout";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
@@ -18,24 +17,14 @@ export const Route = createFileRoute("/about")({
       },
     ],
   }),
-  component: AboutPage,
+  component: withPublicLayout(AboutPage),
 });
 
 function AboutPage() {
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="container mx-auto flex h-14 items-center justify-between px-4">
-          <Link to="/" aria-label="MediLink">
-            <BrandWordmark size="sm" />
-          </Link>
-          <Button asChild size="sm" variant="outline">
-            <Link to="/">Accueil</Link>
-          </Button>
-        </div>
-      </header>
+    <div className="bg-background">
 
-      <main className="container mx-auto max-w-3xl px-4 py-16">
+      <div className="container mx-auto max-w-3xl px-4 py-16">
         <h1 className="text-4xl font-bold tracking-tight">À propos de MediLink</h1>
         <p className="mt-4 text-lg text-muted-foreground">
           MediLink est une plateforme de santé connectée qui réunit patients,
@@ -57,7 +46,7 @@ function AboutPage() {
           <li>Transparence des tarifs et des résultats.</li>
           <li>Multilinguisme natif (arabe, français).</li>
         </ul>
-      </main>
+      </div>
     </div>
   );
 }

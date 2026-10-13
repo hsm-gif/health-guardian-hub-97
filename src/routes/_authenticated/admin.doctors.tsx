@@ -21,7 +21,8 @@ import {
   createDoctor,
   listDoctors,
   resetDoctorPassword,
-} from "@/lib/admin-doctors.functions";
+} from "@/lib/admin-doctors.functions";
+import { LoadingState } from "@/components/common/PageStates";
 
 export const Route = createFileRoute("/_authenticated/admin/doctors")({
   component: AdminDoctorsPage,
@@ -113,7 +114,7 @@ function AdminDoctorsPage() {
       </div>
 
       {isLoading ? (
-        <p className="text-muted-foreground">{t("loading")}</p>
+        <LoadingState rows={3} />
       ) : data?.doctors.length === 0 ? (
         <Card className="p-6 text-center text-muted-foreground">
           {t("no_doctors")}
@@ -133,7 +134,7 @@ function AdminDoctorsPage() {
                     {d.phone ? ` · ${d.phone}` : ""}
                   </p>
                   {d.must_change_password && (
-                    <p className="text-xs text-yellow-600">
+                    <p className="text-xs text-warning-ink">
                       {t("must_change_password")}
                     </p>
                   )}

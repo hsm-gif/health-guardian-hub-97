@@ -95,7 +95,7 @@ function VerifyPage() {
                   {data.is_valid ? "Ordonnance valide" : "Ordonnance non valide"}
                 </CardTitle>
                 {data.is_valid ? (
-                  <Badge className="gap-1 bg-emerald-600 hover:bg-emerald-600">
+                  <Badge className="gap-1 bg-success hover:bg-success">
                     <ShieldCheck className="h-3 w-3" /> Authentique
                   </Badge>
                 ) : (

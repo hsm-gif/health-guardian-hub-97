@@ -223,7 +223,7 @@ export function PrescriptionsTab({
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="font-medium">{p.medication}</p>
                       {p.signed_at && !p.revoked_at && (
-                        <Badge className="gap-1 bg-emerald-600 hover:bg-emerald-600 text-xs">
+                        <Badge className="gap-1 bg-success hover:bg-success text-xs">
                           <ShieldCheck className="h-3 w-3" /> Signée
                         </Badge>
                       )}
@@ -246,7 +246,7 @@ export function PrescriptionsTab({
                         title="Signer numériquement"
                         onClick={() => handleSign(p)}
                       >
-                        <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                        <ShieldCheck className="h-4 w-4 text-success" />
                       </Button>
                     )}
                     {p.signed_at && !p.revoked_at && (
@@ -265,7 +265,7 @@ export function PrescriptionsTab({
                           title="Révoquer"
                           onClick={() => setRevokeDialog(p)}
                         >
-                          <Ban className="h-4 w-4 text-amber-600" />
+                          <Ban className="h-4 w-4 text-warning-ink" />
                         </Button>
                       </>
                     )}

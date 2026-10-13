@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
 
+import { redactPII } from "@/lib/pii-redact";
 const InputSchema = z.object({
   patient_id: z.string().uuid(),
   medication: z.string().max(300).optional(),
@@ -108,12 +109,15 @@ export const analyzePrescription = createServerFn({ method: "POST" })
         patient: {
           age,
           gender: patient.gender,
-          allergies: patient.allergies,
+          allergies: redactPII(patient.allergies, [patient.full_name]),
           blood_type: patient.blood_type,
-          notes: patient.notes,
+          notes: redactPII(patient.notes, [patient.full_name]),
         },
         active_or_recent_medications: previous ?? [],
-        medical_history: history ?? [],
+        medical_history: (history ?? []).map((h) => ({
+          ...h,
+          description: redactPII(h.description, [patient.full_name]),
+        })),
       },
       null,
       2

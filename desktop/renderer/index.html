@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MediLink</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#content" data-i18n="skip">Aller au contenu</a>
+
+    <!-- ============ Activation / unlock ============ -->
+    <main id="auth" class="auth" hidden>
+      <div class="auth-card">
+        <div class="brand"><img src="logo.svg" alt="" width="40" height="40" /><span>Medi<b>Link</b></span></div>
+        <p class="badge" id="net-badge"></p>
+
+        <form id="activate-form" hidden>
+          <h1 data-i18n="activate_title">Activer cet ordinateur</h1>
+          <p class="muted" data-i18n="activate_desc">Connectez-vous une première fois avec votre compte MediLink. Une connexion Internet est nécessaire pour cette vérification.</p>
+          <label><span data-i18n="email">E-mail</span><input name="email" type="email" autocomplete="username" required /></label>
+          <label><span data-i18n="password">Mot de passe</span><input name="password" type="password" autocomplete="current-password" required /></label>
+          <button type="submit" class="primary" data-i18n="activate_btn">Vérifier et activer</button>
+        </form>
+
+        <form id="mfa-form" hidden>
+          <h1 data-i18n="mfa_title">Double authentification</h1>
+          <p class="muted" data-i18n="mfa_desc">Saisissez le code à 6 chiffres de votre application d'authentification.</p>
+          <label><span data-i18n="mfa_code">Code</span><input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required /></label>
+          <button type="submit" class="primary" data-i18n="mfa_btn">Valider</button>
+        </form>
+
+        <form id="unlock-form" hidden>
+          <h1 data-i18n="unlock_title">Déverrouiller</h1>
+          <p class="muted"><span data-i18n="unlock_desc">Compte</span> <b id="unlock-email"></b></p>
+          <label><span data-i18n="password">Mot de passe</span><input name="password" type="password" autocomplete="current-password" required /></label>
+          <button type="submit" class="primary" data-i18n="unlock_btn">Ouvrir mon espace</button>
+          <button type="button" class="link" id="forget-btn" data-i18n="other_account">Utiliser un autre compte sur cet ordinateur</button>
+        </form>
+
+        <p id="auth-error" class="error" role="alert"></p>
+        <div class="auth-foot">
+          <button type="button" class="link" id="lang-btn-auth">العربية</button>
+          <span id="version"></span>
+        </div>
+      </div>
+    </main>
+
+    <!-- ============ Local workspace ============ -->
+    <div id="app" class="app" hidden>
+      <aside class="sidebar">
+        <div class="brand small"><img src="logo.svg" alt="" width="28" height="28" /><span>Medi<b>Link</b></span></div>
+        <nav id="nav" aria-label="Menu"></nav>
+        <div class="sidebar-foot">
+          <button type="button" class="ghost" id="open-online" data-i18n="open_online">Plateforme en ligne</button>
+          <button type="button" class="ghost" id="lang-btn">العربية</button>
+          <button type="button" class="ghost" id="lock-btn" data-i18n="lock">Verrouiller</button>
+        </div>
+      </aside>
+      <div class="main">
+        <header class="topbar">
+          <div>
+            <div class="who" id="who"></div>
+            <div class="muted small" id="sync-info"></div>
+          </div>
+          <div class="actions">
+            <span class="badge" id="conn-badge"></span>
+            <span class="badge warn" id="pending-badge" hidden></span>
+            <button type="button" id="sync-btn" data-i18n="sync">Synchroniser</button>
+          </div>
+        </header>
+        <section id="content" tabindex="-1">
+          <div class="toolbar">
+            <h1 id="table-title"></h1>
+            <input id="search" type="search" data-i18n-placeholder="search" placeholder="Rechercher…" />
+            <button type="button" class="primary" id="new-btn" hidden data-i18n="new">Nouveau</button>
+          </div>
+          <div id="table-wrap" class="table-wrap"></div>
+          <div id="empty" class="empty" hidden data-i18n="empty">Aucune donnée locale. Synchronisez lorsque vous êtes connecté.</div>
+        </section>
+      </div>
+      <aside id="detail" class="detail" hidden>
+        <div class="detail-head"><h2 data-i18n="detail">Détail</h2><button type="button" class="ghost" id="detail-close" aria-label="Fermer">✕</button></div>
+        <dl id="detail-body"></dl>
+      </aside>
+    </div>
+
+    <dialog id="create-dialog">
+      <form id="create-form" method="dialog">
+        <h2 id="create-title"></h2>
+        <div id="create-fields"></div>
+        <p class="muted small" data-i18n="offline_note">Enregistré localement, envoyé automatiquement dès que la connexion revient.</p>
+        <div class="row-end">
+          <button type="button" class="ghost" id="create-cancel" data-i18n="cancel">Annuler</button>
+          <button type="submit" class="primary" data-i18n="save">Enregistrer</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

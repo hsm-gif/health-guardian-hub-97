@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-import DOMPurify from "isomorphic-dompurify";
+import { sanitizeHtml } from "@/lib/sanitize-html";
 
 export type BlogPostSummary = {
   id: string;
@@ -38,24 +38,6 @@ export type BlogPostFull = BlogPostSummary & {
   status: "draft" | "published" | "archived";
   author?: AuthorCard | null;
 };
-
-const SANITIZE_OPTS = {
-  ALLOWED_TAGS: [
-    "p","br","strong","em","u","s","blockquote","code","pre","ul","ol","li",
-    "h1","h2","h3","h4","a","img","figure","figcaption","hr","iframe","div","span",
-  ],
-  ALLOWED_ATTR: [
-    "href","target","rel","src","alt","title","class","loading",
-    "data-author-card","data-clinic-slug","data-doctor-id",
-    "allow","allowfullscreen","frameborder","width","height",
-  ],
-  ALLOWED_URI_REGEXP: /^(https?:|mailto:|tel:|\/|#)/i,
-  ADD_TAGS: ["iframe"],
-};
-
-function sanitizeHtml(input: string): string {
-  return String(DOMPurify.sanitize(input, SANITIZE_OPTS as any));
-}
 
 /** Public list of published posts (newest first). */
 export const listPublishedPosts = createServerFn({ method: "GET" })

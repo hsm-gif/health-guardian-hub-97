@@ -180,7 +180,7 @@ const RESOURCES: { resource: string; perms: Record<RoleKey, Cell> }[] = [
 
 function CellIcon({ value }: { value: Cell }) {
   if (value === "yes")
-    return <Check className="h-4 w-4 mx-auto text-green-600" aria-label="Autorisé" />;
+    return <Check className="h-4 w-4 mx-auto text-success" aria-label="Autorisé" />;
   if (value === "no")
     return <X className="h-4 w-4 mx-auto text-muted-foreground/40" aria-label="Refusé" />;
   if (value === "own")
@@ -190,7 +190,7 @@ function CellIcon({ value }: { value: Cell }) {
       </Badge>
     );
   return (
-    <Badge variant="outline" className="text-[10px] py-0 px-1.5 border-amber-500 text-amber-700">
+    <Badge variant="outline" className="text-[10px] py-0 px-1.5 border-warning text-warning-ink">
       <Lock className="h-2.5 w-2.5 mr-0.5" />
       Créateur
     </Badge>
@@ -246,7 +246,7 @@ function PermissionsMatrixPage() {
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
           <div className="flex items-center gap-2">
-            <Check className="h-4 w-4 text-green-600" />
+            <Check className="h-4 w-4 text-success" />
             <span>Accès complet à la ressource</span>
           </div>
           <div className="flex items-center gap-2">
@@ -260,7 +260,7 @@ function PermissionsMatrixPage() {
             <span>Accès uniquement à ses propres données</span>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-[10px] py-0 px-1.5 border-amber-500 text-amber-700">
+            <Badge variant="outline" className="text-[10px] py-0 px-1.5 border-warning text-warning-ink">
               <Lock className="h-2.5 w-2.5 mr-0.5" />
               Créateur
             </Badge>

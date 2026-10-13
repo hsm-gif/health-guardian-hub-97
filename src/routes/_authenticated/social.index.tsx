@@ -80,11 +80,11 @@ type Reaction = {
 };
 
 const REACTIONS = [
-  { key: "pulse", icon: Activity, color: "text-rose-500", label: "Pulse" },
-  { key: "refer", icon: ClipboardList, color: "text-blue-500", label: "Refer" },
+  { key: "pulse", icon: Activity, color: "text-destructive", label: "Pulse" },
+  { key: "refer", icon: ClipboardList, color: "text-info", label: "Refer" },
   { key: "opinion", icon: Stethoscope, color: "text-teal-500", label: "2nd Opinion" },
-  { key: "sick", icon: Thermometer, color: "text-amber-500", label: "Sick" },
-  { key: "treated", icon: CheckCircle2, color: "text-emerald-500", label: "Treated" },
+  { key: "sick", icon: Thermometer, color: "text-warning-ink", label: "Sick" },
+  { key: "treated", icon: CheckCircle2, color: "text-success", label: "Treated" },
 ] as const;
 
 async function uploadImage(userId: string, file: File): Promise<string> {
@@ -336,7 +336,7 @@ function SocialFeedPage() {
           <Link to="/reels"><Activity className="h-4 w-4" /> {lang === "ar" ? "الفيديوهات" : "Reels"}</Link>
         </Button>
         <Button asChild variant="outline" size="sm">
-          <Link to="/live"><Sparkles className="h-4 w-4 text-red-500" /> {lang === "ar" ? "البث المباشر" : "Live"}</Link>
+          <Link to="/live"><Sparkles className="h-4 w-4 text-destructive" /> {lang === "ar" ? "البث المباشر" : "Live"}</Link>
         </Button>
         <Button asChild variant="outline" size="sm">
           <Link to="/social/groups"><Users className="h-4 w-4" /> {lang === "ar" ? "المجموعات" : "Groupes"}</Link>
@@ -440,10 +440,10 @@ function SocialFeedPage() {
                       ? s === 0
                         ? "bg-muted"
                         : s === 1
-                          ? "bg-yellow-200"
+                          ? "bg-warning/10"
                           : s === 2
-                            ? "bg-orange-300"
-                            : "bg-red-400 text-white"
+                            ? "bg-warning"
+                            : "bg-destructive text-white"
                       : "bg-background",
                   )}
                 >
@@ -496,7 +496,7 @@ function SocialFeedPage() {
         const showComments = openComments[post.id];
 
         return (
-          <Card key={post.id} id={`post-${post.id}`} className={cn("scroll-mt-20", post.treated && "border-emerald-500/50")}>
+          <Card key={post.id} id={`post-${post.id}`} className={cn("scroll-mt-20", post.treated && "border-success/50")}>
             <CardContent className="space-y-3 p-4">
               <div className="flex items-start gap-3">
                 <Avatar className="h-10 w-10">
@@ -522,16 +522,16 @@ function SocialFeedPage() {
                       <Badge
                         className={cn(
                           "gap-1 text-xs",
-                          post.sick_severity === 1 && "bg-yellow-500",
-                          post.sick_severity === 2 && "bg-orange-500",
-                          post.sick_severity === 3 && "bg-red-600",
+                          post.sick_severity === 1 && "bg-warning",
+                          post.sick_severity === 2 && "bg-warning",
+                          post.sick_severity === 3 && "bg-destructive",
                         )}
                       >
                         <Thermometer className="h-3 w-3" /> Sick · {post.sick_severity}
                       </Badge>
                     )}
                     {post.treated && (
-                      <Badge className="gap-1 bg-emerald-600 text-xs">
+                      <Badge className="gap-1 bg-success text-xs">
                         <CheckCircle2 className="h-3 w-3" /> Treated
                       </Badge>
                     )}
@@ -623,7 +623,7 @@ function SocialFeedPage() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="ms-auto h-7 text-xs text-emerald-600 hover:text-emerald-700"
+                    className="ms-auto h-7 text-xs text-success hover:text-success"
                     onClick={() => markTreated.mutate(post.id)}
                   >
                     <CheckCircle2 className="h-4 w-4" /> Mark treated

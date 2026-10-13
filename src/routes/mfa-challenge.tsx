@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Loader2, ShieldCheck } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { getRoleHome } from "@/lib/navigation";
 
 export const Route = createFileRoute("/mfa-challenge")({
   component: MfaChallengePage,
@@ -13,6 +15,7 @@ export const Route = createFileRoute("/mfa-challenge")({
 
 function MfaChallengePage() {
   const navigate = useNavigate();
+  const { roles } = useAuth();
   const [loading, setLoading] = useState(true);
   const [factorId, setFactorId] = useState<string | null>(null);
   const [challengeId, setChallengeId] = useState<string | null>(null);
@@ -64,7 +67,7 @@ function MfaChallengePage() {
       _target_id: factorId,
     });
     toast.success("Vérification réussie");
-    navigate({ to: "/" });
+    navigate({ to: getRoleHome(roles) });
   };
 
   return (

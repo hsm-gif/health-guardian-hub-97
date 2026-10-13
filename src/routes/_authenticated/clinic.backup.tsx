@@ -107,7 +107,7 @@ function ClinicBackupPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <ShieldCheck className="h-4 w-4 text-green-600" />
+            <ShieldCheck className="h-4 w-4 text-success" />
             Sécurité & RGPD
           </CardTitle>
         </CardHeader>
@@ -119,7 +119,7 @@ function ClinicBackupPage() {
           <p>
             Chaque export est journalisé dans le journal d'audit médical.
           </p>
-          <p className="flex items-start gap-2 text-amber-700 dark:text-amber-400">
+          <p className="flex items-start gap-2 text-warning-ink">
             <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
             <span>
               Le fichier contient des données de santé sensibles. Stockez-le

@@ -32,6 +32,7 @@ import { AdminLabelTemplates } from "./admin.label-templates";
 import { TasksManager } from "@/components/clinic/TasksManager";
 import { RoomsManager } from "@/components/clinic/RoomsManager";
 import { SmsManager } from "@/components/clinic/SmsManager";
+import { WilayaSelect } from "@/components/common/WilayaSelect";
 
 export const Route = createFileRoute("/_authenticated/clinic/manage")({
   component: ClinicManagePage,
@@ -49,6 +50,7 @@ type Clinic = {
   cover_image: string | null;
   logo_url: string | null;
   address: string;
+  wilaya_code: string | null;
   city: string;
   country: string;
   lat: number | null;
@@ -798,9 +800,16 @@ function ClinicManagePage() {
                   onChange={(e) => setClinic({ ...clinic, address: e.target.value })}
                 />
               </div>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-3">
                 <div>
-                  <Label>Ville</Label>
+                  <Label>Wilaya</Label>
+                  <WilayaSelect
+                    value={clinic.wilaya_code}
+                    onChange={(code) => setClinic({ ...clinic, wilaya_code: code })}
+                  />
+                </div>
+                <div>
+                  <Label>Ville / commune</Label>
                   <Input
                     value={clinic.city || ""}
                     onChange={(e) => setClinic({ ...clinic, city: e.target.value })}
@@ -850,6 +859,7 @@ function ClinicManagePage() {
                   onClick={() =>
                     saveClinic({
                       address: clinic.address,
+                      wilaya_code: clinic.wilaya_code,
                       city: clinic.city,
                       country: clinic.country,
                       lat: clinic.lat,

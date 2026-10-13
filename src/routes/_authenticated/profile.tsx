@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { COUNTRIES, CITIES } from "@/lib/locations";
+import { WilayaSelect } from "@/components/common/WilayaSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,6 +37,7 @@ type ProfileForm = {
   clinic_name: string;
   clinic_address: string;
   country: string;
+  wilaya_code: string;
   city: string;
   website: string;
   bio: string;
@@ -51,7 +53,7 @@ type ProfileForm = {
 
 const empty: ProfileForm = {
   full_name: "", phone_country_code: "", phone: "", specialty: "", clinic_name: "",
-  clinic_address: "", country: "", city: "", website: "", bio: "",
+  clinic_address: "", country: "", wilaya_code: "", city: "", website: "", bio: "",
   years_experience: "", avatar_url: "", specialties: [], equipment: [],
   certifications: [], products: [], services: [], languages: [],
 };
@@ -123,7 +125,7 @@ function ProfilePage() {
       const { data } = await supabase
         .from("profiles")
         .select(
-          "full_name, phone, phone_country_code, specialty, clinic_name, clinic_address, country, city, region, website, bio, years_experience, avatar_url, specialties, equipment, certifications, products, services, languages, accept_messages, verified_badge",
+          "full_name, phone, phone_country_code, specialty, clinic_name, clinic_address, country, wilaya_code, city, region, website, bio, years_experience, avatar_url, specialties, equipment, certifications, products, services, languages, accept_messages, verified_badge",
         )
         .eq("id", user.id)
         .maybeSingle();
@@ -136,6 +138,7 @@ function ProfilePage() {
           clinic_name: data.clinic_name ?? "",
           clinic_address: data.clinic_address ?? "",
           country: data.country ?? "",
+          wilaya_code: data.wilaya_code ?? "",
           // Backfill city from legacy region if city is empty
           city: data.city ?? data.region ?? "",
           website: data.website ?? "",
@@ -191,6 +194,7 @@ function ProfilePage() {
         clinic_name: form.clinic_name.trim() || null,
         clinic_address: form.clinic_address.trim() || null,
         country: form.country || null,
+        wilaya_code: form.country === "DZ" ? form.wilaya_code || null : null,
         city: form.city.trim() || null,
         region: form.city.trim() || null, // keep legacy column in sync
         website: form.website.trim() || null,
@@ -219,7 +223,7 @@ function ProfilePage() {
   const shareLink = async () => {
     if (!profileUrl) return;
     if (navigator.share) {
-      try { await navigator.share({ title: "MedPulse", url: profileUrl }); return; } catch { /* */ }
+      try { await navigator.share({ title: "MediLink", url: profileUrl }); return; } catch { /* */ }
     }
     await copyLink();
   };
@@ -270,7 +274,7 @@ function ProfilePage() {
 
       {/* Verification CTA */}
       {user && !verifiedBadge && (
-        <Card className="border-sky-500/30 bg-sky-500/5">
+        <Card className="border-info/30 bg-info/5">
           <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
               <div className="text-sm font-semibold">
@@ -498,6 +502,18 @@ function ProfilePage() {
             ar={ar}
           />
 
+          {/* Wilaya (Algeria) */}
+          {form.country === "DZ" && (
+            <div>
+              <Label htmlFor="wilaya">{t("wilaya_label")}</Label>
+              <WilayaSelect
+                id="wilaya"
+                value={form.wilaya_code || null}
+                onChange={(code) => set("wilaya_code", code ?? "")}
+              />
+            </div>
+          )}
+
           {/* City */}
           <CityField
             label={ar ? "المدينة" : "City"}
@@ -584,7 +600,7 @@ function ProfilePage() {
                 onClick={() => {
                   const a = document.createElement("a");
                   a.href = qrDataUrl;
-                  a.download = "medpulse-profile-qr.png";
+                  a.download = "medilink-profile-qr.png";
                   a.click();
                 }}
               >

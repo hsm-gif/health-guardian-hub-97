@@ -14,27 +14,16 @@ import {
   Lock,
   Clock,
   HeartPulse,
-  Menu,
-  X,
   Sparkles,
-  Globe,
-  Check,
 } from "lucide-react";
-import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { getPublicStats } from "@/lib/public-stats.functions";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/lib/auth";
-import { useI18n, LANGS, type Lang } from "@/lib/i18n";
-import { Wordmark } from "@/components/brand/Logo";
+import { useI18n } from "@/lib/i18n";
+import { PublicFooter, PublicHeader } from "@/components/layout/PublicLayout";
+import { getRoleHome } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -56,151 +45,20 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <LandingNav />
-      <main>
+      <PublicHeader />
+      <main id="main-content" tabIndex={-1}>
         <Hero />
         <BentoFeatures />
         <StatsStrip />
         <FinalCTA />
       </main>
-      <LandingFooter />
+      <PublicFooter />
     </div>
   );
 }
 
-/* ================= LANGUAGE SWITCHER ================= */
-function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
-  const { lang, setLang, t } = useI18n();
-  const current = LANGS.find((l) => l.code === lang) ?? LANGS[0];
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size={compact ? "icon" : "sm"}
-          className="gap-2 text-muted-foreground hover:bg-secondary hover:text-foreground"
-          aria-label={t("language")}
-        >
-          <Globe className="h-4 w-4" />
-          {!compact && (
-            <span className="font-medium uppercase tracking-wide text-xs">{current.flag}</span>
-          )}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-[10rem]">
-        {LANGS.map((l) => (
-          <DropdownMenuItem
-            key={l.code}
-            onClick={() => setLang(l.code as Lang)}
-            className="flex items-center justify-between gap-3"
-          >
-            <span className="flex items-center gap-2">
-              <span className="inline-flex h-5 w-7 items-center justify-center rounded border border-border bg-secondary text-[10px] font-semibold uppercase">
-                {l.flag}
-              </span>
-              <span>{l.label}</span>
-            </span>
-            {lang === l.code && <Check className="h-4 w-4 text-primary" />}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-/* ========================= NAV ========================= */
-function LandingNav() {
-  const { user } = useAuth();
-  const { t } = useI18n();
-  const [open, setOpen] = useState(false);
-
-  const navLinks = [
-    { to: "/", label: t("landing_nav_home") },
-    { to: "/about", label: t("landing_nav_about") },
-    { to: "/pricing", label: t("landing_nav_pricing") },
-    { to: "/blog", label: t("landing_nav_blog") },
-    { to: "/faq", label: t("landing_nav_faq") },
-    { to: "/contact", label: t("landing_nav_contact") },
-  ] as const;
-
-  return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/70 bg-background/80 backdrop-blur no-print">
-      <div className="container mx-auto flex h-16 items-center justify-between gap-3 px-4">
-        <Link to="/" className="flex items-center">
-          <Wordmark />
-        </Link>
-
-        <nav className="hidden items-center gap-1 md:flex">
-          {navLinks.map((l) => (
-            <Link
-              key={l.to}
-              to={l.to}
-              className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground"
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-1">
-          <LanguageSwitcher />
-          <Button asChild className="hidden shadow-sm sm:inline-flex">
-            <Link to={user ? "/dashboard" : "/login"}>
-              {user ? t("landing_nav_dashboard") : t("landing_nav_login")}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Button>
-
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden" aria-label={t("common_menu")}>
-                <Menu className="h-5 w-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[85vw] max-w-sm bg-background p-0">
-              <div className="flex items-center justify-between border-b border-border p-4">
-                <Link to="/" onClick={() => setOpen(false)}>
-                  <Wordmark size="sm" />
-                </Link>
-                <SheetClose asChild>
-                  <Button variant="ghost" size="icon" aria-label={t("common_close")}>
-                    <X className="h-5 w-5" />
-                  </Button>
-                </SheetClose>
-              </div>
-
-              <nav className="flex flex-col p-3">
-                {navLinks.map((l) => (
-                  <SheetClose asChild key={l.to}>
-                    <Link
-                      to={l.to}
-                      className="rounded-md px-3 py-3 text-base font-medium text-foreground hover:bg-secondary"
-                    >
-                      {l.label}
-                    </Link>
-                  </SheetClose>
-                ))}
-                <SheetClose asChild>
-                  <Link
-                    to={user ? "/dashboard" : "/login"}
-                    className="mt-3 inline-flex items-center justify-center gap-2 rounded-md bg-primary px-3 py-3 text-base font-semibold text-primary-foreground"
-                  >
-                    {user ? t("landing_nav_dashboard") : t("landing_nav_login")}
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </SheetClose>
-              </nav>
-            </SheetContent>
-          </Sheet>
-        </div>
-      </div>
-    </header>
-  );
-}
-
-/* ========================= HERO ========================= */
 function Hero() {
-  const { user } = useAuth();
+  const { user, roles } = useAuth();
   const { t } = useI18n();
   return (
     <section className="relative overflow-hidden">
@@ -249,7 +107,7 @@ function Hero() {
           className="mt-8 flex flex-wrap items-center justify-center gap-3"
         >
           <Button asChild size="lg" className="shadow-md">
-            <Link to={user ? "/dashboard" : "/signup"}>
+            <Link to={user ? getRoleHome(roles) : "/signup"}>
               {t("landing_hero_cta_patient")}
               <ArrowRight className="h-4 w-4" />
             </Link>
@@ -445,7 +303,7 @@ function StatsStrip() {
 
 /* ==================== FINAL CTA ==================== */
 function FinalCTA() {
-  const { user } = useAuth();
+  const { user, roles } = useAuth();
   const { t } = useI18n();
   return (
     <section className="container mx-auto px-4 py-20">
@@ -464,7 +322,7 @@ function FinalCTA() {
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button asChild size="lg" variant="secondary">
-              <Link to={user ? "/dashboard" : "/signup"}>
+              <Link to={user ? getRoleHome(roles) : "/signup"}>
                 {t("landing_final_cta_signup")} <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
@@ -475,61 +333,5 @@ function FinalCTA() {
         </div>
       </div>
     </section>
-  );
-}
-
-
-/* ==================== FOOTER ==================== */
-function LandingFooter() {
-  const { t } = useI18n();
-  return (
-    <footer className="border-t border-border bg-background">
-      <div className="container mx-auto grid gap-8 px-4 py-12 md:grid-cols-4">
-        <div>
-          <Wordmark size="sm" />
-          <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-            {t("landing_hero_subtitle")}
-          </p>
-        </div>
-        <FooterCol title={t("landing_footer_col_product")} links={[
-          { to: "/pricing", label: t("landing_nav_pricing") },
-          { to: "/demo", label: t("landing_footer_link_demo") },
-          { to: "/blog", label: t("landing_nav_blog") },
-        ]} />
-        <FooterCol title={t("landing_footer_col_company")} links={[
-          { to: "/about", label: t("landing_nav_about") },
-          { to: "/contact", label: t("landing_nav_contact") },
-          { to: "/press", label: t("landing_footer_link_press") },
-        ]} />
-        <FooterCol title={t("landing_footer_col_legal")} links={[
-          { to: "/legal/privacy", label: t("landing_footer_link_privacy") },
-          { to: "/legal/terms", label: t("landing_footer_link_terms") },
-        ]} />
-      </div>
-      <div className="border-t border-border">
-        <div className="container mx-auto flex flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-muted-foreground md:flex-row">
-          <p>© {new Date().getFullYear()} MediLink.</p>
-          <p>{t("landing_footer_made_with")}</p>
-        </div>
-      </div>
-
-    </footer>
-  );
-}
-
-function FooterCol({ title, links }: { title: string; links: { to: string; label: string }[] }) {
-  return (
-    <div>
-      <p className="text-sm font-semibold">{title}</p>
-      <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-        {links.map((l) => (
-          <li key={l.to}>
-            <Link to={l.to} className="hover:text-foreground">
-              {l.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }

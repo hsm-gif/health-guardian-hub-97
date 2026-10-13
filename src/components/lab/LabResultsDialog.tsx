@@ -203,9 +203,9 @@ export function LabResultsDialog({
               </div>
 
               {active ? (
-                <div className="rounded border border-green-500/30 bg-green-500/5 p-3 text-sm">
+                <div className="rounded border border-success/30 bg-success/5 p-3 text-sm">
                   <div className="flex items-center gap-2 font-medium">
-                    <ShieldCheck className="size-4 text-green-600" />
+                    <ShieldCheck className="size-4 text-success" />
                     Signé le{" "}
                     {new Date(signature!.signed_at).toLocaleString("fr-FR")}
                   </div>
@@ -246,7 +246,7 @@ export function LabResultsDialog({
               )}
 
               {smsInfo && (
-                <div className="rounded border border-blue-500/30 bg-blue-500/5 p-3 text-sm">
+                <div className="rounded border border-info/30 bg-info/5 p-3 text-sm">
                   <p className="font-medium">Accès patient créé</p>
                   <p className="mt-1">
                     PIN: <span className="font-mono">{smsInfo.pin}</span>

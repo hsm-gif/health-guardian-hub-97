@@ -311,7 +311,7 @@ function ExperimentsPage() {
                     <TableCell>{r.visitors}</TableCell>
                     <TableCell>{r.purchases}</TableCell>
                     <TableCell>{(r.rate * 100).toFixed(2)}%</TableCell>
-                    <TableCell className={r.uplift > 0 ? "text-emerald-600" : r.uplift < 0 ? "text-destructive" : ""}>
+                    <TableCell className={r.uplift > 0 ? "text-success" : r.uplift < 0 ? "text-destructive" : ""}>
                       {r.uplift !== 0 ? `${(r.uplift * 100).toFixed(1)}%` : "—"}
                     </TableCell>
                     <TableCell>

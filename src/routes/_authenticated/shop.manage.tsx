@@ -262,7 +262,7 @@ function ShopManagePage() {
                         {(pForm.images || []).map((url, i) => (
                           <div key={i} className="relative">
                             <img src={url} className="h-16 w-16 object-cover rounded border" alt="" />
-                            <button onClick={() => setPForm({ ...pForm, images: pForm.images!.filter((_, x) => x !== i) })} className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full p-0.5"><Trash2 className="h-3 w-3" /></button>
+                            <button onClick={() => setPForm({ ...pForm, images: pForm.images!.filter((_, x) => x !== i) })} className="absolute -top-2 -right-2 bg-destructive text-white rounded-full p-0.5"><Trash2 className="h-3 w-3" /></button>
                           </div>
                         ))}
                         <label className="h-16 w-16 flex items-center justify-center rounded border-2 border-dashed cursor-pointer hover:bg-accent">
@@ -298,7 +298,7 @@ function ShopManagePage() {
                       <TableCell>{p.active ? <Badge>Actif</Badge> : <Badge variant="outline">Inactif</Badge>}</TableCell>
                       <TableCell>
                         <Button size="sm" variant="ghost" onClick={() => { setEditingId(p.id); setPForm(p); setPDialog(true); }}>Modifier</Button>
-                        <Button size="icon" variant="ghost" onClick={() => deleteProduct(p.id)}><Trash2 className="h-4 w-4 text-red-600" /></Button>
+                        <Button size="icon" variant="ghost" onClick={() => deleteProduct(p.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                       </TableCell>
                     </TableRow>
                   ))}

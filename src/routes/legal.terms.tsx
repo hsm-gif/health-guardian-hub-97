@@ -1,7 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { BrandWordmark } from "@/components/brand/Logo";
-import { Button } from "@/components/ui/button";
+import { createFileRoute } from "@tanstack/react-router";
 
+import { withPublicLayout } from "@/components/layout/PublicLayout";
 export const Route = createFileRoute("/legal/terms")({
   head: () => ({
     meta: [
@@ -14,24 +13,14 @@ export const Route = createFileRoute("/legal/terms")({
       { property: "og:description", content: "Règles d'utilisation de MediLink." },
     ],
   }),
-  component: TermsPage,
+  component: withPublicLayout(TermsPage),
 });
 
 function TermsPage() {
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="container mx-auto flex h-14 items-center justify-between px-4">
-          <Link to="/" aria-label="MediLink">
-            <BrandWordmark size="sm" />
-          </Link>
-          <Button asChild size="sm" variant="outline">
-            <Link to="/">Accueil</Link>
-          </Button>
-        </div>
-      </header>
+    <div className="bg-background">
 
-      <main className="container mx-auto max-w-3xl px-4 py-16">
+      <div className="container mx-auto max-w-3xl px-4 py-16">
         <h1 className="text-4xl font-bold tracking-tight">
           Conditions générales d'utilisation
         </h1>
@@ -63,7 +52,7 @@ function TermsPage() {
           MediLink met tout en œuvre pour la disponibilité du service mais ne
           peut garantir un fonctionnement sans interruption.
         </p>
-      </main>
+      </div>
     </div>
   );
 }

@@ -305,7 +305,7 @@ function ClinicAnalyticsPage() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">{fmt(stats.totalRevenue)} DZD</div>
+            <div className="text-2xl font-bold text-success">{fmt(stats.totalRevenue)} DZD</div>
             <p className="text-xs text-muted-foreground">{revenues.length} entrées</p>
           </CardContent>
         </Card>
@@ -315,7 +315,7 @@ function ClinicAnalyticsPage() {
             <Wallet className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">{fmt(stats.totalExpense)} DZD</div>
+            <div className="text-2xl font-bold text-destructive">{fmt(stats.totalExpense)} DZD</div>
             <p className="text-xs text-muted-foreground">{expenses.length} entrées</p>
           </CardContent>
         </Card>
@@ -323,11 +323,11 @@ function ClinicAnalyticsPage() {
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Bénéfice net</CardTitle>
             {stats.profit >= 0
-              ? <TrendingUp className="h-4 w-4 text-green-600" />
-              : <TrendingDown className="h-4 w-4 text-red-600" />}
+              ? <TrendingUp className="h-4 w-4 text-success" />
+              : <TrendingDown className="h-4 w-4 text-destructive" />}
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold ${stats.profit >= 0 ? "text-green-600" : "text-red-600"}`}>
+            <div className={`text-2xl font-bold ${stats.profit >= 0 ? "text-success" : "text-destructive"}`}>
               {fmt(stats.profit)} DZD
             </div>
             <p className="text-xs text-muted-foreground">Marge {stats.margin.toFixed(1)}%</p>
@@ -480,10 +480,10 @@ function ClinicAnalyticsPage() {
                       <TableCell>{r.label}</TableCell>
                       <TableCell>{r.patient_name || "—"}</TableCell>
                       <TableCell>{r.payment_method}</TableCell>
-                      <TableCell className="text-right font-medium text-green-600">{fmt(Number(r.amount))} {r.currency}</TableCell>
+                      <TableCell className="text-right font-medium text-success">{fmt(Number(r.amount))} {r.currency}</TableCell>
                       <TableCell>
                         <Button size="icon" variant="ghost" onClick={() => deleteRevenue(r.id)}>
-                          <Trash2 className="h-4 w-4 text-red-600" />
+                          <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -606,10 +606,10 @@ function ClinicAnalyticsPage() {
                       <TableCell>{e.label}</TableCell>
                       <TableCell>{e.supplier_name || "—"}</TableCell>
                       <TableCell>{e.payment_method}</TableCell>
-                      <TableCell className="text-right font-medium text-red-600">{fmt(Number(e.amount))} {e.currency}</TableCell>
+                      <TableCell className="text-right font-medium text-destructive">{fmt(Number(e.amount))} {e.currency}</TableCell>
                       <TableCell>
                         <Button size="icon" variant="ghost" onClick={() => deleteExpense(e.id)}>
-                          <Trash2 className="h-4 w-4 text-red-600" />
+                          <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       </TableCell>
                     </TableRow>

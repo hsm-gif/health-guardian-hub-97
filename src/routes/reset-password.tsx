@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
-import { AppHeader } from "@/components/AppHeader";
+import { AuthHeader } from "@/components/layout/PublicLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 
@@ -74,7 +74,7 @@ function ResetPasswordPage() {
 
   return (
     <div className="min-h-screen">
-      <AppHeader />
+      <AuthHeader />
       <main className="container mx-auto px-4 py-12">
         <Card className="mx-auto max-w-md p-6">
           <h1 className="mb-6 text-2xl font-bold">{t("set_new_password")}</h1>

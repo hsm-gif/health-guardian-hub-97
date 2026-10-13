@@ -12,8 +12,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
+import { withPublicLayout } from "@/components/layout/PublicLayout";
 export const Route = createFileRoute("/demo")({
-  component: DemoPage,
+  component: withPublicLayout(DemoPage),
   head: () => ({
     meta: [
       { title: "Essai gratuit 7 jours — MediLink" },
@@ -131,10 +132,10 @@ function DemoPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-amber-500/30 bg-amber-500/5">
+        <Card className="border-warning/30 bg-warning/5">
           <CardContent className="pt-6 text-sm space-y-2">
             <p className="font-semibold flex items-center gap-2 text-foreground">
-              <Clock className="h-4 w-4 text-amber-600" />
+              <Clock className="h-4 w-4 text-warning-ink" />
               Que se passe-t-il après 7 jours&nbsp;?
             </p>
             <p className="text-muted-foreground">

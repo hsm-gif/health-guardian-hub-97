@@ -40,7 +40,7 @@ type FormState = {
   service_duration_minutes: number | null;
   service_location: "in_clinic" | "home_visit" | "online" | null;
   audience: string[];
-  payment_methods: Array<"on_site" | "bank_transfer" | "stripe">;
+  payment_methods: Array<"on_site" | "bank_transfer" | "stripe" | "chargily">;
   bank_details: { bank?: string; iban?: string; account_name?: string; notes?: string };
   seo: { meta_title?: string; meta_description?: string };
   status: "draft" | "published" | "archived";
@@ -407,10 +407,14 @@ function EditorPage() {
       <Card>
         <CardContent className="space-y-3 p-4">
           <Label>Moyens de paiement acceptés</Label>
-          {(["on_site", "bank_transfer"] as const).map((m) => (
+          {(["on_site", "bank_transfer", "chargily"] as const).map((m) => (
             <div key={m} className="flex items-center justify-between">
               <span className="text-sm">
-                {m === "on_site" ? "Paiement sur place / à la livraison" : "Virement bancaire (preuve)"}
+                {m === "on_site"
+                  ? "Paiement sur place / à la livraison"
+                  : m === "bank_transfer"
+                    ? "Virement bancaire / BaridiMob (preuve)"
+                    : "Carte Edahabia / CIB en ligne (Chargily)"}
               </span>
               <Switch
                 checked={form.payment_methods.includes(m)}

@@ -24,7 +24,7 @@ export function VerifiedBadge({
       <BadgeCheck
         style={{ width: size, height: size }}
         className={cn(
-          "inline-block shrink-0 fill-sky-500 text-white dark:text-background",
+          "inline-block shrink-0 fill-info text-white dark:text-background",
           className,
         )}
       />

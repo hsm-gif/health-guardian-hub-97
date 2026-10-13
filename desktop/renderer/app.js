@@ -1,0 +1,462 @@
+// MediLink Desktop — local workspace UI (sandboxed renderer, talks to the main
+// process only through window.medilink).
+const api = window.medilink;
+
+// ------------------------------------------------------------------ i18n
+const T = {
+  fr: {
+    skip: "Aller au contenu", activate_title: "Activer cet ordinateur",
+    activate_desc: "Connectez-vous une première fois avec votre compte MediLink. Une connexion Internet est nécessaire pour cette vérification.",
+    email: "E-mail", password: "Mot de passe", activate_btn: "Vérifier et activer",
+    mfa_title: "Double authentification", mfa_desc: "Saisissez le code à 6 chiffres de votre application d'authentification.",
+    mfa_code: "Code", mfa_btn: "Valider", unlock_title: "Déverrouiller", unlock_desc: "Compte",
+    unlock_btn: "Ouvrir mon espace", other_account: "Utiliser un autre compte sur cet ordinateur",
+    open_online: "Plateforme en ligne", lock: "Verrouiller", sync: "Synchroniser", search: "Rechercher…",
+    new: "Nouveau", empty: "Aucune donnée locale. Synchronisez lorsque vous êtes connecté.", detail: "Détail",
+    offline_note: "Enregistré localement, envoyé automatiquement dès que la connexion revient.",
+    cancel: "Annuler", save: "Enregistrer", online: "En ligne", offline: "Hors ligne", pending: "en attente d'envoi",
+    last_sync: "Dernière synchronisation", never: "jamais", verified: "Appareil vérifié le",
+    lang: "العربية", confirm_forget: "Effacer toutes les données locales de ce compte sur cet ordinateur ?",
+    group_data: "Mes données", synced: "Synchronisé",
+    tables: {
+      patients: "Patients", appointments: "Rendez-vous", visits: "Consultations", prescriptions: "Ordonnances",
+      medical_history: "Antécédents", teleconsultations: "Téléconsultations", invoices: "Factures",
+      clinic_inventory: "Stock", lab_samples: "Échantillons", lab_results: "Résultats", supplier_products: "Produits",
+      supplier_orders: "Commandes", notifications: "Notifications",
+    },
+    errors: {
+      OFFLINE: "Pas de connexion Internet : l'activation doit se faire en ligne.",
+      INVALID_CREDENTIALS: "E-mail ou mot de passe incorrect.",
+      INVALID_PASSWORD: "Mot de passe incorrect.",
+      INVALID_MFA_CODE: "Code de vérification incorrect.",
+      MFA_ENROLLMENT_REQUIRED: "Activez d'abord la double authentification sur la plateforme en ligne (Compte › Sécurité).",
+      REVERIFY_REQUIRED: "Vérification en ligne requise : plus de 30 jours sans connexion. Connectez-vous à Internet.",
+      DEVICE_REVOKED: "Cet ordinateur a été révoqué depuis votre compte. Les données locales ont été effacées.",
+      LOCAL_PASSWORD_MISMATCH: "Votre mot de passe a changé. Déverrouillez d'abord avec l'ancien pour envoyer les modifications en attente.",
+      NOT_ACTIVATED: "Cet ordinateur n'est pas encore activé.",
+      ERROR: "Une erreur est survenue.",
+    },
+  },
+  ar: {
+    skip: "الانتقال إلى المحتوى", activate_title: "تفعيل هذا الحاسوب",
+    activate_desc: "سجّل الدخول لأول مرة بحسابك في ميديلينك. يلزم الاتصال بالإنترنت لهذا التحقق.",
+    email: "البريد الإلكتروني", password: "كلمة المرور", activate_btn: "التحقق والتفعيل",
+    mfa_title: "المصادقة الثنائية", mfa_desc: "أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة.",
+    mfa_code: "الرمز", mfa_btn: "تأكيد", unlock_title: "فتح القفل", unlock_desc: "الحساب",
+    unlock_btn: "فتح فضائي", other_account: "استخدام حساب آخر على هذا الحاسوب",
+    open_online: "المنصة عبر الإنترنت", lock: "قفل", sync: "مزامنة", search: "بحث…",
+    new: "جديد", empty: "لا توجد بيانات محلية. قم بالمزامنة عند الاتصال.", detail: "التفاصيل",
+    offline_note: "حُفظ محلياً، وسيُرسل تلقائياً عند عودة الاتصال.",
+    cancel: "إلغاء", save: "حفظ", online: "متصل", offline: "غير متصل", pending: "في انتظار الإرسال",
+    last_sync: "آخر مزامنة", never: "أبداً", verified: "تم التحقق من الجهاز في",
+    lang: "Français", confirm_forget: "حذف كل البيانات المحلية لهذا الحساب من هذا الحاسوب؟",
+    group_data: "بياناتي", synced: "متزامن",
+    tables: {
+      patients: "المرضى", appointments: "المواعيد", visits: "الاستشارات", prescriptions: "الوصفات",
+      medical_history: "السوابق", teleconsultations: "الاستشارات عن بعد", invoices: "الفواتير",
+      clinic_inventory: "المخزون", lab_samples: "العينات", lab_results: "النتائج", supplier_products: "المنتجات",
+      supplier_orders: "الطلبات", notifications: "الإشعارات",
+    },
+    errors: {
+      OFFLINE: "لا يوجد اتصال بالإنترنت: يجب التفعيل عبر الإنترنت.",
+      INVALID_CREDENTIALS: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+      INVALID_PASSWORD: "كلمة المرور غير صحيحة.",
+      INVALID_MFA_CODE: "رمز التحقق غير صحيح.",
+      MFA_ENROLLMENT_REQUIRED: "فعّل أولاً المصادقة الثنائية على المنصة عبر الإنترنت (الحساب › الأمان).",
+      REVERIFY_REQUIRED: "يلزم التحقق عبر الإنترنت: أكثر من 30 يوماً دون اتصال.",
+      DEVICE_REVOKED: "تم إلغاء هذا الحاسوب من حسابك. تم حذف البيانات المحلية.",
+      LOCAL_PASSWORD_MISMATCH: "تغيّرت كلمة المرور. افتح أولاً بكلمة المرور القديمة لإرسال التعديلات المعلّقة.",
+      NOT_ACTIVATED: "هذا الحاسوب غير مفعّل بعد.",
+      ERROR: "حدث خطأ.",
+    },
+  },
+};
+
+let lang = localStorage.getItem("lang") === "ar" ? "ar" : "fr";
+const t = (k) => T[lang][k] ?? T.fr[k] ?? k;
+const tableName = (tbl) => T[lang].tables[tbl] ?? tbl;
+const errText = (res) => T[lang].errors[res.code] ?? res.message ?? T[lang].errors.ERROR;
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => (el.placeholder = t(el.dataset.i18nPlaceholder)));
+  $("#lang-btn").textContent = t("lang");
+  $("#lang-btn-auth").textContent = t("lang");
+}
+function toggleLang() {
+  lang = lang === "ar" ? "fr" : "ar";
+  localStorage.setItem("lang", lang);
+  applyLang();
+  setNetBadge(netOnline);
+  $("#auth-error").textContent = "";
+  if (!$("#app").hidden) refresh();
+}
+
+// ------------------------------------------------------------------ helpers
+const $ = (s) => document.querySelector(s);
+const show = (sel, on = true) => ($(sel).hidden = !on);
+const fmtDate = (v) => {
+  if (!v) return "";
+  const d = new Date(v);
+  if (isNaN(d)) return String(v);
+  const hasTime = /T\d{2}:\d{2}/.test(String(v)) && !/T00:00:00/.test(String(v));
+  return new Intl.DateTimeFormat(lang === "ar" ? "ar-DZ" : "fr-DZ", {
+    dateStyle: "medium",
+    ...(hasTime ? { timeStyle: "short" } : {}),
+  }).format(d);
+};
+const isDateKey = (k) => /(_at|_date|^date_of_birth|requested_at|occurred_at)$/.test(k);
+const display = (k, v) =>
+  v == null
+    ? ""
+    : isDateKey(k)
+      ? fmtDate(v)
+      : typeof v === "object"
+        ? JSON.stringify(v)
+        : (VALUES[lang]?.[v] ?? String(v));
+
+/** Useful columns per table (others are visible in the detail panel). */
+const COLUMNS = {
+  patients: ["full_name", "phone", "date_of_birth", "gender", "blood_type", "allergies"],
+  appointments: ["requested_at", "patient_name", "patient_phone", "reason", "status"],
+  visits: ["visit_date", "diagnosis", "symptoms"],
+  prescriptions: ["created_at", "medication", "dosage", "frequency", "duration"],
+  medical_history: ["occurred_at", "type", "description"],
+  teleconsultations: ["scheduled_at", "patient_name", "status", "payment_status"],
+  invoices: ["created_at", "invoice_number", "patient_name", "total", "currency", "status"],
+  clinic_inventory: ["name", "category", "quantity", "unit", "expiry_date", "batch_number"],
+  lab_samples: ["collected_at", "sample_code", "patient_name", "test_type", "urgency", "status"],
+  lab_results: ["observed_at", "analyte", "value", "unit", "flag", "status"],
+  supplier_products: ["name", "category", "unit_price", "currency", "stock"],
+  supplier_orders: ["created_at", "order_number", "buyer_name", "total", "status"],
+  notifications: ["created_at", "title", "body"],
+};
+/** Column and value labels (fallback: the raw column name). */
+const LABELS = {
+  fr: {
+    full_name: "Nom", phone: "Téléphone", date_of_birth: "Naissance", gender: "Sexe", blood_type: "Groupe sanguin",
+    allergies: "Allergies", requested_at: "Date", patient_name: "Patient", patient_phone: "Téléphone", reason: "Motif",
+    status: "Statut", visit_date: "Date", diagnosis: "Diagnostic", symptoms: "Symptômes", created_at: "Créé le",
+    medication: "Médicament", dosage: "Posologie", frequency: "Fréquence", duration: "Durée", occurred_at: "Date",
+    type: "Type", description: "Description", scheduled_at: "Prévue le", payment_status: "Paiement",
+    invoice_number: "N° facture", total: "Total", currency: "Devise", name: "Nom", category: "Catégorie",
+    quantity: "Quantité", unit: "Unité", expiry_date: "Péremption", batch_number: "Lot", collected_at: "Prélevé le",
+    sample_code: "Code", test_type: "Analyse", urgency: "Urgence", observed_at: "Date", analyte: "Paramètre",
+    value: "Valeur", flag: "Alerte", unit_price: "Prix", stock: "Stock", order_number: "N° commande",
+    buyer_name: "Client", title: "Titre", body: "Message", notes: "Notes", address: "Adresse", wilaya_code: "Wilaya",
+  },
+  ar: {
+    full_name: "الاسم", phone: "الهاتف", date_of_birth: "تاريخ الميلاد", gender: "الجنس", blood_type: "فصيلة الدم",
+    allergies: "الحساسية", requested_at: "التاريخ", patient_name: "المريض", patient_phone: "الهاتف", reason: "السبب",
+    status: "الحالة", visit_date: "التاريخ", diagnosis: "التشخيص", symptoms: "الأعراض", created_at: "أُنشئ في",
+    medication: "الدواء", dosage: "الجرعة", frequency: "التكرار", duration: "المدة", occurred_at: "التاريخ",
+    type: "النوع", description: "الوصف", scheduled_at: "الموعد", payment_status: "الدفع",
+    invoice_number: "رقم الفاتورة", total: "المجموع", currency: "العملة", name: "الاسم", category: "الفئة",
+    quantity: "الكمية", unit: "الوحدة", expiry_date: "انتهاء الصلاحية", batch_number: "الدفعة", collected_at: "تاريخ الأخذ",
+    sample_code: "الرمز", test_type: "التحليل", urgency: "الاستعجال", observed_at: "التاريخ", analyte: "المؤشر",
+    value: "القيمة", flag: "تنبيه", unit_price: "السعر", stock: "المخزون", order_number: "رقم الطلب",
+    buyer_name: "الزبون", title: "العنوان", body: "الرسالة", notes: "ملاحظات", address: "العنوان", wilaya_code: "الولاية",
+  },
+};
+const VALUES = {
+  fr: { male: "Homme", female: "Femme", pending: "En attente", confirmed: "Confirmé", cancelled: "Annulé", completed: "Terminé", paid: "Payé", none: "—" },
+  ar: { male: "ذكر", female: "أنثى", pending: "قيد الانتظار", confirmed: "مؤكد", cancelled: "ملغى", completed: "منتهٍ", paid: "مدفوع", none: "—" },
+};
+const colLabel = (k) => LABELS[lang][k] ?? k.replace(/_/g, " ");
+
+const HIDDEN = new Set(["id", "doctor_id", "user_id", "patient_id", "supplier_id", "clinic_id", "_pending", "confidential_note"]);
+
+/** Offline creation forms. */
+const FORMS = {
+  patients: [
+    { name: "full_name", type: "text", required: true, label: { fr: "Nom complet", ar: "الاسم الكامل" } },
+    { name: "phone", type: "tel", label: { fr: "Téléphone", ar: "الهاتف" } },
+    { name: "date_of_birth", type: "date", label: { fr: "Date de naissance", ar: "تاريخ الميلاد" } },
+    { name: "gender", type: "select", options: ["male", "female"], label: { fr: "Sexe", ar: "الجنس" } },
+    { name: "allergies", type: "text", label: { fr: "Allergies", ar: "الحساسية" } },
+  ],
+  appointments: [
+    { name: "patient_name", type: "text", required: true, label: { fr: "Patient", ar: "المريض" } },
+    { name: "patient_phone", type: "tel", required: true, label: { fr: "Téléphone", ar: "الهاتف" } },
+    { name: "requested_at", type: "datetime-local", required: true, label: { fr: "Date et heure", ar: "التاريخ والساعة" } },
+    { name: "reason", type: "text", label: { fr: "Motif", ar: "السبب" } },
+  ],
+};
+
+// ------------------------------------------------------------------ state
+let status = null;
+let current = null;
+let rows = [];
+
+// ------------------------------------------------------------------ auth flow
+async function boot() {
+  applyLang();
+  const res = await api.info();
+  const info = res.data;
+  $("#version").textContent = `v${info.version}`;
+  setNetBadge(info.online);
+  show("#auth");
+  show("#app", false);
+  show("#activate-form", !info.activated);
+  show("#unlock-form", info.activated);
+  show("#mfa-form", false);
+  $("#unlock-email").textContent = info.email ?? "";
+  $("#auth-error").textContent = "";
+  (info.activated ? $("#unlock-form [name=password]") : $("#activate-form [name=email]")).focus();
+}
+
+let netOnline = navigator.onLine;
+function setNetBadge(online) {
+  netOnline = online;
+  const b = $("#net-badge");
+  b.textContent = online ? t("online") : t("offline");
+  b.className = `badge ${online ? "ok" : "off"}`;
+}
+
+async function withBusy(form, fn) {
+  const btn = form.querySelector("button[type=submit]");
+  btn.disabled = true;
+  $("#auth-error").textContent = "";
+  try {
+    await fn();
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+$("#activate-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  withBusy(f, async () => {
+    const res = await api.activate({ email: f.email.value.trim(), password: f.password.value });
+    if (!res.ok) return ($("#auth-error").textContent = errText(res));
+    if (res.data.status === "mfa_required") {
+      show("#activate-form", false);
+      show("#mfa-form");
+      $("#mfa-form [name=code]").focus();
+      return;
+    }
+    f.reset();
+    enterApp();
+  });
+});
+
+$("#mfa-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  withBusy(f, async () => {
+    const res = await api.verifyMfa({ code: f.code.value });
+    if (!res.ok) return ($("#auth-error").textContent = errText(res));
+    f.reset();
+    $("#activate-form").reset();
+    enterApp();
+  });
+});
+
+$("#unlock-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  withBusy(f, async () => {
+    const res = await api.unlock({ password: f.password.value });
+    if (!res.ok) {
+      $("#auth-error").textContent = errText(res);
+      if (res.code === "DEVICE_REVOKED" || res.code === "REVERIFY_REQUIRED") setTimeout(boot, 2500);
+      return;
+    }
+    f.reset();
+    enterApp();
+  });
+});
+
+$("#forget-btn").addEventListener("click", async () => {
+  if (!confirm(t("confirm_forget"))) return;
+  await api.forget();
+  boot();
+});
+
+// ------------------------------------------------------------------ workspace
+async function enterApp() {
+  show("#auth", false);
+  show("#app");
+  await refresh();
+  if (status?.online) sync();
+}
+
+async function refresh() {
+  const res = await api.status();
+  if (!res.ok) return;
+  status = res.data;
+  if (!status.unlocked) return boot();
+  const p = status.profile;
+  $("#who").textContent = p.full_name || p.email;
+  const conn = $("#conn-badge");
+  conn.textContent = status.online ? t("online") : t("offline");
+  conn.className = `badge ${status.online ? "ok" : "off"}`;
+  const pending = status.pending.length;
+  $("#pending-badge").hidden = pending === 0;
+  $("#pending-badge").textContent = `${pending} ${t("pending")}`;
+  $("#sync-btn").disabled = !status.online;
+  const last = status.syncStates.map((s) => s.last_sync).filter(Boolean).sort().pop();
+  $("#sync-info").textContent = `${t("last_sync")} : ${last ? fmtDate(last) : t("never")}`;
+
+  const nav = $("#nav");
+  nav.replaceChildren();
+  const g = document.createElement("div");
+  g.className = "group";
+  g.textContent = t("group_data");
+  nav.append(g);
+  for (const tbl of status.datasets) {
+    const b = document.createElement("button");
+    b.type = "button";
+    const name = document.createElement("span");
+    name.textContent = tableName(tbl);
+    const c = document.createElement("span");
+    c.className = "count";
+    c.textContent = status.counts[tbl] ?? 0;
+    b.append(name, c);
+    if (tbl === current) b.setAttribute("aria-current", "page");
+    b.addEventListener("click", () => openTable(tbl));
+    nav.append(b);
+  }
+  if (!current || !status.datasets.includes(current)) current = status.datasets[0] ?? null;
+  if (current) await openTable(current, false);
+  else {
+    $("#table-title").textContent = "";
+    $("#table-wrap").replaceChildren();
+    show("#empty");
+  }
+}
+
+async function openTable(tbl, rerenderNav = true) {
+  current = tbl;
+  if (rerenderNav) {
+    document.querySelectorAll("#nav button").forEach((b, i) => {
+      if (status.datasets[i] === tbl) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+  }
+  $("#table-title").textContent = tableName(tbl);
+  show("#new-btn", status.writable.includes(tbl));
+  show("#detail", false);
+  const res = await api.list({ tbl });
+  rows = res.ok ? res.data : [];
+  renderTable();
+}
+
+function renderTable() {
+  const q = $("#search").value.trim().toLowerCase();
+  const visible = q ? rows.filter((r) => JSON.stringify(r).toLowerCase().includes(q)) : rows;
+  const cols =
+    COLUMNS[current] ??
+    Object.keys(rows[0] ?? {}).filter((k) => !HIDDEN.has(k)).slice(0, 6);
+  show("#empty", visible.length === 0);
+  if (!visible.length) return $("#table-wrap").replaceChildren();
+
+  const table = document.createElement("table");
+  const head = table.createTHead().insertRow();
+  cols.forEach((c) => {
+    const th = document.createElement("th");
+    th.textContent = colLabel(c);
+    head.append(th);
+  });
+  const body = table.createTBody();
+  for (const r of visible.slice(0, 1000)) {
+    const tr = body.insertRow();
+    if (r._pending) tr.className = "pending";
+    cols.forEach((c) => {
+      // <bdi>: phone numbers, codes and Latin names keep their own direction in RTL
+      const bdi = document.createElement("bdi");
+      bdi.textContent = display(c, r[c]);
+      tr.insertCell().append(bdi);
+    });
+    tr.addEventListener("click", () => showDetail(r));
+  }
+  $("#table-wrap").replaceChildren(table);
+}
+
+function showDetail(r) {
+  const dl = $("#detail-body");
+  dl.replaceChildren();
+  for (const [k, v] of Object.entries(r)) {
+    if (HIDDEN.has(k) || v == null || v === "") continue;
+    const dt = document.createElement("dt");
+    dt.textContent = colLabel(k);
+    const dd = document.createElement("dd");
+    const bdi = document.createElement("bdi");
+    bdi.textContent = display(k, v);
+    dd.append(bdi);
+    dl.append(dt, dd);
+  }
+  show("#detail");
+}
+
+async function sync() {
+  const btn = $("#sync-btn");
+  btn.disabled = true;
+  const res = await api.sync();
+  btn.disabled = false;
+  if (!res.ok && res.code !== "OFFLINE") alert(errText(res));
+  await refresh();
+}
+
+// ------------------------------------------------------------------ create dialog
+function openCreate() {
+  const fields = FORMS[current];
+  if (!fields) return;
+  $("#create-title").textContent = `${t("new")} — ${tableName(current)}`;
+  const wrap = $("#create-fields");
+  wrap.replaceChildren();
+  for (const f of fields) {
+    const label = document.createElement("label");
+    const span = document.createElement("span");
+    span.textContent = f.label[lang] ?? f.label.fr;
+    let input;
+    if (f.type === "select") {
+      input = document.createElement("select");
+      input.append(new Option("—", ""));
+      f.options.forEach((o) => input.append(new Option(o, o)));
+    } else {
+      input = document.createElement("input");
+      input.type = f.type;
+    }
+    input.name = f.name;
+    input.required = Boolean(f.required);
+    label.append(span, input);
+    wrap.append(label);
+  }
+  $("#create-dialog").showModal();
+}
+
+$("#create-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.currentTarget).entries());
+  for (const k of Object.keys(data)) if (data[k] === "") delete data[k];
+  if (data.requested_at) data.requested_at = new Date(data.requested_at).toISOString();
+  if (current === "appointments") data.status = "pending";
+  const res = await api.create({ tbl: current, row: data });
+  if (!res.ok) return alert(errText(res));
+  $("#create-dialog").close();
+  await refresh();
+});
+$("#create-cancel").addEventListener("click", () => $("#create-dialog").close());
+
+// ------------------------------------------------------------------ wiring
+$("#search").addEventListener("input", renderTable);
+$("#sync-btn").addEventListener("click", sync);
+$("#new-btn").addEventListener("click", openCreate);
+$("#detail-close").addEventListener("click", () => show("#detail", false));
+$("#lock-btn").addEventListener("click", async () => {
+  await api.lock();
+  boot();
+});
+$("#open-online").addEventListener("click", () => api.openOnline({ pathname: "/" }));
+$("#lang-btn").addEventListener("click", toggleLang);
+$("#lang-btn-auth").addEventListener("click", toggleLang);
+api.on("session:locked", () => boot());
+api.on("sync:done", () => refresh());
+window.addEventListener("online", () => setNetBadge(true));
+window.addEventListener("offline", () => setNetBadge(false));
+
+boot();

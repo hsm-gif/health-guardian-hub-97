@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader2, Shield, ShieldCheck, ShieldOff, KeyRound, Trash2 } from "lucide-react";
 import { CpsCardSection } from "@/components/CpsCardSection";
+import { DevicesCard } from "@/components/DevicesCard";
 
 export const Route = createFileRoute("/_authenticated/security")({
   component: SecurityPage,
@@ -150,9 +151,9 @@ function SecurityPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             {hasActiveMfa ? (
-              <ShieldCheck className="h-5 w-5 text-green-600" />
+              <ShieldCheck className="h-5 w-5 text-success" />
             ) : (
-              <ShieldOff className="h-5 w-5 text-amber-600" />
+              <ShieldOff className="h-5 w-5 text-warning-ink" />
             )}
             Authentification à deux facteurs (TOTP)
           </CardTitle>
@@ -266,6 +267,8 @@ function SecurityPage() {
       </Card>
 
       <CpsCardSection />
+
+      <DevicesCard />
 
       <Card>
         <CardHeader>

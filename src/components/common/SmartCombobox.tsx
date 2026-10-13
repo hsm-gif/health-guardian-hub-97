@@ -196,7 +196,7 @@ export function SmartCombobox({
             <>
               <CommandSeparator />
               <div className="flex items-start gap-2 px-3 py-2 text-xs text-muted-foreground">
-                <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0 text-amber-500" />
+                <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0 text-warning-ink" />
                 <span>
                   « {search.trim()} » existe déjà sous «{" "}
                   {duplicateOption.label ?? duplicateOption.value} ».

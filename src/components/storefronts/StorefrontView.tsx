@@ -77,9 +77,9 @@ export function StorefrontView({
     t === "bold"
       ? "bg-gradient-to-br from-primary/20 via-background to-accent/10"
       : t === "clinical"
-      ? "bg-blue-50 dark:bg-blue-950/30"
+      ? "bg-info/10 "
       : t === "pharma"
-      ? "bg-green-50 dark:bg-green-950/30"
+      ? "bg-success/10 "
       : t === "minimal"
       ? "bg-background"
       : "bg-muted/30";
@@ -93,11 +93,11 @@ export function StorefrontView({
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Badge variant="outline">{isService ? "Service" : "Produit"}</Badge>
               {storefront.availability === "in_stock" && !isService && (
-                <Badge className="bg-green-600">En stock</Badge>
+                <Badge className="bg-success">En stock</Badge>
               )}
               {avg && (
                 <span className="flex items-center gap-1">
-                  <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
+                  <Star className="h-3 w-3 fill-warning text-warning-ink" />
                   {avg.toFixed(1)} ({reviews.length})
                 </span>
               )}
@@ -261,7 +261,7 @@ export function StorefrontView({
             {reviews.map((r) => (
               <Card key={r.id}>
                 <CardContent className="space-y-1 p-4">
-                  <div className="flex items-center gap-1 text-yellow-500">
+                  <div className="flex items-center gap-1 text-warning-ink">
                     {Array.from({ length: r.rating }).map((_, i) => (
                       <Star key={i} className="h-3 w-3 fill-current" />
                     ))}

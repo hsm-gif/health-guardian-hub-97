@@ -1,7 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { BrandWordmark } from "@/components/brand/Logo";
-import { Button } from "@/components/ui/button";
+import { createFileRoute } from "@tanstack/react-router";
 
+import { withPublicLayout } from "@/components/layout/PublicLayout";
 export const Route = createFileRoute("/legal/privacy")({
   head: () => ({
     meta: [
@@ -18,24 +17,14 @@ export const Route = createFileRoute("/legal/privacy")({
       },
     ],
   }),
-  component: PrivacyPage,
+  component: withPublicLayout(PrivacyPage),
 });
 
 function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="container mx-auto flex h-14 items-center justify-between px-4">
-          <Link to="/" aria-label="MediLink">
-            <BrandWordmark size="sm" />
-          </Link>
-          <Button asChild size="sm" variant="outline">
-            <Link to="/">Accueil</Link>
-          </Button>
-        </div>
-      </header>
+    <div className="bg-background">
 
-      <main className="container mx-auto max-w-3xl px-4 py-16 prose prose-slate dark:prose-invert">
+      <div className="container mx-auto max-w-3xl px-4 py-16 prose prose-slate dark:prose-invert">
         <h1 className="text-4xl font-bold tracking-tight">
           Politique de confidentialité
         </h1>
@@ -72,7 +61,7 @@ function PrivacyPage() {
           </a>
           .
         </p>
-      </main>
+      </div>
     </div>
   );
 }

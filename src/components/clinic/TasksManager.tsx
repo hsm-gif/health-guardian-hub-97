@@ -48,9 +48,9 @@ const TYPE_LABEL: Record<string, { fr: string; icon: typeof Phone }> = {
 
 const PRIORITY_COLOR: Record<string, string> = {
   low: "bg-muted text-muted-foreground",
-  normal: "bg-blue-500/15 text-blue-700 dark:text-blue-300",
-  high: "bg-orange-500/15 text-orange-700 dark:text-orange-300",
-  urgent: "bg-red-500/15 text-red-700 dark:text-red-300",
+  normal: "bg-info/15 text-info ",
+  high: "bg-warning/15 text-warning-ink ",
+  urgent: "bg-destructive/15 text-destructive ",
 };
 
 export function TasksManager({ clinicId, members }: { clinicId: string; members: Member[] }) {
@@ -103,16 +103,7 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
       .select()
       .single();
     if (error) return toast.error(error.message);
-    // Notify assignee
-    if (form.assigned_to && form.assigned_to !== user.id) {
-      await (supabase as any).from("notifications").insert({
-        user_id: form.assigned_to,
-        kind: "task",
-        title: `Nouvelle tâche : ${form.title}`,
-        body: form.description || null,
-        link: "/clinic/manage?tab=tasks",
-      });
-    }
+    // The assignee is notified by the trg_clinic_tasks_notify_assignee DB trigger.
     toast.success("Tâche créée");
     setOpen(false);
     setForm({ title: "", description: "", type: "phone_call", priority: "normal", assigned_to: "", due_at: "", recurrence: "none" });

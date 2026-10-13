@@ -75,6 +75,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+import { PayOnlineButtons } from "@/components/payments/PayOnlineButtons";
 export const Route = createFileRoute("/_authenticated/teleconsultation/$id")({
   component: TeleconsultationRoom,
 });
@@ -271,6 +272,21 @@ function TeleconsultationRoom() {
   if (!userChoices) {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center gap-4">
+        {role === "patient" &&
+          detail?.teleconsultation?.payment_status === "pending" &&
+          Number(detail.teleconsultation.price) > 0 && (
+            <div className="w-full max-w-2xl rounded-lg border border-warning/40 bg-warning/10 p-4">
+              <p className="mb-3 text-sm font-medium">
+                Paiement demandé : {detail.teleconsultation.price}{" "}
+                {detail.teleconsultation.currency ?? "DZD"}
+              </p>
+              <PayOnlineButtons
+                amountCents={Math.round(Number(detail.teleconsultation.price) * 100)}
+                currency={detail.teleconsultation.currency ?? "DZD"}
+                teleconsultationId={id}
+              />
+            </div>
+          )}
         <h1 className="text-xl font-semibold">Vérifiez votre caméra et micro</h1>
         <div className="w-full max-w-2xl rounded-lg overflow-hidden border bg-muted/30">
           <PreJoin
@@ -842,7 +858,7 @@ function PaymentPanel({
 
   const [price, setPrice] = useState<string>("");
   const [currency, setCurrency] = useState<string>("DZD");
-  const [provider, setProvider] = useState<"satim_cib" | "edahabia" | "stripe">("satim_cib");
+  const [provider, setProvider] = useState<"chargily" | "satim_cib" | "edahabia" | "stripe">("chargily");
   const [saving, setSaving] = useState(false);
   const [requesting, setRequesting] = useState(false);
 
@@ -901,7 +917,7 @@ function PaymentPanel({
   };
 
   const statusBadge = (s: string | null) => {
-    if (s === "paid") return <Badge className="bg-green-600 hover:bg-green-600">Payé</Badge>;
+    if (s === "paid") return <Badge className="bg-success text-success-foreground hover:bg-success">Payé</Badge>;
     if (s === "pending") return <Badge variant="secondary">En attente</Badge>;
     if (s === "failed") return <Badge variant="destructive">Échec</Badge>;
     return <Badge variant="outline">Non défini</Badge>;
@@ -969,6 +985,7 @@ function PaymentPanel({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="chargily">Chargily — Edahabia / CIB</SelectItem>
                   <SelectItem value="satim_cib">SATIM — Carte CIB</SelectItem>
                   <SelectItem value="edahabia">Edahabia</SelectItem>
                   <SelectItem value="stripe">Stripe (international)</SelectItem>

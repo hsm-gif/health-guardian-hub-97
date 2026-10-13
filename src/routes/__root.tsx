@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Outlet,
   Link,
@@ -12,19 +12,61 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
 import { I18nProvider } from "@/lib/i18n";
 import { OfflineBanner } from "@/components/OfflineBanner";
-
-
+import { THEME_BOOTSTRAP, ThemeProvider } from "@/lib/theme";
 
 import appCss from "../styles.css?url";
 
+// Root-level 404/error screens may render outside the providers tree, so
+// they read the language from <html lang> instead of the i18n context.
+const ROOT_TEXT = {
+  ar: {
+    notFound: "الصفحة غير موجودة",
+    notFoundDesc: "الصفحة المطلوبة غير موجودة أو تم نقلها.",
+    home: "العودة إلى الرئيسية",
+    error: "حدث خطأ",
+    errorDesc: "تعذّر تحميل هذه الصفحة. حاول مرة أخرى بعد قليل.",
+    retry: "إعادة المحاولة",
+  },
+  fr: {
+    notFound: "Page introuvable",
+    notFoundDesc: "La page demandée n'existe pas ou a été déplacée.",
+    home: "Retour à l'accueil",
+    error: "Une erreur est survenue",
+    errorDesc: "Nous n'avons pas pu charger cette page. Réessayez dans un instant.",
+    retry: "Réessayer",
+  },
+  en: {
+    notFound: "Page not found",
+    notFoundDesc: "The page you requested doesn't exist or has moved.",
+    home: "Back to home",
+    error: "Something went wrong",
+    errorDesc: "We couldn't load this page. Please try again in a moment.",
+    retry: "Try again",
+  },
+} as const;
+
+function useRootText() {
+  const [lang, setLang] = useState<keyof typeof ROOT_TEXT>("ar");
+  useEffect(() => {
+    const l = document.documentElement.lang;
+    setLang(l === "fr" || l === "ber" ? "fr" : l === "en" ? "en" : "ar");
+  }, []);
+  return ROOT_TEXT[lang];
+}
+
 function NotFoundComponent() {
+  const txt = useRootText();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-[70vh] items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <p className="mt-4 text-muted-foreground">Page not found</p>
-        <Link to="/" className="mt-6 inline-block text-primary underline">
-          Home
+        <p className="font-display text-7xl font-bold text-primary">404</p>
+        <h1 className="mt-4 text-xl font-semibold">{txt.notFound}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{txt.notFoundDesc}</p>
+        <Link
+          to="/"
+          className="mt-6 inline-flex rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+        >
+          {txt.home}
         </Link>
       </div>
     </div>
@@ -34,20 +76,26 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
+  const txt = useRootText();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold">Something went wrong</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
-        <button
-          onClick={() => {
-            router.invalidate();
-            reset();
-          }}
-          className="mt-6 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground"
-        >
-          Try again
-        </button>
+        <h1 className="text-xl font-semibold">{txt.error}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{txt.errorDesc}</p>
+        <div className="mt-6 flex justify-center gap-2">
+          <button
+            onClick={() => {
+              router.invalidate();
+              reset();
+            }}
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+          >
+            {txt.retry}
+          </button>
+          <Link to="/" className="rounded-md border px-4 py-2 text-sm font-medium">
+            {txt.home}
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -57,8 +105,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" },
-      { name: "theme-color", content: "#3b82f6" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "theme-color", content: "#fafbfc", media: "(prefers-color-scheme: light)" },
+      { name: "theme-color", content: "#0f1424", media: "(prefers-color-scheme: dark)" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "mobile-web-app-capable", content: "yes" },
@@ -72,13 +121,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/manifest.json" },
-      { rel: "icon", href: "/favicon.ico" },
-      { rel: "apple-touch-icon", href: "/favicon.ico" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&family=Noto+Sans+Tifinagh&display=swap",
       },
     ],
   }),
@@ -94,10 +144,11 @@ const LANG_BOOTSTRAP = `(()=>{try{var s=["ar","fr","en","ber"];var l=localStorag
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl">
+    <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: LANG_BOOTSTRAP }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
       </head>
       <body>
         {children}
@@ -115,13 +166,15 @@ function RootComponent() {
   }, []);
   return (
     <QueryClientProvider client={queryClient}>
-      <I18nProvider>
-        <AuthProvider>
-          <OfflineBanner />
-          <Outlet />
-          <Toaster richColors position="top-center" />
-        </AuthProvider>
-      </I18nProvider>
+      <ThemeProvider>
+        <I18nProvider>
+          <AuthProvider>
+            <OfflineBanner />
+            <Outlet />
+            <Toaster richColors position="top-center" />
+          </AuthProvider>
+        </I18nProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

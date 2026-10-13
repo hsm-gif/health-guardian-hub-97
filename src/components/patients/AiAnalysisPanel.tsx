@@ -35,8 +35,8 @@ type Result = {
 };
 
 const severityMap = {
-  safe: { icon: ShieldCheck, color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30", key: "severity_safe" as const },
-  warning: { icon: AlertTriangle, color: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30", key: "severity_warning" as const },
+  safe: { icon: ShieldCheck, color: "bg-success/10 text-success border-success/30", key: "severity_safe" as const },
+  warning: { icon: AlertTriangle, color: "bg-warning/10 text-warning-ink border-warning/30", key: "severity_warning" as const },
   danger: { icon: ShieldAlert, color: "bg-destructive/10 text-destructive border-destructive/30", key: "severity_danger" as const },
 };
 
@@ -187,7 +187,7 @@ export function AiAnalysisPanel({
                 <AccordionTrigger className="py-2">{t("drug_interactions")} ({result.interactions.length})</AccordionTrigger>
                 <AccordionContent className="space-y-1">
                   {result.interactions.map((i, idx) => (
-                    <div key={idx} className="border-s-2 border-amber-500 ps-2">
+                    <div key={idx} className="border-s-2 border-warning ps-2">
                       <p className="font-medium">{i.drug} <Badge variant="outline" className="ms-1">{i.risk}</Badge></p>
                       <p className="text-muted-foreground">{i.explanation}</p>
                     </div>

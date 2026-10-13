@@ -1,0 +1,26 @@
+// Exposes a minimal, allow-listed API to the sandboxed renderer.
+"use strict";
+
+const { contextBridge, ipcRenderer } = require("electron");
+
+const call = (channel) => (payload) => ipcRenderer.invoke(channel, payload);
+
+contextBridge.exposeInMainWorld("medilink", {
+  info: call("app:info"),
+  activate: call("session:activate"),
+  verifyMfa: call("session:verifyMfa"),
+  unlock: call("session:unlock"),
+  lock: call("session:lock"),
+  forget: call("session:forget"),
+  status: call("session:status"),
+  list: call("data:list"),
+  create: call("data:create"),
+  sync: call("sync:now"),
+  openOnline: call("app:openOnline"),
+  on: (event, cb) => {
+    if (!["session:locked", "sync:done"].includes(event)) return () => {};
+    const listener = (_e, data) => cb(data);
+    ipcRenderer.on(event, listener);
+    return () => ipcRenderer.removeListener(event, listener);
+  },
+});

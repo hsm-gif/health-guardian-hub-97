@@ -142,7 +142,7 @@ export function DoctorReviews({ doctorId, ar = false }: Props) {
                   <Star
                     className={`h-6 w-6 ${
                       (hover || rating) >= n
-                        ? "fill-yellow-400 text-yellow-400"
+                        ? "fill-warning text-warning-ink"
                         : "text-muted-foreground"
                     }`}
                   />
@@ -219,7 +219,7 @@ function Stars({ value, size = 16 }: { value: number; size?: number }) {
         <Star
           key={n}
           style={{ width: size, height: size }}
-          className={n <= Math.round(value) ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground"}
+          className={n <= Math.round(value) ? "fill-warning text-warning-ink" : "text-muted-foreground"}
         />
       ))}
     </div>

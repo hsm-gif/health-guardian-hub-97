@@ -77,7 +77,7 @@ export function ClinicAffiliatedDoctors({ clinicId }: { clinicId: string }) {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <p className="truncate text-sm font-medium">{name}</p>
-                      {r.is_owner && <Crown className="h-3.5 w-3.5 text-amber-500" />}
+                      {r.is_owner && <Crown className="h-3.5 w-3.5 text-warning-ink" />}
                     </div>
                     {spec && <p className="truncate text-xs text-muted-foreground">{spec}</p>}
                   </div>

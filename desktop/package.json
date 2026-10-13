@@ -1,0 +1,84 @@
+{
+  "name": "medilink-desktop",
+  "productName": "MediLink",
+  "version": "1.0.0",
+  "description": "MediLink — application de bureau avec base de données locale chiffrée et mode hors ligne",
+  "author": "MediLink",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "config": "node scripts/prepare-config.mjs",
+    "start": "npm run config && node scripts/start.mjs",
+    "test": "node --test test/*.test.js",
+    "dist:win": "npm run config && electron-builder --win nsis",
+    "dist:mac": "npm run config && electron-builder --mac dmg",
+    "dist:linux": "npm run config && electron-builder --linux AppImage"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.5.8",
+    "@supabase/supabase-js": "2.117.2"
+  },
+  "devDependencies": {
+    "electron": "44.4.5",
+    "electron-builder": "26.15.3"
+  },
+  "build": {
+    "appId": "dz.medilink.desktop",
+    "productName": "MediLink",
+    "copyright": "© MediLink",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**",
+      "renderer/**",
+      "config.json",
+      "build/icon.png",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/@electric-sql/pglite/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "MediLink-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MediLink",
+      "deleteAppDataOnUninstall": false,
+      "language": "1036",
+      "installerLanguages": [
+        "fr_FR",
+        "ar_SA",
+        "en_US"
+      ],
+      "multiLanguageInstaller": true
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.medical",
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Office",
+      "icon": "build/icon.png"
+    },
+    "electronDist": "node_modules/electron/dist"
+  }
+}

@@ -17,10 +17,11 @@ import { BlogCategorySection } from "@/components/blog/BlogCategorySection";
 import { BlogAdBlock } from "@/components/blog/BlogAdBlock";
 
 
+import { withPublicLayout } from "@/components/layout/PublicLayout";
 const BASE_URL = "https://health-guardian-hub-97.lovable.app";
 
 export const Route = createFileRoute("/blog/")({
-  component: BlogIndex,
+  component: withPublicLayout(BlogIndex),
   head: () => ({
     meta: [
       { title: "Blog Santé — Plateforme Santé" },

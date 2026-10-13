@@ -63,7 +63,7 @@ function ChangePasswordPage() {
       <Card className="mx-auto max-w-md p-6">
         <h1 className="mb-2 text-2xl font-bold">{t("change_password_now")}</h1>
         {mustChangePassword && (
-          <p className="mb-4 rounded-md bg-yellow-50 p-3 text-sm text-yellow-900 dark:bg-yellow-950 dark:text-yellow-200">
+          <p className="mb-4 rounded-md bg-warning/10 p-3 text-sm text-warning-ink">
             {t("must_change_password")}
           </p>
         )}

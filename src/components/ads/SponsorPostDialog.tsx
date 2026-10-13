@@ -277,7 +277,7 @@ export function SponsorPostDialog({
 
         {step === "done" && (
           <div className="flex flex-col items-center gap-3 py-6 text-center">
-            <CheckCircle2 className="h-12 w-12 text-emerald-500" />
+            <CheckCircle2 className="h-12 w-12 text-success" />
             <div className="font-semibold">Demande envoyée</div>
             <p className="max-w-sm text-sm text-muted-foreground">
               Un administrateur va vérifier votre virement. Vous recevrez une notification à la

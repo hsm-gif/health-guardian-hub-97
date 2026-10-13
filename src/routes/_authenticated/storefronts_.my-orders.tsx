@@ -14,12 +14,12 @@ export const Route = createFileRoute("/_authenticated/storefronts_/my-orders")({
 type Row = Awaited<ReturnType<typeof listOrdersForBuyer>>["orders"][number];
 
 const colors: Record<string, string> = {
-  pending: "bg-yellow-500",
-  confirmed: "bg-blue-500",
-  paid: "bg-emerald-500",
-  fulfilled: "bg-green-600",
-  cancelled: "bg-red-500",
-  refunded: "bg-gray-500",
+  pending: "bg-warning",
+  confirmed: "bg-info",
+  paid: "bg-success",
+  fulfilled: "bg-success",
+  cancelled: "bg-destructive",
+  refunded: "bg-muted-foreground",
 };
 
 function BuyerOrdersPage() {
@@ -80,7 +80,7 @@ function BuyerOrdersPage() {
                   </p>
                 </div>
               </div>
-              <Badge className={colors[o.status] || "bg-gray-500"}>{o.status}</Badge>
+              <Badge className={colors[o.status] || "bg-muted-foreground"}>{o.status}</Badge>
             </CardHeader>
             <CardContent className="space-y-1 text-sm">
               <div className="flex items-center justify-between">

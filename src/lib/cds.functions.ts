@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+import { redactPII } from "@/lib/pii-redact";
 const draftSchema = z.object({
   medication: z.string().min(1).max(200),
   dosage: z.string().max(200).optional().default(""),
@@ -98,12 +99,12 @@ Si aucun risque identifié, retourne overall_risk:"low" et alerts:[].`;
         age,
         gender: patient.gender,
         blood_type: patient.blood_type,
-        allergies: patient.allergies || "non déclarées",
-        notes: patient.notes || "",
+        allergies: redactPII(patient.allergies, [patient.full_name]) || "non déclarées",
+        notes: redactPII(patient.notes, [patient.full_name]),
       },
       medical_history: (history ?? []).map((h) => ({
         type: h.type,
-        description: h.description,
+        description: redactPII(h.description, [patient.full_name]),
         occurred_at: h.occurred_at,
       })),
       current_medications: (currentMeds ?? []).map((m) => ({

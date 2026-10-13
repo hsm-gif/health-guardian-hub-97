@@ -3,6 +3,7 @@ import { createRouter } from "@tanstack/react-router";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { persistQueryClient } from "@tanstack/react-query-persist-client";
 import { routeTree } from "./routeTree.gen";
+import { ErrorState, LoadingState } from "@/components/common/PageStates";
 
 export const getRouter = () => {
   const queryClient = new QueryClient({
@@ -44,6 +45,11 @@ export const getRouter = () => {
     context: { queryClient },
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
+    defaultPendingComponent: () => <LoadingState />,
+    defaultErrorComponent: ({ error, reset }) => {
+      console.error(error);
+      return <ErrorState onRetry={reset} />;
+    },
   });
 
   return router;

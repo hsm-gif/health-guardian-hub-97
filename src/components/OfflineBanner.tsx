@@ -37,7 +37,7 @@ export function OfflineBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="sticky top-0 z-50 flex items-center justify-center gap-2 bg-amber-500/90 px-4 py-1.5 text-xs font-medium text-amber-950 backdrop-blur"
+      className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-50 flex items-center justify-center gap-2 bg-warning/95 px-4 py-1.5 text-xs font-medium text-warning-foreground backdrop-blur md:bottom-0 no-print"
     >
       <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
       {label}

@@ -710,7 +710,7 @@ export const requestTeleconsultationPayment = createServerFn({ method: "POST" })
   .inputValidator(
     z.object({
       teleconsultationId: z.string().uuid(),
-      providerCode: z.enum(["satim_cib", "edahabia", "stripe"]),
+      providerCode: z.enum(["chargily", "satim_cib", "edahabia", "stripe"]),
     }).parse,
   )
   .handler(async ({ data, context }) => {
@@ -780,7 +780,7 @@ export const markTeleconsultationPaid = createServerFn({ method: "POST" })
 
     await supabaseAdmin
       .from("payment_transactions")
-      .update({ status: "succeeded" })
+      .update({ status: "captured" })
       .eq("teleconsultation_id", tc.id)
       .eq("status", "pending");
 

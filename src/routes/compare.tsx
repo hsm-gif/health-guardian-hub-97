@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { useCompare } from "@/hooks/use-compare";
 import { compareProducts } from "@/lib/compare.functions";
 
+import { withPublicLayout } from "@/components/layout/PublicLayout";
 export const Route = createFileRoute("/compare")({
-  component: ComparePage,
+  component: withPublicLayout(ComparePage),
 });
 
 function ComparePage() {
@@ -87,7 +88,7 @@ function ComparePage() {
                     <span
                       className={
                         Number(p.unit_price) === cheapest
-                          ? "font-bold text-green-600"
+                          ? "font-bold text-success"
                           : "font-bold text-primary"
                       }
                     >

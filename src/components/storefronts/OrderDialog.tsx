@@ -48,7 +48,7 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
     service_location: "",
     notes: "",
     payment_method: (storefront.payment_methods[0] ?? "on_site") as
-      | "on_site" | "bank_transfer" | "stripe" | "satim_cib" | "edahabia",
+      | "on_site" | "bank_transfer" | "stripe" | "chargily" | "satim_cib" | "edahabia",
     payment_proof_path: "",
   });
   const payIntent = useServerFn(createPaymentIntent);
@@ -91,12 +91,13 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
       });
 
       // Pour les paiements en ligne, on déclenche aussi un payment intent
-      if (["stripe", "satim_cib", "edahabia"].includes(form.payment_method)) {
+      if (["stripe", "chargily", "satim_cib", "edahabia"].includes(form.payment_method)) {
         const intent = await payIntent({
           data: {
-            provider_code: form.payment_method as "stripe" | "satim_cib" | "edahabia",
+            provider_code: form.payment_method as "stripe" | "chargily" | "satim_cib" | "edahabia",
             amount_cents: storefront.price_cents * form.quantity,
             currency: storefront.currency,
+            return_url: window.location.href.split("?")[0],
           },
         });
         if (intent.status === "ready" && intent.redirect_url) {
@@ -223,6 +224,9 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
                 {storefront.payment_methods.includes("stripe") && (
                   <SelectItem value="stripe">Carte (Stripe)</SelectItem>
                 )}
+                {storefront.payment_methods.includes("chargily") && (
+                  <SelectItem value="chargily">Edahabia / CIB (Chargily)</SelectItem>
+                )}
                 {storefront.payment_methods.includes("satim_cib") && (
                   <SelectItem value="satim_cib">Carte CIB (SATIM)</SelectItem>
                 )}
@@ -245,7 +249,7 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
                 <Label className="text-xs">Preuve de virement</Label>
                 <div className="flex items-center gap-2">
                   <Input type="file" accept="image/*,application/pdf" onChange={onProof} />
-                  {form.payment_proof_path && <Upload className="h-4 w-4 text-green-600" />}
+                  {form.payment_proof_path && <Upload className="h-4 w-4 text-success" />}
                 </div>
               </div>
             </div>

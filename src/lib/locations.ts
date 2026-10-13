@@ -1,3 +1,5 @@
+import { WILAYAS } from "@/lib/wilayas";
+
 // Lightweight curated list of countries with dial codes + sample cities.
 // Users can also type freely (datalist is suggestion only).
 export type Country = { code: string; name: string; nameAr: string; dial: string; flag: string };
@@ -36,7 +38,8 @@ export const COUNTRIES: Country[] = [
 ];
 
 export const CITIES: Record<string, string[]> = {
-  DZ: ["Alger", "Oran", "Constantine", "Annaba", "Blida", "Batna", "Sétif", "Tlemcen", "Béjaïa", "Tizi Ouzou", "Skikda", "Mostaganem", "Ouargla", "Ghardaïa", "Tamanrasset", "Biskra", "Djelfa", "Médéa", "Chlef", "Tiaret"],
+  // Algeria: the 69 wilayas (see src/lib/wilayas.ts)
+  DZ: WILAYAS.map((w) => w.name),
   MA: ["Casablanca", "Rabat", "Marrakech", "Fès", "Tanger", "Agadir", "Meknès", "Oujda", "Kenitra", "Tétouan"],
   TN: ["Tunis", "Sfax", "Sousse", "Kairouan", "Bizerte", "Gabès", "Ariana", "Gafsa", "Monastir", "Nabeul"],
   LY: ["Tripoli", "Benghazi", "Misrata", "Sebha", "Zawiya", "Tobruk"],

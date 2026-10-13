@@ -1621,6 +1621,7 @@ export type Database = {
       }
       clinics: {
         Row: {
+          wilaya_code: string | null
           active: boolean
           address: string | null
           bio: string | null
@@ -1646,6 +1647,7 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          wilaya_code?: string | null
           active?: boolean
           address?: string | null
           bio?: string | null
@@ -1671,6 +1673,7 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          wilaya_code?: string | null
           active?: boolean
           address?: string | null
           bio?: string | null
@@ -3723,6 +3726,7 @@ export type Database = {
       }
       patients: {
         Row: {
+          wilaya_code: string | null
           address: string | null
           allergies: string | null
           blood_type: string | null
@@ -3738,6 +3742,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          wilaya_code?: string | null
           address?: string | null
           allergies?: string | null
           blood_type?: string | null
@@ -3753,6 +3758,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          wilaya_code?: string | null
           address?: string | null
           allergies?: string | null
           blood_type?: string | null
@@ -4548,6 +4554,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          wilaya_code: string | null
           accept_messages: boolean
           account_status: Database["public"]["Enums"]["account_status_t"]
           avatar_url: string | null
@@ -4586,6 +4593,7 @@ export type Database = {
           years_experience: number | null
         }
         Insert: {
+          wilaya_code?: string | null
           accept_messages?: boolean
           account_status?: Database["public"]["Enums"]["account_status_t"]
           avatar_url?: string | null
@@ -4624,6 +4632,7 @@ export type Database = {
           years_experience?: number | null
         }
         Update: {
+          wilaya_code?: string | null
           accept_messages?: boolean
           account_status?: Database["public"]["Enums"]["account_status_t"]
           avatar_url?: string | null
@@ -8387,6 +8396,60 @@ export type Database = {
           },
         ]
       }
+      wilayas: {
+        Row: {
+          code: string
+          name: string
+          name_ar: string
+          parent_code: string | null
+        }
+        Insert: {
+          code: string
+          name: string
+          name_ar: string
+          parent_code?: string | null
+        }
+        Update: {
+          code?: string
+          name?: string
+          name_ar?: string
+          parent_code?: string | null
+        }
+        Relationships: []
+      }
+      user_devices: {
+        Row: {
+          app_version: string | null
+          created_at: string
+          id: string
+          last_seen_at: string
+          name: string
+          platform: string | null
+          revoked_at: string | null
+          user_id: string
+        }
+        Insert: {
+          app_version?: string | null
+          created_at?: string
+          id: string
+          last_seen_at?: string
+          name: string
+          platform?: string | null
+          revoked_at?: string | null
+          user_id: string
+        }
+        Update: {
+          app_version?: string | null
+          created_at?: string
+          id?: string
+          last_seen_at?: string
+          name?: string
+          platform?: string | null
+          revoked_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       doctor_review_stats: {
@@ -8787,7 +8850,14 @@ export type Database = {
         | "fulfilled"
         | "cancelled"
         | "refunded"
-      storefront_payment_method: "on_site" | "bank_transfer" | "stripe"
+      storefront_payment_method:
+        | "on_site"
+        | "bank_transfer"
+        | "stripe"
+        | "chargily"
+        | "satim_cib"
+        | "edahabia"
+        | "baridimob"
       storefront_status: "draft" | "published" | "archived" | "suspended"
     }
     CompositeTypes: {
@@ -8965,7 +9035,15 @@ export const Constants = {
         "cancelled",
         "refunded",
       ],
-      storefront_payment_method: ["on_site", "bank_transfer", "stripe"],
+      storefront_payment_method: [
+        "on_site",
+        "bank_transfer",
+        "stripe",
+        "chargily",
+        "satim_cib",
+        "edahabia",
+        "baridimob",
+      ],
       storefront_status: ["draft", "published", "archived", "suspended"],
     },
   },

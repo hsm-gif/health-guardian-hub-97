@@ -19,8 +19,9 @@ import {
   Loader2,
 } from "lucide-react";
 
+import { withPublicLayout } from "@/components/layout/PublicLayout";
 export const Route = createFileRoute("/clinic/$slug")({
-  component: ClinicPublicPage,
+  component: withPublicLayout(ClinicPublicPage),
 });
 
 type Clinic = {
@@ -91,7 +92,7 @@ function ClinicPublicPage() {
 
   useEffect(() => {
     if (clinic) {
-      document.title = `${clinic.name} — MedPulse`;
+      document.title = `${clinic.name} — MediLink`;
     }
   }, [clinic]);
 
@@ -175,7 +176,7 @@ function ClinicPublicPage() {
             <ShareProfileButton
               url={typeof window !== "undefined" ? `${window.location.origin}/clinic/${clinic.slug}` : ""}
               title={clinic.name}
-              description={clinic.bio ?? `${clinic.name} — MedPulse`}
+              description={clinic.bio ?? `${clinic.name} — MediLink`}
             />
           </div>
         </div>
@@ -365,7 +366,7 @@ function ClinicPublicPage() {
 
         <Separator className="my-8" />
         <p className="text-center text-xs text-muted-foreground">
-          Propulsé par MedPulse — <Link to="/" className="hover:underline">medpulse</Link>
+          Propulsé par MediLink — <Link to="/" className="hover:underline">medilink</Link>
         </p>
       </div>
     </div>

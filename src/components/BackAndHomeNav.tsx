@@ -1,7 +1,8 @@
 import { useLocation, useRouter } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { getRoleHome } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -17,40 +18,20 @@ const HIDDEN_PREFIXES = [
   "/teleconsultation/",
 ];
 
-// Root path per role — used as fallback when there's no history to go back to.
-
-
-function useHomeFallback(): string {
-  const { user, isPlatformAdmin, isClinicAdmin, isDoctor, isPatient, isLab, isSupplier } =
-    useAuth();
-  if (!user) return "/";
-  if (isPlatformAdmin && !isClinicAdmin && !isDoctor && !isLab && !isSupplier) return "/admin";
-  if (isClinicAdmin || isDoctor) return "/dashboard";
-  if (isPatient) return "/patient";
-  if (isLab) return "/lab";
-  if (isSupplier) return "/shop";
-  return "/profile";
-}
-
 /**
- * Single, role-agnostic Back button.
- * Home is reached via the app logo (always → "/") and the role's "Accueil"
- * nav item, so we deliberately do NOT render a Home button here to avoid
- * the triple-button redundancy seen across the platform.
+ * Single, role-agnostic Back button. Falls back to the role's home when there
+ * is no history (deep link). Hidden on the role home itself.
+ * ArrowLeft is auto-mirrored in RTL by styles.css.
  */
 export function BackAndHomeNav({ className = "" }: { className?: string }) {
   const router = useRouter();
-  const location = useLocation();
-  const { lang } = useI18n();
-  const fallback = useHomeFallback();
+  const { pathname } = useLocation();
+  const { t } = useI18n();
+  const { user, roles } = useAuth();
+  const fallback = user ? getRoleHome(roles) : "/";
 
-  const path = location.pathname;
-  const isRtl = lang === "ar";
-  const BackIcon = isRtl ? ArrowRight : ArrowLeft;
-  const labelBack = isRtl ? "رجوع" : "Retour";
-
-  if (HIDDEN_PREFIXES.some((p) => path.startsWith(p))) return null;
-
+  if (pathname === fallback || pathname === "/") return null;
+  if (HIDDEN_PREFIXES.some((p) => pathname.startsWith(p))) return null;
 
   const handleBack = () => {
     const canGoBack = typeof window !== "undefined" && window.history.length > 1;
@@ -67,11 +48,11 @@ export function BackAndHomeNav({ className = "" }: { className?: string }) {
       variant="ghost"
       size="sm"
       onClick={handleBack}
-      aria-label={labelBack}
-      className={cn("gap-1.5", className)}
+      aria-label={t("nav_back")}
+      className={cn("gap-1.5 px-2", className)}
     >
-      <BackIcon className="h-4 w-4" />
-      <span className="hidden sm:inline">{labelBack}</span>
+      <ArrowLeft className="h-4 w-4" />
+      <span className="hidden sm:inline">{t("nav_back")}</span>
     </Button>
   );
 }

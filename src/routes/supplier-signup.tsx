@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { AppHeader } from "@/components/AppHeader";
+import { AuthHeader } from "@/components/layout/PublicLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { signupSupplier } from "@/lib/supplier-account.functions";
@@ -76,7 +76,7 @@ function SupplierSignupPage() {
 
   return (
     <div className="min-h-screen">
-      <AppHeader />
+      <AuthHeader />
       <main className="container mx-auto px-4 py-12">
         <Card className="mx-auto max-w-2xl p-6">
           <h1 className="mb-2 text-2xl font-bold">

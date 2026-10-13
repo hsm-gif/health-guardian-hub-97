@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -50,7 +50,26 @@ import { haversineKm } from "@/lib/distance";
 import { MapPin, ChevronDown, ChevronUp } from "lucide-react";
 import jsPDF from "jspdf";
 
-export const Route = createFileRoute("/_authenticated/patient")({
+const PORTAL_TABS = [
+  "appointments",
+  "book",
+  "services",
+  "visits",
+  "prescriptions",
+  "lab",
+  "files",
+  "info",
+] as const;
+type PortalTab = (typeof PORTAL_TABS)[number];
+
+export const Route = createFileRoute("/_authenticated/patient/")({
+  // ?tab= deep-links a section of the portal (used by the app navigation).
+  validateSearch: (search: Record<string, unknown>): { tab?: PortalTab } => {
+    const tab = search.tab;
+    return typeof tab === "string" && (PORTAL_TABS as readonly string[]).includes(tab)
+      ? { tab: tab as PortalTab }
+      : {};
+  },
   component: PatientPortalPage,
 });
 
@@ -60,6 +79,8 @@ const TIME_SLOTS = [
 ];
 
 function PatientPortalPage() {
+  const { tab } = Route.useSearch();
+  const navigate = useNavigate();
   const { t, lang, dir } = useI18n();
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -382,7 +403,16 @@ function PatientPortalPage() {
         </p>
       </div>
 
-      <Tabs defaultValue="appointments">
+      <Tabs
+        value={tab ?? "appointments"}
+        onValueChange={(v) =>
+          navigate({
+            to: "/patient",
+            search: v === "appointments" ? {} : { tab: v as PortalTab },
+            replace: true,
+          })
+        }
+      >
         <TabsList className="flex flex-wrap">
           <TabsTrigger value="appointments"><CalendarDays className="h-4 w-4" /> {t("my_appointments")}</TabsTrigger>
           <TabsTrigger value="book"><CalendarPlus className="h-4 w-4" /> {t("book_with_doctor")}</TabsTrigger>

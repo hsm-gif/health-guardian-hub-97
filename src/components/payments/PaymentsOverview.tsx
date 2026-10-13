@@ -74,7 +74,9 @@ export function PaymentsOverview() {
               ? "satim"
               : p.code === "edahabia"
                 ? "edahabia"
-                : "stripe";
+                : p.code === "chargily"
+                  ? "chargily"
+                  : "stripe";
           return (
             <Card key={p.code}>
               <CardHeader>
@@ -97,11 +99,11 @@ export function PaymentsOverview() {
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Identifiants</span>
                   {configured ? (
-                    <span className="inline-flex items-center gap-1 text-green-600">
+                    <span className="inline-flex items-center gap-1 text-success">
                       <Check className="h-4 w-4" /> {p.configured_keys.length}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-amber-600">
+                    <span className="inline-flex items-center gap-1 text-warning">
                       <X className="h-4 w-4" /> Non saisis
                     </span>
                   )}

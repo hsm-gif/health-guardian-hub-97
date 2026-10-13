@@ -5,9 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
-import { AppHeader } from "@/components/AppHeader";
+import { AuthHeader } from "@/components/layout/PublicLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import type { AppRole } from "@/lib/auth";
+import { getRoleHome } from "@/lib/navigation";
 
 export const Route = createFileRoute("/login")({
   component: LoginPage,
@@ -47,32 +49,12 @@ function LoginPage() {
       navigate({ to: "/change-password" });
       return;
     }
-    if (roles.includes("platform_admin")) {
-      navigate({ to: "/admin" });
-      return;
-    }
-    if (roles.includes("clinic_admin") || roles.includes("doctor")) {
-      navigate({ to: "/dashboard" });
-      return;
-    }
-    if (roles.includes("lab_technician")) {
-      navigate({ to: "/lab" });
-      return;
-    }
-    if (roles.includes("supplier")) {
-      navigate({ to: "/shop" });
-      return;
-    }
-    if (roles.includes("patient")) {
-      navigate({ to: "/patient" });
-      return;
-    }
-    navigate({ to: "/dashboard" });
+    navigate({ to: getRoleHome(roles as AppRole[]) });
   };
 
   return (
     <div className="min-h-screen">
-      <AppHeader />
+      <AuthHeader />
       <main className="container mx-auto px-4 py-12">
         <Card className="mx-auto max-w-md p-6">
           <h1 className="mb-6 text-2xl font-bold">{t("login")}</h1>

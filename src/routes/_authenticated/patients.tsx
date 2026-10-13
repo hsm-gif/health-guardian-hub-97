@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Plus, Search, User, FolderOpen, Stethoscope, Pill } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/common/PageHeader";
+import { EmptyState, LoadingState } from "@/components/common/PageStates";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
@@ -35,12 +37,15 @@ function PatientsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">{t("patients")}</h1>
-        <Button onClick={() => setDialogOpen(true)}>
-          <Plus className="h-4 w-4" /> {t("add_patient")}
-        </Button>
-      </div>
+      <PageHeader
+        title={t("patients")}
+        className="mb-0"
+        actions={
+          <Button onClick={() => setDialogOpen(true)}>
+            <Plus className="h-4 w-4" /> {t("add_patient")}
+          </Button>
+        }
+      />
 
       <div className="relative">
         <Search className="absolute top-1/2 -translate-y-1/2 start-3 h-4 w-4 text-muted-foreground" />
@@ -53,12 +58,19 @@ function PatientsPage() {
       </div>
 
       {isLoading ? (
-        <p className="text-center text-muted-foreground">{t("loading")}</p>
+        <LoadingState rows={3} />
       ) : patients.length === 0 ? (
-        <Card className="p-8 text-center">
-          <User className="mx-auto h-12 w-12 text-muted-foreground" />
-          <p className="mt-2 font-medium">{t("no_patients")}</p>
-          <p className="text-sm text-muted-foreground">{t("no_patients_hint")}</p>
+        <Card>
+          <EmptyState
+            icon={User}
+            title={t("no_patients")}
+            description={t("no_patients_hint")}
+            action={
+              <Button size="sm" onClick={() => setDialogOpen(true)}>
+                <Plus className="h-4 w-4" /> {t("add_patient")}
+              </Button>
+            }
+          />
         </Card>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

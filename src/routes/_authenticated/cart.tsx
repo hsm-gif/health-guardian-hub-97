@@ -159,7 +159,7 @@ function CartPage() {
                     <span className="w-8 text-center">{it.quantity}</span>
                     <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => updateQty(it.id, it.quantity + 1)}><Plus className="h-3 w-3" /></Button>
                   </div>
-                  <Button size="icon" variant="ghost" onClick={() => removeItem(it.id)}><Trash2 className="h-4 w-4 text-red-600" /></Button>
+                  <Button size="icon" variant="ghost" onClick={() => removeItem(it.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                 </div>
               ))}
             </CardContent>
@@ -183,9 +183,9 @@ function CartPage() {
             <div className="space-y-1 pt-2 border-t">
               <Label className="flex items-center gap-1"><Tag className="h-3 w-3" /> Code promo</Label>
               {promo ? (
-                <div className="flex items-center justify-between rounded-md bg-emerald-50 dark:bg-emerald-950/30 px-3 py-2 text-sm">
+                <div className="flex items-center justify-between rounded-md bg-success/10 px-3 py-2 text-sm">
                   <span className="flex items-center gap-1 font-mono">
-                    <Check className="h-3 w-3 text-emerald-600" /> {promo.code}
+                    <Check className="h-3 w-3 text-success" /> {promo.code}
                   </span>
                   <button onClick={() => { setPromo(null); setPromoInput(""); }} className="text-muted-foreground hover:text-foreground">
                     <X className="h-3 w-3" />
@@ -211,7 +211,7 @@ function CartPage() {
                 <span>{subtotal.toLocaleString()} {currency}</span>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between text-emerald-600">
+                <div className="flex justify-between text-success">
                   <span>Remise</span>
                   <span>-{discount.toLocaleString()} {currency}</span>
                 </div>

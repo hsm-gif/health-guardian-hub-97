@@ -2,35 +2,21 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { decryptSecret, encryptSecret } from "@/lib/server-crypto.server";
+import { createChargilyCheckout } from "@/lib/chargily.server";
 
-// ---------- Encryption helpers (AES-256-GCM) ----------
-async function getKey(): Promise<CryptoKey> {
-  const raw = process.env.PAYMENT_ENCRYPTION_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
-  if (!raw) throw new Error("PAYMENT_ENCRYPTION_KEY non configurée");
+// ---------- Encryption ----------
+// New secrets are encrypted with the dedicated PAYMENT_ENCRYPTION_KEY only
+// (server-crypto). Secrets written before that change may have been encrypted
+// with the service-role key fallback: they stay readable and are re-encrypted
+// with the dedicated key on first read.
+async function legacyDecrypt(b64: string): Promise<string | null> {
+  const raw = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+  if (!raw) return null;
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
-  return crypto.subtle.importKey("raw", hash, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
-}
-
-async function encrypt(plain: string): Promise<string> {
-  const key = await getKey();
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const enc = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv },
-    key,
-    new TextEncoder().encode(plain),
-  );
-  const out = new Uint8Array(iv.byteLength + enc.byteLength);
-  out.set(iv, 0);
-  out.set(new Uint8Array(enc), iv.byteLength);
-  return Buffer.from(out).toString("base64");
-}
-
-async function decrypt(b64: string): Promise<string> {
-  const key = await getKey();
+  const key = await crypto.subtle.importKey("raw", hash, { name: "AES-GCM" }, false, ["decrypt"]);
   const all = Buffer.from(b64, "base64");
-  const iv = all.subarray(0, 12);
-  const data = all.subarray(12);
-  const dec = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+  const dec = await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.subarray(0, 12) }, key, all.subarray(12));
   return new TextDecoder().decode(dec);
 }
 
@@ -117,7 +103,7 @@ export const setProviderSecret = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => SetSecretSchema.parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.userId);
-    const value_encrypted = await encrypt(data.value);
+    const value_encrypted = await encryptSecret(data.value);
     const { error } = await supabaseAdmin
       .from("payment_provider_secrets")
       .upsert(
@@ -159,19 +145,53 @@ export async function getProviderSecret(provider_code: string, key_name: string)
     .maybeSingle();
   if (!data) return null;
   try {
-    return await decrypt(data.value_encrypted);
+    return await decryptSecret(data.value_encrypted);
   } catch {
-    return null;
+    // Legacy ciphertext: decrypt with the old fallback key, then migrate it.
+    let plain: string | null;
+    try {
+      plain = await legacyDecrypt(data.value_encrypted);
+    } catch {
+      return null;
+    }
+    if (plain === null) return null;
+    try {
+      await supabaseAdmin
+        .from("payment_provider_secrets")
+        .update({ value_encrypted: await encryptSecret(plain) })
+        .eq("provider_code", provider_code)
+        .eq("key_name", key_name);
+    } catch {
+      // PAYMENT_ENCRYPTION_KEY not configured yet — keep the legacy ciphertext.
+    }
+    return plain;
   }
 }
 
-// ---------- Payment intents (stubs) ----------
+// ---------- Payment intents ----------
+export const PAYMENT_PROVIDER_CODES = ["chargily", "satim_cib", "edahabia", "stripe"] as const;
+
 const CreateIntentSchema = z.object({
-  provider_code: z.enum(["satim_cib", "edahabia", "stripe"]),
+  provider_code: z.enum(PAYMENT_PROVIDER_CODES),
   amount_cents: z.number().int().min(1),
   currency: z.string().length(3),
   order_id: z.string().uuid().optional(),
+  teleconsultation_id: z.string().uuid().optional(),
+  /** Card network for Chargily: Edahabia (Algérie Poste) or CIB. */
+  method: z.enum(["edahabia", "cib"]).optional(),
+  /** Page the payer comes back to; must be on this site. */
+  return_url: z.string().url().optional(),
+  locale: z.enum(["ar", "fr", "en"]).optional(),
 });
+
+/** Absolute base URL of the site, for gateway redirects and webhooks. */
+function siteOrigin(returnUrl: string | undefined): string | null {
+  const configured = process.env.PUBLIC_SITE_URL;
+  if (configured) return configured.replace(/\/$/, "");
+  if (!returnUrl) return null;
+  const u = new URL(returnUrl);
+  return u.protocol === "https:" || u.hostname === "localhost" ? u.origin : null;
+}
 
 export const createPaymentIntent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -187,15 +207,11 @@ export const createPaymentIntent = createServerFn({ method: "POST" })
       return {
         status: "unavailable" as const,
         message: "Cette méthode de paiement n'est pas encore activée.",
+        redirect_url: null as string | null,
       };
     }
 
-    const { count: keyCount } = await supabaseAdmin
-      .from("payment_provider_secrets")
-      .select("id", { count: "exact", head: true })
-      .eq("provider_code", data.provider_code);
-
-    // Crée toujours une transaction "pending" pour traçabilité
+    // Always record a pending transaction for traceability.
     const { data: txn, error } = await supabaseAdmin
       .from("payment_transactions")
       .insert({
@@ -204,27 +220,72 @@ export const createPaymentIntent = createServerFn({ method: "POST" })
         amount_cents: data.amount_cents,
         currency: data.currency,
         order_id: data.order_id ?? null,
+        teleconsultation_id: data.teleconsultation_id ?? null,
         status: "pending",
-        payment_method: data.provider_code,
+        payment_method: data.method ?? data.provider_code,
       })
       .select("id")
       .single();
     if (error) throw new Error(error.message);
 
-    if (!keyCount) {
-      return {
-        status: "stub" as const,
-        transaction_id: txn.id,
-        message:
-          "Provider configuré mais identifiants non saisis. La transaction est en attente.",
-      };
+    if (data.provider_code === "chargily") {
+      const secretKey = await getProviderSecret("chargily", "secret_key");
+      const origin = siteOrigin(data.return_url);
+      if (!secretKey || !origin) {
+        return {
+          status: "stub" as const,
+          transaction_id: txn.id,
+          message: !secretKey
+            ? "Chargily est activé mais la clé secrète n'est pas saisie."
+            : "URL du site inconnue : configurer PUBLIC_SITE_URL.",
+          redirect_url: null as string | null,
+        };
+      }
+      if (data.currency.toUpperCase() !== "DZD") throw new Error("Chargily n'accepte que le dinar (DZD).");
+      const back = data.return_url ?? `${origin}/`;
+      const sep = back.includes("?") ? "&" : "?";
+      try {
+        const checkout = await createChargilyCheckout({
+          secretKey,
+          mode: provider.mode === "live" ? "live" : "test",
+          amountDzd: data.amount_cents / 100,
+          paymentMethod: data.method,
+          successUrl: `${back}${sep}payment=success&txn=${txn.id}`,
+          failureUrl: `${back}${sep}payment=failed&txn=${txn.id}`,
+          webhookUrl: `${origin}/api/public/payments/chargily/webhook`,
+          locale: data.locale,
+          metadata: { transaction_id: txn.id },
+        });
+        await supabaseAdmin
+          .from("payment_transactions")
+          .update({ provider_txn_id: checkout.id, raw_response: checkout as never })
+          .eq("id", txn.id);
+        return {
+          status: "ready" as const,
+          transaction_id: txn.id,
+          message: "Redirection vers Chargily Pay…",
+          redirect_url: checkout.checkout_url as string | null,
+        };
+      } catch (e) {
+        await supabaseAdmin
+          .from("payment_transactions")
+          .update({ status: "failed", raw_response: { error: (e as Error).message } as never })
+          .eq("id", txn.id);
+        throw e;
+      }
     }
 
-    // Quand les vraies clés seront en place : créer la session SATIM/Stripe et renvoyer redirect_url
+    const { count: keyCount } = await supabaseAdmin
+      .from("payment_provider_secrets")
+      .select("id", { count: "exact", head: true })
+      .eq("provider_code", data.provider_code);
+
     return {
-      status: "ready" as const,
+      status: keyCount ? ("ready" as const) : ("stub" as const),
       transaction_id: txn.id,
-      message: "Intégration passerelle à finaliser après réception des identifiants marchand.",
+      message: keyCount
+        ? "Intégration passerelle à finaliser après réception des identifiants marchand."
+        : "Provider configuré mais identifiants non saisis. La transaction est en attente.",
       redirect_url: null as string | null,
     };
   });

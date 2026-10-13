@@ -25,9 +25,9 @@ function FrozenPage() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-12">
-      <Card className="max-w-xl w-full border-amber-500/40">
+      <Card className="max-w-xl w-full border-warning/40">
         <CardHeader className="text-center space-y-3">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/15 text-amber-600">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-warning/15 text-warning">
             <Lock className="h-7 w-7" />
           </div>
           <CardTitle className="text-2xl">Votre période d'essai est terminée</CardTitle>

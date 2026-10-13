@@ -36,7 +36,7 @@ export function ProviderConfigForm({
   webhookPath,
   helpUrl,
 }: {
-  code: "satim_cib" | "edahabia" | "stripe";
+  code: "chargily" | "satim_cib" | "edahabia" | "stripe";
   title: string;
   description: string;
   fields: Field[];
@@ -171,7 +171,7 @@ export function ProviderConfigForm({
                   <div className="flex items-center justify-between">
                     <Label className="text-xs">{f.label}</Label>
                     {isSet && (
-                      <span className="text-xs text-green-600">✓ Configuré (masqué)</span>
+                      <span className="text-xs text-success">✓ Configuré (masqué)</span>
                     )}
                   </div>
                   <Input

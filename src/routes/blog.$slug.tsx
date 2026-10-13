@@ -24,6 +24,8 @@ import { BlogAdBlock } from "@/components/blog/BlogAdBlock";
 
 import { useMemo } from "react";
 
+import { withPublicLayout } from "@/components/layout/PublicLayout";
+import { sanitizeHtml } from "@/lib/sanitize-html";
 const BASE_URL = "https://health-guardian-hub-97.lovable.app";
 
 export const Route = createFileRoute("/blog/$slug")({
@@ -84,7 +86,7 @@ export const Route = createFileRoute("/blog/$slug")({
       </Link>
     </div>
   ),
-  component: BlogPostPage,
+  component: withPublicLayout(BlogPostPage),
 });
 
 function BlogPostPage() {
@@ -275,7 +277,7 @@ function BlogPostPage() {
           <article className="min-w-0">
             <div className="prose prose-slate prose-lg max-w-none dark:prose-invert prose-headings:font-kufic">
               {isHtml ? (
-                <div dangerouslySetInnerHTML={{ __html: post.content_md }} />
+                <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content_md) }} />
               ) : (
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content_md}</ReactMarkdown>
               )}

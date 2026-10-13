@@ -88,7 +88,7 @@ export function CdsPanel({
       ))}
 
       {result && result.alerts.length === 0 && (
-        <div className="flex items-center gap-2 rounded-md bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-400">
+        <div className="flex items-center gap-2 rounded-md bg-success/10 p-3 text-sm text-success">
           <CheckCircle2 className="h-4 w-4" />
           Aucun risque détecté.
         </div>
@@ -101,17 +101,17 @@ function RiskSummary({ risk, summary }: { risk: Risk; summary: string }) {
   const map: Record<Risk, { label: string; cls: string; icon: any }> = {
     low: {
       label: "Risque faible",
-      cls: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
+      cls: "bg-success/10 text-success border-success/30",
       icon: CheckCircle2,
     },
     moderate: {
       label: "Risque modéré",
-      cls: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30",
+      cls: "bg-warning/10 text-warning-ink border-warning/30",
       icon: AlertTriangle,
     },
     high: {
       label: "Risque élevé",
-      cls: "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/30",
+      cls: "bg-warning/10 text-warning-ink border-warning/30",
       icon: AlertTriangle,
     },
     critical: {
@@ -134,9 +134,9 @@ function RiskSummary({ risk, summary }: { risk: Risk; summary: string }) {
 
 function AlertRow({ alert }: { alert: Alert }) {
   const sevMap: Record<Severity, { cls: string; icon: any }> = {
-    info: { cls: "border-blue-500/30 bg-blue-500/5", icon: Info },
-    warning: { cls: "border-amber-500/30 bg-amber-500/5", icon: AlertTriangle },
-    danger: { cls: "border-orange-500/30 bg-orange-500/5", icon: AlertTriangle },
+    info: { cls: "border-info/30 bg-info/5", icon: Info },
+    warning: { cls: "border-warning/30 bg-warning/5", icon: AlertTriangle },
+    danger: { cls: "border-destructive/30 bg-destructive/5", icon: AlertTriangle },
     critical: { cls: "border-destructive/40 bg-destructive/5", icon: AlertCircle },
   };
   const m = sevMap[alert.severity] ?? sevMap.warning;

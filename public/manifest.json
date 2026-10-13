@@ -1,21 +1,20 @@
 {
   "name": "MediLink — Plateforme santé",
   "short_name": "MediLink",
-  "description": "Consultations, soins à domicile, transport médical et laboratoire dans une seule plateforme.",
+  "description": "Rendez-vous, téléconsultation, dossier patient, laboratoire et pharmacie dans une seule plateforme.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0c2340",
-  "theme_color": "#0c2340",
-  "lang": "fr",
+  "background_color": "#fafbfc",
+  "theme_color": "#3b82f6",
+  "lang": "ar",
   "dir": "auto",
   "categories": ["health", "medical", "lifestyle"],
   "icons": [
-    {
-      "src": "/favicon.ico",
-      "sizes": "any",
-      "type": "image/x-icon"
-    }
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

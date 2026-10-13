@@ -1,8 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Mail, Phone, MapPin } from "lucide-react";
-import { BrandWordmark } from "@/components/brand/Logo";
-import { Button } from "@/components/ui/button";
 
+import { withPublicLayout } from "@/components/layout/PublicLayout";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
@@ -16,24 +15,14 @@ export const Route = createFileRoute("/contact")({
       { property: "og:description", content: "Notre équipe vous répond." },
     ],
   }),
-  component: ContactPage,
+  component: withPublicLayout(ContactPage),
 });
 
 function ContactPage() {
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="container mx-auto flex h-14 items-center justify-between px-4">
-          <Link to="/" aria-label="MediLink">
-            <BrandWordmark size="sm" />
-          </Link>
-          <Button asChild size="sm" variant="outline">
-            <Link to="/">Accueil</Link>
-          </Button>
-        </div>
-      </header>
+    <div className="bg-background">
 
-      <main className="container mx-auto max-w-3xl px-4 py-16">
+      <div className="container mx-auto max-w-3xl px-4 py-16">
         <h1 className="text-4xl font-bold tracking-tight">Nous contacter</h1>
         <p className="mt-3 text-muted-foreground">
           Une question, une démo, un partenariat ? Notre équipe vous répond
@@ -70,7 +59,7 @@ function ContactPage() {
             .
           </p>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

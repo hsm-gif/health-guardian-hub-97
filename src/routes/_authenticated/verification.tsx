@@ -56,11 +56,11 @@ const BUCKET = "verification-docs";
 
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { label: string; cls: string; icon: typeof Clock }> = {
-    pending: { label: "En attente", cls: "bg-amber-100 text-amber-800", icon: Clock },
-    in_review: { label: "Analyse IA en cours", cls: "bg-blue-100 text-blue-800", icon: Loader2 },
-    approved: { label: "Vérifié", cls: "bg-emerald-100 text-emerald-800", icon: CheckCircle2 },
-    rejected: { label: "Refusé", cls: "bg-red-100 text-red-800", icon: XCircle },
-    needs_more: { label: "Complément demandé", cls: "bg-orange-100 text-orange-800", icon: AlertCircle },
+    pending: { label: "En attente", cls: "bg-warning/10 text-warning-ink", icon: Clock },
+    in_review: { label: "Analyse IA en cours", cls: "bg-info/10 text-info", icon: Loader2 },
+    approved: { label: "Vérifié", cls: "bg-success/10 text-success", icon: CheckCircle2 },
+    rejected: { label: "Refusé", cls: "bg-destructive/10 text-destructive", icon: XCircle },
+    needs_more: { label: "Complément demandé", cls: "bg-warning/10 text-warning-ink", icon: AlertCircle },
   };
   const m = map[status] ?? { label: status, cls: "bg-muted", icon: Clock };
   const Ic = m.icon;
@@ -166,7 +166,7 @@ function VerificationPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="flex items-center gap-3">
-        <ShieldCheck className="h-7 w-7 text-sky-600" />
+        <ShieldCheck className="h-7 w-7 text-info" />
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
             Vérification d'identité
@@ -232,9 +232,9 @@ function VerificationPage() {
       )}
 
       {verifiedBadge && (
-        <Card className="p-5 border-emerald-200 bg-emerald-50/40">
+        <Card className="p-5 border-success/30 bg-success/40">
           <div className="flex items-center gap-3">
-            <CheckCircle2 className="h-6 w-6 text-emerald-600" />
+            <CheckCircle2 className="h-6 w-6 text-success" />
             <div>
               <div className="font-semibold">Compte vérifié</div>
               <div className="text-sm text-muted-foreground">

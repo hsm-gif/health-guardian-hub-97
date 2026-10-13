@@ -21,14 +21,15 @@ import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { DoctorReviews } from "@/components/DoctorReviews";
 import { UserPosts } from "@/components/social/UserPosts";
 
+import { withPublicLayout } from "@/components/layout/PublicLayout";
 export const Route = createFileRoute("/u/$id")({
-  component: PublicProfilePage,
+  component: withPublicLayout(PublicProfilePage),
   head: ({ params }) => ({
     meta: [
-      { title: "MedPulse — Profile" },
-      { name: "description", content: "Medical professional profile on MedPulse" },
-      { property: "og:title", content: "MedPulse Profile" },
-      { property: "og:description", content: "View this medical professional on MedPulse" },
+      { title: "MediLink — Profile" },
+      { name: "description", content: "Medical professional profile on MediLink" },
+      { property: "og:title", content: "MediLink Profile" },
+      { property: "og:description", content: "View this medical professional on MediLink" },
       { property: "og:type", content: "profile" },
       { property: "og:url", content: `/u/${params.id}` },
       { name: "twitter:card", content: "summary_large_image" },
@@ -117,10 +118,10 @@ function PublicProfilePage() {
     if (!p) return;
     const name = p.full_name || (ar ? "عضو" : "Member");
     const sub = p.specialty || (p.specialties?.[0] ?? "");
-    document.title = `${name}${sub ? " — " + sub : ""} | MedPulse`;
-    setMeta("description", p.bio ?? `${name} on MedPulse`);
+    document.title = `${name}${sub ? " — " + sub : ""} | MediLink`;
+    setMeta("description", p.bio ?? `${name} on MediLink`);
     setMeta("og:title", `${name}${sub ? " — " + sub : ""}`, true);
-    setMeta("og:description", p.bio ?? `${name} on MedPulse`, true);
+    setMeta("og:description", p.bio ?? `${name} on MediLink`, true);
     if (p.avatar_url) {
       setMeta("og:image", p.avatar_url, true);
       setMeta("twitter:image", p.avatar_url);
@@ -169,7 +170,7 @@ function PublicProfilePage() {
           }
         : {}),
     };
-    setJsonLd("medpulse-profile-ld", ld);
+    setJsonLd("medilink-profile-ld", ld);
   }, [profileQuery.data, rolesQuery.data, statsQuery.data, ar, profileUrl]);
 
   const openQr = async () => {
@@ -181,7 +182,7 @@ function PublicProfilePage() {
   const shareLink = async () => {
     if (navigator.share) {
       try {
-        await navigator.share({ title: "MedPulse", url: profileUrl });
+        await navigator.share({ title: "MediLink", url: profileUrl });
         return;
       } catch { /* fallthrough */ }
     }
@@ -205,7 +206,7 @@ function PublicProfilePage() {
         ? `ADR;TYPE=WORK:;;${p.clinic_address ?? ""};${p.city ?? ""};;;${p.country ?? ""}`
         : "",
       p.bio ? `NOTE:${p.bio.replace(/\n/g, "\\n")}` : "",
-      `URL;TYPE=MedPulse:${profileUrl}`,
+      `URL;TYPE=MediLink:${profileUrl}`,
       "END:VCARD",
     ].filter(Boolean).join("\n");
     const blob = new Blob([vcard], { type: "text/vcard" });
@@ -259,7 +260,7 @@ function PublicProfilePage() {
         </Link>
       ) : (
         <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold">
-          <span className="rounded-md bg-primary px-2 py-1 text-primary-foreground">MedPulse</span>
+          <span className="rounded-md bg-primary px-2 py-1 text-primary-foreground">MediLink</span>
         </Link>
       )}
 
@@ -333,8 +334,8 @@ function PublicProfilePage() {
             )}
             <ShareProfileButton
               url={profileUrl}
-              title={p.full_name || "MedPulse"}
-              description={p.bio ?? `${p.full_name ?? "Profil"} sur MedPulse`}
+              title={p.full_name || "MediLink"}
+              description={p.bio ?? `${p.full_name ?? "Profil"} sur MediLink`}
               label={ar ? "مشاركة" : "Partager"}
             />
             <Button size="sm" variant="outline" onClick={openQr}>
@@ -416,7 +417,7 @@ function PublicProfilePage() {
                 onClick={() => {
                   const a = document.createElement("a");
                   a.href = qrDataUrl;
-                  a.download = "medpulse-profile-qr.png";
+                  a.download = "medilink-profile-qr.png";
                   a.click();
                 }}
               >

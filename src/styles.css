@@ -7,7 +7,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "DM Sans", "Cairo", "Inter", system-ui, sans-serif;
+  --font-sans: "DM Sans", "Cairo", "Noto Sans Tifinagh", system-ui, sans-serif;
   --font-display: "Space Grotesk", "DM Sans", system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -34,6 +34,9 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-warning-ink: var(--warning-ink);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -72,6 +75,9 @@
   --success-foreground: oklch(0.99 0 0);
   --warning: oklch(0.78 0.15 75);
   --warning-foreground: oklch(0.21 0.03 265);
+  --warning-ink: oklch(0.52 0.12 60);
+  --info: oklch(0.62 0.13 230);
+  --info-foreground: oklch(0.99 0 0);
   --border: oklch(0.93 0.008 245);                 /* #e8ecf1 */
   --input: oklch(0.94 0.007 245);
   --ring: oklch(0.62 0.19 256);
@@ -84,14 +90,6 @@
   --sidebar-border: oklch(0.93 0.008 245);
   --sidebar-ring: oklch(0.62 0.19 256);
 
-  /* Legacy alias tokens — remapped to Cloud White so the whole codebase
-     inherits the modern look without touching every className. */
-  --ivory: oklch(0.985 0.003 240);
-  --lapis: oklch(0.62 0.19 256);
-  --lapis-ink: oklch(0.21 0.03 265);
-  --emerald-deep: oklch(0.62 0.15 155);
-  --brass: oklch(0.72 0.14 250);
-  --brass-ink: oklch(0.62 0.19 256);
 
   /* Modern surface & shadow tokens */
   --surface-1: oklch(1 0 0);
@@ -127,6 +125,9 @@
   --success-foreground: oklch(0.16 0.02 260);
   --warning: oklch(0.78 0.17 75);
   --warning-foreground: oklch(0.16 0.02 260);
+  --warning-ink: oklch(0.84 0.14 80);
+  --info: oklch(0.72 0.12 230);
+  --info-foreground: oklch(0.16 0.02 260);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 14%);
   --ring: oklch(0.70 0.17 256);
@@ -139,12 +140,6 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.70 0.17 256);
 
-  --ivory: oklch(0.16 0.02 260);
-  --lapis: oklch(0.70 0.17 256);
-  --lapis-ink: oklch(0.97 0.005 250);
-  --emerald-deep: oklch(0.70 0.15 155);
-  --brass: oklch(0.70 0.17 256);
-  --brass-ink: oklch(0.80 0.14 250);
   --surface-1: oklch(0.20 0.025 260);
   --surface-2: oklch(0.22 0.025 260);
   --surface-3: oklch(0.24 0.025 260);
@@ -171,7 +166,7 @@
 
   /* ============ RTL / Arabic typography ============ */
   html[dir="rtl"] body {
-    font-family: "Cairo", "Tajawal", system-ui, sans-serif;
+    font-family: "Cairo", system-ui, sans-serif;
     /* Arabic reads more comfortably with a taller line-height */
     line-height: 1.75;
     /* Reset LTR-oriented tracking */
@@ -185,7 +180,7 @@
   html[dir="rtl"] h4,
   html[dir="rtl"] h5,
   html[dir="rtl"] h6 {
-    font-family: "Cairo", "Tajawal", system-ui, sans-serif;
+    font-family: "Cairo", system-ui, sans-serif;
     /* Arabic scripts don't take negative tracking well */
     letter-spacing: 0;
     line-height: 1.35;
@@ -229,7 +224,7 @@
 /* Final RTL typography overrides live outside Tailwind layers so utility
    classes such as tracking-tight / tracking-[...] cannot split Arabic glyphs. */
 html[dir="rtl"] :is(body, h1, h2, h3, h4, h5, h6, p, li, label, a, button, span, input, textarea, select) {
-  font-family: "Cairo", "Tajawal", system-ui, sans-serif;
+  font-family: "Cairo", system-ui, sans-serif;
   letter-spacing: 0 !important;
   text-transform: none !important;
   font-kerning: normal;
@@ -289,7 +284,7 @@ html[dir="rtl"] :is(.tracking-tight, .tracking-tighter, .tracking-wide, .trackin
   letter-spacing: -0.02em;
 }
 html[dir="rtl"] .font-kufic {
-  font-family: "Cairo", "Tajawal", system-ui, sans-serif;
+  font-family: "Cairo", system-ui, sans-serif;
   letter-spacing: 0;
 }
 
@@ -298,7 +293,7 @@ html[dir="rtl"] .font-kufic {
   letter-spacing: -0.02em;
 }
 html[dir="rtl"] .font-display {
-  font-family: "Cairo", "Tajawal", system-ui, sans-serif;
+  font-family: "Cairo", system-ui, sans-serif;
   letter-spacing: 0;
 }
 

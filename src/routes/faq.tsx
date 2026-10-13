@@ -11,6 +11,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
+import { withPublicLayout } from "@/components/layout/PublicLayout";
 const BASE_URL = "https://health-guardian-hub-97.lovable.app";
 
 const FALLBACK_FAQ: Array<{
@@ -43,7 +44,7 @@ const FALLBACK_FAQ: Array<{
 ];
 
 export const Route = createFileRoute("/faq")({
-  component: FaqPage,
+  component: withPublicLayout(FaqPage),
   head: () => ({
     meta: [
       { title: "FAQ — Plateforme Santé" },

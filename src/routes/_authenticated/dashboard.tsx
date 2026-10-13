@@ -6,29 +6,23 @@ import {
   Users,
   ListOrdered,
   Pill,
-  FlaskConical,
-  Building2,
-  BarChart3,
-  Package,
   Clock,
   AlertTriangle,
-  ShieldCheck,
   HeartPulse,
   Video,
   BadgeCheck,
   MessagesSquare,
   ChevronRight,
   Stethoscope,
-  Settings,
-  Home as HomeIcon,
   PenSquare,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
-import { Wordmark } from "@/components/brand/Logo";
+import { EmptyState } from "@/components/common/PageStates";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -37,6 +31,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 function Dashboard() {
   const { user, roles, isClinicAdmin, isPlatformAdmin, isDoctor } = useAuth();
+  const { t } = useI18n();
 
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
@@ -109,109 +104,28 @@ function Dashboard() {
     },
   });
 
-  const sideNav: { group: string; items: { to: string; label: string; icon: LucideIcon }[] }[] = [
-    {
-      group: "Activité",
-      items: [
-        { to: "/dashboard", label: "Tableau de bord", icon: HomeIcon },
-        { to: "/appointments", label: "Rendez-vous", icon: CalendarDays },
-        { to: "/patients", label: "Patients", icon: Users },
-        { to: "/teleconsultations", label: "Téléconsultation", icon: Video },
-      ],
-    },
-    {
-      group: "Soin",
-      items: [
-        { to: "/clinic/queue", label: "File d'attente", icon: ListOrdered },
-        { to: "/lab/samples", label: "Laboratoire", icon: FlaskConical },
-        { to: "/settings/prescription", label: "Ordonnances", icon: Pill },
-      ],
-    },
-    ...(isClinicAdmin
-      ? [
-          {
-            group: "Clinique",
-            items: [
-              { to: "/clinic/manage", label: "Ma clinique", icon: Building2 },
-              { to: "/clinic/inventory", label: "Stock", icon: Package },
-              { to: "/clinic/analytics", label: "Analytics", icon: BarChart3 },
-            ],
-          },
-        ]
-      : []),
-    ...(isPlatformAdmin
-      ? [
-          {
-            group: "Plateforme",
-            items: [{ to: "/admin", label: "Administration", icon: ShieldCheck }],
-          },
-        ]
-      : []),
-  ];
-
   const quickActions = [
-    { to: "/appointments", label: "Nouveau RDV", icon: CalendarDays },
-    { to: "/teleconsultations", label: "Téléconsultation", icon: Video },
-    { to: "/patients", label: "Patient", icon: Users },
+    { to: "/appointments", label: t("dash_new_appt"), icon: CalendarDays },
+    { to: "/teleconsultations", label: t("nav_teleconsultations"), icon: Video },
+    { to: "/patients", label: t("dash_patient"), icon: Users },
     ...(isDoctor || isPlatformAdmin
-      ? [{ to: "/admin/blog", label: "Rédiger un article", icon: PenSquare }]
-      : [{ to: "/settings/prescription", label: "Ordonnance", icon: Pill }]),
+      ? [{ to: "/admin/blog", label: t("nav_write_article"), icon: PenSquare }]
+      : [{ to: "/settings/prescription", label: t("dash_prescription"), icon: Pill }]),
   ];
 
   const displayName =
-    profile?.full_name || (user?.user_metadata as any)?.full_name || user?.email || "Praticien";
+    profile?.full_name || (user?.user_metadata as any)?.full_name || user?.email || t("dash_practitioner");
   const roleLabels: Record<string, string> = {
-    platform_admin: "Admin plateforme",
-    clinic_admin: "Admin clinique",
-    doctor: "Médecin",
-    lab_technician: "Laboratoire",
-    supplier: "Fournisseur",
-    patient: "Patient",
+    platform_admin: t("role_platform_admin"),
+    clinic_admin: t("role_clinic_admin"),
+    doctor: t("role_doctor"),
+    lab_technician: t("role_lab_technician"),
+    supplier: t("role_supplier"),
+    patient: t("role_patient"),
   };
 
   return (
-    <div className="-mx-4 -my-6 grid min-h-[calc(100vh-3.5rem)] grid-cols-1 lg:grid-cols-[260px_1fr] bg-background">
-      {/* SIDEBAR */}
-      <aside className="relative hidden overflow-hidden border-r border-border bg-card lg:flex lg:flex-col">
-        <div className="flex items-center gap-2.5 border-b border-border px-5 py-5">
-          <Wordmark size="md" />
-        </div>
-        <nav className="flex-1 overflow-y-auto px-3 py-5">
-          {sideNav.map((g, gi) => (
-            <div key={g.group} className={cn(gi > 0 && "mt-6")}>
-              <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                {g.group}
-              </p>
-              <ul className="space-y-0.5">
-                {g.items.map((it) => (
-                  <li key={it.to}>
-                    <Link
-                      to={it.to}
-                      className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"
-                      activeProps={{
-                        className:
-                          "bg-primary/10 text-primary font-medium",
-                      }}
-                    >
-                      <it.icon className="h-4 w-4" />
-                      {it.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </nav>
-        <div className="border-t border-border p-4 text-xs text-muted-foreground">
-          <Link to="/profile" className="flex items-center gap-2 hover:text-primary">
-            <Settings className="h-3.5 w-3.5" />
-            Préférences
-          </Link>
-        </div>
-      </aside>
-
-      {/* MAIN */}
-      <div className="px-4 py-6 md:px-8 md:py-8">
+    <div>
         {/* PROFILE CARD */}
         <motion.section
           initial={{ opacity: 0, y: 12 }}
@@ -257,16 +171,16 @@ function Dashboard() {
             </div>
 
             <div className="grid grid-cols-3 gap-3 md:gap-5">
-              <MiniStat label="RDV jour" value={kpis?.todayAppt ?? 0} />
-              <MiniStat label="En attente" value={kpis?.pendingAppt ?? 0} />
-              <MiniStat label="File" value={kpis?.queueWaiting ?? 0} />
+              <MiniStat label={t("dash_today_appts")} value={kpis?.todayAppt ?? 0} />
+              <MiniStat label={t("dash_pending")} value={kpis?.pendingAppt ?? 0} />
+              <MiniStat label={t("nav_queue")} value={kpis?.queueWaiting ?? 0} />
             </div>
           </div>
         </motion.section>
 
         {/* QUICK ACTIONS */}
         <section className="mt-8">
-          <SubHeader title="Accès rapide" />
+          <SubHeader title={t("dash_quick_access")} />
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {quickActions.map((a, i) => (
               <motion.div
@@ -295,29 +209,29 @@ function Dashboard() {
           <Card className="lg:col-span-2">
             <CardContent className="p-5">
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="font-display text-lg font-semibold">Programme du jour</h2>
+                <h2 className="font-display text-lg font-semibold">{t("dash_today_schedule")}</h2>
                 <Link
                   to="/appointments"
                   className="text-sm font-medium text-primary hover:underline"
                 >
-                  Tout voir →
+                  {t("view_all")} →
                 </Link>
               </div>
               {todayAppointments.length === 0 ? (
                 <EmptyState
                   icon={CalendarDays}
-                  title="Aucun rendez-vous aujourd'hui"
-                  desc="Profitez d'un moment de calme — ou consultez votre file d'attente."
+                  title={t("dash_no_appt_title")}
+                  description={t("dash_no_appt_desc")}
                 />
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead className="border-b border-border text-left text-xs uppercase tracking-wider text-muted-foreground">
                       <tr>
-                        <th className="py-2 pr-3 font-medium">Heure</th>
-                        <th className="py-2 pr-3 font-medium">Patient</th>
-                        <th className="py-2 pr-3 font-medium">Motif</th>
-                        <th className="py-2 pr-3 font-medium">Statut</th>
+                        <th className="py-2 pr-3 font-medium">{t("dash_time")}</th>
+                        <th className="py-2 pr-3 font-medium">{t("dash_patient")}</th>
+                        <th className="py-2 pr-3 font-medium">{t("dash_reason")}</th>
+                        <th className="py-2 pr-3 font-medium">{t("dash_status")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
@@ -356,31 +270,31 @@ function Dashboard() {
 
           <Card>
             <CardContent className="p-5">
-              <h2 className="mb-4 font-display text-lg font-semibold">Indicateurs</h2>
+              <h2 className="mb-4 font-display text-lg font-semibold">{t("dash_indicators")}</h2>
               <ul className="space-y-3">
                 <SignalRow
                   icon={Clock}
-                  label="Demandes en attente"
+                  label={t("dash_pending_requests")}
                   value={kpis?.pendingAppt ?? 0}
                 />
                 <SignalRow
                   icon={ListOrdered}
-                  label="File d'attente"
+                  label={t("nav_queue")}
                   value={kpis?.queueWaiting ?? 0}
                 />
                 <SignalRow
                   icon={AlertTriangle}
-                  label={isClinicAdmin ? "Alertes stock" : "Alertes"}
+                  label={isClinicAdmin ? t("dash_stock_alerts") : t("dash_alerts")}
                   value={kpis?.alerts ?? 0}
                   accent={(kpis?.alerts ?? 0) > 0}
                 />
                 <SignalRow
                   icon={HeartPulse}
-                  label="Statut compte"
+                  label={t("dash_account_status")}
                   text={
                     profile?.verification_status === "verified"
-                      ? "Vérifié"
-                      : profile?.verification_status ?? "En cours"
+                      ? t("dash_verified")
+                      : t("dash_verification_pending")
                   }
                 />
               </ul>
@@ -390,13 +304,12 @@ function Dashboard() {
                   className="flex items-center gap-2 text-sm font-medium text-primary hover:underline"
                 >
                   <MessagesSquare className="h-4 w-4" />
-                  Voir mes messages
+                  {t("dash_see_messages")}
                 </Link>
               </div>
             </CardContent>
           </Card>
         </section>
-      </div>
     </div>
   );
 }
@@ -449,25 +362,5 @@ function SignalRow({
         {text ?? value}
       </span>
     </li>
-  );
-}
-
-function EmptyState({
-  icon: Icon,
-  title,
-  desc,
-}: {
-  icon: LucideIcon;
-  title: string;
-  desc: string;
-}) {
-  return (
-    <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
-        <Icon className="h-6 w-6" />
-      </div>
-      <p className="font-medium">{title}</p>
-      <p className="max-w-sm text-sm text-muted-foreground">{desc}</p>
-    </div>
   );
 }

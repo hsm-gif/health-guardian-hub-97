@@ -20,7 +20,8 @@ import { PrescriptionsTab } from "@/components/patients/PrescriptionsTab";
 import { FilesTab } from "@/components/patients/FilesTab";
 import { ScribeTab } from "@/components/patients/ScribeTab";
 import { CodingTab } from "@/components/patients/CodingTab";
-import { DicomTab } from "@/components/patients/DicomTab";
+import { DicomTab } from "@/components/patients/DicomTab";
+import { LoadingState } from "@/components/common/PageStates";
 
 type SearchParams = { action?: "visit" | "prescription" };
 
@@ -68,7 +69,7 @@ function PatientDetail() {
     navigate({ to: "/patients" });
   };
 
-  if (isLoading) return <p className="text-center text-muted-foreground">{t("loading")}</p>;
+  if (isLoading) return <LoadingState rows={4} />;
   if (!patient) return null;
 
   return (

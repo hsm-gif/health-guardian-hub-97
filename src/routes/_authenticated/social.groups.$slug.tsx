@@ -660,7 +660,7 @@ function GroupDetailPage() {
               const name = prof?.full_name ?? "Membre";
               const init = name.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
               return (
-                <Card key={p.id} className="border-yellow-500/40">
+                <Card key={p.id} className="border-warning/40">
                   <CardContent className="space-y-3 p-4">
                     <div className="flex items-center gap-3">
                       <Avatar className="h-10 w-10">

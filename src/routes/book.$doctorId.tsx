@@ -31,8 +31,9 @@ import {
   type PricingRule,
 } from "@/lib/distance";
 
+import { withPublicLayout } from "@/components/layout/PublicLayout";
 export const Route = createFileRoute("/book/$doctorId")({
-  component: BookPage,
+  component: withPublicLayout(BookPage, { footer: false }),
 });
 
 type DoctorInfo = {
@@ -69,7 +70,7 @@ const TIME_SLOTS = [
 
 function BookPage() {
   const { doctorId } = Route.useParams();
-  const { t, dir } = useI18n();
+  const { t } = useI18n();
   const [doctor, setDoctor] = useState<DoctorInfo | null>(null);
   const [rules, setRules] = useState<PricingRule[]>([]);
   const [loading, setLoading] = useState(true);
@@ -188,17 +189,9 @@ function BookPage() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/20" dir={dir}>
-      <header className="border-b bg-background">
-        <div className="container mx-auto flex h-14 items-center px-4">
-          <Link to="/" className="flex items-center gap-2 font-semibold">
-            <Stethoscope className="h-5 w-5 text-primary" />
-            <span>{t("app_name")}</span>
-          </Link>
-        </div>
-      </header>
+    <div className="bg-muted/20">
 
-      <main className="container mx-auto max-w-2xl px-4 py-8">
+      <div className="container mx-auto max-w-2xl px-4 py-8">
         <div className="mb-6 rounded-2xl border bg-card p-6 shadow-sm">
           <p className="text-sm text-muted-foreground">{t("booking_for")}</p>
           <h1 className="mt-1 text-2xl font-bold">
@@ -404,7 +397,7 @@ function BookPage() {
             </Button>
           </form>
         )}
-      </main>
+      </div>
     </div>
   );
 }
