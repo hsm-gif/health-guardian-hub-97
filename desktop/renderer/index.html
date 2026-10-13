@@ -13,6 +13,18 @@
   <body>
     <a class="skip" href="#content" data-i18n="skip">Aller au contenu</a>
 
+    <!-- ============ Update notice (lot D1) ============ -->
+    <div id="update-banner" class="update-banner" role="status" aria-live="polite" hidden>
+      <div>
+        <div id="update-text"></div>
+        <div id="update-notes" class="muted small"></div>
+      </div>
+      <div class="row-end">
+        <button type="button" class="ghost" id="update-later" data-i18n="update_later">Plus tard</button>
+        <button type="button" class="primary" id="update-install" data-i18n="update_restart">Redémarrer maintenant</button>
+      </div>
+    </div>
+
     <!-- ============ Activation / unlock ============ -->
     <main id="auth" class="auth" hidden>
       <div class="auth-card">

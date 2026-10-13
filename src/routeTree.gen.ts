@@ -120,6 +120,7 @@ import { Route as AuthenticatedAdminFhirPartnersRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminEpidemiologyRouteImport } from './routes/_authenticated/admin.epidemiology'
 import { Route as AuthenticatedAdminDoctorsRouteImport } from './routes/_authenticated/admin.doctors'
 import { Route as AuthenticatedAdminDiseasesRouteImport } from './routes/_authenticated/admin.diseases'
+import { Route as AuthenticatedAdminDesktopReleasesRouteImport } from './routes/_authenticated/admin.desktop-releases'
 import { Route as AuthenticatedAdminCpsRouteImport } from './routes/_authenticated/admin.cps'
 import { Route as AuthenticatedAdminBlogRouteImport } from './routes/_authenticated/admin.blog'
 import { Route as AuthenticatedAdminBillingCodesRouteImport } from './routes/_authenticated/admin.billing-codes'
@@ -161,6 +162,8 @@ import { Route as ApiPublicPaymentsChargilyWebhookRouteImport } from './routes/a
 import { Route as ApiPublicLabHl7ResultsRouteImport } from './routes/api/public/lab/hl7/results'
 import { Route as ApiPublicLabAstmResultsRouteImport } from './routes/api/public/lab/astm/results'
 import { Route as ApiPublicFhirPatientIdRouteImport } from './routes/api/public/fhir/Patient.$id'
+import { Route as ApiPublicDesktopDownloadReleaseIdFileRouteImport } from './routes/api/public/desktop/download.$releaseId.$file'
+import { Route as ApiPublicDesktopUpdateChannelPlatformFileRouteImport } from './routes/api/public/desktop/update.$channel.$platform.$file'
 
 const SupplierSignupRoute = SupplierSignupRouteImport.update({
   id: '/supplier-signup',
@@ -763,6 +766,12 @@ const AuthenticatedAdminDiseasesRoute =
     path: '/admin/diseases',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminDesktopReleasesRoute =
+  AuthenticatedAdminDesktopReleasesRouteImport.update({
+    id: '/admin/desktop-releases',
+    path: '/admin/desktop-releases',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminCpsRoute = AuthenticatedAdminCpsRouteImport.update({
   id: '/admin/cps',
   path: '/admin/cps',
@@ -997,6 +1006,18 @@ const ApiPublicFhirPatientIdRoute = ApiPublicFhirPatientIdRouteImport.update({
   path: '/api/public/fhir/Patient/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicDesktopDownloadReleaseIdFileRoute =
+  ApiPublicDesktopDownloadReleaseIdFileRouteImport.update({
+    id: '/api/public/desktop/download/$releaseId/$file',
+    path: '/api/public/desktop/download/$releaseId/$file',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicDesktopUpdateChannelPlatformFileRoute =
+  ApiPublicDesktopUpdateChannelPlatformFileRouteImport.update({
+    id: '/api/public/desktop/update/$channel/$platform/$file',
+    path: '/api/public/desktop/update/$channel/$platform/$file',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -1057,6 +1078,7 @@ export interface FileRoutesByFullPath {
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/admin/blog': typeof AuthenticatedAdminBlogRouteWithChildren
   '/admin/cps': typeof AuthenticatedAdminCpsRoute
+  '/admin/desktop-releases': typeof AuthenticatedAdminDesktopReleasesRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/admin/epidemiology': typeof AuthenticatedAdminEpidemiologyRoute
@@ -1150,6 +1172,8 @@ export interface FileRoutesByFullPath {
   '/api/public/payments/stripe/webhook': typeof ApiPublicPaymentsStripeWebhookRoute
   '/api/public/results/$token/verify': typeof ApiPublicResultsTokenVerifyRoute
   '/api/public/teleconsultations/$id/ics': typeof ApiPublicTeleconsultationsIdIcsRoute
+  '/api/public/desktop/download/$releaseId/$file': typeof ApiPublicDesktopDownloadReleaseIdFileRoute
+  '/api/public/desktop/update/$channel/$platform/$file': typeof ApiPublicDesktopUpdateChannelPlatformFileRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1209,6 +1233,7 @@ export interface FileRoutesByTo {
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/admin/blog': typeof AuthenticatedAdminBlogRouteWithChildren
   '/admin/cps': typeof AuthenticatedAdminCpsRoute
+  '/admin/desktop-releases': typeof AuthenticatedAdminDesktopReleasesRoute
   '/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/admin/epidemiology': typeof AuthenticatedAdminEpidemiologyRoute
@@ -1301,6 +1326,8 @@ export interface FileRoutesByTo {
   '/api/public/payments/stripe/webhook': typeof ApiPublicPaymentsStripeWebhookRoute
   '/api/public/results/$token/verify': typeof ApiPublicResultsTokenVerifyRoute
   '/api/public/teleconsultations/$id/ics': typeof ApiPublicTeleconsultationsIdIcsRoute
+  '/api/public/desktop/download/$releaseId/$file': typeof ApiPublicDesktopDownloadReleaseIdFileRoute
+  '/api/public/desktop/update/$channel/$platform/$file': typeof ApiPublicDesktopUpdateChannelPlatformFileRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1363,6 +1390,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/_authenticated/admin/blog': typeof AuthenticatedAdminBlogRouteWithChildren
   '/_authenticated/admin/cps': typeof AuthenticatedAdminCpsRoute
+  '/_authenticated/admin/desktop-releases': typeof AuthenticatedAdminDesktopReleasesRoute
   '/_authenticated/admin/diseases': typeof AuthenticatedAdminDiseasesRoute
   '/_authenticated/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/_authenticated/admin/epidemiology': typeof AuthenticatedAdminEpidemiologyRoute
@@ -1456,6 +1484,8 @@ export interface FileRoutesById {
   '/api/public/payments/stripe/webhook': typeof ApiPublicPaymentsStripeWebhookRoute
   '/api/public/results/$token/verify': typeof ApiPublicResultsTokenVerifyRoute
   '/api/public/teleconsultations/$id/ics': typeof ApiPublicTeleconsultationsIdIcsRoute
+  '/api/public/desktop/download/$releaseId/$file': typeof ApiPublicDesktopDownloadReleaseIdFileRoute
+  '/api/public/desktop/update/$channel/$platform/$file': typeof ApiPublicDesktopUpdateChannelPlatformFileRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1518,6 +1548,7 @@ export interface FileRouteTypes {
     | '/admin/billing-codes'
     | '/admin/blog'
     | '/admin/cps'
+    | '/admin/desktop-releases'
     | '/admin/diseases'
     | '/admin/doctors'
     | '/admin/epidemiology'
@@ -1611,6 +1642,8 @@ export interface FileRouteTypes {
     | '/api/public/payments/stripe/webhook'
     | '/api/public/results/$token/verify'
     | '/api/public/teleconsultations/$id/ics'
+    | '/api/public/desktop/download/$releaseId/$file'
+    | '/api/public/desktop/update/$channel/$platform/$file'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1670,6 +1703,7 @@ export interface FileRouteTypes {
     | '/admin/billing-codes'
     | '/admin/blog'
     | '/admin/cps'
+    | '/admin/desktop-releases'
     | '/admin/diseases'
     | '/admin/doctors'
     | '/admin/epidemiology'
@@ -1762,6 +1796,8 @@ export interface FileRouteTypes {
     | '/api/public/payments/stripe/webhook'
     | '/api/public/results/$token/verify'
     | '/api/public/teleconsultations/$id/ics'
+    | '/api/public/desktop/download/$releaseId/$file'
+    | '/api/public/desktop/update/$channel/$platform/$file'
   id:
     | '__root__'
     | '/'
@@ -1823,6 +1859,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/billing-codes'
     | '/_authenticated/admin/blog'
     | '/_authenticated/admin/cps'
+    | '/_authenticated/admin/desktop-releases'
     | '/_authenticated/admin/diseases'
     | '/_authenticated/admin/doctors'
     | '/_authenticated/admin/epidemiology'
@@ -1916,6 +1953,8 @@ export interface FileRouteTypes {
     | '/api/public/payments/stripe/webhook'
     | '/api/public/results/$token/verify'
     | '/api/public/teleconsultations/$id/ics'
+    | '/api/public/desktop/download/$releaseId/$file'
+    | '/api/public/desktop/update/$channel/$platform/$file'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1972,6 +2011,8 @@ export interface RootRouteChildren {
   ApiPublicPaymentsSatimCallbackRoute: typeof ApiPublicPaymentsSatimCallbackRoute
   ApiPublicPaymentsStripeWebhookRoute: typeof ApiPublicPaymentsStripeWebhookRoute
   ApiPublicTeleconsultationsIdIcsRoute: typeof ApiPublicTeleconsultationsIdIcsRoute
+  ApiPublicDesktopDownloadReleaseIdFileRoute: typeof ApiPublicDesktopDownloadReleaseIdFileRoute
+  ApiPublicDesktopUpdateChannelPlatformFileRoute: typeof ApiPublicDesktopUpdateChannelPlatformFileRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -2753,6 +2794,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminDiseasesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/desktop-releases': {
+      id: '/_authenticated/admin/desktop-releases'
+      path: '/admin/desktop-releases'
+      fullPath: '/admin/desktop-releases'
+      preLoaderRoute: typeof AuthenticatedAdminDesktopReleasesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/cps': {
       id: '/_authenticated/admin/cps'
       path: '/admin/cps'
@@ -3040,6 +3088,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFhirPatientIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/desktop/download/$releaseId/$file': {
+      id: '/api/public/desktop/download/$releaseId/$file'
+      path: '/api/public/desktop/download/$releaseId/$file'
+      fullPath: '/api/public/desktop/download/$releaseId/$file'
+      preLoaderRoute: typeof ApiPublicDesktopDownloadReleaseIdFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/desktop/update/$channel/$platform/$file': {
+      id: '/api/public/desktop/update/$channel/$platform/$file'
+      path: '/api/public/desktop/update/$channel/$platform/$file'
+      fullPath: '/api/public/desktop/update/$channel/$platform/$file'
+      preLoaderRoute: typeof ApiPublicDesktopUpdateChannelPlatformFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -3164,6 +3226,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminBillingCodesRoute: typeof AuthenticatedAdminBillingCodesRoute
   AuthenticatedAdminBlogRoute: typeof AuthenticatedAdminBlogRouteWithChildren
   AuthenticatedAdminCpsRoute: typeof AuthenticatedAdminCpsRoute
+  AuthenticatedAdminDesktopReleasesRoute: typeof AuthenticatedAdminDesktopReleasesRoute
   AuthenticatedAdminDiseasesRoute: typeof AuthenticatedAdminDiseasesRoute
   AuthenticatedAdminDoctorsRoute: typeof AuthenticatedAdminDoctorsRoute
   AuthenticatedAdminEpidemiologyRoute: typeof AuthenticatedAdminEpidemiologyRoute
@@ -3252,6 +3315,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminBillingCodesRoute: AuthenticatedAdminBillingCodesRoute,
   AuthenticatedAdminBlogRoute: AuthenticatedAdminBlogRouteWithChildren,
   AuthenticatedAdminCpsRoute: AuthenticatedAdminCpsRoute,
+  AuthenticatedAdminDesktopReleasesRoute:
+    AuthenticatedAdminDesktopReleasesRoute,
   AuthenticatedAdminDiseasesRoute: AuthenticatedAdminDiseasesRoute,
   AuthenticatedAdminDoctorsRoute: AuthenticatedAdminDoctorsRoute,
   AuthenticatedAdminEpidemiologyRoute: AuthenticatedAdminEpidemiologyRoute,
@@ -3404,6 +3469,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPaymentsSatimCallbackRoute: ApiPublicPaymentsSatimCallbackRoute,
   ApiPublicPaymentsStripeWebhookRoute: ApiPublicPaymentsStripeWebhookRoute,
   ApiPublicTeleconsultationsIdIcsRoute: ApiPublicTeleconsultationsIdIcsRoute,
+  ApiPublicDesktopDownloadReleaseIdFileRoute:
+    ApiPublicDesktopDownloadReleaseIdFileRoute,
+  ApiPublicDesktopUpdateChannelPlatformFileRoute:
+    ApiPublicDesktopUpdateChannelPlatformFileRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

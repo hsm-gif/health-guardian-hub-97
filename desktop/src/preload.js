@@ -17,8 +17,11 @@ contextBridge.exposeInMainWorld("medilink", {
   create: call("data:create"),
   sync: call("sync:now"),
   openOnline: call("app:openOnline"),
+  updateStatus: call("update:status"),
+  checkUpdates: call("update:check"),
+  installUpdate: call("update:install"),
   on: (event, cb) => {
-    if (!["session:locked", "sync:done"].includes(event)) return () => {};
+    if (!["session:locked", "sync:done", "update:status"].includes(event)) return () => {};
     const listener = (_e, data) => cb(data);
     ipcRenderer.on(event, listener);
     return () => ipcRenderer.removeListener(event, listener);

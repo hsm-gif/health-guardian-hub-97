@@ -318,6 +318,15 @@ Critères de sortie : contraste AA partout, aucune régression de performance su
 
 ### D.3 Étapes
 
+> **Avancement (13 octobre 2026)** : **D1 livré**.
+> - Migration `20261013170000_desktop_releases.sql` (table, bucket privé).
+> - Endpoints `/api/public/desktop/update/…` et `/api/public/desktop/download/…`.
+> - Page `/admin/desktop-releases`.
+> - `electron-updater` et bandeau dans le desktop, script `npm run release`.
+> - Tests unitaires.
+>
+> Restent : l'achat du certificat de signature (décision E6), l'application de la migration et le réglage de la taille maximale des fichiers Storage. Le déploiement progressif repose sur le `stagingPercentage` natif d'electron-updater (tirage aléatoire stable par poste) plutôt que sur un hachage côté serveur.
+
 | Étape | Contenu | j/h |
 |---|---|---|
 | D1 | `electron-updater` dans le desktop, table `desktop_releases`, endpoint de manifeste, page admin de publication, script de release, signature de code | 25 |

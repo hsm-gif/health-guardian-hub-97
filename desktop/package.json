@@ -11,13 +11,15 @@
     "config": "node scripts/prepare-config.mjs",
     "start": "npm run config && node scripts/start.mjs",
     "test": "node --test test/*.test.js",
-    "dist:win": "npm run config && electron-builder --win nsis",
-    "dist:mac": "npm run config && electron-builder --mac dmg",
-    "dist:linux": "npm run config && electron-builder --linux AppImage"
+    "dist:win": "npm run config && electron-builder --win nsis --publish never",
+    "dist:mac": "npm run config && electron-builder --mac dmg --publish never",
+    "dist:linux": "npm run config && electron-builder --linux AppImage --publish never",
+    "release": "node scripts/release.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.5.8",
-    "@supabase/supabase-js": "2.117.2"
+    "@supabase/supabase-js": "2.117.2",
+    "electron-updater": "6.8.10"
   },
   "devDependencies": {
     "electron": "44.4.5",
@@ -40,6 +42,12 @@
     ],
     "asarUnpack": [
       "node_modules/@electric-sql/pglite/**"
+    ],
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://updates.medilink.invalid/runtime-feed"
+      }
     ],
     "win": {
       "target": [

@@ -26,13 +26,47 @@ Application de bureau MediLink : base de données locale **chiffrée**, utilisat
    - verrouillage automatique après 15 minutes d'inactivité ;
    - révocation à distance depuis la plateforme web (*Sécurité › Ordinateurs*), qui efface la base locale à la reconnexion suivante.
 
+## Mises à jour automatiques
+
+L'application installée interroge le serveur de mises à jour de la plateforme **à chaque démarrage, puis toutes les 6 heures** :
+`{MEDILINK_WEB_URL}/api/public/desktop/update/{canal}/{plateforme}/latest.yml`.
+
+- La nouvelle version est téléchargée en arrière-plan, de façon différentielle quand le block map est publié.
+- Un bandeau propose de redémarrer. Sinon, la mise à jour s'installe à la fermeture suivante.
+- Une version **obligatoire** (version installée inférieure à la « version minimale » de la release) ne peut pas être repoussée.
+- electron-updater vérifie l'empreinte SHA-512 du fichier téléchargé. Sur un build signé, il vérifie aussi que la signature Authenticode correspond à l'éditeur de l'application installée.
+- La base locale chiffrée n'est jamais touchée : elle est fermée proprement avant l'installation.
+- Le canal est fixé à la génération de l'installeur : `MEDILINK_UPDATE_CHANNEL=beta npm run dist:win` produit un poste bêta. Par défaut, le canal est `stable`.
+
+Le bloc `build.publish` de `package.json` sert uniquement à faire écrire `app-update.yml` par electron-builder (vérification de l'éditeur, cache des téléchargements). L'URL réelle est fixée au démarrage depuis `config.json`.
+
+### Publier une version
+
+1. Incrémenter `version` dans `desktop/package.json`.
+2. Au choix :
+   - **Script** (poste de build ou CI) :
+     ```sh
+     SUPABASE_SERVICE_ROLE_KEY=... CSC_LINK=cert.pfx CSC_KEY_PASSWORD=...        npm run release -- --notes-fr "Corrections" --notes-ar "إصلاحات"
+     ```
+     Le script génère l'installeur, l'envoie dans le bucket privé `desktop-releases` et crée la release en **bêta**. Il refuse un build Windows non signé, sauf avec `--allow-unsigned` (bêta interne).
+   - **Interface** : *Administration › MediLink Desktop › Publier une version*, puis envoi de l'installeur et de son `.blockmap`. L'empreinte SHA-512 est calculée dans le navigateur.
+3. Tester sur les postes bêta, puis cliquer sur **Passer en stable** dans `/admin/desktop-releases`. Le **déploiement progressif** (pourcentage de postes) se règle sur la même page.
+4. En cas de problème, cliquer sur **Suspendre**. La version n'est plus proposée au bout d'une minute environ.
+   - Les postes qui ne l'ont pas encore installée ne la reçoivent plus.
+   - Ceux qui l'ont déjà installée la gardent : il n'y a pas de retour en arrière automatique. Il faut publier une version corrective plus récente, en la marquant obligatoire si besoin.
+
+Prérequis côté plateforme :
+- appliquer la migration `supabase/migrations/20261013170000_desktop_releases.sql` ;
+- autoriser des fichiers d'au moins 200 Mo dans les réglages Storage du projet Supabase ;
+- définir `PUBLIC_SITE_URL`, qui sert à construire les URL de téléchargement.
+
 ## Développement
 
 ```sh
 cd desktop
 npm install          # télécharge aussi Electron (~100 Mo)
 npm start            # génère config.json depuis ../.env puis lance l'application
-npm test             # tests du cœur (coffre, base locale, session, synchronisation)
+npm test             # tests du cœur (coffre, base locale, session, synchronisation, mises à jour)
 ```
 
 `config.json` est généré depuis `../.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`). On peut aussi utiliser `MEDILINK_SUPABASE_URL`, `MEDILINK_SUPABASE_ANON_KEY` et `MEDILINK_WEB_URL` (URL de la plateforme en ligne). Seules des valeurs publiques sont embarquées.
@@ -42,7 +76,7 @@ npm test             # tests du cœur (coffre, base locale, session, synchronisa
 ## Générer l'installeur
 
 ```sh
-npm run dist:win     # dist/MediLink-Setup-1.0.0.exe (NSIS : choix du dossier, raccourcis, désinstalleur)
+npm run dist:win     # dist/MediLink-Setup-1.0.0.exe + .blockmap (NSIS : choix du dossier, raccourcis, désinstalleur)
 npm run dist:mac     # à lancer sur macOS
 npm run dist:linux   # AppImage
 ```
@@ -60,6 +94,8 @@ src/core/vault.js    coffre chiffré (scrypt + AES-256-GCM)
 src/core/store.js    base locale PGlite (records chiffrés, outbox, état de sync)
 src/core/session.js  activation vérifiée, déverrouillage hors ligne, révocation
 src/core/sync.js     jeux de données par rôle, téléchargement / envoi
+src/core/updater.js  mises à jour automatiques (electron-updater, canal, version obligatoire)
+scripts/release.mjs  génération + publication d'une release sur le serveur de mises à jour
 renderer/            interface locale (FR / AR, clair / sombre)
 test/                tests Node (faux Supabase en mémoire + vraie base PGlite)
 ```

@@ -25,7 +25,13 @@ const config = {
   supabaseUrl: env.MEDILINK_SUPABASE_URL ?? env.VITE_SUPABASE_URL,
   supabaseAnonKey: env.MEDILINK_SUPABASE_ANON_KEY ?? env.VITE_SUPABASE_PUBLISHABLE_KEY,
   webUrl: env.MEDILINK_WEB_URL ?? "https://project--fd34352a-1199-443d-af26-c47f8e6f18e3.lovable.app",
+  // Update channel built into this installer: "stable" (default) or "beta".
+  updateChannel: env.MEDILINK_UPDATE_CHANNEL ?? "stable",
 };
+if (!["stable", "beta"].includes(config.updateChannel)) {
+  console.error(`MEDILINK_UPDATE_CHANNEL invalide : ${config.updateChannel} (stable ou beta)`);
+  process.exit(1);
+}
 const missing = Object.entries(config).filter(([, v]) => !v).map(([k]) => k);
 if (missing.length) {
   console.error(`Configuration incomplète : ${missing.join(", ")} (voir desktop/README.md)`);

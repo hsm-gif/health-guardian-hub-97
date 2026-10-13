@@ -18,6 +18,10 @@ const T = {
     last_sync: "Dernière synchronisation", never: "jamais", verified: "Appareil vérifié le",
     lang: "العربية", confirm_forget: "Effacer toutes les données locales de ce compte sur cet ordinateur ?",
     group_data: "Mes données", synced: "Synchronisé",
+    update_ready: "La version {v} est prête. Elle s'installera au prochain démarrage.",
+    update_mandatory: "Mise à jour de sécurité {v} obligatoire : redémarrez MediLink pour l'installer.",
+    update_mandatory_dl: "Téléchargement d'une mise à jour de sécurité ({p} %)…",
+    update_restart: "Redémarrer maintenant", update_later: "Plus tard",
     tables: {
       patients: "Patients", appointments: "Rendez-vous", visits: "Consultations", prescriptions: "Ordonnances",
       medical_history: "Antécédents", teleconsultations: "Téléconsultations", invoices: "Factures",
@@ -51,6 +55,10 @@ const T = {
     last_sync: "آخر مزامنة", never: "أبداً", verified: "تم التحقق من الجهاز في",
     lang: "Français", confirm_forget: "حذف كل البيانات المحلية لهذا الحساب من هذا الحاسوب؟",
     group_data: "بياناتي", synced: "متزامن",
+    update_ready: "الإصدار {v} جاهز. سيُثبَّت عند إعادة التشغيل القادمة.",
+    update_mandatory: "تحديث أمني إلزامي {v}: أعد تشغيل ميديلينك لتثبيته.",
+    update_mandatory_dl: "جارٍ تنزيل تحديث أمني ({p} %)…",
+    update_restart: "إعادة التشغيل الآن", update_later: "لاحقاً",
     tables: {
       patients: "المرضى", appointments: "المواعيد", visits: "الاستشارات", prescriptions: "الوصفات",
       medical_history: "السوابق", teleconsultations: "الاستشارات عن بعد", invoices: "الفواتير",
@@ -90,6 +98,7 @@ function toggleLang() {
   localStorage.setItem("lang", lang);
   applyLang();
   setNetBadge(netOnline);
+  renderUpdate();
   $("#auth-error").textContent = "";
   if (!$("#app").hidden) refresh();
 }
@@ -441,6 +450,34 @@ $("#create-form").addEventListener("submit", async (e) => {
   await refresh();
 });
 $("#create-cancel").addEventListener("click", () => $("#create-dialog").close());
+
+// ------------------------------------------------------------------ updates
+let update = null;
+let updateDismissed = false;
+function renderUpdate(u = update) {
+  update = u;
+  const ready = u?.state === "ready";
+  const mandatory = Boolean(u?.mandatory);
+  const visible = (ready && (mandatory || !updateDismissed)) || (mandatory && u?.state === "downloading");
+  show("#update-banner", visible);
+  if (!visible) return;
+  const fill = (k) => t(k).replace("{v}", u.version ?? "").replace("{p}", String(u.percent ?? 0));
+  $("#update-text").textContent = ready ? fill(mandatory ? "update_mandatory" : "update_ready") : fill("update_mandatory_dl");
+  $("#update-notes").textContent = (lang === "ar" ? u.notes?.ar : "") || u.notes?.fr || "";
+  show("#update-install", ready);
+  show("#update-later", ready && !mandatory);
+}
+$("#update-install").addEventListener("click", async () => {
+  $("#update-install").disabled = true;
+  const res = await api.installUpdate();
+  if (!res.ok) $("#update-install").disabled = false;
+});
+$("#update-later").addEventListener("click", () => {
+  updateDismissed = true;
+  renderUpdate();
+});
+api.on("update:status", renderUpdate);
+api.updateStatus().then((res) => res.ok && renderUpdate(res.data));
 
 // ------------------------------------------------------------------ wiring
 $("#search").addEventListener("input", renderTable);

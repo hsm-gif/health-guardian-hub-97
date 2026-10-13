@@ -8450,6 +8450,63 @@ export type Database = {
         }
         Relationships: []
       }
+      desktop_releases: {
+        Row: {
+          blockmap_path: string | null
+          created_at: string
+          created_by: string | null
+          file_name: string
+          id: string
+          min_version: string | null
+          platform: string
+          published_at: string | null
+          release_notes_ar: string | null
+          release_notes_fr: string | null
+          rollout_percent: number
+          sha512: string
+          size: number
+          status: string
+          storage_path: string
+          version: string
+        }
+        Insert: {
+          blockmap_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          file_name: string
+          id?: string
+          min_version?: string | null
+          platform: string
+          published_at?: string | null
+          release_notes_ar?: string | null
+          release_notes_fr?: string | null
+          rollout_percent?: number
+          sha512: string
+          size: number
+          status?: string
+          storage_path: string
+          version: string
+        }
+        Update: {
+          blockmap_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          file_name?: string
+          id?: string
+          min_version?: string | null
+          platform?: string
+          published_at?: string | null
+          release_notes_ar?: string | null
+          release_notes_fr?: string | null
+          rollout_percent?: number
+          sha512?: string
+          size?: number
+          status?: string
+          storage_path?: string
+          version?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       doctor_review_stats: {

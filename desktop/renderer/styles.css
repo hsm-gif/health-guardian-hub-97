@@ -113,3 +113,13 @@ dialog { border: 1px solid var(--border); border-radius: 16px; background: var(-
 dialog::backdrop { background: rgb(0 0 0 / .35); }
 dialog h2 { margin-top: 0; font-size: 18px; }
 .row-end { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+/* Update notice: overlays the bottom edge so the workspace layout is unchanged. */
+.update-banner {
+  position: fixed; inset-inline: 16px; bottom: 16px; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 16px; border-radius: var(--radius);
+  background: var(--card); border: 1px solid var(--primary);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+.update-banner .row-end { margin-top: 0; flex-shrink: 0; }

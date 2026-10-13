@@ -9,12 +9,14 @@ const { createClient } = require("@supabase/supabase-js");
 const { LocalStore } = require("./core/store");
 const { DesktopSession } = require("./core/session");
 const { pull, push, datasetsFor, writableTables } = require("./core/sync");
+const { DesktopUpdater } = require("./core/updater");
 const config = require("../config.json");
 
 const IDLE_LOCK_MS = 15 * 60 * 1000;
 
 let store;
 let session;
+let updater;
 let mainWindow;
 let idleTimer;
 
@@ -176,6 +178,15 @@ function registerIpc() {
   });
 
   handle("sync:now", syncNow);
+
+  handle("update:status", async () => updater?.status ?? { state: "disabled", currentVersion: app.getVersion() });
+  handle("update:check", async () => updater?.check());
+  handle("update:install", async () => {
+    if (updater?.status.state !== "ready") throw Object.assign(new Error("NO_UPDATE_READY"), { code: "NO_UPDATE_READY" });
+    // Close the local database cleanly before the installer replaces the app.
+    await store.close();
+    updater.install();
+  });
   handle("app:openOnline", async ({ pathname }) => openOnlinePlatform(pathname));
 }
 
@@ -190,6 +201,19 @@ app.whenReady().then(async () => {
   });
   registerIpc();
   createWindow();
+
+  // Packaged builds only: a development run has no installer to update.
+  if (app.isPackaged) {
+    const { autoUpdater } = require("electron-updater");
+    updater = new DesktopUpdater({
+      autoUpdater,
+      currentVersion: app.getVersion(),
+      webUrl: config.webUrl,
+      channel: config.updateChannel,
+      onStatus: (status) => mainWindow?.webContents.send("update:status", status),
+    });
+    updater.start();
+  }
 
   // Background sync every 5 minutes while unlocked and online.
   setInterval(() => {
