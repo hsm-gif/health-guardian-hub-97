@@ -1,6 +1,7 @@
 # MediLink — Analyse produit, marché algérien et feuille de route
 
 > Version 1.0 — 13 octobre 2026
+> **Suite** : [PLAN-V2.md](PLAN-V2.md) — reste à faire, messagerie @medilink.dz, design andalou-moderne, mises à jour desktop et tutoriels.
 > Périmètre : application web MediLink (TanStack Start + Supabase), positionnée comme **super-app santé** : soins, gestion de cabinet et clinique, laboratoire, commerce médical, communauté.
 > Sources : analyse du code de ce dépôt (151 routes, 94 migrations, environ 190 tables). Les éléments de marché marqués *(à valider)* doivent être confirmés par une étude terrain ou juridique avant d'engager des développements.
 
