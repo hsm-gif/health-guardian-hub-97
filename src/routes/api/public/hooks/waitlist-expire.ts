@@ -1,11 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { checkCronAuth } from "@/lib/cron-auth.server";
 
 // Expire waitlist offers whose 30-min window passed without acceptance.
 export const Route = createFileRoute("/api/public/hooks/waitlist-expire")({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }) => {
+        const denied = checkCronAuth(request);
+        if (denied) return denied;
         const now = new Date().toISOString();
 
         // Expire offers
@@ -21,9 +24,7 @@ export const Route = createFileRoute("/api/public/hooks/waitlist-expire")({
           });
 
         // For each entry whose offer expired and no other live offer exists, put back to 'waiting'
-        const entryIds = Array.from(
-          new Set((expiredOffers ?? []).map((o) => o.waitlist_entry_id)),
-        );
+        const entryIds = Array.from(new Set((expiredOffers ?? []).map((o) => o.waitlist_entry_id)));
         let restored = 0;
         for (const eid of entryIds) {
           const { data: stillLive } = await supabaseAdmin

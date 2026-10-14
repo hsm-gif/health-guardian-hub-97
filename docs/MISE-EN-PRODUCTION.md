@@ -26,6 +26,8 @@
 | 5 | `20261013160000_public_plans_read.sql` | Lecture des plans par les visiteurs (page `/pricing`) | `/pricing` affiche les plans sans être connecté |
 | 6 | `20261013170000_desktop_releases.sql` | Table `desktop_releases`, bucket privé `desktop-releases` | Page `/admin/desktop-releases` sans erreur |
 | 7 | `20261014100000_help_center.sql` | Centre d'aide : tables `help_articles` (11 guides en français et en arabe) et `help_tour_progress` | `/aide` liste les guides ; `/admin/aide` sans erreur |
+| 8 | `20261014180000_subscription_card_payments.sql` | Colonne `subscription_payment_id` sur `payment_transactions` (abonnement payé par carte) | Paiement d'un plan par carte depuis `/billing` en mode test |
+| 9 | `20261014190000_cron_hook_secret.sql` | Fonction `cron_hook_headers()` ; les deux tâches HTTP de pg_cron envoient le secret de Vault | `select command from cron.job;` contient `cron_hook_headers()` |
 
 `pg_cron` doit être disponible sur le projet Supabase : c'est le cas par défaut sur Supabase hébergé.
 
@@ -40,6 +42,7 @@
 | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Oui (téléconsultation) | Déjà en place |
 | `PUBLIC_APP_URL` | Non | Ancienne variable, remplacée par `PUBLIC_SITE_URL` |
 | `GOOGLE_CALENDAR_CLIENT_ID`, `MS_GRAPH_CLIENT_ID` | Non | Synchronisation des agendas |
+| `CRON_SECRET` | **Oui** | Secret partagé des endpoints cron (`/api/public/hooks/*`). Créer la même valeur dans Supabase Vault : `select vault.create_secret('<valeur>', 'cron_secret');`. Tant que la variable est absente, ces endpoints restent ouverts à tous (un avertissement est journalisé). Ordre conseillé : secret dans Vault, puis variable sur le serveur. Toute autre tâche pg_cron qui appelle ces endpoints (rappels de téléconsultation, expirations, inventaire), si elle a été créée dans le tableau de bord, doit passer `headers := public.cron_hook_headers()`. |
 | `SMS_PROVIDER` | Non | Passerelle SMS. Par défaut `log` : les SMS (rappels, PIN des résultats labo, campagnes des cliniques) sont seulement journalisés dans `sms_messages`, avec le statut `simulated`. Une passerelle réelle sera ajoutée dans `src/lib/sms/provider.ts` une fois le contrat signé. |
 
 ## 4. Réglages Supabase

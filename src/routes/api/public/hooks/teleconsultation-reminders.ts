@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getSmsProvider } from "@/lib/sms/provider";
 import { sendSms } from "@/lib/sms/send";
+import { checkCronAuth } from "@/lib/cron-auth.server";
 
 async function notify(userId: string, title: string, body: string, link: string) {
   await supabaseAdmin.from("notifications").insert({
@@ -56,6 +57,8 @@ export const Route = createFileRoute("/api/public/hooks/teleconsultation-reminde
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const denied = checkCronAuth(request);
+        if (denied) return denied;
         const origin = new URL(request.url).origin;
         const now = Date.now();
         const in24hStart = new Date(now + 23 * 60 * 60 * 1000).toISOString();

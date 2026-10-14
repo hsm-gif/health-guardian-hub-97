@@ -60,6 +60,20 @@ check("chargily: amount in DZD, currency dzd, method cib",
   sentBody.amount === 2500 && sentBody.currency === "dzd" && sentBody.payment_method === "cib");
 check("chargily: returns checkout_url", co.checkout_url.endsWith("/pay"));
 
+// Cron endpoints: shared secret (CRON_SECRET), header or Bearer token.
+const { checkCronAuth } = await loadTs("src/lib/cron-auth.server.ts");
+const hook = (headers) => new Request("https://x.dz/api/public/hooks/sms-reminders", { method: "POST", headers });
+check("cron: right secret in x-cron-secret accepted", checkCronAuth(hook({ "x-cron-secret": "s3cret" }), "s3cret") === null);
+check("cron: right secret as Bearer accepted", checkCronAuth(hook({ authorization: "Bearer s3cret" }), "s3cret") === null);
+check("cron: wrong or missing secret -> 401",
+  checkCronAuth(hook({ "x-cron-secret": "nope" }), "s3cret")?.status === 401 &&
+  checkCronAuth(hook({}), "s3cret")?.status === 401);
+check("cron: public anon apikey no longer enough", checkCronAuth(hook({ apikey: "eyJ.anon" }), "s3cret")?.status === 401);
+const warn = console.warn;
+console.warn = () => {};
+check("cron: transition mode (no CRON_SECRET) still accepts", checkCronAuth(hook({}), undefined) === null);
+console.warn = warn;
+
 // Self-service subscriptions (É4): the Chargily webhook settles the plan payment.
 const billing = await loadTs("src/lib/subscription-billing.ts");
 const DAY = 86_400_000;

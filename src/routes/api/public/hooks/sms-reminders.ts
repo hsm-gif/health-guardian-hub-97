@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getSmsProvider } from "@/lib/sms/provider";
 import { dispatchQueuedSms, sendSms } from "@/lib/sms/send";
+import { checkCronAuth } from "@/lib/cron-auth.server";
 
 // Cron-triggered (every 5 min): sends appointment reminders whose scheduled_at
 // <= now(), then the SMS queued by clinics (campaigns, lab result PINs). Goes
@@ -9,7 +10,9 @@ import { dispatchQueuedSms, sendSms } from "@/lib/sms/send";
 export const Route = createFileRoute("/api/public/hooks/sms-reminders")({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }) => {
+        const denied = checkCronAuth(request);
+        if (denied) return denied;
         const provider = getSmsProvider();
         const { data: due, error } = await supabaseAdmin
           .from("appointment_reminders")

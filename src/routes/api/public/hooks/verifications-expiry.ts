@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { checkCronAuth } from "@/lib/cron-auth.server";
 
 // Daily cron — notifies users whose verifications/CPS expire within 30 days
 // and marks already-expired records.
@@ -8,8 +9,8 @@ export const Route = createFileRoute("/api/public/hooks/verifications-expiry")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const authHeader = request.headers.get("apikey") ?? request.headers.get("authorization");
-        if (!authHeader) return new Response("Unauthorized", { status: 401 });
+        const denied = checkCronAuth(request);
+        if (denied) return denied;
 
         const now = new Date();
         const in30 = new Date(now.getTime() + 30 * 86400_000).toISOString();
