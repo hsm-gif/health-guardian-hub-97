@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Crown, Stethoscope } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 type Row = {
   id: string;
@@ -20,6 +21,7 @@ type Row = {
 };
 
 export function ClinicAffiliatedDoctors({ clinicId }: { clinicId: string }) {
+  const { t } = useI18n();
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -56,7 +58,7 @@ export function ClinicAffiliatedDoctors({ clinicId }: { clinicId: string }) {
     <Card>
       <CardContent className="p-6">
         <h2 className="mb-4 flex items-center gap-2 font-semibold">
-          <Stethoscope className="h-4 w-4" /> Médecins conventionnés
+          <Stethoscope className="h-4 w-4" /> {t("aff_doctors")}
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2">
           {rows.map((r) => {
@@ -81,7 +83,7 @@ export function ClinicAffiliatedDoctors({ clinicId }: { clinicId: string }) {
                     </div>
                     {spec && <p className="truncate text-xs text-muted-foreground">{spec}</p>}
                   </div>
-                  {r.is_owner && <Badge variant="secondary" className="text-[10px]">Propriétaire</Badge>}
+                  {r.is_owner && <Badge variant="secondary" className="text-[10px]">{t("cm_role_super_admin")}</Badge>}
                 </Link>
               </li>
             );

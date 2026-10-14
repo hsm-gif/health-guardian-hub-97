@@ -8,16 +8,18 @@ import {
   openOrCreateClinicConversation,
 } from "@/lib/messaging";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 
 type Props =
   | { target: "user"; userId: string; label?: string; variant?: "default" | "outline" | "secondary"; size?: "default" | "sm" }
   | { target: "clinic"; clinicId: string; label?: string; variant?: "default" | "outline" | "secondary"; size?: "default" | "sm" };
 
 export function MessageUserButton(props: Props) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const label = props.label || "Envoyer un message";
+  const label = props.label || t("pub_message");
 
   const handle = async () => {
     if (!user) {
@@ -32,13 +34,13 @@ export function MessageUserButton(props: Props) {
           : await openOrCreateClinicConversation(props.clinicId);
       navigate({ to: "/messages", search: { c: convId } });
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : "Erreur";
+      const msg = e instanceof Error ? e.message : t("error");
       if (msg === "recipient_blocks_messages") {
-        toast.error("Ce destinataire n'accepte pas les messages.");
+        toast.error(t("msg_refuses"));
       } else if (msg === "cannot_message_self") {
-        toast.error("Vous ne pouvez pas vous envoyer un message.");
+        toast.error(t("msg_self"));
       } else {
-        toast.error("Impossible d'ouvrir la conversation");
+        toast.error(t("msg_open_failed"));
       }
     } finally {
       setLoading(false);

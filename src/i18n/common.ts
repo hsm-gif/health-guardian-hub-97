@@ -80,6 +80,9 @@ export const common: DictModule = {
     common_analyse: "Analyser",
     common_revoke: "Révoquer",
     common_start_action: "Démarrer",
+    common_choose_ellipsis: "Choisir...",
+    common_search_ellipsis: "Rechercher...",
+    verified_identity: "Identité vérifiée",
   },
   ar: {
     common_confirm: "تأكيد",
@@ -159,6 +162,9 @@ export const common: DictModule = {
     common_analyse: "تحليل",
     common_revoke: "إلغاء",
     common_start_action: "بدء",
+    common_choose_ellipsis: "اختر...",
+    common_search_ellipsis: "بحث...",
+    verified_identity: "هوية موثّقة",
   },
   en: {
     common_confirm: "Confirm",
@@ -238,5 +244,8 @@ export const common: DictModule = {
     common_analyse: "Analyse",
     common_revoke: "Revoke",
     common_start_action: "Start",
+    common_choose_ellipsis: "Choose...",
+    common_search_ellipsis: "Search...",
+    verified_identity: "Verified identity",
   },
 };

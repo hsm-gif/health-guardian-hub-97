@@ -8,8 +8,10 @@ import {
   CartesianGrid,
   Cell,
 } from "recharts";
+import { useI18n } from "@/lib/i18n";
 
 export function TreatmentFailureChart({ rows }: { rows: any[] }) {
+  const { t } = useI18n();
   const data = (rows ?? []).slice(0, 8).map((r) => ({
     name: r.disease_name,
     failure: Number(r.failure_pct ?? 0),
@@ -20,7 +22,7 @@ export function TreatmentFailureChart({ rows }: { rows: any[] }) {
   if (data.length === 0) {
     return (
       <div className="flex h-[280px] items-center justify-center text-sm text-muted-foreground">
-        Pas assez de données pour calculer les rechutes.
+        {t("epi_not_enough_data")}
       </div>
     );
   }

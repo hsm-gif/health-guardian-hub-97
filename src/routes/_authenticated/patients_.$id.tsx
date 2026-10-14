@@ -159,9 +159,9 @@ function PatientDetail() {
         <TabsList className="grid w-full grid-cols-7" data-tour="patient-tabs">
           <TabsTrigger value="visits">{t("visits")}</TabsTrigger>
           <TabsTrigger value="prescriptions">{t("prescriptions")}</TabsTrigger>
-          <TabsTrigger value="coding">Codage</TabsTrigger>
-          <TabsTrigger value="imaging">Imagerie</TabsTrigger>
-          <TabsTrigger value="scribe">Scribe IA</TabsTrigger>
+          <TabsTrigger value="coding">{t("record_coding")}</TabsTrigger>
+          <TabsTrigger value="imaging">{t("rooms_type_imaging")}</TabsTrigger>
+          <TabsTrigger value="scribe">{t("record_scribe")}</TabsTrigger>
           <TabsTrigger value="history">{t("history")}</TabsTrigger>
           <TabsTrigger value="files">{t("files")}</TabsTrigger>
         </TabsList>
@@ -200,6 +200,7 @@ function PatientDetail() {
 }
 
 function ExportFhirButton({ patientId }: { patientId: string }) {
+  const { t } = useI18n();
   const exportFn = useServerFn(exportPatientFhir);
   const [loading, setLoading] = useState(false);
   const handle = async () => {
@@ -215,16 +216,16 @@ function ExportFhirButton({ patientId }: { patientId: string }) {
       a.download = `patient-${patientId}.fhir.json`;
       a.click();
       URL.revokeObjectURL(url);
-      toast.success("Bundle FHIR téléchargé");
+      toast.success(t("fhir_downloaded"));
     } catch (e: any) {
-      toast.error(e.message ?? "Erreur");
+      toast.error(e.message ?? t("error"));
     } finally {
       setLoading(false);
     }
   };
   return (
     <Button size="sm" variant="outline" onClick={handle} disabled={loading}>
-      <FileJson className="h-4 w-4" /> Exporter FHIR
+      <FileJson className="h-4 w-4" /> {t("fhir_export")}
     </Button>
   );
 }

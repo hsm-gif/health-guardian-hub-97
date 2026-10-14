@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, fmt } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader2, Shield, ShieldCheck, ShieldOff, KeyRound, Trash2 } from "lucide-react";
 import { CpsCardSection } from "@/components/CpsCardSection";
 import { DevicesCard } from "@/components/DevicesCard";
+import { formatDate } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/security")({
   component: SecurityPage,
@@ -27,7 +28,7 @@ type Factor = {
 };
 
 function SecurityPage() {
-  const { dir } = useI18n();
+  const { t, lang, dir } = useI18n();
   const [loading, setLoading] = useState(true);
   const [factors, setFactors] = useState<Factor[]>([]);
   const [enrolling, setEnrolling] = useState(false);
@@ -95,7 +96,7 @@ function SecurityPage() {
       toast.error(error.message);
       return;
     }
-    toast.success("MFA activée");
+    toast.success(t("sec_mfa_on"));
     setEnrolling(false);
     setQrDataUrl(null);
     setSecret(null);
@@ -118,12 +119,12 @@ function SecurityPage() {
   };
 
   const removeFactor = async (id: string) => {
-    if (!confirm("Désactiver ce facteur MFA ?")) return;
+    if (!confirm(t("sec_confirm_remove"))) return;
     const { error } = await supabase.auth.mfa.unenroll({ factorId: id });
     if (error) {
       toast.error(error.message);
     } else {
-      toast.success("Facteur supprimé");
+      toast.success(t("sec_factor_removed"));
       await loadFactors();
     }
   };
@@ -136,14 +137,14 @@ function SecurityPage() {
         <div>
           <h1 className="text-3xl font-bold flex items-center gap-2">
             <Shield className="h-7 w-7 text-primary" />
-            Sécurité du compte
+            {t("sec_title")}
           </h1>
           <p className="text-muted-foreground mt-1">
             Authentification à deux facteurs (TOTP) et journal d'activité.
           </p>
         </div>
         <Button variant="outline" asChild>
-          <Link to="/profile">Retour au profil</Link>
+          <Link to="/profile">{t("bill_back_profile")}</Link>
         </Button>
       </div>
 
@@ -158,23 +159,21 @@ function SecurityPage() {
             Authentification à deux facteurs (TOTP)
           </CardTitle>
           <CardDescription>
-            Utilisez une application comme Google Authenticator, Authy ou 1Password pour
-            générer des codes à 6 chiffres à chaque connexion.
+            {t("sec_app_hint")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {loading ? (
             <div className="flex items-center gap-2 text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("state_loading")}
             </div>
           ) : (
             <>
               {factors.length === 0 && !enrolling && (
                 <Alert variant="destructive">
-                  <AlertTitle>MFA obligatoire pour les professionnels</AlertTitle>
+                  <AlertTitle>{t("sec_required_title")}</AlertTitle>
                   <AlertDescription>
-                    L'authentification à deux facteurs est requise pour accéder à la
-                    plateforme. Activez un facteur TOTP ci-dessous pour continuer.
+                    {t("sec_required_desc")}
                   </AlertDescription>
                 </Alert>
               )}
@@ -193,11 +192,11 @@ function SecurityPage() {
                             {f.friendly_name || f.factor_type.toUpperCase()}
                           </div>
                           <div className="text-xs text-muted-foreground">
-                            Créé le {new Date(f.created_at).toLocaleDateString("fr-FR")}
+                            {fmt(t("sec_created_on"), { date: formatDate(f.created_at, lang) })}
                           </div>
                         </div>
                         <Badge variant={f.status === "verified" ? "default" : "secondary"}>
-                          {f.status === "verified" ? "Actif" : "En attente"}
+                          {f.status === "verified" ? t("active") : t("status_pending")}
                         </Badge>
                       </div>
                       <Button
@@ -215,17 +214,17 @@ function SecurityPage() {
 
               {!enrolling ? (
                 <Button onClick={startEnroll}>
-                  <Shield className="h-4 w-4 mr-2" />
-                  Ajouter un nouveau facteur TOTP
+                  <Shield className="h-4 w-4 me-2" />
+                  {t("sec_add_factor")}
                 </Button>
               ) : (
                 <div className="space-y-4 rounded-lg border p-4 bg-muted/30">
                   <div>
-                    <h3 className="font-semibold mb-2">Étape 1 — Scannez le QR code</h3>
+                    <h3 className="font-semibold mb-2">{t("sec_step1")}</h3>
                     {qrDataUrl ? (
                       <img
                         src={qrDataUrl}
-                        alt="QR Code MFA"
+                        alt={t("sec_qr_alt")}
                         className="border rounded bg-white p-2"
                       />
                     ) : (
@@ -239,7 +238,7 @@ function SecurityPage() {
                   </div>
                   <div>
                     <h3 className="font-semibold mb-2">
-                      Étape 2 — Saisissez le code à 6 chiffres
+                      {t("sec_step2")}
                     </h3>
                     <div className="flex gap-2">
                       <Input
@@ -251,11 +250,11 @@ function SecurityPage() {
                         className="font-mono tracking-widest text-center text-lg max-w-[160px]"
                       />
                       <Button onClick={verifyEnroll} disabled={code.length !== 6 || verifying}>
-                        {verifying && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                        Vérifier & activer
+                        {verifying && <Loader2 className="h-4 w-4 me-2 animate-spin" />}
+                        {t("sec_verify_activate")}
                       </Button>
                       <Button variant="ghost" onClick={cancelEnroll}>
-                        Annuler
+                        {t("cancel")}
                       </Button>
                     </div>
                   </div>
@@ -272,7 +271,7 @@ function SecurityPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Journal d'activité</CardTitle>
+          <CardTitle>{t("sec_activity")}</CardTitle>
           <CardDescription>
             Consultez les actions sensibles effectuées sur votre compte (prescriptions,
             patients, paiements, rôles).
@@ -280,7 +279,7 @@ function SecurityPage() {
         </CardHeader>
         <CardContent>
           <Button asChild variant="outline">
-            <Link to="/audit-log">Ouvrir le journal d'audit</Link>
+            <Link to="/audit-log">{t("sec_open_audit")}</Link>
           </Button>
         </CardContent>
       </Card>

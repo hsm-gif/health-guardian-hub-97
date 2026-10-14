@@ -3,8 +3,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { listGiftCatalog, sendLiveGift } from "@/lib/live.functions";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n";
 
 export function GiftPicker({ streamId }: { streamId: string }) {
+  const { t } = useI18n();
   const fetchGifts = useServerFn(listGiftCatalog);
   const send = useMutation({ mutationFn: useServerFn(sendLiveGift) });
   const qc = useQueryClient();
@@ -15,7 +17,7 @@ export function GiftPicker({ streamId }: { streamId: string }) {
       await send.mutateAsync({ data: { stream_id: streamId, gift_code: code, qty: 1 } });
       qc.invalidateQueries({ queryKey: ["my-coins"] });
     } catch (e: any) {
-      toast.error(e.message ?? "Solde insuffisant");
+      toast.error(e.message ?? t("gift_low_balance"));
     }
   };
 

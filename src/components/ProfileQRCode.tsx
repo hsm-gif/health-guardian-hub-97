@@ -3,6 +3,7 @@ import QRCode from "qrcode";
 import jsPDF from "jspdf";
 import { Button } from "@/components/ui/button";
 import { Download, QrCode } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 interface Props {
   url: string;
@@ -16,6 +17,7 @@ interface Props {
  * The PDF contains the QR + visible identity, sized like a business card (85×55 mm).
  */
 export function ProfileQRCode({ url, name, subtitle, size = 160 }: Props) {
+  const { t } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [dataUrl, setDataUrl] = useState<string | null>(null);
 
@@ -53,7 +55,7 @@ export function ProfileQRCode({ url, name, subtitle, size = 160 }: Props) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-lg border bg-card p-4">
       <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-        <QrCode className="h-4 w-4" /> Carte de visite
+        <QrCode className="h-4 w-4" /> {t("qr_business_card")}
       </div>
       <canvas ref={canvasRef} className="rounded" />
       <Button
@@ -62,7 +64,7 @@ export function ProfileQRCode({ url, name, subtitle, size = 160 }: Props) {
         onClick={downloadPdf}
         disabled={!dataUrl}
       >
-        <Download className="mr-2 h-4 w-4" /> Télécharger PDF
+        <Download className="me-2 h-4 w-4" /> {t("download_pdf")}
       </Button>
     </div>
   );

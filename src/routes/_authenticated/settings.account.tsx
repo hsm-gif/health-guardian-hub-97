@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useAuth } from "@/lib/auth";
-import { useI18n, LANGS } from "@/lib/i18n";
+import { useI18n, LANGS, fmt } from "@/lib/i18n";
 import { requestAccountDeletion } from "@/lib/patient-account.functions";
 
 export const Route = createFileRoute("/_authenticated/settings/account")({
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/_authenticated/settings/account")({
 
 function SettingsAccountPage() {
   const { signOut } = useAuth();
-  const { lang, setLang } = useI18n();
+  const { t, lang, setLang } = useI18n();
   const navigate = useNavigate();
   const deleteFn = useServerFn(requestAccountDeletion);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -51,15 +51,15 @@ function SettingsAccountPage() {
   };
 
   const handleDelete = async () => {
-    if (confirmText !== "SUPPRIMER") return;
+    if (confirmText.trim() !== t("settings_delete_word")) return;
     setSubmitting(true);
     try {
       await deleteFn({ data: { confirm: "SUPPRIMER" } });
-      toast.success("Compte supprimé. Vous allez être déconnecté.");
+      toast.success(t("settings_deleted"));
       await signOut();
       navigate({ to: "/" });
     } catch (e: any) {
-      toast.error(e?.message ?? "Échec de la suppression");
+      toast.error(e?.message ?? t("settings_delete_failed"));
     } finally {
       setSubmitting(false);
     }
@@ -69,19 +69,19 @@ function SettingsAccountPage() {
     <div className="container mx-auto max-w-2xl p-4 space-y-4">
       <div className="flex items-center gap-2">
         <Button asChild variant="ghost" size="icon"><Link to="/patient"><ChevronLeft className="h-5 w-5" /></Link></Button>
-        <h1 className="text-xl font-semibold">Paramètres</h1>
+        <h1 className="text-xl font-semibold">{t("settings")}</h1>
       </div>
 
       <Card className="p-4 space-y-3">
         <div className="flex items-center gap-3">
           <Globe className="h-5 w-5 text-primary" />
-          <Label className="flex-1">Langue</Label>
+          <Label className="flex-1">{t("language")}</Label>
           <Select value={lang} onValueChange={(v) => setLang(v as any)}>
             <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
             <SelectContent>
               {LANGS.map((l) => (
                 <SelectItem key={l.code} value={l.code}>
-                  <span className="mr-1">{l.flag}</span>{l.label}
+                  <span className="me-1">{l.flag}</span>{l.label}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -95,7 +95,7 @@ function SettingsAccountPage() {
           className="flex items-center gap-3 p-4 hover:bg-accent rounded-md"
         >
           <KeyRound className="h-5 w-5 text-primary" />
-          <span className="flex-1">Changer le mot de passe</span>
+          <span className="flex-1">{t("change_password_now")}</span>
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
         </Link>
       </Card>
@@ -106,7 +106,7 @@ function SettingsAccountPage() {
           className="flex w-full items-center gap-3 p-4 hover:bg-accent rounded-md text-start"
         >
           <LogOut className="h-5 w-5 text-primary" />
-          <span className="flex-1">Se déconnecter</span>
+          <span className="flex-1">{t("logout")}</span>
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
         </button>
       </Card>
@@ -117,7 +117,7 @@ function SettingsAccountPage() {
           className="flex w-full items-center gap-3 p-4 hover:bg-destructive/10 rounded-md text-start"
         >
           <Trash2 className="h-5 w-5 text-destructive" />
-          <span className="flex-1 text-destructive">Supprimer mon compte</span>
+          <span className="flex-1 text-destructive">{t("settings_delete_account")}</span>
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
         </button>
       </Card>
@@ -125,26 +125,26 @@ function SettingsAccountPage() {
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Supprimer mon compte ?</DialogTitle>
+            <DialogTitle>{t("settings_delete_confirm_title")}</DialogTitle>
             <DialogDescription>
-              Cette action désactivera votre compte. Vous disposez de 30 jours pour la
-              révoquer en contactant le support. Tapez <strong>SUPPRIMER</strong> pour confirmer.
+              {fmt(t("settings_delete_desc"), { word: t("settings_delete_word") })}
+              
             </DialogDescription>
           </DialogHeader>
           <Input
             value={confirmText}
             onChange={(e) => setConfirmText(e.target.value)}
-            placeholder="SUPPRIMER"
+            placeholder={t("settings_delete_word")}
             autoFocus
           />
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setConfirmOpen(false)}>Annuler</Button>
+            <Button variant="ghost" onClick={() => setConfirmOpen(false)}>{t("cancel")}</Button>
             <Button
               variant="destructive"
               onClick={handleDelete}
-              disabled={confirmText !== "SUPPRIMER" || submitting}
+              disabled={confirmText.trim() !== t("settings_delete_word") || submitting}
             >
-              Supprimer
+              {t("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>

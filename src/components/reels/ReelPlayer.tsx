@@ -5,6 +5,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { likeVideo, recordVideoView } from "@/lib/reels.functions";
 import { useAuth } from "@/lib/auth";
+import { useI18n, fmt } from "@/lib/i18n";
+import { codeLabel } from "@/lib/status-labels";
 
 export type ReelItem = {
   id: string;
@@ -34,6 +36,7 @@ export function ReelPlayer({
   onToggleMute: () => void;
   onOpenComments: (id: string) => void;
 }) {
+  const { t } = useI18n();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [liked, setLiked] = useState(false);
   const [localLikes, setLocalLikes] = useState(item.likes_count);
@@ -71,7 +74,7 @@ export function ReelPlayer({
   const onShare = async () => {
     const url = `${window.location.origin}/reels?v=${item.id}`;
     try {
-      if (navigator.share) await navigator.share({ url, title: item.caption ?? "Reel" });
+      if (navigator.share) await navigator.share({ url, title: item.caption ?? t("reel_default_title") });
       else await navigator.clipboard.writeText(url);
     } catch {
       /* ignore */
@@ -110,7 +113,7 @@ export function ReelPlayer({
             setShowPlay(false);
           }}
           className="absolute inset-0 flex items-center justify-center bg-black/30"
-          aria-label="Lire"
+          aria-label={t("reel_play")}
         >
           <Play className="h-16 w-16 text-white/90" />
         </button>
@@ -119,7 +122,7 @@ export function ReelPlayer({
       <button
         onClick={onToggleMute}
         className="absolute right-3 top-3 rounded-full bg-black/50 p-2 text-white"
-        aria-label={muted ? "Activer le son" : "Couper le son"}
+        aria-label={muted ? t("reel_unmute") : t("reel_mute")}
       >
         {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
       </button>
@@ -135,7 +138,7 @@ export function ReelPlayer({
           </Link>
           {item.caption && <p className="mt-1 text-sm opacity-95">{item.caption}</p>}
           <p className="mt-1 text-xs opacity-70">
-            {item.views_count} vues · {item.source_type === "live_replay" ? "Replay live" : item.category}
+            {fmt(t("reel_views"), { n: item.views_count })} · {item.source_type === "live_replay" ? t("reel_live_replay") : codeLabel(t, "cat_", item.category)}
           </p>
         </div>
         <div className="flex flex-col items-center gap-4 pb-1">
@@ -149,7 +152,7 @@ export function ReelPlayer({
           </button>
           <button onClick={onShare} className="flex flex-col items-center">
             <Share2 className="h-7 w-7" />
-            <span className="text-xs">Partager</span>
+            <span className="text-xs">{t("share_label")}</span>
           </button>
         </div>
       </div>

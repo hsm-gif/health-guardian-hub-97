@@ -17,6 +17,7 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
+import { useI18n, fmt } from "@/lib/i18n";
 
 export type SmartOption = {
   value: string;
@@ -28,11 +29,11 @@ export function SmartCombobox({
   value,
   onChange,
   options,
-  placeholder = "Choisir...",
-  searchPlaceholder = "Rechercher...",
+  placeholder: placeholderProp,
+  searchPlaceholder: searchPlaceholderProp,
   allowFreeText = true,
   onCreate,
-  createLabel = "Ajouter",
+  createLabel: createLabelProp,
   loading,
   disabled,
   className,
@@ -49,6 +50,10 @@ export function SmartCombobox({
   disabled?: boolean;
   className?: string;
 }) {
+  const { t } = useI18n();
+  const placeholder = placeholderProp ?? t("common_choose_ellipsis");
+  const searchPlaceholder = searchPlaceholderProp ?? t("common_search_ellipsis");
+  const createLabel = createLabelProp ?? t("common_add");
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState(false);
@@ -109,7 +114,7 @@ export function SmartCombobox({
       setOpen(false);
       setSearch("");
     } catch (e: any) {
-      toast.error(e?.message || "Impossible d'ajouter cet élément.");
+      toast.error(e?.message || t("combo_add_failed"));
     } finally {
       setCreating(false);
     }
@@ -119,7 +124,7 @@ export function SmartCombobox({
     const v = search.trim();
     if (!v) return;
     if (duplicateOption) {
-      toast.error(`« ${v} » existe déjà. Sélection automatique.`);
+      toast.error(fmt(t("combo_exists"), { value: v }));
       select(duplicateOption.value);
       return;
     }
@@ -147,7 +152,7 @@ export function SmartCombobox({
           )}
         >
           <span className="truncate">{display}</span>
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -163,7 +168,7 @@ export function SmartCombobox({
           <CommandList>
             <CommandEmpty>
               <div className="px-2 py-3 text-sm text-muted-foreground">
-                {loading ? "Chargement..." : "Aucun résultat."}
+                {loading ? t("loading") : t("combo_no_results")}
               </div>
             </CommandEmpty>
             {filtered.length > 0 && (
@@ -176,7 +181,7 @@ export function SmartCombobox({
                   >
                     <Check
                       className={cn(
-                        "mr-2 h-4 w-4",
+                        "me-2 h-4 w-4",
                         value === o.value ? "opacity-100" : "opacity-0",
                       )}
                     />
@@ -215,9 +220,9 @@ export function SmartCombobox({
                     value={`__create__${search}`}
                   >
                     {creating ? (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="me-2 h-4 w-4 animate-spin" />
                     ) : (
-                      <Plus className="mr-2 h-4 w-4" />
+                      <Plus className="me-2 h-4 w-4" />
                     )}
                     {createLabel} « {search.trim()} »
                   </CommandItem>
@@ -227,7 +232,7 @@ export function SmartCombobox({
                       onSelect={handleFreeText}
                       value={`__free__${search}`}
                     >
-                      <Plus className="mr-2 h-4 w-4" />
+                      <Plus className="me-2 h-4 w-4" />
                       Utiliser « {search.trim()} »
                     </CommandItem>
                   )

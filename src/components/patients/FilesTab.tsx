@@ -129,7 +129,7 @@ export function FilesTab({
             {uploading ? t("loading") : t("drop_files_here")}
           </p>
           <p className="text-xs text-muted-foreground mt-1">
-            JPG, PNG, PDF, DOC, XLS · max 10MB
+            {t("files_types")}
           </p>
         </div>
       </Card>

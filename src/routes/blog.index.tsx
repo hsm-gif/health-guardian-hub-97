@@ -18,6 +18,7 @@ import { BlogAdBlock } from "@/components/blog/BlogAdBlock";
 
 
 import { withPublicLayout } from "@/components/layout/PublicLayout";
+import { useI18n, fmt } from "@/lib/i18n";
 const BASE_URL = "https://health-guardian-hub-97.lovable.app";
 
 export const Route = createFileRoute("/blog/")({
@@ -66,6 +67,7 @@ function groupByCategory(
 }
 
 function BlogIndex() {
+  const { t } = useI18n();
   const fetcher = useServerFn(listPublishedPosts);
   const trendingFetcher = useServerFn(listTrendingPosts);
   const { data, isLoading } = useQuery({
@@ -107,10 +109,10 @@ function BlogIndex() {
       <header className="mb-4 flex items-end justify-between gap-4 border-b pb-4">
         <div>
           <h1 className="font-kufic text-4xl font-bold tracking-tight md:text-5xl">
-            Blog Santé
+            {t("blog_title")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Articles, conseils et innovations pour mieux soigner.
+            {t("blog_subtitle")}
           </p>
         </div>
         <p className="hidden text-xs uppercase tracking-wider text-muted-foreground md:block">
@@ -136,12 +138,12 @@ function BlogIndex() {
         <div className="py-20 text-center">
           <SlidersHorizontal className="mx-auto mb-3 h-8 w-8 text-muted-foreground/60" />
           <p className="text-muted-foreground">
-            Aucun article {activeCat ? `dans « ${activeCat} »` : "publié pour le moment"}.
+            {activeCat ? fmt(t("blog_none_in"), { cat: activeCat }) : t("blog_none")}
           </p>
           {activeCat && (
             <Button variant="outline" size="sm" className="mt-4" onClick={() => setActiveCat(null)}>
-              <X className="mr-1.5 h-3.5 w-3.5" />
-              Réinitialiser le filtre
+              <X className="me-1.5 h-3.5 w-3.5" />
+              {t("blog_reset_filter")}
             </Button>
           )}
         </div>
@@ -158,8 +160,8 @@ function BlogIndex() {
               </p>
             </div>
             <Button variant="ghost" size="sm" onClick={() => setActiveCat(null)}>
-              <X className="mr-1.5 h-3.5 w-3.5" />
-              Effacer le filtre
+              <X className="me-1.5 h-3.5 w-3.5" />
+              {t("blog_clear_filter")}
             </Button>
           </div>
 
@@ -199,9 +201,9 @@ function BlogIndex() {
             <section className="mb-10">
               <div className="mb-4 flex items-center gap-2">
                 <h2 className="font-kufic text-xl font-bold uppercase tracking-wide">
-                  À la une
+                  {t("blog_featured")}
                 </h2>
-                <div className="ml-2 h-px flex-1 bg-border" />
+                <div className="ms-2 h-px flex-1 bg-border" />
               </div>
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {featuredGrid.map((p) => (
@@ -226,9 +228,9 @@ function BlogIndex() {
             <section className="mb-10">
               <div className="mb-4 flex items-center gap-2">
                 <h2 className="font-kufic text-xl font-bold uppercase tracking-wide">
-                  Plus d'articles
+                  {t("blog_more")}
                 </h2>
-                <div className="ml-2 h-px flex-1 bg-border" />
+                <div className="ms-2 h-px flex-1 bg-border" />
               </div>
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {more.map((p) => (

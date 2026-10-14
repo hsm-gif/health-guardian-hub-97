@@ -19,6 +19,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useI18n } from "@/lib/i18n";
 
 type Props = {
   url: string;
@@ -34,11 +35,13 @@ export function ShareProfileButton({
   url,
   title,
   description,
-  label = "Partager",
+  label: labelProp,
   size = "sm",
   variant = "outline",
   className,
 }: Props) {
+  const { t } = useI18n();
+  const label = labelProp ?? t("share_label");
   const [open, setOpen] = useState(false);
   const text = description || title;
 
@@ -79,7 +82,7 @@ export function ShareProfileButton({
     },
     {
       key: "email",
-      label: "Email",
+      label: t("common_email"),
       Icon: Mail,
       href: `mailto:?subject=${encTitle}&body=${encText}%0A%0A${encUrl}`,
     },
@@ -100,9 +103,9 @@ export function ShareProfileButton({
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
-      toast.success("Lien copié");
+      toast.success(t("link_copied"));
     } catch {
-      toast.error("Impossible de copier");
+      toast.error(t("share_copy_error"));
     }
   };
 
@@ -126,7 +129,7 @@ export function ShareProfileButton({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel>Partager via</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("share_via")}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {networks.map((n) => (
           <DropdownMenuItem key={n.key} asChild>
@@ -139,7 +142,7 @@ export function ShareProfileButton({
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={copy}>
           <Copy className="h-4 w-4" />
-          Copier le lien
+          {t("tc_copy_link")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

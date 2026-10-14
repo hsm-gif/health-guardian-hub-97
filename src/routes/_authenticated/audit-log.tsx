@@ -23,7 +23,7 @@ type AuditEntry = {
 };
 
 function AuditLogPage() {
-  const { dir } = useI18n();
+  const { t, dir } = useI18n();
   const [loading, setLoading] = useState(true);
   const [entries, setEntries] = useState<AuditEntry[]>([]);
 
@@ -51,25 +51,25 @@ function AuditLogPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold flex items-center gap-2">
           <ScrollText className="h-7 w-7 text-primary" />
-          Journal d'audit
+          {t("audit_title")}
         </h1>
         <Button variant="outline" asChild>
-          <Link to="/security">Retour à la sécurité</Link>
+          <Link to="/security">{t("audit_back")}</Link>
         </Button>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>200 dernières actions</CardTitle>
+          <CardTitle>{t("audit_last_200")}</CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
             <div className="flex items-center gap-2 text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("state_loading")}
             </div>
           ) : entries.length === 0 ? (
             <p className="text-muted-foreground text-sm">
-              Aucune action enregistrée pour l'instant.
+              {t("audit_empty")}
             </p>
           ) : (
             <div className="space-y-2">
@@ -87,14 +87,14 @@ function AuditLogPage() {
                         <span className="font-medium">{e.target_table}</span>
                       )}
                       {e.target_id && (
-                        <span className="text-muted-foreground ml-2 font-mono text-xs">
+                        <span className="text-muted-foreground ms-2 font-mono text-xs">
                           #{e.target_id.slice(0, 8)}
                         </span>
                       )}
                     </div>
                     <div className="text-xs text-muted-foreground mt-1">
                       {new Date(e.created_at).toLocaleString("fr-FR")}
-                      {e.ip_address && <span className="ml-2">· {e.ip_address}</span>}
+                      {e.ip_address && <span className="ms-2">· {e.ip_address}</span>}
                     </div>
                   </div>
                 </div>

@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { hasConsent, setConsent } from "@/lib/storefront-tracker";
+import { useI18n } from "@/lib/i18n";
 
 export function ConsentBanner({ mode }: { mode: "required" | "optional" | "disabled" }) {
+  const { t } = useI18n();
   const [show, setShow] = useState(false);
   useEffect(() => {
     if (mode === "disabled" || mode === "optional") return;
@@ -16,8 +18,7 @@ export function ConsentBanner({ mode }: { mode: "required" | "optional" | "disab
     <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 p-4 backdrop-blur">
       <div className="container mx-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
-          Nous utilisons des cookies pour mesurer la performance de cette page et améliorer votre
-          expérience. Vous pouvez accepter ou refuser.
+          {t("consent_text")}
         </p>
         <div className="flex gap-2">
           <Button
@@ -28,7 +29,7 @@ export function ConsentBanner({ mode }: { mode: "required" | "optional" | "disab
               setShow(false);
             }}
           >
-            Refuser
+            {t("reject")}
           </Button>
           <Button
             size="sm"
@@ -38,7 +39,7 @@ export function ConsentBanner({ mode }: { mode: "required" | "optional" | "disab
               window.location.reload();
             }}
           >
-            Accepter
+            {t("common_accept")}
           </Button>
         </div>
       </div>

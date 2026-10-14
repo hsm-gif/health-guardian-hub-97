@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/accordion";
 
 import { withPublicLayout } from "@/components/layout/PublicLayout";
+import { useI18n } from "@/lib/i18n";
 const BASE_URL = "https://health-guardian-hub-97.lovable.app";
 
 const FALLBACK_FAQ: Array<{
@@ -72,6 +73,7 @@ export const Route = createFileRoute("/faq")({
 });
 
 function FaqPage() {
+  const { t } = useI18n();
   const fetcher = useServerFn(listFaq);
   const { data } = useQuery({
     queryKey: ["faq"],
@@ -82,7 +84,7 @@ function FaqPage() {
   const byCategory = items.reduce<
     Record<string, typeof items>
   >((acc, it) => {
-    const k = it.category ?? "Général";
+    const k = it.category ?? t("faq_general");
     (acc[k] ||= []).push(it);
     return acc;
   }, {});
@@ -91,7 +93,7 @@ function FaqPage() {
     <div className="container mx-auto max-w-3xl px-4 py-12">
       <h1 className="mb-6 text-4xl font-bold">FAQ</h1>
       <p className="mb-8 text-muted-foreground">
-        Les réponses aux questions les plus fréquentes.
+        {t("faq_subtitle")}
       </p>
 
       <div className="space-y-8">
@@ -101,7 +103,7 @@ function FaqPage() {
             <Accordion type="single" collapsible className="w-full">
               {entries.map((it) => (
                 <AccordionItem key={it.id} value={it.id}>
-                  <AccordionTrigger className="text-left">
+                  <AccordionTrigger className="text-start">
                     {it.question}
                   </AccordionTrigger>
                   <AccordionContent>

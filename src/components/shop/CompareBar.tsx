@@ -2,8 +2,10 @@ import { Link } from "@tanstack/react-router";
 import { useCompare } from "@/hooks/use-compare";
 import { Button } from "@/components/ui/button";
 import { GitCompare, X } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 export function CompareBar() {
+  const { t } = useI18n();
   const { ids, clear } = useCompare();
   if (ids.length === 0) return null;
   return (
@@ -11,7 +13,7 @@ export function CompareBar() {
       <GitCompare className="h-4 w-4 text-primary" />
       <span className="text-sm font-medium">{ids.length} produit{ids.length > 1 ? "s" : ""}</span>
       <Button asChild size="sm">
-        <Link to="/compare">Comparer</Link>
+        <Link to="/compare">{t("nav_compare")}</Link>
       </Button>
       <Button size="icon" variant="ghost" className="h-7 w-7" onClick={clear}>
         <X className="h-3 w-3" />

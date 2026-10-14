@@ -1,5 +1,6 @@
 import { BadgeCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n";
 
 type Props = {
   verified?: boolean | null;
@@ -16,11 +17,14 @@ export function VerifiedBadge({
   verified,
   size = 16,
   className,
-  title = "Identité vérifiée",
+  title,
 }: Props) {
+  // Hook before the early return (rules of hooks).
+  const { t } = useI18n();
   if (!verified) return null;
+  const label = title ?? t("verified_identity");
   return (
-    <span title={title} aria-label={title} className="inline-flex shrink-0">
+    <span title={label} aria-label={label} className="inline-flex shrink-0">
       <BadgeCheck
         style={{ width: size, height: size }}
         className={cn(

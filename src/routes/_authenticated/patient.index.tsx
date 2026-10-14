@@ -698,9 +698,7 @@ function BookSection(props: {
       <div className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm flex items-start gap-2">
         <Home className="h-4 w-4 mt-0.5 text-primary shrink-0" />
         <div>
-          {lang === "ar"
-            ? "هذا الحجز للزيارة في العيادة. لطلب فحص منزلي، نقل، أو أخذ عينات، استخدم تبويب «الخدمات»."
-            : "Cette réservation est pour une visite en cabinet. Pour une consultation à domicile, un transport ou un prélèvement, utilisez l'onglet « Services »."}
+          {t("pt_booking_note")}
         </div>
       </div>
 

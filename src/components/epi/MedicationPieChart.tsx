@@ -1,4 +1,5 @@
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
+import { useI18n } from "@/lib/i18n";
 
 const COLORS = [
   "hsl(var(--primary))",
@@ -10,6 +11,7 @@ const COLORS = [
 ];
 
 export function MedicationPieChart({ rows }: { rows: any[] }) {
+  const { t } = useI18n();
   const data = (rows ?? []).map((r) => ({
     name: r.brand_name || r.generic_name,
     value: Number(r.case_count),
@@ -18,7 +20,7 @@ export function MedicationPieChart({ rows }: { rows: any[] }) {
   if (data.length === 0) {
     return (
       <div className="flex h-[280px] items-center justify-center text-sm text-muted-foreground">
-        Aucune prescription structurée sur la période.
+        {t("epi_no_structured_rx")}
       </div>
     );
   }

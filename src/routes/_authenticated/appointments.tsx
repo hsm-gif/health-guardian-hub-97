@@ -85,7 +85,7 @@ function AppointmentsPage() {
     setStartingTc(apptId);
     try {
       const r = await startTcFn({ data: { appointmentId: apptId } });
-      toast.success(r.reused ? "Téléconsultation rouverte" : "Téléconsultation créée");
+      toast.success(r.reused ? t("appt_tc_reopened") : t("appt_tc_created"));
       navigate({ to: "/teleconsultation/$id", params: { id: r.teleconsultationId } });
     } catch (e) {
       toast.error((e as Error).message);
@@ -357,7 +357,7 @@ function AppointmentsPage() {
                                 onClick={() => startTc(a.id)}
                               >
                                 <Video className="me-1 h-4 w-4" />
-                                Téléconsultation
+                                {t("tc_single")}
                               </Button>
                             </>
                           ) : (

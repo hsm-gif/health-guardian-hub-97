@@ -57,6 +57,7 @@ export const patient: DictModule = {
     support_subject: "Sujet",
     support_body_placeholder: "Décrivez votre problème…",
     support_create: "Créer le ticket",
+    pt_booking_note: "Cette réservation est pour une visite en cabinet. Pour une consultation à domicile, un transport ou un prélèvement, utilisez l'onglet « Services ».",
   },
   ar: {
     pt_requests_title: "طلباتي",
@@ -113,6 +114,7 @@ export const patient: DictModule = {
     support_subject: "الموضوع",
     support_body_placeholder: "صف مشكلتك…",
     support_create: "إنشاء التذكرة",
+    pt_booking_note: "هذا الحجز للزيارة في العيادة. لطلب فحص منزلي، نقل، أو أخذ عينات، استخدم تبويب «الخدمات».",
   },
   en: {
     pt_requests_title: "My requests",
@@ -169,5 +171,6 @@ export const patient: DictModule = {
     support_subject: "Subject",
     support_body_placeholder: "Describe your problem…",
     support_create: "Create ticket",
+    pt_booking_note: "This booking is for a visit at the practice. For a home visit, transport or a sample collection, use the “Services” tab.",
   },
 };

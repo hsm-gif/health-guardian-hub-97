@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, fmt } from "@/lib/i18n";
 
 type Device = {
   id: string;
@@ -25,7 +25,7 @@ type Device = {
  */
 export function DevicesCard() {
   const { user } = useAuth();
-  const { lang } = useI18n();
+  const { t, lang } = useI18n();
   const qc = useQueryClient();
   const { data: devices = [], isLoading } = useQuery({
     queryKey: ["user-devices", user?.id],
@@ -42,13 +42,13 @@ export function DevicesCard() {
   });
 
   const revoke = async (d: Device) => {
-    if (!confirm(`Révoquer « ${d.name} » ? Ses données locales seront effacées à sa prochaine connexion.`)) return;
+    if (!confirm(fmt(t("dev_confirm_revoke"), { name: d.name }))) return;
     const { error } = await supabase
       .from("user_devices")
       .update({ revoked_at: new Date().toISOString() })
       .eq("id", d.id);
     if (error) return toast.error(error.message);
-    toast.success("Ordinateur révoqué");
+    toast.success(t("dev_revoked"));
     qc.invalidateQueries({ queryKey: ["user-devices", user?.id] });
   };
 
@@ -56,18 +56,17 @@ export function DevicesCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Laptop className="h-5 w-5 text-primary" /> Ordinateurs (MediLink Desktop)
+          <Laptop className="h-5 w-5 text-primary" /> {t("dev_title")}
         </CardTitle>
         <CardDescription>
-          Postes où votre compte est utilisable hors ligne. En cas de perte ou de vol, révoquez le poste :
-          sa base locale chiffrée sera effacée dès qu'il se reconnectera.
+          {t("dev_desc")}
         </CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         ) : devices.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Aucun ordinateur activé.</p>
+          <p className="text-sm text-muted-foreground">{t("dev_none")}</p>
         ) : (
           <ul className="divide-y">
             {devices.map((d) => (
@@ -75,7 +74,7 @@ export function DevicesCard() {
                 <div className="min-w-0">
                   <p className="flex items-center gap-2 font-medium">
                     {d.name}
-                    {d.revoked_at && <Badge variant="destructive">Révoqué</Badge>}
+                    {d.revoked_at && <Badge variant="destructive">{t("st_revoked")}</Badge>}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {d.platform} · v{d.app_version} · vu le {formatDateTime(d.last_seen_at, lang)}
@@ -83,7 +82,7 @@ export function DevicesCard() {
                 </div>
                 {!d.revoked_at && (
                   <Button variant="outline" size="sm" onClick={() => revoke(d)}>
-                    Révoquer
+                    {t("common_revoke")}
                   </Button>
                 )}
               </li>
