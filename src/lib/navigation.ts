@@ -130,6 +130,7 @@ const COMMON_ALLOWED = [
   "/notifications",
   "/messages",
   "/support",
+  "/aide",
   "/change-password",
   "/security",
   "/social",
@@ -168,6 +169,7 @@ const DOCTOR_UNVERIFIED_ALLOWED = [
   "/messages",
   "/notifications",
   "/support",
+  "/aide",
   "/change-password",
   "/security",
 ];
@@ -327,6 +329,7 @@ export function getNavSections(roles: readonly AppRole[]): NavSection[] {
           { to: "/messages", label: "nav_messages", icon: MessagesSquare },
           { to: "/notifications", label: "nav_notifications", icon: Bell },
           { to: "/settings/account", label: "nav_settings", icon: Settings },
+          { to: "/aide", label: "nav_help", icon: BookOpen },
           { to: "/support", label: "nav_support", icon: LifeBuoy },
         ],
       },
@@ -446,7 +449,10 @@ export function getNavSections(roles: readonly AppRole[]): NavSection[] {
       { to: "/settings/account", label: "nav_settings", icon: Settings },
     );
   }
-  account.push({ to: "/support", label: "nav_support", icon: LifeBuoy });
+  account.push(
+    { to: "/aide", label: "nav_help", icon: BookOpen },
+    { to: "/support", label: "nav_support", icon: LifeBuoy },
+  );
   sections.push({ id: "account", label: "nav_section_account", items: account });
 
   return sections;

@@ -165,6 +165,7 @@ export function PublicFooter() {
             { to: "/contact", label: t("landing_nav_contact") },
             { to: "/press", label: t("landing_footer_link_press") },
             { to: "/faq", label: t("landing_nav_faq") },
+            { to: "/aide", label: t("landing_footer_link_help") },
           ]}
         />
         <FooterCol

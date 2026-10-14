@@ -81,7 +81,7 @@ function BillingPage() {
 
       {/* Current plan */}
       {plan && (
-        <Card>
+        <Card data-tour="billing-current">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
@@ -126,7 +126,7 @@ function BillingPage() {
       )}
 
       {/* Plans grid */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-3" data-tour="billing-plans">
         {(plansQ.data?.plans ?? []).map((p) => {
           const Icon = PLAN_ICONS[p.code] ?? Sparkles;
           const isCurrent = plan?.code === p.code;
@@ -179,7 +179,7 @@ function BillingPage() {
       </div>
 
       {/* Payment history */}
-      <Card>
+      <Card data-tour="billing-history">
         <CardHeader>
           <CardTitle>{ar ? "سجل المدفوعات" : "Historique des paiements"}</CardTitle>
         </CardHeader>

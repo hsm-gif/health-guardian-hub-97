@@ -4,7 +4,7 @@
 > Périmètre : le travail de **code** réalisable sans partenaire externe, découpé en étapes. Les démarches externes (contrats, juriste, certificats, données officielles) sont en annexe et relèvent du porteur du projet.
 > Chaque étape se termine par un commit poussé, et la ligne « Avancement » ci-dessous est mise à jour.
 
-**Avancement** : É1 ✅ (14 oct. 2026) · étape suivante : **É2 — centre d'aide et tutoriels**.
+**Avancement** : É1 ✅ · É2 ✅ (14 oct. 2026) · étape suivante : **É3 — traduction complète**.
 
 ## 1. État d'avancement au 14 octobre 2026
 
@@ -34,7 +34,19 @@ La priorité va à ce qui rend la plateforme lançable, puis à la différenciat
 - Écrire `docs/MISE-EN-PRODUCTION.md` : ordre d'application des 6 migrations, variables d'environnement (`PUBLIC_SITE_URL`, `PAYMENT_ENCRYPTION_KEY`), réglages Storage, procédure de recette par rôle.
 - Préparer le texte de la PR, prêt à coller.
 
-### É2 — Lot D2 : centre d'aide et tutoriels (2 à 3 sessions)
+### É2 — Lot D2 : centre d'aide et tutoriels (2 à 3 sessions) — ✅ livrée
+
+> **Livré** :
+> - migration `20261014100000_help_center.sql` (11 guides en français et en arabe) ;
+> - pages `/aide`, `/aide/$slug` et `/aide/nouveautes` ;
+> - administration `/admin/aide` ;
+> - bouton « ? » contextuel et 5 visites guidées (agenda, dossier patient, téléconsultations, abonnement, messagerie) ;
+> - aide embarquée hors ligne et liens dans le desktop ;
+> - tests `help.test.mjs` et `i18n.test.mjs`.
+>
+> **Écarts au plan** :
+> - visites guidées par un composant maison plutôt que `driver.js` : le dépôt contient aussi un `bun.lock` (Lovable), impossible à mettre à jour sur ce poste ;
+> - étapes des visites définies dans le code, à côté des éléments qu'elles désignent ; seule la progression est en base (`help_tour_progress`).
 - **Migration** :
   - `help_articles` (slug, rôle, `route`, titres et contenus en ar/fr/en, statut, version) ;
   - `help_tours` (étapes en JSON) et `help_tour_progress` (par utilisateur) ;

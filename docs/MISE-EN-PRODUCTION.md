@@ -1,6 +1,6 @@
 # MediLink — Mise en production des livrables du 13 octobre 2026
 
-> Branche `feat/roadmap-phases-0-2-desktop`. Ce document décrit, dans l'ordre, ce qu'il faut faire pour que le code livré fonctionne réellement en production. Suite du travail : [PLAN-FINALISATION.md](PLAN-FINALISATION.md).
+> Branche `feat/roadmap-phases-0-2-desktop`. La liste des migrations est tenue à jour à chaque étape du plan de finalisation. Ce document décrit, dans l'ordre, ce qu'il faut faire pour que le code livré fonctionne réellement en production. Suite du travail : [PLAN-FINALISATION.md](PLAN-FINALISATION.md).
 
 ## 1. Fusion
 
@@ -25,6 +25,7 @@
 | 4 | `20261013150000_user_devices.sql` | Table `user_devices` (ordinateurs activés du desktop) | Page *Sécurité › Ordinateurs* sans erreur |
 | 5 | `20261013160000_public_plans_read.sql` | Lecture des plans par les visiteurs (page `/pricing`) | `/pricing` affiche les plans sans être connecté |
 | 6 | `20261013170000_desktop_releases.sql` | Table `desktop_releases`, bucket privé `desktop-releases` | Page `/admin/desktop-releases` sans erreur |
+| 7 | `20261014100000_help_center.sql` | Centre d'aide : tables `help_articles` (11 guides en français et en arabe) et `help_tour_progress` | `/aide` liste les guides ; `/admin/aide` sans erreur |
 
 `pg_cron` doit être disponible sur le projet Supabase : c'est le cas par défaut sur Supabase hébergé.
 

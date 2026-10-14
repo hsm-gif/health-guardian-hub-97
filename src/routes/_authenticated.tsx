@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
+import { HelpProvider } from "@/components/help/HelpProvider";
 import { IdleLogoutGuard } from "@/components/IdleLogoutGuard";
 import { LoadingState } from "@/components/common/PageStates";
 import { supabase } from "@/integrations/supabase/client";
@@ -98,9 +99,11 @@ function AuthLayout() {
   }
 
   return (
-    <AppShell>
-      <IdleLogoutGuard />
-      <Outlet />
-    </AppShell>
+    <HelpProvider>
+      <AppShell>
+        <IdleLogoutGuard />
+        <Outlet />
+      </AppShell>
+    </HelpProvider>
   );
 }

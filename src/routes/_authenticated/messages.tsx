@@ -383,7 +383,7 @@ function MessagesPage() {
           </p>
         </div>
         {isDoctor && (
-          <Button size="sm" onClick={() => setComposeOpen(true)}>
+          <Button size="sm" onClick={() => setComposeOpen(true)} data-tour="messages-new">
             <PenSquare className="h-4 w-4" />
             Nouveau message
           </Button>
@@ -392,7 +392,7 @@ function MessagesPage() {
 
       <div className="grid h-[calc(100vh-12rem)] gap-3 md:grid-cols-[320px_1fr]">
         {/* Conversations list */}
-        <Card className={cn("flex flex-col overflow-hidden", activeId && "hidden md:flex")}>
+        <Card className={cn("flex flex-col overflow-hidden", activeId && "hidden md:flex")} data-tour="messages-list">
           <div className="border-b p-3 text-sm font-semibold">Conversations</div>
           <div className="flex-1 overflow-y-auto">
             {loadingConvos ? (
@@ -549,6 +549,7 @@ function MessagesPage() {
                   handleSend();
                 }}
                 className="flex items-center gap-2 border-t p-2"
+                data-tour="messages-composer"
               >
                 <input
                   ref={fileInputRef}

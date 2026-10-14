@@ -27,6 +27,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as AideIndexRouteImport } from './routes/aide.index'
 import { Route as VerifyPrescriptionTokenRouteImport } from './routes/verify-prescription.$token'
 import { Route as UIdRouteImport } from './routes/u.$id'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
@@ -41,6 +42,8 @@ import { Route as DisplaySlugRouteImport } from './routes/display.$slug'
 import { Route as ClinicSlugRouteImport } from './routes/clinic.$slug'
 import { Route as BookDoctorIdRouteImport } from './routes/book.$doctorId'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as AideNouveautesRouteImport } from './routes/aide.nouveautes'
+import { Route as AideSlugRouteImport } from './routes/aide.$slug'
 import { Route as AccountFrozenRouteImport } from './routes/account.frozen'
 import { Route as AuthenticatedWishlistRouteImport } from './routes/_authenticated/wishlist'
 import { Route as AuthenticatedVerificationRouteImport } from './routes/_authenticated/verification'
@@ -125,6 +128,7 @@ import { Route as AuthenticatedAdminCpsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAdminBlogRouteImport } from './routes/_authenticated/admin.blog'
 import { Route as AuthenticatedAdminBillingCodesRouteImport } from './routes/_authenticated/admin.billing-codes'
 import { Route as AuthenticatedAdminApiKeysRouteImport } from './routes/_authenticated/admin.api-keys'
+import { Route as AuthenticatedAdminAideRouteImport } from './routes/_authenticated/admin.aide'
 import { Route as AuthenticatedAdminAiSettingsRouteImport } from './routes/_authenticated/admin.ai-settings'
 import { Route as AuthenticatedAdminAdsRouteImport } from './routes/_authenticated/admin.ads'
 import { Route as AuthenticatedSocialGroupsIndexRouteImport } from './routes/_authenticated/social.groups.index'
@@ -254,6 +258,11 @@ const BlogIndexRoute = BlogIndexRouteImport.update({
   path: '/blog/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AideIndexRoute = AideIndexRouteImport.update({
+  id: '/aide/',
+  path: '/aide/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VerifyPrescriptionTokenRoute = VerifyPrescriptionTokenRouteImport.update({
   id: '/verify-prescription/$token',
   path: '/verify-prescription/$token',
@@ -322,6 +331,16 @@ const BookDoctorIdRoute = BookDoctorIdRouteImport.update({
 const BlogSlugRoute = BlogSlugRouteImport.update({
   id: '/blog/$slug',
   path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AideNouveautesRoute = AideNouveautesRouteImport.update({
+  id: '/aide/nouveautes',
+  path: '/aide/nouveautes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AideSlugRoute = AideSlugRouteImport.update({
+  id: '/aide/$slug',
+  path: '/aide/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountFrozenRoute = AccountFrozenRouteImport.update({
@@ -794,6 +813,11 @@ const AuthenticatedAdminApiKeysRoute =
     path: '/admin/api-keys',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminAideRoute = AuthenticatedAdminAideRouteImport.update({
+  id: '/admin/aide',
+  path: '/admin/aide',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedAdminAiSettingsRoute =
   AuthenticatedAdminAiSettingsRouteImport.update({
     id: '/admin/ai-settings',
@@ -1057,6 +1081,8 @@ export interface FileRoutesByFullPath {
   '/verification': typeof AuthenticatedVerificationRoute
   '/wishlist': typeof AuthenticatedWishlistRoute
   '/account/frozen': typeof AccountFrozenRoute
+  '/aide/$slug': typeof AideSlugRoute
+  '/aide/nouveautes': typeof AideNouveautesRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
@@ -1071,9 +1097,11 @@ export interface FileRoutesByFullPath {
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
+  '/aide/': typeof AideIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/admin/ai-settings': typeof AuthenticatedAdminAiSettingsRoute
+  '/admin/aide': typeof AuthenticatedAdminAideRoute
   '/admin/api-keys': typeof AuthenticatedAdminApiKeysRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/admin/blog': typeof AuthenticatedAdminBlogRouteWithChildren
@@ -1212,6 +1240,8 @@ export interface FileRoutesByTo {
   '/verification': typeof AuthenticatedVerificationRoute
   '/wishlist': typeof AuthenticatedWishlistRoute
   '/account/frozen': typeof AccountFrozenRoute
+  '/aide/$slug': typeof AideSlugRoute
+  '/aide/nouveautes': typeof AideNouveautesRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
@@ -1226,9 +1256,11 @@ export interface FileRoutesByTo {
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
+  '/aide': typeof AideIndexRoute
   '/blog': typeof BlogIndexRoute
   '/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/admin/ai-settings': typeof AuthenticatedAdminAiSettingsRoute
+  '/admin/aide': typeof AuthenticatedAdminAideRoute
   '/admin/api-keys': typeof AuthenticatedAdminApiKeysRoute
   '/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/admin/blog': typeof AuthenticatedAdminBlogRouteWithChildren
@@ -1369,6 +1401,8 @@ export interface FileRoutesById {
   '/_authenticated/verification': typeof AuthenticatedVerificationRoute
   '/_authenticated/wishlist': typeof AuthenticatedWishlistRoute
   '/account/frozen': typeof AccountFrozenRoute
+  '/aide/$slug': typeof AideSlugRoute
+  '/aide/nouveautes': typeof AideNouveautesRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
@@ -1383,9 +1417,11 @@ export interface FileRoutesById {
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
+  '/aide/': typeof AideIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/_authenticated/admin/ads': typeof AuthenticatedAdminAdsRoute
   '/_authenticated/admin/ai-settings': typeof AuthenticatedAdminAiSettingsRoute
+  '/_authenticated/admin/aide': typeof AuthenticatedAdminAideRoute
   '/_authenticated/admin/api-keys': typeof AuthenticatedAdminApiKeysRoute
   '/_authenticated/admin/billing-codes': typeof AuthenticatedAdminBillingCodesRoute
   '/_authenticated/admin/blog': typeof AuthenticatedAdminBlogRouteWithChildren
@@ -1527,6 +1563,8 @@ export interface FileRouteTypes {
     | '/verification'
     | '/wishlist'
     | '/account/frozen'
+    | '/aide/$slug'
+    | '/aide/nouveautes'
     | '/blog/$slug'
     | '/book/$doctorId'
     | '/clinic/$slug'
@@ -1541,9 +1579,11 @@ export interface FileRouteTypes {
     | '/shop/$slug'
     | '/u/$id'
     | '/verify-prescription/$token'
+    | '/aide/'
     | '/blog/'
     | '/admin/ads'
     | '/admin/ai-settings'
+    | '/admin/aide'
     | '/admin/api-keys'
     | '/admin/billing-codes'
     | '/admin/blog'
@@ -1682,6 +1722,8 @@ export interface FileRouteTypes {
     | '/verification'
     | '/wishlist'
     | '/account/frozen'
+    | '/aide/$slug'
+    | '/aide/nouveautes'
     | '/blog/$slug'
     | '/book/$doctorId'
     | '/clinic/$slug'
@@ -1696,9 +1738,11 @@ export interface FileRouteTypes {
     | '/shop/$slug'
     | '/u/$id'
     | '/verify-prescription/$token'
+    | '/aide'
     | '/blog'
     | '/admin/ads'
     | '/admin/ai-settings'
+    | '/admin/aide'
     | '/admin/api-keys'
     | '/admin/billing-codes'
     | '/admin/blog'
@@ -1838,6 +1882,8 @@ export interface FileRouteTypes {
     | '/_authenticated/verification'
     | '/_authenticated/wishlist'
     | '/account/frozen'
+    | '/aide/$slug'
+    | '/aide/nouveautes'
     | '/blog/$slug'
     | '/book/$doctorId'
     | '/clinic/$slug'
@@ -1852,9 +1898,11 @@ export interface FileRouteTypes {
     | '/shop/$slug'
     | '/u/$id'
     | '/verify-prescription/$token'
+    | '/aide/'
     | '/blog/'
     | '/_authenticated/admin/ads'
     | '/_authenticated/admin/ai-settings'
+    | '/_authenticated/admin/aide'
     | '/_authenticated/admin/api-keys'
     | '/_authenticated/admin/billing-codes'
     | '/_authenticated/admin/blog'
@@ -1976,6 +2024,8 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SupplierSignupRoute: typeof SupplierSignupRoute
   AccountFrozenRoute: typeof AccountFrozenRoute
+  AideSlugRoute: typeof AideSlugRoute
+  AideNouveautesRoute: typeof AideNouveautesRoute
   BlogSlugRoute: typeof BlogSlugRoute
   BookDoctorIdRoute: typeof BookDoctorIdRoute
   ClinicSlugRoute: typeof ClinicSlugRoute
@@ -1990,6 +2040,7 @@ export interface RootRouteChildren {
   ShopSlugRoute: typeof ShopSlugRoute
   UIdRoute: typeof UIdRouteWithChildren
   VerifyPrescriptionTokenRoute: typeof VerifyPrescriptionTokenRoute
+  AideIndexRoute: typeof AideIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
   ApiPublicHl7IngestRoute: typeof ApiPublicHl7IngestRoute
   ApiPublicHooksInventoryExpiryScanRoute: typeof ApiPublicHooksInventoryExpiryScanRoute
@@ -2143,6 +2194,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/aide/': {
+      id: '/aide/'
+      path: '/aide'
+      fullPath: '/aide/'
+      preLoaderRoute: typeof AideIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/verify-prescription/$token': {
       id: '/verify-prescription/$token'
       path: '/verify-prescription/$token'
@@ -2239,6 +2297,20 @@ declare module '@tanstack/react-router' {
       path: '/blog/$slug'
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aide/nouveautes': {
+      id: '/aide/nouveautes'
+      path: '/aide/nouveautes'
+      fullPath: '/aide/nouveautes'
+      preLoaderRoute: typeof AideNouveautesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aide/$slug': {
+      id: '/aide/$slug'
+      path: '/aide/$slug'
+      fullPath: '/aide/$slug'
+      preLoaderRoute: typeof AideSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account/frozen': {
@@ -2829,6 +2901,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminApiKeysRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/aide': {
+      id: '/_authenticated/admin/aide'
+      path: '/admin/aide'
+      fullPath: '/admin/aide'
+      preLoaderRoute: typeof AuthenticatedAdminAideRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/ai-settings': {
       id: '/_authenticated/admin/ai-settings'
       path: '/admin/ai-settings'
@@ -3222,6 +3301,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedWishlistRoute: typeof AuthenticatedWishlistRoute
   AuthenticatedAdminAdsRoute: typeof AuthenticatedAdminAdsRoute
   AuthenticatedAdminAiSettingsRoute: typeof AuthenticatedAdminAiSettingsRoute
+  AuthenticatedAdminAideRoute: typeof AuthenticatedAdminAideRoute
   AuthenticatedAdminApiKeysRoute: typeof AuthenticatedAdminApiKeysRoute
   AuthenticatedAdminBillingCodesRoute: typeof AuthenticatedAdminBillingCodesRoute
   AuthenticatedAdminBlogRoute: typeof AuthenticatedAdminBlogRouteWithChildren
@@ -3311,6 +3391,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedWishlistRoute: AuthenticatedWishlistRoute,
   AuthenticatedAdminAdsRoute: AuthenticatedAdminAdsRoute,
   AuthenticatedAdminAiSettingsRoute: AuthenticatedAdminAiSettingsRoute,
+  AuthenticatedAdminAideRoute: AuthenticatedAdminAideRoute,
   AuthenticatedAdminApiKeysRoute: AuthenticatedAdminApiKeysRoute,
   AuthenticatedAdminBillingCodesRoute: AuthenticatedAdminBillingCodesRoute,
   AuthenticatedAdminBlogRoute: AuthenticatedAdminBlogRouteWithChildren,
@@ -3430,6 +3511,8 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SupplierSignupRoute: SupplierSignupRoute,
   AccountFrozenRoute: AccountFrozenRoute,
+  AideSlugRoute: AideSlugRoute,
+  AideNouveautesRoute: AideNouveautesRoute,
   BlogSlugRoute: BlogSlugRoute,
   BookDoctorIdRoute: BookDoctorIdRoute,
   ClinicSlugRoute: ClinicSlugRoute,
@@ -3444,6 +3527,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShopSlugRoute: ShopSlugRoute,
   UIdRoute: UIdRouteWithChildren,
   VerifyPrescriptionTokenRoute: VerifyPrescriptionTokenRoute,
+  AideIndexRoute: AideIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
   ApiPublicHl7IngestRoute: ApiPublicHl7IngestRoute,
   ApiPublicHooksInventoryExpiryScanRoute:

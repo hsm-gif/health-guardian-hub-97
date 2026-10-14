@@ -20,7 +20,8 @@ import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+
 import { LoadingState } from "@/components/common/PageStates";
 
 export const Route = createFileRoute("/_authenticated/appointments")({
@@ -243,7 +244,7 @@ function AppointmentsPage() {
         title={t("appointments")}
         className="mb-0"
         actions={
-          <Button onClick={copyLink} variant="outline" size="sm">
+          <Button onClick={copyLink} variant="outline" size="sm" data-tour="appointments-booking-link">
             <Copy className="me-2 h-4 w-4" />
             {t("copy_booking_link")}
           </Button>
@@ -251,7 +252,7 @@ function AppointmentsPage() {
       />
 
       <div className="grid gap-6 lg:grid-cols-[auto_1fr]">
-        <Card className="p-3">
+        <Card className="p-3" data-tour="appointments-calendar">
           <Calendar
             mode="single"
             selected={selectedDate}
@@ -285,7 +286,7 @@ function AppointmentsPage() {
 
         <div>
           <Tabs value={tab} onValueChange={setTab}>
-            <TabsList>
+            <TabsList data-tour="appointments-tabs">
               <TabsTrigger value="upcoming">{t("upcoming")}</TabsTrigger>
               <TabsTrigger value="past">{t("past")}</TabsTrigger>
               <TabsTrigger value="all">{t("all")}</TabsTrigger>

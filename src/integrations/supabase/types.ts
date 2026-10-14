@@ -8450,6 +8450,96 @@ export type Database = {
         }
         Relationships: []
       }
+      help_articles: {
+        Row: {
+          audience: string
+          body_ar: string | null
+          body_en: string | null
+          body_fr: string
+          category: string
+          created_at: string
+          id: string
+          position: number
+          route: string | null
+          slug: string
+          status: string
+          summary_ar: string | null
+          summary_en: string | null
+          summary_fr: string | null
+          title_ar: string | null
+          title_en: string | null
+          title_fr: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          audience?: string
+          body_ar?: string | null
+          body_en?: string | null
+          body_fr?: string
+          category?: string
+          created_at?: string
+          id?: string
+          position?: number
+          route?: string | null
+          slug: string
+          status?: string
+          summary_ar?: string | null
+          summary_en?: string | null
+          summary_fr?: string | null
+          title_ar?: string | null
+          title_en?: string | null
+          title_fr: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          audience?: string
+          body_ar?: string | null
+          body_en?: string | null
+          body_fr?: string
+          category?: string
+          created_at?: string
+          id?: string
+          position?: number
+          route?: string | null
+          slug?: string
+          status?: string
+          summary_ar?: string | null
+          summary_en?: string | null
+          summary_fr?: string | null
+          title_ar?: string | null
+          title_en?: string | null
+          title_fr?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      help_tour_progress: {
+        Row: {
+          completed: boolean
+          tour_id: string
+          updated_at: string
+          user_id: string
+          version: number
+        }
+        Insert: {
+          completed?: boolean
+          tour_id: string
+          updated_at?: string
+          user_id: string
+          version?: number
+        }
+        Update: {
+          completed?: boolean
+          tour_id?: string
+          updated_at?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: []
+      }
       desktop_releases: {
         Row: {
           blockmap_path: string | null

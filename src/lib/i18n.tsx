@@ -5,6 +5,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { DICT_MODULES } from "@/i18n";
 
 export type Lang = "ar" | "fr" | "en" | "ber";
 
@@ -1639,6 +1640,14 @@ Object.assign(ar, cloudWhiteAr);
 Object.assign(en, cloudWhiteEn);
 Object.assign(ber, cloudWhiteBer);
 
+// Area modules (src/i18n/*): help centre, and pages translated after phase 1.
+for (const m of DICT_MODULES) {
+  Object.assign(fr, m.fr);
+  Object.assign(ar, m.ar);
+  Object.assign(en, m.en);
+  if (m.ber) Object.assign(ber, m.ber);
+}
+
 const dicts: Record<Lang, Dict> = { ar, fr, en, ber };
 
 
@@ -1704,6 +1713,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       {children}
     </I18nContext.Provider>
   );
+}
+
+/** Fills {placeholders} in a translated string: fmt(t("tour_step_of"), { n: 1, total: 4 }). */
+export function fmt(template: string, vars: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 }
 
 export function useI18n() {

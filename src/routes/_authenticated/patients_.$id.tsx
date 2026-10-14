@@ -20,7 +20,8 @@ import { PrescriptionsTab } from "@/components/patients/PrescriptionsTab";
 import { FilesTab } from "@/components/patients/FilesTab";
 import { ScribeTab } from "@/components/patients/ScribeTab";
 import { CodingTab } from "@/components/patients/CodingTab";
-import { DicomTab } from "@/components/patients/DicomTab";
+import { DicomTab } from "@/components/patients/DicomTab";
+
 import { LoadingState } from "@/components/common/PageStates";
 
 type SearchParams = { action?: "visit" | "prescription" };
@@ -81,7 +82,7 @@ function PatientDetail() {
         </Link>
       </Button>
 
-      <Card className="p-5">
+      <Card className="p-5" data-tour="patient-header">
         <div className="flex items-start gap-4">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-xl font-bold">
             {patient.full_name[0]}
@@ -130,7 +131,7 @@ function PatientDetail() {
             </Button>
           </div>
         </div>
-        <div className="mt-4 flex flex-wrap gap-2 border-t pt-3">
+        <div className="mt-4 flex flex-wrap gap-2 border-t pt-3" data-tour="patient-actions">
           <Button
             size="sm"
             onClick={() => {
@@ -155,7 +156,7 @@ function PatientDetail() {
       </Card>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="grid w-full grid-cols-7">
+        <TabsList className="grid w-full grid-cols-7" data-tour="patient-tabs">
           <TabsTrigger value="visits">{t("visits")}</TabsTrigger>
           <TabsTrigger value="prescriptions">{t("prescriptions")}</TabsTrigger>
           <TabsTrigger value="coding">Codage</TabsTrigger>

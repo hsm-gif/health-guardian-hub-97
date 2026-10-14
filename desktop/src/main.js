@@ -81,6 +81,10 @@ function createWindow() {
 
 /** Full online platform in its own window (only the configured origin). */
 function openOnlinePlatform(pathname = "/") {
+  // "//host/…" would resolve to another site: only same-origin paths.
+  if (typeof pathname !== "string" || !pathname.startsWith("/") || pathname.startsWith("//")) {
+    throw Object.assign(new Error("INVALID_PATH"), { code: "INVALID_PATH" });
+  }
   const origin = new URL(config.webUrl).origin;
   const win = new BrowserWindow({
     width: 1360,

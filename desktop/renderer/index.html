@@ -20,6 +20,7 @@
         <div id="update-notes" class="muted small"></div>
       </div>
       <div class="row-end">
+        <button type="button" class="link" id="update-news" data-i18n="update_news">Nouveautés</button>
         <button type="button" class="ghost" id="update-later" data-i18n="update_later">Plus tard</button>
         <button type="button" class="primary" id="update-install" data-i18n="update_restart">Redémarrer maintenant</button>
       </div>
@@ -56,6 +57,7 @@
 
         <p id="auth-error" class="error" role="alert"></p>
         <div class="auth-foot">
+          <button type="button" class="link" id="help-btn-auth" data-i18n="help">Aide</button>
           <button type="button" class="link" id="lang-btn-auth">العربية</button>
           <span id="version"></span>
         </div>
@@ -69,6 +71,7 @@
         <nav id="nav" aria-label="Menu"></nav>
         <div class="sidebar-foot">
           <button type="button" class="ghost" id="open-online" data-i18n="open_online">Plateforme en ligne</button>
+          <button type="button" class="ghost" id="help-btn" data-i18n="help">Aide</button>
           <button type="button" class="ghost" id="lang-btn">العربية</button>
           <button type="button" class="ghost" id="lock-btn" data-i18n="lock">Verrouiller</button>
         </div>
@@ -111,6 +114,22 @@
           <button type="submit" class="primary" data-i18n="save">Enregistrer</button>
         </div>
       </form>
+    </dialog>
+
+    <dialog id="help-dialog" aria-labelledby="help-title">
+      <h2 id="help-title" data-i18n="help_title">Aide de MediLink Desktop</h2>
+      <ul class="help-list">
+        <li data-i18n="help_activate">Activation : la première connexion se fait en ligne.</li>
+        <li data-i18n="help_unlock">Déverrouillage : votre mot de passe ouvre l'application, même sans Internet.</li>
+        <li data-i18n="help_sync">Synchronisation : automatique au retour du réseau.</li>
+        <li data-i18n="help_security">Sécurité : verrouillage après 15 minutes d'inactivité.</li>
+        <li data-i18n="help_updates">Mises à jour : vérifiées à chaque démarrage.</li>
+      </ul>
+      <p class="muted small" data-i18n="help_online_note">Le centre d'aide en ligne nécessite une connexion Internet.</p>
+      <div class="row-end">
+        <button type="button" class="ghost" id="help-close" data-i18n="close">Fermer</button>
+        <button type="button" class="primary" id="help-online" data-i18n="help_online">Centre d'aide en ligne</button>
+      </div>
     </dialog>
 
     <script type="module" src="app.js"></script>

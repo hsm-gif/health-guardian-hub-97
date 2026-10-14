@@ -38,6 +38,7 @@ import {
   ThemeToggle,
   UserMenu,
 } from "@/components/layout/HeaderControls";
+import { HelpButton } from "@/components/help/HelpButton";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -329,6 +330,7 @@ function TopbarActions({ children }: { children?: ReactNode }) {
   return (
     <div className="ms-auto flex items-center gap-0.5 sm:gap-1">
       {children}
+      <HelpButton />
       <LanguageMenu />
       <ThemeToggle />
       <NotificationsButton className="hidden sm:inline-flex" />

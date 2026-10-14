@@ -226,7 +226,7 @@ function TeleconsultationsPage() {
         {canCreate && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button>
+              <Button data-tour="tc-new">
                 <Plus className="h-4 w-4 mr-2" /> Nouvelle réunion
               </Button>
             </DropdownMenuTrigger>
@@ -253,7 +253,7 @@ function TeleconsultationsPage() {
         <p className="text-muted-foreground">Chargement…</p>
       ) : (
         <Tabs defaultValue="upcoming">
-          <TabsList>
+          <TabsList data-tour="tc-tabs">
             <TabsTrigger value="upcoming">
               À venir ({grouped.upcoming.length})
             </TabsTrigger>

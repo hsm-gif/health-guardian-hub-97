@@ -22,6 +22,13 @@ const T = {
     update_mandatory: "Mise à jour de sécurité {v} obligatoire : redémarrez MediLink pour l'installer.",
     update_mandatory_dl: "Téléchargement d'une mise à jour de sécurité ({p} %)…",
     update_restart: "Redémarrer maintenant", update_later: "Plus tard",
+    update_news: "Nouveautés", help: "Aide", close: "Fermer", help_title: "Aide de MediLink Desktop",
+    help_activate: "Activation : la première connexion se fait en ligne, avec votre compte MediLink et, pour les professionnels, le code de double authentification.",
+    help_unlock: "Déverrouillage : ensuite, votre mot de passe ouvre l'application, même sans Internet. Une vérification en ligne est demandée après 30 jours sans connexion.",
+    help_sync: "Synchronisation : les patients et rendez-vous créés hors ligne sont envoyés au retour du réseau. « Synchroniser » force l'envoi.",
+    help_security: "Sécurité : verrouillage après 15 minutes d'inactivité. Un ordinateur perdu se révoque depuis la plateforme (Sécurité › Ordinateurs) : ses données locales sont alors effacées.",
+    help_updates: "Mises à jour : vérifiées à chaque démarrage ; un bandeau propose de redémarrer. Vos données locales ne sont jamais touchées.",
+    help_online: "Centre d'aide en ligne", help_online_note: "Le centre d'aide en ligne nécessite une connexion Internet.",
     tables: {
       patients: "Patients", appointments: "Rendez-vous", visits: "Consultations", prescriptions: "Ordonnances",
       medical_history: "Antécédents", teleconsultations: "Téléconsultations", invoices: "Factures",
@@ -59,6 +66,13 @@ const T = {
     update_mandatory: "تحديث أمني إلزامي {v}: أعد تشغيل ميديلينك لتثبيته.",
     update_mandatory_dl: "جارٍ تنزيل تحديث أمني ({p} %)…",
     update_restart: "إعادة التشغيل الآن", update_later: "لاحقاً",
+    update_news: "المستجدات", help: "المساعدة", close: "إغلاق", help_title: "مساعدة MediLink Desktop",
+    help_activate: "التفعيل: يتم أول دخول عبر الإنترنت بحسابك في ميديلينك، مع رمز المصادقة الثنائية للمهنيين.",
+    help_unlock: "فتح القفل: بعد ذلك، تفتح كلمة المرور التطبيق حتى دون إنترنت. يُطلب تحقق عبر الإنترنت بعد 30 يوماً دون اتصال.",
+    help_sync: "المزامنة: يُرسَل المرضى والمواعيد المنشأة دون اتصال عند عودة الشبكة. زر «مزامنة» يفرض الإرسال.",
+    help_security: "الأمان: قفل بعد 15 دقيقة من عدم النشاط. يمكن إلغاء حاسوب مفقود من المنصة (الأمان › الحواسيب): تُحذف حينها بياناته المحلية.",
+    help_updates: "التحديثات: يتم التحقق منها عند كل تشغيل؛ يقترح شريط إعادة التشغيل. لا تُمسّ بياناتك المحلية أبداً.",
+    help_online: "مركز المساعدة عبر الإنترنت", help_online_note: "يتطلب مركز المساعدة عبر الإنترنت اتصالاً بالإنترنت.",
     tables: {
       patients: "المرضى", appointments: "المواعيد", visits: "الاستشارات", prescriptions: "الوصفات",
       medical_history: "السوابق", teleconsultations: "الاستشارات عن بعد", invoices: "الفواتير",
@@ -204,6 +218,7 @@ async function boot() {
   applyLang();
   const res = await api.info();
   const info = res.data;
+  appVersion = info.version;
   $("#version").textContent = `v${info.version}`;
   setNetBadge(info.online);
   show("#auth");
@@ -472,6 +487,9 @@ $("#update-install").addEventListener("click", async () => {
   const res = await api.installUpdate();
   if (!res.ok) $("#update-install").disabled = false;
 });
+$("#update-news").addEventListener("click", () =>
+  api.openOnline({ pathname: `/aide/nouveautes?version=${encodeURIComponent(update?.version ?? "")}` }),
+);
 $("#update-later").addEventListener("click", () => {
   updateDismissed = true;
   renderUpdate();
@@ -489,6 +507,18 @@ $("#lock-btn").addEventListener("click", async () => {
   boot();
 });
 $("#open-online").addEventListener("click", () => api.openOnline({ pathname: "/" }));
+
+// ------------------------------------------------------------------ help
+// Offline essentials in the app; the full help centre is on the platform.
+let appVersion = "";
+const openHelp = () => $("#help-dialog").showModal();
+$("#help-btn").addEventListener("click", openHelp);
+$("#help-btn-auth").addEventListener("click", openHelp);
+$("#help-close").addEventListener("click", () => $("#help-dialog").close());
+$("#help-online").addEventListener("click", () => {
+  $("#help-dialog").close();
+  api.openOnline({ pathname: `/aide?source=desktop&version=${encodeURIComponent(appVersion)}` });
+});
 $("#lang-btn").addEventListener("click", toggleLang);
 $("#lang-btn-auth").addEventListener("click", toggleLang);
 api.on("session:locked", () => boot());

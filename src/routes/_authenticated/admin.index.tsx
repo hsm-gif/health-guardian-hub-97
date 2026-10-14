@@ -23,6 +23,7 @@ import {
   Brain,
   Lock,
   MonitorDown,
+  BookOpen,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
@@ -123,6 +124,12 @@ const TILES = [
     label: "MediLink Desktop",
     desc: "Versions, bêta, déploiement progressif",
     icon: MonitorDown,
+  },
+  {
+    to: "/admin/aide",
+    label: "Centre d'aide",
+    desc: "Guides, aide contextuelle, contenu traduit",
+    icon: BookOpen,
   },
 ] as const;
 

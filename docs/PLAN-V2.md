@@ -327,6 +327,8 @@ Critères de sortie : contraste AA partout, aucune régression de performance su
 > - Tests unitaires.
 >
 > Restent : l'achat du certificat de signature (décision E6), l'application de la migration et le réglage de la taille maximale des fichiers Storage. Le déploiement progressif repose sur le `stagingPercentage` natif d'electron-updater (tirage aléatoire stable par poste) plutôt que sur un hachage côté serveur.
+>
+> **D2 livré (14 octobre 2026)** : centre d'aide `/aide`, administration `/admin/aide`, aide contextuelle « ? », 5 visites guidées, nouveautés, liens et aide hors ligne dans le desktop. Détail dans [PLAN-FINALISATION.md](PLAN-FINALISATION.md) (étape É2).
 
 | Étape | Contenu | j/h |
 |---|---|---|

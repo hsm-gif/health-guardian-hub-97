@@ -26,6 +26,12 @@ Application de bureau MediLink : base de données locale **chiffrée**, utilisat
    - verrouillage automatique après 15 minutes d'inactivité ;
    - révocation à distance depuis la plateforme web (*Sécurité › Ordinateurs*), qui efface la base locale à la reconnexion suivante.
 
+## Aide
+
+- Le bouton **Aide** (écran de connexion et barre latérale) affiche l'essentiel hors ligne : activation, déverrouillage, synchronisation, sécurité, mises à jour.
+- Il ouvre aussi le centre d'aide en ligne : `/aide?source=desktop&version=x.y.z`, avec les guides du poste de travail en premier.
+- Le bandeau de mise à jour propose **Nouveautés** : `/aide/nouveautes?version=x.y.z`.
+
 ## Mises à jour automatiques
 
 L'application installée interroge le serveur de mises à jour de la plateforme **à chaque démarrage, puis toutes les 6 heures** :

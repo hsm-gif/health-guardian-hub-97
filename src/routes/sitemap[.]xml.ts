@@ -29,6 +29,8 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/pricing", changefreq: "monthly", priority: "0.7" },
           { path: "/blog", changefreq: "weekly", priority: "0.8" },
           { path: "/faq", changefreq: "monthly", priority: "0.7" },
+          { path: "/aide", changefreq: "weekly", priority: "0.7" },
+          { path: "/aide/nouveautes", changefreq: "weekly", priority: "0.5" },
           { path: "/press", changefreq: "monthly", priority: "0.5" },
           { path: "/legal/privacy", changefreq: "yearly", priority: "0.3" },
           { path: "/legal/terms", changefreq: "yearly", priority: "0.3" },
@@ -53,6 +55,17 @@ export const Route = createFileRoute("/sitemap.xml")({
           }
         } catch {
           /* ignore — sitemap stays serving the static portion */
+        }
+        try {
+          const { data: articles } = await supabaseAdmin
+            .from("help_articles")
+            .select("slug, updated_at")
+            .eq("status", "published");
+          for (const a of articles ?? []) {
+            dynamic.push({ path: `/aide/${a.slug}`, lastmod: a.updated_at.slice(0, 10), changefreq: "monthly", priority: "0.6" });
+          }
+        } catch {
+          /* ignore — help articles are optional in the sitemap */
         }
 
         const all = [...staticEntries, ...dynamic];
