@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getProviderSecret } from "@/lib/payments.functions";
 import { chargilyEventToStatus, verifyChargilySignature } from "@/lib/chargily.server";
+import { settleSubscriptionPayment } from "@/lib/subscription-billing";
 
 type ChargilyEvent = {
   id?: string;
@@ -26,7 +27,11 @@ export const Route = createFileRoute("/api/public/payments/chargily/webhook")({
 
         const valid = verifyChargilySignature(body, request.headers.get("signature"), secret);
         let event: ChargilyEvent = {};
-        try { event = JSON.parse(body); } catch { /* noop */ }
+        try {
+          event = JSON.parse(body);
+        } catch {
+          /* noop */
+        }
 
         await supabaseAdmin.from("payment_webhooks_log").insert({
           provider_code: "chargily",
@@ -45,20 +50,27 @@ export const Route = createFileRoute("/api/public/payments/chargily/webhook")({
         const txnId = event.data?.metadata?.transaction_id;
         let q = supabaseAdmin
           .from("payment_transactions")
-          .select("id, status, teleconsultation_id")
+          .select("id, status, teleconsultation_id, subscription_payment_id")
           .eq("provider_code", "chargily");
         q = txnId ? q.eq("id", txnId) : q.eq("provider_txn_id", checkoutId);
         const { data: txn } = await q.maybeSingle();
         if (!txn) return new Response("unknown transaction", { status: 200 });
 
         // Idempotent: Chargily retries deliveries; only move out of "pending" once.
+        // Concurrent deliveries can both read "pending": only the one whose update
+        // matched a row applies the side effects.
         if (txn.status === "pending") {
-          await supabaseAdmin
+          const { data: moved } = await supabaseAdmin
             .from("payment_transactions")
             .update({ status, provider_txn_id: checkoutId, raw_response: event as never })
             .eq("id", txn.id)
-            .eq("status", "pending");
+            .eq("status", "pending")
+            .select("id");
+          if (!moved?.length) return new Response("ok", { status: 200 });
 
+          if (txn.subscription_payment_id) {
+            await settleSubscriptionPayment(supabaseAdmin, txn.subscription_payment_id, status);
+          }
           if (txn.teleconsultation_id) {
             await supabaseAdmin
               .from("teleconsultations")

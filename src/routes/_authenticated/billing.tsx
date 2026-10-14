@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,7 @@ import {
   listMyPayments,
   requestPlanUpgrade,
   createProofUploadUrl,
+  startPlanCardPayment,
 } from "@/lib/subscriptions.functions";
 import { Check, Sparkles, Crown, Zap } from "lucide-react";
 import { localeFor } from "@/lib/format";
@@ -39,8 +40,7 @@ export const Route = createFileRoute("/_authenticated/billing")({
   component: BillingPage,
 });
 
-const fmt = (n: number, cur: string) =>
-  new Intl.NumberFormat("fr-DZ").format(n / 100) + " " + cur;
+const fmt = (n: number, cur: string) => new Intl.NumberFormat("fr-DZ").format(n / 100) + " " + cur;
 
 const PLAN_ICONS: Record<string, typeof Sparkles> = {
   free: Sparkles,
@@ -62,6 +62,21 @@ function BillingPage() {
 
   const [upgradeOpen, setUpgradeOpen] = useState<null | string>(null);
 
+  // Back from Chargily Pay: the webhook activates the plan, so refresh a few times.
+  useEffect(() => {
+    const result = new URLSearchParams(window.location.search).get("payment");
+    if (result !== "success" && result !== "failed") return;
+    if (result === "success") toast.success(t("bill_payment_success"));
+    else toast.error(t("bill_payment_failed"));
+    window.history.replaceState(null, "", window.location.pathname);
+    const refresh = () =>
+      qc
+        .invalidateQueries({ queryKey: ["my-plan"] })
+        .then(() => qc.invalidateQueries({ queryKey: ["my-payments"] }));
+    const timers = [2000, 6000, 15000].map((ms) => window.setTimeout(refresh, ms));
+    return () => timers.forEach(window.clearTimeout);
+  }, [qc, t]);
+
   const usage = myPlanQ.data?.usage;
   const plan = myPlanQ.data?.plan;
   const sub = myPlanQ.data?.subscription;
@@ -73,9 +88,7 @@ function BillingPage() {
     <div className="container mx-auto max-w-5xl space-y-6 p-4">
       <div>
         <h1 className="text-2xl font-bold">{t("bill_title")}</h1>
-        <p className="text-sm text-muted-foreground">
-          {t("bill_subtitle")}
-        </p>
+        <p className="text-sm text-muted-foreground">{t("bill_subtitle")}</p>
       </div>
 
       {/* Current plan */}
@@ -85,7 +98,7 @@ function BillingPage() {
             <div>
               <CardTitle className="flex items-center gap-2">
                 {t("bill_current_plan")}
-                <Badge variant="default">{ar ? plan.name_ar ?? plan.name : plan.name}</Badge>
+                <Badge variant="default">{ar ? (plan.name_ar ?? plan.name) : plan.name}</Badge>
               </CardTitle>
               {sub?.current_period_end && (
                 <p className="text-xs text-muted-foreground mt-1">
@@ -134,10 +147,10 @@ function BillingPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Icon className="h-5 w-5 text-primary" />
-                  {ar ? p.name_ar ?? p.name : p.name}
+                  {ar ? (p.name_ar ?? p.name) : p.name}
                 </CardTitle>
                 <p className="text-2xl font-bold">
-                  {p.price_cents === 0 ? (t("bill_free")) : fmt(p.price_cents, p.currency)}
+                  {p.price_cents === 0 ? t("bill_free") : fmt(p.price_cents, p.currency)}
                   {p.price_cents > 0 && (
                     <span className="text-sm font-normal text-muted-foreground">
                       {t("bill_per_month")}
@@ -146,15 +159,27 @@ function BillingPage() {
                 </p>
                 {p.description && (
                   <p className="text-xs text-muted-foreground">
-                    {ar ? p.description_ar ?? p.description : p.description}
+                    {ar ? (p.description_ar ?? p.description) : p.description}
                   </p>
                 )}
               </CardHeader>
               <CardContent className="space-y-2 text-sm">
-                <FeatureLine ok label={`${p.text_tokens_monthly === null ? (t("bill_unlimited")) : new Intl.NumberFormat().format(p.text_tokens_monthly)} ${t("bill_tokens_month")}`} />
-                <FeatureLine ok label={`${p.image_count_monthly === null ? (t("bill_unlimited")) : p.image_count_monthly} ${t("bill_images_month")}`} />
-                <FeatureLine ok={p.video_seconds_monthly !== 0} label={`${p.video_seconds_monthly === null ? (t("bill_unlimited")) : p.video_seconds_monthly + " s"} ${t("bill_video_month")}`} />
-                <FeatureLine ok label={`${p.max_storefronts === null ? (t("bill_unlimited_shops")) : p.max_storefronts + (t("bill_shops_suffix"))}`} />
+                <FeatureLine
+                  ok
+                  label={`${p.text_tokens_monthly === null ? t("bill_unlimited") : new Intl.NumberFormat().format(p.text_tokens_monthly)} ${t("bill_tokens_month")}`}
+                />
+                <FeatureLine
+                  ok
+                  label={`${p.image_count_monthly === null ? t("bill_unlimited") : p.image_count_monthly} ${t("bill_images_month")}`}
+                />
+                <FeatureLine
+                  ok={p.video_seconds_monthly !== 0}
+                  label={`${p.video_seconds_monthly === null ? t("bill_unlimited") : p.video_seconds_monthly + " s"} ${t("bill_video_month")}`}
+                />
+                <FeatureLine
+                  ok
+                  label={`${p.max_storefronts === null ? t("bill_unlimited_shops") : p.max_storefronts + t("bill_shops_suffix")}`}
+                />
                 <FeatureLine ok label={`${p.allowed_models.length} ${t("bill_ai_models")}`} />
               </CardContent>
               <CardContent className="pt-0">
@@ -188,15 +213,26 @@ function BillingPage() {
           ) : (
             <div className="space-y-2">
               {paymentsQ.data!.payments.map((p) => (
-                <div key={p.id} className="flex items-center justify-between rounded border p-3 text-sm">
+                <div
+                  key={p.id}
+                  className="flex items-center justify-between rounded border p-3 text-sm"
+                >
                   <div>
-                    <div className="font-medium">{p.plan_code.toUpperCase()} — {fmt(p.amount_cents, p.currency)}</div>
+                    <div className="font-medium">
+                      {p.plan_code.toUpperCase()} — {fmt(p.amount_cents, p.currency)}
+                    </div>
                     <div className="text-xs text-muted-foreground">
                       {new Date(p.created_at).toLocaleString(localeFor(lang))} · {p.payment_method}
                     </div>
                   </div>
                   <Badge
-                    variant={p.status === "approved" ? "default" : p.status === "rejected" ? "destructive" : "secondary"}
+                    variant={
+                      p.status === "approved"
+                        ? "default"
+                        : p.status === "rejected"
+                          ? "destructive"
+                          : "secondary"
+                    }
                   >
                     {p.status}
                   </Badge>
@@ -221,7 +257,19 @@ function BillingPage() {
   );
 }
 
-function QuotaRow({ label, used, max, pct, ar }: { label: string; used: number; max: number | null | undefined; pct: number; ar: boolean }) {
+function QuotaRow({
+  label,
+  used,
+  max,
+  pct,
+  ar,
+}: {
+  label: string;
+  used: number;
+  max: number | null | undefined;
+  pct: number;
+  ar: boolean;
+}) {
   const { t } = useI18n();
   return (
     <div>
@@ -229,7 +277,7 @@ function QuotaRow({ label, used, max, pct, ar }: { label: string; used: number; 
         <span>{label}</span>
         <span className="text-muted-foreground">
           {max === null || max === undefined
-            ? (t("bill_unlimited"))
+            ? t("bill_unlimited")
             : `${new Intl.NumberFormat().format(used)} / ${new Intl.NumberFormat().format(max)}`}
         </span>
       </div>
@@ -246,6 +294,8 @@ function FeatureLine({ ok, label }: { ok: boolean; label: string }) {
   );
 }
 
+type Method = "bank_transfer" | "on_site" | "edahabia" | "cib";
+
 function UpgradeDialog({
   planCode,
   onClose,
@@ -255,14 +305,22 @@ function UpgradeDialog({
 }: {
   planCode: string | null;
   onClose: () => void;
-  plans: Array<{ code: string; name: string; name_ar: string | null; price_cents: number; currency: string }>;
+  plans: Array<{
+    code: string;
+    name: string;
+    name_ar: string | null;
+    price_cents: number;
+    currency: string;
+  }>;
   ar: boolean;
   onDone: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const requestFn = useServerFn(requestPlanUpgrade);
+  const cardFn = useServerFn(startPlanCardPayment);
   const uploadUrlFn = useServerFn(createProofUploadUrl);
-  const [method, setMethod] = useState<"bank_transfer" | "on_site">("bank_transfer");
+  const [method, setMethod] = useState<Method>("bank_transfer");
+  const isCard = method === "edahabia" || method === "cib";
   const [notes, setNotes] = useState("");
   const [file, setFile] = useState<File | null>(null);
 
@@ -270,11 +328,30 @@ function UpgradeDialog({
 
   const submit = useMutation({
     mutationFn: async () => {
+      if (method === "edahabia" || method === "cib") {
+        const r = await cardFn({
+          data: {
+            planCode: planCode!,
+            method,
+            returnUrl: `${window.location.origin}/billing`,
+            locale: lang === "ar" || lang === "en" ? lang : "fr",
+          },
+        });
+        if (r.redirect_url) {
+          window.location.href = r.redirect_url;
+          return "redirect" as const;
+        }
+        throw new Error(r.message);
+      }
       let proofUrl: string | null = null;
       if (method === "bank_transfer" && file) {
         const ext = file.name.split(".").pop() || "jpg";
         const { url, path } = await uploadUrlFn({ data: { ext } });
-        const up = await fetch(url, { method: "PUT", body: file, headers: { "content-type": file.type } });
+        const up = await fetch(url, {
+          method: "PUT",
+          body: file,
+          headers: { "content-type": file.type },
+        });
         if (!up.ok) throw new Error("Upload échoué");
         proofUrl = `subscription-proofs:${path}`;
       }
@@ -287,7 +364,8 @@ function UpgradeDialog({
         },
       });
     },
-    onSuccess: () => {
+    onSuccess: (r) => {
+      if (r === "redirect") return;
       toast.success(t("bill_request_sent"));
       onDone();
       onClose();
@@ -302,7 +380,7 @@ function UpgradeDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {t("bill_upgrade_to")} {plan ? (ar ? plan.name_ar ?? plan.name : plan.name) : ""}
+            {t("bill_upgrade_to")} {plan ? (ar ? (plan.name_ar ?? plan.name) : plan.name) : ""}
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
@@ -314,29 +392,42 @@ function UpgradeDialog({
           )}
           <div>
             <Label>{t("tc_pay_method")}</Label>
-            <Select value={method} onValueChange={(v) => setMethod(v as "bank_transfer" | "on_site")}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+            <Select value={method} onValueChange={(v) => setMethod(v as Method)}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="bank_transfer">{t("od_pay_transfer")}</SelectItem>
                 <SelectItem value="on_site">{t("bill_on_site")}</SelectItem>
+                <SelectItem value="edahabia">{t("bill_card_edahabia")}</SelectItem>
+                <SelectItem value="cib">{t("bill_card_cib")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
+          {isCard && <p className="text-sm text-muted-foreground">{t("bill_card_hint")}</p>}
           {method === "bank_transfer" && (
             <div>
               <Label>{t("bill_proof")}</Label>
-              <Input type="file" accept="image/*,.pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+              <Input
+                type="file"
+                accept="image/*,.pdf"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              />
             </div>
           )}
-          <div>
-            <Label>{t("notes")}</Label>
-            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
-          </div>
+          {!isCard && (
+            <div>
+              <Label>{t("notes")}</Label>
+              <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
+            </div>
+          )}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>{t("cancel")}</Button>
+          <Button variant="outline" onClick={onClose}>
+            {t("cancel")}
+          </Button>
           <Button onClick={() => submit.mutate()} disabled={submit.isPending}>
-            {submit.isPending ? "..." : t("submit_request")}
+            {submit.isPending ? "..." : isCard ? t("bill_pay_now") : t("submit_request")}
           </Button>
         </DialogFooter>
       </DialogContent>

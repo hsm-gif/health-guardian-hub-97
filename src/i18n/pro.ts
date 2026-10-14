@@ -15,7 +15,8 @@ export const pro: DictModule = {
     msg_unread: "{n} non lu(s)",
     msg_new: "Nouveau message",
     msg_conversations: "Conversations",
-    msg_no_conversations: "Aucune conversation. Visitez un profil ou un cabinet pour démarrer un message.",
+    msg_no_conversations:
+      "Aucune conversation. Visitez un profil ou un cabinet pour démarrer un message.",
     msg_clinic_team: "Cabinet — équipe",
     msg_private: "Conversation privée",
     msg_empty: "Aucun message. Envoyez le premier !",
@@ -27,14 +28,16 @@ export const pro: DictModule = {
     msg_select: "Sélectionnez une conversation à gauche.",
     msg_search_user: "Rechercher un utilisateur par nom…",
     msg_no_user: "Aucun utilisateur trouvé.",
-    msg_disabled_note: "Les utilisateurs ayant désactivé les messages ne pourront pas être contactés.",
+    msg_disabled_note:
+      "Les utilisateurs ayant désactivé les messages ne pourront pas être contactés.",
     verif_ai_review: "Analyse IA en cours",
     verif_doc_required: "Le recto du document et le selfie sont obligatoires.",
     verif_submitted: "Demande envoyée. Analyse en cours.",
     verif_title: "Vérification d'identité",
     verif_subtitle: "Obtenez le badge bleu et débloquez toutes les fonctionnalités.",
     verif_restricted: "Accès médecin restreint",
-    verif_restricted_desc: "En tant que médecin, l'accès aux dossiers des patients nécessite une vérification d'identité validée (pièce + reconnaissance faciale).",
+    verif_restricted_desc:
+      "En tant que médecin, l'accès aux dossiers des patients nécessite une vérification d'identité validée (pièce + reconnaissance faciale).",
     verif_current_status: "Statut actuel",
     verif_submitted_on: "Soumis le {date}",
     verif_reject_reason: "Motif du refus",
@@ -60,7 +63,8 @@ export const pro: DictModule = {
     verif_front_label: "Recto :",
     verif_back_label: "Verso :",
     verif_selfie_label: "Selfie :",
-    verif_consent: "En soumettant, vous acceptez le traitement automatisé de vos documents à des fins de vérification. Ils restent privés et ne sont accessibles qu'à vous et à l'administrateur de la plateforme.",
+    verif_consent:
+      "En soumettant, vous acceptez le traitement automatisé de vos documents à des fins de vérification. Ils restent privés et ne sont accessibles qu'à vous et à l'administrateur de la plateforme.",
     verif_send: "Envoyer ma demande",
     verif_camera_unavailable: "Caméra indisponible — utilisez l'import de fichier.",
     verif_enable_camera: "Activer la caméra",
@@ -69,7 +73,8 @@ export const pro: DictModule = {
     cps_saved: "CPS enregistrée — en attente de vérification",
     cps_verified: "Vérifiée",
     cps_rejected: "Rejetée",
-    cps_desc: "Enregistrez votre carte CPS et téléversez un scan : l'OCR pré-remplit le formulaire. La validation est annuelle.",
+    cps_desc:
+      "Enregistrez votre carte CPS et téléversez un scan : l'OCR pré-remplit le formulaire. La validation est annuelle.",
     cps_renew_soon: "Recertification annuelle bientôt requise",
     cps_renew_desc: "Renouvelez votre CPS avant la date d'expiration.",
     cps_request_rejected: "Demande rejetée",
@@ -85,7 +90,8 @@ export const pro: DictModule = {
     cps_cert: "Certificat X.509 (PEM) — optionnel",
     cps_save: "Enregistrer ma CPS",
     cps_expires_on: "Expire le {date}",
-    cal_oauth_pending: "La connexion {provider} n'est pas encore configurée. Les identifiants seront saisis ultérieurement.",
+    cal_oauth_pending:
+      "La connexion {provider} n'est pas encore configurée. Les identifiants seront saisis ultérieurement.",
     cal_title: "Synchronisation calendrier",
     cal_connect: "Connecter un compte",
     cal_google: "Connecter Google Calendar",
@@ -107,7 +113,8 @@ export const pro: DictModule = {
     scribe_applied: "Note appliquée au dossier (nouvelle visite créée)",
     scribe_confirm_delete: "Supprimer cette session ?",
     scribe_title: "Scribe IA ambient",
-    scribe_desc: "Enregistrez la consultation, l'IA génère automatiquement une note SOAP et suggère les codes CIM-10.",
+    scribe_desc:
+      "Enregistrez la consultation, l'IA génère automatiquement une note SOAP et suggère les codes CIM-10.",
     scribe_uploading: "Téléversement et analyse IA…",
     scribe_none: "Aucune session enregistrée.",
     scribe_apply: "Appliquer au dossier",
@@ -139,7 +146,8 @@ export const pro: DictModule = {
     dicom_uid: "UID étude (auto)",
     cds_med_required: "Renseignez le médicament avant l'analyse",
     cds_title: "Décision clinique assistée",
-    cds_desc: "Vérifie interactions, allergies, posologie et contre-indications selon le dossier du patient.",
+    cds_desc:
+      "Vérifie interactions, allergies, posologie et contre-indications selon le dossier du patient.",
     cds_no_risk: "Aucun risque détecté.",
     cds_risk_low: "Risque faible",
     cds_risk_moderate: "Risque modéré",
@@ -221,11 +229,14 @@ export const pro: DictModule = {
     prof_change_avatar: "Changer la photo",
     prof_reset: "Réinitialiser",
     prof_interests: "Centres d'intérêt détectés",
-    prof_ads_perso_desc: "Adapter les publicités à vos recherches et publications consultées. Désactivé, vous ne verrez que des annonces générales.",
+    prof_ads_perso_desc:
+      "Adapter les publicités à vos recherches et publications consultées. Désactivé, vous ne verrez que des annonces générales.",
     prof_ads_perso: "Personnalisation publicitaire",
-    prof_messages_desc: "Autoriser les autres utilisateurs (médecins, patients, fournisseurs) à vous envoyer des messages privés.",
+    prof_messages_desc:
+      "Autoriser les autres utilisateurs (médecins, patients, fournisseurs) à vous envoyer des messages privés.",
     prof_messages_in: "Messages reçus",
-    prof_share_desc: "Quand vous partagez ce lien sur les réseaux sociaux, votre photo, votre nom, votre spécialité et votre bio s'affichent automatiquement.",
+    prof_share_desc:
+      "Quand vous partagez ce lien sur les réseaux sociaux, votre photo, votre nom, votre spécialité et votre bio s'affichent automatiquement.",
     prof_share_title: "Partager votre profil",
     prof_security_mfa: "Sécurité & double authentification",
     prof_subscription: "Abonnement & quotas",
@@ -267,10 +278,12 @@ export const pro: DictModule = {
     bill_back_profile: "Retour au profil",
     bill_valid_until: "Valide jusqu'au ",
     bill_current_plan: "Mon plan actuel",
-    bill_subtitle: "Contrôlez votre consommation IA. Inspiré des leaders mondiaux (ChatGPT, Midjourney, Runway, Claude).",
+    bill_subtitle:
+      "Contrôlez votre consommation IA. Inspiré des leaders mondiaux (ChatGPT, Midjourney, Runway, Claude).",
     bill_title: "Mon abonnement & quotas",
     pub_not_specified: "Non renseigné",
-    pub_signup_desc: "Créez un compte gratuit pour contacter les professionnels de santé, prendre rendez-vous et enregistrer des profils dans vos contacts.",
+    pub_signup_desc:
+      "Créez un compte gratuit pour contacter les professionnels de santé, prendre rendez-vous et enregistrer des profils dans vos contacts.",
     pub_signup_to_contact: "Inscrivez-vous pour contacter et enregistrer",
     pub_message: "Envoyer un message",
     pub_save_contact: "Enregistrer le contact",
@@ -278,7 +291,8 @@ export const pro: DictModule = {
     pub_years_exp: "ans d'expérience",
     pub_not_found: "Profil introuvable",
     aff_none: "Aucune clinique pour le moment",
-    aff_note: "Vous pouvez avoir votre propre cabinet et/ou être conventionné avec plusieurs cliniques.",
+    aff_note:
+      "Vous pouvez avoir votre propre cabinet et/ou être conventionné avec plusieurs cliniques.",
     aff_specialty: "Votre spécialité dans cette clinique (optionnel)",
     aff_search: "Rechercher une clinique...",
     aff_link: "Lier à une clinique",
@@ -300,9 +314,11 @@ export const pro: DictModule = {
     sec_confirm_remove: "Désactiver ce facteur de double authentification ?",
     sec_factor_removed: "Facteur supprimé",
     sec_title: "Sécurité du compte",
-    sec_app_hint: "Utilisez une application comme Google Authenticator, Authy ou 1Password pour générer des codes à 6 chiffres à chaque connexion.",
+    sec_app_hint:
+      "Utilisez une application comme Google Authenticator, Authy ou 1Password pour générer des codes à 6 chiffres à chaque connexion.",
     sec_required_title: "Double authentification obligatoire pour les professionnels",
-    sec_required_desc: "L'authentification à deux facteurs est requise pour accéder à la plateforme. Activez un facteur TOTP ci-dessous pour continuer.",
+    sec_required_desc:
+      "L'authentification à deux facteurs est requise pour accéder à la plateforme. Activez un facteur TOTP ci-dessous pour continuer.",
     sec_created_on: "Créé le {date}",
     sec_add_factor: "Ajouter un nouveau facteur TOTP",
     sec_step1: "Étape 1 — Scannez le QR code",
@@ -315,12 +331,15 @@ export const pro: DictModule = {
     settings_delete_failed: "Échec de la suppression",
     settings_delete_account: "Supprimer mon compte",
     settings_delete_confirm_title: "Supprimer mon compte ?",
-    settings_delete_desc: "Cette action désactivera votre compte. Vous disposez de 30 jours pour la révoquer en contactant le support. Tapez {word} pour confirmer.",
+    settings_delete_desc:
+      "Cette action désactivera votre compte. Vous disposez de 30 jours pour la révoquer en contactant le support. Tapez {word} pour confirmer.",
     settings_delete_word: "SUPPRIMER",
-    dev_confirm_revoke: "Révoquer « {name} » ? Ses données locales seront effacées à sa prochaine connexion.",
+    dev_confirm_revoke:
+      "Révoquer « {name} » ? Ses données locales seront effacées à sa prochaine connexion.",
     dev_revoked: "Ordinateur révoqué",
     dev_title: "Ordinateurs (MediLink Desktop)",
-    dev_desc: "Postes où votre compte est utilisable hors ligne. En cas de perte ou de vol, révoquez l'ordinateur : sa base locale chiffrée sera effacée dès qu'il se reconnectera.",
+    dev_desc:
+      "Postes où votre compte est utilisable hors ligne. En cas de perte ou de vol, révoquez l'ordinateur : sa base locale chiffrée sera effacée dès qu'il se reconnectera.",
     dev_none: "Aucun ordinateur activé.",
     share_via: "Partager via",
     share_copy_error: "Impossible de copier",
@@ -333,7 +352,8 @@ export const pro: DictModule = {
     reel_mute: "Couper le son",
     reel_views: "{n} vues",
     reel_live_replay: "Rediffusion du live",
-    consent_text: "Nous utilisons des cookies pour mesurer la performance de cette page et améliorer votre expérience. Vous pouvez accepter ou refuser.",
+    consent_text:
+      "Nous utilisons des cookies pour mesurer la performance de cette page et améliorer votre expérience. Vous pouvez accepter ou refuser.",
     ai_usage_title: "Consommation IA",
     ai_usage_upgrade: "Mettre à niveau",
     ai_usage_tokens: "Tokens texte",
@@ -354,6 +374,14 @@ export const pro: DictModule = {
     gift_low_balance: "Solde insuffisant",
     epi_not_enough_data: "Pas assez de données pour calculer les rechutes.",
     epi_no_structured_rx: "Aucune prescription structurée sur la période.",
+    bill_card_edahabia: "Carte Edahabia (paiement en ligne)",
+    bill_card_cib: "Carte CIB (paiement en ligne)",
+    bill_card_hint:
+      "Vous serez redirigé vers Chargily Pay. Votre abonnement est activé automatiquement dès la confirmation du paiement.",
+    bill_pay_now: "Payer maintenant",
+    bill_payment_success: "Paiement reçu : votre abonnement sera activé dans quelques instants.",
+    bill_payment_failed:
+      "Le paiement n'a pas abouti. Vous pouvez réessayer ou choisir un autre moyen de paiement.",
   },
   ar: {
     msg_clinic_fallback: "العيادة",
@@ -387,7 +415,8 @@ export const pro: DictModule = {
     verif_title: "التحقق من الهوية",
     verif_subtitle: "احصل على الشارة الزرقاء وافتح كل الوظائف.",
     verif_restricted: "وصول الطبيب مقيّد",
-    verif_restricted_desc: "بصفتك طبيباً، يتطلب الوصول إلى ملفات المرضى التحقق من هويتك (وثيقة + تعرّف على الوجه).",
+    verif_restricted_desc:
+      "بصفتك طبيباً، يتطلب الوصول إلى ملفات المرضى التحقق من هويتك (وثيقة + تعرّف على الوجه).",
     verif_current_status: "الحالة الحالية",
     verif_submitted_on: "قُدّم في {date}",
     verif_reject_reason: "سبب الرفض",
@@ -413,7 +442,8 @@ export const pro: DictModule = {
     verif_front_label: "الوجه الأمامي:",
     verif_back_label: "الوجه الخلفي:",
     verif_selfie_label: "الصورة الشخصية:",
-    verif_consent: "بإرسال الطلب، توافق على المعالجة الآلية لوثائقك لغرض التحقق. تبقى خاصة ولا يطّلع عليها سواك ومسؤول المنصة.",
+    verif_consent:
+      "بإرسال الطلب، توافق على المعالجة الآلية لوثائقك لغرض التحقق. تبقى خاصة ولا يطّلع عليها سواك ومسؤول المنصة.",
     verif_send: "إرسال طلبي",
     verif_camera_unavailable: "الكاميرا غير متاحة، استعمل استيراد ملف.",
     verif_enable_camera: "تشغيل الكاميرا",
@@ -422,7 +452,8 @@ export const pro: DictModule = {
     cps_saved: "تم حفظ البطاقة المهنية، في انتظار التحقق",
     cps_verified: "موثّقة",
     cps_rejected: "مرفوضة",
-    cps_desc: "سجّل بطاقتك المهنية وارفع نسخة ممسوحة: تملأ القراءة الآلية النموذج مسبقاً. يتم التحقق سنوياً.",
+    cps_desc:
+      "سجّل بطاقتك المهنية وارفع نسخة ممسوحة: تملأ القراءة الآلية النموذج مسبقاً. يتم التحقق سنوياً.",
     cps_renew_soon: "إعادة التصديق السنوي مطلوبة قريباً",
     cps_renew_desc: "جدّد بطاقتك المهنية قبل تاريخ انتهاء صلاحيتها.",
     cps_request_rejected: "تم رفض الطلب",
@@ -574,11 +605,13 @@ export const pro: DictModule = {
     prof_change_avatar: "تغيير الصورة",
     prof_reset: "إعادة تعيين",
     prof_interests: "اهتماماتك المكتشفة",
-    prof_ads_perso_desc: "اسمح بعرض إعلانات بناءً على عمليات البحث والمنشورات التي تشاهدها. عند التعطيل، سترى فقط الإعلانات العامة.",
+    prof_ads_perso_desc:
+      "اسمح بعرض إعلانات بناءً على عمليات البحث والمنشورات التي تشاهدها. عند التعطيل، سترى فقط الإعلانات العامة.",
     prof_ads_perso: "تخصيص الإعلانات",
     prof_messages_desc: "اسمح للمستخدمين الآخرين (أطباء، مرضى، موردون) بإرسال رسائل خاصة إليك.",
     prof_messages_in: "الرسائل الواردة",
-    prof_share_desc: "عند مشاركة الرابط على الشبكات الاجتماعية، يظهر اسمك وصورتك وتخصصك ونبذتك تلقائياً.",
+    prof_share_desc:
+      "عند مشاركة الرابط على الشبكات الاجتماعية، يظهر اسمك وصورتك وتخصصك ونبذتك تلقائياً.",
     prof_share_title: "شارك ملفك",
     prof_security_mfa: "الأمان و MFA",
     prof_subscription: "اشتراكي والحصص",
@@ -620,10 +653,12 @@ export const pro: DictModule = {
     bill_back_profile: "العودة للملف",
     bill_valid_until: "ينتهي في ",
     bill_current_plan: "خطتي الحالية",
-    bill_subtitle: "تحكم في استخدامك للذكاء الاصطناعي. مستوحى من المنصات العالمية (ChatGPT، Midjourney، Runway، Claude).",
+    bill_subtitle:
+      "تحكم في استخدامك للذكاء الاصطناعي. مستوحى من المنصات العالمية (ChatGPT، Midjourney، Runway، Claude).",
     bill_title: "اشتراكي والحصص",
     pub_not_specified: "لم تتم الإضافة بعد",
-    pub_signup_desc: "أنشئ حسابك مجاناً للوصول إلى أرقام الأطباء وحجز المواعيد وإضافة الملف إلى جهات اتصالك.",
+    pub_signup_desc:
+      "أنشئ حسابك مجاناً للوصول إلى أرقام الأطباء وحجز المواعيد وإضافة الملف إلى جهات اتصالك.",
     pub_signup_to_contact: "للتواصل وحفظ جهات الاتصال",
     pub_message: "تواصل",
     pub_save_contact: "حفظ في جهات الاتصال",
@@ -653,9 +688,11 @@ export const pro: DictModule = {
     sec_confirm_remove: "تعطيل عامل المصادقة الثنائية هذا؟",
     sec_factor_removed: "تم حذف العامل",
     sec_title: "أمان الحساب",
-    sec_app_hint: "استخدم تطبيقاً مثل Google Authenticator أو Authy أو 1Password لإنشاء رموز من 6 أرقام عند كل دخول.",
+    sec_app_hint:
+      "استخدم تطبيقاً مثل Google Authenticator أو Authy أو 1Password لإنشاء رموز من 6 أرقام عند كل دخول.",
     sec_required_title: "المصادقة الثنائية إلزامية للمهنيين",
-    sec_required_desc: "المصادقة الثنائية مطلوبة للوصول إلى المنصة. فعّل عاملاً من نوع TOTP أدناه للمتابعة.",
+    sec_required_desc:
+      "المصادقة الثنائية مطلوبة للوصول إلى المنصة. فعّل عاملاً من نوع TOTP أدناه للمتابعة.",
     sec_created_on: "أُنشئ في {date}",
     sec_add_factor: "إضافة عامل TOTP جديد",
     sec_step1: "الخطوة 1 — امسح رمز QR",
@@ -668,12 +705,14 @@ export const pro: DictModule = {
     settings_delete_failed: "فشل الحذف",
     settings_delete_account: "حذف حسابي",
     settings_delete_confirm_title: "حذف حسابي؟",
-    settings_delete_desc: "سيؤدي هذا الإجراء إلى تعطيل حسابك. لديك 30 يوماً للتراجع عنه بالاتصال بالدعم. اكتب {word} للتأكيد.",
+    settings_delete_desc:
+      "سيؤدي هذا الإجراء إلى تعطيل حسابك. لديك 30 يوماً للتراجع عنه بالاتصال بالدعم. اكتب {word} للتأكيد.",
     settings_delete_word: "حذف",
     dev_confirm_revoke: "إلغاء «{name}»؟ ستُحذف بياناته المحلية عند اتصاله القادم.",
     dev_revoked: "تم إلغاء الحاسوب",
     dev_title: "الحواسيب (MediLink Desktop)",
-    dev_desc: "الأجهزة التي يمكن استعمال حسابك عليها دون اتصال. في حالة الضياع أو السرقة، ألغِ الحاسوب: ستُحذف قاعدته المحلية المشفّرة فور اتصاله مجدداً.",
+    dev_desc:
+      "الأجهزة التي يمكن استعمال حسابك عليها دون اتصال. في حالة الضياع أو السرقة، ألغِ الحاسوب: ستُحذف قاعدته المحلية المشفّرة فور اتصاله مجدداً.",
     dev_none: "لا يوجد حاسوب مفعّل.",
     share_via: "المشاركة عبر",
     share_copy_error: "تعذّر النسخ",
@@ -686,7 +725,8 @@ export const pro: DictModule = {
     reel_mute: "كتم الصوت",
     reel_views: "{n} مشاهدة",
     reel_live_replay: "إعادة البث المباشر",
-    consent_text: "نستخدم ملفات تعريف الارتباط لقياس أداء هذه الصفحة وتحسين تجربتك. يمكنك القبول أو الرفض.",
+    consent_text:
+      "نستخدم ملفات تعريف الارتباط لقياس أداء هذه الصفحة وتحسين تجربتك. يمكنك القبول أو الرفض.",
     ai_usage_title: "استهلاك الذكاء الاصطناعي",
     ai_usage_upgrade: "ترقية",
     ai_usage_tokens: "الرموز النصية",
@@ -707,6 +747,12 @@ export const pro: DictModule = {
     gift_low_balance: "الرصيد غير كافٍ",
     epi_not_enough_data: "لا توجد بيانات كافية لحساب الانتكاسات.",
     epi_no_structured_rx: "لا توجد وصفات منظَّمة في هذه الفترة.",
+    bill_card_edahabia: "بطاقة الذهبية (دفع إلكتروني)",
+    bill_card_cib: "بطاقة CIB (دفع إلكتروني)",
+    bill_card_hint: "سيتم تحويلك إلى Chargily Pay. يُفعَّل اشتراكك تلقائياً فور تأكيد الدفع.",
+    bill_pay_now: "ادفع الآن",
+    bill_payment_success: "تم استلام الدفع: سيُفعَّل اشتراكك خلال لحظات.",
+    bill_payment_failed: "لم يكتمل الدفع. يمكنك إعادة المحاولة أو اختيار وسيلة دفع أخرى.",
   },
   en: {
     msg_clinic_fallback: "Practice",
@@ -740,7 +786,8 @@ export const pro: DictModule = {
     verif_title: "Identity verification",
     verif_subtitle: "Get the blue badge and unlock every feature.",
     verif_restricted: "Doctor access restricted",
-    verif_restricted_desc: "As a doctor, access to patient records requires a validated identity check (ID document + face match).",
+    verif_restricted_desc:
+      "As a doctor, access to patient records requires a validated identity check (ID document + face match).",
     verif_current_status: "Current status",
     verif_submitted_on: "Submitted on {date}",
     verif_reject_reason: "Reason for rejection",
@@ -761,12 +808,14 @@ export const pro: DictModule = {
     verif_pick_photo: "Choose / take a photo",
     verif_back_optional: "Back (optional)",
     verif_selfie: "Verification selfie",
-    verif_selfie_hint: "Frame your face. The AI will compare this selfie with the photo on your document.",
+    verif_selfie_hint:
+      "Frame your face. The AI will compare this selfie with the photo on your document.",
     verif_type_label: "Type:",
     verif_front_label: "Front:",
     verif_back_label: "Back:",
     verif_selfie_label: "Selfie:",
-    verif_consent: "By submitting, you agree to automated processing of your documents for verification. They stay private and only you and the platform administrator can see them.",
+    verif_consent:
+      "By submitting, you agree to automated processing of your documents for verification. They stay private and only you and the platform administrator can see them.",
     verif_send: "Send my request",
     verif_camera_unavailable: "Camera unavailable: import a file instead.",
     verif_enable_camera: "Turn on the camera",
@@ -775,7 +824,8 @@ export const pro: DictModule = {
     cps_saved: "Card saved, waiting for verification",
     cps_verified: "Verified",
     cps_rejected: "Rejected",
-    cps_desc: "Save your professional card and upload a scan: OCR pre-fills the form. Validation is yearly.",
+    cps_desc:
+      "Save your professional card and upload a scan: OCR pre-fills the form. Validation is yearly.",
     cps_renew_soon: "Yearly recertification due soon",
     cps_renew_desc: "Renew your card before it expires.",
     cps_request_rejected: "Request rejected",
@@ -791,7 +841,8 @@ export const pro: DictModule = {
     cps_cert: "X.509 certificate (PEM), optional",
     cps_save: "Save my card",
     cps_expires_on: "Expires on {date}",
-    cal_oauth_pending: "{provider} sign-in is not configured yet. The credentials will be added later.",
+    cal_oauth_pending:
+      "{provider} sign-in is not configured yet. The credentials will be added later.",
     cal_title: "Calendar sync",
     cal_connect: "Connect an account",
     cal_google: "Connect Google Calendar",
@@ -845,7 +896,8 @@ export const pro: DictModule = {
     dicom_uid: "Study UID (auto)",
     cds_med_required: "Enter the medicine before the analysis",
     cds_title: "Clinical decision support",
-    cds_desc: "Checks interactions, allergies, dosage and contraindications against the patient's record.",
+    cds_desc:
+      "Checks interactions, allergies, dosage and contraindications against the patient's record.",
     cds_no_risk: "No risk detected.",
     cds_risk_low: "Low risk",
     cds_risk_moderate: "Moderate risk",
@@ -927,11 +979,13 @@ export const pro: DictModule = {
     prof_change_avatar: "Change photo",
     prof_reset: "Reset",
     prof_interests: "Detected interests",
-    prof_ads_perso_desc: "Tailor ads to your searches and the posts you view. When off, you only see general ads.",
+    prof_ads_perso_desc:
+      "Tailor ads to your searches and the posts you view. When off, you only see general ads.",
     prof_ads_perso: "Ad personalisation",
     prof_messages_desc: "Let other users (doctors, patients, suppliers) send you private messages.",
     prof_messages_in: "Incoming messages",
-    prof_share_desc: "Sharing this link on social networks shows your photo, name, specialty and bio automatically.",
+    prof_share_desc:
+      "Sharing this link on social networks shows your photo, name, specialty and bio automatically.",
     prof_share_title: "Share your profile",
     prof_security_mfa: "Security & two-factor authentication",
     prof_subscription: "Subscription & quotas",
@@ -973,10 +1027,12 @@ export const pro: DictModule = {
     bill_back_profile: "Back to profile",
     bill_valid_until: "Valid until ",
     bill_current_plan: "My current plan",
-    bill_subtitle: "Control your AI usage. Inspired by global leaders (ChatGPT, Midjourney, Runway, Claude).",
+    bill_subtitle:
+      "Control your AI usage. Inspired by global leaders (ChatGPT, Midjourney, Runway, Claude).",
     bill_title: "My subscription & quotas",
     pub_not_specified: "Not specified",
-    pub_signup_desc: "Create a free account to contact health professionals, book appointments and save profiles to your contacts.",
+    pub_signup_desc:
+      "Create a free account to contact health professionals, book appointments and save profiles to your contacts.",
     pub_signup_to_contact: "Sign up to contact & save",
     pub_message: "Message",
     pub_save_contact: "Save contact",
@@ -1006,9 +1062,11 @@ export const pro: DictModule = {
     sec_confirm_remove: "Turn off this two-factor method?",
     sec_factor_removed: "Method removed",
     sec_title: "Account security",
-    sec_app_hint: "Use an app such as Google Authenticator, Authy or 1Password to generate 6-digit codes at each sign-in.",
+    sec_app_hint:
+      "Use an app such as Google Authenticator, Authy or 1Password to generate 6-digit codes at each sign-in.",
     sec_required_title: "Two-factor authentication is required for professionals",
-    sec_required_desc: "Two-factor authentication is required to use the platform. Turn on a TOTP method below to continue.",
+    sec_required_desc:
+      "Two-factor authentication is required to use the platform. Turn on a TOTP method below to continue.",
     sec_created_on: "Created on {date}",
     sec_add_factor: "Add a new TOTP method",
     sec_step1: "Step 1 — Scan the QR code",
@@ -1021,12 +1079,14 @@ export const pro: DictModule = {
     settings_delete_failed: "Deletion failed",
     settings_delete_account: "Delete my account",
     settings_delete_confirm_title: "Delete my account?",
-    settings_delete_desc: "This deactivates your account. You have 30 days to undo it by contacting support. Type {word} to confirm.",
+    settings_delete_desc:
+      "This deactivates your account. You have 30 days to undo it by contacting support. Type {word} to confirm.",
     settings_delete_word: "DELETE",
     dev_confirm_revoke: "Revoke “{name}”? Its local data will be erased the next time it connects.",
     dev_revoked: "Computer revoked",
     dev_title: "Computers (MediLink Desktop)",
-    dev_desc: "Computers where your account works offline. If one is lost or stolen, revoke it: its encrypted local database is erased as soon as it reconnects.",
+    dev_desc:
+      "Computers where your account works offline. If one is lost or stolen, revoke it: its encrypted local database is erased as soon as it reconnects.",
     dev_none: "No computer activated.",
     share_via: "Share via",
     share_copy_error: "Could not copy",
@@ -1039,7 +1099,8 @@ export const pro: DictModule = {
     reel_mute: "Mute",
     reel_views: "{n} views",
     reel_live_replay: "Live replay",
-    consent_text: "We use cookies to measure this page's performance and improve your experience. You can accept or decline.",
+    consent_text:
+      "We use cookies to measure this page's performance and improve your experience. You can accept or decline.",
     ai_usage_title: "AI usage",
     ai_usage_upgrade: "Upgrade",
     ai_usage_tokens: "Text tokens",
@@ -1060,5 +1121,13 @@ export const pro: DictModule = {
     gift_low_balance: "Insufficient balance",
     epi_not_enough_data: "Not enough data to compute relapses.",
     epi_no_structured_rx: "No structured prescriptions in this period.",
+    bill_card_edahabia: "Edahabia card (online payment)",
+    bill_card_cib: "CIB card (online payment)",
+    bill_card_hint:
+      "You will be redirected to Chargily Pay. Your subscription is activated automatically once the payment is confirmed.",
+    bill_pay_now: "Pay now",
+    bill_payment_success: "Payment received: your subscription will be activated in a moment.",
+    bill_payment_failed:
+      "The payment did not go through. You can try again or choose another payment method.",
   },
 };

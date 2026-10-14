@@ -59,6 +59,93 @@ check("chargily: amount in DZD, currency dzd, method cib",
   sentBody.amount === 2500 && sentBody.currency === "dzd" && sentBody.payment_method === "cib");
 check("chargily: returns checkout_url", co.checkout_url.endsWith("/pay"));
 
+// Self-service subscriptions (É4): the Chargily webhook settles the plan payment.
+const billing = await loadTs("src/lib/subscription-billing.ts");
+const DAY = 86_400_000;
+const t0 = new Date("2026-10-14T12:00:00Z");
+const in10 = new Date(t0.getTime() + 10 * DAY).toISOString();
+const p1 = billing.nextSubscriptionPeriod({ plan_code: "pro", status: "active", current_period_end: in10 }, "pro", 1, t0);
+check("subscription: renewal extends from the current end", p1.renews && p1.end.getTime() === t0.getTime() + 40 * DAY);
+const p2 = billing.nextSubscriptionPeriod({ plan_code: "free", status: "active", current_period_end: in10 }, "pro", 1, t0);
+check("subscription: plan change starts now", !p2.renews && p2.start.getTime() === t0.getTime());
+const p3 = billing.nextSubscriptionPeriod(
+  { plan_code: "pro", status: "active", current_period_end: new Date(t0.getTime() - DAY).toISOString() }, "pro", 1, t0);
+check("subscription: expired plan restarts now", !p3.renews && p3.end.getTime() === t0.getTime() + 30 * DAY);
+
+// Minimal in-memory stand-in for the supabase-js query builder.
+function fakeDb(tables) {
+  return {
+    tables,
+    from(name) {
+      const rows = (tables[name] ??= []);
+      const filters = [];
+      let op = { kind: "select" };
+      const match = (r) => filters.every(([c, v]) => r[c] === v);
+      const run = () => {
+        if (op.kind === "update") {
+          const hit = rows.filter(match);
+          hit.forEach((r) => Object.assign(r, op.patch));
+          return { data: hit.map((r) => ({ ...r })), error: null };
+        }
+        if (op.kind === "upsert") {
+          const key = op.onConflict;
+          const found = rows.find((r) => r[key] === op.row[key]);
+          if (found) Object.assign(found, op.row);
+          else rows.push({ ...op.row });
+          return { data: null, error: null };
+        }
+        return { data: rows.filter(match).map((r) => ({ ...r })), error: null };
+      };
+      const q = {
+        select: () => q,
+        update: (patch) => ((op = { kind: "update", patch }), q),
+        upsert: (row, o) => ((op = { kind: "upsert", row, onConflict: o.onConflict }), Promise.resolve(run())),
+        eq: (c, v) => (filters.push([c, v]), q),
+        maybeSingle: async () => ({ data: run().data[0] ?? null, error: null }),
+        then: (ok, ko) => Promise.resolve(run()).then(ok, ko),
+      };
+      return q;
+    },
+  };
+}
+const db = fakeDb({
+  subscription_payments: [{ id: "pay1", user_id: "u1", plan_code: "pro", payment_method: "chargily", status: "pending" }],
+  user_subscriptions: [{ user_id: "u1", plan_code: "free", status: "active", current_period_start: "2026-10-01T00:00:00Z", current_period_end: in10 }],
+});
+const first = await billing.settleSubscriptionPayment(db, "pay1", "captured", t0);
+const sub = db.tables.user_subscriptions[0];
+check("subscription: paid webhook activates the plan",
+  first === "approved" && sub.plan_code === "pro" && sub.current_period_end === new Date(t0.getTime() + 30 * DAY).toISOString());
+check("subscription: payment marked approved with its period",
+  db.tables.subscription_payments[0].status === "approved" && db.tables.subscription_payments[0].period_granted_end === sub.current_period_end);
+const endAfterFirst = sub.current_period_end;
+const again = await billing.settleSubscriptionPayment(db, "pay1", "captured", new Date(t0.getTime() + DAY));
+check("subscription: retried webhook is a no-op (idempotent)", again === "already_settled" && sub.current_period_end === endAfterFirst);
+const late = await billing.settleSubscriptionPayment(db, "pay1", "failed", t0);
+check("subscription: late failure does not undo an approved payment",
+  late === "already_settled" && db.tables.subscription_payments[0].status === "approved");
+
+const db2 = fakeDb({
+  subscription_payments: [{ id: "pay2", user_id: "u2", plan_code: "pro", payment_method: "chargily", status: "pending" }],
+  user_subscriptions: [{ user_id: "u2", plan_code: "free", status: "active", current_period_end: in10 }],
+});
+check("subscription: failed payment is rejected, plan unchanged",
+  (await billing.settleSubscriptionPayment(db2, "pay2", "failed", t0)) === "rejected" &&
+  db2.tables.user_subscriptions[0].plan_code === "free");
+check("subscription: unknown payment ignored", (await billing.settleSubscriptionPayment(db2, "nope", "captured", t0)) === "not_found");
+
+// Two deliveries racing: both read "pending", only one may extend the subscription.
+const db3 = fakeDb({
+  subscription_payments: [{ id: "pay3", user_id: "u3", plan_code: "pro", payment_method: "chargily", status: "pending" }],
+  user_subscriptions: [],
+});
+const results = await Promise.all([
+  billing.settleSubscriptionPayment(db3, "pay3", "captured", t0),
+  billing.settleSubscriptionPayment(db3, "pay3", "captured", t0),
+]);
+check("subscription: concurrent deliveries settle once",
+  results.filter((r) => r === "approved").length === 1 && db3.tables.user_subscriptions.length === 1);
+
 // PII redaction before AI calls (loi 18-07 data minimisation)
 const note = "Patient Karim Benali, tél 0661 23 45 67 / +213 5 55 12 34 56, mail k.benali@mail.dz, NIN 109870123456789012. Allergie pénicilline, 500 mg 3x/j depuis 2024-03-01.";
 const red = redactPII(note, ["Karim Benali"]);

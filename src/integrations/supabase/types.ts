@@ -3860,6 +3860,7 @@ export type Database = {
           provider_txn_id: string | null
           raw_response: Json
           status: string
+          subscription_payment_id: string | null
           teleconsultation_id: string | null
           updated_at: string
           user_id: string | null
@@ -3877,6 +3878,7 @@ export type Database = {
           provider_txn_id?: string | null
           raw_response?: Json
           status?: string
+          subscription_payment_id?: string | null
           teleconsultation_id?: string | null
           updated_at?: string
           user_id?: string | null
@@ -3894,6 +3896,7 @@ export type Database = {
           provider_txn_id?: string | null
           raw_response?: Json
           status?: string
+          subscription_payment_id?: string | null
           teleconsultation_id?: string | null
           updated_at?: string
           user_id?: string | null

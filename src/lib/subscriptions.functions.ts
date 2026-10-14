@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { openChargilyCheckout } from "@/lib/payments.functions";
 
 // ---------- Read ----------
 export const getMyPlan = createServerFn({ method: "GET" })
@@ -103,6 +104,79 @@ export const requestPlanUpgrade = createServerFn({ method: "POST" })
     return { payment: pay };
   });
 
+// ---------- Self-service card payment (Chargily) ----------
+// The amount always comes from the plan, never from the client. The Chargily
+// webhook settles the payment and extends the subscription (subscription-billing.ts).
+export const startPlanCardPayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        planCode: z.string().min(1).max(40),
+        method: z.enum(["edahabia", "cib"]).default("edahabia"),
+        returnUrl: z.string().url().optional(),
+        locale: z.enum(["ar", "fr", "en"]).optional(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { data: plan } = await supabaseAdmin
+      .from("subscription_plans")
+      .select("code, name, price_cents, currency")
+      .eq("code", data.planCode)
+      .eq("active", true)
+      .maybeSingle();
+    if (!plan) throw new Error("Plan introuvable");
+    if (plan.price_cents <= 0) throw new Error("Le plan Free est gratuit");
+
+    const { data: provider } = await supabaseAdmin
+      .from("payment_providers")
+      .select("enabled, mode")
+      .eq("code", "chargily")
+      .maybeSingle();
+    if (!provider?.enabled) throw new Error("Le paiement par carte n'est pas encore activé.");
+
+    const { data: pay, error: payErr } = await supabaseAdmin
+      .from("subscription_payments")
+      .insert({
+        user_id: context.userId,
+        plan_code: plan.code,
+        amount_cents: plan.price_cents,
+        currency: plan.currency,
+        payment_method: "chargily",
+        status: "pending",
+      })
+      .select("id")
+      .single();
+    if (payErr) throw new Error(payErr.message);
+
+    const { data: txn, error: txnErr } = await supabaseAdmin
+      .from("payment_transactions")
+      .insert({
+        user_id: context.userId,
+        provider_code: "chargily",
+        amount_cents: plan.price_cents,
+        currency: plan.currency,
+        status: "pending",
+        payment_method: data.method,
+        subscription_payment_id: pay.id,
+      })
+      .select("id")
+      .single();
+    if (txnErr) throw new Error(txnErr.message);
+
+    return openChargilyCheckout({
+      txnId: txn.id,
+      amountCents: plan.price_cents,
+      currency: plan.currency,
+      live: provider.mode === "live",
+      method: data.method,
+      returnUrl: data.returnUrl,
+      locale: data.locale,
+      description: `MediLink — ${plan.name}`,
+    });
+  });
+
 export const cancelSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -127,7 +201,9 @@ async function assertAdmin(userId: string) {
 export const adminListPayments = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
-    z.object({ status: z.enum(["pending", "approved", "rejected", "all"]).default("pending") }).parse(d),
+    z
+      .object({ status: z.enum(["pending", "approved", "rejected", "all"]).default("pending") })
+      .parse(d),
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context.userId);
@@ -144,12 +220,14 @@ export const adminListPayments = createServerFn({ method: "GET" })
 export const adminDecidePayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
-    z.object({
-      paymentId: z.string().uuid(),
-      decision: z.enum(["approved", "rejected"]),
-      months: z.number().int().min(1).max(24).default(1),
-      notes: z.string().max(500).optional(),
-    }).parse(d),
+    z
+      .object({
+        paymentId: z.string().uuid(),
+        decision: z.enum(["approved", "rejected"]),
+        months: z.number().int().min(1).max(24).default(1),
+        notes: z.string().max(500).optional(),
+      })
+      .parse(d),
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context.userId);
@@ -178,9 +256,8 @@ export const adminDecidePayment = createServerFn({ method: "POST" })
     const start = new Date();
     const end = new Date(start.getTime() + data.months * 30 * 86400000);
 
-    await supabaseAdmin
-      .from("user_subscriptions")
-      .upsert({
+    await supabaseAdmin.from("user_subscriptions").upsert(
+      {
         user_id: pay.user_id,
         plan_code: pay.plan_code,
         status: "active",
@@ -189,7 +266,9 @@ export const adminDecidePayment = createServerFn({ method: "POST" })
         cancel_at_period_end: false,
         payment_method: pay.payment_method,
         last_payment_proof_url: pay.proof_url,
-      }, { onConflict: "user_id" });
+      },
+      { onConflict: "user_id" },
+    );
 
     await supabaseAdmin
       .from("subscription_payments")
@@ -287,9 +366,7 @@ export const adminUpsertAiSetting = createServerFn({ method: "POST" })
 // ---------- Upload signed URL for proof ----------
 export const createProofUploadUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
-    z.object({ ext: z.string().max(6).default("jpg") }).parse(d),
-  )
+  .inputValidator((d: unknown) => z.object({ ext: z.string().max(6).default("jpg") }).parse(d))
   .handler(async ({ data, context }) => {
     const path = `${context.userId}/${Date.now()}.${data.ext}`;
     const { data: signed, error } = await supabaseAdmin.storage
