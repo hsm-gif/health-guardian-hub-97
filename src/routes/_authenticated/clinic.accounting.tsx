@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/clinic/accounting")({
   component: AccountingPage,
@@ -27,6 +28,7 @@ function download(name: string, content: string) {
 const DEFAULTS = { journal_code_sales: "VT", journal_code_cash: "CA", account_sales: "7060000", account_vat: "4457100", account_cash: "5300000", account_bank: "5121000", account_customer: "4110000", vat_rate_default: 0, currency: "MAD", fiscal_year_start_month: 1 };
 
 function AccountingPage() {
+  const { t } = useI18n();
   const [clinicId, setClinicId] = useState<string | null>(null);
   const [s, setS] = useState<any>(DEFAULTS);
   const today = new Date().toISOString().slice(0, 10);
@@ -69,7 +71,7 @@ function AccountingPage() {
 
   async function save() {
     if (!clinicId) return;
-    try { await fSet({ data: { clinicId, ...s, vat_rate_default: Number(s.vat_rate_default), fiscal_year_start_month: Number(s.fiscal_year_start_month) } }); toast.success("Paramètres enregistrés"); }
+    try { await fSet({ data: { clinicId, ...s, vat_rate_default: Number(s.vat_rate_default), fiscal_year_start_month: Number(s.fiscal_year_start_month) } }); toast.success(t("acc_settings_saved")); }
     catch (e: any) { toast.error(e.message); }
   }
   async function doExport() {
@@ -78,53 +80,53 @@ function AccountingPage() {
       const r = await fRun({ data: { clinicId, from, to, format } });
       download(r.fileName, r.content);
       qc.invalidateQueries({ queryKey: ["acct-exports"] });
-      toast.success("Export généré");
+      toast.success(t("acc_export_done"));
     } catch (e: any) { toast.error(e.message); }
   }
 
   return (
     <div className="container mx-auto py-8 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Comptabilité</h1>
-        <p className="text-muted-foreground mt-1">Paramètres et exports vers Sage, CIEL, FEC, CSV.</p>
+        <h1 className="text-3xl font-bold">{t("nav_accounting")}</h1>
+        <p className="text-muted-foreground mt-1">{t("acc_subtitle")}</p>
       </div>
-      {!clinicId && <p className="text-muted-foreground">Aucune clinique trouvée.</p>}
+      {!clinicId && <p className="text-muted-foreground">{t("acc_no_clinic")}</p>}
       {clinicId && (
         <Tabs defaultValue="export">
           <TabsList>
-            <TabsTrigger value="export">Exporter</TabsTrigger>
-            <TabsTrigger value="settings">Paramètres</TabsTrigger>
-            <TabsTrigger value="history">Historique</TabsTrigger>
+            <TabsTrigger value="export">{t("common_export")}</TabsTrigger>
+            <TabsTrigger value="settings">{t("settings")}</TabsTrigger>
+            <TabsTrigger value="history">{t("common_history")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="export">
             <Card>
-              <CardHeader><CardTitle>Nouvel export</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{t("acc_new_export")}</CardTitle></CardHeader>
               <CardContent className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                <div><Label>Du</Label><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
-                <div><Label>Au</Label><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
-                <div><Label>Format</Label>
+                <div><Label>{t("common_from")}</Label><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
+                <div><Label>{t("common_to")}</Label><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
+                <div><Label>{t("acc_format")}</Label>
                   <Select value={format} onValueChange={(v) => setFormat(v as any)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="csv_generic">CSV générique</SelectItem>
+                      <SelectItem value="csv_generic">{t("acc_csv_generic")}</SelectItem>
                       <SelectItem value="fec">FEC</SelectItem>
-                      <SelectItem value="sage_pnm">Sage PNM</SelectItem>
-                      <SelectItem value="ciel_ximport">CIEL XIMPORT</SelectItem>
+                      <SelectItem value="sage_pnm">{t("acc_sage")}</SelectItem>
+                      <SelectItem value="ciel_ximport">{t("acc_ciel")}</SelectItem>
                       <SelectItem value="json">JSON</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="flex items-end"><Button onClick={doExport} className="w-full">Générer & télécharger</Button></div>
+                <div className="flex items-end"><Button onClick={doExport} className="w-full">{t("acc_generate_download")}</Button></div>
                 <div className="md:col-span-4 text-sm text-muted-foreground">
                   Aperçu : {preview.data?.count ?? 0} lignes · Débit {preview.data?.totalDebit?.toFixed(2) ?? 0} · Crédit {preview.data?.totalCredit?.toFixed(2) ?? 0}
                 </div>
                 <div className="md:col-span-4 max-h-96 overflow-auto border rounded">
                   <table className="w-full text-xs">
-                    <thead className="bg-muted sticky top-0"><tr><th className="text-left p-1">Date</th><th className="text-left p-1">Jrn</th><th className="text-left p-1">Compte</th><th className="text-left p-1">Libellé</th><th className="text-right p-1">Débit</th><th className="text-right p-1">Crédit</th></tr></thead>
+                    <thead className="bg-muted sticky top-0"><tr><th className="text-start p-1">{t("date")}</th><th className="text-start p-1">{t("acc_journal")}</th><th className="text-start p-1">{t("acc_account")}</th><th className="text-start p-1">{t("common_label")}</th><th className="text-end p-1">{t("acc_debit")}</th><th className="text-end p-1">{t("acc_credit")}</th></tr></thead>
                     <tbody>
                       {(preview.data?.entries ?? []).map((e: any, i: number) => (
-                        <tr key={i} className="border-b"><td className="p-1">{e.date}</td><td className="p-1">{e.journal}</td><td className="p-1">{e.account}</td><td className="p-1">{e.label}</td><td className="p-1 text-right">{e.debit > 0 ? e.debit.toFixed(2) : ""}</td><td className="p-1 text-right">{e.credit > 0 ? e.credit.toFixed(2) : ""}</td></tr>
+                        <tr key={i} className="border-b"><td className="p-1">{e.date}</td><td className="p-1">{e.journal}</td><td className="p-1">{e.account}</td><td className="p-1">{e.label}</td><td className="p-1 text-end">{e.debit > 0 ? e.debit.toFixed(2) : ""}</td><td className="p-1 text-end">{e.credit > 0 ? e.credit.toFixed(2) : ""}</td></tr>
                       ))}
                     </tbody>
                   </table>
@@ -135,7 +137,7 @@ function AccountingPage() {
 
           <TabsContent value="settings">
             <Card>
-              <CardHeader><CardTitle>Paramètres comptables</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{t("acc_settings_title")}</CardTitle></CardHeader>
               <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {[
                   ["journal_code_sales", "Journal ventes"],
@@ -149,16 +151,16 @@ function AccountingPage() {
                 ].map(([k, l]) => (
                   <div key={k}><Label>{l}</Label><Input value={s[k] ?? ""} onChange={(e) => setS({ ...s, [k]: e.target.value })} /></div>
                 ))}
-                <div><Label>TVA par défaut (%)</Label><Input type="number" step="0.01" value={s.vat_rate_default} onChange={(e) => setS({ ...s, vat_rate_default: e.target.value })} /></div>
-                <div><Label>Début exercice (mois)</Label><Input type="number" min={1} max={12} value={s.fiscal_year_start_month} onChange={(e) => setS({ ...s, fiscal_year_start_month: e.target.value })} /></div>
-                <div className="md:col-span-3"><Button onClick={save}>Enregistrer</Button></div>
+                <div><Label>{t("acc_default_vat")}</Label><Input type="number" step="0.01" value={s.vat_rate_default} onChange={(e) => setS({ ...s, vat_rate_default: e.target.value })} /></div>
+                <div><Label>{t("acc_fiscal_start")}</Label><Input type="number" min={1} max={12} value={s.fiscal_year_start_month} onChange={(e) => setS({ ...s, fiscal_year_start_month: e.target.value })} /></div>
+                <div className="md:col-span-3"><Button onClick={save}>{t("save")}</Button></div>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="history">
             <Card>
-              <CardHeader><CardTitle>Exports précédents</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{t("acc_previous_exports")}</CardTitle></CardHeader>
               <CardContent>
                 <div className="space-y-2 text-sm">
                   {(exports.data?.exports ?? []).map((x: any) => (
@@ -170,7 +172,7 @@ function AccountingPage() {
                       <Button size="sm" variant="outline" onClick={async () => {
                         const r = await fContent({ data: { id: x.id } });
                         download(r.fileName, r.content || "");
-                      }}>Télécharger</Button>
+                      }}>{t("download")}</Button>
                     </div>
                   ))}
                 </div>

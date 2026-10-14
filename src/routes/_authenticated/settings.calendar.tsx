@@ -7,12 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Calendar, Trash2 } from "lucide-react";
 import { listMyCalendarLinks, startCalendarOAuth, disconnectCalendar } from "@/lib/calendar-sync.functions";
+import { useI18n, fmt } from "@/lib/i18n";
+import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/settings/calendar")({
   component: CalendarSettings,
 });
 
 function CalendarSettings() {
+  const { t, lang } = useI18n();
   const fetchList = useServerFn(listMyCalendarLinks);
   const startOAuth = useServerFn(startCalendarOAuth);
   const disconnect = useServerFn(disconnectCalendar);
@@ -30,7 +33,7 @@ function CalendarSettings() {
     try {
       const r = await startOAuth({ data: { provider, redirectTo: window.location.href } });
       if (!r.configured) {
-        toast.info(`OAuth ${provider} pas encore configuré. Les identifiants seront saisis ultérieurement.`);
+        toast.info(fmt(t("cal_oauth_pending"), { provider }));
         return;
       }
       window.location.href = r.url;
@@ -40,34 +43,34 @@ function CalendarSettings() {
   return (
     <div className="container mx-auto max-w-3xl py-8 px-4 space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold flex items-center gap-2"><Calendar className="h-7 w-7 text-primary" /> Synchronisation calendrier</h1>
-        <Button asChild variant="outline"><Link to="/dashboard">Retour</Link></Button>
+        <h1 className="text-3xl font-bold flex items-center gap-2"><Calendar className="h-7 w-7 text-primary" /> {t("cal_title")}</h1>
+        <Button asChild variant="outline"><Link to="/dashboard">{t("back")}</Link></Button>
       </div>
 
       <Card>
-        <CardHeader><CardTitle>Connecter un compte</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("cal_connect")}</CardTitle></CardHeader>
         <CardContent className="flex gap-2">
-          <Button onClick={() => connect("google")}>Connecter Google Calendar</Button>
-          <Button onClick={() => connect("microsoft")} variant="outline">Connecter Outlook</Button>
+          <Button onClick={() => connect("google")}>{t("cal_google")}</Button>
+          <Button onClick={() => connect("microsoft")} variant="outline">{t("cal_outlook")}</Button>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Comptes connectés</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("cal_connected")}</CardTitle></CardHeader>
         <CardContent>
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : rows.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aucun calendrier connecté.</p>
+            <p className="text-sm text-muted-foreground">{t("cal_none")}</p>
           ) : (
             <div className="space-y-2">
               {rows.map((r) => (
                 <div key={r.id} className="flex items-center justify-between border rounded-md p-3">
                   <div className="space-y-1">
-                    <p className="font-medium capitalize">{r.provider} <Badge variant="secondary" className="ml-2">{r.account_email ?? "compte lié"}</Badge></p>
+                    <p className="font-medium capitalize">{r.provider} <Badge variant="secondary" className="ms-2">{r.account_email ?? t("cal_linked")}</Badge></p>
                     <p className="text-xs text-muted-foreground">
-                      {r.last_synced_at ? `Synchronisé ${new Date(r.last_synced_at).toLocaleString()}` : "Pas encore synchronisé"}
+                      {r.last_synced_at ? fmt(t("cal_synced_on"), { date: formatDateTime(r.last_synced_at, lang) }) : t("cal_never_synced")}
                     </p>
                   </div>
-                  <Button size="sm" variant="ghost" onClick={async () => { await disconnect({ data: { id: r.id } }); toast.success("Déconnecté"); load(); }}>
+                  <Button size="sm" variant="ghost" onClick={async () => { await disconnect({ data: { id: r.id } }); toast.success(t("cal_disconnected")); load(); }}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>

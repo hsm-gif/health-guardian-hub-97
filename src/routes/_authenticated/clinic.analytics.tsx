@@ -29,6 +29,8 @@ import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend,
   BarChart, Bar,
 } from "recharts";
+import { useI18n } from "@/lib/i18n";
+import { codeLabel } from "@/lib/status-labels";
 
 export const Route = createFileRoute("/_authenticated/clinic/analytics")({
   component: ClinicAnalyticsPage,
@@ -74,6 +76,7 @@ const daysAgo = (n: number) => {
 const fmt = (n: number) => new Intl.NumberFormat("fr-DZ").format(Math.round(n));
 
 function ClinicAnalyticsPage() {
+  const { t } = useI18n();
   const { user } = useAuth();
   const [clinics, setClinics] = useState<Clinic[]>([]);
   const [clinicId, setClinicId] = useState<string>("");
@@ -151,7 +154,7 @@ function ClinicAnalyticsPage() {
       setExpenses(eRes.data as Expense[]);
       setPatientsCount(pRes.count ?? 0);
     } catch (e: any) {
-      toast.error(e.message || "Erreur de chargement");
+      toast.error(e.message || t("ca_load_error"));
     } finally {
       setLoading(false);
     }
@@ -197,7 +200,7 @@ function ClinicAnalyticsPage() {
   const saveRevenue = async () => {
     if (!clinicId || !user) return;
     if (!revForm.label || !revForm.amount) {
-      toast.error("Libellé et montant requis");
+      toast.error(t("ca_label_amount_required"));
       return;
     }
     const { error } = await supabase.from("clinic_revenues").insert({
@@ -214,7 +217,7 @@ function ClinicAnalyticsPage() {
       created_by: user.id,
     });
     if (error) { toast.error(error.message); return; }
-    toast.success("Recette ajoutée");
+    toast.success(t("ca_revenue_added"));
     setRevOpen(false);
     setRevForm({ category: "consultation", label: "", amount: 0, currency: "DZD", revenue_date: today(), payment_method: "cash" });
     loadData();
@@ -223,7 +226,7 @@ function ClinicAnalyticsPage() {
   const saveExpense = async () => {
     if (!clinicId || !user) return;
     if (!expForm.label || !expForm.amount) {
-      toast.error("Libellé et montant requis");
+      toast.error(t("ca_label_amount_required"));
       return;
     }
     const { error } = await supabase.from("clinic_expenses").insert({
@@ -240,21 +243,21 @@ function ClinicAnalyticsPage() {
       created_by: user.id,
     });
     if (error) { toast.error(error.message); return; }
-    toast.success("Dépense ajoutée");
+    toast.success(t("ca_expense_added"));
     setExpOpen(false);
     setExpForm({ category: "supply", label: "", amount: 0, currency: "DZD", expense_date: today(), payment_method: "cash" });
     loadData();
   };
 
   const deleteRevenue = async (id: string) => {
-    if (!confirm("Supprimer cette recette ?")) return;
+    if (!confirm(t("ca_confirm_delete_revenue"))) return;
     const { error } = await supabase.from("clinic_revenues").delete().eq("id", id);
     if (error) { toast.error(error.message); return; }
     loadData();
   };
 
   const deleteExpense = async (id: string) => {
-    if (!confirm("Supprimer cette dépense ?")) return;
+    if (!confirm(t("ca_confirm_delete_expense"))) return;
     const { error } = await supabase.from("clinic_expenses").delete().eq("id", id);
     if (error) { toast.error(error.message); return; }
     loadData();
@@ -265,7 +268,7 @@ function ClinicAnalyticsPage() {
       <div className="container mx-auto px-4 py-10">
         <Card>
           <CardContent className="py-10 text-center text-muted-foreground">
-            Aucune clinique. Créez votre clinique pour accéder aux KPIs.
+            {t("ca_no_clinic")}
           </CardContent>
         </Card>
       </div>
@@ -276,7 +279,7 @@ function ClinicAnalyticsPage() {
     <div className="container mx-auto space-y-6 px-4 py-6">
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <Label className="text-xs">Clinique</Label>
+          <Label className="text-xs">{t("common_clinic")}</Label>
           <Select value={clinicId} onValueChange={setClinicId}>
             <SelectTrigger className="w-[220px]"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -285,43 +288,43 @@ function ClinicAnalyticsPage() {
           </Select>
         </div>
         <div>
-          <Label className="text-xs">Du</Label>
+          <Label className="text-xs">{t("common_from")}</Label>
           <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
         </div>
         <div>
-          <Label className="text-xs">Au</Label>
+          <Label className="text-xs">{t("common_to")}</Label>
           <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
         </div>
         <Button variant="outline" onClick={loadData} disabled={loading}>
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-          Actualiser
+          {t("common_refresh")}
         </Button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Recettes</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("ca_revenues")}</CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-success">{fmt(stats.totalRevenue)} DZD</div>
-            <p className="text-xs text-muted-foreground">{revenues.length} entrées</p>
+            <p className="text-xs text-muted-foreground">{revenues.length} {t("ca_entries")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Dépenses</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("ca_expenses")}</CardTitle>
             <Wallet className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-destructive">{fmt(stats.totalExpense)} DZD</div>
-            <p className="text-xs text-muted-foreground">{expenses.length} entrées</p>
+            <p className="text-xs text-muted-foreground">{expenses.length} {t("ca_entries")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Bénéfice net</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("ca_net_profit")}</CardTitle>
             {stats.profit >= 0
               ? <TrendingUp className="h-4 w-4 text-success" />
               : <TrendingDown className="h-4 w-4 text-destructive" />}
@@ -335,19 +338,19 @@ function ClinicAnalyticsPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Patients servis</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("ca_patients_served")}</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{patientsCount}</div>
-            <p className="text-xs text-muted-foreground">période sélectionnée</p>
+            <p className="text-xs text-muted-foreground">{t("ca_selected_period")}</p>
           </CardContent>
         </Card>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader><CardTitle className="text-base">Évolution recettes / dépenses</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">{t("ca_trend")}</CardTitle></CardHeader>
           <CardContent className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData}>
@@ -356,22 +359,22 @@ function ClinicAnalyticsPage() {
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Legend />
-                <Line type="monotone" dataKey="revenue" name="Recettes" stroke="hsl(142 76% 36%)" strokeWidth={2} />
-                <Line type="monotone" dataKey="expense" name="Dépenses" stroke="hsl(0 84% 60%)" strokeWidth={2} />
+                <Line type="monotone" dataKey="revenue" name={t("ca_revenues")} stroke="hsl(142 76% 36%)" strokeWidth={2} />
+                <Line type="monotone" dataKey="expense" name={t("ca_expenses")} stroke="hsl(0 84% 60%)" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle className="text-base">Dépenses par catégorie</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">{t("ca_expenses_by_category")}</CardTitle></CardHeader>
           <CardContent className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={categoryData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="category" tick={{ fontSize: 11 }} />
+                <XAxis dataKey="category" tick={{ fontSize: 11 }} tickFormatter={(c) => codeLabel(t, "ca_cat_", String(c))} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="amount" name="Montant" fill="hsl(var(--primary))" />
+                <Bar dataKey="amount" name={t("amount")} fill="hsl(var(--primary))" />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -380,59 +383,59 @@ function ClinicAnalyticsPage() {
 
       <Tabs defaultValue="revenues">
         <TabsList>
-          <TabsTrigger value="revenues"><ReceiptText className="mr-2 h-4 w-4" /> Recettes</TabsTrigger>
-          <TabsTrigger value="expenses"><Wallet className="mr-2 h-4 w-4" /> Dépenses</TabsTrigger>
+          <TabsTrigger value="revenues"><ReceiptText className="me-2 h-4 w-4" /> {t("ca_revenues")}</TabsTrigger>
+          <TabsTrigger value="expenses"><Wallet className="me-2 h-4 w-4" /> {t("ca_expenses")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="revenues">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-base">Recettes</CardTitle>
+              <CardTitle className="text-base">{t("ca_revenues")}</CardTitle>
               <Dialog open={revOpen} onOpenChange={setRevOpen}>
                 <DialogTrigger asChild>
-                  <Button size="sm"><Plus className="mr-1 h-4 w-4" /> Ajouter</Button>
+                  <Button size="sm"><Plus className="me-1 h-4 w-4" /> {t("common_add")}</Button>
                 </DialogTrigger>
                 <DialogContent>
-                  <DialogHeader><DialogTitle>Nouvelle recette</DialogTitle></DialogHeader>
+                  <DialogHeader><DialogTitle>{t("ca_new_revenue")}</DialogTitle></DialogHeader>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="sm:col-span-2">
-                      <Label>Libellé *</Label>
+                      <Label>{t("common_label_required")}</Label>
                       <Input value={revForm.label || ""} onChange={(e) => setRevForm({ ...revForm, label: e.target.value })} />
                     </div>
                     <div>
-                      <Label>Catégorie</Label>
+                      <Label>{t("category")}</Label>
                       <Select value={revForm.category} onValueChange={(v) => setRevForm({ ...revForm, category: v })}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="consultation">Consultation</SelectItem>
-                          <SelectItem value="procedure">Procédure</SelectItem>
-                          <SelectItem value="sale">Vente</SelectItem>
-                          <SelectItem value="other">Autre</SelectItem>
+                          <SelectItem value="consultation">{t("ca_cat_consultation")}</SelectItem>
+                          <SelectItem value="procedure">{t("ca_cat_procedure")}</SelectItem>
+                          <SelectItem value="sale">{t("ca_cat_sale")}</SelectItem>
+                          <SelectItem value="other">{t("other")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div>
-                      <Label>Montant (DZD) *</Label>
+                      <Label>{t("ca_amount_dzd")}</Label>
                       <Input type="number" value={revForm.amount || 0} onChange={(e) => setRevForm({ ...revForm, amount: Number(e.target.value) })} />
                     </div>
                     <div>
-                      <Label>Date</Label>
+                      <Label>{t("date")}</Label>
                       <Input type="date" value={revForm.revenue_date || today()} onChange={(e) => setRevForm({ ...revForm, revenue_date: e.target.value })} />
                     </div>
                     <div>
-                      <Label>Mode</Label>
+                      <Label>{t("common_mode")}</Label>
                       <Select value={revForm.payment_method} onValueChange={(v) => setRevForm({ ...revForm, payment_method: v })}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="cash">Espèces</SelectItem>
-                          <SelectItem value="card">Carte</SelectItem>
-                          <SelectItem value="transfer">Virement</SelectItem>
-                          <SelectItem value="check">Chèque</SelectItem>
+                          <SelectItem value="cash">{t("ca_pm_cash")}</SelectItem>
+                          <SelectItem value="card">{t("ca_pm_card")}</SelectItem>
+                          <SelectItem value="transfer">{t("ca_pm_transfer")}</SelectItem>
+                          <SelectItem value="check">{t("ca_pm_check")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="sm:col-span-2">
-                      <Label>Patient</Label>
+                      <Label>{t("dash_patient")}</Label>
                       {user ? (
                         <PatientPicker
                           doctorId={user.id}
@@ -445,13 +448,13 @@ function ClinicAnalyticsPage() {
                       )}
                     </div>
                     <div className="sm:col-span-2">
-                      <Label>Notes</Label>
+                      <Label>{t("notes")}</Label>
                       <Textarea value={revForm.notes || ""} onChange={(e) => setRevForm({ ...revForm, notes: e.target.value })} />
                     </div>
                   </div>
                   <DialogFooter>
-                    <Button variant="outline" onClick={() => setRevOpen(false)}>Annuler</Button>
-                    <Button onClick={saveRevenue}>Enregistrer</Button>
+                    <Button variant="outline" onClick={() => setRevOpen(false)}>{t("cancel")}</Button>
+                    <Button onClick={saveRevenue}>{t("save")}</Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
@@ -460,27 +463,27 @@ function ClinicAnalyticsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Catégorie</TableHead>
-                    <TableHead>Libellé</TableHead>
-                    <TableHead>Patient</TableHead>
-                    <TableHead>Mode</TableHead>
-                    <TableHead className="text-right">Montant</TableHead>
+                    <TableHead>{t("date")}</TableHead>
+                    <TableHead>{t("category")}</TableHead>
+                    <TableHead>{t("common_label")}</TableHead>
+                    <TableHead>{t("dash_patient")}</TableHead>
+                    <TableHead>{t("common_mode")}</TableHead>
+                    <TableHead className="text-end">{t("amount")}</TableHead>
                     <TableHead></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {revenues.length === 0 && (
-                    <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">Aucune recette</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">{t("ca_no_revenue")}</TableCell></TableRow>
                   )}
                   {revenues.map((r) => (
                     <TableRow key={r.id}>
                       <TableCell>{r.revenue_date}</TableCell>
-                      <TableCell><Badge variant="outline">{r.category}</Badge></TableCell>
+                      <TableCell><Badge variant="outline">{codeLabel(t, "ca_cat_", r.category)}</Badge></TableCell>
                       <TableCell>{r.label}</TableCell>
                       <TableCell>{r.patient_name || "—"}</TableCell>
-                      <TableCell>{r.payment_method}</TableCell>
-                      <TableCell className="text-right font-medium text-success">{fmt(Number(r.amount))} {r.currency}</TableCell>
+                      <TableCell>{codeLabel(t, "ca_pm_", r.payment_method)}</TableCell>
+                      <TableCell className="text-end font-medium text-success">{fmt(Number(r.amount))} {r.currency}</TableCell>
                       <TableCell>
                         <Button size="icon" variant="ghost" onClick={() => deleteRevenue(r.id)}>
                           <Trash2 className="h-4 w-4 text-destructive" />
@@ -497,63 +500,63 @@ function ClinicAnalyticsPage() {
         <TabsContent value="expenses">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-base">Dépenses</CardTitle>
+              <CardTitle className="text-base">{t("ca_expenses")}</CardTitle>
               <Dialog open={expOpen} onOpenChange={setExpOpen}>
                 <DialogTrigger asChild>
-                  <Button size="sm"><Plus className="mr-1 h-4 w-4" /> Ajouter</Button>
+                  <Button size="sm"><Plus className="me-1 h-4 w-4" /> {t("common_add")}</Button>
                 </DialogTrigger>
                 <DialogContent>
-                  <DialogHeader><DialogTitle>Nouvelle dépense</DialogTitle></DialogHeader>
+                  <DialogHeader><DialogTitle>{t("ca_new_expense")}</DialogTitle></DialogHeader>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="sm:col-span-2">
-                      <Label>Libellé *</Label>
+                      <Label>{t("common_label_required")}</Label>
                       <Input value={expForm.label || ""} onChange={(e) => setExpForm({ ...expForm, label: e.target.value })} />
                     </div>
                     <div>
-                      <Label>Catégorie</Label>
+                      <Label>{t("category")}</Label>
                       <Select value={expForm.category} onValueChange={(v) => setExpForm({ ...expForm, category: v })}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="supply">Fournitures</SelectItem>
-                          <SelectItem value="rent">Loyer</SelectItem>
-                          <SelectItem value="salary">Salaires</SelectItem>
-                          <SelectItem value="utilities">Charges</SelectItem>
-                          <SelectItem value="equipment">Équipement</SelectItem>
-                          <SelectItem value="marketing">Marketing</SelectItem>
-                          <SelectItem value="tax">Taxes</SelectItem>
-                          <SelectItem value="other">Autre</SelectItem>
+                          <SelectItem value="supply">{t("ca_cat_supply")}</SelectItem>
+                          <SelectItem value="rent">{t("ca_cat_rent")}</SelectItem>
+                          <SelectItem value="salary">{t("ca_cat_salary")}</SelectItem>
+                          <SelectItem value="utilities">{t("ca_cat_utilities")}</SelectItem>
+                          <SelectItem value="equipment">{t("ca_cat_equipment")}</SelectItem>
+                          <SelectItem value="marketing">{t("ca_cat_marketing")}</SelectItem>
+                          <SelectItem value="tax">{t("ca_cat_tax")}</SelectItem>
+                          <SelectItem value="other">{t("other")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div>
-                      <Label>Montant (DZD) *</Label>
+                      <Label>{t("ca_amount_dzd")}</Label>
                       <Input type="number" value={expForm.amount || 0} onChange={(e) => setExpForm({ ...expForm, amount: Number(e.target.value) })} />
                     </div>
                     <div>
-                      <Label>Date</Label>
+                      <Label>{t("date")}</Label>
                       <Input type="date" value={expForm.expense_date || today()} onChange={(e) => setExpForm({ ...expForm, expense_date: e.target.value })} />
                     </div>
                     <div>
-                      <Label>Mode</Label>
+                      <Label>{t("common_mode")}</Label>
                       <Select value={expForm.payment_method} onValueChange={(v) => setExpForm({ ...expForm, payment_method: v })}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="cash">Espèces</SelectItem>
-                          <SelectItem value="card">Carte</SelectItem>
-                          <SelectItem value="transfer">Virement</SelectItem>
-                          <SelectItem value="check">Chèque</SelectItem>
+                          <SelectItem value="cash">{t("ca_pm_cash")}</SelectItem>
+                          <SelectItem value="card">{t("ca_pm_card")}</SelectItem>
+                          <SelectItem value="transfer">{t("ca_pm_transfer")}</SelectItem>
+                          <SelectItem value="check">{t("ca_pm_check")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="sm:col-span-2">
-                      <Label>Fournisseur</Label>
+                      <Label>{t("supplier")}</Label>
                       <SmartCombobox
                         value={expForm.supplier_name || ""}
                         onChange={(v) => setExpForm({ ...expForm, supplier_name: v })}
                         options={supplierList.map((s) => ({ value: s.name, hint: s.city ?? undefined }))}
-                        placeholder="Choisir / ajouter un fournisseur..."
-                        searchPlaceholder="Rechercher un fournisseur..."
-                        createLabel="Créer le fournisseur"
+                        placeholder={t("ca_supplier_placeholder")}
+                        searchPlaceholder={t("ca_supplier_search")}
+                        createLabel={t("ca_supplier_create")}
                         onCreate={async (name) => {
                           const { error } = await supabase.from("suppliers").insert({
                             name,
@@ -561,23 +564,23 @@ function ClinicAnalyticsPage() {
                             owner_id: user?.id ?? null,
                           });
                           if (error) { toast.error(error.message); return; }
-                          toast.success("Fournisseur ajouté");
+                          toast.success(t("ca_supplier_added"));
                           qcAnalytics.invalidateQueries({ queryKey: ["suppliers-picker"] });
                         }}
                       />
                     </div>
                     <div className="sm:col-span-2">
-                      <Label>Référence</Label>
+                      <Label>{t("common_reference")}</Label>
                       <Input value={expForm.reference || ""} onChange={(e) => setExpForm({ ...expForm, reference: e.target.value })} />
                     </div>
                     <div className="sm:col-span-2">
-                      <Label>Notes</Label>
+                      <Label>{t("notes")}</Label>
                       <Textarea value={expForm.notes || ""} onChange={(e) => setExpForm({ ...expForm, notes: e.target.value })} />
                     </div>
                   </div>
                   <DialogFooter>
-                    <Button variant="outline" onClick={() => setExpOpen(false)}>Annuler</Button>
-                    <Button onClick={saveExpense}>Enregistrer</Button>
+                    <Button variant="outline" onClick={() => setExpOpen(false)}>{t("cancel")}</Button>
+                    <Button onClick={saveExpense}>{t("save")}</Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
@@ -586,27 +589,27 @@ function ClinicAnalyticsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Catégorie</TableHead>
-                    <TableHead>Libellé</TableHead>
-                    <TableHead>Fournisseur</TableHead>
-                    <TableHead>Mode</TableHead>
-                    <TableHead className="text-right">Montant</TableHead>
+                    <TableHead>{t("date")}</TableHead>
+                    <TableHead>{t("category")}</TableHead>
+                    <TableHead>{t("common_label")}</TableHead>
+                    <TableHead>{t("supplier")}</TableHead>
+                    <TableHead>{t("common_mode")}</TableHead>
+                    <TableHead className="text-end">{t("amount")}</TableHead>
                     <TableHead></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {expenses.length === 0 && (
-                    <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">Aucune dépense</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">{t("ca_no_expense")}</TableCell></TableRow>
                   )}
                   {expenses.map((e) => (
                     <TableRow key={e.id}>
                       <TableCell>{e.expense_date}</TableCell>
-                      <TableCell><Badge variant="outline">{e.category}</Badge></TableCell>
+                      <TableCell><Badge variant="outline">{codeLabel(t, "ca_cat_", e.category)}</Badge></TableCell>
                       <TableCell>{e.label}</TableCell>
                       <TableCell>{e.supplier_name || "—"}</TableCell>
-                      <TableCell>{e.payment_method}</TableCell>
-                      <TableCell className="text-right font-medium text-destructive">{fmt(Number(e.amount))} {e.currency}</TableCell>
+                      <TableCell>{codeLabel(t, "ca_pm_", e.payment_method)}</TableCell>
+                      <TableCell className="text-end font-medium text-destructive">{fmt(Number(e.amount))} {e.currency}</TableCell>
                       <TableCell>
                         <Button size="icon" variant="ghost" onClick={() => deleteExpense(e.id)}>
                           <Trash2 className="h-4 w-4 text-destructive" />

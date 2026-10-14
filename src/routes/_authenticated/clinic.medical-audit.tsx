@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { listMedicalAudit } from "@/lib/medical-audit.functions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useI18n } from "@/lib/i18n";
+import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/clinic/medical-audit")({
   component: MedicalAuditPage,
@@ -16,6 +18,7 @@ export const Route = createFileRoute("/_authenticated/clinic/medical-audit")({
 });
 
 function MedicalAuditPage() {
+  const { t, lang } = useI18n();
   const fetchAudit = useServerFn(listMedicalAudit);
   const { data, isLoading } = useQuery({
     queryKey: ["medical-audit"],
@@ -25,20 +28,20 @@ function MedicalAuditPage() {
   return (
     <div className="container mx-auto py-8 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Journal d'accès médical</h1>
+        <h1 className="text-3xl font-bold">{t("ma_title")}</h1>
         <p className="text-muted-foreground mt-1">
-          Traçabilité complète, append-only, des accès et modifications de données médicales sensibles.
+          {t("ma_subtitle")}
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>200 derniers événements</CardTitle>
+          <CardTitle>{t("ma_last_200")}</CardTitle>
         </CardHeader>
         <CardContent>
-          {isLoading && <p className="text-muted-foreground">Chargement…</p>}
+          {isLoading && <p className="text-muted-foreground">{t("state_loading")}</p>}
           {!isLoading && (data?.items?.length ?? 0) === 0 && (
-            <p className="text-muted-foreground">Aucun événement enregistré.</p>
+            <p className="text-muted-foreground">{t("ma_empty")}</p>
           )}
           <div className="space-y-2">
             {data?.items?.map((row: any) => (
@@ -56,13 +59,13 @@ function MedicalAuditPage() {
                       params={{ id: row.patient_id }}
                       className="text-xs underline text-primary"
                     >
-                      Patient {row.patient_id.slice(0, 8)}…
+                      {t("dash_patient")} {row.patient_id.slice(0, 8)}…
                     </Link>
                   )}
                   {row.reason && <p className="text-xs">{row.reason}</p>}
                 </div>
                 <div className="text-xs text-muted-foreground whitespace-nowrap">
-                  {new Date(row.created_at).toLocaleString()}
+                  {formatDateTime(row.created_at, lang)}
                 </div>
               </div>
             ))}

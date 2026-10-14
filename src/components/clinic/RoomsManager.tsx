@@ -15,6 +15,8 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Plus, Trash2, CalendarPlus, Loader2, DoorOpen } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
+import { localeFor } from "@/lib/format";
 
 type Room = { id: string; name: string; type: string; capacity: number; active: boolean };
 type Booking = {
@@ -29,13 +31,14 @@ type Booking = {
 };
 
 const ROOM_TYPES = [
-  { value: "consultation", label: "Consultation" },
-  { value: "operating_room", label: "Bloc opératoire" },
-  { value: "imaging", label: "Imagerie" },
-  { value: "other", label: "Autre" },
+  { value: "consultation", label: "ca_cat_consultation" },
+  { value: "operating_room", label: "rooms_type_surgery" },
+  { value: "imaging", label: "rooms_type_imaging" },
+  { value: "other", label: "ca_cat_other" },
 ];
 
 export function RoomsManager({ clinicId }: { clinicId: string }) {
+  const { t, lang } = useI18n();
   const { user } = useAuth();
   const [rooms, setRooms] = useState<Room[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -66,14 +69,14 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
       clinic_id: clinicId, ...roomForm,
     });
     if (error) return toast.error(error.message);
-    toast.success("Salle ajoutée");
+    toast.success(t("rooms_added"));
     setRoomOpen(false);
     setRoomForm({ name: "", type: "consultation", capacity: 1 });
     load();
   }
 
   async function deleteRoom(id: string) {
-    if (!confirm("Supprimer cette salle ?")) return;
+    if (!confirm(t("rooms_confirm_delete"))) return;
     const { error } = await (supabase as any).from("clinic_rooms").delete().eq("id", id);
     if (error) return toast.error(error.message);
     load();
@@ -92,7 +95,7 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
       created_by: user.id,
     });
     if (error) return toast.error(error.message);
-    toast.success("Créneau réservé");
+    toast.success(t("rooms_booked"));
     setBookingOpen(false);
     setBookingForm({ room_id: "", patient_name: "", purpose: "", starts_at: "", ends_at: "" });
     load();
@@ -107,7 +110,7 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
   // group bookings by day
   const days = new Map<string, Booking[]>();
   bookings.forEach((b) => {
-    const key = new Date(b.starts_at).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "short" });
+    const key = new Date(b.starts_at).toLocaleDateString(localeFor(lang), { weekday: "long", day: "numeric", month: "short" });
     if (!days.has(key)) days.set(key, []);
     days.get(key)!.push(b);
   });
@@ -118,30 +121,30 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
       <div>
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h3 className="font-semibold">Salles & bloc opératoire</h3>
-            <p className="text-xs text-muted-foreground">Disponibilité des salles de consultation et du bloc.</p>
+            <h3 className="font-semibold">{t("rooms_title")}</h3>
+            <p className="text-xs text-muted-foreground">{t("rooms_subtitle")}</p>
           </div>
           <Dialog open={roomOpen} onOpenChange={setRoomOpen}>
-            <DialogTrigger asChild><Button size="sm" variant="outline"><Plus className="h-4 w-4" /> Salle</Button></DialogTrigger>
+            <DialogTrigger asChild><Button size="sm" variant="outline"><Plus className="h-4 w-4" /> {t("rs_room")}</Button></DialogTrigger>
             <DialogContent>
-              <DialogHeader><DialogTitle>Ajouter une salle</DialogTitle></DialogHeader>
+              <DialogHeader><DialogTitle>{t("rooms_add")}</DialogTitle></DialogHeader>
               <div className="space-y-3">
-                <div><Label>Nom</Label><Input value={roomForm.name} onChange={(e) => setRoomForm({ ...roomForm, name: e.target.value })} placeholder="Bloc 1" /></div>
-                <div><Label>Type</Label>
+                <div><Label>{t("common_name")}</Label><Input value={roomForm.name} onChange={(e) => setRoomForm({ ...roomForm, name: e.target.value })} placeholder={t("rooms_name_placeholder")} /></div>
+                <div><Label>{t("type")}</Label>
                   <Select value={roomForm.type} onValueChange={(v) => setRoomForm({ ...roomForm, type: v })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{ROOM_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
+                    <SelectContent>{ROOM_TYPES.map((rt) => <SelectItem key={rt.value} value={rt.value}>{t(rt.label)}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
-                <div><Label>Capacité</Label><Input type="number" min={1} value={roomForm.capacity} onChange={(e) => setRoomForm({ ...roomForm, capacity: Number(e.target.value) })} /></div>
-                <Button onClick={createRoom} className="w-full">Ajouter</Button>
+                <div><Label>{t("rs_capacity")}</Label><Input type="number" min={1} value={roomForm.capacity} onChange={(e) => setRoomForm({ ...roomForm, capacity: Number(e.target.value) })} /></div>
+                <Button onClick={createRoom} className="w-full">{t("common_add")}</Button>
               </div>
             </DialogContent>
           </Dialog>
         </div>
         {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : (
           <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3">
-            {rooms.length === 0 && <p className="text-sm text-muted-foreground col-span-full">Aucune salle. Ajoutez vos blocs opératoires et salles de consultation.</p>}
+            {rooms.length === 0 && <p className="text-sm text-muted-foreground col-span-full">{t("rooms_empty")}</p>}
             {rooms.map((r) => {
               const active = bookings.filter((b) => b.room_id === r.id && new Date(b.starts_at) <= new Date() && new Date(b.ends_at) >= new Date());
               return (
@@ -151,7 +154,7 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
                       <DoorOpen className={`h-4 w-4 ${active.length ? "text-destructive" : "text-success"}`} />
                       <div>
                         <p className="text-sm font-medium">{r.name}</p>
-                        <p className="text-[11px] text-muted-foreground">{ROOM_TYPES.find((t) => t.value === r.type)?.label} • {active.length ? "Occupée" : "Libre"}</p>
+                        <p className="text-[11px] text-muted-foreground">{t(ROOM_TYPES.find((rt) => rt.value === r.type)?.label ?? "")} • {active.length ? t("rooms_busy") : t("rooms_free")}</p>
                       </div>
                     </div>
                     <Button variant="ghost" size="icon" onClick={() => deleteRoom(r.id)}><Trash2 className="h-4 w-4" /></Button>
@@ -166,19 +169,19 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
       {/* Bookings */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <h3 className="font-semibold">Planning</h3>
+          <h3 className="font-semibold">{t("rooms_planning")}</h3>
           <Dialog open={bookingOpen} onOpenChange={setBookingOpen}>
-            <DialogTrigger asChild><Button size="sm" disabled={rooms.length === 0}><CalendarPlus className="h-4 w-4" /> Réserver</Button></DialogTrigger>
+            <DialogTrigger asChild><Button size="sm" disabled={rooms.length === 0}><CalendarPlus className="h-4 w-4" /> {t("rooms_book")}</Button></DialogTrigger>
             <DialogContent>
-              <DialogHeader><DialogTitle>Réserver un créneau</DialogTitle></DialogHeader>
+              <DialogHeader><DialogTitle>{t("rooms_book_title")}</DialogTitle></DialogHeader>
               <div className="space-y-3">
-                <div><Label>Salle</Label>
+                <div><Label>{t("rs_room")}</Label>
                   <Select value={bookingForm.room_id} onValueChange={(v) => setBookingForm({ ...bookingForm, room_id: v })}>
-                    <SelectTrigger><SelectValue placeholder="Choisir" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={t("common_choose")} /></SelectTrigger>
                     <SelectContent>{rooms.map((r) => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
-                <div><Label>Patient</Label>{user ? (
+                <div><Label>{t("dash_patient")}</Label>{user ? (
                   <PatientPicker
                     doctorId={user.id}
                     value={{ name: bookingForm.patient_name }}
@@ -187,18 +190,18 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
                 ) : (
                   <Input value={bookingForm.patient_name} onChange={(e) => setBookingForm({ ...bookingForm, patient_name: e.target.value })} />
                 )}</div>
-                <div><Label>Motif</Label><Input value={bookingForm.purpose} onChange={(e) => setBookingForm({ ...bookingForm, purpose: e.target.value })} placeholder="Intervention, consultation..." /></div>
+                <div><Label>{t("dash_reason")}</Label><Input value={bookingForm.purpose} onChange={(e) => setBookingForm({ ...bookingForm, purpose: e.target.value })} placeholder={t("rooms_reason_placeholder")} /></div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div><Label>Début</Label><Input type="datetime-local" value={bookingForm.starts_at} onChange={(e) => setBookingForm({ ...bookingForm, starts_at: e.target.value })} /></div>
-                  <div><Label>Fin</Label><Input type="datetime-local" value={bookingForm.ends_at} onChange={(e) => setBookingForm({ ...bookingForm, ends_at: e.target.value })} /></div>
+                  <div><Label>{t("common_start")}</Label><Input type="datetime-local" value={bookingForm.starts_at} onChange={(e) => setBookingForm({ ...bookingForm, starts_at: e.target.value })} /></div>
+                  <div><Label>{t("common_end")}</Label><Input type="datetime-local" value={bookingForm.ends_at} onChange={(e) => setBookingForm({ ...bookingForm, ends_at: e.target.value })} /></div>
                 </div>
-                <Button onClick={createBooking} className="w-full">Réserver</Button>
+                <Button onClick={createBooking} className="w-full">{t("rooms_book")}</Button>
               </div>
             </DialogContent>
           </Dialog>
         </div>
         <div className="space-y-3">
-          {days.size === 0 && <p className="text-sm text-muted-foreground">Aucune réservation à venir.</p>}
+          {days.size === 0 && <p className="text-sm text-muted-foreground">{t("rooms_none_upcoming")}</p>}
           {[...days.entries()].map(([day, list]) => (
             <div key={day}>
               <p className="text-xs font-semibold uppercase text-muted-foreground mb-1">{day}</p>
@@ -208,8 +211,8 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
                   return (
                     <div key={b.id} className="flex items-center justify-between rounded-lg border bg-card p-2 text-sm">
                       <div className="flex items-center gap-3">
-                        <Badge variant="outline">{room?.name || "Salle"}</Badge>
-                        <span>{new Date(b.starts_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} → {new Date(b.ends_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span>
+                        <Badge variant="outline">{room?.name || t("rs_room")}</Badge>
+                        <span>{new Date(b.starts_at).toLocaleTimeString(localeFor(lang), { hour: "2-digit", minute: "2-digit" })} → {new Date(b.ends_at).toLocaleTimeString(localeFor(lang), { hour: "2-digit", minute: "2-digit" })}</span>
                         {b.patient_name && <span className="text-muted-foreground">• {b.patient_name}</span>}
                         {b.purpose && <span className="text-muted-foreground text-xs">— {b.purpose}</span>}
                       </div>

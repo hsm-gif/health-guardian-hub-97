@@ -15,6 +15,9 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { CheckCircle2, Clock, Phone, Plus, Stethoscope, Loader2 } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
+import { codeLabel } from "@/lib/status-labels";
+import { formatDateTime } from "@/lib/format";
 
 type Member = {
   user_id: string;
@@ -38,12 +41,12 @@ type Task = {
 };
 
 const TYPE_LABEL: Record<string, { fr: string; icon: typeof Phone }> = {
-  phone_call: { fr: "Appel téléphonique", icon: Phone },
-  follow_up: { fr: "Suivi", icon: Clock },
-  reminder: { fr: "Rappel", icon: Clock },
-  lab_result: { fr: "Résultat labo", icon: CheckCircle2 },
-  surgery_prep: { fr: "Préparation bloc", icon: Stethoscope },
-  other: { fr: "Autre", icon: Clock },
+  phone_call: { fr: "task_type_phone_call", icon: Phone },
+  follow_up: { fr: "task_type_follow_up", icon: Clock },
+  reminder: { fr: "task_type_reminder", icon: Clock },
+  lab_result: { fr: "task_type_lab_result", icon: CheckCircle2 },
+  surgery_prep: { fr: "task_type_surgery_prep", icon: Stethoscope },
+  other: { fr: "task_type_other", icon: Clock },
 };
 
 const PRIORITY_COLOR: Record<string, string> = {
@@ -54,6 +57,7 @@ const PRIORITY_COLOR: Record<string, string> = {
 };
 
 export function TasksManager({ clinicId, members }: { clinicId: string; members: Member[] }) {
+  const { t, lang } = useI18n();
   const { user } = useAuth();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
@@ -104,7 +108,7 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
       .single();
     if (error) return toast.error(error.message);
     // The assignee is notified by the trg_clinic_tasks_notify_assignee DB trigger.
-    toast.success("Tâche créée");
+    toast.success(t("task_created"));
     setOpen(false);
     setForm({ title: "", description: "", type: "phone_call", priority: "normal", assigned_to: "", due_at: "", recurrence: "none" });
     load();
@@ -123,69 +127,69 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
   }
 
   const columns: Array<{ key: Task["status"]; label: string }> = [
-    { key: "pending", label: "À faire" },
-    { key: "in_progress", label: "En cours" },
-    { key: "done", label: "Terminé" },
+    { key: "pending", label: t("task_todo") },
+    { key: "in_progress", label: t("st_in_progress") },
+    { key: "done", label: t("st_done") },
   ];
 
   const memberName = (uid: string | null) =>
-    members.find((m) => m.user_id === uid)?.profile?.full_name || "Non assigné";
+    members.find((m) => m.user_id === uid)?.profile?.full_name || t("task_unassigned");
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="font-semibold">Tâches d'équipe</h3>
+          <h3 className="font-semibold">{t("task_title")}</h3>
           <p className="text-xs text-muted-foreground">
-            Répartissez le travail entre secrétaire, infirmier, médecin.
+            {t("task_subtitle")}
           </p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button size="sm"><Plus className="h-4 w-4" /> Nouvelle tâche</Button>
+            <Button size="sm"><Plus className="h-4 w-4" /> {t("task_new")}</Button>
           </DialogTrigger>
           <DialogContent className="max-w-lg">
-            <DialogHeader><DialogTitle>Créer une tâche</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>{t("task_create")}</DialogTitle></DialogHeader>
             <div className="space-y-3">
               <div>
-                <Label>Titre</Label>
-                <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Appeler M. X pour suivi..." />
+                <Label>{t("admin_help_title_field")}</Label>
+                <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder={t("task_title_placeholder")} />
               </div>
               <div>
-                <Label>Description</Label>
+                <Label>{t("description")}</Label>
                 <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label>Type</Label>
+                  <Label>{t("type")}</Label>
                   <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {Object.entries(TYPE_LABEL).map(([k, v]) => (
-                        <SelectItem key={k} value={k}>{v.fr}</SelectItem>
+                        <SelectItem key={k} value={k}>{t(v.fr)}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
-                  <Label>Priorité</Label>
+                  <Label>{t("task_priority")}</Label>
                   <Select value={form.priority} onValueChange={(v) => setForm({ ...form, priority: v })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="low">Basse</SelectItem>
-                      <SelectItem value="normal">Normale</SelectItem>
-                      <SelectItem value="high">Haute</SelectItem>
-                      <SelectItem value="urgent">Urgente</SelectItem>
+                      <SelectItem value="low">{t("task_prio_low")}</SelectItem>
+                      <SelectItem value="normal">{t("task_prio_normal")}</SelectItem>
+                      <SelectItem value="high">{t("task_prio_high")}</SelectItem>
+                      <SelectItem value="urgent">{t("task_prio_urgent")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
               <div>
-                <Label>Assigner à</Label>
+                <Label>{t("task_assign_to")}</Label>
                 <Select value={form.assigned_to || "_none"} onValueChange={(v) => setForm({ ...form, assigned_to: v === "_none" ? "" : v })}>
-                  <SelectTrigger><SelectValue placeholder="Non assigné" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder={t("task_unassigned")} /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="_none">Non assigné</SelectItem>
+                    <SelectItem value="_none">{t("task_unassigned")}</SelectItem>
                     {members.map((m) => (
                       <SelectItem key={m.user_id} value={m.user_id}>
                         {m.profile?.full_name || "—"} <span className="text-xs text-muted-foreground">({m.role})</span>
@@ -196,23 +200,23 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label>Échéance</Label>
+                  <Label>{t("task_due")}</Label>
                   <Input type="datetime-local" value={form.due_at} onChange={(e) => setForm({ ...form, due_at: e.target.value })} />
                 </div>
                 <div>
-                  <Label>Récurrence</Label>
+                  <Label>{t("task_recurrence")}</Label>
                   <Select value={form.recurrence} onValueChange={(v) => setForm({ ...form, recurrence: v })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">Aucune</SelectItem>
-                      <SelectItem value="daily">Quotidienne</SelectItem>
-                      <SelectItem value="weekly">Hebdomadaire</SelectItem>
-                      <SelectItem value="monthly">Mensuelle</SelectItem>
+                      <SelectItem value="none">{t("common_none_f")}</SelectItem>
+                      <SelectItem value="daily">{t("task_rec_daily")}</SelectItem>
+                      <SelectItem value="weekly">{t("task_rec_weekly")}</SelectItem>
+                      <SelectItem value="monthly">{t("task_rec_monthly")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
-              <Button onClick={createTask} className="w-full">Créer</Button>
+              <Button onClick={createTask} className="w-full">{t("rfq_create")}</Button>
             </div>
           </DialogContent>
         </Dialog>
@@ -223,7 +227,7 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
       ) : (
         <div className="grid gap-3 md:grid-cols-3">
           {columns.map((col) => {
-            const colTasks = tasks.filter((t) => t.status === col.key);
+            const colTasks = tasks.filter((task) => task.status === col.key);
             return (
               <div key={col.key} className="space-y-2">
                 <div className="flex items-center justify-between px-1">
@@ -232,30 +236,30 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
                 </div>
                 <div className="space-y-2 min-h-[80px]">
                   {colTasks.length === 0 && (
-                    <div className="rounded-lg border border-dashed p-4 text-center text-xs text-muted-foreground">Aucune</div>
+                    <div className="rounded-lg border border-dashed p-4 text-center text-xs text-muted-foreground">{t("common_none_f")}</div>
                   )}
-                  {colTasks.map((t) => {
-                    const Icon = TYPE_LABEL[t.type]?.icon || Clock;
+                  {colTasks.map((task) => {
+                    const Icon = TYPE_LABEL[task.type]?.icon || Clock;
                     return (
-                      <Card key={t.id} className="overflow-hidden">
+                      <Card key={task.id} className="overflow-hidden">
                         <CardContent className="space-y-2 p-3">
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex items-center gap-1.5">
                               <Icon className="h-3.5 w-3.5 text-primary" />
-                              <span className="text-sm font-medium">{t.title}</span>
+                              <span className="text-sm font-medium">{task.title}</span>
                             </div>
-                            <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${PRIORITY_COLOR[t.priority]}`}>{t.priority}</span>
+                            <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${PRIORITY_COLOR[task.priority]}`}>{codeLabel(t, "task_prio_", task.priority)}</span>
                           </div>
-                          {t.description && <p className="text-xs text-muted-foreground line-clamp-2">{t.description}</p>}
+                          {task.description && <p className="text-xs text-muted-foreground line-clamp-2">{task.description}</p>}
                           <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-                            <span>👤 {memberName(t.assigned_to)}</span>
-                            {t.due_at && <span>📅 {new Date(t.due_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</span>}
-                            {t.recurrence !== "none" && <Badge variant="outline" className="text-[10px]">{t.recurrence}</Badge>}
+                            <span>👤 {memberName(task.assigned_to)}</span>
+                            {task.due_at && <span>📅 {formatDateTime(task.due_at, lang)}</span>}
+                            {task.recurrence !== "none" && <Badge variant="outline" className="text-[10px]">{codeLabel(t, "task_rec_", task.recurrence)}</Badge>}
                           </div>
                           <div className="flex gap-1 pt-1">
-                            {col.key !== "pending" && <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => updateStatus(t.id, "pending")}>← À faire</Button>}
-                            {col.key !== "in_progress" && <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => updateStatus(t.id, "in_progress")}>En cours</Button>}
-                            {col.key !== "done" && <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => updateStatus(t.id, "done")}>✓ Terminé</Button>}
+                            {col.key !== "pending" && <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => updateStatus(task.id, "pending")}>{t("task_move_todo")}</Button>}
+                            {col.key !== "in_progress" && <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => updateStatus(task.id, "in_progress")}>{t("st_in_progress")}</Button>}
+                            {col.key !== "done" && <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => updateStatus(task.id, "done")}>{t("task_move_done")}</Button>}
                           </div>
                         </CardContent>
                       </Card>

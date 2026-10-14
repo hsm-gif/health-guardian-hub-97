@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/clinic/resources")({
   component: ResourcesPage,
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/_authenticated/clinic/resources")({
 });
 
 function ResourcesPage() {
+  const { t } = useI18n();
   const [clinicId, setClinicId] = useState<string | null>(null);
   const [form, setForm] = useState({ kind: "room", name: "", code: "", capacity: 1, color: "#3b82f6" });
   const qc = useQueryClient();
@@ -46,51 +48,51 @@ function ResourcesPage() {
       await upsert({ data: { clinicId, kind: form.kind as any, name: form.name, code: form.code || null, capacity: form.capacity, color: form.color, active: true } });
       setForm({ kind: "room", name: "", code: "", capacity: 1, color: "#3b82f6" });
       qc.invalidateQueries({ queryKey: ["clinic-resources"] });
-      toast.success("Ressource ajoutée");
+      toast.success(t("rs_added"));
     } catch (e: any) { toast.error(e.message); }
   }
 
   return (
     <div className="container mx-auto py-8 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Ressources (salles & équipements)</h1>
-        <p className="text-muted-foreground mt-1">Catalogue des ressources réservables.</p>
+        <h1 className="text-3xl font-bold">{t("rs_title")}</h1>
+        <p className="text-muted-foreground mt-1">{t("rs_subtitle")}</p>
       </div>
-      {!clinicId && <p className="text-muted-foreground">Aucune clinique trouvée pour votre compte.</p>}
+      {!clinicId && <p className="text-muted-foreground">{t("rs_no_clinic")}</p>}
       {clinicId && (
         <>
           <Card>
-            <CardHeader><CardTitle>Ajouter une ressource</CardTitle></CardHeader>
+            <CardHeader><CardTitle>{t("rs_add")}</CardTitle></CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-5 gap-3">
-              <div><Label>Type</Label>
+              <div><Label>{t("type")}</Label>
                 <Select value={form.kind} onValueChange={(v) => setForm({ ...form, kind: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="room">Salle</SelectItem>
-                    <SelectItem value="equipment">Équipement</SelectItem>
+                    <SelectItem value="room">{t("rs_room")}</SelectItem>
+                    <SelectItem value="equipment">{t("ca_cat_equipment")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
-              <div><Label>Nom</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-              <div><Label>Code</Label><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} /></div>
-              <div><Label>Capacité</Label><Input type="number" min={1} value={form.capacity} onChange={(e) => setForm({ ...form, capacity: parseInt(e.target.value) || 1 })} /></div>
-              <div><Label>Couleur</Label><Input type="color" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} /></div>
-              <div className="md:col-span-5"><Button onClick={submit}>Ajouter</Button></div>
+              <div><Label>{t("common_name")}</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+              <div><Label>{t("rs_code")}</Label><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} /></div>
+              <div><Label>{t("rs_capacity")}</Label><Input type="number" min={1} value={form.capacity} onChange={(e) => setForm({ ...form, capacity: parseInt(e.target.value) || 1 })} /></div>
+              <div><Label>{t("rs_color")}</Label><Input type="color" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} /></div>
+              <div className="md:col-span-5"><Button onClick={submit}>{t("common_add")}</Button></div>
             </CardContent>
           </Card>
           <Card>
-            <CardHeader><CardTitle>Catalogue</CardTitle></CardHeader>
+            <CardHeader><CardTitle>{t("rs_catalogue")}</CardTitle></CardHeader>
             <CardContent>
-              {isLoading && <p className="text-muted-foreground">Chargement…</p>}
+              {isLoading && <p className="text-muted-foreground">{t("state_loading")}</p>}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {(data?.resources ?? []).map((r: any) => (
-                  <div key={r.id} className="border rounded-lg p-3 flex items-center justify-between" style={{ borderLeftColor: r.color || undefined, borderLeftWidth: 4 }}>
+                  <div key={r.id} className="border rounded-lg p-3 flex items-center justify-between" style={{ borderInlineStartColor: r.color || undefined, borderInlineStartWidth: 4 }}>
                     <div>
-                      <div className="font-medium">{r.name} {!r.active && <Badge variant="outline">Archivée</Badge>}</div>
-                      <div className="text-xs text-muted-foreground">{r.kind === "room" ? "Salle" : "Équipement"} · {r.code || "—"} · cap. {r.capacity}</div>
+                      <div className="font-medium">{r.name} {!r.active && <Badge variant="outline">{t("rs_archived")}</Badge>}</div>
+                      <div className="text-xs text-muted-foreground">{r.kind === "room" ? t("rs_room") : t("ca_cat_equipment")} · {r.code || "—"} · {t("rs_capacity_short")} {r.capacity}</div>
                     </div>
                     {r.active && (
-                      <Button variant="ghost" size="sm" onClick={async () => { await archive({ data: { id: r.id } }); qc.invalidateQueries({ queryKey: ["clinic-resources"] }); }}>Archiver</Button>
+                      <Button variant="ghost" size="sm" onClick={async () => { await archive({ data: { id: r.id } }); qc.invalidateQueries({ queryKey: ["clinic-resources"] }); }}>{t("rs_archive")}</Button>
                     )}
                   </div>
                 ))}

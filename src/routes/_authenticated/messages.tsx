@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { useI18n, fmt } from "@/lib/i18n";
 
 const searchSchema = z.object({ c: z.string().optional() });
 
@@ -44,6 +45,7 @@ type Msg = {
 };
 
 function MessagesPage() {
+  const { t } = useI18n();
   const { user, roles } = useAuth();
   const navigate = useNavigate();
   const search = Route.useSearch();
@@ -146,13 +148,13 @@ function MessagesPage() {
       let avatarUrl: string | null = null;
       if (c.kind === "clinic" && c.clinic_id) {
         const cl = clinicById.get(c.clinic_id);
-        title = cl?.name ?? "Cabinet";
-        subtitle = "Cabinet médical";
+        title = cl?.name ?? t("msg_clinic_fallback");
+        subtitle = t("msg_clinic_subtitle");
         avatarUrl = cl?.logo_url ?? null;
       } else {
         const others = otherByConv.get(c.id) ?? [];
         const otherProf = others[0] ? profiles[others[0]] : undefined;
-        title = otherProf?.full_name || "Utilisateur";
+        title = otherProf?.full_name || t("common_user");
         avatarUrl = otherProf?.avatar_url ?? null;
         const s = snippet.get(c.id);
         subtitle = s?.body?.slice(0, 60) ?? "";
@@ -246,7 +248,7 @@ function MessagesPage() {
     const q = composeQuery.trim();
     let cancel = false;
     setComposeSearching(true);
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       let req = supabase
         .from("profiles")
         .select("id, full_name, avatar_url, specialty")
@@ -261,7 +263,7 @@ function MessagesPage() {
     }, 250);
     return () => {
       cancel = true;
-      clearTimeout(t);
+      clearTimeout(timer);
     };
   }, [composeOpen, composeQuery, isDoctor, user?.id]);
 
@@ -273,13 +275,13 @@ function MessagesPage() {
       setComposeQuery("");
       navigate({ to: "/messages", search: { c: convId } });
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : "Erreur";
+      const msg = e instanceof Error ? e.message : t("error");
       if (msg === "recipient_blocks_messages") {
-        toast.error("Ce destinataire n'accepte pas les messages.");
+        toast.error(t("msg_refuses"));
       } else if (msg === "cannot_message_self") {
-        toast.error("Vous ne pouvez pas vous envoyer un message.");
+        toast.error(t("msg_self"));
       } else {
-        toast.error("Impossible d'ouvrir la conversation");
+        toast.error(t("msg_open_failed"));
       }
     } finally {
       setComposeStarting(false);
@@ -310,7 +312,7 @@ function MessagesPage() {
       }
       setPending((p) => [...p, ...uploaded]);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Échec de l'envoi du fichier");
+      toast.error(e instanceof Error ? e.message : t("msg_file_failed"));
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -327,7 +329,7 @@ function MessagesPage() {
         if (e.data.size > 0) recordedChunksRef.current.push(e.data);
       };
       mr.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
+        stream.getTracks().forEach((track) => track.stop());
         const blob = new Blob(recordedChunksRef.current, { type: "audio/webm" });
         const file = new File([blob], `vocal-${Date.now()}.webm`, { type: "audio/webm" });
         setUploading(true);
@@ -335,7 +337,7 @@ function MessagesPage() {
           const att = await uploadChatAttachment(activeId, file);
           setPending((p) => [...p, att]);
         } catch (e) {
-          toast.error(e instanceof Error ? e.message : "Échec de l'enregistrement");
+          toast.error(e instanceof Error ? e.message : t("msg_record_failed"));
         } finally {
           setUploading(false);
         }
@@ -344,7 +346,7 @@ function MessagesPage() {
       mediaRecorderRef.current = mr;
       setRecording(true);
     } catch {
-      toast.error("Microphone non disponible");
+      toast.error(t("msg_mic_unavailable"));
     }
   };
 
@@ -362,7 +364,7 @@ function MessagesPage() {
       setDraft("");
       setPending([]);
     } catch {
-      toast.error("Échec de l'envoi");
+      toast.error(t("common_send_failed"));
     } finally {
       setSending(false);
     }
@@ -377,15 +379,15 @@ function MessagesPage() {
           <MessageSquare className="h-5 w-5" />
         </div>
         <div className="flex-1">
-          <h1 className="text-xl font-bold">Messages</h1>
+          <h1 className="text-xl font-bold">{t("nav_messages")}</h1>
           <p className="text-xs text-muted-foreground">
-            {totalUnread > 0 ? `${totalUnread} non lu(s)` : "Aucun message non lu"}
+            {totalUnread > 0 ? fmt(t("msg_unread"), { n: totalUnread }) : t("msg_no_unread")}
           </p>
         </div>
         {isDoctor && (
           <Button size="sm" onClick={() => setComposeOpen(true)} data-tour="messages-new">
             <PenSquare className="h-4 w-4" />
-            Nouveau message
+            {t("msg_new")}
           </Button>
         )}
       </div>
@@ -393,7 +395,7 @@ function MessagesPage() {
       <div className="grid h-[calc(100vh-12rem)] gap-3 md:grid-cols-[320px_1fr]">
         {/* Conversations list */}
         <Card className={cn("flex flex-col overflow-hidden", activeId && "hidden md:flex")} data-tour="messages-list">
-          <div className="border-b p-3 text-sm font-semibold">Conversations</div>
+          <div className="border-b p-3 text-sm font-semibold">{t("msg_conversations")}</div>
           <div className="flex-1 overflow-y-auto">
             {loadingConvos ? (
               <div className="flex h-full items-center justify-center">
@@ -401,7 +403,7 @@ function MessagesPage() {
               </div>
             ) : convos.length === 0 ? (
               <p className="p-6 text-center text-sm text-muted-foreground">
-                Aucune conversation. Visitez un profil ou un cabinet pour démarrer un message.
+                {t("msg_no_conversations")}
               </p>
             ) : (
               <ul className="divide-y">
@@ -459,7 +461,7 @@ function MessagesPage() {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold">{active.title}</p>
                   <p className="truncate text-[11px] text-muted-foreground">
-                    {active.kind === "clinic" ? "Cabinet — équipe" : "Conversation privée"}
+                    {active.kind === "clinic" ? t("msg_clinic_team") : t("msg_private")}
                   </p>
                 </div>
               </div>
@@ -471,7 +473,7 @@ function MessagesPage() {
                   </div>
                 ) : msgs.length === 0 ? (
                   <p className="py-12 text-center text-sm text-muted-foreground">
-                    Aucun message. Envoyez le premier !
+                    {t("msg_empty")}
                   </p>
                 ) : (
                   msgs.map((m) => {
@@ -495,7 +497,7 @@ function MessagesPage() {
                         >
                           {!mine && active.kind === "clinic" && (
                             <p className="mb-0.5 text-[10px] font-medium opacity-80">
-                              {sender?.full_name ?? "Membre"}
+                              {sender?.full_name ?? t("cm_member")}
                             </p>
                           )}
                           {Array.isArray(m.attachments) && m.attachments.length > 0 && (
@@ -565,7 +567,7 @@ function MessagesPage() {
                   variant="ghost"
                   disabled={uploading || sending}
                   onClick={() => fileInputRef.current?.click()}
-                  title="Joindre un fichier"
+                  title={t("msg_attach")}
                 >
                   {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
                 </Button>
@@ -575,14 +577,14 @@ function MessagesPage() {
                   variant={recording ? "destructive" : "ghost"}
                   disabled={sending}
                   onClick={recording ? stopRecording : startRecording}
-                  title={recording ? "Arrêter l'enregistrement" : "Message vocal"}
+                  title={recording ? t("msg_stop_recording") : t("msg_voice")}
                 >
                   {recording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                 </Button>
                 <Input
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  placeholder={recording ? "Enregistrement en cours…" : "Écrire un message…"}
+                  placeholder={recording ? t("msg_recording") : t("msg_write")}
                   disabled={sending}
                 />
                 <Button
@@ -597,7 +599,7 @@ function MessagesPage() {
           ) : (
             <CardContent className="flex h-full flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
               <MessageSquare className="h-8 w-8 opacity-50" />
-              <p>Sélectionnez une conversation à gauche.</p>
+              <p>{t("msg_select")}</p>
             </CardContent>
           )}
         </Card>
@@ -607,17 +609,17 @@ function MessagesPage() {
         <Dialog open={composeOpen} onOpenChange={setComposeOpen}>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle>Nouveau message</DialogTitle>
+              <DialogTitle>{t("msg_new")}</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
               <div className="relative">
                 <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   autoFocus
-                  className="pl-8"
+                  className="ps-8"
                   value={composeQuery}
                   onChange={(e) => setComposeQuery(e.target.value)}
-                  placeholder="Rechercher un utilisateur par nom…"
+                  placeholder={t("msg_search_user")}
                 />
               </div>
               <div className="max-h-80 overflow-y-auto rounded-md border">
@@ -626,7 +628,7 @@ function MessagesPage() {
                     <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                   </div>
                 ) : composeResults.length === 0 ? (
-                  <p className="p-6 text-center text-sm text-muted-foreground">Aucun utilisateur trouvé.</p>
+                  <p className="p-6 text-center text-sm text-muted-foreground">{t("msg_no_user")}</p>
                 ) : (
                   <ul className="divide-y">
                     {composeResults.map((p) => (
@@ -641,7 +643,7 @@ function MessagesPage() {
                             <AvatarFallback>{(p.full_name ?? "?")[0]?.toUpperCase()}</AvatarFallback>
                           </Avatar>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-medium">{p.full_name ?? "Utilisateur"}</p>
+                            <p className="truncate text-sm font-medium">{p.full_name ?? t("common_user")}</p>
                             {p.specialty && (
                               <p className="truncate text-xs text-muted-foreground">{p.specialty}</p>
                             )}
@@ -653,7 +655,7 @@ function MessagesPage() {
                 )}
               </div>
               <p className="text-xs text-muted-foreground">
-                Les utilisateurs ayant désactivé les messages ne pourront pas être contactés.
+                {t("msg_disabled_note")}
               </p>
             </div>
           </DialogContent>

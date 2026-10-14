@@ -11,8 +11,11 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader2, IdCard, Upload, ScanText } from "lucide-react";
 import { getMyCpsCard, registerCpsCard, ocrCpsDocument } from "@/lib/cps.functions";
+import { useI18n, fmt } from "@/lib/i18n";
+import { formatDate } from "@/lib/format";
 
 export function CpsCardSection() {
+  const { t, lang } = useI18n();
   const fetchCard = useServerFn(getMyCpsCard);
   const submitCard = useServerFn(registerCpsCard);
   const ocrDoc = useServerFn(ocrCpsDocument);
@@ -63,7 +66,7 @@ export function CpsCardSection() {
     setUploading(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Non authentifié");
+      if (!user) throw new Error(t("common_not_authenticated"));
       const ext = file.name.split(".").pop() ?? "jpg";
       const path = `cps/${user.id}/card-${Date.now()}.${ext}`;
       const { error } = await supabase.storage
@@ -71,7 +74,7 @@ export function CpsCardSection() {
         .upload(path, file, { upsert: true });
       if (error) throw error;
       setForm((f) => ({ ...f, document_path: path }));
-      toast.success("Scan téléversé");
+      toast.success(t("cps_scan_uploaded"));
     } catch (e: any) {
       toast.error(e.message);
     }
@@ -92,7 +95,7 @@ export function CpsCardSection() {
         valid_to: ocr.extracted_valid_to ?? f.valid_to,
       }));
       toast.success(
-        `OCR effectué (confiance ${Math.round((ocr.confidence ?? 0) * 100)}%)`,
+        fmt(t("cps_ocr_done"), { pct: Math.round((ocr.confidence ?? 0) * 100) }),
       );
     } catch (e: any) {
       toast.error(e.message);
@@ -104,7 +107,7 @@ export function CpsCardSection() {
     setSaving(true);
     try {
       await submitCard({ data: form });
-      toast.success("CPS enregistrée — en attente de vérification");
+      toast.success(t("cps_saved"));
       await load();
     } catch (e: any) {
       toast.error(e.message);
@@ -114,10 +117,10 @@ export function CpsCardSection() {
 
   const statusBadge = (s: string) => {
     const v: Record<string, { label: string; variant: any }> = {
-      pending: { label: "En attente", variant: "secondary" },
-      verified: { label: "Vérifiée", variant: "default" },
-      rejected: { label: "Rejetée", variant: "destructive" },
-      revoked: { label: "Révoquée", variant: "destructive" },
+      pending: { label: t("status_pending"), variant: "secondary" },
+      verified: { label: t("cps_verified"), variant: "default" },
+      rejected: { label: t("cps_rejected"), variant: "destructive" },
+      revoked: { label: t("rx_revoked_short"), variant: "destructive" },
     };
     return <Badge variant={v[s]?.variant ?? "secondary"}>{v[s]?.label ?? s}</Badge>;
   };
@@ -135,46 +138,45 @@ export function CpsCardSection() {
           Carte Professionnelle de Santé (CPS)
         </CardTitle>
         <CardDescription>
-          Enregistrez votre carte CPS et téléversez un scan : l'OCR pré-remplit le
-          formulaire. La validation est annuelle.
+          {t("cps_desc")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {loading ? (
           <div className="flex items-center gap-2 text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+            <Loader2 className="h-4 w-4 animate-spin" /> {t("state_loading")}
           </div>
         ) : (
           <>
             {card && (
               <div className="flex items-center gap-2 text-sm flex-wrap">
-                <span className="text-muted-foreground">Statut :</span>
+                <span className="text-muted-foreground">{t("common_status_label")}</span>
                 {statusBadge(card.status)}
                 {expiresAt && (
                   <Badge variant={expiresSoon ? "destructive" : "outline"}>
-                    Expire le {expiresAt.toLocaleDateString("fr-FR")}
+                    {fmt(t("cps_expires_on"), { date: formatDate(expiresAt, lang) })}
                   </Badge>
                 )}
               </div>
             )}
             {card?.status === "verified" && expiresSoon && (
               <Alert variant="destructive">
-                <AlertTitle>Recertification annuelle bientôt requise</AlertTitle>
+                <AlertTitle>{t("cps_renew_soon")}</AlertTitle>
                 <AlertDescription>
-                  Renouvelez votre CPS avant la date d'expiration.
+                  {t("cps_renew_desc")}
                 </AlertDescription>
               </Alert>
             )}
             {card?.status === "rejected" && card.verification_notes && (
               <Alert variant="destructive">
-                <AlertTitle>Demande rejetée</AlertTitle>
+                <AlertTitle>{t("cps_request_rejected")}</AlertTitle>
                 <AlertDescription>{card.verification_notes}</AlertDescription>
               </Alert>
             )}
 
             {/* Upload + OCR */}
             <div className="rounded-md border p-3 space-y-2 bg-muted/30">
-              <Label>Scan de la carte (recto)</Label>
+              <Label>{t("cps_scan_front")}</Label>
               <input
                 ref={fileRef}
                 type="file"
@@ -194,11 +196,11 @@ export function CpsCardSection() {
                   disabled={uploading || !editable}
                 >
                   {uploading ? (
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    <Loader2 className="h-4 w-4 me-2 animate-spin" />
                   ) : (
-                    <Upload className="h-4 w-4 mr-2" />
+                    <Upload className="h-4 w-4 me-2" />
                   )}
-                  Téléverser un scan
+                  {t("cps_upload_scan")}
                 </Button>
                 <Button
                   type="button"
@@ -208,11 +210,11 @@ export function CpsCardSection() {
                   disabled={!form.document_path || ocring || !editable}
                 >
                   {ocring ? (
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    <Loader2 className="h-4 w-4 me-2 animate-spin" />
                   ) : (
-                    <ScanText className="h-4 w-4 mr-2" />
+                    <ScanText className="h-4 w-4 me-2" />
                   )}
-                  Lancer l'OCR
+                  {t("cps_run_ocr")}
                 </Button>
                 {form.document_path && (
                   <span className="text-xs text-muted-foreground self-center">
@@ -235,7 +237,7 @@ export function CpsCardSection() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <Label htmlFor="rpps">Numéro RPPS (11 chiffres)</Label>
+                <Label htmlFor="rpps">{t("cps_rpps")}</Label>
                 <Input
                   id="rpps"
                   value={form.rpps}
@@ -247,7 +249,7 @@ export function CpsCardSection() {
                 />
               </div>
               <div>
-                <Label htmlFor="serial">Numéro de série CPS</Label>
+                <Label htmlFor="serial">{t("cps_serial")}</Label>
                 <Input
                   id="serial"
                   value={form.cps_serial}
@@ -257,18 +259,18 @@ export function CpsCardSection() {
                 />
               </div>
               <div>
-                <Label htmlFor="issuer">Autorité émettrice</Label>
+                <Label htmlFor="issuer">{t("cps_issuer")}</Label>
                 <Input
                   id="issuer"
                   value={form.issuer}
                   onChange={(e) => setForm({ ...form, issuer: e.target.value })}
                   disabled={!editable}
-                  placeholder="ASIP Santé / IN Groupe"
+                  placeholder={t("cps_issuer_placeholder")}
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <Label htmlFor="vf">Valide à partir de</Label>
+                  <Label htmlFor="vf">{t("cps_valid_from")}</Label>
                   <Input
                     id="vf"
                     type="date"
@@ -278,7 +280,7 @@ export function CpsCardSection() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="vt">Valide jusqu'au</Label>
+                  <Label htmlFor="vt">{t("cps_valid_until")}</Label>
                   <Input
                     id="vt"
                     type="date"
@@ -290,7 +292,7 @@ export function CpsCardSection() {
               </div>
             </div>
             <div>
-              <Label htmlFor="pem">Certificat X.509 (PEM) — optionnel</Label>
+              <Label htmlFor="pem">{t("cps_cert")}</Label>
               <Textarea
                 id="pem"
                 rows={4}
@@ -307,8 +309,8 @@ export function CpsCardSection() {
                 onClick={submit}
                 disabled={saving || form.rpps.length !== 11 || form.cps_serial.length < 4}
               >
-                {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                {card ? "Mettre à jour" : "Enregistrer ma CPS"}
+                {saving && <Loader2 className="h-4 w-4 me-2 animate-spin" />}
+                {card ? t("common_update") : t("cps_save")}
               </Button>
             )}
           </>

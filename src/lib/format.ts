@@ -5,7 +5,7 @@ import {
   type CountryCode,
 } from "libphonenumber-js";
 
-function localeFor(lang: Lang): string {
+export function localeFor(lang: Lang): string {
   switch (lang) {
     case "ar":
       return "ar-DZ";

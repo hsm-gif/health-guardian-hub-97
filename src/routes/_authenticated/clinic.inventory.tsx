@@ -23,6 +23,7 @@ import {
 import { SmartCombobox } from "@/components/common/SmartCombobox";
 import { useDistinctValues, CURRENCY_OPTIONS, UNIT_DEFAULTS } from "@/hooks/use-distinct-values";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/clinic/inventory")({
   component: ClinicInventoryPage,
@@ -74,6 +75,7 @@ const emptyItem = (): Partial<Item> => ({
 });
 
 function ClinicInventoryPage() {
+  const { t } = useI18n();
   const { user } = useAuth();
   const [clinics, setClinics] = useState<Clinic[]>([]);
   const [clinicId, setClinicId] = useState<string>("");
@@ -175,7 +177,7 @@ function ClinicInventoryPage() {
 
   const save = async () => {
     if (!clinicId || !editing.name?.trim()) {
-      toast.error("Nom du produit requis");
+      toast.error(t("inv_name_required"));
       return;
     }
     const payload = {
@@ -201,16 +203,16 @@ function ClinicInventoryPage() {
       toast.error(error.message);
       return;
     }
-    toast.success(editing.id ? "Produit mis à jour" : "Produit ajouté");
+    toast.success(editing.id ? t("inv_updated") : t("inv_added"));
     setOpen(false);
     reload();
   };
 
   const remove = async (id: string) => {
-    if (!confirm("Supprimer ce produit ?")) return;
+    if (!confirm(t("inv_confirm_delete"))) return;
     const { error } = await supabase.from("clinic_inventory").delete().eq("id", id);
     if (error) return toast.error(error.message);
-    toast.success("Supprimé");
+    toast.success(t("deleted"));
     reload();
   };
 
@@ -226,14 +228,14 @@ function ClinicInventoryPage() {
   const runCheck = async () => {
     const { error } = await supabase.rpc("generate_inventory_alerts" as any);
     if (error) return toast.error(error.message);
-    toast.success("Vérification effectuée");
+    toast.success(t("inv_check_done"));
     reload();
   };
 
   const expiryBadge = (date: string | null) => {
     if (!date) return null;
-    if (date < todayStr) return <Badge variant="destructive">Expiré</Badge>;
-    if (date <= in30) return <Badge className="bg-warning text-white">Bientôt</Badge>;
+    if (date < todayStr) return <Badge variant="destructive">{t("st_expired")}</Badge>;
+    if (date <= in30) return <Badge className="bg-warning text-white">{t("inv_soon")}</Badge>;
     return <Badge variant="outline">OK</Badge>;
   };
 
@@ -250,7 +252,7 @@ function ClinicInventoryPage() {
       <div className="container mx-auto p-6">
         <Card>
           <CardContent className="p-6 text-center text-muted-foreground">
-            Vous n'êtes membre d'aucune clinique.
+            {t("inv_not_member")}
           </CardContent>
         </Card>
       </div>
@@ -261,9 +263,9 @@ function ClinicInventoryPage() {
     <div className="container mx-auto space-y-6 p-4 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Stock & Pharmacie</h1>
+          <h1 className="text-2xl font-bold">{t("inv_title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Gérez votre inventaire de médicaments et fournitures.
+            {t("inv_subtitle")}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -280,10 +282,10 @@ function ClinicInventoryPage() {
             </Select>
           )}
           <Button variant="outline" size="sm" onClick={runCheck}>
-            <RefreshCcw className="h-4 w-4" /> Vérifier alertes
+            <RefreshCcw className="h-4 w-4" /> {t("inv_check_alerts")}
           </Button>
           <Button size="sm" onClick={openCreate}>
-            <Plus className="h-4 w-4" /> Ajouter
+            <Plus className="h-4 w-4" /> {t("common_add")}
           </Button>
         </div>
       </div>
@@ -291,25 +293,25 @@ function ClinicInventoryPage() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Card>
           <CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">Produits</div>
+            <div className="text-xs text-muted-foreground">{t("products")}</div>
             <div className="text-2xl font-bold">{stats.total}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">Stock faible</div>
+            <div className="text-xs text-muted-foreground">{t("inv_low_stock")}</div>
             <div className="text-2xl font-bold text-warning-ink">{stats.lowStock}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">Bientôt expiré</div>
+            <div className="text-xs text-muted-foreground">{t("inv_expiring_soon")}</div>
             <div className="text-2xl font-bold text-warning-ink">{stats.expiringSoon}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">Expiré</div>
+            <div className="text-xs text-muted-foreground">{t("st_expired")}</div>
             <div className="text-2xl font-bold text-destructive">{stats.expired}</div>
           </CardContent>
         </Card>
@@ -333,15 +335,15 @@ function ClinicInventoryPage() {
                     variant={a.severity === "critical" ? "destructive" : "secondary"}
                   >
                     {a.alert_type === "expired"
-                      ? "Expiré"
+                      ? t("st_expired")
                       : a.alert_type === "expiring_soon"
-                      ? "Bientôt"
-                      : "Stock bas"}
+                      ? t("inv_soon")
+                      : t("inv_stock_low_badge")}
                   </Badge>
                   <span>{a.message}</span>
                 </div>
                 <Button variant="ghost" size="sm" onClick={() => ackAlert(a.id)}>
-                  <BellOff className="h-4 w-4" /> Marquer lu
+                  <BellOff className="h-4 w-4" /> {t("inv_mark_read")}
                 </Button>
               </div>
             ))}
@@ -354,13 +356,13 @@ function ClinicInventoryPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Produit</TableHead>
-                <TableHead>Catégorie</TableHead>
-                <TableHead className="text-right">Stock</TableHead>
-                <TableHead className="text-right">Min</TableHead>
-                <TableHead className="text-right">Achat</TableHead>
-                <TableHead className="text-right">Vente</TableHead>
-                <TableHead>Expiration</TableHead>
+                <TableHead>{t("product")}</TableHead>
+                <TableHead>{t("category")}</TableHead>
+                <TableHead className="text-end">{t("stock")}</TableHead>
+                <TableHead className="text-end">{t("inv_min")}</TableHead>
+                <TableHead className="text-end">{t("inv_purchase")}</TableHead>
+                <TableHead className="text-end">{t("ca_cat_sale")}</TableHead>
+                <TableHead>{t("inv_expiration")}</TableHead>
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
@@ -368,7 +370,7 @@ function ClinicInventoryPage() {
               {items.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={8} className="py-10 text-center text-muted-foreground">
-                    Aucun produit. Cliquez sur "Ajouter".
+                    Aucun produit. Cliquez sur t("common_add").
                   </TableCell>
                 </TableRow>
               ) : (
@@ -381,19 +383,19 @@ function ClinicInventoryPage() {
                         {it.sku && <div className="text-xs text-muted-foreground">{it.sku}</div>}
                       </TableCell>
                       <TableCell>{it.category || "—"}</TableCell>
-                      <TableCell className={`text-right ${low ? "font-semibold text-warning-ink" : ""}`}>
+                      <TableCell className={`text-end ${low ? "font-semibold text-warning-ink" : ""}`}>
                         {it.quantity} {it.unit}
                       </TableCell>
-                      <TableCell className="text-right text-muted-foreground">{it.min_quantity}</TableCell>
-                      <TableCell className="text-right">{it.purchase_price} {it.currency}</TableCell>
-                      <TableCell className="text-right">{it.sale_price} {it.currency}</TableCell>
+                      <TableCell className="text-end text-muted-foreground">{it.min_quantity}</TableCell>
+                      <TableCell className="text-end">{it.purchase_price} {it.currency}</TableCell>
+                      <TableCell className="text-end">{it.sale_price} {it.currency}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <span className="text-sm">{it.expiry_date || "—"}</span>
                           {expiryBadge(it.expiry_date)}
                         </div>
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-end">
                         <Button variant="ghost" size="icon" onClick={() => openEdit(it)}>
                           <Pencil className="h-4 w-4" />
                         </Button>
@@ -413,41 +415,41 @@ function ClinicInventoryPage() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{editing.id ? "Modifier le produit" : "Ajouter un produit"}</DialogTitle>
+            <DialogTitle>{editing.id ? t("inv_edit_title") : t("add_product")}</DialogTitle>
           </DialogHeader>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div className="md:col-span-2">
-              <Label>Nom *</Label>
+              <Label>{t("common_name_required")}</Label>
               <Input value={editing.name ?? ""} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
             </div>
             <div>
-              <Label>Code / SKU</Label>
+              <Label>{t("inv_sku")}</Label>
               <Input value={editing.sku ?? ""} onChange={(e) => setEditing({ ...editing, sku: e.target.value })} />
             </div>
             <div>
-              <Label>Catégorie</Label>
+              <Label>{t("category")}</Label>
               <SmartCombobox
                 value={editing.category ?? ""}
                 onChange={(v) => setEditing({ ...editing, category: v })}
                 options={categories.map((c) => ({ value: c }))}
-                placeholder="Choisir / ajouter..."
-                searchPlaceholder="Rechercher une catégorie..."
-                createLabel="Ajouter la catégorie"
+                placeholder={t("inv_category_placeholder")}
+                searchPlaceholder={t("inv_category_search")}
+                createLabel={t("inv_category_add")}
               />
             </div>
             <div>
-              <Label>Unité</Label>
+              <Label>{t("rfq_unit")}</Label>
               <SmartCombobox
                 value={editing.unit ?? ""}
                 onChange={(v) => setEditing({ ...editing, unit: v })}
                 options={units.map((u) => ({ value: u }))}
-                placeholder="boîte, blister, mg…"
-                searchPlaceholder="Rechercher une unité..."
-                createLabel="Ajouter l'unité"
+                placeholder={t("inv_unit_placeholder")}
+                searchPlaceholder={t("inv_unit_search")}
+                createLabel={t("inv_unit_add")}
               />
             </div>
             <div>
-              <Label>Devise</Label>
+              <Label>{t("currency")}</Label>
               <SmartCombobox
                 value={editing.currency ?? "DZD"}
                 onChange={(v) => setEditing({ ...editing, currency: v })}
@@ -457,38 +459,38 @@ function ClinicInventoryPage() {
               />
             </div>
             <div>
-              <Label>Quantité</Label>
+              <Label>{t("quantity")}</Label>
               <Input type="number" value={editing.quantity ?? 0} onChange={(e) => setEditing({ ...editing, quantity: Number(e.target.value) })} />
             </div>
             <div>
-              <Label>Quantité minimale</Label>
+              <Label>{t("inv_min_qty")}</Label>
               <Input type="number" value={editing.min_quantity ?? 0} onChange={(e) => setEditing({ ...editing, min_quantity: Number(e.target.value) })} />
             </div>
             <div>
-              <Label>Prix d'achat</Label>
+              <Label>{t("inv_purchase_price")}</Label>
               <Input type="number" step="0.01" value={editing.purchase_price ?? 0} onChange={(e) => setEditing({ ...editing, purchase_price: Number(e.target.value) })} />
             </div>
             <div>
-              <Label>Prix de vente</Label>
+              <Label>{t("inv_sale_price")}</Label>
               <Input type="number" step="0.01" value={editing.sale_price ?? 0} onChange={(e) => setEditing({ ...editing, sale_price: Number(e.target.value) })} />
             </div>
             <div>
-              <Label>Date d'expiration</Label>
+              <Label>{t("inv_expiry_date")}</Label>
               <Input type="date" value={editing.expiry_date ?? ""} onChange={(e) => setEditing({ ...editing, expiry_date: e.target.value })} />
             </div>
             <div>
-              <Label>N° de lot</Label>
+              <Label>{t("lot_number")}</Label>
               <Input value={editing.batch_number ?? ""} onChange={(e) => setEditing({ ...editing, batch_number: e.target.value })} />
             </div>
             <div className="md:col-span-2">
-              <Label>Fournisseur</Label>
+              <Label>{t("supplier")}</Label>
               <SmartCombobox
                 value={editing.supplier_name ?? ""}
                 onChange={(v) => setEditing({ ...editing, supplier_name: v })}
                 options={suppliers.map((s) => ({ value: s.name, hint: s.city ?? undefined }))}
-                placeholder="Choisir / ajouter un fournisseur..."
-                searchPlaceholder="Rechercher un fournisseur..."
-                createLabel="Créer le fournisseur"
+                placeholder={t("ca_supplier_placeholder")}
+                searchPlaceholder={t("ca_supplier_search")}
+                createLabel={t("ca_supplier_create")}
                 onCreate={async (name) => {
                   const { error } = await supabase.from("suppliers").insert({
                     name,
@@ -499,19 +501,19 @@ function ClinicInventoryPage() {
                     toast.error(error.message);
                     return;
                   }
-                  toast.success("Fournisseur ajouté");
+                  toast.success(t("ca_supplier_added"));
                   qc.invalidateQueries({ queryKey: ["suppliers-picker"] });
                 }}
               />
             </div>
             <div className="md:col-span-2">
-              <Label>Notes</Label>
+              <Label>{t("notes")}</Label>
               <Input value={editing.notes ?? ""} onChange={(e) => setEditing({ ...editing, notes: e.target.value })} />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setOpen(false)}>Annuler</Button>
-            <Button onClick={save}>Enregistrer</Button>
+            <Button variant="ghost" onClick={() => setOpen(false)}>{t("cancel")}</Button>
+            <Button onClick={save}>{t("save")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

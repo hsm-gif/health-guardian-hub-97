@@ -64,6 +64,9 @@ export const STATUS_CODES = [
   "pending_deletion",
   "sick",
   "vacation",
+  "submitted",
+  "invited",
+  "viewed",
 ] as const;
 
 export type StatusCode = (typeof STATUS_CODES)[number];
@@ -90,4 +93,12 @@ export const PAYMENT_METHODS = ["on_site", "bank_transfer", "chargily", "stripe"
 export function paymentMethodLabel(t: (key: string) => string, code: string | null | undefined): string {
   if (!code) return "—";
   return (PAYMENT_METHODS as readonly string[]).includes(code) ? t(`pm_${code}`) : code;
+}
+
+/** Translated label of any stored code through `<prefix><code>` keys, or the code itself. */
+export function codeLabel(t: (key: string) => string, prefix: string, code: string | null | undefined): string {
+  if (!code) return "—";
+  const key = `${prefix}${code}`;
+  const label = t(key);
+  return label === key ? code : label;
 }

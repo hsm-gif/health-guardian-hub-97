@@ -3,6 +3,9 @@ import type { DictModule } from "./types";
 
 export const status: DictModule = {
   fr: {
+    st_submitted: "Soumis",
+    st_invited: "Invité",
+    st_viewed: "Consulté",
     pm_on_site: "Sur place / à la livraison",
     pm_bank_transfer: "Virement / BaridiMob",
     pm_chargily: "Carte Edahabia / CIB",
@@ -73,6 +76,9 @@ export const status: DictModule = {
     st_vacation: "En congé",
   },
   ar: {
+    st_submitted: "مُقدَّم",
+    st_invited: "مدعو",
+    st_viewed: "تمت المشاهدة",
     pm_on_site: "في المكان / عند الاستلام",
     pm_bank_transfer: "تحويل / بريدي موب",
     pm_chargily: "بطاقة الذهبية / CIB",
@@ -143,6 +149,9 @@ export const status: DictModule = {
     st_vacation: "في عطلة",
   },
   en: {
+    st_submitted: "Submitted",
+    st_invited: "Invited",
+    st_viewed: "Viewed",
     pm_on_site: "On site / cash on delivery",
     pm_bank_transfer: "Bank transfer / BaridiMob",
     pm_chargily: "Edahabia / CIB card",

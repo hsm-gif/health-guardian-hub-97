@@ -16,6 +16,8 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { MessageSquareText, Send, ShieldAlert, Loader2, CheckCircle2 } from "lucide-react";
+import { useI18n, fmt } from "@/lib/i18n";
+import { formatDateTime } from "@/lib/format";
 
 type Settings = {
   id: string;
@@ -41,12 +43,13 @@ type Recipient = {
 };
 
 const TEMPLATE_KINDS = [
-  { value: "appointment_confirm", label: "Confirmation RDV", default: "Bonjour {patient}, votre RDV à {clinic} le {date} à {heure} est confirmé." },
-  { value: "appointment_reminder", label: "Rappel RDV", default: "Rappel : RDV à {clinic} demain {date} à {heure}. Merci de confirmer." },
-  { value: "lab_ready", label: "Résultats disponibles", default: "Bonjour {patient}, vos résultats d'analyses sont disponibles à {clinic}." },
+  { value: "appointment_confirm", label: "sms_tpl_confirm_label", default: "sms_tpl_confirm_body" },
+  { value: "appointment_reminder", label: "sms_tpl_reminder_label", default: "sms_tpl_reminder_body" },
+  { value: "lab_ready", label: "sms_tpl_lab_label", default: "sms_tpl_lab_body" },
 ];
 
 export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicName: string }) {
+  const { t, lang } = useI18n();
   const { user } = useAuth();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [templates, setTemplates] = useState<Template[]>([]);
@@ -86,7 +89,7 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
       requested_by: user.id,
     });
     if (error) return toast.error(error.message);
-    toast.success("Demande envoyée à l'administrateur");
+    toast.success(t("sms_request_sent"));
     setReqOpen(false);
     load();
   }
@@ -100,14 +103,14 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
       const { error } = await (supabase as any).from("sms_templates").insert({ clinic_id: clinicId, kind, body, active: true });
       if (error) return toast.error(error.message);
     }
-    toast.success("Modèle enregistré");
+    toast.success(t("sms_template_saved"));
     load();
   }
 
   async function openSendDialog(kind: string) {
     setSendKind(kind);
     const tpl = templates.find((t) => t.kind === kind);
-    const defaultBody = TEMPLATE_KINDS.find((k) => k.value === kind)?.default || "";
+    const defaultBody = t(TEMPLATE_KINDS.find((k) => k.value === kind)?.default || "");
     setBodyEdit(tpl?.body || defaultBody);
 
     // Load recipients depending on kind
@@ -127,7 +130,7 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
           id: a.id,
           name: a.patient_name,
           phone: a.patient_phone,
-          context: `RDV ${new Date(a.requested_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}`,
+          context: `${t("common_appointment_short")} ${formatDateTime(a.requested_at, lang)}`,
           related_type: "appointment",
           related_id: a.id,
         }));
@@ -148,7 +151,7 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
           id: s.id,
           name: s.patient_name,
           phone: s.patient_id ? phoneMap.get(s.patient_id) || "" : "",
-          context: "Résultats labo prêts",
+          context: t("sms_lab_ready"),
           related_type: "lab_sample",
           related_id: s.id,
         }))
@@ -174,8 +177,8 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
 
   async function sendBatch() {
     if (!user || !settings) return;
-    if (selected.size === 0) return toast.error("Aucun destinataire sélectionné");
-    if (overQuota) return toast.error(`Quota dépassé (${remaining} restants)`);
+    if (selected.size === 0) return toast.error(t("sms_no_recipient"));
+    if (overQuota) return toast.error(fmt(t("sms_quota_exceeded_left"), { n: remaining }));
     setSending(true);
     const rows = recipients
       .filter((r) => selected.has(r.id))
@@ -204,7 +207,7 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
       .eq("id", settings.id);
     setSending(false);
     setSendOpen(false);
-    toast.success(`${rows.length} SMS mis en file d'envoi`);
+    toast.success(fmt(t("sms_queued"), { n: rows.length }));
     load();
   }
 
@@ -218,30 +221,30 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
           <div className="flex items-center gap-3">
             <MessageSquareText className="h-6 w-6 text-primary" />
             <div>
-              <h3 className="font-semibold">Notifications SMS</h3>
-              <p className="text-sm text-muted-foreground">Envoyez confirmations, rappels et résultats d'analyses par SMS aux patients.</p>
+              <h3 className="font-semibold">{t("sms_title")}</h3>
+              <p className="text-sm text-muted-foreground">{t("sms_subtitle")}</p>
             </div>
           </div>
           <div className="rounded-lg bg-muted/50 p-3 text-sm">
-            <p>Ce service est <strong>facturé</strong> par message ou par abonnement mensuel. Il doit être activé par l'administrateur de la plateforme.</p>
+            <p>{t("sms_billed_note")}</p>
           </div>
           <Dialog open={reqOpen} onOpenChange={setReqOpen}>
-            <DialogTrigger asChild><Button>Demander l'activation</Button></DialogTrigger>
+            <DialogTrigger asChild><Button>{t("sms_request_activation")}</Button></DialogTrigger>
             <DialogContent>
-              <DialogHeader><DialogTitle>Demande d'activation SMS</DialogTitle></DialogHeader>
+              <DialogHeader><DialogTitle>{t("sms_activation_title")}</DialogTitle></DialogHeader>
               <div className="space-y-3">
-                <div><Label>Mode de facturation</Label>
+                <div><Label>{t("sms_billing_mode")}</Label>
                   <Select value={reqForm.billing_mode} onValueChange={(v) => setReqForm({ ...reqForm, billing_mode: v })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="per_message">Au message</SelectItem>
-                      <SelectItem value="subscription">Abonnement mensuel</SelectItem>
+                      <SelectItem value="per_message">{t("sms_per_message")}</SelectItem>
+                      <SelectItem value="subscription">{t("sms_monthly")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-                <div><Label>Volume mensuel estimé</Label><Input type="number" min={50} value={reqForm.monthly_quota} onChange={(e) => setReqForm({ ...reqForm, monthly_quota: Number(e.target.value) })} /></div>
-                <div><Label>Nom expéditeur (max 11 car.)</Label><Input maxLength={11} value={reqForm.sender_name} onChange={(e) => setReqForm({ ...reqForm, sender_name: e.target.value })} placeholder={clinicName.slice(0, 11)} /></div>
-                <Button onClick={requestActivation} className="w-full">Envoyer la demande</Button>
+                <div><Label>{t("sms_volume")}</Label><Input type="number" min={50} value={reqForm.monthly_quota} onChange={(e) => setReqForm({ ...reqForm, monthly_quota: Number(e.target.value) })} /></div>
+                <div><Label>{t("sms_sender_name")}</Label><Input maxLength={11} value={reqForm.sender_name} onChange={(e) => setReqForm({ ...reqForm, sender_name: e.target.value })} placeholder={clinicName.slice(0, 11)} /></div>
+                <Button onClick={requestActivation} className="w-full">{t("submit_request")}</Button>
               </div>
             </DialogContent>
           </Dialog>
@@ -257,31 +260,31 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
           <div>
             <div className="flex items-center gap-2">
               <MessageSquareText className="h-5 w-5 text-primary" />
-              <span className="font-semibold">Notifications SMS</span>
+              <span className="font-semibold">{t("sms_title")}</span>
               <Badge variant={settings.status === "active" ? "default" : settings.status === "pending" ? "outline" : "destructive"}>
-                {settings.status === "active" ? "Activé" : settings.status === "pending" ? "En attente" : settings.status === "rejected" ? "Refusé" : "Suspendu"}
+                {settings.status === "active" ? t("sms_status_active") : settings.status === "pending" ? t("status_pending") : settings.status === "rejected" ? t("status_rejected") : t("st_suspended")}
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              Quota : <strong>{settings.used_this_month}</strong> / {settings.monthly_quota} ce mois — {settings.billing_mode === "per_message" ? `${settings.unit_cost} ${settings.currency}/SMS` : "Abonnement"}
+              {t("sms_quota")} <strong>{settings.used_this_month}</strong> / {settings.monthly_quota} {t("sms_this_month")} — {settings.billing_mode === "per_message" ? `${settings.unit_cost} ${settings.currency}/SMS` : t("sms_subscription")}
             </p>
           </div>
           {settings.status === "pending" && (
-            <div className="text-sm text-muted-foreground flex items-center gap-1.5"><ShieldAlert className="h-4 w-4" /> En attente de validation administrateur.</div>
+            <div className="text-sm text-muted-foreground flex items-center gap-1.5"><ShieldAlert className="h-4 w-4" /> {t("sms_waiting_validation")}</div>
           )}
         </CardContent>
       </Card>
 
       {/* Templates */}
       <div className="space-y-3">
-        <h4 className="text-sm font-semibold">Modèles de messages</h4>
+        <h4 className="text-sm font-semibold">{t("sms_templates")}</h4>
         {TEMPLATE_KINDS.map((k) => {
           const tpl = templates.find((t) => t.kind === k.value);
           return (
             <TemplateEditor
               key={k.value}
-              label={k.label}
-              defaultBody={tpl?.body || k.default}
+              label={t(k.label)}
+              defaultBody={tpl?.body || t(k.default)}
               onSave={(body) => saveTemplate(k.value, body)}
               onSend={() => openSendDialog(k.value)}
               canSend={settings.status === "active"}
@@ -293,10 +296,10 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
       {/* Send dialog with patient checkboxes */}
       <Dialog open={sendOpen} onOpenChange={setSendOpen}>
         <DialogContent className="max-w-2xl">
-          <DialogHeader><DialogTitle>Envoi SMS — Validation</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{t("sms_send_validation")}</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label>Contenu du SMS</Label>
+              <Label>{t("sms_content")}</Label>
               <Textarea value={bodyEdit} onChange={(e) => setBodyEdit(e.target.value)} rows={3} />
               <p className="text-[11px] text-muted-foreground mt-1">Variables : {"{patient}, {clinic}, {date}, {heure}"}</p>
             </div>
@@ -304,12 +307,12 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
               <div className="flex items-center justify-between mb-1">
                 <Label>Destinataires ({selected.size}/{recipients.length})</Label>
                 <div className="flex gap-2">
-                  <Button size="sm" variant="ghost" onClick={() => setSelected(new Set(recipients.map((r) => r.id)))}>Tout cocher</Button>
-                  <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>Tout décocher</Button>
+                  <Button size="sm" variant="ghost" onClick={() => setSelected(new Set(recipients.map((r) => r.id)))}>{t("sms_check_all")}</Button>
+                  <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>{t("sms_uncheck_all")}</Button>
                 </div>
               </div>
               <div className="max-h-72 overflow-auto rounded-lg border">
-                {recipients.length === 0 && <p className="p-4 text-sm text-muted-foreground text-center">Aucun destinataire éligible.</p>}
+                {recipients.length === 0 && <p className="p-4 text-sm text-muted-foreground text-center">{t("sms_no_eligible")}</p>}
                 {recipients.map((r) => (
                   <label key={r.id} className="flex items-start gap-2 border-b p-2 last:border-0 hover:bg-muted/30 cursor-pointer">
                     <Checkbox
@@ -331,12 +334,12 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
             </div>
             <div className="flex items-center justify-between rounded-lg bg-muted/40 p-3 text-sm">
               <div>
-                <p>{selected.size} SMS sélectionnés</p>
-                <p className="text-xs text-muted-foreground">Coût estimé : <strong>{cost.toFixed(2)} {settings.currency}</strong></p>
+                <p>{selected.size} {t("sms_selected")}</p>
+                <p className="text-xs text-muted-foreground">{t("sms_estimated_cost")} <strong>{cost.toFixed(2)} {settings.currency}</strong></p>
               </div>
               <Button onClick={sendBatch} disabled={sending || selected.size === 0 || !!overQuota}>
                 {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                {overQuota ? "Quota dépassé" : "Envoyer"}
+                {overQuota ? t("sms_quota_exceeded") : t("common_send")}
               </Button>
             </div>
           </div>
@@ -355,6 +358,7 @@ function TemplateEditor({
   onSend: () => void;
   canSend: boolean;
 }) {
+  const { t } = useI18n();
   const [body, setBody] = useState(defaultBody);
   const [dirty, setDirty] = useState(false);
   useEffect(() => { setBody(defaultBody); setDirty(false); }, [defaultBody]);
@@ -365,8 +369,8 @@ function TemplateEditor({
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium">{label}</p>
           <div className="flex gap-2">
-            {dirty && <Button size="sm" variant="outline" onClick={() => { onSave(body); setDirty(false); }}><CheckCircle2 className="h-3.5 w-3.5" /> Enregistrer</Button>}
-            <Button size="sm" disabled={!canSend} onClick={onSend}><Send className="h-3.5 w-3.5" /> Envoyer</Button>
+            {dirty && <Button size="sm" variant="outline" onClick={() => { onSave(body); setDirty(false); }}><CheckCircle2 className="h-3.5 w-3.5" /> {t("save")}</Button>}
+            <Button size="sm" disabled={!canSend} onClick={onSend}><Send className="h-3.5 w-3.5" /> {t("common_send")}</Button>
           </div>
         </div>
         <Textarea

@@ -18,6 +18,8 @@ import {
   Loader2, Plus, ExternalLink, Phone, CheckCircle2, SkipForward, Megaphone, Trash2,
 } from "lucide-react";
 import { AdsCarousel } from "@/components/ads/AdsCarousel";
+import { useI18n, fmt } from "@/lib/i18n";
+import { statusLabel } from "@/lib/status-labels";
 
 export const Route = createFileRoute("/_authenticated/clinic/queue")({
   component: QueueManagementPage,
@@ -37,6 +39,7 @@ type Queue = {
 };
 
 function QueueManagementPage() {
+  const { t } = useI18n();
   const { user } = useAuth();
   const [clinics, setClinics] = useState<Clinic[]>([]);
   const [clinicId, setClinicId] = useState<string>("");
@@ -105,7 +108,7 @@ function QueueManagementPage() {
     }
     setName("");
     setPhone("");
-    toast.success(`Ticket #${next} ajouté`);
+    toast.success(fmt(t("q_ticket_added"), { n: next }));
   };
 
   const updateStatus = async (id: string, status: string, extra: Record<string, unknown> = {}) => {
@@ -124,7 +127,7 @@ function QueueManagementPage() {
     updateStatus(q.id, "done", { done_at: new Date().toISOString() });
   const skipPatient = (q: Queue) => updateStatus(q.id, "skipped");
   const removeTicket = async (id: string) => {
-    if (!confirm("Supprimer ce ticket ?")) return;
+    if (!confirm(t("q_confirm_delete"))) return;
     await supabase.from("waiting_room_queue").delete().eq("id", id);
   };
 
@@ -142,7 +145,7 @@ function QueueManagementPage() {
         <p className="text-muted-foreground">
           Vous n'êtes membre d'aucune clinique.{" "}
           <Link to="/clinic/manage" className="text-primary underline">
-            Créer une clinique
+            {t("common_create_clinic")}
           </Link>
         </p>
       </div>
@@ -156,8 +159,8 @@ function QueueManagementPage() {
     <div className="container mx-auto space-y-6 py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">File d'attente</h1>
-          <p className="text-sm text-muted-foreground">Tickets du jour</p>
+          <h1 className="text-2xl font-bold">{t("nav_queue")}</h1>
+          <p className="text-sm text-muted-foreground">{t("q_today_tickets")}</p>
         </div>
         <div className="flex items-center gap-2">
           <Select value={clinicId} onValueChange={setClinicId}>
@@ -179,7 +182,7 @@ function QueueManagementPage() {
                 target="_blank"
                 rel="noreferrer"
               >
-                <ExternalLink className="h-4 w-4" /> Écran salle d'attente
+                <ExternalLink className="h-4 w-4" /> {t("q_display_screen")}
               </a>
             </Button>
           )}
@@ -190,15 +193,15 @@ function QueueManagementPage() {
         <CardContent className="p-4">
           <div className="flex flex-wrap items-end gap-2">
             <div className="flex-1 min-w-[180px]">
-              <Label>Nom du patient</Label>
+              <Label>{t("patient_name")}</Label>
               <Input value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             <div className="flex-1 min-w-[160px]">
-              <Label>Téléphone</Label>
+              <Label>{t("phone")}</Label>
               <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
             </div>
             <Button onClick={addTicket}>
-              <Plus className="h-4 w-4" /> Ajouter ticket
+              <Plus className="h-4 w-4" /> {t("q_add_ticket")}
             </Button>
           </div>
         </CardContent>
@@ -210,16 +213,16 @@ function QueueManagementPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>#</TableHead>
-                <TableHead>Patient</TableHead>
-                <TableHead>Statut</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{t("dash_patient")}</TableHead>
+                <TableHead>{t("dash_status")}</TableHead>
+                <TableHead className="text-end">{t("common_actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {active.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} className="text-center text-muted-foreground">
-                    Aucun patient en file
+                    {t("q_empty")}
                   </TableCell>
                 </TableRow>
               )}
@@ -236,23 +239,23 @@ function QueueManagementPage() {
                   </TableCell>
                   <TableCell>
                     <Badge variant={q.status === "serving" ? "default" : "secondary"}>
-                      {q.status}
+                      {statusLabel(t, q.status)}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right space-x-1">
+                  <TableCell className="text-end space-x-1">
                     {q.status === "waiting" && (
                       <Button size="sm" variant="outline" onClick={() => callPatient(q)}>
-                        <Megaphone className="h-4 w-4" /> Appeler
+                        <Megaphone className="h-4 w-4" /> {t("q_call")}
                       </Button>
                     )}
                     {q.status === "called" && (
                       <Button size="sm" variant="outline" onClick={() => startServing(q)}>
-                        <Phone className="h-4 w-4" /> En consultation
+                        <Phone className="h-4 w-4" /> {t("st_serving")}
                       </Button>
                     )}
                     {(q.status === "called" || q.status === "serving") && (
                       <Button size="sm" onClick={() => finishPatient(q)}>
-                        <CheckCircle2 className="h-4 w-4" /> Terminer
+                        <CheckCircle2 className="h-4 w-4" /> {t("q_finish")}
                       </Button>
                     )}
                     <Button size="sm" variant="ghost" onClick={() => skipPatient(q)}>
@@ -289,7 +292,7 @@ function QueueManagementPage() {
       {clinic && (
         <Card>
           <CardContent className="space-y-2 p-4">
-            <div className="text-sm font-semibold">Aperçu publicités salle d'attente</div>
+            <div className="text-sm font-semibold">{t("q_ads_preview")}</div>
             <p className="text-xs text-muted-foreground">
               Diffusé sur l'écran patient ({clinic.name}).
             </p>

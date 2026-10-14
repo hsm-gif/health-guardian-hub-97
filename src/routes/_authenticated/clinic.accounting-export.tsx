@@ -6,10 +6,12 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/clinic/accounting-export")({ component: AccExportPage });
 
 function AccExportPage() {
+  const { t } = useI18n();
   const fn = useServerFn(generateAccountingExport);
   const [clinicId, setClinicId] = useState("");
   const [from, setFrom] = useState(""); const [to, setTo] = useState("");
@@ -30,9 +32,9 @@ function AccExportPage() {
 
   return (
     <div className="container mx-auto py-6 space-y-4 max-w-3xl">
-      <h1 className="text-2xl font-semibold">Export comptabilité</h1>
+      <h1 className="text-2xl font-semibold">{t("ae_title")}</h1>
       <Card className="p-4 space-y-3">
-        <Input placeholder="Clinic ID (UUID)" value={clinicId} onChange={(e) => setClinicId(e.target.value)} />
+        <Input placeholder={t("ae_clinic_id")} value={clinicId} onChange={(e) => setClinicId(e.target.value)} />
         <div className="grid grid-cols-2 gap-2">
           <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
           <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
@@ -40,14 +42,14 @@ function AccExportPage() {
         <Select value={format} onValueChange={(v) => setFormat(v as any)}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="fec">FEC (France)</SelectItem>
-            <SelectItem value="sage_pnm">Sage PNM</SelectItem>
-            <SelectItem value="ciel_ximport">Ciel XIMPORT</SelectItem>
+            <SelectItem value="fec">{t("ae_fec")}</SelectItem>
+            <SelectItem value="sage_pnm">{t("acc_sage")}</SelectItem>
+            <SelectItem value="ciel_ximport">{t("acc_ciel")}</SelectItem>
           </SelectContent>
         </Select>
         <div className="flex gap-2">
-          <Button onClick={run}>Générer</Button>
-          {result && <Button variant="outline" onClick={download}>Télécharger</Button>}
+          <Button onClick={run}>{t("common_generate")}</Button>
+          {result && <Button variant="outline" onClick={download}>{t("download")}</Button>}
         </div>
       </Card>
       {result && (
