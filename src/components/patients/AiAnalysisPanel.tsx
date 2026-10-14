@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { Loader2, ShieldCheck, AlertTriangle, ShieldAlert, Sparkles, Pill, Check } from "lucide-react";
+import {
+  Loader2,
+  ShieldCheck,
+  AlertTriangle,
+  ShieldAlert,
+  Sparkles,
+  Pill,
+  Check,
+} from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +22,7 @@ import {
 } from "@/components/ui/accordion";
 import { useI18n } from "@/lib/i18n";
 import { analyzePrescription } from "@/lib/ai-prescription.functions";
+import { aiErrorMessage } from "@/lib/ai-errors";
 
 type SuggestedMed = {
   name: string;
@@ -35,9 +44,21 @@ type Result = {
 };
 
 const severityMap = {
-  safe: { icon: ShieldCheck, color: "bg-success/10 text-success border-success/30", key: "severity_safe" as const },
-  warning: { icon: AlertTriangle, color: "bg-warning/10 text-warning-ink border-warning/30", key: "severity_warning" as const },
-  danger: { icon: ShieldAlert, color: "bg-destructive/10 text-destructive border-destructive/30", key: "severity_danger" as const },
+  safe: {
+    icon: ShieldCheck,
+    color: "bg-success/10 text-success border-success/30",
+    key: "severity_safe" as const,
+  },
+  warning: {
+    icon: AlertTriangle,
+    color: "bg-warning/10 text-warning-ink border-warning/30",
+    key: "severity_warning" as const,
+  },
+  danger: {
+    icon: ShieldAlert,
+    color: "bg-destructive/10 text-destructive border-destructive/30",
+    key: "severity_danger" as const,
+  },
 };
 
 type FormShape = {
@@ -83,7 +104,7 @@ export function AiAnalysisPanel({
         },
       });
       if (res.ok) setResult(res.result as Result);
-      else setError(res.error || t("ai_failed"));
+      else setError(aiErrorMessage(t, res.error));
     } catch (e) {
       setError(e instanceof Error ? e.message : t("ai_failed"));
     } finally {
@@ -119,9 +140,13 @@ export function AiAnalysisPanel({
         className="w-full"
       >
         {loading ? (
-          <><Loader2 className="h-4 w-4 animate-spin" /> {t("ai_analyzing")}</>
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" /> {t("ai_analyzing")}
+          </>
         ) : (
-          <><Sparkles className="h-4 w-4" /> {t("ai_analyze")}</>
+          <>
+            <Sparkles className="h-4 w-4" /> {t("ai_analyze")}
+          </>
         )}
       </Button>
 
@@ -136,7 +161,9 @@ export function AiAnalysisPanel({
           <div className={`flex items-start gap-2 rounded-md border p-2 ${sev.color}`}>
             <SevIcon className="h-4 w-4 mt-0.5 shrink-0" />
             <div className="text-xs space-y-1">
-              <Badge variant="outline" className={sev.color}>{t(sev.key)}</Badge>
+              <Badge variant="outline" className={sev.color}>
+                {t(sev.key)}
+              </Badge>
               <p>{result.summary}</p>
             </div>
           </div>
@@ -147,7 +174,10 @@ export function AiAnalysisPanel({
                 <Pill className="h-3.5 w-3.5 text-primary" /> {t("suggested_medications")}
               </p>
               {result.suggested_medications.map((m, i) => (
-                <div key={i} className="rounded border-s-2 border-primary ps-2 py-1 text-xs space-y-0.5">
+                <div
+                  key={i}
+                  className="rounded border-s-2 border-primary ps-2 py-1 text-xs space-y-0.5"
+                >
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-medium">{m.name}</p>
                     {onApplyMedication && (
@@ -177,18 +207,27 @@ export function AiAnalysisPanel({
                 <AccordionTrigger className="py-2">{t("suggested_diagnoses")}</AccordionTrigger>
                 <AccordionContent>
                   <ul className="list-disc ps-4 space-y-1">
-                    {result.suggested_diagnoses.map((d, i) => <li key={i}>{d}</li>)}
+                    {result.suggested_diagnoses.map((d, i) => (
+                      <li key={i}>{d}</li>
+                    ))}
                   </ul>
                 </AccordionContent>
               </AccordionItem>
             )}
             {result.interactions.length > 0 && (
               <AccordionItem value="int">
-                <AccordionTrigger className="py-2">{t("drug_interactions")} ({result.interactions.length})</AccordionTrigger>
+                <AccordionTrigger className="py-2">
+                  {t("drug_interactions")} ({result.interactions.length})
+                </AccordionTrigger>
                 <AccordionContent className="space-y-1">
                   {result.interactions.map((i, idx) => (
                     <div key={idx} className="border-s-2 border-warning ps-2">
-                      <p className="font-medium">{i.drug} <Badge variant="outline" className="ms-1">{i.risk}</Badge></p>
+                      <p className="font-medium">
+                        {i.drug}{" "}
+                        <Badge variant="outline" className="ms-1">
+                          {i.risk}
+                        </Badge>
+                      </p>
                       <p className="text-muted-foreground">{i.explanation}</p>
                     </div>
                   ))}
@@ -197,10 +236,14 @@ export function AiAnalysisPanel({
             )}
             {result.allergy_alerts.length > 0 && (
               <AccordionItem value="all">
-                <AccordionTrigger className="py-2">{t("allergy_alerts")} ({result.allergy_alerts.length})</AccordionTrigger>
+                <AccordionTrigger className="py-2">
+                  {t("allergy_alerts")} ({result.allergy_alerts.length})
+                </AccordionTrigger>
                 <AccordionContent>
                   <ul className="list-disc ps-4 space-y-1">
-                    {result.allergy_alerts.map((a, i) => <li key={i}>{a}</li>)}
+                    {result.allergy_alerts.map((a, i) => (
+                      <li key={i}>{a}</li>
+                    ))}
                   </ul>
                 </AccordionContent>
               </AccordionItem>

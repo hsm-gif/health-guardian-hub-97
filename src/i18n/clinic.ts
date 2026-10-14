@@ -50,7 +50,8 @@ export const clinic: DictModule = {
     cm_cannot_remove_owner: "Impossible de retirer le propriétaire",
     cm_confirm_remove_member: "Retirer ce membre ?",
     cm_create_title: "Créer votre clinique",
-    cm_create_desc: "Configurez votre page publique pour permettre aux patients de vous trouver et prendre rendez-vous.",
+    cm_create_desc:
+      "Configurez votre page publique pour permettre aux patients de vous trouver et prendre rendez-vous.",
     cm_name: "Nom de la clinique",
     cm_name_placeholder: "Cabinet Dr. Ahmed",
     cm_slug: "Lien public (slug)",
@@ -257,11 +258,14 @@ export const clinic: DictModule = {
     bk_download: "Télécharger la sauvegarde",
     bk_last_export: "Dernier export :",
     bk_security_title: "Sécurité & protection des données (loi 18-07)",
-    bk_rls_note: "L'export respecte les règles d'accès : vous ne récupérez que les données que vous avez le droit de consulter.",
+    bk_rls_note:
+      "L'export respecte les règles d'accès : vous ne récupérez que les données que vous avez le droit de consulter.",
     bk_audit_note: "Chaque export est journalisé dans le journal d'audit médical.",
-    bk_sensitive_note: "Le fichier contient des données de santé sensibles. Stockez-le chiffré et limitez sa diffusion.",
+    bk_sensitive_note:
+      "Le fichier contient des données de santé sensibles. Stockez-le chiffré et limitez sa diffusion.",
     ma_title: "Journal d'accès médical",
-    ma_subtitle: "Traçabilité complète, append-only, des accès et modifications de données médicales sensibles.",
+    ma_subtitle:
+      "Traçabilité complète, append-only, des accès et modifications de données médicales sensibles.",
     ma_last_200: "200 derniers événements",
     ma_empty: "Aucun événement enregistré.",
     ae_title: "Export comptabilité",
@@ -295,7 +299,8 @@ export const clinic: DictModule = {
     task_move_todo: "← À faire",
     task_move_done: "✓ Terminé",
     sms_tpl_confirm_label: "Confirmation RDV",
-    sms_tpl_confirm_body: "Bonjour {patient}, votre RDV à {clinic} le {date} à {heure} est confirmé.",
+    sms_tpl_confirm_body:
+      "Bonjour {patient}, votre RDV à {clinic} le {date} à {heure} est confirmé.",
     sms_tpl_reminder_label: "Rappel RDV",
     sms_tpl_reminder_body: "Rappel : RDV à {clinic} demain {date} à {heure}. Merci de confirmer.",
     sms_tpl_lab_label: "Résultats disponibles",
@@ -308,7 +313,8 @@ export const clinic: DictModule = {
     sms_queued: "{n} SMS mis en file d'envoi",
     sms_title: "Notifications SMS",
     sms_subtitle: "Envoyez confirmations, rappels et résultats d'analyses par SMS aux patients.",
-    sms_billed_note: "Ce service est facturé par message ou par abonnement mensuel. Il doit être activé par l'administrateur de la plateforme.",
+    sms_billed_note:
+      "Ce service est facturé par message ou par abonnement mensuel. Il doit être activé par l'administrateur de la plateforme.",
     sms_request_activation: "Demander l'activation",
     sms_activation_title: "Demande d'activation SMS",
     sms_billing_mode: "Mode de facturation",
@@ -347,6 +353,13 @@ export const clinic: DictModule = {
     rooms_book_title: "Réserver un créneau",
     rooms_reason_placeholder: "Intervention, consultation...",
     rooms_none_upcoming: "Aucune réservation à venir.",
+    cm_tab_ai: "IA",
+    cm_ai_title: "IA clinique",
+    cm_ai_desc:
+      "Scribe audio, analyse d'ordonnance et aide à la décision pour les médecins de la clinique. Si vous la désactivez, aucune donnée patient n'est plus envoyée à un modèle d'IA pour vos médecins.",
+    cm_ai_on: "Activée",
+    cm_ai_off: "Désactivée",
+    cm_ai_changed: "modifiée le {date}",
   },
   ar: {
     ca_load_error: "خطأ في التحميل",
@@ -607,7 +620,8 @@ export const clinic: DictModule = {
     bk_audit_note: "يُسجَّل كل تصدير في سجل التدقيق الطبي.",
     bk_sensitive_note: "يحتوي الملف على بيانات صحية حساسة. احفظه مشفّراً وقلّل من تداوله.",
     ma_title: "سجل الوصول الطبي",
-    ma_subtitle: "تتبّع كامل وغير قابل للتعديل لعمليات الوصول إلى البيانات الطبية الحساسة وتعديلها.",
+    ma_subtitle:
+      "تتبّع كامل وغير قابل للتعديل لعمليات الوصول إلى البيانات الطبية الحساسة وتعديلها.",
     ma_last_200: "آخر 200 حدث",
     ma_empty: "لا توجد أحداث مسجلة.",
     ae_title: "تصدير المحاسبة",
@@ -641,7 +655,8 @@ export const clinic: DictModule = {
     task_move_todo: "← للإنجاز",
     task_move_done: "✓ منتهية",
     sms_tpl_confirm_label: "تأكيد الموعد",
-    sms_tpl_confirm_body: "مرحباً {patient}، تم تأكيد موعدك في {clinic} يوم {date} على الساعة {heure}.",
+    sms_tpl_confirm_body:
+      "مرحباً {patient}، تم تأكيد موعدك في {clinic} يوم {date} على الساعة {heure}.",
     sms_tpl_reminder_label: "تذكير بالموعد",
     sms_tpl_reminder_body: "تذكير: موعدك في {clinic} غداً {date} على الساعة {heure}. يرجى التأكيد.",
     sms_tpl_lab_label: "النتائج متاحة",
@@ -693,6 +708,13 @@ export const clinic: DictModule = {
     rooms_book_title: "حجز موعد",
     rooms_reason_placeholder: "عملية، فحص...",
     rooms_none_upcoming: "لا توجد حجوزات قادمة.",
+    cm_tab_ai: "الذكاء الاصطناعي",
+    cm_ai_title: "الذكاء الاصطناعي السريري",
+    cm_ai_desc:
+      "الكاتب الصوتي وتحليل الوصفات ودعم القرار لأطباء العيادة. عند تعطيله، لا تُرسَل أي بيانات مرضى إلى نموذج ذكاء اصطناعي لأطبائك.",
+    cm_ai_on: "مفعّل",
+    cm_ai_off: "معطّل",
+    cm_ai_changed: "عُدّل في {date}",
   },
   en: {
     ca_load_error: "Loading error",
@@ -951,9 +973,11 @@ export const clinic: DictModule = {
     bk_security_title: "Security & data protection (Law 18-07)",
     bk_rls_note: "The export follows access rules: you only get the data you are allowed to see.",
     bk_audit_note: "Every export is recorded in the medical audit log.",
-    bk_sensitive_note: "The file contains sensitive health data. Store it encrypted and limit who receives it.",
+    bk_sensitive_note:
+      "The file contains sensitive health data. Store it encrypted and limit who receives it.",
     ma_title: "Medical access log",
-    ma_subtitle: "Complete, append-only tracking of access to and changes of sensitive medical data.",
+    ma_subtitle:
+      "Complete, append-only tracking of access to and changes of sensitive medical data.",
     ma_last_200: "Last 200 events",
     ma_empty: "No events recorded.",
     ae_title: "Accounting export",
@@ -987,9 +1011,11 @@ export const clinic: DictModule = {
     task_move_todo: "← To do",
     task_move_done: "✓ Done",
     sms_tpl_confirm_label: "Appointment confirmation",
-    sms_tpl_confirm_body: "Hello {patient}, your appointment at {clinic} on {date} at {heure} is confirmed.",
+    sms_tpl_confirm_body:
+      "Hello {patient}, your appointment at {clinic} on {date} at {heure} is confirmed.",
     sms_tpl_reminder_label: "Appointment reminder",
-    sms_tpl_reminder_body: "Reminder: appointment at {clinic} tomorrow {date} at {heure}. Please confirm.",
+    sms_tpl_reminder_body:
+      "Reminder: appointment at {clinic} tomorrow {date} at {heure}. Please confirm.",
     sms_tpl_lab_label: "Results available",
     sms_tpl_lab_body: "Hello {patient}, your lab results are available at {clinic}.",
     sms_request_sent: "Request sent to the administrator",
@@ -1000,7 +1026,8 @@ export const clinic: DictModule = {
     sms_queued: "{n} SMS queued for sending",
     sms_title: "SMS notifications",
     sms_subtitle: "Send confirmations, reminders and lab results to patients by SMS.",
-    sms_billed_note: "This service is billed per message or by monthly subscription. The platform administrator must activate it.",
+    sms_billed_note:
+      "This service is billed per message or by monthly subscription. The platform administrator must activate it.",
     sms_request_activation: "Request activation",
     sms_activation_title: "SMS activation request",
     sms_billing_mode: "Billing method",
@@ -1039,5 +1066,12 @@ export const clinic: DictModule = {
     rooms_book_title: "Book a time slot",
     rooms_reason_placeholder: "Surgery, consultation...",
     rooms_none_upcoming: "No upcoming bookings.",
+    cm_tab_ai: "AI",
+    cm_ai_title: "Clinical AI",
+    cm_ai_desc:
+      "Audio scribe, prescription analysis and decision support for the clinic's doctors. When turned off, no patient data is sent to an AI model for your doctors.",
+    cm_ai_on: "On",
+    cm_ai_off: "Off",
+    cm_ai_changed: "changed on {date}",
   },
 };

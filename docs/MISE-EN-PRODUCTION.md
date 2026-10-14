@@ -28,6 +28,7 @@
 | 7 | `20261014100000_help_center.sql` | Centre d'aide : tables `help_articles` (11 guides en français et en arabe) et `help_tour_progress` | `/aide` liste les guides ; `/admin/aide` sans erreur |
 | 8 | `20261014180000_subscription_card_payments.sql` | Colonne `subscription_payment_id` sur `payment_transactions` (abonnement payé par carte) | Paiement d'un plan par carte depuis `/billing` en mode test |
 | 9 | `20261014190000_cron_hook_secret.sql` | Fonction `cron_hook_headers()` ; les deux tâches HTTP de pg_cron envoient le secret de Vault | `select command from cron.job;` contient `cron_hook_headers()` |
+| 10 | `20261014200000_clinic_ai_switch_scribe_consent.sql` | Interrupteur IA par clinique (`clinics.ai_enabled`, fonction `clinical_ai_allowed`) ; horodatage du consentement au scribe (`scribe_sessions.consent_obtained_at`) | Onglet *IA* dans la gestion de la clinique ; le scribe exige la case de consentement |
 
 `pg_cron` doit être disponible sur le projet Supabase : c'est le cas par défaut sur Supabase hébergé.
 

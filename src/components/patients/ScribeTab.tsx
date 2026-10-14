@@ -1,20 +1,32 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Mic, Square, Loader2, Sparkles, CheckCircle2, AlertTriangle, FileText, Stethoscope } from "lucide-react";
+import {
+  Mic,
+  Square,
+  Loader2,
+  Sparkles,
+  CheckCircle2,
+  AlertTriangle,
+  FileText,
+  Stethoscope,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDate } from "@/lib/format";
 import {
   createScribeSession,
   transcribeAndAnalyze,
   applyScribeToVisit,
+  getClinicalAiStatus,
 } from "@/lib/scribe.functions";
 import { useI18n } from "@/lib/i18n";
+import { aiErrorMessage } from "@/lib/ai-errors";
 
 type Session = {
   id: string;
@@ -31,18 +43,20 @@ type Session = {
   created_at: string;
 };
 
-export function ScribeTab({
-  patientId,
-  doctorId,
-}: {
-  patientId: string;
-  doctorId: string;
-}) {
+export function ScribeTab({ patientId, doctorId }: { patientId: string; doctorId: string }) {
   const { t } = useI18n();
   const qc = useQueryClient();
   const createFn = useServerFn(createScribeSession);
   const analyzeFn = useServerFn(transcribeAndAnalyze);
   const applyFn = useServerFn(applyScribeToVisit);
+  const aiStatusFn = useServerFn(getClinicalAiStatus);
+  const { data: aiStatus } = useQuery({
+    queryKey: ["clinical-ai-status"],
+    queryFn: () => aiStatusFn(),
+  });
+  const aiDisabled = aiStatus?.allowed === false;
+  // Consent is asked again for every recording.
+  const [consent, setConsent] = useState(false);
 
   const [recording, setRecording] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -58,7 +72,7 @@ export function ScribeTab({
       const { data, error } = await supabase
         .from("scribe_sessions")
         .select(
-          "id, status, transcript, soap_subjective, soap_objective, soap_assessment, soap_plan, icd10_codes, duration_seconds, error_message, applied_to_visit, created_at"
+          "id, status, transcript, soap_subjective, soap_objective, soap_assessment, soap_plan, icd10_codes, duration_seconds, error_message, applied_to_visit, created_at",
         )
         .eq("patient_id", patientId)
         .order("created_at", { ascending: false });
@@ -79,6 +93,7 @@ export function ScribeTab({
   }, []);
 
   const startRecording = async () => {
+    if (!consent || aiDisabled) return;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
@@ -121,7 +136,7 @@ export function ScribeTab({
 
   const handleUploadAndAnalyze = async (blob: Blob, mime: string, duration: number) => {
     try {
-      const { id: sessionId } = await createFn({ data: { patientId } });
+      const { id: sessionId } = await createFn({ data: { patientId, consent: true } });
       setProcessingId(sessionId);
       const ext = mime.includes("webm") ? "webm" : mime.includes("mp4") ? "m4a" : "wav";
       const path = `scribe/${doctorId}/${sessionId}.${ext}`;
@@ -139,10 +154,11 @@ export function ScribeTab({
       toast.success(t("scribe_soap_ready"));
       qc.invalidateQueries({ queryKey: ["scribe-sessions", patientId] });
     } catch (e: any) {
-      toast.error(e.message ?? t("error"));
+      toast.error(aiErrorMessage(t, e.message));
       qc.invalidateQueries({ queryKey: ["scribe-sessions", patientId] });
     } finally {
       setProcessingId(null);
+      setConsent(false);
     }
   };
 
@@ -174,22 +190,42 @@ export function ScribeTab({
               <h3 className="font-semibold">{t("scribe_title")}</h3>
               <Badge variant="secondary">Gemini 2.5 Pro</Badge>
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("scribe_desc")}
-            </p>
+            <p className="mt-1 text-sm text-muted-foreground">{t("scribe_desc")}</p>
           </div>
           {!recording ? (
-            <Button onClick={startRecording} disabled={!!processingId} size="lg">
+            <Button
+              onClick={startRecording}
+              disabled={!!processingId || !consent || aiDisabled}
+              size="lg"
+            >
               <Mic className="h-5 w-5" />
               {t("common_start_action")}
             </Button>
           ) : (
             <Button onClick={stopRecording} variant="destructive" size="lg">
               <Square className="h-5 w-5" />
-              Arrêter ({formatDuration(elapsed)})
+              {t("scribe_stop")} ({formatDuration(elapsed)})
             </Button>
           )}
         </div>
+        {aiDisabled ? (
+          <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+            <AlertTriangle className="h-4 w-4" />
+            {t("ai_disabled_by_clinic")}
+          </p>
+        ) : (
+          !recording &&
+          !processingId && (
+            <label className="mt-3 flex items-start gap-2 text-sm">
+              <Checkbox
+                checked={consent}
+                onCheckedChange={(v) => setConsent(v === true)}
+                className="mt-0.5"
+              />
+              <span>{t("scribe_consent")}</span>
+            </label>
+          )
+        )}
         {recording && (
           <div className="mt-3 flex items-center gap-2 text-sm text-destructive">
             <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-destructive" />
@@ -312,7 +348,9 @@ function SoapBlock({ label, value }: { label: string; value: string | null }) {
   return (
     <div className="rounded-md border bg-muted/30 p-3">
       <p className="text-xs font-semibold text-primary mb-1">{label}</p>
-      <p className="text-sm whitespace-pre-wrap">{value || <span className="text-muted-foreground italic">—</span>}</p>
+      <p className="text-sm whitespace-pre-wrap">
+        {value || <span className="text-muted-foreground italic">—</span>}
+      </p>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
 
 import { redactPII } from "@/lib/pii-redact";
+import { AI_DISABLED_BY_CLINIC, clinicalAiAllowed } from "@/lib/ai-policy.server";
 const InputSchema = z.object({
   patient_id: z.string().uuid(),
   medication: z.string().max(300).optional(),
@@ -23,7 +24,7 @@ const ResultSchema = z.object({
       drug: z.string(),
       risk: z.enum(["low", "moderate", "high"]),
       explanation: z.string(),
-    })
+    }),
   ),
   allergy_alerts: z.array(z.string()),
   dosage_advice: z.string(),
@@ -37,7 +38,7 @@ const ResultSchema = z.object({
         frequency: z.string().optional(),
         duration: z.string().optional(),
         rationale: z.string().optional(),
-      })
+      }),
     )
     .optional(),
 });
@@ -61,6 +62,9 @@ export const analyzePrescription = createServerFn({ method: "POST" })
         ok: false as const,
         error: "LOVABLE_API_KEY missing",
       };
+    }
+    if (!(await clinicalAiAllowed(supabase, userId))) {
+      return { ok: false as const, error: AI_DISABLED_BY_CLINIC };
     }
 
     // Load patient
@@ -120,7 +124,7 @@ export const analyzePrescription = createServerFn({ method: "POST" })
         })),
       },
       null,
-      2
+      2,
     );
 
     try {
@@ -140,10 +144,12 @@ export const analyzePrescription = createServerFn({ method: "POST" })
         patient_id: data.patient_id,
         medication: data.medication || "(symptom-based)",
         severity: output.severity,
-        warnings: JSON.parse(JSON.stringify({
-          interactions: output.interactions,
-          allergy_alerts: output.allergy_alerts,
-        })),
+        warnings: JSON.parse(
+          JSON.stringify({
+            interactions: output.interactions,
+            allergy_alerts: output.allergy_alerts,
+          }),
+        ),
         recommendations: output.recommendations,
         raw_response: JSON.parse(JSON.stringify(output)),
       });

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 import { redactPII } from "@/lib/pii-redact";
+import { assertClinicalAiAllowed } from "@/lib/ai-policy.server";
 const draftSchema = z.object({
   medication: z.string().min(1).max(200),
   dosage: z.string().max(200).optional().default(""),
@@ -28,6 +29,7 @@ export const analyzePrescriptionSafety = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    await assertClinicalAiAllowed(supabase, userId);
 
     // Vérifier accès patient
     const { data: patient, error: pErr } = await supabase
@@ -59,8 +61,7 @@ export const analyzePrescriptionSafety = createServerFn({ method: "POST" })
 
     const age = patient.date_of_birth
       ? Math.floor(
-          (Date.now() - new Date(patient.date_of_birth).getTime()) /
-            (365.25 * 24 * 60 * 60 * 1000),
+          (Date.now() - new Date(patient.date_of_birth).getTime()) / (365.25 * 24 * 60 * 60 * 1000),
         )
       : null;
 

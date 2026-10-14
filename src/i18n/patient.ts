@@ -57,7 +57,12 @@ export const patient: DictModule = {
     support_subject: "Sujet",
     support_body_placeholder: "Décrivez votre problème…",
     support_create: "Créer le ticket",
-    pt_booking_note: "Cette réservation est pour une visite en cabinet. Pour une consultation à domicile, un transport ou un prélèvement, utilisez l'onglet « Services ».",
+    pt_booking_note:
+      "Cette réservation est pour une visite en cabinet. Pour une consultation à domicile, un transport ou un prélèvement, utilisez l'onglet « Services ».",
+    scribe_consent:
+      "Le patient a été informé de l'enregistrement et de son analyse par l'IA, et il a donné son accord.",
+    scribe_stop: "Arrêter",
+    ai_disabled_by_clinic: "L'IA clinique est désactivée par votre clinique.",
   },
   ar: {
     pt_requests_title: "طلباتي",
@@ -114,7 +119,11 @@ export const patient: DictModule = {
     support_subject: "الموضوع",
     support_body_placeholder: "صف مشكلتك…",
     support_create: "إنشاء التذكرة",
-    pt_booking_note: "هذا الحجز للزيارة في العيادة. لطلب فحص منزلي، نقل، أو أخذ عينات، استخدم تبويب «الخدمات».",
+    pt_booking_note:
+      "هذا الحجز للزيارة في العيادة. لطلب فحص منزلي، نقل، أو أخذ عينات، استخدم تبويب «الخدمات».",
+    scribe_consent: "تم إعلام المريض بالتسجيل وبتحليله بالذكاء الاصطناعي، وقد وافق على ذلك.",
+    scribe_stop: "إيقاف",
+    ai_disabled_by_clinic: "الذكاء الاصطناعي السريري معطّل من طرف عيادتك.",
   },
   en: {
     pt_requests_title: "My requests",
@@ -171,6 +180,11 @@ export const patient: DictModule = {
     support_subject: "Subject",
     support_body_placeholder: "Describe your problem…",
     support_create: "Create ticket",
-    pt_booking_note: "This booking is for a visit at the practice. For a home visit, transport or a sample collection, use the “Services” tab.",
+    pt_booking_note:
+      "This booking is for a visit at the practice. For a home visit, transport or a sample collection, use the “Services” tab.",
+    scribe_consent:
+      "The patient was told about the recording and its analysis by AI, and agreed to it.",
+    scribe_stop: "Stop",
+    ai_disabled_by_clinic: "Clinical AI has been turned off by your clinic.",
   },
 };

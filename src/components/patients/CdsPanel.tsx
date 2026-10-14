@@ -1,11 +1,20 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Shield, ShieldAlert, AlertTriangle, AlertCircle, Info, Loader2, CheckCircle2 } from "lucide-react";
+import {
+  Shield,
+  ShieldAlert,
+  AlertTriangle,
+  AlertCircle,
+  Info,
+  Loader2,
+  CheckCircle2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { analyzePrescriptionSafety } from "@/lib/cds.functions";
+import { aiErrorMessage } from "@/lib/ai-errors";
 import { useI18n } from "@/lib/i18n";
 
 type Severity = "info" | "warning" | "danger" | "critical";
@@ -61,7 +70,7 @@ export function CdsPanel({
       });
       setResult(r as Result);
     } catch (e: any) {
-      toast.error(e.message ?? t("error"));
+      toast.error(aiErrorMessage(t, e.message));
     } finally {
       setLoading(false);
     }
@@ -75,13 +84,15 @@ export function CdsPanel({
           <h4 className="font-semibold text-sm">{t("cds_title")}</h4>
         </div>
         <Button size="sm" onClick={run} disabled={loading}>
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldAlert className="h-4 w-4" />}
+          {loading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <ShieldAlert className="h-4 w-4" />
+          )}
           {t("common_analyse")}
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">
-        {t("cds_desc")}
-      </p>
+      <p className="text-xs text-muted-foreground">{t("cds_desc")}</p>
 
       {result && <RiskSummary risk={result.overall_risk} summary={result.summary} />}
 
@@ -164,9 +175,7 @@ function AlertRow({ alert }: { alert: Alert }) {
             <span className="font-medium">{alert.title}</span>
           </div>
           {alert.medications?.length > 0 && (
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {alert.medications.join(" + ")}
-            </p>
+            <p className="text-xs text-muted-foreground mt-0.5">{alert.medications.join(" + ")}</p>
           )}
           <p className="text-xs mt-1">{alert.explanation}</p>
           {alert.recommendation && (

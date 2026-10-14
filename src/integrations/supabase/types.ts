@@ -1621,6 +1621,9 @@ export type Database = {
       }
       clinics: {
         Row: {
+          ai_enabled: boolean
+          ai_updated_at: string | null
+          ai_updated_by: string | null
           wilaya_code: string | null
           active: boolean
           address: string | null
@@ -1647,6 +1650,9 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          ai_enabled?: boolean
+          ai_updated_at?: string | null
+          ai_updated_by?: string | null
           wilaya_code?: string | null
           active?: boolean
           address?: string | null
@@ -1673,6 +1679,9 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          ai_enabled?: boolean
+          ai_updated_at?: string | null
+          ai_updated_by?: string | null
           wilaya_code?: string | null
           active?: boolean
           address?: string | null
@@ -5293,6 +5302,7 @@ export type Database = {
       }
       scribe_sessions: {
         Row: {
+          consent_obtained_at: string | null
           applied_to_visit: boolean
           audio_path: string | null
           created_at: string
@@ -5312,6 +5322,7 @@ export type Database = {
           visit_id: string | null
         }
         Insert: {
+          consent_obtained_at?: string | null
           applied_to_visit?: boolean
           audio_path?: string | null
           created_at?: string
@@ -5331,6 +5342,7 @@ export type Database = {
           visit_id?: string | null
         }
         Update: {
+          consent_obtained_at?: string | null
           applied_to_visit?: boolean
           audio_path?: string | null
           created_at?: string
@@ -8758,6 +8770,7 @@ export type Database = {
       }
     }
     Functions: {
+      clinical_ai_allowed: { Args: { _user_id: string }; Returns: boolean }
       add_clinic_member_by_email: {
         Args: {
           _clinic_id: string

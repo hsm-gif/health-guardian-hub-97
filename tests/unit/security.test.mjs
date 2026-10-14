@@ -74,6 +74,12 @@ console.warn = () => {};
 check("cron: transition mode (no CRON_SECRET) still accepts", checkCronAuth(hook({}), undefined) === null);
 console.warn = warn;
 
+// Clinical AI switch: the server code is mapped to a translated message.
+const aiErr = await loadTs("src/lib/ai-errors.ts");
+const tr = (k) => `[${k}]`;
+check("ai: disabled-by-clinic code translated", aiErr.aiErrorMessage(tr, aiErr.AI_DISABLED_BY_CLINIC) === "[ai_disabled_by_clinic]");
+check("ai: other errors kept, empty -> generic", aiErr.aiErrorMessage(tr, "boom") === "boom" && aiErr.aiErrorMessage(tr, undefined) === "[ai_failed]");
+
 // Self-service subscriptions (É4): the Chargily webhook settles the plan payment.
 const billing = await loadTs("src/lib/subscription-billing.ts");
 const DAY = 86_400_000;

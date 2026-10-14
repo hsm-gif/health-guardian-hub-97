@@ -12,18 +12,49 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import {
-  ImagePlus, X, Loader2, ExternalLink, Plus, Trash2, Save, MapPin,
-  CalendarDays, ListOrdered, Users, Package, FileText, BarChart3, FileSignature,
-  Code2, DollarSign, Pill, Tag, ArrowUp,
+  ImagePlus,
+  X,
+  Loader2,
+  ExternalLink,
+  Plus,
+  Trash2,
+  Save,
+  MapPin,
+  CalendarDays,
+  ListOrdered,
+  Users,
+  Package,
+  FileText,
+  BarChart3,
+  FileSignature,
+  Code2,
+  DollarSign,
+  Pill,
+  Tag,
+  ArrowUp,
+  Sparkles,
 } from "lucide-react";
 import { AdminBillingCodes } from "./admin.billing-codes";
 import { AdminPricingPage } from "./admin.pricing";
@@ -33,7 +64,8 @@ import { TasksManager } from "@/components/clinic/TasksManager";
 import { RoomsManager } from "@/components/clinic/RoomsManager";
 import { SmsManager } from "@/components/clinic/SmsManager";
 import { WilayaSelect } from "@/components/common/WilayaSelect";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, fmt } from "@/lib/i18n";
+import { formatDateTime } from "@/lib/format";
 import { codeLabel } from "@/lib/status-labels";
 
 export const Route = createFileRoute("/_authenticated/clinic/manage")({
@@ -62,6 +94,9 @@ type Clinic = {
   email: string;
   website: string;
   hours: Record<string, string>;
+  ai_enabled: boolean;
+  ai_updated_at: string | null;
+  ai_updated_by: string | null;
 };
 
 type Service = {
@@ -85,8 +120,13 @@ type Member = {
 
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const DAY_LABELS: Record<string, string> = {
-  mon: "common_day_mon", tue: "common_day_tue", wed: "common_day_wed", thu: "common_day_thu",
-  fri: "common_day_fri", sat: "common_day_sat", sun: "common_day_sun",
+  mon: "common_day_mon",
+  tue: "common_day_tue",
+  wed: "common_day_wed",
+  thu: "common_day_thu",
+  fri: "common_day_fri",
+  sat: "common_day_sat",
+  sun: "common_day_sun",
 };
 
 function slugify(s: string) {
@@ -100,7 +140,7 @@ function slugify(s: string) {
 }
 
 function ClinicManagePage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -276,8 +316,7 @@ function ClinicManagePage() {
         _role: memberRole,
       });
       if (error) {
-        if (error.message?.includes("user_not_found"))
-          return toast.error(t("cm_user_not_found"));
+        if (error.message?.includes("user_not_found")) return toast.error(t("cm_user_not_found"));
         return toast.error(error.message);
       }
     }
@@ -321,9 +360,7 @@ function ClinicManagePage() {
         <Card>
           <CardContent className="space-y-4 p-6">
             <h1 className="text-xl font-semibold">{t("cm_create_title")}</h1>
-            <p className="text-sm text-muted-foreground">
-              {t("cm_create_desc")}
-            </p>
+            <p className="text-sm text-muted-foreground">{t("cm_create_desc")}</p>
             <div className="space-y-2">
               <Label>{t("cm_name")}</Label>
               <Input
@@ -374,9 +411,7 @@ function ClinicManagePage() {
       {/* Opérations de la clinique — accès rapide */}
       <Card>
         <CardContent className="p-4">
-          <h3 className="mb-3 text-sm font-semibold text-muted-foreground">
-            {t("cm_operations")}
-          </h3>
+          <h3 className="mb-3 text-sm font-semibold text-muted-foreground">{t("cm_operations")}</h3>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
             {[
               { to: "/clinic/analytics", label: t("cm_kpis"), icon: BarChart3 },
@@ -404,20 +439,56 @@ function ClinicManagePage() {
       <Tabs defaultValue="info">
         <div className="-mx-2 overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <TabsList className="inline-flex h-auto w-max flex-nowrap gap-1">
-            <TabsTrigger value="info" className="shrink-0">{t("cm_tab_info")}</TabsTrigger>
-            <TabsTrigger value="media" className="shrink-0">{t("cm_tab_media")}</TabsTrigger>
-            <TabsTrigger value="specs" className="shrink-0">{t("cm_tab_specialties")}</TabsTrigger>
-            <TabsTrigger value="services" className="shrink-0">{t("services")}</TabsTrigger>
-            <TabsTrigger value="hours" className="shrink-0">{t("cm_tab_hours")}</TabsTrigger>
-            <TabsTrigger value="location" className="shrink-0">{t("cm_tab_location")}</TabsTrigger>
-            <TabsTrigger value="members" className="shrink-0">{t("cm_tab_team")}</TabsTrigger>
-            <TabsTrigger value="tasks" className="shrink-0">{t("cm_tab_tasks")}</TabsTrigger>
-            <TabsTrigger value="rooms" className="shrink-0">{t("cm_tab_rooms")}</TabsTrigger>
-            <TabsTrigger value="sms" className="shrink-0">SMS</TabsTrigger>
-            <TabsTrigger value="billing" className="shrink-0 gap-1"><Code2 className="h-3.5 w-3.5" />{t("billing_codes")}</TabsTrigger>
-            <TabsTrigger value="pricing" className="shrink-0 gap-1"><DollarSign className="h-3.5 w-3.5" />{t("landing_nav_pricing")}</TabsTrigger>
-            <TabsTrigger value="diseases" className="shrink-0 gap-1"><Pill className="h-3.5 w-3.5" />{t("admin_diseases")}</TabsTrigger>
-            <TabsTrigger value="labels" className="shrink-0 gap-1"><Tag className="h-3.5 w-3.5" />{t("cm_tab_labels")}</TabsTrigger>
+            <TabsTrigger value="info" className="shrink-0">
+              {t("cm_tab_info")}
+            </TabsTrigger>
+            <TabsTrigger value="media" className="shrink-0">
+              {t("cm_tab_media")}
+            </TabsTrigger>
+            <TabsTrigger value="specs" className="shrink-0">
+              {t("cm_tab_specialties")}
+            </TabsTrigger>
+            <TabsTrigger value="services" className="shrink-0">
+              {t("services")}
+            </TabsTrigger>
+            <TabsTrigger value="hours" className="shrink-0">
+              {t("cm_tab_hours")}
+            </TabsTrigger>
+            <TabsTrigger value="location" className="shrink-0">
+              {t("cm_tab_location")}
+            </TabsTrigger>
+            <TabsTrigger value="members" className="shrink-0">
+              {t("cm_tab_team")}
+            </TabsTrigger>
+            <TabsTrigger value="tasks" className="shrink-0">
+              {t("cm_tab_tasks")}
+            </TabsTrigger>
+            <TabsTrigger value="rooms" className="shrink-0">
+              {t("cm_tab_rooms")}
+            </TabsTrigger>
+            <TabsTrigger value="sms" className="shrink-0">
+              SMS
+            </TabsTrigger>
+            <TabsTrigger value="ai" className="shrink-0 gap-1">
+              <Sparkles className="h-3.5 w-3.5" />
+              {t("cm_tab_ai")}
+            </TabsTrigger>
+            <TabsTrigger value="billing" className="shrink-0 gap-1">
+              <Code2 className="h-3.5 w-3.5" />
+              {t("billing_codes")}
+            </TabsTrigger>
+            <TabsTrigger value="pricing" className="shrink-0 gap-1">
+              <DollarSign className="h-3.5 w-3.5" />
+              {t("landing_nav_pricing")}
+            </TabsTrigger>
+            <TabsTrigger value="diseases" className="shrink-0 gap-1">
+              <Pill className="h-3.5 w-3.5" />
+              {t("admin_diseases")}
+            </TabsTrigger>
+            <TabsTrigger value="labels" className="shrink-0 gap-1">
+              <Tag className="h-3.5 w-3.5" />
+              {t("cm_tab_labels")}
+            </TabsTrigger>
           </TabsList>
         </div>
 
@@ -507,7 +578,11 @@ function ClinicManagePage() {
                 <Label>{t("cm_logo")}</Label>
                 <div className="mt-2 flex items-center gap-3">
                   {clinic.logo_url && (
-                    <img src={clinic.logo_url} alt="" className="h-16 w-16 rounded-lg object-cover" />
+                    <img
+                      src={clinic.logo_url}
+                      alt=""
+                      className="h-16 w-16 rounded-lg object-cover"
+                    />
                   )}
                   <input
                     ref={logoInput}
@@ -526,7 +601,11 @@ function ClinicManagePage() {
                 <Label>{t("cm_cover")}</Label>
                 <div className="mt-2 space-y-2">
                   {clinic.cover_image && (
-                    <img src={clinic.cover_image} alt="" className="h-32 w-full rounded-lg object-cover" />
+                    <img
+                      src={clinic.cover_image}
+                      alt=""
+                      className="h-32 w-full rounded-lg object-cover"
+                    />
                   )}
                   <input
                     ref={coverInput}
@@ -558,7 +637,10 @@ function ClinicManagePage() {
                 </div>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {(clinic.images || []).map((url) => (
-                    <div key={url} className="group relative aspect-square overflow-hidden rounded-lg bg-muted">
+                    <div
+                      key={url}
+                      className="group relative aspect-square overflow-hidden rounded-lg bg-muted"
+                    >
                       <img src={url} alt="" className="h-full w-full object-cover" />
                       <button
                         onClick={() => removeImage(url)}
@@ -657,7 +739,13 @@ function ClinicManagePage() {
             <CardContent className="p-6">
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="font-semibold">{t("cm_services_prices")}</h3>
-                <Dialog open={svcOpen} onOpenChange={(o) => { setSvcOpen(o); if (!o) setSvcEdit(null); }}>
+                <Dialog
+                  open={svcOpen}
+                  onOpenChange={(o) => {
+                    setSvcOpen(o);
+                    if (!o) setSvcEdit(null);
+                  }}
+                >
                   <DialogTrigger asChild>
                     <Button size="sm" onClick={() => setSvcEdit({ active: true, currency: "DZD" })}>
                       <Plus className="h-4 w-4" /> {t("cm_service")}
@@ -688,7 +776,9 @@ function ClinicManagePage() {
                           <Input
                             type="number"
                             value={svcEdit?.price ?? ""}
-                            onChange={(e) => setSvcEdit({ ...svcEdit, price: Number(e.target.value) })}
+                            onChange={(e) =>
+                              setSvcEdit({ ...svcEdit, price: Number(e.target.value) })
+                            }
                           />
                         </div>
                         <div>
@@ -703,7 +793,9 @@ function ClinicManagePage() {
                           <Input
                             type="number"
                             value={svcEdit?.duration_minutes ?? ""}
-                            onChange={(e) => setSvcEdit({ ...svcEdit, duration_minutes: Number(e.target.value) })}
+                            onChange={(e) =>
+                              setSvcEdit({ ...svcEdit, duration_minutes: Number(e.target.value) })
+                            }
                           />
                         </div>
                       </div>
@@ -714,7 +806,9 @@ function ClinicManagePage() {
                         />
                         <Label>{t("active")}</Label>
                       </div>
-                      <Button onClick={saveService} className="w-full">{t("save")}</Button>
+                      <Button onClick={saveService} className="w-full">
+                        {t("save")}
+                      </Button>
                     </div>
                   </DialogContent>
                 </Dialog>
@@ -740,16 +834,27 @@ function ClinicManagePage() {
                   {services.map((s) => (
                     <TableRow key={s.id}>
                       <TableCell className="font-medium">{s.name}</TableCell>
-                      <TableCell>{s.price} {s.currency}</TableCell>
-                      <TableCell>{s.duration_minutes ? `${s.duration_minutes} min` : "—"}</TableCell>
                       <TableCell>
-                        {s.active ? <Badge>{t("active")}</Badge> : <Badge variant="outline">{t("inactive")}</Badge>}
+                        {s.price} {s.currency}
+                      </TableCell>
+                      <TableCell>
+                        {s.duration_minutes ? `${s.duration_minutes} min` : "—"}
+                      </TableCell>
+                      <TableCell>
+                        {s.active ? (
+                          <Badge>{t("active")}</Badge>
+                        ) : (
+                          <Badge variant="outline">{t("inactive")}</Badge>
+                        )}
                       </TableCell>
                       <TableCell className="text-end">
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => { setSvcEdit(s); setSvcOpen(true); }}
+                          onClick={() => {
+                            setSvcEdit(s);
+                            setSvcOpen(true);
+                          }}
                         >
                           {t("edit")}
                         </Button>
@@ -831,7 +936,9 @@ function ClinicManagePage() {
                     type="number"
                     step="0.000001"
                     value={clinic.lat ?? ""}
-                    onChange={(e) => setClinic({ ...clinic, lat: e.target.value ? Number(e.target.value) : null })}
+                    onChange={(e) =>
+                      setClinic({ ...clinic, lat: e.target.value ? Number(e.target.value) : null })
+                    }
                   />
                 </div>
                 <div>
@@ -840,7 +947,9 @@ function ClinicManagePage() {
                     type="number"
                     step="0.000001"
                     value={clinic.lng ?? ""}
-                    onChange={(e) => setClinic({ ...clinic, lng: e.target.value ? Number(e.target.value) : null })}
+                    onChange={(e) =>
+                      setClinic({ ...clinic, lng: e.target.value ? Number(e.target.value) : null })
+                    }
                   />
                 </div>
               </div>
@@ -850,7 +959,8 @@ function ClinicManagePage() {
                 onClick={() => {
                   if (!navigator.geolocation) return toast.error(t("cm_geo_unavailable"));
                   navigator.geolocation.getCurrentPosition(
-                    (pos) => setClinic({ ...clinic, lat: pos.coords.latitude, lng: pos.coords.longitude }),
+                    (pos) =>
+                      setClinic({ ...clinic, lat: pos.coords.latitude, lng: pos.coords.longitude }),
                     () => toast.error(t("cm_geo_failed")),
                   );
                 }}
@@ -883,10 +993,14 @@ function ClinicManagePage() {
           <Card>
             <CardContent className="p-6">
               <div className="mb-3 flex items-center justify-between">
-                <h3 className="font-semibold">{t("cm_team")} ({members.length})</h3>
+                <h3 className="font-semibold">
+                  {t("cm_team")} ({members.length})
+                </h3>
                 <Dialog open={memberOpen} onOpenChange={setMemberOpen}>
                   <DialogTrigger asChild>
-                    <Button size="sm"><Plus className="h-4 w-4" /> {t("cm_member")}</Button>
+                    <Button size="sm">
+                      <Plus className="h-4 w-4" /> {t("cm_member")}
+                    </Button>
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
@@ -906,8 +1020,13 @@ function ClinicManagePage() {
                       </div>
                       <div>
                         <Label>{t("tc_guest_role")}</Label>
-                        <Select value={memberRole} onValueChange={(v) => setMemberRole(v as Member["role"])}>
-                          <SelectTrigger><SelectValue /></SelectTrigger>
+                        <Select
+                          value={memberRole}
+                          onValueChange={(v) => setMemberRole(v as Member["role"])}
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="admin">{t("cm_role_admin")}</SelectItem>
                             <SelectItem value="manager">{t("cm_role_manager")}</SelectItem>
@@ -915,7 +1034,9 @@ function ClinicManagePage() {
                           </SelectContent>
                         </Select>
                       </div>
-                      <Button onClick={addMember} className="w-full">{t("common_add")}</Button>
+                      <Button onClick={addMember} className="w-full">
+                        {t("common_add")}
+                      </Button>
                     </div>
                   </DialogContent>
                 </Dialog>
@@ -941,7 +1062,11 @@ function ClinicManagePage() {
                       </TableCell>
                       <TableCell className="text-end">
                         {m.role !== "super_admin" && (
-                          <Button variant="ghost" size="sm" onClick={() => removeMember(m.id, m.user_id)}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeMember(m.id, m.user_id)}
+                          >
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         )}
@@ -967,6 +1092,41 @@ function ClinicManagePage() {
         {/* SMS notifications */}
         <TabsContent value="sms" className="space-y-4">
           <SmsManager clinicId={clinic.id} clinicName={clinic.name} />
+        </TabsContent>
+
+        {/* IA clinique (É4) : interrupteur par clinique */}
+        <TabsContent value="ai" className="space-y-4">
+          <Card>
+            <CardContent className="space-y-4 p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h3 className="font-semibold">{t("cm_ai_title")}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{t("cm_ai_desc")}</p>
+                </div>
+                <Switch
+                  checked={clinic.ai_enabled}
+                  disabled={saving}
+                  onCheckedChange={(v) =>
+                    saveClinic({
+                      ai_enabled: v,
+                      ai_updated_at: new Date().toISOString(),
+                      ai_updated_by: user?.id ?? null,
+                    })
+                  }
+                  aria-label={t("cm_ai_title")}
+                />
+              </div>
+              <p className="text-sm">
+                {clinic.ai_enabled ? t("cm_ai_on") : t("cm_ai_off")}
+                {clinic.ai_updated_at && (
+                  <span className="text-muted-foreground">
+                    {" · "}
+                    {fmt(t("cm_ai_changed"), { date: formatDateTime(clinic.ai_updated_at, lang) })}
+                  </span>
+                )}
+              </p>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         {/* Codes d'actes (plateforme) */}
@@ -1004,4 +1164,3 @@ function ClinicManagePage() {
     </div>
   );
 }
-

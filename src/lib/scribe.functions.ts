@@ -1,9 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertClinicalAiAllowed, clinicalAiAllowed } from "@/lib/ai-policy.server";
+
+/** Whether the doctor's clinics allow clinical AI (clinics.ai_enabled). */
+export const getClinicalAiStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => ({
+    allowed: await clinicalAiAllowed(context.supabase, context.userId),
+  }));
 
 /**
- * Crée une session Scribe (statut "recording").
+ * Crée une session Scribe (statut "recording"). Le médecin confirme avoir
+ * recueilli le consentement du patient : il est horodaté sur la session.
  */
 export const createScribeSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -12,11 +21,14 @@ export const createScribeSession = createServerFn({ method: "POST" })
       .object({
         patientId: z.string().uuid(),
         visitId: z.string().uuid().optional(),
+        /** The patient agreed to the recording and its AI processing. */
+        consent: z.literal(true),
       })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    await assertClinicalAiAllowed(supabase, userId);
     const { data: row, error } = await supabase
       .from("scribe_sessions")
       .insert({
@@ -24,6 +36,7 @@ export const createScribeSession = createServerFn({ method: "POST" })
         doctor_id: userId,
         visit_id: data.visitId ?? null,
         status: "recording",
+        consent_obtained_at: new Date().toISOString(),
       })
       .select("id")
       .single();
@@ -53,11 +66,14 @@ export const transcribeAndAnalyze = createServerFn({ method: "POST" })
     // Vérifier propriété
     const { data: sess, error: fetchErr } = await supabase
       .from("scribe_sessions")
-      .select("id, doctor_id")
+      .select("id, doctor_id, consent_obtained_at")
       .eq("id", data.sessionId)
       .single();
     if (fetchErr || !sess) throw new Error("Session introuvable");
     if (sess.doctor_id !== userId) throw new Error("Non autorisé");
+    // No audio reaches the AI without the patient's recorded consent.
+    if (!sess.consent_obtained_at) throw new Error("Consentement du patient non recueilli");
+    await assertClinicalAiAllowed(supabase, userId);
 
     await supabase
       .from("scribe_sessions")
@@ -124,10 +140,10 @@ Réponds UNIQUEMENT en JSON valide avec ce schéma exact :
                     format: data.mimeType.includes("webm")
                       ? "webm"
                       : data.mimeType.includes("mp4") || data.mimeType.includes("m4a")
-                      ? "mp4"
-                      : data.mimeType.includes("wav")
-                      ? "wav"
-                      : "webm",
+                        ? "mp4"
+                        : data.mimeType.includes("wav")
+                          ? "wav"
+                          : "webm",
                   },
                 },
               ],
