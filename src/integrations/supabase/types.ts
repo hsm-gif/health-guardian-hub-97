@@ -615,6 +615,8 @@ export type Database = {
       }
       appointments: {
         Row: {
+          consultation_reason_id: string | null
+          duration_minutes: number | null
           created_at: string
           currency: string | null
           disease_id: string | null
@@ -638,6 +640,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          consultation_reason_id?: string | null
+          duration_minutes?: number | null
           created_at?: string
           currency?: string | null
           disease_id?: string | null
@@ -661,6 +665,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          consultation_reason_id?: string | null
+          duration_minutes?: number | null
           created_at?: string
           currency?: string | null
           disease_id?: string | null
@@ -991,6 +997,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      booked_slots: {
+        Row: {
+          doctor_id: string
+          ends_at: string
+          source: string
+          source_id: string
+          starts_at: string
+        }
+        Insert: {
+          doctor_id: string
+          ends_at: string
+          source: string
+          source_id: string
+          starts_at: string
+        }
+        Update: {
+          doctor_id?: string
+          ends_at?: string
+          source?: string
+          source_id?: string
+          starts_at?: string
+        }
+        Relationships: []
       }
       calendar_links: {
         Row: {
@@ -1775,6 +1805,39 @@ export type Database = {
         }
         Relationships: []
       }
+      consultation_reasons: {
+        Row: {
+          active: boolean
+          created_at: string
+          doctor_id: string
+          duration_minutes: number
+          id: string
+          label: string
+          label_ar: string | null
+          sort_order: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          doctor_id: string
+          duration_minutes?: number
+          id?: string
+          label: string
+          label_ar?: string | null
+          sort_order?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          doctor_id?: string
+          duration_minutes?: number
+          id?: string
+          label?: string
+          label_ar?: string | null
+          sort_order?: number
+        }
+        Relationships: []
+      }
       conversation_participants: {
         Row: {
           conversation_id: string
@@ -2118,6 +2181,39 @@ export type Database = {
         }
         Relationships: []
       }
+      doctor_availability: {
+        Row: {
+          active: boolean
+          created_at: string
+          doctor_id: string
+          end_time: string
+          id: string
+          slot_minutes: number
+          start_time: string
+          weekday: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          doctor_id: string
+          end_time: string
+          id?: string
+          slot_minutes?: number
+          start_time: string
+          weekday: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          doctor_id?: string
+          end_time?: string
+          id?: string
+          slot_minutes?: number
+          start_time?: string
+          weekday?: number
+        }
+        Relationships: []
+      }
       doctor_reviews: {
         Row: {
           approved: boolean
@@ -2148,6 +2244,33 @@ export type Database = {
           rating?: number
           reviewer_id?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      doctor_time_off: {
+        Row: {
+          created_at: string
+          doctor_id: string
+          ends_at: string
+          id: string
+          reason: string | null
+          starts_at: string
+        }
+        Insert: {
+          created_at?: string
+          doctor_id: string
+          ends_at: string
+          id?: string
+          reason?: string | null
+          starts_at: string
+        }
+        Update: {
+          created_at?: string
+          doctor_id?: string
+          ends_at?: string
+          id?: string
+          reason?: string | null
+          starts_at?: string
         }
         Relationships: []
       }

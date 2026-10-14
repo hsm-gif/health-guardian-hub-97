@@ -133,6 +133,8 @@ const COMMON_ALLOWED = [
   "/aide",
   "/change-password",
   "/security",
+  // Loi 18-07: every account can reach its consents, export and deletion.
+  "/settings/data",
   "/social",
   "/reels",
   "/live",
@@ -150,7 +152,14 @@ const PATIENT_ALLOWED = [
   "/storefronts/my-orders",
 ];
 
-const LAB_TECH_ALLOWED = [...COMMON_ALLOWED, "/lab", "/suppliers", "/billing", "/cart", "/my-orders"];
+const LAB_TECH_ALLOWED = [
+  ...COMMON_ALLOWED,
+  "/lab",
+  "/suppliers",
+  "/billing",
+  "/cart",
+  "/my-orders",
+];
 
 const SUPPLIER_ALLOWED = [
   ...COMMON_ALLOWED,
@@ -344,6 +353,7 @@ export function getNavSections(roles: readonly AppRole[]): NavSection[] {
       items: [
         { to: "/dashboard", label: "nav_dashboard", icon: LayoutDashboard },
         { to: "/appointments", label: "nav_appointments", icon: CalendarDays },
+        { to: "/settings/availability", label: "nav_availability", icon: CalendarClock },
         { to: "/patients", label: "nav_patients", icon: Users },
         { to: "/clinic/queue", label: "nav_queue", icon: ListOrdered },
         { to: "/teleconsultations", label: "nav_teleconsultations", icon: Video },
@@ -441,6 +451,7 @@ export function getNavSections(roles: readonly AppRole[]): NavSection[] {
     { to: "/profile", label: "nav_profile", icon: UserCircle2 },
     { to: "/billing", label: "nav_billing", icon: CreditCard },
     { to: "/security", label: "nav_security", icon: KeyRound },
+    { to: "/settings/data", label: "md_title", icon: ShieldCheck },
   ];
   if (f.isDoctor || f.isClinicAdmin) {
     account.push(

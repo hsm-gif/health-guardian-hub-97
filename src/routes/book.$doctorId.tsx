@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import {
   CalendarIcon,
   Stethoscope,
@@ -22,6 +24,16 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
+import { getDoctorSlots } from "@/lib/slots.functions";
+import { localDate } from "@/lib/slots";
+import { localeFor } from "@/lib/format";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ClinicMap, getCurrentPosition } from "@/components/ClinicMap";
 import {
   haversineKm,
@@ -63,14 +75,17 @@ const SERVICE_OPTIONS: { value: ServiceType; icon: any }[] = [
   { value: "ambulance_regular", icon: Truck },
 ];
 
-const TIME_SLOTS = [
-  "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
-  "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00",
-];
+/** Slot times are shown in Algerian time, wherever the visitor is. */
+const slotTime = (iso: string, lang: Parameters<typeof localeFor>[0]) =>
+  new Date(iso).toLocaleTimeString(localeFor(lang), {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Africa/Algiers",
+  });
 
 function BookPage() {
   const { doctorId } = Route.useParams();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [doctor, setDoctor] = useState<DoctorInfo | null>(null);
   const [rules, setRules] = useState<PricingRule[]>([]);
   const [loading, setLoading] = useState(true);
@@ -85,7 +100,49 @@ function BookPage() {
   const [address, setAddress] = useState("");
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [date, setDate] = useState<Date | undefined>();
-  const [time, setTime] = useState<string>("");
+  const [slot, setSlot] = useState<string>("");
+  const [reasonId, setReasonId] = useState<string>("");
+
+  // Free slots (doctor's hours minus booked times), refreshed live when anyone books.
+  const slotsFn = useServerFn(getDoctorSlots);
+  const [reasonMinutes, setReasonMinutes] = useState<number | undefined>();
+  const slotsQ = useQuery({
+    queryKey: ["doctor-slots", doctorId, reasonMinutes],
+    queryFn: () => slotsFn({ data: { doctorId, durationMinutes: reasonMinutes } }),
+  });
+  const freeSlots = slotsQ.data?.slots ?? [];
+  const reasons = slotsQ.data?.reasons ?? [];
+  const freeDays = useMemo(
+    () => new Set(freeSlots.map((s) => localDate(new Date(s)))),
+    [freeSlots],
+  );
+  const daySlots = date
+    ? freeSlots.filter((s) => localDate(new Date(s)) === format(date, "yyyy-MM-dd"))
+    : [];
+
+  useEffect(() => {
+    const channel = supabase
+      .channel(`booked-slots-${doctorId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "booked_slots", filter: `doctor_id=eq.${doctorId}` },
+        () => slotsQ.refetch(),
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doctorId]);
+
+  // The chosen slot was just taken by someone else.
+  useEffect(() => {
+    if (slot && slotsQ.data && !freeSlots.includes(slot)) {
+      setSlot("");
+      toast.warning(t("slot_just_taken"));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slotsQ.data]);
 
   useEffect(() => {
     (async () => {
@@ -109,17 +166,8 @@ function BookPage() {
   );
 
   const distanceKm = useMemo(() => {
-    if (
-      !location ||
-      !doctor ||
-      doctor.clinic_lat == null ||
-      doctor.clinic_lng == null
-    )
-      return 0;
-    return haversineKm(
-      { lat: doctor.clinic_lat, lng: doctor.clinic_lng },
-      location,
-    );
+    if (!location || !doctor || doctor.clinic_lat == null || doctor.clinic_lng == null) return 0;
+    return haversineKm({ lat: doctor.clinic_lat, lng: doctor.clinic_lng }, location);
   }, [location, doctor]);
 
   const minutes = estimateMinutes(distanceKm);
@@ -128,7 +176,7 @@ function BookPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!date || !time || !name.trim() || !phone.trim()) {
+    if (!slot || !name.trim() || !phone.trim()) {
       toast.error(t("error"));
       return;
     }
@@ -137,9 +185,7 @@ function BookPage() {
       return;
     }
     setSubmitting(true);
-    const [h, m] = time.split(":").map(Number);
-    const requested = new Date(date);
-    requested.setHours(h, m, 0, 0);
+    const chosenReason = reasons.find((r) => r.id === reasonId);
 
     const { error } = await supabase.from("appointments").insert({
       doctor_id: doctorId,
@@ -147,12 +193,14 @@ function BookPage() {
       patient_phone: phone.trim(),
       patient_email: email.trim() || null,
       reason: reason.trim() || null,
-      requested_at: requested.toISOString(),
+      requested_at: slot,
+      consultation_reason_id: chosenReason?.id ?? null,
+      duration_minutes: chosenReason?.duration_minutes ?? null,
       status: "pending",
       service_type: serviceType,
       patient_address: needsLocation ? address.trim() || null : null,
-      patient_lat: needsLocation ? location?.lat ?? null : null,
-      patient_lng: needsLocation ? location?.lng ?? null : null,
+      patient_lat: needsLocation ? (location?.lat ?? null) : null,
+      patient_lng: needsLocation ? (location?.lng ?? null) : null,
       distance_km: needsLocation && distanceKm ? distanceKm : null,
       estimated_minutes: needsLocation && minutes ? minutes : null,
       estimated_price: needsLocation && price.total ? price.total : null,
@@ -160,7 +208,11 @@ function BookPage() {
     });
     setSubmitting(false);
     if (error) {
-      toast.error(error.message);
+      if (error.message.includes("SLOT_TAKEN")) {
+        toast.error(t("slot_just_taken"));
+        setSlot("");
+        slotsQ.refetch();
+      } else toast.error(error.message);
       return;
     }
     toast.success(t("request_sent"));
@@ -190,16 +242,11 @@ function BookPage() {
 
   return (
     <div className="bg-muted/20">
-
       <div className="container mx-auto max-w-2xl px-4 py-8">
         <div className="mb-6 rounded-2xl border bg-card p-6 shadow-sm">
           <p className="text-sm text-muted-foreground">{t("booking_for")}</p>
-          <h1 className="mt-1 text-2xl font-bold">
-            {doctor.full_name || t("doctor")}
-          </h1>
-          {doctor.specialty && (
-            <p className="text-muted-foreground">{doctor.specialty}</p>
-          )}
+          <h1 className="mt-1 text-2xl font-bold">{doctor.full_name || t("doctor")}</h1>
+          {doctor.specialty && <p className="text-muted-foreground">{doctor.specialty}</p>}
           {doctor.clinic_name && (
             <p className="mt-2 text-sm">
               <span className="font-medium">{t("clinic")}:</span> {doctor.clinic_name}
@@ -249,17 +296,32 @@ function BookPage() {
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label>{t("patient_name")} *</Label>
-                <Input value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} />
+                <Input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  maxLength={100}
+                />
               </div>
               <div className="space-y-2">
                 <Label>{t("patient_phone")} *</Label>
-                <Input value={phone} onChange={(e) => setPhone(e.target.value)} required maxLength={30} />
+                <Input
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  required
+                  maxLength={30}
+                />
               </div>
             </div>
 
             <div className="space-y-2">
               <Label>{t("email")}</Label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={150} />
+              <Input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                maxLength={150}
+              />
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
@@ -283,8 +345,11 @@ function BookPage() {
                     <Calendar
                       mode="single"
                       selected={date}
-                      onSelect={setDate}
-                      disabled={(d) => d < new Date(new Date().setHours(0, 0, 0, 0))}
+                      onSelect={(d) => {
+                        setDate(d);
+                        setSlot("");
+                      }}
+                      disabled={(d) => !freeDays.has(format(d, "yyyy-MM-dd"))}
                       initialFocus
                       className="p-3 pointer-events-auto"
                     />
@@ -294,32 +359,79 @@ function BookPage() {
 
               <div className="space-y-2">
                 <Label>{t("pick_time")} *</Label>
-                <div className="grid grid-cols-3 gap-2">
-                  {TIME_SLOTS.map((slot) => (
-                    <Button
-                      key={slot}
-                      type="button"
-                      size="sm"
-                      variant={time === slot ? "default" : "outline"}
-                      onClick={() => setTime(slot)}
-                    >
-                      {slot}
-                    </Button>
-                  ))}
-                </div>
+                {!date ? (
+                  <p className="text-sm text-muted-foreground">
+                    {slotsQ.isLoading
+                      ? t("loading")
+                      : freeSlots.length
+                        ? t("slots_pick_day")
+                        : t("slots_none")}
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-3 gap-2">
+                    {daySlots.map((s) => (
+                      <Button
+                        key={s}
+                        type="button"
+                        size="sm"
+                        variant={slot === s ? "default" : "outline"}
+                        onClick={() => setSlot(s)}
+                      >
+                        <span className="num-ltr">{slotTime(s, lang)}</span>
+                      </Button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
+            {reasons.length > 0 && (
+              <div className="space-y-2">
+                <Label>{t("slots_reason")}</Label>
+                <Select
+                  value={reasonId}
+                  onValueChange={(v) => {
+                    const r = reasons.find((x) => x.id === v);
+                    setReasonId(v);
+                    setReasonMinutes(r?.duration_minutes);
+                    setSlot("");
+                    if (r && !reason.trim())
+                      setReason(lang === "ar" ? r.label_ar || r.label : r.label);
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder={t("slots_reason_pick")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {reasons.map((r) => (
+                      <SelectItem key={r.id} value={r.id}>
+                        {lang === "ar" ? r.label_ar || r.label : r.label} · {r.duration_minutes} min
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
             <div className="space-y-2">
               <Label>{t("reason")}</Label>
-              <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} rows={3} />
+              <Textarea
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                maxLength={500}
+                rows={3}
+              />
             </div>
 
             {needsLocation && (
               <>
                 <div className="space-y-2">
                   <Label>{t("patient_address")}</Label>
-                  <Input value={address} onChange={(e) => setAddress(e.target.value)} maxLength={200} />
+                  <Input
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    maxLength={200}
+                  />
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
@@ -373,11 +485,15 @@ function BookPage() {
                   <div className="rounded-md border bg-muted/30 p-4 grid gap-2 sm:grid-cols-3">
                     <div>
                       <p className="text-xs text-muted-foreground">{t("distance")}</p>
-                      <p className="font-semibold">{distanceKm.toFixed(1)} {t("km")}</p>
+                      <p className="font-semibold">
+                        {distanceKm.toFixed(1)} {t("km")}
+                      </p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">{t("estimated_duration")}</p>
-                      <p className="font-semibold">{minutes} {t("minutes")}</p>
+                      <p className="font-semibold">
+                        {minutes} {t("minutes")}
+                      </p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">{t("estimated_price")}</p>

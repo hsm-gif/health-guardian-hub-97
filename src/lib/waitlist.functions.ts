@@ -86,6 +86,32 @@ export const listDoctorWaitlist = createServerFn({ method: "GET" })
     return { entries: data ?? [] };
   });
 
+// Public: what the offer link shows before accepting (no patient data).
+export const getWaitlistOffer = createServerFn({ method: "GET" })
+  .inputValidator(z.object({ token: z.string().min(8).max(128) }).parse)
+  .handler(async ({ data }) => {
+    const { data: offer } = await supabaseAdmin
+      .from("waitlist_offers")
+      .select("slot_at, status, expires_at, doctor_id")
+      .eq("token", data.token)
+      .maybeSingle();
+    if (!offer) return { offer: null };
+    const { data: doctor } = await supabaseAdmin
+      .from("profiles")
+      .select("full_name, specialty, clinic_name, clinic_address")
+      .eq("id", offer.doctor_id)
+      .maybeSingle();
+    const expired = offer.status === "sent" && Date.parse(offer.expires_at) < Date.now();
+    return {
+      offer: {
+        slotAt: offer.slot_at,
+        status: expired ? "expired" : offer.status,
+        expiresAt: offer.expires_at,
+        doctor,
+      },
+    };
+  });
+
 // Patient: accept an offer via magic-link token
 export const acceptWaitlistOffer = createServerFn({ method: "POST" })
   .inputValidator(z.object({ token: z.string().min(8).max(128) }).parse)
@@ -99,8 +125,7 @@ export const acceptWaitlistOffer = createServerFn({ method: "POST" })
     if (offerErr) throw new Error(offerErr.message);
     if (!offer) throw new Error("offer_not_found");
     if (offer.status !== "sent") throw new Error("offer_" + offer.status);
-    if (new Date(offer.expires_at).getTime() < Date.now())
-      throw new Error("offer_expired");
+    if (new Date(offer.expires_at).getTime() < Date.now()) throw new Error("offer_expired");
 
     const entry = offer.waitlist_entries as {
       doctor_id: string;
@@ -110,6 +135,35 @@ export const acceptWaitlistOffer = createServerFn({ method: "POST" })
       patient_email: string | null;
       reason: string | null;
     };
+
+    // Claim the offer first: it releases the slot it holds in booked_slots
+    // (doctor_slots migration), and a second click on the link stops here.
+    const { data: claimed } = await supabaseAdmin
+      .from("waitlist_offers")
+      .update({ status: "accepted" })
+      .eq("id", offer.id)
+      .eq("status", "sent")
+      .select("id");
+    if (!claimed?.length) throw new Error("offer_accepted");
+
+    // The same freed slot is offered to up to 3 patients: the first to accept
+    // takes it, the others go back to the waitlist.
+    const { data: siblings } = await supabaseAdmin
+      .from("waitlist_offers")
+      .update({ status: "cancelled" })
+      .eq("doctor_id", offer.doctor_id)
+      .eq("slot_at", offer.slot_at)
+      .eq("status", "sent")
+      .neq("id", offer.id)
+      .select("waitlist_entry_id");
+    const siblingEntries = (siblings ?? []).map((s) => s.waitlist_entry_id);
+    if (siblingEntries.length) {
+      await supabaseAdmin
+        .from("waitlist_entries")
+        .update({ status: "waiting", expires_at: null })
+        .in("id", siblingEntries)
+        .eq("status", "notified");
+    }
 
     // Create the appointment
     const { data: appt, error: apptErr } = await supabaseAdmin
@@ -127,12 +181,25 @@ export const acceptWaitlistOffer = createServerFn({ method: "POST" })
       })
       .select()
       .single();
-    if (apptErr) throw new Error(apptErr.message);
+    if (apptErr) {
+      // Slot taken meanwhile (e.g. booked by the doctor): this patient stays on the waitlist.
+      await supabaseAdmin
+        .from("waitlist_offers")
+        .update({ status: "cancelled" })
+        .eq("id", offer.id);
+      await supabaseAdmin
+        .from("waitlist_entries")
+        .update({ status: "waiting", expires_at: null })
+        .eq("id", offer.waitlist_entry_id);
+      throw new Error(
+        apptErr.message.includes("SLOT_TAKEN") ? "offer_slot_taken" : apptErr.message,
+      );
+    }
 
-    // Mark offer accepted, entry booked, sibling offers expired
+    // Link the appointment, mark the entry booked, expire sibling offers
     await supabaseAdmin
       .from("waitlist_offers")
-      .update({ status: "accepted", accepted_appointment_id: appt.id })
+      .update({ accepted_appointment_id: appt.id })
       .eq("id", offer.id);
     await supabaseAdmin
       .from("waitlist_entries")

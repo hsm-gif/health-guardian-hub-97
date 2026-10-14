@@ -14,6 +14,7 @@ function usePublicLinks() {
   const { t } = useI18n();
   return [
     { to: "/", label: t("landing_nav_home") },
+    { to: "/medecins", label: t("dir_title") },
     { to: "/about", label: t("landing_nav_about") },
     { to: "/pricing", label: t("landing_nav_pricing") },
     { to: "/blog", label: t("landing_nav_blog") },
@@ -74,7 +75,12 @@ export function PublicHeader() {
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden" aria-label={t("common_menu")}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="md:hidden"
+                aria-label={t("common_menu")}
+              >
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
@@ -152,6 +158,7 @@ export function PublicFooter() {
         <FooterCol
           title={t("landing_footer_col_product")}
           links={[
+            { to: "/medecins", label: t("dir_title") },
             { to: "/pricing", label: t("landing_nav_pricing") },
             { to: "/demo", label: t("landing_footer_link_demo") },
             { to: "/blog", label: t("landing_nav_blog") },

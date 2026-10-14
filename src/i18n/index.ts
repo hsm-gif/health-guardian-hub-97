@@ -13,6 +13,7 @@ import { social } from "./social";
 import { site } from "./site";
 import { admin } from "./admin";
 import { privacy } from "./privacy";
+import { booking } from "./booking";
 import type { DictModule } from "./types";
 
 export type { DictModule } from "./types";
@@ -31,4 +32,5 @@ export const DICT_MODULES: DictModule[] = [
   site,
   admin,
   privacy,
+  booking,
 ];

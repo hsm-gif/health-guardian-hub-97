@@ -17,6 +17,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PressRouteImport } from './routes/press'
 import { Route as MfaChallengeRouteImport } from './routes/mfa-challenge'
+import { Route as MedecinsRouteImport } from './routes/medecins'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as FaqRouteImport } from './routes/faq'
@@ -28,6 +29,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as AideIndexRouteImport } from './routes/aide.index'
+import { Route as WTokenRouteImport } from './routes/w.$token'
 import { Route as VerifyPrescriptionTokenRouteImport } from './routes/verify-prescription.$token'
 import { Route as UIdRouteImport } from './routes/u.$id'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
@@ -82,6 +84,7 @@ import { Route as AuthenticatedShopManageRouteImport } from './routes/_authentic
 import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/_authenticated/settings.prescription'
 import { Route as AuthenticatedSettingsDataRouteImport } from './routes/_authenticated/settings.data'
 import { Route as AuthenticatedSettingsCalendarRouteImport } from './routes/_authenticated/settings.calendar'
+import { Route as AuthenticatedSettingsAvailabilityRouteImport } from './routes/_authenticated/settings.availability'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings.account'
 import { Route as AuthenticatedReelsUploadRouteImport } from './routes/_authenticated/reels.upload'
 import { Route as AuthenticatedPatientsIdRouteImport } from './routes/_authenticated/patients_.$id'
@@ -211,6 +214,11 @@ const MfaChallengeRoute = MfaChallengeRouteImport.update({
   path: '/mfa-challenge',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MedecinsRoute = MedecinsRouteImport.update({
+  id: '/medecins',
+  path: '/medecins',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -263,6 +271,11 @@ const BlogIndexRoute = BlogIndexRouteImport.update({
 const AideIndexRoute = AideIndexRouteImport.update({
   id: '/aide/',
   path: '/aide/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WTokenRoute = WTokenRouteImport.update({
+  id: '/w/$token',
+  path: '/w/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerifyPrescriptionTokenRoute = VerifyPrescriptionTokenRouteImport.update({
@@ -550,6 +563,12 @@ const AuthenticatedSettingsCalendarRoute =
   AuthenticatedSettingsCalendarRouteImport.update({
     id: '/settings/calendar',
     path: '/settings/calendar',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedSettingsAvailabilityRoute =
+  AuthenticatedSettingsAvailabilityRouteImport.update({
+    id: '/settings/availability',
+    path: '/settings/availability',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedSettingsAccountRoute =
@@ -1066,6 +1085,7 @@ export interface FileRoutesByFullPath {
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/medecins': typeof MedecinsRoute
   '/mfa-challenge': typeof MfaChallengeRoute
   '/press': typeof PressRoute
   '/pricing': typeof PricingRoute
@@ -1111,6 +1131,7 @@ export interface FileRoutesByFullPath {
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
+  '/w/$token': typeof WTokenRoute
   '/aide/': typeof AideIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/admin/ads': typeof AuthenticatedAdminAdsRoute
@@ -1164,6 +1185,7 @@ export interface FileRoutesByFullPath {
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
   '/reels/upload': typeof AuthenticatedReelsUploadRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
+  '/settings/availability': typeof AuthenticatedSettingsAvailabilityRoute
   '/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/settings/data': typeof AuthenticatedSettingsDataRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
@@ -1228,6 +1250,7 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/medecins': typeof MedecinsRoute
   '/mfa-challenge': typeof MfaChallengeRoute
   '/press': typeof PressRoute
   '/pricing': typeof PricingRoute
@@ -1272,6 +1295,7 @@ export interface FileRoutesByTo {
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
+  '/w/$token': typeof WTokenRoute
   '/aide': typeof AideIndexRoute
   '/blog': typeof BlogIndexRoute
   '/admin/ads': typeof AuthenticatedAdminAdsRoute
@@ -1325,6 +1349,7 @@ export interface FileRoutesByTo {
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
   '/reels/upload': typeof AuthenticatedReelsUploadRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
+  '/settings/availability': typeof AuthenticatedSettingsAvailabilityRoute
   '/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/settings/data': typeof AuthenticatedSettingsDataRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
@@ -1390,6 +1415,7 @@ export interface FileRoutesById {
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/medecins': typeof MedecinsRoute
   '/mfa-challenge': typeof MfaChallengeRoute
   '/press': typeof PressRoute
   '/pricing': typeof PricingRoute
@@ -1435,6 +1461,7 @@ export interface FileRoutesById {
   '/shop/$slug': typeof ShopSlugRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/verify-prescription/$token': typeof VerifyPrescriptionTokenRoute
+  '/w/$token': typeof WTokenRoute
   '/aide/': typeof AideIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/_authenticated/admin/ads': typeof AuthenticatedAdminAdsRoute
@@ -1488,6 +1515,7 @@ export interface FileRoutesById {
   '/_authenticated/patients_/$id': typeof AuthenticatedPatientsIdRoute
   '/_authenticated/reels/upload': typeof AuthenticatedReelsUploadRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
+  '/_authenticated/settings/availability': typeof AuthenticatedSettingsAvailabilityRoute
   '/_authenticated/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/_authenticated/settings/data': typeof AuthenticatedSettingsDataRoute
   '/_authenticated/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
@@ -1554,6 +1582,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/forgot-password'
     | '/login'
+    | '/medecins'
     | '/mfa-challenge'
     | '/press'
     | '/pricing'
@@ -1599,6 +1628,7 @@ export interface FileRouteTypes {
     | '/shop/$slug'
     | '/u/$id'
     | '/verify-prescription/$token'
+    | '/w/$token'
     | '/aide/'
     | '/blog/'
     | '/admin/ads'
@@ -1652,6 +1682,7 @@ export interface FileRouteTypes {
     | '/patients/$id'
     | '/reels/upload'
     | '/settings/account'
+    | '/settings/availability'
     | '/settings/calendar'
     | '/settings/data'
     | '/settings/prescription'
@@ -1716,6 +1747,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/forgot-password'
     | '/login'
+    | '/medecins'
     | '/mfa-challenge'
     | '/press'
     | '/pricing'
@@ -1760,6 +1792,7 @@ export interface FileRouteTypes {
     | '/shop/$slug'
     | '/u/$id'
     | '/verify-prescription/$token'
+    | '/w/$token'
     | '/aide'
     | '/blog'
     | '/admin/ads'
@@ -1813,6 +1846,7 @@ export interface FileRouteTypes {
     | '/patients/$id'
     | '/reels/upload'
     | '/settings/account'
+    | '/settings/availability'
     | '/settings/calendar'
     | '/settings/data'
     | '/settings/prescription'
@@ -1877,6 +1911,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/forgot-password'
     | '/login'
+    | '/medecins'
     | '/mfa-challenge'
     | '/press'
     | '/pricing'
@@ -1922,6 +1957,7 @@ export interface FileRouteTypes {
     | '/shop/$slug'
     | '/u/$id'
     | '/verify-prescription/$token'
+    | '/w/$token'
     | '/aide/'
     | '/blog/'
     | '/_authenticated/admin/ads'
@@ -1975,6 +2011,7 @@ export interface FileRouteTypes {
     | '/_authenticated/patients_/$id'
     | '/_authenticated/reels/upload'
     | '/_authenticated/settings/account'
+    | '/_authenticated/settings/availability'
     | '/_authenticated/settings/calendar'
     | '/_authenticated/settings/data'
     | '/_authenticated/settings/prescription'
@@ -2041,6 +2078,7 @@ export interface RootRouteChildren {
   FaqRoute: typeof FaqRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
+  MedecinsRoute: typeof MedecinsRoute
   MfaChallengeRoute: typeof MfaChallengeRoute
   PressRoute: typeof PressRoute
   PricingRoute: typeof PricingRoute
@@ -2066,6 +2104,7 @@ export interface RootRouteChildren {
   ShopSlugRoute: typeof ShopSlugRoute
   UIdRoute: typeof UIdRouteWithChildren
   VerifyPrescriptionTokenRoute: typeof VerifyPrescriptionTokenRoute
+  WTokenRoute: typeof WTokenRoute
   AideIndexRoute: typeof AideIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
   ApiPublicHl7IngestRoute: typeof ApiPublicHl7IngestRoute
@@ -2150,6 +2189,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MfaChallengeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/medecins': {
+      id: '/medecins'
+      path: '/medecins'
+      fullPath: '/medecins'
+      preLoaderRoute: typeof MedecinsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -2225,6 +2271,13 @@ declare module '@tanstack/react-router' {
       path: '/aide'
       fullPath: '/aide/'
       preLoaderRoute: typeof AideIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/w/$token': {
+      id: '/w/$token'
+      path: '/w/$token'
+      fullPath: '/w/$token'
+      preLoaderRoute: typeof WTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verify-prescription/$token': {
@@ -2603,6 +2656,13 @@ declare module '@tanstack/react-router' {
       path: '/settings/calendar'
       fullPath: '/settings/calendar'
       preLoaderRoute: typeof AuthenticatedSettingsCalendarRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/settings/availability': {
+      id: '/_authenticated/settings/availability'
+      path: '/settings/availability'
+      fullPath: '/settings/availability'
+      preLoaderRoute: typeof AuthenticatedSettingsAvailabilityRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/settings/account': {
@@ -3389,6 +3449,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedPatientTransactionsRoute: typeof AuthenticatedPatientTransactionsRoute
   AuthenticatedPatientsIdRoute: typeof AuthenticatedPatientsIdRoute
   AuthenticatedSettingsAccountRoute: typeof AuthenticatedSettingsAccountRoute
+  AuthenticatedSettingsAvailabilityRoute: typeof AuthenticatedSettingsAvailabilityRoute
   AuthenticatedSettingsCalendarRoute: typeof AuthenticatedSettingsCalendarRoute
   AuthenticatedSettingsDataRoute: typeof AuthenticatedSettingsDataRoute
   AuthenticatedSettingsPrescriptionRoute: typeof AuthenticatedSettingsPrescriptionRoute
@@ -3484,6 +3545,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedPatientTransactionsRoute: AuthenticatedPatientTransactionsRoute,
   AuthenticatedPatientsIdRoute: AuthenticatedPatientsIdRoute,
   AuthenticatedSettingsAccountRoute: AuthenticatedSettingsAccountRoute,
+  AuthenticatedSettingsAvailabilityRoute:
+    AuthenticatedSettingsAvailabilityRoute,
   AuthenticatedSettingsCalendarRoute: AuthenticatedSettingsCalendarRoute,
   AuthenticatedSettingsDataRoute: AuthenticatedSettingsDataRoute,
   AuthenticatedSettingsPrescriptionRoute:
@@ -3547,6 +3610,7 @@ const rootRouteChildren: RootRouteChildren = {
   FaqRoute: FaqRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
+  MedecinsRoute: MedecinsRoute,
   MfaChallengeRoute: MfaChallengeRoute,
   PressRoute: PressRoute,
   PricingRoute: PricingRoute,
@@ -3572,6 +3636,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShopSlugRoute: ShopSlugRoute,
   UIdRoute: UIdRouteWithChildren,
   VerifyPrescriptionTokenRoute: VerifyPrescriptionTokenRoute,
+  WTokenRoute: WTokenRoute,
   AideIndexRoute: AideIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
   ApiPublicHl7IngestRoute: ApiPublicHl7IngestRoute,

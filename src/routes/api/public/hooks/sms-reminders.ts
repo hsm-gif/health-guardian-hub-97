@@ -2,11 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getSmsProvider } from "@/lib/sms/provider";
 import { dispatchQueuedSms, sendSms, smsRemindersAllowed } from "@/lib/sms/send";
+import { sendPendingWaitlistOffers } from "@/lib/waitlist-offers";
 import { checkCronAuth } from "@/lib/cron-auth.server";
 
 // Cron-triggered (every 5 min): sends appointment reminders whose scheduled_at
 // <= now(), then the SMS queued by clinics (campaigns, lab result PINs). Goes
 // through the SmsProvider of SMS_PROVIDER: "log" (default) only records them.
+// Also sends the new waitlist offers (slot freed by a cancellation).
 export const Route = createFileRoute("/api/public/hooks/sms-reminders")({
   server: {
     handlers: {
@@ -104,9 +106,14 @@ export const Route = createFileRoute("/api/public/hooks/sms-reminders")({
         }
 
         const queued = await dispatchQueuedSms(supabaseAdmin, provider);
+        const siteUrl = (process.env.PUBLIC_SITE_URL ?? new URL(request.url).origin).replace(
+          /\/$/,
+          "",
+        );
+        const waitlistOffers = await sendPendingWaitlistOffers(supabaseAdmin, provider, siteUrl);
 
         return new Response(
-          JSON.stringify({ ok: true, processed: due?.length ?? 0, sent, queued }),
+          JSON.stringify({ ok: true, processed: due?.length ?? 0, sent, queued, waitlistOffers }),
           { headers: { "Content-Type": "application/json" } },
         );
       },
