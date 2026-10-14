@@ -25,6 +25,7 @@ import {
   setProviderSecret,
   deleteProviderSecret,
 } from "@/lib/payments.functions";
+import { useI18n } from "@/lib/i18n";
 
 type Field = { key: string; label: string; placeholder?: string; secret?: boolean };
 
@@ -43,6 +44,7 @@ export function ProviderConfigForm({
   webhookPath: string;
   helpUrl?: string;
 }) {
+  const { t } = useI18n();
   const { isPlatformAdmin, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   useEffect(() => {
@@ -74,7 +76,7 @@ export function ProviderConfigForm({
     onSuccess: () => {
       setValues({});
       qc.invalidateQueries({ queryKey: ["payment-providers"] });
-      toast.success("Identifiants enregistrés (chiffrés)");
+      toast.success(t("pcf_saved"));
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -89,12 +91,12 @@ export function ProviderConfigForm({
     mutationFn: (key_name: string) => delSecret({ data: { provider_code: code, key_name } }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["payment-providers"] });
-      toast.success("Identifiant supprimé");
+      toast.success(t("pcf_deleted"));
     },
   });
 
   if (authLoading || !isPlatformAdmin) return null;
-  if (isLoading || !provider) return <div>Chargement…</div>;
+  if (isLoading || !provider) return <div>{t("state_loading")}</div>;
 
   const webhookUrl = `${typeof window !== "undefined" ? window.location.origin : ""}${webhookPath}`;
 
@@ -113,32 +115,34 @@ export function ProviderConfigForm({
           </div>
         </div>
         <Badge variant={provider.enabled ? "default" : "secondary"}>
-          {provider.enabled ? "Actif" : "Inactif"}
+          {provider.enabled ? t("active") : t("inactive")}
         </Badge>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Paramètres généraux</CardTitle>
+          <CardTitle className="text-base">{t("pcf_general")}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">
           <div>
-            <Label>Mode</Label>
+            <Label>{t("pay_mode")}</Label>
             <Select
               value={provider.mode}
-              onValueChange={(v) => updateProv.mutate({ data: { code, mode: v as "test" | "live" } })}
+              onValueChange={(v) =>
+                updateProv.mutate({ data: { code, mode: v as "test" | "live" } })
+              }
             >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="test">Test (sandbox)</SelectItem>
-                <SelectItem value="live">Production</SelectItem>
+                <SelectItem value="test">{t("pcf_test_sandbox")}</SelectItem>
+                <SelectItem value="live">{t("pay_production")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div>
-            <Label>Devise</Label>
+            <Label>{t("currency")}</Label>
             <Input
               defaultValue={provider.currency}
               onBlur={(e) =>
@@ -153,14 +157,14 @@ export function ProviderConfigForm({
               disabled={provider.configured_keys.length === 0}
               onCheckedChange={(v) => updateProv.mutate({ data: { code, enabled: v } })}
             />
-            <Label className="mb-2">Activer ce moyen de paiement</Label>
+            <Label className="mb-2">{t("pcf_enable")}</Label>
           </div>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Identifiants marchand</CardTitle>
+          <CardTitle className="text-base">{t("pcf_merchant_ids")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {fields.map((f) => {
@@ -170,9 +174,7 @@ export function ProviderConfigForm({
                 <div>
                   <div className="flex items-center justify-between">
                     <Label className="text-xs">{f.label}</Label>
-                    {isSet && (
-                      <span className="text-xs text-success">✓ Configuré (masqué)</span>
-                    )}
+                    {isSet && <span className="text-xs text-success">{t("pcf_configured")}</span>}
                   </div>
                   <Input
                     type={f.secret ? "password" : "text"}
@@ -196,7 +198,7 @@ export function ProviderConfigForm({
           })}
           <div className="flex justify-end pt-2">
             <Button onClick={() => saveAll.mutate()} disabled={saveAll.isPending}>
-              <Save className="mr-2 h-4 w-4" /> Enregistrer
+              <Save className="me-2 h-4 w-4" /> {t("save")}
             </Button>
           </div>
         </CardContent>
@@ -204,14 +206,15 @@ export function ProviderConfigForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">URL de callback à fournir au fournisseur</CardTitle>
+          <CardTitle className="text-base">{t("pcf_callback")}</CardTitle>
         </CardHeader>
         <CardContent>
           <Alert>
-            <AlertTitle>Webhook</AlertTitle>
+            <AlertTitle>{t("pcf_webhook")}</AlertTitle>
             <AlertDescription className="mt-2 space-y-2">
               <p className="text-xs">
-                Copiez cette URL dans le dashboard {title} pour recevoir les notifications de paiement.
+                Copiez cette URL dans le dashboard {title} pour recevoir les notifications de
+                paiement.
               </p>
               <div className="flex items-center gap-2">
                 <code className="flex-1 rounded bg-muted px-2 py-1 text-xs break-all">
@@ -222,7 +225,7 @@ export function ProviderConfigForm({
                   variant="ghost"
                   onClick={() => {
                     navigator.clipboard.writeText(webhookUrl);
-                    toast.success("URL copiée");
+                    toast.success(t("pcf_url_copied"));
                   }}
                 >
                   <Copy className="h-4 w-4" />
@@ -235,7 +238,7 @@ export function ProviderConfigForm({
                   rel="noopener"
                   className="text-xs text-primary underline"
                 >
-                  Documentation officielle →
+                  {t("pcf_docs")}
                 </a>
               )}
             </AlertDescription>

@@ -9,12 +9,11 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
-import {
-  listPaymentProviders,
-  updatePaymentProvider,
-} from "@/lib/payments.functions";
+import { listPaymentProviders, updatePaymentProvider } from "@/lib/payments.functions";
+import { useI18n } from "@/lib/i18n";
 
 export function PaymentsOverview() {
+  const { t } = useI18n();
   const { isPlatformAdmin, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   useEffect(() => {
@@ -36,12 +35,12 @@ export function PaymentsOverview() {
     mutationFn: update,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["payment-providers"] });
-      toast.success("Mise à jour");
+      toast.success(t("so_updated"));
     },
     onError: (e: Error) => toast.error(e.message),
   });
 
-  if (isLoading) return <div>Chargement…</div>;
+  if (isLoading) return <div>{t("state_loading")}</div>;
 
   const providers = data?.providers ?? [];
 
@@ -53,15 +52,13 @@ export function PaymentsOverview() {
             <CreditCard className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold">Paiements</h1>
-            <p className="text-sm text-muted-foreground">
-              Configurer les passerelles SATIM-CIB, Edahabia et Stripe.
-            </p>
+            <h1 className="text-2xl font-bold">{t("nav_payments")}</h1>
+            <p className="text-sm text-muted-foreground">{t("pay_desc")}</p>
           </div>
         </div>
         <Button asChild variant="outline">
           <Link to="/admin/payments/transactions">
-            <ListChecks className="mr-2 h-4 w-4" /> Journal transactions
+            <ListChecks className="me-2 h-4 w-4" /> {t("pay_tx_log")}
           </Link>
         </Button>
       </div>
@@ -83,28 +80,30 @@ export function PaymentsOverview() {
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-base">{p.label}</CardTitle>
                   <Badge variant={p.enabled ? "default" : "secondary"}>
-                    {p.enabled ? "Actif" : "Inactif"}
+                    {p.enabled ? t("active") : t("inactive")}
                   </Badge>
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Mode</span>
-                  <Badge variant="outline">{p.mode === "live" ? "Production" : "Test"}</Badge>
+                  <span className="text-muted-foreground">{t("pay_mode")}</span>
+                  <Badge variant="outline">
+                    {p.mode === "live" ? t("pay_production") : t("pay_test")}
+                  </Badge>
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Devise</span>
+                  <span className="text-muted-foreground">{t("currency")}</span>
                   <span className="font-mono">{p.currency}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Identifiants</span>
+                  <span className="text-muted-foreground">{t("pay_credentials")}</span>
                   {configured ? (
                     <span className="inline-flex items-center gap-1 text-success">
                       <Check className="h-4 w-4" /> {p.configured_keys.length}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-warning">
-                      <X className="h-4 w-4" /> Non saisis
+                      <X className="h-4 w-4" /> {t("pay_not_entered")}
                     </span>
                   )}
                 </div>
@@ -113,15 +112,13 @@ export function PaymentsOverview() {
                     <Switch
                       checked={p.enabled}
                       disabled={!configured || mut.isPending}
-                      onCheckedChange={(v) =>
-                        mut.mutate({ data: { code: p.code, enabled: v } })
-                      }
+                      onCheckedChange={(v) => mut.mutate({ data: { code: p.code, enabled: v } })}
                     />
-                    <span className="text-xs text-muted-foreground">Activer</span>
+                    <span className="text-xs text-muted-foreground">{t("pay_enable")}</span>
                   </div>
                   <Button asChild size="sm">
                     <Link to={`/admin/payments/${slug}` as "/admin/payments/satim"}>
-                      Configurer <ChevronRight className="ml-1 h-4 w-4" />
+                      Configurer <ChevronRight className="ms-1 h-4 w-4" />
                     </Link>
                   </Button>
                 </div>
@@ -133,13 +130,13 @@ export function PaymentsOverview() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Comment ça marche</CardTitle>
+          <CardTitle className="text-base">{t("pay_how")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
-          <p>1. Ouvrez un compte marchand auprès de SATIM, Algérie Poste ou Stripe.</p>
-          <p>2. Copiez les identifiants (merchant ID, clé secrète, webhook secret) dans la page de configuration du provider.</p>
-          <p>3. Activez le provider — le checkout client utilisera immédiatement les vraies clés sans nouveau déploiement.</p>
-          <p>4. Les transactions et webhooks reçus apparaîtront dans le journal.</p>
+          <p>{t("pay_step1")}</p>
+          <p>{t("pay_step2")}</p>
+          <p>{t("pay_step3")}</p>
+          <p>{t("pay_step4")}</p>
         </CardContent>
       </Card>
     </div>

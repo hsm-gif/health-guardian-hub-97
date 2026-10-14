@@ -9,9 +9,16 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { MessageSquareText, ShieldCheck, Loader2 } from "lucide-react";
+import { useI18n, fmt } from "@/lib/i18n";
+import { statusLabel } from "@/lib/status-labels";
+import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/sms")({
   component: AdminSmsPage,
@@ -33,6 +40,7 @@ type Row = {
 };
 
 function AdminSmsPage() {
+  const { t } = useI18n();
   const { isPlatformAdmin, loading: authLoading, user } = useAuth();
   const navigate = useNavigate();
   const [rows, setRows] = useState<Row[]>([]);
@@ -42,7 +50,9 @@ function AdminSmsPage() {
     if (!authLoading && !isPlatformAdmin) navigate({ to: "/dashboard" });
   }, [authLoading, isPlatformAdmin, navigate]);
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+  }, []);
 
   async function load() {
     setLoading(true);
@@ -55,7 +65,9 @@ function AdminSmsPage() {
     if (ids.length) {
       const { data: cs } = await supabase.from("clinics").select("id,name,slug").in("id", ids);
       const map = new Map((cs ?? []).map((c: any) => [c.id, c]));
-      list.forEach((r) => { r.clinic = map.get(r.clinic_id) || null; });
+      list.forEach((r) => {
+        r.clinic = map.get(r.clinic_id) || null;
+      });
     }
     setRows(list);
     setLoading(false);
@@ -72,31 +84,44 @@ function AdminSmsPage() {
       })
       .eq("id", row.id);
     if (error) return toast.error(error.message);
-    toast.success("Mis à jour");
+    toast.success(t("asms_updated"));
     load();
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <div className="rounded-xl bg-primary/10 p-2 text-primary"><MessageSquareText className="h-6 w-6" /></div>
+        <div className="rounded-xl bg-primary/10 p-2 text-primary">
+          <MessageSquareText className="h-6 w-6" />
+        </div>
         <div>
-          <h1 className="text-2xl font-bold">Activations SMS</h1>
-          <p className="text-sm text-muted-foreground">Approuvez ou refusez les demandes des cliniques.</p>
+          <h1 className="text-2xl font-bold">{t("asms_title")}</h1>
+          <p className="text-sm text-muted-foreground">{t("asms_desc")}</p>
         </div>
       </div>
 
-      {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : (
+      {loading ? (
+        <Loader2 className="h-5 w-5 animate-spin" />
+      ) : (
         <div className="grid gap-3">
-          {rows.length === 0 && <p className="text-sm text-muted-foreground">Aucune demande.</p>}
-          {rows.map((r) => <SmsRow key={r.id} row={r} onDecide={decide} />)}
+          {rows.length === 0 && <p className="text-sm text-muted-foreground">{t("vr_none")}</p>}
+          {rows.map((r) => (
+            <SmsRow key={r.id} row={r} onDecide={decide} />
+          ))}
         </div>
       )}
     </div>
   );
 }
 
-function SmsRow({ row, onDecide }: { row: Row; onDecide: (r: Row, s: Row["status"], p?: Partial<Row>) => void }) {
+function SmsRow({
+  row,
+  onDecide,
+}: {
+  row: Row;
+  onDecide: (r: Row, s: Row["status"], p?: Partial<Row>) => void;
+}) {
+  const { t, lang } = useI18n();
   const [quota, setQuota] = useState(row.monthly_quota || 200);
   const [unitCost, setUnitCost] = useState(row.unit_cost || 8);
   const [billing, setBilling] = useState(row.billing_mode);
@@ -107,30 +132,75 @@ function SmsRow({ row, onDecide }: { row: Row; onDecide: (r: Row, s: Row["status
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="font-semibold">{row.clinic?.name || row.clinic_id}</p>
-            <p className="text-xs text-muted-foreground">Demandé le {new Date(row.requested_at).toLocaleString("fr-FR")} • Expéditeur: <strong>{row.sender_name || "—"}</strong></p>
-            <p className="text-xs text-muted-foreground">Utilisé : {row.used_this_month}/{row.monthly_quota} ce mois</p>
+            <p className="text-xs text-muted-foreground">
+              {fmt(t("asms_requested"), { date: formatDateTime(row.requested_at, lang) })} •{" "}
+              {t("asms_sender")} <strong>{row.sender_name || "—"}</strong>
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {fmt(t("asms_used"), { used: row.used_this_month, quota: row.monthly_quota })}
+            </p>
           </div>
-          <Badge variant={row.status === "active" ? "default" : row.status === "pending" ? "outline" : "destructive"}>{row.status}</Badge>
+          <Badge
+            variant={
+              row.status === "active"
+                ? "default"
+                : row.status === "pending"
+                  ? "outline"
+                  : "destructive"
+            }
+          >
+            {statusLabel(t, row.status)}
+          </Badge>
         </div>
         <div className="grid gap-2 sm:grid-cols-3">
-          <div><Label className="text-xs">Quota mensuel</Label><Input type="number" value={quota} onChange={(e) => setQuota(Number(e.target.value))} /></div>
-          <div><Label className="text-xs">Prix unitaire</Label><Input type="number" value={unitCost} onChange={(e) => setUnitCost(Number(e.target.value))} /></div>
-          <div><Label className="text-xs">Facturation</Label>
+          <div>
+            <Label className="text-xs">{t("asms_quota")}</Label>
+            <Input type="number" value={quota} onChange={(e) => setQuota(Number(e.target.value))} />
+          </div>
+          <div>
+            <Label className="text-xs">{t("unit_price")}</Label>
+            <Input
+              type="number"
+              value={unitCost}
+              onChange={(e) => setUnitCost(Number(e.target.value))}
+            />
+          </div>
+          <div>
+            <Label className="text-xs">{t("asms_billing")}</Label>
             <Select value={billing} onValueChange={(v) => setBilling(v as Row["billing_mode"])}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
-                <SelectItem value="per_message">Au message</SelectItem>
-                <SelectItem value="subscription">Abonnement</SelectItem>
+                <SelectItem value="per_message">{t("sms_per_message")}</SelectItem>
+                <SelectItem value="subscription">{t("sms_subscription")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" onClick={() => onDecide(row, "active", { monthly_quota: quota, unit_cost: unitCost, billing_mode: billing })}>
-            <ShieldCheck className="h-4 w-4" /> Approuver
+          <Button
+            size="sm"
+            onClick={() =>
+              onDecide(row, "active", {
+                monthly_quota: quota,
+                unit_cost: unitCost,
+                billing_mode: billing,
+              })
+            }
+          >
+            <ShieldCheck className="h-4 w-4" /> {t("approve")}
           </Button>
-          {row.status !== "suspended" && <Button size="sm" variant="outline" onClick={() => onDecide(row, "suspended")}>Suspendre</Button>}
-          {row.status !== "rejected" && <Button size="sm" variant="destructive" onClick={() => onDecide(row, "rejected")}>Refuser</Button>}
+          {row.status !== "suspended" && (
+            <Button size="sm" variant="outline" onClick={() => onDecide(row, "suspended")}>
+              {t("dr_suspend")}
+            </Button>
+          )}
+          {row.status !== "rejected" && (
+            <Button size="sm" variant="destructive" onClick={() => onDecide(row, "rejected")}>
+              {t("reject")}
+            </Button>
+          )}
         </div>
       </CardContent>
     </Card>
