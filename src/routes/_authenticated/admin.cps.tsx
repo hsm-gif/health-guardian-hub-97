@@ -8,12 +8,15 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, IdCard } from "lucide-react";
 import { listPendingCpsCards, verifyCpsCard } from "@/lib/cps.functions";
+import { useI18n, fmt } from "@/lib/i18n";
+import { statusLabel } from "@/lib/status-labels";
 
 export const Route = createFileRoute("/_authenticated/admin/cps")({
   component: AdminCpsPage,
 });
 
 function AdminCpsPage() {
+  const { t } = useI18n();
   const fetchList = useServerFn(listPendingCpsCards);
   const verify = useServerFn(verifyCpsCard);
   const [loading, setLoading] = useState(true);
@@ -40,7 +43,7 @@ function AdminCpsPage() {
     setBusy(id);
     try {
       await verify({ data: { id, status, notes: notes[id] } });
-      toast.success("Mis à jour");
+      toast.success(t("cps_updated"));
       await load();
     } catch (e: any) {
       toast.error(e.message);
@@ -53,26 +56,26 @@ function AdminCpsPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold flex items-center gap-2">
           <IdCard className="h-7 w-7 text-primary" />
-          Vérification des cartes CPS
+          {t("cps_title")}
         </h1>
         <Button asChild variant="outline">
-          <Link to="/admin">Retour admin</Link>
+          <Link to="/admin">{t("adm_back")}</Link>
         </Button>
       </div>
 
       {loading ? (
         <div className="flex items-center gap-2 text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+          <Loader2 className="h-4 w-4 animate-spin" /> {t("loading")}
         </div>
       ) : rows.length === 0 ? (
-        <p className="text-muted-foreground">Aucune carte enregistrée.</p>
+        <p className="text-muted-foreground">{t("cps_none")}</p>
       ) : (
         <div className="space-y-3">
           {rows.map((r) => (
             <Card key={r.id}>
               <CardHeader>
                 <CardTitle className="flex items-center justify-between text-base">
-                  <span>RPPS {r.rpps}</span>
+                  <span>{fmt(t("cps_rpps"), { rpps: r.rpps })}</span>
                   <Badge
                     variant={
                       r.status === "verified"
@@ -82,21 +85,32 @@ function AdminCpsPage() {
                           : "secondary"
                     }
                   >
-                    {r.status}
+                    {statusLabel(t, r.status)}
                   </Badge>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-sm">
                 <div className="grid grid-cols-2 gap-2">
-                  <div><span className="text-muted-foreground">Série :</span> {r.cps_serial}</div>
-                  <div><span className="text-muted-foreground">Émetteur :</span> {r.issuer ?? "—"}</div>
-                  <div><span className="text-muted-foreground">Valide du :</span> {r.valid_from ?? "—"}</div>
-                  <div><span className="text-muted-foreground">au :</span> {r.valid_to ?? "—"}</div>
+                  <div>
+                    <span className="text-muted-foreground">{t("cps_serial")}</span> {r.cps_serial}
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">{t("cps_issuer")}</span>{" "}
+                    {r.issuer ?? "—"}
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">{t("cps_valid_from")}</span>{" "}
+                    {r.valid_from ?? "—"}
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">{t("cps_valid_to")}</span>{" "}
+                    {r.valid_to ?? "—"}
+                  </div>
                 </div>
                 {r.certificate_pem && (
                   <details>
                     <summary className="cursor-pointer text-xs text-muted-foreground">
-                      Certificat X.509
+                      {t("cps_certificate")}
                     </summary>
                     <pre className="mt-2 text-xs font-mono bg-muted p-2 rounded overflow-x-auto max-h-40">
                       {r.certificate_pem}
@@ -104,18 +118,14 @@ function AdminCpsPage() {
                   </details>
                 )}
                 <Textarea
-                  placeholder="Notes de vérification (optionnel)"
+                  placeholder={t("cps_notes_ph")}
                   value={notes[r.id] ?? r.verification_notes ?? ""}
                   onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })}
                   rows={2}
                 />
                 <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    onClick={() => act(r.id, "verified")}
-                    disabled={busy === r.id}
-                  >
-                    Valider
+                  <Button size="sm" onClick={() => act(r.id, "verified")} disabled={busy === r.id}>
+                    {t("cps_validate")}
                   </Button>
                   <Button
                     size="sm"
@@ -123,7 +133,7 @@ function AdminCpsPage() {
                     onClick={() => act(r.id, "rejected")}
                     disabled={busy === r.id}
                   >
-                    Rejeter
+                    {t("common_reject")}
                   </Button>
                   {r.status === "verified" && (
                     <Button
@@ -132,7 +142,7 @@ function AdminCpsPage() {
                       onClick={() => act(r.id, "revoked")}
                       disabled={busy === r.id}
                     >
-                      Révoquer
+                      {t("common_revoke")}
                     </Button>
                   )}
                 </div>

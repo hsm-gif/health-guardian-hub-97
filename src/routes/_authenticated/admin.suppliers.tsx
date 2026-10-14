@@ -116,7 +116,7 @@ function AdminSuppliers() {
       toast.error(error.message);
       return;
     }
-    toast.success("OK");
+    toast.success(t("sup_saved"));
     setSupOpen(false);
     setSupForm({
       name: "",
@@ -147,7 +147,7 @@ function AdminSuppliers() {
       toast.error(error.message);
       return;
     }
-    toast.success("OK");
+    toast.success(t("sup_saved"));
     setProdOpen(false);
     setProdForm({
       name: "",
@@ -169,13 +169,13 @@ function AdminSuppliers() {
     load();
   };
   const removeSup = async (id: string) => {
-    if (!confirm("?")) return;
+    if (!confirm(t("sup_confirm_delete_supplier"))) return;
     await supabase.from("suppliers").delete().eq("id", id);
     if (selected === id) setSelected(null);
     load();
   };
   const removeProd = async (id: string) => {
-    if (!confirm("?")) return;
+    if (!confirm(t("sup_confirm_delete_product"))) return;
     await supabase.from("supplier_products").delete().eq("id", id);
     load();
   };
@@ -204,9 +204,7 @@ function AdminSuppliers() {
             {loading ? (
               <Loader2 className="mx-auto h-6 w-6 animate-spin" />
             ) : suppliers.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                {t("no_suppliers")}
-              </p>
+              <p className="py-8 text-center text-sm text-muted-foreground">{t("no_suppliers")}</p>
             ) : (
               <Table>
                 <TableHeader>
@@ -222,9 +220,7 @@ function AdminSuppliers() {
                   {suppliers.map((s) => (
                     <TableRow
                       key={s.id}
-                      className={
-                        selected === s.id ? "cursor-pointer bg-accent" : "cursor-pointer"
-                      }
+                      className={selected === s.id ? "cursor-pointer bg-accent" : "cursor-pointer"}
                       onClick={() => setSelected(s.id)}
                     >
                       <TableCell className="font-medium">{s.name}</TableCell>
@@ -233,17 +229,10 @@ function AdminSuppliers() {
                         {s.phone || s.email || s.contact_name}
                       </TableCell>
                       <TableCell onClick={(e) => e.stopPropagation()}>
-                        <Switch
-                          checked={s.active}
-                          onCheckedChange={(v) => toggleSup(s.id, v)}
-                        />
+                        <Switch checked={s.active} onCheckedChange={(v) => toggleSup(s.id, v)} />
                       </TableCell>
                       <TableCell onClick={(e) => e.stopPropagation()}>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => removeSup(s.id)}
-                        >
+                        <Button size="sm" variant="ghost" onClick={() => removeSup(s.id)}>
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </TableCell>
@@ -260,23 +249,15 @@ function AdminSuppliers() {
             <CardTitle className="flex items-center gap-2 text-base">
               <Package className="h-4 w-4" /> {t("products")} ({supProducts.length})
             </CardTitle>
-            <Button
-              size="sm"
-              disabled={!selected}
-              onClick={() => setProdOpen(true)}
-            >
+            <Button size="sm" disabled={!selected} onClick={() => setProdOpen(true)}>
               <Plus className="h-4 w-4" /> {t("add_product")}
             </Button>
           </CardHeader>
           <CardContent>
             {!selected ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                ← {t("supplier")}
-              </p>
+              <p className="py-8 text-center text-sm text-muted-foreground">← {t("supplier")}</p>
             ) : supProducts.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                {t("no_products")}
-              </p>
+              <p className="py-8 text-center text-sm text-muted-foreground">{t("no_products")}</p>
             ) : (
               <Table>
                 <TableHeader>
@@ -302,17 +283,10 @@ function AdminSuppliers() {
                       </TableCell>
                       <TableCell>{p.stock}</TableCell>
                       <TableCell>
-                        <Switch
-                          checked={p.active}
-                          onCheckedChange={(v) => toggleProd(p.id, v)}
-                        />
+                        <Switch checked={p.active} onCheckedChange={(v) => toggleProd(p.id, v)} />
                       </TableCell>
                       <TableCell>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => removeProd(p.id)}
-                        >
+                        <Button size="sm" variant="ghost" onClick={() => removeProd(p.id)}>
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </TableCell>
@@ -343,47 +317,37 @@ function AdminSuppliers() {
                 <Label>{t("category")}</Label>
                 <Input
                   value={supForm.category}
-                  onChange={(e) =>
-                    setSupForm({ ...supForm, category: e.target.value })
-                  }
-                  placeholder="réactifs / consommables / matériel"
+                  onChange={(e) => setSupForm({ ...supForm, category: e.target.value })}
+                  placeholder={t("sup_category_ph")}
                 />
               </div>
               <div>
                 <Label>{t("contact")}</Label>
                 <Input
                   value={supForm.contact_name}
-                  onChange={(e) =>
-                    setSupForm({ ...supForm, contact_name: e.target.value })
-                  }
+                  onChange={(e) => setSupForm({ ...supForm, contact_name: e.target.value })}
                 />
               </div>
               <div>
-                <Label>Email</Label>
+                <Label>{t("common_email")}</Label>
                 <Input
                   type="email"
                   value={supForm.email}
-                  onChange={(e) =>
-                    setSupForm({ ...supForm, email: e.target.value })
-                  }
+                  onChange={(e) => setSupForm({ ...supForm, email: e.target.value })}
                 />
               </div>
               <div>
                 <Label>{t("phone")}</Label>
                 <Input
                   value={supForm.phone}
-                  onChange={(e) =>
-                    setSupForm({ ...supForm, phone: e.target.value })
-                  }
+                  onChange={(e) => setSupForm({ ...supForm, phone: e.target.value })}
                 />
               </div>
               <div className="col-span-2">
                 <Label>{t("city")}</Label>
                 <Input
                   value={supForm.city}
-                  onChange={(e) =>
-                    setSupForm({ ...supForm, city: e.target.value })
-                  }
+                  onChange={(e) => setSupForm({ ...supForm, city: e.target.value })}
                 />
               </div>
             </div>
@@ -407,9 +371,7 @@ function AdminSuppliers() {
               <Label>{t("product")}</Label>
               <Input
                 value={prodForm.name}
-                onChange={(e) =>
-                  setProdForm({ ...prodForm, name: e.target.value })
-                }
+                onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })}
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -417,22 +379,18 @@ function AdminSuppliers() {
                 <Label>SKU</Label>
                 <Input
                   value={prodForm.sku}
-                  onChange={(e) =>
-                    setProdForm({ ...prodForm, sku: e.target.value })
-                  }
+                  onChange={(e) => setProdForm({ ...prodForm, sku: e.target.value })}
                 />
               </div>
               <div>
                 <Label>{t("category")}</Label>
                 <Input
                   value={prodForm.category}
-                  onChange={(e) =>
-                    setProdForm({ ...prodForm, category: e.target.value })
-                  }
+                  onChange={(e) => setProdForm({ ...prodForm, category: e.target.value })}
                 />
               </div>
               <div>
-                <Label>Unité</Label>
+                <Label>{t("sup_unit")}</Label>
                 <Select
                   value={prodForm.unit}
                   onValueChange={(v) => setProdForm({ ...prodForm, unit: v })}
@@ -441,9 +399,9 @@ function AdminSuppliers() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="unit">unit</SelectItem>
-                    <SelectItem value="box">box</SelectItem>
-                    <SelectItem value="pack">pack</SelectItem>
+                    <SelectItem value="unit">{t("sup_unit_unit")}</SelectItem>
+                    <SelectItem value="box">{t("sup_unit_box")}</SelectItem>
+                    <SelectItem value="pack">{t("sup_unit_pack")}</SelectItem>
                     <SelectItem value="kg">kg</SelectItem>
                     <SelectItem value="L">L</SelectItem>
                     <SelectItem value="ml">ml</SelectItem>
@@ -455,9 +413,7 @@ function AdminSuppliers() {
                 <Input
                   type="number"
                   value={prodForm.unit_price}
-                  onChange={(e) =>
-                    setProdForm({ ...prodForm, unit_price: e.target.value })
-                  }
+                  onChange={(e) => setProdForm({ ...prodForm, unit_price: e.target.value })}
                 />
               </div>
               <div className="col-span-2">
@@ -465,9 +421,7 @@ function AdminSuppliers() {
                 <Input
                   type="number"
                   value={prodForm.stock}
-                  onChange={(e) =>
-                    setProdForm({ ...prodForm, stock: e.target.value })
-                  }
+                  onChange={(e) => setProdForm({ ...prodForm, stock: e.target.value })}
                 />
               </div>
             </div>

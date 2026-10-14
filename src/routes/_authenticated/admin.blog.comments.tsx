@@ -16,12 +16,16 @@ import {
 } from "@/components/ui/select";
 import { MessagesSquare, Check, EyeOff } from "lucide-react";
 import { toast } from "sonner";
+import { useI18n, fmt } from "@/lib/i18n";
+import { statusLabel } from "@/lib/status-labels";
+import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/blog/comments")({
   component: BlogCommentsModeration,
 });
 
 function BlogCommentsModeration() {
+  const { t, lang } = useI18n();
   const { isPlatformAdmin, isDoctor, loading } = useAuth();
   const canModerate = isPlatformAdmin || isDoctor;
   const navigate = useNavigate();
@@ -44,7 +48,7 @@ function BlogCommentsModeration() {
     mutationFn: ({ id, next }: { id: string; next: "approved" | "hidden" }) =>
       moderateFn({ data: { id, status: next } }),
     onSuccess: () => {
-      toast.success("Commentaire mis à jour");
+      toast.success(t("cmt_updated"));
       qc.invalidateQueries({ queryKey: ["blog", "moderation"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -60,11 +64,9 @@ function BlogCommentsModeration() {
             <MessagesSquare className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold">Modération · commentaires</h1>
+            <h1 className="text-2xl font-bold">{t("cmt_title")}</h1>
             <p className="text-sm text-muted-foreground">
-              {isPlatformAdmin
-                ? "Tous les commentaires de la plateforme."
-                : "Commentaires sur vos articles."}
+              {isPlatformAdmin ? t("cmt_all") : t("cmt_mine")}
             </p>
           </div>
         </div>
@@ -73,19 +75,19 @@ function BlogCommentsModeration() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="pending">En attente</SelectItem>
-            <SelectItem value="approved">Approuvés</SelectItem>
-            <SelectItem value="hidden">Masqués</SelectItem>
+            <SelectItem value="pending">{t("cmt_filter_pending")}</SelectItem>
+            <SelectItem value="approved">{t("cmt_filter_approved")}</SelectItem>
+            <SelectItem value="hidden">{t("cmt_filter_hidden")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Chargement…</p>
+        <p className="text-sm text-muted-foreground">{t("loading")}</p>
       ) : comments.length === 0 ? (
         <Card>
           <CardContent className="p-8 text-center text-sm text-muted-foreground">
-            Aucun commentaire {status === "pending" ? "en attente" : status === "hidden" ? "masqué" : "approuvé"}.
+            {t(`cmt_none_${status}`)}
           </CardContent>
         </Card>
       ) : (
@@ -95,10 +97,10 @@ function BlogCommentsModeration() {
               <CardContent className="space-y-3 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-sm">
-                    <span className="font-medium">{c.author_name ?? "Utilisateur"}</span>
+                    <span className="font-medium">{c.author_name ?? t("common_user")}</span>
                     <span className="text-muted-foreground">·</span>
                     <span className="text-xs text-muted-foreground">
-                      {new Date(c.created_at).toLocaleString("fr-FR")}
+                      {formatDateTime(c.created_at, lang)}
                     </span>
                     <Badge
                       variant={
@@ -109,7 +111,7 @@ function BlogCommentsModeration() {
                             : "outline"
                       }
                     >
-                      {c.status}
+                      {c.status === "hidden" ? t("cmt_status_hidden") : statusLabel(t, c.status)}
                     </Badge>
                   </div>
                   {c.post_slug && (
@@ -118,7 +120,7 @@ function BlogCommentsModeration() {
                       params={{ slug: c.post_slug }}
                       className="text-xs text-primary hover:underline"
                     >
-                      sur « {c.post_title} »
+                      {fmt(t("cmt_on_post"), { title: c.post_title })}
                     </Link>
                   )}
                 </div>
@@ -130,7 +132,7 @@ function BlogCommentsModeration() {
                       onClick={() => mut.mutate({ id: c.id, next: "approved" })}
                       disabled={mut.isPending}
                     >
-                      <Check className="mr-1 h-3.5 w-3.5" /> Approuver
+                      <Check className="mr-1 h-3.5 w-3.5" /> {t("approve")}
                     </Button>
                   )}
                   {c.status !== "hidden" && (
@@ -140,7 +142,7 @@ function BlogCommentsModeration() {
                       onClick={() => mut.mutate({ id: c.id, next: "hidden" })}
                       disabled={mut.isPending}
                     >
-                      <EyeOff className="mr-1 h-3.5 w-3.5" /> Masquer
+                      <EyeOff className="mr-1 h-3.5 w-3.5" /> {t("common_hide")}
                     </Button>
                   )}
                 </div>

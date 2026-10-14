@@ -7,15 +7,24 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import { listPaymentTransactions } from "@/lib/payments.functions";
+import { useI18n } from "@/lib/i18n";
+import { statusLabel } from "@/lib/status-labels";
+import { formatCurrency, formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/payments/transactions")({
   component: TransactionsPage,
 });
 
 function TransactionsPage() {
+  const { t, lang } = useI18n();
   const list = useServerFn(listPaymentTransactions);
   const { data, isLoading } = useQuery({
     queryKey: ["payment-transactions"],
@@ -26,36 +35,46 @@ function TransactionsPage() {
     <div className="space-y-4">
       <div className="flex items-center gap-3">
         <Button asChild size="sm" variant="ghost">
-          <Link to="/admin/payments"><ArrowLeft className="h-4 w-4" /></Link>
+          <Link to="/admin/payments">
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
         </Button>
-        <h1 className="text-2xl font-bold">Journal des transactions</h1>
+        <h1 className="text-2xl font-bold">{t("tx_title")}</h1>
       </div>
       <Card>
-        <CardHeader><CardTitle className="text-base">200 dernières transactions</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle className="text-base">{t("tx_last_200")}</CardTitle>
+        </CardHeader>
         <CardContent>
           {isLoading ? (
-            <p>Chargement…</p>
+            <p>{t("loading")}</p>
           ) : (data?.transactions ?? []).length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aucune transaction pour le moment.</p>
+            <p className="text-sm text-muted-foreground">{t("tx_none")}</p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Provider</TableHead>
-                  <TableHead>Montant</TableHead>
-                  <TableHead>Statut</TableHead>
-                  <TableHead>Réf.</TableHead>
+                  <TableHead>{t("date")}</TableHead>
+                  <TableHead>{t("tx_provider")}</TableHead>
+                  <TableHead>{t("amount")}</TableHead>
+                  <TableHead>{t("tx_status")}</TableHead>
+                  <TableHead>{t("tx_ref")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {(data?.transactions ?? []).map((t) => (
-                  <TableRow key={t.id}>
-                    <TableCell className="text-xs">{new Date(t.created_at).toLocaleString()}</TableCell>
-                    <TableCell><Badge variant="outline">{t.provider_code}</Badge></TableCell>
-                    <TableCell className="font-mono">{(t.amount_cents / 100).toLocaleString()} {t.currency}</TableCell>
-                    <TableCell><Badge>{t.status}</Badge></TableCell>
-                    <TableCell className="text-xs font-mono">{t.provider_txn_id ?? "—"}</TableCell>
+                {(data?.transactions ?? []).map((tx) => (
+                  <TableRow key={tx.id}>
+                    <TableCell className="text-xs">{formatDateTime(tx.created_at, lang)}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{tx.provider_code}</Badge>
+                    </TableCell>
+                    <TableCell className="font-mono">
+                      {formatCurrency(tx.amount_cents / 100, tx.currency, lang)}
+                    </TableCell>
+                    <TableCell>
+                      <Badge>{statusLabel(t, tx.status)}</Badge>
+                    </TableCell>
+                    <TableCell className="text-xs font-mono">{tx.provider_txn_id ?? "—"}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
