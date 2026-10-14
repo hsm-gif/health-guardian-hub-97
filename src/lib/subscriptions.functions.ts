@@ -2,7 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { openChargilyCheckout } from "@/lib/payments.functions";
+import { getProviderSecret } from "@/lib/payments.functions";
+import { openChargilyCheckout } from "@/lib/chargily-checkout.server";
 
 // ---------- Read ----------
 export const getMyPlan = createServerFn({ method: "GET" })
@@ -166,6 +167,7 @@ export const startPlanCardPayment = createServerFn({ method: "POST" })
     if (txnErr) throw new Error(txnErr.message);
 
     return openChargilyCheckout({
+      secretKey: await getProviderSecret("chargily", "secret_key"),
       txnId: txn.id,
       amountCents: plan.price_cents,
       currency: plan.currency,
