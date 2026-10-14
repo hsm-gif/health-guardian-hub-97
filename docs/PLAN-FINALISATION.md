@@ -4,7 +4,7 @@
 > Périmètre : le travail de **code** réalisable sans partenaire externe, découpé en étapes. Les démarches externes (contrats, juriste, certificats, données officielles) sont en annexe et relèvent du porteur du projet.
 > Chaque étape se termine par un commit poussé, et la ligne « Avancement » ci-dessous est mise à jour.
 
-**Avancement** : É1 ✅ · É2 ✅ (14 oct. 2026) · **É3 🟡 en cours** : espaces patient, médecin, clinique, labo, boutique, social et pages publiques traduits, ainsi que la majorité de l'administration. Reste une quinzaine de pages d'administration (RAG, CPS, commentaires, clés API, étiquettes, webhooks, paiements, SSO, modération, KPI, fournisseurs) et les traductions anglaises manquantes.
+**Avancement** : É1 ✅ · É2 ✅ · É3 ✅ (14 oct. 2026) : toutes les pages passent par `useI18n`, en arabe, français et anglais, y compris les clés de base qui n'existaient qu'en français · étape suivante : **É4 — Phase 2, partie codable**.
 
 ## 1. État d'avancement au 14 octobre 2026
 
