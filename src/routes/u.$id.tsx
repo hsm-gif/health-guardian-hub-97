@@ -63,7 +63,7 @@ type ProfileRow = {
 
 function PublicProfilePage() {
   const { id } = Route.useParams();
-  const { lang } = useI18n();
+  const { t, lang } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
   const ar = lang === "ar";
@@ -116,7 +116,7 @@ function PublicProfilePage() {
   useEffect(() => {
     const p = profileQuery.data;
     if (!p) return;
-    const name = p.full_name || (ar ? "عضو" : "Member");
+    const name = p.full_name || (t("cm_member"));
     const sub = p.specialty || (p.specialties?.[0] ?? "");
     document.title = `${name}${sub ? " — " + sub : ""} | MediLink`;
     setMeta("description", p.bio ?? `${name} on MediLink`);
@@ -187,7 +187,7 @@ function PublicProfilePage() {
       } catch { /* fallthrough */ }
     }
     await navigator.clipboard.writeText(profileUrl);
-    toast.success(ar ? "تم نسخ الرابط" : "Link copied");
+    toast.success(t("link_copied"));
   };
 
   const downloadVCard = () => {
@@ -229,7 +229,7 @@ function PublicProfilePage() {
   if (!p) {
     return (
       <p className="py-12 text-center text-muted-foreground">
-        {ar ? "الملف غير موجود" : "Profile not found"}
+        {t("pub_not_found")}
       </p>
     );
   }
@@ -256,7 +256,7 @@ function PublicProfilePage() {
       {user ? (
         <Link to="/social" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" />
-          {ar ? "رجوع" : "Back"}
+          {t("back")}
         </Link>
       ) : (
         <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold">
@@ -275,7 +275,7 @@ function PublicProfilePage() {
             </Avatar>
             <div className="flex-1">
               <h1 className="flex items-center gap-2 text-2xl font-bold">
-                {p.full_name || (ar ? "عضو" : "Member")}
+                {p.full_name || (t("cm_member"))}
                 <VerifiedBadge verified={p.verified_badge} size={20} />
               </h1>
               <div className="mt-1 flex flex-wrap gap-1">
@@ -290,7 +290,7 @@ function PublicProfilePage() {
                 {p.years_experience != null && (
                   <Badge variant="outline" className="text-xs">
                     <CalendarDays className="me-1 h-3 w-3" />
-                    {p.years_experience} {ar ? "سنة خبرة" : "yrs exp."}
+                    {p.years_experience} {t("pub_years_exp")}
                   </Badge>
                 )}
               </div>
@@ -320,32 +320,32 @@ function PublicProfilePage() {
           <div className="flex flex-wrap gap-2 pt-2">
             {isDoctor && user && (
               <Button asChild size="sm">
-                <Link to="/book/$doctorId" params={{ doctorId: p.id }}>{ar ? "حجز موعد" : "Book"}</Link>
+                <Link to="/book/$doctorId" params={{ doctorId: p.id }}>{t("pub_book")}</Link>
               </Button>
             )}
             {user && !isOwner && (
               <Button size="sm" variant="outline" onClick={downloadVCard}>
                 <UserPlus className="h-4 w-4" />
-                {ar ? "حفظ في جهات الاتصال" : "Save contact"}
+                {t("pub_save_contact")}
               </Button>
             )}
             {user && !isOwner && (
-              <MessageUserButton target="user" userId={p.id} variant="outline" label={ar ? "تواصل" : "Message"} />
+              <MessageUserButton target="user" userId={p.id} variant="outline" label={t("pub_message")} />
             )}
             <ShareProfileButton
               url={profileUrl}
               title={p.full_name || "MediLink"}
               description={p.bio ?? `${p.full_name ?? "Profil"} sur MediLink`}
-              label={ar ? "مشاركة" : "Partager"}
+              label={t("share_label")}
             />
             <Button size="sm" variant="outline" onClick={openQr}>
-              <QrCode className="h-4 w-4" />{ar ? "رمز QR" : "QR code"}
+              <QrCode className="h-4 w-4" />{t("rx_qr_alt")}
             </Button>
             <Button size="sm" variant="ghost" onClick={async () => {
               await navigator.clipboard.writeText(profileUrl);
-              toast.success(ar ? "تم نسخ الرابط" : "Link copied");
+              toast.success(t("link_copied"));
             }}>
-              <Copy className="h-4 w-4" />{ar ? "نسخ الرابط" : "Copy link"}
+              <Copy className="h-4 w-4" />{t("tc_copy_link")}
             </Button>
           </div>
         </CardContent>
@@ -356,19 +356,17 @@ function PublicProfilePage() {
         <Card className="border-primary/40 bg-primary/5">
           <CardContent className="flex flex-col items-start gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-sm">
-              <p className="font-semibold">{ar ? "للتواصل وحفظ جهات الاتصال" : "Sign up to contact & save"}</p>
+              <p className="font-semibold">{t("pub_signup_to_contact")}</p>
               <p className="text-muted-foreground">
-                {ar
-                  ? "أنشئ حسابك مجاناً للوصول إلى أرقام الأطباء وحجز المواعيد وإضافة الملف إلى جهات اتصالك."
-                  : "Create a free account to contact medical professionals, book appointments and save profiles to your contacts."}
+                {t("pub_signup_desc")}
               </p>
             </div>
             <div className="flex gap-2">
               <Button size="sm" onClick={() => navigate({ to: "/signup" })}>
-                {ar ? "إنشاء حساب" : "Sign up"}
+                {t("sign_up")}
               </Button>
               <Button size="sm" variant="outline" onClick={() => navigate({ to: "/login" })}>
-                {ar ? "تسجيل الدخول" : "Log in"}
+                {t("sign_in")}
               </Button>
             </div>
           </CardContent>
@@ -378,24 +376,24 @@ function PublicProfilePage() {
       {/* Doctor sections */}
       {isDoctor && (
         <>
-          <ListSection icon={Stethoscope} title={ar ? "التخصصات والأمراض المعالجة" : "Specialties & conditions treated"} items={p.specialties} emptyText={ar ? "لم تتم الإضافة بعد" : "Not specified"} />
-          <ListSection icon={Wrench} title={ar ? "الأجهزة والمعدات" : "Equipment & devices"} items={p.equipment} emptyText={ar ? "لم تتم الإضافة بعد" : "Not specified"} />
-          <ListSection icon={Award} title={ar ? "الشهادات والاعتمادات" : "Certifications"} items={p.certifications} emptyText={ar ? "لم تتم الإضافة بعد" : "Not specified"} />
-          <ListSection icon={Stethoscope} title={ar ? "الخدمات المقدمة" : "Services offered"} items={p.services} emptyText="—" />
+          <ListSection icon={Stethoscope} title={t("prof_specialties_treated")} items={p.specialties} emptyText={t("pub_not_specified")} />
+          <ListSection icon={Wrench} title={t("prof_equipment")} items={p.equipment} emptyText={t("pub_not_specified")} />
+          <ListSection icon={Award} title={t("prof_certifications_accreditations")} items={p.certifications} emptyText={t("pub_not_specified")} />
+          <ListSection icon={Stethoscope} title={t("prof_services_offered")} items={p.services} emptyText="—" />
         </>
       )}
       {isPatient && !isDoctor && (
-        <ListSection icon={Stethoscope} title={ar ? "الحالات الصحية المتابعة" : "Conditions monitored"} items={p.specialties} emptyText="—" />
+        <ListSection icon={Stethoscope} title={t("prof_conditions_monitored")} items={p.specialties} emptyText="—" />
       )}
       {(isLab || roles.includes("supplier")) && (
         <>
-          <ListSection icon={Package} title={ar ? "المنتجات والمواد" : "Products & supplies"} items={p.products} emptyText="—" />
-          <ListSection icon={Stethoscope} title={ar ? "تخصصات البيع" : "Sales specialties"} items={p.specialties} emptyText="—" />
-          <ListSection icon={Award} title={ar ? "الشهادات والاعتمادات" : "Certifications"} items={p.certifications} emptyText="—" />
+          <ListSection icon={Package} title={t("prof_products_supplies")} items={p.products} emptyText="—" />
+          <ListSection icon={Stethoscope} title={t("prof_sales_specialties")} items={p.specialties} emptyText="—" />
+          <ListSection icon={Award} title={t("prof_certifications_accreditations")} items={p.certifications} emptyText="—" />
         </>
       )}
       {(p.languages?.length ?? 0) > 0 && (
-        <ListSection icon={Languages} title={ar ? "اللغات" : "Languages"} items={p.languages} emptyText="—" />
+        <ListSection icon={Languages} title={t("prof_languages")} items={p.languages} emptyText="—" />
       )}
 
       <UserPosts userId={id} ar={ar} />
@@ -405,7 +403,7 @@ function PublicProfilePage() {
       <Dialog open={qrOpen} onOpenChange={setQrOpen}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>{ar ? "رمز QR للملف" : "Profile QR code"}</DialogTitle>
+            <DialogTitle>{t("prof_qr_title")}</DialogTitle>
           </DialogHeader>
           {qrDataUrl && (
             <div className="space-y-3">
@@ -421,7 +419,7 @@ function PublicProfilePage() {
                   a.click();
                 }}
               >
-                <Download className="h-4 w-4" />{ar ? "تحميل الصورة" : "Download PNG"}
+                <Download className="h-4 w-4" />{t("prof_download_png")}
               </Button>
             </div>
           )}

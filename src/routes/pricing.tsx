@@ -126,7 +126,7 @@ function PricingPage() {
                 price={
                   p.price_cents === 0
                     ? t("pricing_free")
-                    : `${fmtNumber(p.price_cents / 100, lang)} ${p.currency === "DZD" ? (ar ? "د.ج" : "DA") : p.currency}`
+                    : `${fmtNumber(p.price_cents / 100, lang)} ${p.currency === "DZD" ? (t("pricing_currency")) : p.currency}`
                 }
                 suffix={p.price_cents === 0 ? undefined : t("pricing_per_month")}
                 desc={(ar ? p.description_ar : p.description) ?? ""}

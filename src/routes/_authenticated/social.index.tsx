@@ -31,7 +31,7 @@ import { SponsorPostDialog } from "@/components/ads/SponsorPostDialog";
 import React from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, fmt } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -80,11 +80,11 @@ type Reaction = {
 };
 
 const REACTIONS = [
-  { key: "pulse", icon: Activity, color: "text-destructive", label: "Pulse" },
-  { key: "refer", icon: ClipboardList, color: "text-info", label: "Refer" },
-  { key: "opinion", icon: Stethoscope, color: "text-teal-500", label: "2nd Opinion" },
-  { key: "sick", icon: Thermometer, color: "text-warning-ink", label: "Sick" },
-  { key: "treated", icon: CheckCircle2, color: "text-success", label: "Treated" },
+  { key: "pulse", icon: Activity, color: "text-destructive", label: "feed_react_pulse" },
+  { key: "refer", icon: ClipboardList, color: "text-info", label: "feed_react_refer" },
+  { key: "opinion", icon: Stethoscope, color: "text-teal-500", label: "feed_react_opinion" },
+  { key: "sick", icon: Thermometer, color: "text-warning-ink", label: "feed_react_sick" },
+  { key: "treated", icon: CheckCircle2, color: "text-success", label: "feed_react_treated" },
 ] as const;
 
 async function uploadImage(userId: string, file: File): Promise<string> {
@@ -100,7 +100,7 @@ async function uploadImage(userId: string, file: File): Promise<string> {
 }
 
 function SocialFeedPage() {
-  const { lang } = useI18n();
+  const { t, lang } = useI18n();
   const { user, roles } = useAuth();
   const qc = useQueryClient();
   const isDoctor = roles.includes("doctor") || roles.includes("clinic_admin");
@@ -206,11 +206,11 @@ function SocialFeedPage() {
       return;
     }
     if (!file.type.startsWith("image/")) {
-      toast.error(lang === "ar" ? "يجب أن تكون صورة" : "Must be an image");
+      toast.error(t("prof_must_be_image"));
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      toast.error(lang === "ar" ? "الحد الأقصى 5 ميجا" : "Max size 5MB");
+      toast.error(t("feed_max_5mb"));
       return;
     }
     setImageFile(file);
@@ -241,7 +241,7 @@ function SocialFeedPage() {
       setImagePreview(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
       qc.invalidateQueries({ queryKey: ["social_posts"] });
-      toast.success(lang === "ar" ? "تم النشر" : "Posted");
+      toast.success(t("feed_posted"));
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -287,7 +287,7 @@ function SocialFeedPage() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["social_posts"] });
-      toast.success(lang === "ar" ? "تم وضع علامة شُفي" : "Marked as treated");
+      toast.success(t("feed_marked_treated"));
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -333,13 +333,13 @@ function SocialFeedPage() {
 
       <div className="flex flex-wrap justify-end gap-2">
         <Button asChild variant="outline" size="sm">
-          <Link to="/reels"><Activity className="h-4 w-4" /> {lang === "ar" ? "الفيديوهات" : "Reels"}</Link>
+          <Link to="/reels"><Activity className="h-4 w-4" /> {t("feed_reels")}</Link>
         </Button>
         <Button asChild variant="outline" size="sm">
-          <Link to="/live"><Sparkles className="h-4 w-4 text-destructive" /> {lang === "ar" ? "البث المباشر" : "Live"}</Link>
+          <Link to="/live"><Sparkles className="h-4 w-4 text-destructive" /> {t("feed_live")}</Link>
         </Button>
         <Button asChild variant="outline" size="sm">
-          <Link to="/social/groups"><Users className="h-4 w-4" /> {lang === "ar" ? "المجموعات" : "Groupes"}</Link>
+          <Link to="/social/groups"><Users className="h-4 w-4" /> {t("grp_groups")}</Link>
         </Button>
       </div>
 
@@ -349,9 +349,7 @@ function SocialFeedPage() {
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder={
-              lang === "ar"
-                ? "ما الذي تشعر به اليوم؟ شارك حالتك أو نصيحتك الطبية..."
-                : "How are you feeling today? Share a case, tip, or question..."
+              t("feed_composer_placeholder")
             }
             maxLength={1000}
             rows={3}
@@ -390,7 +388,7 @@ function SocialFeedPage() {
               onClick={() => fileInputRef.current?.click()}
             >
               <ImagePlus className="h-4 w-4" />
-              {lang === "ar" ? "صورة" : "Image"}
+              {t("grp_image")}
             </Button>
 
             {canPoll && (
@@ -401,7 +399,7 @@ function SocialFeedPage() {
                 onClick={() => setPollOpen(true)}
               >
                 <BarChart3 className="h-4 w-4" />
-                Sondage
+                {t("feed_poll")}
               </Button>
             )}
 
@@ -411,10 +409,10 @@ function SocialFeedPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="public">
-                  <span className="flex items-center gap-2"><Globe2 className="h-3.5 w-3.5" /> Public</span>
+                  <span className="flex items-center gap-2"><Globe2 className="h-3.5 w-3.5" /> {t("grp_privacy_public")}</span>
                 </SelectItem>
                 <SelectItem value="doctors_only">
-                  <span className="flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5" /> Doctors only</span>
+                  <span className="flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5" /> {t("feed_doctors_only")}</span>
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -422,13 +420,13 @@ function SocialFeedPage() {
             <div className="flex items-center gap-2">
               <Switch id="anon" checked={anonymous} onCheckedChange={setAnonymous} />
               <Label htmlFor="anon" className="flex items-center gap-1 text-xs">
-                <EyeOff className="h-3.5 w-3.5" /> {lang === "ar" ? "مجهول" : "Anonymous"}
+                <EyeOff className="h-3.5 w-3.5" /> {t("feed_anonymous")}
               </Label>
             </div>
 
             <div className="flex items-center gap-1">
               <span className="text-xs text-muted-foreground">
-                {lang === "ar" ? "شدة المرض" : "Sick"}:
+                {t("feed_severity")}:
               </span>
               {[0, 1, 2, 3].map((s) => (
                 <button
@@ -465,7 +463,7 @@ function SocialFeedPage() {
               ) : (
                 <Send className="h-4 w-4" />
               )}
-              {lang === "ar" ? "نشر" : "Post"}
+              {t("grp_publish")}
             </Button>
           </div>
         </CardContent>
@@ -481,10 +479,8 @@ function SocialFeedPage() {
       {(postsQuery.data ?? []).map((post) => {
         const profile = profilesQuery.data?.[post.author_id];
         const displayName = post.is_anonymous
-          ? lang === "ar"
-            ? "مريض مجهول"
-            : "Anonymous patient"
-          : profile?.full_name || "Member";
+          ? t("feed_anonymous_patient")
+          : profile?.full_name || t("cm_member");
         const initials = displayName
           .split(" ")
           .map((s) => s[0])
@@ -515,7 +511,7 @@ function SocialFeedPage() {
                     )}
                     {post.audience === "doctors_only" && (
                       <Badge variant="outline" className="gap-1 text-xs">
-                        <ShieldCheck className="h-3 w-3" /> Doctors
+                        <ShieldCheck className="h-3 w-3" /> {t("feed_doctors")}
                       </Badge>
                     )}
                     {post.sick_severity > 0 && (
@@ -527,12 +523,12 @@ function SocialFeedPage() {
                           post.sick_severity === 3 && "bg-destructive",
                         )}
                       >
-                        <Thermometer className="h-3 w-3" /> Sick · {post.sick_severity}
+                        <Thermometer className="h-3 w-3" /> {fmt(t("feed_sick_badge"), { n: post.sick_severity })}
                       </Badge>
                     )}
                     {post.treated && (
                       <Badge className="gap-1 bg-success text-xs">
-                        <CheckCircle2 className="h-3 w-3" /> Treated
+                        <CheckCircle2 className="h-3 w-3" /> {t("feed_react_treated")}
                       </Badge>
                     )}
                     <span className="ms-auto text-xs text-muted-foreground">
@@ -578,7 +574,7 @@ function SocialFeedPage() {
                         "group flex items-center gap-1 rounded-full px-2 py-1 text-xs transition-colors hover:bg-accent",
                         active && "bg-accent",
                       )}
-                      title={label}
+                      title={t(label)}
                     >
                       <Icon
                         className={cn(
@@ -607,14 +603,14 @@ function SocialFeedPage() {
                   onClick={() => {
                     const url = `${window.location.origin}/u/${post.author_id}#post-${post.id}`;
                     if (navigator.share) {
-                      navigator.share({ url, title: "Publication" }).catch(() => undefined);
+                      navigator.share({ url, title: t("poll_post") }).catch(() => undefined);
                     } else {
                       navigator.clipboard.writeText(url);
-                      toast.success(lang === "ar" ? "تم نسخ الرابط" : "Lien copié");
+                      toast.success(t("link_copied"));
                     }
                   }}
                   className="flex items-center gap-1 rounded-full px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent"
-                  title="Partager"
+                  title={t("share_label")}
                 >
                   <Share2 className="h-4 w-4" />
                 </button>
@@ -626,7 +622,7 @@ function SocialFeedPage() {
                     className="ms-auto h-7 text-xs text-success hover:text-success"
                     onClick={() => markTreated.mutate(post.id)}
                   >
-                    <CheckCircle2 className="h-4 w-4" /> Mark treated
+                    <CheckCircle2 className="h-4 w-4" /> {t("feed_mark_treated")}
                   </Button>
                 )}
                 {canSponsor && user && post.author_id === user.id && (
@@ -636,7 +632,7 @@ function SocialFeedPage() {
                     className={cn("h-7 text-xs text-primary", !(isDoctor && !post.treated && post.sick_severity > 0) && "ms-auto")}
                     onClick={() => setSponsorPostId(post.id)}
                   >
-                    <Sparkles className="h-4 w-4" /> Sponsoriser
+                    <Sparkles className="h-4 w-4" /> {t("feed_sponsor")}
                   </Button>
                 )}
               </div>
@@ -646,7 +642,7 @@ function SocialFeedPage() {
                 <div className="space-y-3 border-t pt-3">
                   {comments.map((c) => {
                     const cp = profilesQuery.data?.[c.author_id];
-                    const cname = cp?.full_name || "Member";
+                    const cname = cp?.full_name || t("cm_member");
                     const cinit = cname
                       .split(" ")
                       .map((s) => s[0])
@@ -684,7 +680,7 @@ function SocialFeedPage() {
                     }
                     pending={addComment.isPending}
                     placeholder={
-                      lang === "ar" ? "اكتب تعليقاً..." : "Write a comment..."
+                      t("feed_write_comment")
                     }
                   />
                 </div>
@@ -696,7 +692,7 @@ function SocialFeedPage() {
 
       {!postsQuery.isLoading && (postsQuery.data ?? []).length === 0 && (
         <p className="py-12 text-center text-sm text-muted-foreground">
-          {lang === "ar" ? "لا توجد منشورات بعد." : "No posts yet — be the first."}
+          {t("feed_no_posts")}
         </p>
       )}
       <AdSlot surface="feed" count={1} className="my-4" />
@@ -713,7 +709,7 @@ function SocialFeedPage() {
 }
 
 function DirectorySidebar() {
-  const { lang } = useI18n();
+  const { t, lang } = useI18n();
   const ar = lang === "ar";
   const [tab, setTab] = useState<"doctors" | "providers">("doctors");
   const [q, setQ] = useState("");
@@ -770,7 +766,7 @@ function DirectorySidebar() {
           <CardContent className="space-y-3 p-3">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <Users className="h-4 w-4 text-primary" />
-              {ar ? "الدليل الطبي" : "Medical directory"}
+              {t("soc_directory")}
             </div>
 
             <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-xs">
@@ -782,7 +778,7 @@ function DirectorySidebar() {
                 )}
               >
                 <Stethoscope className="me-1 inline h-3.5 w-3.5" />
-                {ar ? "أطباء" : "Doctors"}
+                {t("sp_doctors")}
               </button>
               <button
                 onClick={() => setTab("providers")}
@@ -792,7 +788,7 @@ function DirectorySidebar() {
                 )}
               >
                 <Package className="me-1 inline h-3.5 w-3.5" />
-                {ar ? "موردون" : "Providers"}
+                {t("soc_providers")}
               </button>
             </div>
 
@@ -803,12 +799,8 @@ function DirectorySidebar() {
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={
                   tab === "doctors"
-                    ? ar
-                      ? "بحث بالتخصص أو المنطقة..."
-                      : "Search specialty or region..."
-                    : ar
-                      ? "بحث بالمنتج أو المنطقة..."
-                      : "Search product or region..."
+                    ? t("soc_search_specialty")
+                    : t("soc_search_product")
                 }
                 className="ps-7 h-8 text-xs"
               />
@@ -845,7 +837,7 @@ function DirectorySidebar() {
                     </Avatar>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1 truncate font-medium">
-                        <span className="truncate">{p.full_name || (ar ? "عضو" : "Member")}</span>
+                        <span className="truncate">{p.full_name || (t("cm_member"))}</span>
                         <VerifiedBadge verified={p.verified_badge} size={12} />
                       </div>
                       {p.specialty && (
@@ -861,9 +853,9 @@ function DirectorySidebar() {
                       )}
                       {tags.length > 0 && (
                         <div className="mt-1 flex flex-wrap gap-1">
-                          {tags.map((t) => (
-                            <Badge key={t} variant="outline" className="text-[10px]">
-                              {t}
+                          {tags.map((tag) => (
+                            <Badge key={tag} variant="outline" className="text-[10px]">
+                              {tag}
                             </Badge>
                           ))}
                         </div>
@@ -874,7 +866,7 @@ function DirectorySidebar() {
               })}
               {!directoryQuery.isLoading && filtered.length === 0 && (
                 <p className="py-6 text-center text-xs text-muted-foreground">
-                  {ar ? "لا نتائج" : "No matches"}
+                  {t("prof_no_results")}
                 </p>
               )}
             </div>

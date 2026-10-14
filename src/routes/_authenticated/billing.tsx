@@ -33,6 +33,7 @@ import {
   createProofUploadUrl,
 } from "@/lib/subscriptions.functions";
 import { Check, Sparkles, Crown, Zap } from "lucide-react";
+import { localeFor } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/billing")({
   component: BillingPage,
@@ -48,7 +49,7 @@ const PLAN_ICONS: Record<string, typeof Sparkles> = {
 };
 
 function BillingPage() {
-  const { lang } = useI18n();
+  const { t, lang } = useI18n();
   const ar = lang === "ar";
   const qc = useQueryClient();
   const getMyPlanFn = useServerFn(getMyPlan);
@@ -71,11 +72,9 @@ function BillingPage() {
   return (
     <div className="container mx-auto max-w-5xl space-y-6 p-4">
       <div>
-        <h1 className="text-2xl font-bold">{ar ? "اشتراكي والحصص" : "Mon abonnement & quotas"}</h1>
+        <h1 className="text-2xl font-bold">{t("bill_title")}</h1>
         <p className="text-sm text-muted-foreground">
-          {ar
-            ? "تحكم في استخدامك للذكاء الاصطناعي. مستوحى من المنصات العالمية (ChatGPT، Midjourney، Runway، Claude)."
-            : "Contrôlez votre consommation IA. Inspiré des leaders mondiaux (ChatGPT, Midjourney, Runway, Claude)."}
+          {t("bill_subtitle")}
         </p>
       </div>
 
@@ -85,37 +84,37 @@ function BillingPage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
-                {ar ? "خطتي الحالية" : "Mon plan actuel"}
+                {t("bill_current_plan")}
                 <Badge variant="default">{ar ? plan.name_ar ?? plan.name : plan.name}</Badge>
               </CardTitle>
               {sub?.current_period_end && (
                 <p className="text-xs text-muted-foreground mt-1">
-                  {ar ? "ينتهي في " : "Valide jusqu'au "}
-                  {new Date(sub.current_period_end).toLocaleDateString(ar ? "ar-DZ" : "fr-DZ")}
+                  {t("bill_valid_until")}
+                  {new Date(sub.current_period_end).toLocaleDateString(localeFor(lang))}
                 </p>
               )}
             </div>
             <Button asChild variant="outline">
-              <Link to="/profile">{ar ? "العودة للملف" : "Retour au profil"}</Link>
+              <Link to="/profile">{t("bill_back_profile")}</Link>
             </Button>
           </CardHeader>
           <CardContent className="space-y-4">
             <QuotaRow
-              label={ar ? "الرموز النصية (IA)" : "Tokens texte (IA)"}
+              label={t("bill_text_tokens")}
               used={Number(usage?.text_tokens_used ?? 0)}
               max={plan.text_tokens_monthly}
               pct={pct(Number(usage?.text_tokens_used ?? 0), plan.text_tokens_monthly)}
               ar={ar}
             />
             <QuotaRow
-              label={ar ? "الصور المولدة" : "Images générées"}
+              label={t("bill_images")}
               used={usage?.image_count_used ?? 0}
               max={plan.image_count_monthly}
               pct={pct(usage?.image_count_used ?? 0, plan.image_count_monthly)}
               ar={ar}
             />
             <QuotaRow
-              label={ar ? "ثواني الفيديو" : "Secondes vidéo IA"}
+              label={t("bill_video_seconds")}
               used={usage?.video_seconds_used ?? 0}
               max={plan.video_seconds_monthly}
               pct={pct(usage?.video_seconds_used ?? 0, plan.video_seconds_monthly)}
@@ -138,10 +137,10 @@ function BillingPage() {
                   {ar ? p.name_ar ?? p.name : p.name}
                 </CardTitle>
                 <p className="text-2xl font-bold">
-                  {p.price_cents === 0 ? (ar ? "مجاني" : "Gratuit") : fmt(p.price_cents, p.currency)}
+                  {p.price_cents === 0 ? (t("bill_free")) : fmt(p.price_cents, p.currency)}
                   {p.price_cents > 0 && (
                     <span className="text-sm font-normal text-muted-foreground">
-                      {ar ? "/شهر" : "/mois"}
+                      {t("bill_per_month")}
                     </span>
                   )}
                 </p>
@@ -152,16 +151,16 @@ function BillingPage() {
                 )}
               </CardHeader>
               <CardContent className="space-y-2 text-sm">
-                <FeatureLine ok label={`${p.text_tokens_monthly === null ? (ar ? "غير محدود" : "Illimité") : new Intl.NumberFormat().format(p.text_tokens_monthly)} ${ar ? "رمز نصي/شهر" : "tokens texte/mois"}`} />
-                <FeatureLine ok label={`${p.image_count_monthly === null ? (ar ? "غير محدود" : "Illimité") : p.image_count_monthly} ${ar ? "صورة/شهر" : "images/mois"}`} />
-                <FeatureLine ok={p.video_seconds_monthly !== 0} label={`${p.video_seconds_monthly === null ? (ar ? "غير محدود" : "Illimité") : p.video_seconds_monthly + " s"} ${ar ? "فيديو/شهر" : "vidéo/mois"}`} />
-                <FeatureLine ok label={`${p.max_storefronts === null ? (ar ? "متاجر غير محدودة" : "Boutiques illimitées") : p.max_storefronts + (ar ? " متجر" : " boutiques")}`} />
-                <FeatureLine ok label={`${p.allowed_models.length} ${ar ? "نماذج ذكاء اصطناعي" : "modèles IA"}`} />
+                <FeatureLine ok label={`${p.text_tokens_monthly === null ? (t("bill_unlimited")) : new Intl.NumberFormat().format(p.text_tokens_monthly)} ${t("bill_tokens_month")}`} />
+                <FeatureLine ok label={`${p.image_count_monthly === null ? (t("bill_unlimited")) : p.image_count_monthly} ${t("bill_images_month")}`} />
+                <FeatureLine ok={p.video_seconds_monthly !== 0} label={`${p.video_seconds_monthly === null ? (t("bill_unlimited")) : p.video_seconds_monthly + " s"} ${t("bill_video_month")}`} />
+                <FeatureLine ok label={`${p.max_storefronts === null ? (t("bill_unlimited_shops")) : p.max_storefronts + (t("bill_shops_suffix"))}`} />
+                <FeatureLine ok label={`${p.allowed_models.length} ${t("bill_ai_models")}`} />
               </CardContent>
               <CardContent className="pt-0">
                 {isCurrent ? (
                   <Button disabled className="w-full" variant="secondary">
-                    {ar ? "خطتك الحالية" : "Plan actuel"}
+                    {t("bill_plan_current")}
                   </Button>
                 ) : p.code === "free" ? (
                   <Button disabled className="w-full" variant="outline">
@@ -169,7 +168,7 @@ function BillingPage() {
                   </Button>
                 ) : (
                   <Button className="w-full" onClick={() => setUpgradeOpen(p.code)}>
-                    {ar ? "اختر" : "Choisir"}
+                    {t("common_choose")}
                   </Button>
                 )}
               </CardContent>
@@ -181,11 +180,11 @@ function BillingPage() {
       {/* Payment history */}
       <Card data-tour="billing-history">
         <CardHeader>
-          <CardTitle>{ar ? "سجل المدفوعات" : "Historique des paiements"}</CardTitle>
+          <CardTitle>{t("bill_history")}</CardTitle>
         </CardHeader>
         <CardContent>
           {(paymentsQ.data?.payments ?? []).length === 0 ? (
-            <p className="text-sm text-muted-foreground">{ar ? "لا توجد مدفوعات" : "Aucun paiement"}</p>
+            <p className="text-sm text-muted-foreground">{t("bill_no_payments")}</p>
           ) : (
             <div className="space-y-2">
               {paymentsQ.data!.payments.map((p) => (
@@ -193,7 +192,7 @@ function BillingPage() {
                   <div>
                     <div className="font-medium">{p.plan_code.toUpperCase()} — {fmt(p.amount_cents, p.currency)}</div>
                     <div className="text-xs text-muted-foreground">
-                      {new Date(p.created_at).toLocaleString(ar ? "ar-DZ" : "fr-DZ")} · {p.payment_method}
+                      {new Date(p.created_at).toLocaleString(localeFor(lang))} · {p.payment_method}
                     </div>
                   </div>
                   <Badge
@@ -223,13 +222,14 @@ function BillingPage() {
 }
 
 function QuotaRow({ label, used, max, pct, ar }: { label: string; used: number; max: number | null | undefined; pct: number; ar: boolean }) {
+  const { t } = useI18n();
   return (
     <div>
       <div className="flex justify-between text-sm mb-1">
         <span>{label}</span>
         <span className="text-muted-foreground">
           {max === null || max === undefined
-            ? (ar ? "غير محدود" : "Illimité")
+            ? (t("bill_unlimited"))
             : `${new Intl.NumberFormat().format(used)} / ${new Intl.NumberFormat().format(max)}`}
         </span>
       </div>
@@ -259,6 +259,7 @@ function UpgradeDialog({
   ar: boolean;
   onDone: () => void;
 }) {
+  const { t } = useI18n();
   const requestFn = useServerFn(requestPlanUpgrade);
   const uploadUrlFn = useServerFn(createProofUploadUrl);
   const [method, setMethod] = useState<"bank_transfer" | "on_site">("bank_transfer");
@@ -287,7 +288,7 @@ function UpgradeDialog({
       });
     },
     onSuccess: () => {
-      toast.success(ar ? "تم إرسال الطلب، في انتظار الموافقة" : "Demande envoyée, en attente de validation admin");
+      toast.success(t("bill_request_sent"));
       onDone();
       onClose();
       setNotes("");
@@ -301,41 +302,41 @@ function UpgradeDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {ar ? "ترقية إلى" : "Passer à"} {plan ? (ar ? plan.name_ar ?? plan.name : plan.name) : ""}
+            {t("bill_upgrade_to")} {plan ? (ar ? plan.name_ar ?? plan.name : plan.name) : ""}
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
           {plan && (
             <p className="text-sm">
-              {ar ? "المبلغ: " : "Montant : "}
-              <strong>{fmt(plan.price_cents, plan.currency)}</strong> / {ar ? "شهر" : "mois"}
+              {t("bill_amount")}
+              <strong>{fmt(plan.price_cents, plan.currency)}</strong> / {t("bill_month")}
             </p>
           )}
           <div>
-            <Label>{ar ? "طريقة الدفع" : "Méthode de paiement"}</Label>
+            <Label>{t("tc_pay_method")}</Label>
             <Select value={method} onValueChange={(v) => setMethod(v as "bank_transfer" | "on_site")}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="bank_transfer">{ar ? "تحويل بنكي" : "Virement bancaire"}</SelectItem>
-                <SelectItem value="on_site">{ar ? "في المكان" : "Sur place"}</SelectItem>
+                <SelectItem value="bank_transfer">{t("od_pay_transfer")}</SelectItem>
+                <SelectItem value="on_site">{t("bill_on_site")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           {method === "bank_transfer" && (
             <div>
-              <Label>{ar ? "إثبات الدفع (صورة)" : "Preuve de virement (image)"}</Label>
+              <Label>{t("bill_proof")}</Label>
               <Input type="file" accept="image/*,.pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             </div>
           )}
           <div>
-            <Label>{ar ? "ملاحظات" : "Notes"}</Label>
+            <Label>{t("notes")}</Label>
             <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>{ar ? "إلغاء" : "Annuler"}</Button>
+          <Button variant="outline" onClick={onClose}>{t("cancel")}</Button>
           <Button onClick={() => submit.mutate()} disabled={submit.isPending}>
-            {submit.isPending ? "..." : ar ? "إرسال الطلب" : "Envoyer la demande"}
+            {submit.isPending ? "..." : t("submit_request")}
           </Button>
         </DialogFooter>
       </DialogContent>

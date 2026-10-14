@@ -91,10 +91,10 @@ function ProfilePage() {
     setAdPerso(val);
     try {
       await setPerso({ data: { enabled: val } });
-      toast.success(val ? (ar ? "تم تفعيل التخصيص" : "Personnalisation activée") : (ar ? "تم تعطيل التخصيص" : "Personnalisation désactivée"));
+      toast.success(val ? t("prof_perso_on") : t("prof_perso_off"));
     } catch {
       setAdPerso(!val);
-      toast.error(ar ? "خطأ" : "Erreur");
+      toast.error(t("error"));
     } finally {
       setSavingPerso(false);
     }
@@ -105,9 +105,9 @@ function ProfilePage() {
     try {
       await clearPerso({});
       setAdInterestsList([]);
-      toast.success(ar ? "تمت إعادة التعيين" : "Centres d'intérêt réinitialisés");
+      toast.success(t("prof_interests_reset"));
     } catch {
-      toast.error(ar ? "خطأ" : "Erreur");
+      toast.error(t("error"));
     } finally {
       setSavingPerso(false);
     }
@@ -165,11 +165,11 @@ function ProfilePage() {
   const onAvatarPick = async (file: File) => {
     if (!user) return;
     if (!file.type.startsWith("image/")) {
-      toast.error(ar ? "يجب أن تكون صورة" : "Must be an image");
+      toast.error(t("prof_must_be_image"));
       return;
     }
     if (file.size > 3 * 1024 * 1024) {
-      toast.error(ar ? "الحد الأقصى 3 ميجا" : "Max 3MB");
+      toast.error(t("prof_max_3mb"));
       return;
     }
     const ext = file.name.split(".").pop() || "jpg";
@@ -178,7 +178,7 @@ function ProfilePage() {
     if (error) { toast.error(error.message); return; }
     const { data } = supabase.storage.from("social-media").getPublicUrl(path);
     set("avatar_url", data.publicUrl);
-    toast.success(ar ? "تم رفع الصورة" : "Avatar uploaded");
+    toast.success(t("prof_avatar_uploaded"));
   };
 
   const onSave = async () => {
@@ -217,7 +217,7 @@ function ProfilePage() {
   const copyLink = async () => {
     if (!profileUrl) return;
     await navigator.clipboard.writeText(profileUrl);
-    toast.success(ar ? "تم نسخ الرابط" : "Link copied");
+    toast.success(t("link_copied"));
   };
 
   const shareLink = async () => {
@@ -259,13 +259,13 @@ function ProfilePage() {
     <div className="mx-auto max-w-2xl space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="flex items-center gap-2 text-2xl font-bold">
-          {ar ? "ملفي الشخصي" : "My profile"}
+          {t("prof_title")}
           <VerifiedBadge verified={verifiedBadge} size={20} />
         </h1>
         {user && (
           <Button asChild variant="outline" size="sm">
             <Link to="/u/$id" params={{ id: user.id }} className="inline-flex items-center gap-1">
-              {ar ? "عرض عام" : "View public"}
+              {t("prof_view_public")}
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           </Button>
@@ -278,17 +278,15 @@ function ProfilePage() {
           <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
               <div className="text-sm font-semibold">
-                {ar ? "احصل على الشارة الزرقاء" : "Obtenir le badge bleu"}
+                {t("prof_get_badge")}
               </div>
               <p className="text-xs text-muted-foreground">
-                {ar
-                  ? "أرسل وثيقة هوية وصورة شخصية لتأكيد حسابك."
-                  : "Envoyez une pièce d'identité et un selfie pour vérifier votre compte."}
+                {t("prof_badge_desc")}
               </p>
             </div>
             <Button asChild size="sm">
               <Link to="/verification">
-                {ar ? "بدء التحقق" : "Démarrer la vérification"}
+                {t("prof_start_verification")}
               </Link>
             </Button>
           </CardContent>
@@ -301,29 +299,27 @@ function ProfilePage() {
           <CardContent className="flex flex-wrap items-center justify-between gap-2 p-4">
             <div className="space-y-1">
               <div className="text-sm font-semibold">
-                {ar ? "متجراتي ومنتجاتي" : "Mes boutiques & produits"}
+                {t("prof_shops_products")}
               </div>
               <p className="text-xs text-muted-foreground">
-                {ar
-                  ? "أنشئ صفحات هبوط بالذكاء الاصطناعي وأدر الطلبات."
-                  : "Créez des landing pages IA et gérez vos commandes."}
+                {t("prof_shops_desc")}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button asChild size="sm" variant="outline">
-                <Link to="/storefronts">{ar ? "متجراتي" : "Mes boutiques"}</Link>
+                <Link to="/storefronts">{t("nav_storefronts")}</Link>
               </Button>
               <Button asChild size="sm" variant="outline">
-                <Link to="/storefronts/orders">{ar ? "الطلبات المستلمة" : "Commandes reçues"}</Link>
+                <Link to="/storefronts/orders">{t("nav_orders_received")}</Link>
               </Button>
               <Button asChild size="sm" variant="outline">
-                <Link to="/storefronts/my-orders">{ar ? "طلباتي" : "Mes achats"}</Link>
+                <Link to="/storefronts/my-orders">{t("prof_my_purchases")}</Link>
               </Button>
               <Button asChild size="sm" variant="secondary">
-                <Link to="/billing">{ar ? "اشتراكي والحصص" : "Abonnement & quotas"}</Link>
+                <Link to="/billing">{t("prof_subscription")}</Link>
               </Button>
               <Button asChild size="sm" variant="secondary">
-                <Link to="/security">{ar ? "الأمان و MFA" : "Sécurité & MFA"}</Link>
+                <Link to="/security">{t("prof_security_mfa")}</Link>
               </Button>
             </div>
           </CardContent>
@@ -335,19 +331,17 @@ function ProfilePage() {
       {user && (
         <Card>
           <CardContent className="space-y-3 p-4">
-            <div className="text-sm font-semibold">{ar ? "شارك ملفك" : "Share your profile"}</div>
+            <div className="text-sm font-semibold">{t("prof_share_title")}</div>
             <div className="flex items-center gap-2">
               <Input value={profileUrl} readOnly className="font-mono text-xs" />
               <Button size="sm" variant="outline" onClick={copyLink}><Copy className="h-4 w-4" /></Button>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button size="sm" variant="outline" onClick={shareLink}><Share2 className="h-4 w-4" />{ar ? "مشاركة" : "Share"}</Button>
-              <Button size="sm" variant="outline" onClick={openQr}><QrCode className="h-4 w-4" />{ar ? "رمز QR" : "QR code"}</Button>
+              <Button size="sm" variant="outline" onClick={shareLink}><Share2 className="h-4 w-4" />{t("share_label")}</Button>
+              <Button size="sm" variant="outline" onClick={openQr}><QrCode className="h-4 w-4" />{t("rx_qr_alt")}</Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              {ar
-                ? "عند مشاركة الرابط على الشبكات الاجتماعية، يظهر اسمك وصورتك وتخصصك ونبذتك تلقائياً."
-                : "Sharing this link on social networks shows your photo, name, specialty and bio automatically."}
+              {t("prof_share_desc")}
             </p>
           </CardContent>
         </Card>
@@ -360,12 +354,10 @@ function ProfilePage() {
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-sm font-semibold">
                 <MessageSquare className="h-4 w-4 text-primary" />
-                {ar ? "الرسائل الواردة" : "Messages reçus"}
+                {t("prof_messages_in")}
               </div>
               <p className="text-xs text-muted-foreground">
-                {ar
-                  ? "اسمح للمستخدمين الآخرين (أطباء، مرضى، موردون) بإرسال رسائل خاصة إليك."
-                  : "Autoriser les autres utilisateurs (médecins, patients, fournisseurs) à vous envoyer des messages privés."}
+                {t("prof_messages_desc")}
               </p>
             </div>
             <Switch checked={acceptMessages} disabled={savingMsg} onCheckedChange={toggleAcceptMessages} />
@@ -381,12 +373,10 @@ function ProfilePage() {
               <div className="space-y-1">
                 <div className="flex items-center gap-2 text-sm font-semibold">
                   <Megaphone className="h-4 w-4 text-primary" />
-                  {ar ? "تخصيص الإعلانات" : "Personnalisation publicitaire"}
+                  {t("prof_ads_perso")}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {ar
-                    ? "اسمح بعرض إعلانات بناءً على عمليات البحث والمنشورات التي تشاهدها. عند التعطيل، سترى فقط الإعلانات العامة."
-                    : "Adapter les publicités à vos recherches et publications consultées. Désactivé, vous ne verrez que des annonces générales."}
+                  {t("prof_ads_perso_desc")}
                 </p>
               </div>
               <Switch checked={adPerso} disabled={savingPerso} onCheckedChange={togglePerso} />
@@ -394,7 +384,7 @@ function ProfilePage() {
             {adPerso && adInterests.length > 0 && (
               <div className="space-y-2 rounded-md border bg-muted/30 p-3">
                 <div className="text-xs font-medium">
-                  {ar ? "اهتماماتك المكتشفة" : "Centres d'intérêt détectés"}
+                  {t("prof_interests")}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {adInterests.map((k) => (
@@ -404,7 +394,7 @@ function ProfilePage() {
                   ))}
                 </div>
                 <Button size="sm" variant="ghost" disabled={savingPerso} onClick={resetInterests}>
-                  {ar ? "إعادة تعيين" : "Réinitialiser"}
+                  {t("prof_reset")}
                 </Button>
               </div>
             )}
@@ -432,7 +422,7 @@ function ProfilePage() {
               />
               <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()}>
                 <ImagePlus className="h-4 w-4" />
-                {ar ? "تغيير الصورة" : "Change avatar"}
+                {t("prof_change_avatar")}
               </Button>
               <p className="text-xs text-muted-foreground">{user?.email}</p>
               <div className="flex flex-wrap gap-1">
@@ -444,13 +434,13 @@ function ProfilePage() {
           </div>
 
           <div>
-            <Label>{ar ? "نبذة قصيرة" : "Short bio"}</Label>
+            <Label>{t("prof_short_bio")}</Label>
             <Textarea
               value={form.bio}
               onChange={(e) => set("bio", e.target.value)}
               rows={3}
               maxLength={400}
-              placeholder={ar ? "عرّف بنفسك وخبرتك في سطر أو سطرين..." : "Tell others about yourself in one or two lines..."}
+              placeholder={t("prof_bio_placeholder")}
             />
           </div>
         </CardContent>
@@ -467,7 +457,7 @@ function ProfilePage() {
             <div className="flex gap-2">
               <Select value={form.phone_country_code} onValueChange={(v) => set("phone_country_code", v)}>
                 <SelectTrigger className="w-[140px]">
-                  <SelectValue placeholder={ar ? "المفتاح" : "Code"} />
+                  <SelectValue placeholder={t("prof_dial_code")} />
                 </SelectTrigger>
                 <SelectContent>
                   {COUNTRIES.map((c) => (
@@ -489,7 +479,7 @@ function ProfilePage() {
 
           {/* Country */}
           <CountryField
-            label={ar ? "البلد" : "Country"}
+            label={t("prof_country")}
             value={form.country}
             onChange={(v) => {
               set("country", v);
@@ -516,7 +506,7 @@ function ProfilePage() {
 
           {/* City */}
           <CityField
-            label={ar ? "المدينة" : "City"}
+            label={t("city")}
             country={form.country}
             value={form.city}
             onChange={(v) => set("city", v)}
@@ -524,16 +514,16 @@ function ProfilePage() {
           />
 
           <Field
-            label={ar ? "الموقع الإلكتروني" : "Website"}
+            label={t("cm_website")}
             value={form.website}
             onChange={(v) => set("website", v)}
             placeholder="https://"
           />
           <TagsField
-            label={ar ? "اللغات" : "Languages"}
+            label={t("prof_languages")}
             items={form.languages}
             onChange={(arr) => set("languages", arr)}
-            placeholder={ar ? "أضف لغة..." : "Add language..."}
+            placeholder={t("prof_add_language")}
           />
         </CardContent>
       </Card>
@@ -542,17 +532,17 @@ function ProfilePage() {
       {isDoctor && (
         <Card>
           <CardContent className="space-y-3 p-4">
-            <h2 className="text-sm font-semibold text-primary">{ar ? "بيانات الطبيب" : "Doctor details"}</h2>
+            <h2 className="text-sm font-semibold text-primary">{t("prof_doctor_details")}</h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Field label={ar ? "التخصص الرئيسي" : "Primary specialty"} value={form.specialty} onChange={(v) => set("specialty", v)} />
-              <Field label={ar ? "سنوات الخبرة" : "Years of experience"} value={form.years_experience} onChange={(v) => set("years_experience", v.replace(/[^0-9]/g, ""))} />
-              <Field label={ar ? "اسم العيادة" : "Clinic name"} value={form.clinic_name} onChange={(v) => set("clinic_name", v)} />
-              <Field label={ar ? "عنوان العيادة" : "Clinic address"} value={form.clinic_address} onChange={(v) => set("clinic_address", v)} />
+              <Field label={t("prof_primary_specialty")} value={form.specialty} onChange={(v) => set("specialty", v)} />
+              <Field label={t("prof_years_experience")} value={form.years_experience} onChange={(v) => set("years_experience", v.replace(/[^0-9]/g, ""))} />
+              <Field label={t("prof_clinic_name")} value={form.clinic_name} onChange={(v) => set("clinic_name", v)} />
+              <Field label={t("prof_clinic_address")} value={form.clinic_address} onChange={(v) => set("clinic_address", v)} />
             </div>
-            <TagsField label={ar ? "التخصصات / الأمراض المعالجة" : "Specialties / conditions treated"} items={form.specialties} onChange={(arr) => set("specialties", arr)} placeholder={ar ? "مثال: أمراض القلب" : "e.g. Cardiology"} />
-            <TagsField label={ar ? "الأجهزة والمعدات" : "Equipment & devices"} items={form.equipment} onChange={(arr) => set("equipment", arr)} placeholder={ar ? "مثال: جهاز ECG" : "e.g. Portable ECG"} />
-            <TagsField label={ar ? "الشهادات" : "Certifications"} items={form.certifications} onChange={(arr) => set("certifications", arr)} placeholder={ar ? "مثال: ACLS" : "e.g. ACLS"} />
-            <TagsField label={ar ? "الخدمات المقدمة" : "Services offered"} items={form.services} onChange={(arr) => set("services", arr)} placeholder={ar ? "مثال: زيارة منزلية" : "e.g. Home visit"} />
+            <TagsField label={t("prof_specialties_treated")} items={form.specialties} onChange={(arr) => set("specialties", arr)} placeholder={t("prof_eg_cardiology")} />
+            <TagsField label={t("prof_equipment")} items={form.equipment} onChange={(arr) => set("equipment", arr)} placeholder={t("prof_eg_ecg")} />
+            <TagsField label={t("prof_certifications")} items={form.certifications} onChange={(arr) => set("certifications", arr)} placeholder={t("prof_eg_acls")} />
+            <TagsField label={t("prof_services_offered")} items={form.services} onChange={(arr) => set("services", arr)} placeholder={t("prof_eg_home_visit")} />
           </CardContent>
         </Card>
       )}
@@ -562,8 +552,8 @@ function ProfilePage() {
       {isPatient && (
         <Card>
           <CardContent className="space-y-3 p-4">
-            <h2 className="text-sm font-semibold text-primary">{ar ? "بيانات المريض" : "Patient details"}</h2>
-            <TagsField label={ar ? "الحالات الصحية المتابعة" : "Conditions monitored"} items={form.specialties} onChange={(arr) => set("specialties", arr)} placeholder={ar ? "مثال: السكري" : "e.g. Diabetes"} />
+            <h2 className="text-sm font-semibold text-primary">{t("prof_patient_details")}</h2>
+            <TagsField label={t("prof_conditions_monitored")} items={form.specialties} onChange={(arr) => set("specialties", arr)} placeholder={t("prof_eg_diabetes")} />
           </CardContent>
         </Card>
       )}
@@ -571,10 +561,10 @@ function ProfilePage() {
       {(isLab || roles.includes("supplier")) && (
         <Card>
           <CardContent className="space-y-3 p-4">
-            <h2 className="text-sm font-semibold text-primary">{ar ? "بيانات المورد / المخبر" : "Provider / lab details"}</h2>
-            <TagsField label={ar ? "المنتجات والمواد" : "Products & supplies"} items={form.products} onChange={(arr) => set("products", arr)} placeholder={ar ? "مثال: محاقن" : "e.g. Syringes"} />
-            <TagsField label={ar ? "تخصصات البيع" : "Sales specialties"} items={form.specialties} onChange={(arr) => set("specialties", arr)} placeholder={ar ? "مثال: مستلزمات مخبرية" : "e.g. Lab supplies"} />
-            <TagsField label={ar ? "الشهادات والاعتمادات" : "Certifications"} items={form.certifications} onChange={(arr) => set("certifications", arr)} placeholder={ar ? "مثال: ISO 13485" : "e.g. ISO 13485"} />
+            <h2 className="text-sm font-semibold text-primary">{t("prof_provider_details")}</h2>
+            <TagsField label={t("prof_products_supplies")} items={form.products} onChange={(arr) => set("products", arr)} placeholder={t("prof_eg_syringes")} />
+            <TagsField label={t("prof_sales_specialties")} items={form.specialties} onChange={(arr) => set("specialties", arr)} placeholder={t("prof_eg_lab_supplies")} />
+            <TagsField label={t("prof_certifications_accreditations")} items={form.certifications} onChange={(arr) => set("certifications", arr)} placeholder={t("prof_eg_iso")} />
           </CardContent>
         </Card>
       )}
@@ -588,7 +578,7 @@ function ProfilePage() {
       <Dialog open={qrOpen} onOpenChange={setQrOpen}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>{ar ? "رمز QR للملف" : "Profile QR code"}</DialogTitle>
+            <DialogTitle>{t("prof_qr_title")}</DialogTitle>
           </DialogHeader>
           {qrDataUrl && (
             <div className="space-y-3">
@@ -604,7 +594,7 @@ function ProfilePage() {
                   a.click();
                 }}
               >
-                <Download className="h-4 w-4" />{ar ? "تحميل الصورة" : "Download PNG"}
+                <Download className="h-4 w-4" />{t("prof_download_png")}
               </Button>
             </div>
           )}
@@ -630,6 +620,7 @@ function Field({
 function CountryField({
   label, value, onChange, ar,
 }: { label: string; value: string; onChange: (v: string) => void; ar: boolean }) {
+  const { t } = useI18n();
   const [query, setQuery] = useState("");
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -643,7 +634,7 @@ function CountryField({
       <Label>{label}</Label>
       <Select value={value} onValueChange={onChange}>
         <SelectTrigger>
-          <SelectValue placeholder={ar ? "اختر البلد..." : "Select country..."} />
+          <SelectValue placeholder={t("prof_select_country")} />
         </SelectTrigger>
         <SelectContent>
           <div className="p-2">
@@ -651,7 +642,7 @@ function CountryField({
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={ar ? "ابحث..." : "Search..."}
+              placeholder={t("prof_search")}
               className="h-8"
             />
           </div>
@@ -661,7 +652,7 @@ function CountryField({
             </SelectItem>
           ))}
           {list.length === 0 && (
-            <p className="px-3 py-2 text-xs text-muted-foreground">{ar ? "لا نتائج" : "No results"}</p>
+            <p className="px-3 py-2 text-xs text-muted-foreground">{t("prof_no_results")}</p>
           )}
         </SelectContent>
       </Select>
@@ -672,6 +663,7 @@ function CountryField({
 function CityField({
   label, country, value, onChange, ar,
 }: { label: string; country: string; value: string; onChange: (v: string) => void; ar: boolean }) {
+  const { t } = useI18n();
   const listId = `cities-${country || "any"}`;
   const cities = CITIES[country] ?? [];
   return (
@@ -680,7 +672,7 @@ function CityField({
       <Input
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={ar ? "ابدأ الكتابة..." : "Start typing..."}
+        placeholder={t("prof_start_typing")}
         list={listId}
         maxLength={120}
       />
@@ -696,6 +688,7 @@ function TagsField({
 }: {
   label: string; items: string[]; onChange: (arr: string[]) => void; placeholder?: string;
 }) {
+  const { t } = useI18n();
   const [draft, setDraft] = useState("");
   const add = () => {
     const v = draft.trim();

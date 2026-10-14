@@ -25,7 +25,7 @@ type Affiliation = {
 type ClinicHit = { id: string; name: string; slug: string; city: string | null; logo_url: string | null };
 
 export function DoctorClinicAffiliations({ doctorId }: { doctorId: string }) {
-  const { lang } = useI18n();
+  const { t, lang } = useI18n();
   const ar = lang === "ar";
   const [items, setItems] = useState<Affiliation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -81,7 +81,7 @@ export function DoctorClinicAffiliations({ doctorId }: { doctorId: string }) {
     });
     setAdding(false);
     if (error) { toast.error(error.message); return; }
-    toast.success(ar ? "تم إرسال الطلب" : "Demande envoyée");
+    toast.success(t("staff_request_sent"));
     setOpen(false); setSelected(null); setSpecialty(""); setQ(""); setHits([]);
     load();
   };
@@ -94,48 +94,48 @@ export function DoctorClinicAffiliations({ doctorId }: { doctorId: string }) {
 
   const statusLabel = (s: Affiliation["status"]) =>
     s === "active"
-      ? (ar ? "مفعّل" : "Actif")
+      ? (t("active"))
       : s === "pending"
-        ? (ar ? "قيد الموافقة" : "En attente")
-        : (ar ? "مرفوض" : "Refusé");
+        ? (t("status_pending"))
+        : (t("status_rejected"));
 
   return (
     <Card>
       <CardContent className="space-y-3 p-4">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-primary">
-            {ar ? "العيادات المتعاقد معها" : "Cliniques conventionnées"}
+            {t("aff_title")}
           </h2>
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <Button size="sm" variant="outline"><Plus className="h-4 w-4" />{ar ? "إضافة" : "Ajouter"}</Button>
+              <Button size="sm" variant="outline"><Plus className="h-4 w-4" />{t("common_add")}</Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-md">
               <DialogHeader>
-                <DialogTitle>{ar ? "ربط بعيادة" : "Lier à une clinique"}</DialogTitle>
+                <DialogTitle>{t("aff_link")}</DialogTitle>
               </DialogHeader>
               <div className="space-y-3">
                 <div className="relative">
                   <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     autoFocus
-                    placeholder={ar ? "ابحث عن عيادة..." : "Rechercher une clinique..."}
+                    placeholder={t("aff_search")}
                     value={q}
                     onChange={(e) => { setQ(e.target.value); setSelected(null); }}
-                    className="pl-8"
+                    className="ps-8"
                   />
                 </div>
                 <div className="max-h-56 overflow-y-auto rounded-md border">
                   {searching && <div className="p-3 text-center text-sm text-muted-foreground"><Loader2 className="inline h-4 w-4 animate-spin" /></div>}
                   {!searching && hits.length === 0 && q.trim().length >= 2 && (
-                    <p className="p-3 text-center text-sm text-muted-foreground">{ar ? "لا توجد نتائج" : "Aucun résultat"}</p>
+                    <p className="p-3 text-center text-sm text-muted-foreground">{t("prof_no_results")}</p>
                   )}
                   {hits.map((c) => (
                     <button
                       key={c.id}
                       type="button"
                       onClick={() => setSelected(c)}
-                      className={`flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-muted ${selected?.id === c.id ? "bg-muted" : ""}`}
+                      className={`flex w-full items-center gap-3 px-3 py-2 text-start hover:bg-muted ${selected?.id === c.id ? "bg-muted" : ""}`}
                     >
                       <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded bg-muted">
                         {c.logo_url ? <img src={c.logo_url} alt="" className="h-full w-full object-cover" /> : <Building2 className="h-4 w-4" />}
@@ -149,12 +149,12 @@ export function DoctorClinicAffiliations({ doctorId }: { doctorId: string }) {
                 </div>
                 {selected && (
                   <div>
-                    <Label>{ar ? "تخصصك في هذه العيادة (اختياري)" : "Votre spécialité dans cette clinique (optionnel)"}</Label>
-                    <Input value={specialty} onChange={(e) => setSpecialty(e.target.value)} placeholder={ar ? "مثال: أمراض القلب" : "ex: Cardiologie"} />
+                    <Label>{t("aff_specialty")}</Label>
+                    <Input value={specialty} onChange={(e) => setSpecialty(e.target.value)} placeholder={t("prof_eg_cardiology")} />
                   </div>
                 )}
                 <Button disabled={!selected || adding} onClick={requestAffiliation} className="w-full">
-                  {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : (ar ? "إرسال الطلب" : "Envoyer la demande")}
+                  {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : (t("submit_request"))}
                 </Button>
               </div>
             </DialogContent>
@@ -162,16 +162,14 @@ export function DoctorClinicAffiliations({ doctorId }: { doctorId: string }) {
         </div>
 
         <p className="text-xs text-muted-foreground">
-          {ar
-            ? "يمكنك امتلاك عيادتك الخاصة و/أو أن تكون متعاقدًا مع عدة عيادات."
-            : "Vous pouvez avoir votre propre cabinet et/ou être conventionné avec plusieurs cliniques."}
+          {t("aff_note")}
         </p>
 
         {loading ? (
           <div className="flex justify-center py-4"><Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /></div>
         ) : items.length === 0 ? (
           <p className="rounded-md border border-dashed py-6 text-center text-sm text-muted-foreground">
-            {ar ? "لا توجد عيادات بعد" : "Aucune clinique pour le moment"}
+            {t("aff_none")}
           </p>
         ) : (
           <ul className="space-y-2">
@@ -183,7 +181,7 @@ export function DoctorClinicAffiliations({ doctorId }: { doctorId: string }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <p className="truncate text-sm font-medium">{a.clinic?.name ?? "—"}</p>
-                    {a.is_owner && <Badge variant="secondary" className="gap-1"><Crown className="h-3 w-3" />{ar ? "مالك" : "Propriétaire"}</Badge>}
+                    {a.is_owner && <Badge variant="secondary" className="gap-1"><Crown className="h-3 w-3" />{t("cm_role_super_admin")}</Badge>}
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     {a.specialty && <span>{a.specialty}</span>}

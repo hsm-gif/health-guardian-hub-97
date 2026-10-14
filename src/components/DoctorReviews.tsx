@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useI18n } from "@/lib/i18n";
 
 type Review = {
   id: string;
@@ -25,6 +26,7 @@ interface Props {
 }
 
 export function DoctorReviews({ doctorId, ar = false }: Props) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const qc = useQueryClient();
   const [rating, setRating] = useState(0);
@@ -75,7 +77,7 @@ export function DoctorReviews({ doctorId, ar = false }: Props) {
   const submit = async () => {
     if (!user) return;
     if (rating < 1) {
-      toast.error(ar ? "اختر عدد النجوم" : "Choisissez une note");
+      toast.error(t("rev_choose_rating"));
       return;
     }
     setSubmitting(true);
@@ -90,7 +92,7 @@ export function DoctorReviews({ doctorId, ar = false }: Props) {
       toast.error(error.message);
       return;
     }
-    toast.success(ar ? "شكراً لتقييمك" : "Merci pour votre avis");
+    toast.success(t("rev_thanks"));
     setRating(0);
     setComment("");
     qc.invalidateQueries({ queryKey: ["doctor_reviews", doctorId] });
@@ -114,7 +116,7 @@ export function DoctorReviews({ doctorId, ar = false }: Props) {
     <Card>
       <CardContent className="space-y-4 p-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold">{ar ? "آراء المرضى" : "Avis patients"}</h2>
+          <h2 className="text-sm font-semibold">{t("rev_title")}</h2>
           {stats && stats.review_count > 0 && (
             <div className="flex items-center gap-1 text-sm">
               <Stars value={Number(stats.avg_rating)} />
@@ -127,7 +129,7 @@ export function DoctorReviews({ doctorId, ar = false }: Props) {
         {user && !isOwner && !myReview && (
           <div className="space-y-2 rounded-md border p-3">
             <p className="text-xs font-medium text-muted-foreground">
-              {ar ? "اترك تقييمك" : "Laissez votre avis"}
+              {t("rev_leave")}
             </p>
             <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map((n) => (
@@ -152,13 +154,13 @@ export function DoctorReviews({ doctorId, ar = false }: Props) {
             <Textarea
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder={ar ? "علق (اختياري)" : "Commentaire (optionnel)"}
+              placeholder={t("rev_comment")}
               rows={2}
               maxLength={1000}
             />
             <Button size="sm" onClick={submit} disabled={submitting || rating < 1}>
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              {ar ? "نشر" : "Publier"}
+              {t("grp_publish")}
             </Button>
           </div>
         )}
@@ -181,7 +183,7 @@ export function DoctorReviews({ doctorId, ar = false }: Props) {
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium">
-                          {r.reviewer?.full_name || (ar ? "مستخدم" : "Utilisateur")}
+                          {r.reviewer?.full_name || (t("common_user"))}
                         </span>
                         <Stars value={r.rating} size={12} />
                       </div>
@@ -204,7 +206,7 @@ export function DoctorReviews({ doctorId, ar = false }: Props) {
           </ul>
         ) : (
           <p className="text-xs text-muted-foreground">
-            {ar ? "لا توجد آراء بعد" : "Aucun avis pour le moment"}
+            {t("rev_none")}
           </p>
         )}
       </CardContent>

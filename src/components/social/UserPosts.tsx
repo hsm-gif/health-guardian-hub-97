@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PollBlock } from "@/components/social/PollBlock";
+import { useI18n } from "@/lib/i18n";
 
 type Post = {
   id: string;
@@ -17,6 +18,7 @@ type Post = {
 };
 
 export function UserPosts({ userId, ar }: { userId: string; ar: boolean }) {
+  const { t } = useI18n();
   const initialScrollDoneRef = useRef(false);
 
   const postsQuery = useQuery({
@@ -71,7 +73,7 @@ export function UserPosts({ userId, ar }: { userId: string; ar: boolean }) {
       <CardContent className="space-y-3 p-4">
         <div className="flex items-center gap-2 text-sm font-semibold">
           <Megaphone className="h-4 w-4 text-primary" />
-          {ar ? "المنشورات" : "Publications"}
+          {t("up_posts")}
         </div>
 
         {postsQuery.isLoading && (
@@ -82,7 +84,7 @@ export function UserPosts({ userId, ar }: { userId: string; ar: boolean }) {
 
         {!postsQuery.isLoading && (postsQuery.data ?? []).length === 0 && (
           <p className="py-4 text-center text-xs text-muted-foreground">
-            {ar ? "لا توجد منشورات عامة" : "Aucune publication publique"}
+            {t("up_none")}
           </p>
         )}
 
