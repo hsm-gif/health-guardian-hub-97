@@ -14,8 +14,10 @@ import {
   listStudyInstances,
   getDicomSignedUrl,
 } from "@/lib/dicom.functions";
+import { useI18n, fmt } from "@/lib/i18n";
 
 export function DicomTab({ patientId, doctorId }: { patientId: string; doctorId: string }) {
+  const { t } = useI18n();
   const fetchStudies = useServerFn(listPatientDicomStudies);
   const { data: studies, refetch } = useQuery({
     queryKey: ["dicom-studies", patientId],
@@ -28,7 +30,7 @@ export function DicomTab({ patientId, doctorId }: { patientId: string; doctorId:
       <UploadDicom patientId={patientId} doctorId={doctorId} onDone={() => refetch()} />
 
       {!studies?.items?.length && (
-        <p className="text-muted-foreground text-sm">Aucune étude DICOM importée.</p>
+        <p className="text-muted-foreground text-sm">{t("dicom_none")}</p>
       )}
 
       <div className="space-y-3">
@@ -36,13 +38,13 @@ export function DicomTab({ patientId, doctorId }: { patientId: string; doctorId:
           <Card key={s.id} className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-medium">{s.description || "Étude"}</p>
+                <p className="font-medium">{s.description || t("dicom_study")}</p>
                 <p className="text-xs text-muted-foreground">
-                  {s.study_date ?? "Date inconnue"} • {s.modality ?? "?"} • {s.instances_count} instance(s)
+                  {s.study_date ?? t("dicom_unknown_date")} • {s.modality ?? "?"} • {s.instances_count} instance(s)
                 </p>
               </div>
               <Button size="sm" variant="outline" onClick={() => setOpenStudyId(openStudyId === s.id ? null : s.id)}>
-                {openStudyId === s.id ? "Fermer" : "Ouvrir"}
+                {openStudyId === s.id ? t("common_close") : t("common_open")}
               </Button>
             </div>
             {openStudyId === s.id && <StudyInstances studyId={s.id} patientId={patientId} />}
@@ -62,6 +64,7 @@ function UploadDicom({
   doctorId: string;
   onDone: () => void;
 }) {
+  const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [meta, setMeta] = useState({
@@ -101,11 +104,11 @@ function UploadDicom({
           },
         });
       }
-      toast.success(`${files.length} fichier(s) DICOM importé(s)`);
+      toast.success(fmt(t("dicom_imported"), { n: files.length }));
       setMeta({ ...meta, studyUid: "" });
       onDone();
     } catch (e: any) {
-      toast.error(e.message ?? "Erreur upload");
+      toast.error(e.message ?? t("dicom_upload_error"));
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -115,13 +118,13 @@ function UploadDicom({
   return (
     <Card className="p-4 space-y-3">
       <h3 className="font-semibold flex items-center gap-2">
-        <Upload className="h-4 w-4" /> Importer des fichiers DICOM
+        <Upload className="h-4 w-4" /> {t("dicom_import")}
       </h3>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-        <Input placeholder="Description" value={meta.description} onChange={(e) => setMeta({ ...meta, description: e.target.value })} />
-        <Input placeholder="Modalité (CR, CT…)" value={meta.modality} onChange={(e) => setMeta({ ...meta, modality: e.target.value })} />
+        <Input placeholder={t("description")} value={meta.description} onChange={(e) => setMeta({ ...meta, description: e.target.value })} />
+        <Input placeholder={t("dicom_modality")} value={meta.modality} onChange={(e) => setMeta({ ...meta, modality: e.target.value })} />
         <Input type="date" value={meta.studyDate} onChange={(e) => setMeta({ ...meta, studyDate: e.target.value })} />
-        <Input placeholder="UID étude (auto)" value={meta.studyUid} onChange={(e) => setMeta({ ...meta, studyUid: e.target.value })} />
+        <Input placeholder={t("dicom_uid")} value={meta.studyUid} onChange={(e) => setMeta({ ...meta, studyUid: e.target.value })} />
       </div>
       <Input
         ref={inputRef}
@@ -162,7 +165,7 @@ function StudyInstances({ studyId, patientId }: { studyId: string; patientId: st
           <button
             key={i.id}
             onClick={() => open(i.storage_path)}
-            className="flex items-center gap-2 p-2 border rounded hover:bg-accent text-left"
+            className="flex items-center gap-2 p-2 border rounded hover:bg-accent text-start"
           >
             <ImageIcon className="h-4 w-4 text-muted-foreground" />
             <div className="flex-1 min-w-0">

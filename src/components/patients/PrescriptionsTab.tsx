@@ -81,7 +81,7 @@ export function PrescriptionsTab({
     try {
       const res = await signFn({ data: { prescriptionId: presc.id } });
       toast.success(
-        res.already_signed ? t("already_signed") || "Déjà signée" : t("signed") || "Signée",
+        res.already_signed ? t("already_signed") : t("signed"),
       );
       qc.invalidateQueries({ queryKey: ["prescriptions", patient.id] });
       await openQrFromToken(presc, res.qr_token);
@@ -104,7 +104,7 @@ export function PrescriptionsTab({
       await revokeFn({
         data: { prescriptionId: revokeDialog.id, reason: revokeReason.trim() },
       });
-      toast.success(t("revoked") || "Révoquée");
+      toast.success(t("revoked"));
       setRevokeDialog(null);
       setRevokeReason("");
       qc.invalidateQueries({ queryKey: ["prescriptions", patient.id] });
@@ -224,12 +224,12 @@ export function PrescriptionsTab({
                       <p className="font-medium">{p.medication}</p>
                       {p.signed_at && !p.revoked_at && (
                         <Badge className="gap-1 bg-success hover:bg-success text-xs">
-                          <ShieldCheck className="h-3 w-3" /> Signée
+                          <ShieldCheck className="h-3 w-3" /> {t("signed")}
                         </Badge>
                       )}
                       {p.revoked_at && (
                         <Badge variant="destructive" className="text-xs">
-                          Révoquée
+                          {t("revoked")}
                         </Badge>
                       )}
                     </div>
@@ -243,7 +243,7 @@ export function PrescriptionsTab({
                       <Button
                         variant="ghost"
                         size="icon"
-                        title="Signer numériquement"
+                        title={t("rx_sign")}
                         onClick={() => handleSign(p)}
                       >
                         <ShieldCheck className="h-4 w-4 text-success" />
@@ -254,7 +254,7 @@ export function PrescriptionsTab({
                         <Button
                           variant="ghost"
                           size="icon"
-                          title="Afficher le QR code"
+                          title={t("rx_show_qr")}
                           onClick={() => handleShowQr(p)}
                         >
                           <QrCode className="h-4 w-4" />
@@ -262,7 +262,7 @@ export function PrescriptionsTab({
                         <Button
                           variant="ghost"
                           size="icon"
-                          title="Révoquer"
+                          title={t("common_revoke")}
                           onClick={() => setRevokeDialog(p)}
                         >
                           <Ban className="h-4 w-4 text-warning-ink" />
@@ -305,7 +305,7 @@ export function PrescriptionsTab({
                 />
                 {!form.medication_id && (
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Choisir un médicament standard pour activer la sauvegarde.
+                    {t("rx_choose_standard")}
                   </p>
                 )}
               </div>
@@ -383,14 +383,14 @@ export function PrescriptionsTab({
       <Dialog open={!!qrDialog} onOpenChange={(v) => !v && setQrDialog(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>QR de vérification</DialogTitle>
+            <DialogTitle>{t("rx_qr_title")}</DialogTitle>
             <DialogDescription>
-              Le pharmacien peut scanner ce code pour vérifier l'authenticité de l'ordonnance.
+              {t("rx_qr_desc")}
             </DialogDescription>
           </DialogHeader>
           {qrDialog && (
             <div className="flex flex-col items-center gap-3">
-              <img src={qrDialog.dataUrl} alt="QR code" className="rounded-md border" />
+              <img src={qrDialog.dataUrl} alt={t("rx_qr_alt")} className="rounded-md border" />
               <p className="text-xs text-center text-muted-foreground break-all">
                 {qrDialog.url}
               </p>
@@ -399,10 +399,10 @@ export function PrescriptionsTab({
                 size="sm"
                 onClick={() => {
                   navigator.clipboard.writeText(qrDialog.url);
-                  toast.success("Lien copié");
+                  toast.success(t("link_copied"));
                 }}
               >
-                Copier le lien
+                {t("tc_copy_link")}
               </Button>
             </div>
           )}
@@ -420,30 +420,30 @@ export function PrescriptionsTab({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Révoquer l'ordonnance</DialogTitle>
+            <DialogTitle>{t("rx_revoke_title")}</DialogTitle>
             <DialogDescription>
-              Cette action est irréversible. Le QR code ne sera plus valide.
+              {t("rx_revoke_desc")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
-            <Label>Motif (obligatoire)</Label>
+            <Label>{t("rx_reason_required")}</Label>
             <Textarea
               rows={3}
               value={revokeReason}
               onChange={(e) => setRevokeReason(e.target.value)}
-              placeholder="Ex: erreur de posologie, perte du document…"
+              placeholder={t("rx_reason_placeholder")}
             />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setRevokeDialog(null)}>
-              Annuler
+              {t("cancel")}
             </Button>
             <Button
               variant="destructive"
               disabled={revokeReason.trim().length < 3}
               onClick={handleRevoke}
             >
-              Révoquer
+              {t("common_revoke")}
             </Button>
           </DialogFooter>
         </DialogContent>

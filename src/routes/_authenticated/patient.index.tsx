@@ -49,6 +49,7 @@ import { ClinicMap } from "@/components/ClinicMap";
 import { haversineKm } from "@/lib/distance";
 import { MapPin, ChevronDown, ChevronUp } from "lucide-react";
 import jsPDF from "jspdf";
+import { statusLabel } from "@/lib/status-labels";
 
 const PORTAL_TABS = [
   "appointments",
@@ -602,13 +603,8 @@ function PatientPortalPage() {
                   <Field label={t("tube_color")} value={selectedSample.tube_color ?? "—"} />
                   <Field label={t("urgency")} value={t((selectedSample.urgency ?? "normal") as any)} />
                   <Field
-                    label="Status"
-                    value={
-                      t(`status_${selectedSample.status}` as any) ===
-                      `status_${selectedSample.status}`
-                        ? selectedSample.status
-                        : t(`status_${selectedSample.status}` as any)
-                    }
+                    label={t("dash_status")}
+                    value={statusLabel(t, selectedSample.status)}
                   />
                   <Field
                     label={t("collected")}
@@ -832,7 +828,7 @@ function AppointmentCard({
             {format(new Date(appointment.requested_at), "HH:mm")}
           </p>
           <p className="text-sm text-muted-foreground">
-            {t(`status_${appointment.status}` as any)}
+            {statusLabel(t, appointment.status)}
             {appointment.service_type &&
               ` · ${t(`service_${appointment.service_type}` as any)}`}
           </p>

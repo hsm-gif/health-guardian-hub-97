@@ -32,13 +32,14 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { PatientPicker } from "@/components/patients/PatientPicker";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, fmt } from "@/lib/i18n";
 import {
   generateInvoicePdf,
   downloadBlob,
   newInvoiceNumber,
   type InvoiceLine,
 } from "@/lib/lab-pdf";
+import { formatDate } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/lab/invoices")({
   component: LabInvoicesPage,
@@ -65,7 +66,7 @@ type Invoice = {
 };
 
 function LabInvoicesPage() {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const { user } = useAuth();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [codes, setCodes] = useState<BillingCode[]>([]);
@@ -129,7 +130,7 @@ function LabInvoicesPage() {
 
   const create = async () => {
     if (!form.patient_name.trim() || form.items.length === 0) {
-      toast.error("Patient et au moins une ligne requis");
+      toast.error(t("lab_inv_required"));
       return;
     }
     setSaving(true);
@@ -150,7 +151,7 @@ function LabInvoicesPage() {
       .select()
       .single();
     if (error || !inv) {
-      toast.error(error?.message ?? "Erreur");
+      toast.error(error?.message ?? t("error"));
       setSaving(false);
       return;
     }
@@ -169,7 +170,7 @@ function LabInvoicesPage() {
       toast.error(itemsErr.message);
       return;
     }
-    toast.success("Facture créée");
+    toast.success(t("lab_inv_created"));
     setOpen(false);
     setForm({ patient_name: "", patient_phone: "", items: [] });
     load();
@@ -199,7 +200,7 @@ function LabInvoicesPage() {
     if (!payOpen) return;
     const amount = Number(pay.amount);
     if (!amount || amount <= 0) {
-      toast.error("Montant invalide");
+      toast.error(t("lab_amount_invalid"));
       return;
     }
     const { error } = await supabase.from("payments").insert({
@@ -218,7 +219,7 @@ function LabInvoicesPage() {
     if (amount >= Number(payOpen.total)) {
       await supabase.from("invoices").update({ status: "paid" }).eq("id", payOpen.id);
     }
-    toast.success("Paiement enregistré");
+    toast.success(t("lab_payment_saved"));
     setPayOpen(null);
     setPay({ amount: "", method: "cash", reference: "" });
     load();
@@ -231,7 +232,7 @@ function LabInvoicesPage() {
           <h1 className="flex items-center gap-2 text-2xl font-bold">
             <FileText className="h-6 w-6 text-primary" /> {t("lab_invoices")}
           </h1>
-          <p className="text-sm text-muted-foreground">Facturation & paiements</p>
+          <p className="text-sm text-muted-foreground">{t("lab_inv_title")}</p>
         </div>
         <Button onClick={() => setOpen(true)}>
           <Plus className="h-4 w-4" /> {t("new_invoice")}
@@ -240,7 +241,7 @@ function LabInvoicesPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{invoices.length} facture(s)</CardTitle>
+          <CardTitle className="text-base">{fmt(t("lab_inv_count"), { n: invoices.length })}</CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -254,9 +255,9 @@ function LabInvoicesPage() {
                   <TableHead>{t("invoice_number")}</TableHead>
                   <TableHead>{t("patient_name")}</TableHead>
                   <TableHead>{t("total")}</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t("dash_status")}</TableHead>
+                  <TableHead>{t("date")}</TableHead>
+                  <TableHead className="text-end">{t("common_actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -281,9 +282,9 @@ function LabInvoicesPage() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-xs">
-                      {new Date(inv.created_at).toLocaleDateString("fr-FR")}
+                      {formatDate(inv.created_at, lang)}
                     </TableCell>
-                    <TableCell className="space-x-1 text-right">
+                    <TableCell className="space-x-1 text-end">
                       <Button size="sm" variant="ghost" onClick={() => downloadInvoice(inv)}>
                         <Download className="h-4 w-4" />
                       </Button>
@@ -348,7 +349,7 @@ function LabInvoicesPage() {
               <Label>{t("add_item")}</Label>
               <Select onValueChange={addItem}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Choisir un acte..." />
+                  <SelectValue placeholder={t("lab_choose_act")} />
                 </SelectTrigger>
                 <SelectContent>
                   {codes.map((c) => (
@@ -364,11 +365,11 @@ function LabInvoicesPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Code</TableHead>
-                      <TableHead>Désignation</TableHead>
-                      <TableHead>Qté</TableHead>
+                      <TableHead>{t("rs_code")}</TableHead>
+                      <TableHead>{t("lab_designation")}</TableHead>
+                      <TableHead>{t("rfq_qty")}</TableHead>
                       <TableHead>PU</TableHead>
-                      <TableHead>Total</TableHead>
+                      <TableHead>{t("total")}</TableHead>
                       <TableHead></TableHead>
                     </TableRow>
                   </TableHeader>
@@ -397,7 +398,7 @@ function LabInvoicesPage() {
                     ))}
                   </TableBody>
                 </Table>
-                <div className="border-t p-3 text-right font-semibold">
+                <div className="border-t p-3 text-end font-semibold">
                   {t("total")} : {subtotal.toFixed(2)} DZD
                 </div>
               </div>
@@ -440,11 +441,11 @@ function LabInvoicesPage() {
               </Select>
             </div>
             <div>
-              <Label>Référence</Label>
+              <Label>{t("common_reference")}</Label>
               <Input
                 value={pay.reference}
                 onChange={(e) => setPay({ ...pay, reference: e.target.value })}
-                placeholder="N° chèque, transaction..."
+                placeholder={t("lab_payment_ref_placeholder")}
               />
             </div>
           </div>

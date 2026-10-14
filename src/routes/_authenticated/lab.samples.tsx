@@ -33,7 +33,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, fmt } from "@/lib/i18n";
 import {
   generateLabelPdf,
   qrDataUrl,
@@ -41,6 +41,7 @@ import {
   newSampleCode,
   type LabelTemplate,
 } from "@/lib/lab-pdf";
+import { codeLabel } from "@/lib/status-labels";
 
 export const Route = createFileRoute("/_authenticated/lab/samples")({
   component: LabSamplesPage,
@@ -129,11 +130,11 @@ function LabSamplesPage() {
 
   const createPatient = async () => {
     if (!newPatient.full_name.trim()) {
-      toast.error("Nom du patient requis");
+      toast.error(t("tc_err_patient_name"));
       return;
     }
     if (!user?.id) {
-      toast.error("Utilisateur non identifié");
+      toast.error(t("lab_user_unknown"));
       return;
     }
     setSavingPatient(true);
@@ -151,10 +152,10 @@ function LabSamplesPage() {
       .single();
     setSavingPatient(false);
     if (error || !data) {
-      toast.error(error?.message ?? "Erreur");
+      toast.error(error?.message ?? t("error"));
       return;
     }
-    toast.success("Patient enregistré");
+    toast.success(t("lab_patient_saved"));
     setPatients((prev) =>
       [...prev, data as PatientLite].sort((a, b) => a.full_name.localeCompare(b.full_name)),
     );
@@ -165,11 +166,11 @@ function LabSamplesPage() {
 
   const create = async () => {
     if (!form.patient_id || !form.patient_name) {
-      toast.error("Sélectionnez un patient enregistré");
+      toast.error(t("lab_select_patient"));
       return;
     }
     if (!form.test_type.trim()) {
-      toast.error("Type d'analyse requis");
+      toast.error(t("lab_test_type_required"));
       return;
     }
     setSaving(true);
@@ -188,7 +189,7 @@ function LabSamplesPage() {
       toast.error(error.message);
       return;
     }
-    toast.success("Prélèvement enregistré");
+    toast.success(t("lab_sample_saved"));
     setOpen(false);
     setForm({
       patient_id: "",
@@ -203,7 +204,7 @@ function LabSamplesPage() {
 
   const printLabel = async (s: Sample) => {
     if (!defaultTemplate) {
-      toast.error("Aucun modèle d'étiquette actif");
+      toast.error(t("lab_no_label_template"));
       return;
     }
     const blob = await generateLabelPdf(defaultTemplate, s);
@@ -231,7 +232,7 @@ function LabSamplesPage() {
           <h1 className="flex items-center gap-2 text-2xl font-bold">
             <TestTube className="h-6 w-6 text-primary" /> {t("lab_samples")}
           </h1>
-          <p className="text-sm text-muted-foreground">Prélèvements & QR codes</p>
+          <p className="text-sm text-muted-foreground">{t("lab_samples_title")}</p>
         </div>
         <Button onClick={() => setOpen(true)}>
           <Plus className="h-4 w-4" /> {t("new_sample")}
@@ -240,7 +241,7 @@ function LabSamplesPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{samples.length} prélèvement(s)</CardTitle>
+          <CardTitle className="text-base">{fmt(t("lab_samples_count"), { n: samples.length })}</CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -255,8 +256,8 @@ function LabSamplesPage() {
                   <TableHead>{t("patient_name")}</TableHead>
                   <TableHead>{t("test_type")}</TableHead>
                   <TableHead>{t("urgency")}</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t("dash_status")}</TableHead>
+                  <TableHead className="text-end">{t("common_actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -264,7 +265,7 @@ function LabSamplesPage() {
                   <TableRow key={s.id}>
                     <TableCell className="font-mono text-xs">{s.sample_code}</TableCell>
                     <TableCell>{s.patient_name}</TableCell>
-                    <TableCell>{s.test_type}</TableCell>
+                    <TableCell>{codeLabel(t, "lab_tt_", s.test_type)}</TableCell>
                     <TableCell>
                       <Badge variant={s.urgency === "urgent" ? "destructive" : "secondary"}>
                         {t(s.urgency as any)}
@@ -283,8 +284,8 @@ function LabSamplesPage() {
                         </SelectContent>
                       </Select>
                     </TableCell>
-                    <TableCell className="space-x-1 text-right">
-                      <Button size="sm" variant="ghost" onClick={() => setResultsFor(s)} title="Résultats & signature">
+                    <TableCell className="space-x-1 text-end">
+                      <Button size="sm" variant="ghost" onClick={() => setResultsFor(s)} title={t("lab_results_signature")}>
                         <FileCheck2 className="h-4 w-4" />
                       </Button>
                       <Button size="sm" variant="ghost" onClick={() => showQr(s)}>
@@ -319,12 +320,12 @@ function LabSamplesPage() {
                   }}
                 >
                   <SelectTrigger className="flex-1">
-                    <SelectValue placeholder="-- Sélectionner un patient --" />
+                    <SelectValue placeholder={t("lab_select_patient_placeholder")} />
                   </SelectTrigger>
                   <SelectContent>
                     {patients.length === 0 ? (
                       <div className="px-2 py-3 text-center text-xs text-muted-foreground">
-                        Aucun patient enregistré
+                        {t("lab_no_patients")}
                       </div>
                     ) : (
                       patients.map((p) => (
@@ -341,7 +342,7 @@ function LabSamplesPage() {
                   variant="outline"
                   size="icon"
                   onClick={() => setNewPatientOpen(true)}
-                  title="Nouveau patient"
+                  title={t("lab_new_patient")}
                 >
                   <UserPlus className="h-4 w-4" />
                 </Button>
@@ -353,12 +354,12 @@ function LabSamplesPage() {
                 <Select value={form.test_type} onValueChange={(v) => setForm({ ...form, test_type: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Biochimie">Biochimie</SelectItem>
-                    <SelectItem value="Hématologie">Hématologie</SelectItem>
-                    <SelectItem value="Sérologie">Sérologie</SelectItem>
+                    <SelectItem value="Biochimie">{t("lab_tt_Biochimie")}</SelectItem>
+                    <SelectItem value="Hématologie">{t("lab_tt_Hématologie")}</SelectItem>
+                    <SelectItem value="Sérologie">{t("lab_tt_Sérologie")}</SelectItem>
                     <SelectItem value="PCR">PCR</SelectItem>
-                    <SelectItem value="Hormonologie">Hormonologie</SelectItem>
-                    <SelectItem value="Microbiologie">Microbiologie</SelectItem>
+                    <SelectItem value="Hormonologie">{t("lab_tt_Hormonologie")}</SelectItem>
+                    <SelectItem value="Microbiologie">{t("lab_tt_Microbiologie")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -367,11 +368,11 @@ function LabSamplesPage() {
                 <Select value={form.tube_color} onValueChange={(v) => setForm({ ...form, tube_color: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Rouge">Rouge (sec)</SelectItem>
-                    <SelectItem value="Violet">Violet (EDTA)</SelectItem>
-                    <SelectItem value="Vert">Vert (Héparine)</SelectItem>
-                    <SelectItem value="Bleu">Bleu (Citrate)</SelectItem>
-                    <SelectItem value="Gris">Gris (Fluorure)</SelectItem>
+                    <SelectItem value="Rouge">{t("lab_tube_Rouge")}</SelectItem>
+                    <SelectItem value="Violet">{t("lab_tube_Violet")}</SelectItem>
+                    <SelectItem value="Vert">{t("lab_tube_Vert")}</SelectItem>
+                    <SelectItem value="Bleu">{t("lab_tube_Bleu")}</SelectItem>
+                    <SelectItem value="Gris">{t("lab_tube_Gris")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -416,11 +417,11 @@ function LabSamplesPage() {
       <Dialog open={newPatientOpen} onOpenChange={setNewPatientOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Nouveau patient</DialogTitle>
+            <DialogTitle>{t("lab_new_patient")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label>Nom complet *</Label>
+              <Label>{t("cart_full_name")}</Label>
               <Input
                 value={newPatient.full_name}
                 onChange={(e) => setNewPatient({ ...newPatient, full_name: e.target.value })}
@@ -428,14 +429,14 @@ function LabSamplesPage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Téléphone</Label>
+                <Label>{t("phone")}</Label>
                 <Input
                   value={newPatient.phone}
                   onChange={(e) => setNewPatient({ ...newPatient, phone: e.target.value })}
                 />
               </div>
               <div>
-                <Label>Date de naissance</Label>
+                <Label>{t("date_of_birth")}</Label>
                 <Input
                   type="date"
                   value={newPatient.date_of_birth}
@@ -444,7 +445,7 @@ function LabSamplesPage() {
               </div>
             </div>
             <div>
-              <Label>Genre</Label>
+              <Label>{t("lab_gender")}</Label>
               <Select
                 value={newPatient.gender}
                 onValueChange={(v) => setNewPatient({ ...newPatient, gender: v })}
@@ -453,13 +454,13 @@ function LabSamplesPage() {
                   <SelectValue placeholder="--" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="male">Homme</SelectItem>
-                  <SelectItem value="female">Femme</SelectItem>
+                  <SelectItem value="male">{t("male")}</SelectItem>
+                  <SelectItem value="female">{t("female")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div>
-              <Label>Adresse</Label>
+              <Label>{t("address")}</Label>
               <Textarea
                 value={newPatient.address}
                 onChange={(e) => setNewPatient({ ...newPatient, address: e.target.value })}

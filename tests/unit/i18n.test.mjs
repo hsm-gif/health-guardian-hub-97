@@ -1,6 +1,6 @@
 // Translation modules (src/i18n/*.ts): same keys and placeholders in every
 // language. Arabic has no fallback, so a missing key would show its raw name.
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadTs, check, done, ROOT } from "./load-ts.mjs";
 
@@ -46,5 +46,35 @@ for (const f of files) {
   );
   check(`${f}: no empty text${empty.length ? ` (${empty.slice(0, 8)})` : ""}`, !empty.length);
 }
+
+// Every t("key") used in the code exists in French and Arabic: a missing key
+// is shown to users as its raw name.
+const known = { fr: new Set(), ar: new Set() };
+const LANG_OF = { fr: "fr", landingFr: "fr", shellFr: "fr", cloudWhiteFr: "fr", ar: "ar", landingAr: "ar", shellAr: "ar", cloudWhiteAr: "ar" };
+const base = readFileSync(join(ROOT, "src/lib/i18n.tsx"), "utf8");
+for (const m of base.matchAll(/const (\w+): Dict = \{([\s\S]*?)\n\};/g)) {
+  const lang = LANG_OF[m[1]];
+  if (lang) for (const k of m[2].matchAll(/^\s+(\w+):/gm)) known[lang].add(k[1]);
+}
+for (const f of files) {
+  const mod = await loadTs(`src/i18n/${f}`);
+  const dict = Object.values(mod).find((v) => v && typeof v === "object" && v.fr && v.ar);
+  if (dict) for (const lang of ["fr", "ar"]) Object.keys(dict[lang]).forEach((k) => known[lang].add(k));
+}
+const used = new Map();
+const walk = (dir) => {
+  for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
+    const rel = `${dir}/${e.name}`;
+    if (e.isDirectory()) walk(rel);
+    else if (/\.tsx?$/.test(e.name) && !rel.startsWith("src/i18n/") && rel !== "src/lib/i18n.tsx") {
+      for (const m of readFileSync(join(ROOT, rel), "utf8").matchAll(/\bt\(\s*["']([a-zA-Z0-9_]+)["']/g)) {
+        if (!used.has(m[1])) used.set(m[1], rel);
+      }
+    }
+  }
+};
+walk("src");
+const unknown = [...used].filter(([k]) => !known.fr.has(k) || !known.ar.has(k)).map(([k, f]) => `${k} (${f})`);
+check(`every t("key") of the code is translated${unknown.length ? ` (missing: ${unknown.slice(0, 8)})` : ""}`, !unknown.length);
 
 done();

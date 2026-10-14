@@ -14,6 +14,7 @@ import {
   transcribeAndAnalyze,
   applyScribeToVisit,
 } from "@/lib/scribe.functions";
+import { useI18n } from "@/lib/i18n";
 
 type Session = {
   id: string;
@@ -37,6 +38,7 @@ export function ScribeTab({
   patientId: string;
   doctorId: string;
 }) {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const createFn = useServerFn(createScribeSession);
   const analyzeFn = useServerFn(transcribeAndAnalyze);
@@ -71,7 +73,7 @@ export function ScribeTab({
       if (timerRef.current) window.clearInterval(timerRef.current);
       if (recorderRef.current && recorderRef.current.state !== "inactive") {
         recorderRef.current.stop();
-        recorderRef.current.stream.getTracks().forEach((t) => t.stop());
+        recorderRef.current.stream.getTracks().forEach((track) => track.stop());
       }
     };
   }, []);
@@ -88,7 +90,7 @@ export function ScribeTab({
         if (e.data.size > 0) chunksRef.current.push(e.data);
       };
       rec.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
+        stream.getTracks().forEach((track) => track.stop());
         const blob = new Blob(chunksRef.current, { type: mime });
         const duration = Math.round((Date.now() - startTsRef.current) / 1000);
         await handleUploadAndAnalyze(blob, mime, duration);
@@ -102,7 +104,7 @@ export function ScribeTab({
         setElapsed(Math.round((Date.now() - startTsRef.current) / 1000));
       }, 1000);
     } catch (e: any) {
-      toast.error("Impossible d'accéder au microphone : " + (e.message ?? ""));
+      toast.error(t("scribe_mic_error") + (e.message ?? ""));
     }
   };
 
@@ -128,16 +130,16 @@ export function ScribeTab({
         .upload(path, blob, { contentType: mime, upsert: true });
       if (upErr) throw new Error(upErr.message);
 
-      toast.info("Analyse IA en cours…");
+      toast.info(t("scribe_analysing"));
       qc.invalidateQueries({ queryKey: ["scribe-sessions", patientId] });
 
       await analyzeFn({
         data: { sessionId, audioPath: path, mimeType: mime, durationSeconds: duration },
       });
-      toast.success("Note SOAP générée");
+      toast.success(t("scribe_soap_ready"));
       qc.invalidateQueries({ queryKey: ["scribe-sessions", patientId] });
     } catch (e: any) {
-      toast.error(e.message ?? "Erreur");
+      toast.error(e.message ?? t("error"));
       qc.invalidateQueries({ queryKey: ["scribe-sessions", patientId] });
     } finally {
       setProcessingId(null);
@@ -147,16 +149,16 @@ export function ScribeTab({
   const handleApply = async (sessionId: string) => {
     try {
       await applyFn({ data: { sessionId, createNewVisit: true } });
-      toast.success("Note appliquée au dossier (nouvelle visite créée)");
+      toast.success(t("scribe_applied"));
       qc.invalidateQueries({ queryKey: ["scribe-sessions", patientId] });
       qc.invalidateQueries({ queryKey: ["visits", patientId] });
     } catch (e: any) {
-      toast.error(e.message ?? "Erreur");
+      toast.error(e.message ?? t("error"));
     }
   };
 
   const handleDelete = async (sessionId: string) => {
-    if (!confirm("Supprimer cette session ?")) return;
+    if (!confirm(t("scribe_confirm_delete"))) return;
     const { error } = await supabase.from("scribe_sessions").delete().eq("id", sessionId);
     if (error) toast.error(error.message);
     else qc.invalidateQueries({ queryKey: ["scribe-sessions", patientId] });
@@ -169,17 +171,17 @@ export function ScribeTab({
           <div>
             <div className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-primary" />
-              <h3 className="font-semibold">Scribe IA ambient</h3>
+              <h3 className="font-semibold">{t("scribe_title")}</h3>
               <Badge variant="secondary">Gemini 2.5 Pro</Badge>
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
-              Enregistrez la consultation, l'IA génère automatiquement une note SOAP et suggère des codes CIM-10.
+              {t("scribe_desc")}
             </p>
           </div>
           {!recording ? (
             <Button onClick={startRecording} disabled={!!processingId} size="lg">
               <Mic className="h-5 w-5" />
-              Démarrer
+              {t("common_start_action")}
             </Button>
           ) : (
             <Button onClick={stopRecording} variant="destructive" size="lg">
@@ -191,13 +193,13 @@ export function ScribeTab({
         {recording && (
           <div className="mt-3 flex items-center gap-2 text-sm text-destructive">
             <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-destructive" />
-            Enregistrement en cours…
+            {t("msg_recording")}
           </div>
         )}
         {processingId && !recording && (
           <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
-            Téléversement et analyse IA…
+            {t("scribe_uploading")}
           </div>
         )}
       </Card>
@@ -211,7 +213,7 @@ export function ScribeTab({
         />
       ))}
       {sessions?.length === 0 && (
-        <p className="text-center text-sm text-muted-foreground">Aucune session enregistrée.</p>
+        <p className="text-center text-sm text-muted-foreground">{t("scribe_none")}</p>
       )}
     </div>
   );
@@ -226,6 +228,7 @@ function SessionCard({
   onApply: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useI18n();
   const [showTranscript, setShowTranscript] = useState(false);
   const icd = Array.isArray(session.icd10_codes) ? session.icd10_codes : [];
 
@@ -242,11 +245,11 @@ function SessionCard({
         <div className="flex gap-2">
           {session.status === "ready" && !session.applied_to_visit && (
             <Button size="sm" onClick={onApply}>
-              <Stethoscope className="h-4 w-4" /> Appliquer au dossier
+              <Stethoscope className="h-4 w-4" /> {t("scribe_apply")}
             </Button>
           )}
           <Button size="sm" variant="ghost" onClick={onDelete}>
-            Supprimer
+            {t("delete")}
           </Button>
         </div>
       </div>
@@ -261,19 +264,19 @@ function SessionCard({
       {session.status === "ready" || session.status === "applied" ? (
         <>
           <div className="grid gap-3 sm:grid-cols-2">
-            <SoapBlock label="S — Subjectif" value={session.soap_subjective} />
-            <SoapBlock label="O — Objectif" value={session.soap_objective} />
-            <SoapBlock label="A — Évaluation" value={session.soap_assessment} />
-            <SoapBlock label="P — Plan" value={session.soap_plan} />
+            <SoapBlock label={t("scribe_s")} value={session.soap_subjective} />
+            <SoapBlock label={t("scribe_o")} value={session.soap_objective} />
+            <SoapBlock label={t("scribe_a")} value={session.soap_assessment} />
+            <SoapBlock label={t("scribe_p")} value={session.soap_plan} />
           </div>
           {icd.length > 0 && (
             <div>
-              <p className="text-xs font-medium text-muted-foreground mb-1">Codes CIM-10 suggérés</p>
+              <p className="text-xs font-medium text-muted-foreground mb-1">{t("scribe_icd")}</p>
               <div className="flex flex-wrap gap-1.5">
                 {icd.map((c: any, i: number) => (
                   <Badge key={i} variant="outline">
                     <span className="font-mono">{c.code}</span>
-                    <span className="ml-1 text-muted-foreground">— {c.label}</span>
+                    <span className="ms-1 text-muted-foreground">— {c.label}</span>
                   </Badge>
                 ))}
               </div>
@@ -288,7 +291,7 @@ function SessionCard({
                 onClick={() => setShowTranscript((v) => !v)}
               >
                 <FileText className="h-4 w-4" />
-                {showTranscript ? "Masquer" : "Voir"} la transcription
+                {showTranscript ? t("common_hide") : t("common_view")} la transcription
               </Button>
               {showTranscript && (
                 <Textarea
@@ -315,19 +318,20 @@ function SoapBlock({ label, value }: { label: string; value: string | null }) {
 }
 
 function StatusBadge({ status, applied }: { status: string; applied: boolean }) {
+  const { t } = useI18n();
   if (applied) {
     return (
       <Badge variant="default" className="gap-1">
-        <CheckCircle2 className="h-3 w-3" /> Appliquée
+        <CheckCircle2 className="h-3 w-3" /> {t("scribe_applied_badge")}
       </Badge>
     );
   }
   const map: Record<string, { label: string; variant: any }> = {
-    recording: { label: "Enregistrement", variant: "secondary" },
-    processing: { label: "Analyse IA…", variant: "secondary" },
-    ready: { label: "Prête", variant: "default" },
-    error: { label: "Erreur", variant: "destructive" },
-    applied: { label: "Appliquée", variant: "default" },
+    recording: { label: t("scribe_recording"), variant: "secondary" },
+    processing: { label: t("scribe_ai"), variant: "secondary" },
+    ready: { label: t("scribe_ready"), variant: "default" },
+    error: { label: t("error"), variant: "destructive" },
+    applied: { label: t("scribe_applied_badge"), variant: "default" },
   };
   const m = map[status] ?? { label: status, variant: "secondary" };
   return <Badge variant={m.variant}>{m.label}</Badge>;

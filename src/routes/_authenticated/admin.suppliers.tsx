@@ -211,7 +211,7 @@ function AdminSuppliers() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>{t("name") || "Nom"}</TableHead>
+                    <TableHead>{t("name")}</TableHead>
                     <TableHead>{t("category")}</TableHead>
                     <TableHead>{t("contact")}</TableHead>
                     <TableHead></TableHead>
@@ -332,7 +332,7 @@ function AdminSuppliers() {
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label>{t("name") || "Nom"}</Label>
+              <Label>{t("name")}</Label>
               <Input
                 value={supForm.name}
                 onChange={(e) => setSupForm({ ...supForm, name: e.target.value })}
@@ -369,7 +369,7 @@ function AdminSuppliers() {
                 />
               </div>
               <div>
-                <Label>{t("phone") || "Téléphone"}</Label>
+                <Label>{t("phone")}</Label>
                 <Input
                   value={supForm.phone}
                   onChange={(e) =>
@@ -378,7 +378,7 @@ function AdminSuppliers() {
                 />
               </div>
               <div className="col-span-2">
-                <Label>{t("city") || "Ville"}</Label>
+                <Label>{t("city")}</Label>
                 <Input
                   value={supForm.city}
                   onChange={(e) =>

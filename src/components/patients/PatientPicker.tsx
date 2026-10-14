@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 import { PatientFormDialog } from "./PatientFormDialog";
+import { useI18n } from "@/lib/i18n";
 
 export type PatientPickerValue = {
   id?: string | null;
@@ -38,7 +39,7 @@ export function PatientPicker({
   onChange,
   allowFreeText = true,
   allowCreate = true,
-  placeholder = "Choisir un patient...",
+  placeholder: placeholderProp,
   disabled,
 }: {
   doctorId: string;
@@ -49,6 +50,8 @@ export function PatientPicker({
   placeholder?: string;
   disabled?: boolean;
 }) {
+  const { t } = useI18n();
+  const placeholder = placeholderProp ?? t("picker_choose");
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
@@ -110,24 +113,24 @@ export function PatientPicker({
             )}
           >
             <span className="truncate">{display}</span>
-            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+            <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
           <Command shouldFilter={false}>
             <CommandInput
-              placeholder="Rechercher (nom, téléphone)..."
+              placeholder={t("picker_search")}
               value={search}
               onValueChange={setSearch}
             />
             <CommandList>
               <CommandEmpty>
                 <div className="px-2 py-3 text-sm text-muted-foreground">
-                  Aucun patient trouvé.
+                  {t("picker_none")}
                 </div>
               </CommandEmpty>
               {filtered.length > 0 && (
-                <CommandGroup heading="Patients existants">
+                <CommandGroup heading={t("picker_existing")}>
                   {filtered.slice(0, 50).map((p) => (
                     <CommandItem
                       key={p.id}
@@ -136,7 +139,7 @@ export function PatientPicker({
                     >
                       <Check
                         className={cn(
-                          "mr-2 h-4 w-4",
+                          "me-2 h-4 w-4",
                           value.id === p.id ? "opacity-100" : "opacity-0",
                         )}
                       />
@@ -158,7 +161,7 @@ export function PatientPicker({
                   <CommandGroup>
                     {allowFreeText && search.trim() && (
                       <CommandItem onSelect={useFreeText}>
-                        <Plus className="mr-2 h-4 w-4" />
+                        <Plus className="me-2 h-4 w-4" />
                         Utiliser « {search.trim()} »
                       </CommandItem>
                     )}
@@ -169,8 +172,8 @@ export function PatientPicker({
                           setCreateOpen(true);
                         }}
                       >
-                        <UserPlus className="mr-2 h-4 w-4" />
-                        Nouveau patient...
+                        <UserPlus className="me-2 h-4 w-4" />
+                        {t("picker_new")}
                       </CommandItem>
                     )}
                   </CommandGroup>

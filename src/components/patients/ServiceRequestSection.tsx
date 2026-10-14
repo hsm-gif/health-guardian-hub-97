@@ -35,6 +35,7 @@ import {
   formatMoney,
   type PricingRule,
 } from "@/lib/distance";
+import { statusLabel } from "@/lib/status-labels";
 
 type ServiceType =
   | "clinic_visit"
@@ -387,7 +388,7 @@ export function ServiceRequestSection({
                   {r.created_at &&
                     `· ${format(new Date(r.created_at), "HH:mm")}`}
                 </p>
-                <p className="text-xs">{t(`status_${r.status}` as any)}</p>
+                <p className="text-xs">{statusLabel(t, r.status)}</p>
                 {r.estimated_price != null && (
                   <p className="text-sm font-medium text-primary">
                     {formatMoney(Number(r.estimated_price), r.currency || "DZD")}

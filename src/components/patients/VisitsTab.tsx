@@ -205,7 +205,7 @@ export function VisitsTab({
                     <Lock className="h-3.5 w-3.5 mt-0.5 shrink-0 text-warning-ink" />
                     <div>
                       <p className="text-xs font-medium text-warning-ink">
-                        {t("confidential_note") || "Note confidentielle (médecin uniquement)"}
+                        {t("confidential_note")}
                       </p>
                       <p className="text-sm">{v.confidential_note}</p>
                     </div>
@@ -254,7 +254,7 @@ export function VisitsTab({
                 rows={2}
                 value={diagnosis}
                 onChange={(e) => setDiagnosis(e.target.value)}
-                placeholder="Notes cliniques (optionnel)"
+                placeholder={t("visit_notes_placeholder")}
                 className="mt-2"
               />
             </div>
@@ -271,13 +271,13 @@ export function VisitsTab({
               <div className="rounded-md border border-warning/30 bg-warning/5 p-3">
                 <Label className="flex items-center gap-1.5 text-warning-ink">
                   <Lock className="h-3.5 w-3.5" />
-                  {t("confidential_note") || "Note confidentielle (médecin uniquement)"}
+                  {t("confidential_note")}
                 </Label>
                 <Textarea
                   rows={2}
                   value={confidentialNote}
                   onChange={(e) => setConfidentialNote(e.target.value)}
-                  placeholder={t("confidential_note_hint") || "Non visible par l'équipe paramédicale"}
+                  placeholder={t("confidential_note_hint")}
                   className="mt-1.5"
                 />
               </div>

@@ -8,8 +8,9 @@ import { patient } from "./patient";
 import { shop } from "./shop";
 import { clinic } from "./clinic";
 import { pro } from "./pro";
+import { lab } from "./lab";
 import type { DictModule } from "./types";
 
 export type { DictModule } from "./types";
 
-export const DICT_MODULES: DictModule[] = [help, common, teleconsult, status, patient, shop, clinic, pro];
+export const DICT_MODULES: DictModule[] = [help, common, teleconsult, status, patient, shop, clinic, pro, lab];

@@ -299,7 +299,7 @@ function SuppliersCatalog() {
                   />
                 </div>
                 <div>
-                  <Label className="text-xs">{t("notes") || "Notes"}</Label>
+                  <Label className="text-xs">{t("notes")}</Label>
                   <Input value={notes} onChange={(e) => setNotes(e.target.value)} />
                 </div>
                 <Button className="w-full" onClick={submitOrders} disabled={submitting}>

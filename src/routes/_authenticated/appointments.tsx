@@ -23,6 +23,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
 import { LoadingState } from "@/components/common/PageStates";
+import { statusLabel } from "@/lib/status-labels";
 
 export const Route = createFileRoute("/_authenticated/appointments")({
   component: AppointmentsPage,
@@ -307,7 +308,7 @@ function AppointmentsPage() {
                           <div className="flex flex-wrap items-center gap-2">
                             <p className="font-semibold text-base">{a.patient_name}</p>
                             <Badge className={cn("border-0", STATUS_VARIANTS[a.status])}>
-                              {t(`status_${a.status}` as never)}
+                              {statusLabel(t, a.status)}
                             </Badge>
                             {!patient && (
                               <Badge variant="outline" className="text-xs">{t("not_in_records")}</Badge>

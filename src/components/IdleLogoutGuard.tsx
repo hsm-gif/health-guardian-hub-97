@@ -39,12 +39,10 @@ export function IdleLogoutGuard() {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {t("idle_warning_title") || "Session bientôt expirée"}
+            {t("idle_warning_title")}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            {(t("idle_warning_body") ||
-              "Vous serez déconnecté dans {seconds} secondes pour inactivité.")
-              .replace("{seconds}", String(seconds))}
+            {t("idle_warning_body").replace("{seconds}", String(seconds))}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -54,10 +52,10 @@ export function IdleLogoutGuard() {
               navigate({ to: "/login" });
             }}
           >
-            {t("logout") || "Se déconnecter"}
+            {t("logout")}
           </AlertDialogCancel>
           <AlertDialogAction onClick={stayActive}>
-            {t("idle_stay_signed_in") || "Rester connecté"}
+            {t("idle_stay_signed_in")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

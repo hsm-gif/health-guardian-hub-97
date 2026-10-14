@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { upsertAlertRule } from "@/lib/epidemiology.functions";
+import { useI18n } from "@/lib/i18n";
 
 export function AlertRuleDialog({
   trigger,
@@ -32,6 +33,7 @@ export function AlertRuleDialog({
   diseases: { id: string; name_fr: string; icd10_code: string }[];
   initial?: any;
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     id: initial?.id,
@@ -48,7 +50,7 @@ export function AlertRuleDialog({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.disease_id) return toast.error("Sélectionnez une maladie.");
+    if (!form.disease_id) return toast.error(t("epi_select_disease"));
     try {
       await upsert({
         data: {
@@ -58,7 +60,7 @@ export function AlertRuleDialog({
           pct_spike: Number(form.pct_spike),
         },
       });
-      toast.success("Règle enregistrée");
+      toast.success(t("epi_rule_saved"));
       setOpen(false);
       qc.invalidateQueries({ queryKey: ["epi", "rules"] });
     } catch (err: any) {
@@ -71,17 +73,17 @@ export function AlertRuleDialog({
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Configurer un seuil d'alerte</DialogTitle>
+          <DialogTitle>{t("epi_configure")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>Maladie</Label>
+            <Label>{t("disease")}</Label>
             <Select
               value={form.disease_id}
               onValueChange={(v) => setForm({ ...form, disease_id: v })}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Choisir une maladie" />
+                <SelectValue placeholder={t("choose_disease")} />
               </SelectTrigger>
               <SelectContent>
                 {diseases.map((d) => (
@@ -94,7 +96,7 @@ export function AlertRuleDialog({
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <Label>Fenêtre (jours)</Label>
+              <Label>{t("epi_window")}</Label>
               <Input
                 type="number"
                 min={1}
@@ -103,7 +105,7 @@ export function AlertRuleDialog({
               />
             </div>
             <div>
-              <Label>Cas minimum</Label>
+              <Label>{t("epi_min_cases")}</Label>
               <Input
                 type="number"
                 min={1}
@@ -112,7 +114,7 @@ export function AlertRuleDialog({
               />
             </div>
             <div>
-              <Label>Hausse %</Label>
+              <Label>{t("epi_increase")}</Label>
               <Input
                 type="number"
                 min={0}
@@ -122,23 +124,23 @@ export function AlertRuleDialog({
             </div>
           </div>
           <div>
-            <Label>Portée</Label>
+            <Label>{t("epi_scope")}</Label>
             <Select value={form.scope} onValueChange={(v) => setForm({ ...form, scope: v })}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="clinic">Clinique</SelectItem>
-                <SelectItem value="region">Région</SelectItem>
-                <SelectItem value="national">National</SelectItem>
+                <SelectItem value="clinic">{t("common_clinic")}</SelectItem>
+                <SelectItem value="region">{t("epi_region")}</SelectItem>
+                <SelectItem value="national">{t("epi_national")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="flex items-center justify-between rounded-md border p-3">
             <div>
-              <p className="text-sm font-medium">Notifier l'autorité sanitaire</p>
+              <p className="text-sm font-medium">{t("epi_notify_authority")}</p>
               <p className="text-xs text-muted-foreground">
-                Génère automatiquement un rapport prêt à envoyer.
+                {t("epi_report_note")}
               </p>
             </div>
             <Switch
@@ -147,7 +149,7 @@ export function AlertRuleDialog({
             />
           </div>
           <div className="flex items-center justify-between rounded-md border p-3">
-            <p className="text-sm font-medium">Règle active</p>
+            <p className="text-sm font-medium">{t("epi_rule_active")}</p>
             <Switch
               checked={form.active}
               onCheckedChange={(v) => setForm({ ...form, active: v })}
@@ -155,9 +157,9 @@ export function AlertRuleDialog({
           </div>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
-              Annuler
+              {t("cancel")}
             </Button>
-            <Button type="submit">Enregistrer</Button>
+            <Button type="submit">{t("save")}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

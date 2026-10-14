@@ -20,6 +20,9 @@ import {
   revokeSignature,
   getSignature,
 } from "@/lib/lab-signature.functions";
+import { useI18n } from "@/lib/i18n";
+import { formatDateTime } from "@/lib/format";
+import { statusLabel } from "@/lib/status-labels";
 
 type Result = {
   id: string;
@@ -53,6 +56,7 @@ export function LabResultsDialog({
   open: boolean;
   onClose: () => void;
 }) {
+  const { t, lang } = useI18n();
   const listFn = useServerFn(listResultsBySample);
   const sigFn = useServerFn(getSignature);
   const signFn = useServerFn(signSampleResults);
@@ -81,7 +85,7 @@ export function LabResultsDialog({
       setResults(r.results as Result[]);
       setSignature(s.signature as Signature);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erreur");
+      toast.error(e instanceof Error ? e.message : t("error"));
     } finally {
       setLoading(false);
     }
@@ -99,18 +103,18 @@ export function LabResultsDialog({
 
   async function handleSign() {
     if (!password) {
-      toast.error("Mot de passe requis");
+      toast.error(t("lab_password_required"));
       return;
     }
     setSigning(true);
     try {
       const res = await signFn({ data: { sampleId, password } });
-      toast.success("Signature enregistrée");
+      toast.success(t("lab_signature_saved"));
       setSmsInfo({ pin: res.pin, token: res.token, smsQueued: res.smsQueued });
       setPassword("");
       await refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erreur");
+      toast.error(e instanceof Error ? e.message : t("error"));
     } finally {
       setSigning(false);
     }
@@ -118,17 +122,17 @@ export function LabResultsDialog({
 
   async function handleRevoke() {
     if (reason.trim().length < 3) {
-      toast.error("Motif requis (3 caractères minimum)");
+      toast.error(t("lab_reason_min"));
       return;
     }
     try {
       await revokeFn({ data: { sampleId, reason } });
-      toast.success("Signature révoquée");
+      toast.success(t("lab_signature_revoked"));
       setReason("");
       setRevokeOpen(false);
       await refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erreur");
+      toast.error(e instanceof Error ? e.message : t("error"));
     }
   }
 
@@ -150,20 +154,20 @@ export function LabResultsDialog({
             <div className="space-y-4">
               <div className="max-h-72 overflow-auto rounded border">
                 <table className="w-full text-sm">
-                  <thead className="border-b bg-muted/50 text-left">
+                  <thead className="border-b bg-muted/50 text-start">
                     <tr>
-                      <th className="p-2">Analyte</th>
-                      <th className="p-2">Valeur</th>
-                      <th className="p-2">Réf.</th>
-                      <th className="p-2">Flag</th>
-                      <th className="p-2">Statut</th>
+                      <th className="p-2">{t("res_analyte")}</th>
+                      <th className="p-2">{t("res_value")}</th>
+                      <th className="p-2">{t("res_ref")}</th>
+                      <th className="p-2">{t("res_flag")}</th>
+                      <th className="p-2">{t("dash_status")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {results.length === 0 ? (
                       <tr>
                         <td colSpan={5} className="p-6 text-center text-muted-foreground">
-                          Aucun résultat reçu de l'automate.
+                          {t("lab_no_device_results")}
                         </td>
                       </tr>
                     ) : (
@@ -193,7 +197,7 @@ export function LabResultsDialog({
                             )}
                           </td>
                           <td className="p-2">
-                            <Badge variant="outline">{r.status}</Badge>
+                            <Badge variant="outline">{statusLabel(t, r.status)}</Badge>
                           </td>
                         </tr>
                       ))
@@ -207,7 +211,7 @@ export function LabResultsDialog({
                   <div className="flex items-center gap-2 font-medium">
                     <ShieldCheck className="size-4 text-success" />
                     Signé le{" "}
-                    {new Date(signature!.signed_at).toLocaleString("fr-FR")}
+                    {formatDateTime(signature!.signed_at, lang)}
                   </div>
                   <div className="mt-1 break-all font-mono text-xs text-muted-foreground">
                     {signature!.signature_hash.slice(0, 32)}…
@@ -218,12 +222,12 @@ export function LabResultsDialog({
                     className="mt-2"
                     onClick={() => setRevokeOpen(true)}
                   >
-                    <RotateCcw className="mr-1 size-3" /> Révoquer
+                    <RotateCcw className="me-1 size-3" /> {t("common_revoke")}
                   </Button>
                 </div>
               ) : (
                 <div className="space-y-2 rounded border p-3">
-                  <Label>Mot de passe biologiste</Label>
+                  <Label>{t("lab_biologist_password")}</Label>
                   <Input
                     type="password"
                     value={password}
@@ -234,12 +238,12 @@ export function LabResultsDialog({
                     onClick={handleSign}
                     disabled={signing || results.length === 0}
                   >
-                    {signing && <Loader2 className="mr-2 size-4 animate-spin" />}
-                    <ShieldCheck className="mr-1 size-4" /> Signer & libérer
+                    {signing && <Loader2 className="me-2 size-4 animate-spin" />}
+                    <ShieldCheck className="me-1 size-4" /> {t("lab_sign_release")}
                   </Button>
                   {results.length === 0 && (
                     <p className="text-xs text-muted-foreground">
-                      Aucun résultat à signer.
+                      {t("lab_nothing_to_sign")}
                     </p>
                   )}
                 </div>
@@ -247,7 +251,7 @@ export function LabResultsDialog({
 
               {smsInfo && (
                 <div className="rounded border border-info/30 bg-info/5 p-3 text-sm">
-                  <p className="font-medium">Accès patient créé</p>
+                  <p className="font-medium">{t("lab_patient_access_created")}</p>
                   <p className="mt-1">
                     PIN: <span className="font-mono">{smsInfo.pin}</span>
                     {" • "}
@@ -256,8 +260,8 @@ export function LabResultsDialog({
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {smsInfo.smsQueued
-                      ? "SMS mis en file pour le patient."
-                      : "Aucun téléphone — communiquez le PIN manuellement."}
+                      ? t("lab_sms_queued")
+                      : t("lab_no_phone_pin")}
                   </p>
                 </div>
               )}
@@ -266,7 +270,7 @@ export function LabResultsDialog({
 
           <DialogFooter>
             <Button variant="ghost" onClick={onClose}>
-              Fermer
+              {t("common_close")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -275,16 +279,16 @@ export function LabResultsDialog({
       <Dialog open={revokeOpen} onOpenChange={setRevokeOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Révoquer la signature</DialogTitle>
+            <DialogTitle>{t("lab_revoke_signature")}</DialogTitle>
           </DialogHeader>
-          <Label>Motif</Label>
+          <Label>{t("dash_reason")}</Label>
           <Textarea value={reason} onChange={(e) => setReason(e.target.value)} />
           <DialogFooter>
             <Button variant="ghost" onClick={() => setRevokeOpen(false)}>
-              Annuler
+              {t("cancel")}
             </Button>
             <Button variant="destructive" onClick={handleRevoke}>
-              Confirmer
+              {t("common_confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>

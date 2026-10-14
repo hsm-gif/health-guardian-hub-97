@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { analyzePrescriptionSafety } from "@/lib/cds.functions";
+import { useI18n } from "@/lib/i18n";
 
 type Severity = "info" | "warning" | "danger" | "critical";
 type Risk = "low" | "moderate" | "high" | "critical";
@@ -32,13 +33,14 @@ export function CdsPanel({
   patientId: string;
   draft: { medication: string; dosage?: string; frequency?: string; duration?: string };
 }) {
+  const { t } = useI18n();
   const analyzeFn = useServerFn(analyzePrescriptionSafety);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
 
   const run = async () => {
     if (!draft.medication.trim()) {
-      toast.error("Renseignez le médicament avant l'analyse");
+      toast.error(t("cds_med_required"));
       return;
     }
     setLoading(true);
@@ -59,7 +61,7 @@ export function CdsPanel({
       });
       setResult(r as Result);
     } catch (e: any) {
-      toast.error(e.message ?? "Erreur");
+      toast.error(e.message ?? t("error"));
     } finally {
       setLoading(false);
     }
@@ -70,15 +72,15 @@ export function CdsPanel({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Shield className="h-5 w-5 text-primary" />
-          <h4 className="font-semibold text-sm">Décision clinique assistée</h4>
+          <h4 className="font-semibold text-sm">{t("cds_title")}</h4>
         </div>
         <Button size="sm" onClick={run} disabled={loading}>
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldAlert className="h-4 w-4" />}
-          Analyser
+          {t("common_analyse")}
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">
-        Vérifie interactions, allergies, posologie et contre-indications selon le dossier patient.
+        {t("cds_desc")}
       </p>
 
       {result && <RiskSummary risk={result.overall_risk} summary={result.summary} />}
@@ -90,7 +92,7 @@ export function CdsPanel({
       {result && result.alerts.length === 0 && (
         <div className="flex items-center gap-2 rounded-md bg-success/10 p-3 text-sm text-success">
           <CheckCircle2 className="h-4 w-4" />
-          Aucun risque détecté.
+          {t("cds_no_risk")}
         </div>
       )}
     </Card>
@@ -98,24 +100,25 @@ export function CdsPanel({
 }
 
 function RiskSummary({ risk, summary }: { risk: Risk; summary: string }) {
+  const { t } = useI18n();
   const map: Record<Risk, { label: string; cls: string; icon: any }> = {
     low: {
-      label: "Risque faible",
+      label: t("cds_risk_low"),
       cls: "bg-success/10 text-success border-success/30",
       icon: CheckCircle2,
     },
     moderate: {
-      label: "Risque modéré",
+      label: t("cds_risk_moderate"),
       cls: "bg-warning/10 text-warning-ink border-warning/30",
       icon: AlertTriangle,
     },
     high: {
-      label: "Risque élevé",
+      label: t("cds_risk_high"),
       cls: "bg-warning/10 text-warning-ink border-warning/30",
       icon: AlertTriangle,
     },
     critical: {
-      label: "Risque critique",
+      label: t("cds_risk_critical"),
       cls: "bg-destructive/10 text-destructive border-destructive/30",
       icon: AlertCircle,
     },
@@ -133,6 +136,7 @@ function RiskSummary({ risk, summary }: { risk: Risk; summary: string }) {
 }
 
 function AlertRow({ alert }: { alert: Alert }) {
+  const { t } = useI18n();
   const sevMap: Record<Severity, { cls: string; icon: any }> = {
     info: { cls: "border-info/30 bg-info/5", icon: Info },
     warning: { cls: "border-warning/30 bg-warning/5", icon: AlertTriangle },
@@ -142,11 +146,11 @@ function AlertRow({ alert }: { alert: Alert }) {
   const m = sevMap[alert.severity] ?? sevMap.warning;
   const Icon = m.icon;
   const typeLabel: Record<string, string> = {
-    interaction: "Interaction",
-    allergy: "Allergie",
-    dosage: "Posologie",
-    contraindication: "Contre-indication",
-    duplicate: "Doublon",
+    interaction: t("cds_interaction"),
+    allergy: t("cds_allergy"),
+    dosage: t("cds_dosage"),
+    contraindication: t("cds_contraindication"),
+    duplicate: t("cds_duplicate"),
   };
   return (
     <div className={`rounded-md border p-3 text-sm space-y-1.5 ${m.cls}`}>
@@ -167,7 +171,7 @@ function AlertRow({ alert }: { alert: Alert }) {
           <p className="text-xs mt-1">{alert.explanation}</p>
           {alert.recommendation && (
             <p className="text-xs mt-1">
-              <span className="font-semibold">Recommandation : </span>
+              <span className="font-semibold">{t("cds_recommendation")} </span>
               {alert.recommendation}
             </p>
           )}

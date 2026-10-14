@@ -15,14 +15,17 @@ import {
   addVisitCode,
   removeVisitCode,
 } from "@/lib/medical-codes.functions";
+import { useI18n, fmt } from "@/lib/i18n";
+import { formatDate } from "@/lib/format";
 
 const KIND_LABELS: Record<string, string> = {
-  diagnosis_primary: "Diag. principal",
-  diagnosis_secondary: "Diag. associé",
-  procedure: "Acte",
+  diagnosis_primary: "coding_primary",
+  diagnosis_secondary: "coding_secondary",
+  procedure: "coding_procedure",
 };
 
 export function CodingTab({ patientId }: { patientId: string }) {
+  const { t } = useI18n();
   const { data: visits } = useQuery({
     queryKey: ["patient-visits", patientId],
     queryFn: async () => {
@@ -37,7 +40,7 @@ export function CodingTab({ patientId }: { patientId: string }) {
   });
 
   if (!visits?.length) {
-    return <p className="text-muted-foreground p-4">Aucune visite à coder.</p>;
+    return <p className="text-muted-foreground p-4">{t("coding_no_visit")}</p>;
   }
 
   return (
@@ -50,6 +53,7 @@ export function CodingTab({ patientId }: { patientId: string }) {
 }
 
 function VisitCodeBlock({ visit }: { visit: { id: string; visit_date: string; diagnosis: string | null } }) {
+  const { t, lang } = useI18n();
   const fetchCodes = useServerFn(listVisitCodes);
   const removeFn = useServerFn(removeVisitCode);
   const qc = useQueryClient();
@@ -63,7 +67,7 @@ function VisitCodeBlock({ visit }: { visit: { id: string; visit_date: string; di
     <Card className="p-4">
       <div className="flex items-center justify-between">
         <div>
-          <p className="font-medium">{new Date(visit.visit_date).toLocaleDateString()}</p>
+          <p className="font-medium">{formatDate(visit.visit_date, lang)}</p>
           {visit.diagnosis && <p className="text-sm text-muted-foreground">{visit.diagnosis}</p>}
         </div>
         <AddCodeButton visitId={visit.id} />
@@ -73,21 +77,21 @@ function VisitCodeBlock({ visit }: { visit: { id: string; visit_date: string; di
           data.items.map((c: any) => (
             <Badge key={c.id} variant="secondary" className="gap-2">
               <span className="text-xs font-mono">{c.code_system.toUpperCase()} {c.code}</span>
-              <span className="text-xs">{c.label ?? KIND_LABELS[c.kind]}</span>
+              <span className="text-xs">{c.label ?? t(KIND_LABELS[c.kind] ?? c.kind)}</span>
               <button
                 onClick={async () => {
                   await removeFn({ data: { id: c.id } });
                   qc.invalidateQueries({ queryKey: ["visit-codes", visit.id] });
                 }}
                 className="hover:text-destructive"
-                aria-label="Supprimer"
+                aria-label={t("delete")}
               >
                 <Trash2 className="h-3 w-3" />
               </button>
             </Badge>
           ))
         ) : (
-          <span className="text-xs text-muted-foreground">Aucun code</span>
+          <span className="text-xs text-muted-foreground">{t("coding_no_code")}</span>
         )}
       </div>
     </Card>
@@ -95,6 +99,7 @@ function VisitCodeBlock({ visit }: { visit: { id: string; visit_date: string; di
 }
 
 function AddCodeButton({ visitId }: { visitId: string }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [system, setSystem] = useState<"icd10" | "ccam">("icd10");
   const [kind, setKind] = useState<"diagnosis_primary" | "diagnosis_secondary" | "procedure">("diagnosis_primary");
@@ -120,7 +125,7 @@ function AddCodeButton({ visitId }: { visitId: string }) {
           kind: system === "ccam" ? "procedure" : kind,
         },
       });
-      toast.success(`Code ${code.code} ajouté`);
+      toast.success(fmt(t("coding_added"), { code: code.code }));
       qc.invalidateQueries({ queryKey: ["visit-codes", visitId] });
       setOpen(false);
       setQuery("");
@@ -132,7 +137,7 @@ function AddCodeButton({ visitId }: { visitId: string }) {
   if (!open) {
     return (
       <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-        <Plus className="h-4 w-4" /> Ajouter un code
+        <Plus className="h-4 w-4" /> {t("coding_add")}
       </Button>
     );
   }
@@ -143,7 +148,7 @@ function AddCodeButton({ visitId }: { visitId: string }) {
         <Select value={system} onValueChange={(v: any) => setSystem(v)}>
           <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="icd10">CIM-10</SelectItem>
+            <SelectItem value="icd10">{t("coding_icd10")}</SelectItem>
             <SelectItem value="ccam">CCAM</SelectItem>
           </SelectContent>
         </Select>
@@ -151,8 +156,8 @@ function AddCodeButton({ visitId }: { visitId: string }) {
           <Select value={kind} onValueChange={(v: any) => setKind(v)}>
             <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="diagnosis_primary">Diag. principal</SelectItem>
-              <SelectItem value="diagnosis_secondary">Diag. associé</SelectItem>
+              <SelectItem value="diagnosis_primary">{t("coding_primary")}</SelectItem>
+              <SelectItem value="diagnosis_secondary">{t("coding_secondary")}</SelectItem>
             </SelectContent>
           </Select>
         )}
@@ -161,9 +166,9 @@ function AddCodeButton({ visitId }: { visitId: string }) {
       <div className="relative">
         <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
         <Input
-          className="pl-8"
+          className="ps-8"
           autoFocus
-          placeholder="Code ou libellé (min. 2 caractères)…"
+          placeholder={t("coding_search")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -173,7 +178,7 @@ function AddCodeButton({ visitId }: { visitId: string }) {
           <button
             key={r.id}
             onClick={() => handleAdd(r)}
-            className="w-full text-left p-2 rounded hover:bg-accent text-sm flex justify-between gap-2"
+            className="w-full text-start p-2 rounded hover:bg-accent text-sm flex justify-between gap-2"
           >
             <span className="font-mono text-xs whitespace-nowrap">{r.code}</span>
             <span className="flex-1">{r.label_fr}</span>
