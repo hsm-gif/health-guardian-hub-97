@@ -4,8 +4,10 @@ import { Coins } from "lucide-react";
 import { toast } from "sonner";
 import { claimDailyCoins, getMyCoins } from "@/lib/live.functions";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n";
 
 export function CoinBalance() {
+  const { t } = useI18n();
   const fetchCoins = useServerFn(getMyCoins);
   const claim = useMutation({ mutationFn: useServerFn(claimDailyCoins) });
   const qc = useQueryClient();
@@ -17,7 +19,7 @@ export function CoinBalance() {
     try {
       const res = await claim.mutateAsync({});
       if (res.claimed) toast.success(`+${res.bonus} coins !`);
-      else toast.info("Déjà réclamé aujourd'hui");
+      else toast.info(t("coins_claimed"));
       qc.invalidateQueries({ queryKey: ["my-coins"] });
     } catch (e: any) {
       toast.error(e.message);

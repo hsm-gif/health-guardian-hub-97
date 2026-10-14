@@ -7,12 +7,14 @@ import { listReelsFeed } from "@/lib/reels.functions";
 import { ReelPlayer, type ReelItem } from "@/components/reels/ReelPlayer";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/reels")({
   component: ReelsPage,
 });
 
 function ReelsPage() {
+  const { t } = useI18n();
   const [category, setCategory] = useState<"all" | "social" | "medical">("all");
   const [muted, setMuted] = useState(true);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -72,14 +74,14 @@ function ReelsPage() {
       <div className="absolute left-0 right-0 top-0 z-10 flex items-center justify-between p-3">
         <Tabs value={category} onValueChange={(v) => setCategory(v as typeof category)}>
           <TabsList className="bg-black/40">
-            <TabsTrigger value="all">Tout</TabsTrigger>
-            <TabsTrigger value="social">Social</TabsTrigger>
-            <TabsTrigger value="medical">Médical</TabsTrigger>
+            <TabsTrigger value="all">{t("cat_all")}</TabsTrigger>
+            <TabsTrigger value="social">{t("cat_social")}</TabsTrigger>
+            <TabsTrigger value="medical">{t("cat_medical")}</TabsTrigger>
           </TabsList>
         </Tabs>
         <Button asChild size="sm" variant="secondary">
           <Link to="/reels/upload">
-            <Upload className="mr-1 h-4 w-4" /> Publier
+            <Upload className="me-1 h-4 w-4" /> {t("grp_publish")}
           </Link>
         </Button>
       </div>
@@ -91,9 +93,9 @@ function ReelsPage() {
       >
         {items.length === 0 && !q.isLoading && (
           <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-            <p className="opacity-80">Aucune vidéo pour l'instant.</p>
+            <p className="opacity-80">{t("reel_none")}</p>
             <Button asChild>
-              <Link to="/reels/upload">Publier la première</Link>
+              <Link to="/reels/upload">{t("reel_publish_first")}</Link>
             </Button>
           </div>
         )}

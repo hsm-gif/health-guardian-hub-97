@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CreateGroupDialog } from "@/components/social/CreateGroupDialog";
+import { useI18n, fmt } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/social/groups/")({
   component: GroupsDiscoveryPage,
@@ -28,12 +29,13 @@ type Group = {
 };
 
 const PRIVACY_META = {
-  public: { icon: Globe2, label: "Public" },
-  private: { icon: Lock, label: "Privé" },
-  secret: { icon: EyeOff, label: "Secret" },
+  public: { icon: Globe2, label: "grp_privacy_public" },
+  private: { icon: Lock, label: "grp_privacy_private" },
+  secret: { icon: EyeOff, label: "grp_privacy_secret" },
 } as const;
 
 function GroupsDiscoveryPage() {
+  const { t } = useI18n();
   const { user } = useAuth();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
@@ -89,14 +91,14 @@ function GroupsDiscoveryPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold flex items-center gap-2">
-            <Users className="h-6 w-6 text-primary" /> Groupes
+            <Users className="h-6 w-6 text-primary" /> {t("grp_groups")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Rejoignez ou créez des communautés autour de vos centres d'intérêt.
+            {t("grp_discover_desc")}
           </p>
         </div>
         <Button onClick={() => setOpen(true)}>
-          <Plus className="h-4 w-4" /> Créer un groupe
+          <Plus className="h-4 w-4" /> {t("grp_create")}
         </Button>
       </div>
 
@@ -105,7 +107,7 @@ function GroupsDiscoveryPage() {
         <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Rechercher un groupe..."
+          placeholder={t("grp_search")}
           className="ps-9"
         />
       </div>
@@ -118,7 +120,7 @@ function GroupsDiscoveryPage() {
 
       {mine.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-sm font-semibold text-muted-foreground">Mes groupes</h2>
+          <h2 className="text-sm font-semibold text-muted-foreground">{t("grp_mine")}</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {mine.map((g) => <GroupCard key={g.id} group={g} joined />)}
           </div>
@@ -127,10 +129,10 @@ function GroupsDiscoveryPage() {
 
       <section className="space-y-3">
         <h2 className="text-sm font-semibold text-muted-foreground">
-          {mine.length > 0 ? "Découvrir d'autres groupes" : "Tous les groupes"}
+          {mine.length > 0 ? t("grp_discover_more") : t("grp_all")}
         </h2>
         {others.length === 0 && !groupsQuery.isLoading ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">Aucun groupe à découvrir.</p>
+          <p className="py-8 text-center text-sm text-muted-foreground">{t("grp_none_to_discover")}</p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {others.map((g) => <GroupCard key={g.id} group={g} joined={false} />)}
@@ -144,6 +146,7 @@ function GroupsDiscoveryPage() {
 }
 
 function GroupCard({ group, joined }: { group: Group; joined: boolean }) {
+  const { t } = useI18n();
   const meta = PRIVACY_META[group.privacy];
   const Icon = meta.icon;
   const initials = group.name.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
@@ -164,10 +167,10 @@ function GroupCard({ group, joined }: { group: Group; joined: boolean }) {
             <div className="min-w-0 flex-1">
               <div className="truncate font-semibold">{group.name}</div>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Icon className="h-3 w-3" /> {meta.label} · {group.members_count} membre{group.members_count > 1 ? "s" : ""}
+                <Icon className="h-3 w-3" /> {t(meta.label)} · {fmt(t(group.members_count > 1 ? "grp_member_many" : "grp_member_one"), { n: group.members_count })}
               </div>
             </div>
-            {joined && <Badge variant="secondary" className="text-[10px]">Membre</Badge>}
+            {joined && <Badge variant="secondary" className="text-[10px]">{t("cm_member")}</Badge>}
           </div>
           {group.description && (
             <p className="line-clamp-2 text-sm text-muted-foreground">{group.description}</p>

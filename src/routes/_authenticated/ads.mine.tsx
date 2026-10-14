@@ -6,6 +6,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Loader2, Sparkles } from "lucide-react";
+import { useI18n, fmt } from "@/lib/i18n";
+import { statusLabel } from "@/lib/status-labels";
+import { formatDate } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/ads/mine")({
   component: MySponsoredPage,
@@ -27,6 +30,7 @@ type Row = {
 };
 
 function MySponsoredPage() {
+  const { t, lang } = useI18n();
   const { user } = useAuth();
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
@@ -52,15 +56,15 @@ function MySponsoredPage() {
     <div className="container mx-auto space-y-4 py-6">
       <div className="flex items-center gap-2">
         <Sparkles className="h-6 w-6 text-primary" />
-        <h1 className="text-2xl font-bold">Mes publications sponsorisées</h1>
+        <h1 className="text-2xl font-bold">{t("ads_mine_title")}</h1>
       </div>
 
       {rows.length === 0 && (
         <div className="rounded-lg border bg-muted/30 p-8 text-center text-sm text-muted-foreground">
-          Vous n'avez encore sponsorisé aucune publication.
+          {t("ads_mine_none")}
           <div className="mt-2">
             <Link to="/social" className="text-primary underline">
-              Voir le fil
+              {t("ads_see_feed")}
             </Link>
           </div>
         </div>
@@ -76,26 +80,26 @@ function MySponsoredPage() {
                   r.status === "active" ? "default" :
                   r.status === "rejected" ? "destructive" :
                   "secondary"
-                }>{r.status}</Badge>
+                }>{statusLabel(t, r.status)}</Badge>
                 <span className="text-sm text-muted-foreground">
-                  {r.budget_amount.toLocaleString()} {r.currency} · {r.impressions_paid.toLocaleString()} vues prévues
+                  {r.budget_amount.toLocaleString()} {r.currency} · {r.impressions_paid.toLocaleString()} {t("ads_views_planned")}
                 </span>
               </div>
               <div className="space-y-1">
                 <div className="flex justify-between text-xs">
-                  <span>{r.impressions_served.toLocaleString()} vues servies</span>
-                  <span>{r.clicks} clics</span>
+                  <span>{r.impressions_served.toLocaleString()} {t("ads_views_served")}</span>
+                  <span>{r.clicks} {t("ads_clicks")}</span>
                 </div>
                 <Progress value={pct} />
               </div>
               {r.rejection_reason && (
                 <div className="rounded-md bg-destructive/10 p-2 text-xs text-destructive">
-                  Rejeté: {r.rejection_reason}
+                  {t("ads_rejected")} {r.rejection_reason}
                 </div>
               )}
               {r.starts_at && r.ends_at && (
                 <div className="text-xs text-muted-foreground">
-                  Du {new Date(r.starts_at).toLocaleDateString()} au {new Date(r.ends_at).toLocaleDateString()}
+                  {fmt(t("ads_period"), { from: formatDate(r.starts_at, lang), to: formatDate(r.ends_at, lang) })}
                 </div>
               )}
             </CardContent>

@@ -14,7 +14,7 @@ export function BlogCategorySection({
     <section className="mb-10">
       <div className="mb-4 flex items-center gap-2">
         <h2 className="font-kufic text-xl font-bold uppercase tracking-wide">{title}</h2>
-        <div className="ml-2 h-px flex-1 bg-border" />
+        <div className="ms-2 h-px flex-1 bg-border" />
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         <BlogCard post={hero} variant="medium" />

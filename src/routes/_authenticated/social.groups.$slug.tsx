@@ -34,13 +34,19 @@ import {
 } from "@/components/ui/select";
 import { GroupImageUploader } from "@/components/social/GroupImageUploader";
 import { InviteToGroupDialog } from "@/components/social/InviteToGroupDialog";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/social/groups/$slug")({
   component: GroupDetailPage,
-  notFoundComponent: () => (
-    <div className="py-20 text-center text-sm text-muted-foreground">Groupe introuvable.</div>
-  ),
+  notFoundComponent: GroupNotFound,
+
+
 });
+
+function GroupNotFound() {
+  const { t } = useI18n();
+  return <div className="py-20 text-center text-sm text-muted-foreground">{t("grp_not_found")}</div>;
+}
 
 type Group = {
   id: string; name: string; slug: string; description: string | null;
@@ -55,12 +61,13 @@ type Invite = { id: string; group_id: string; invited_by: string; invited_user_i
 type GroupPostRow = { post_id: string; status: "approved" | "pending" | "rejected" };
 
 const PRIVACY = {
-  public: { icon: Globe2, label: "Public" },
-  private: { icon: Lock, label: "Privé" },
-  secret: { icon: EyeOff, label: "Secret" },
+  public: { icon: Globe2, label: "grp_privacy_public" },
+  private: { icon: Lock, label: "grp_privacy_private" },
+  secret: { icon: EyeOff, label: "grp_privacy_secret" },
 } as const;
 
 function GroupDetailPage() {
+  const { t } = useI18n();
   const { slug } = Route.useParams();
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -236,44 +243,44 @@ function GroupDetailPage() {
 
   const joinMut = useMutation({
     mutationFn: () => join({ data: { group_id: groupId! } }),
-    onSuccess: (r) => { toast.success(r.joined ? "Vous avez rejoint le groupe" : "Demande envoyée"); invalidate(); },
+    onSuccess: (r) => { toast.success(r.joined ? t("grp_joined") : t("staff_request_sent")); invalidate(); },
     onError: (e: Error) => toast.error(e.message),
   });
   const leaveMut = useMutation({
     mutationFn: () => leave({ data: { group_id: groupId! } }),
-    onSuccess: () => { toast.success("Vous avez quitté le groupe"); invalidate(); },
+    onSuccess: () => { toast.success(t("grp_left")); invalidate(); },
     onError: (e: Error) => toast.error(e.message),
   });
   const setRoleMut = useMutation({
     mutationFn: (v: { user_id: string; role: "admin" | "moderator" | "member" }) =>
       setRole({ data: { group_id: groupId!, ...v } }),
-    onSuccess: () => { toast.success("Rôle mis à jour"); invalidate(); },
+    onSuccess: () => { toast.success(t("grp_role_updated")); invalidate(); },
     onError: (e: Error) => toast.error(e.message),
   });
   const removeMut = useMutation({
     mutationFn: (v: { user_id: string; ban?: boolean }) =>
       remove({ data: { group_id: groupId!, ...v } }),
-    onSuccess: () => { toast.success("Membre retiré"); invalidate(); },
+    onSuccess: () => { toast.success(t("grp_member_removed")); invalidate(); },
     onError: (e: Error) => toast.error(e.message),
   });
   const reqMut = useMutation({
     mutationFn: (v: { request_id: string; decision: "approve" | "reject" }) =>
       process({ data: v }),
-    onSuccess: () => { toast.success("Traité"); invalidate(); },
+    onSuccess: () => { toast.success(t("st_fulfilled")); invalidate(); },
     onError: (e: Error) => toast.error(e.message),
   });
   const respondInvMut = useMutation({
     mutationFn: (v: { invite_id: string; decision: "accept" | "decline" }) =>
       respondInv({ data: v }),
     onSuccess: (_r, v) => {
-      toast.success(v.decision === "accept" ? "Invitation acceptée" : "Invitation refusée");
+      toast.success(v.decision === "accept" ? t("grp_invite_accepted") : t("grp_invite_declined"));
       invalidate();
     },
     onError: (e: Error) => toast.error(e.message),
   });
   const cancelInvMut = useMutation({
     mutationFn: (invite_id: string) => cancelInv({ data: { invite_id } }),
-    onSuccess: () => { toast.success("Invitation annulée"); invalidate(); },
+    onSuccess: () => { toast.success(t("grp_invite_cancelled")); invalidate(); },
     onError: (e: Error) => toast.error(e.message),
   });
   const moderatePostMut = useMutation({
@@ -281,7 +288,7 @@ function GroupDetailPage() {
       moderatePost({ data: v }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["social_group_posts", groupId] });
-      toast.success("Traité");
+      toast.success(t("st_fulfilled"));
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -289,7 +296,7 @@ function GroupDetailPage() {
     mutationFn: (post_id: string) => deletePost({ data: { post_id } }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["social_group_posts", groupId] });
-      toast.success("Publication supprimée");
+      toast.success(t("grp_post_deleted"));
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -312,9 +319,9 @@ function GroupDetailPage() {
           <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
             <div className="text-sm">
               <strong>
-                {profilesQuery.data?.[myInviteQuery.data.invited_by]?.full_name ?? "Un membre"}
+                {profilesQuery.data?.[myInviteQuery.data.invited_by]?.full_name ?? t("grp_a_member")}
               </strong>{" "}
-              vous invite à rejoindre ce groupe.
+              {t("grp_invites_you")}
             </div>
             <div className="flex gap-2">
               <Button
@@ -322,7 +329,7 @@ function GroupDetailPage() {
                 onClick={() => respondInvMut.mutate({ invite_id: myInviteQuery.data!.id, decision: "accept" })}
                 disabled={respondInvMut.isPending}
               >
-                <Check className="h-4 w-4" /> Accepter
+                <Check className="h-4 w-4" /> {t("common_accept")}
               </Button>
               <Button
                 size="sm"
@@ -330,7 +337,7 @@ function GroupDetailPage() {
                 onClick={() => respondInvMut.mutate({ invite_id: myInviteQuery.data!.id, decision: "decline" })}
                 disabled={respondInvMut.isPending}
               >
-                <X className="h-4 w-4" /> Refuser
+                <X className="h-4 w-4" /> {t("reject")}
               </Button>
             </div>
           </CardContent>
@@ -378,7 +385,7 @@ function GroupDetailPage() {
             <div className="flex-1 min-w-0">
               <h1 className="text-2xl font-semibold">{group.name}</h1>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <PIcon className="h-4 w-4" /> {PRIVACY[group.privacy].label}
+                <PIcon className="h-4 w-4" /> {t(PRIVACY[group.privacy].label)}
                 <span>·</span>
                 <Users className="h-4 w-4" /> {group.members_count} membre{group.members_count > 1 ? "s" : ""}
               </div>
@@ -386,21 +393,21 @@ function GroupDetailPage() {
             <div className="flex flex-wrap gap-2">
               {isMember && (
                 <Button variant="outline" onClick={() => setInviteOpen(true)}>
-                  <UserPlus className="h-4 w-4" /> Inviter
+                  <UserPlus className="h-4 w-4" /> {t("common_invite")}
                 </Button>
               )}
               {!isMember && !pendingQuery.data && !myInviteQuery.data && (
                 <Button onClick={() => joinMut.mutate()} disabled={joinMut.isPending}>
                   <UserPlus className="h-4 w-4" />
-                  {group.privacy === "public" ? "Rejoindre" : "Demander à rejoindre"}
+                  {group.privacy === "public" ? t("common_join") : t("tc_ask_to_join")}
                 </Button>
               )}
               {!isMember && pendingQuery.data && (
-                <Button variant="outline" disabled>Demande envoyée</Button>
+                <Button variant="outline" disabled>{t("staff_request_sent")}</Button>
               )}
               {isMember && (
                 <Button variant="outline" onClick={() => leaveMut.mutate()} disabled={leaveMut.isPending}>
-                  <LogOut className="h-4 w-4" /> Quitter
+                  <LogOut className="h-4 w-4" /> {t("grp_leave")}
                 </Button>
               )}
             </div>
@@ -413,9 +420,9 @@ function GroupDetailPage() {
 
       <Tabs defaultValue="discussion">
         <TabsList className="flex-wrap">
-          <TabsTrigger value="discussion">Discussion</TabsTrigger>
-          <TabsTrigger value="about">À propos</TabsTrigger>
-          <TabsTrigger value="members">Membres</TabsTrigger>
+          <TabsTrigger value="discussion">{t("grp_discussion")}</TabsTrigger>
+          <TabsTrigger value="about">{t("landing_nav_about")}</TabsTrigger>
+          <TabsTrigger value="members">{t("grp_members")}</TabsTrigger>
           {isMod && (
             <TabsTrigger value="requests">
               Demandes {(requestsQuery.data?.length ?? 0) > 0 && (
@@ -436,7 +443,7 @@ function GroupDetailPage() {
         <TabsContent value="discussion" className="space-y-3">
           {!canViewContent ? (
             <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">
-              Le contenu de ce groupe est réservé aux membres.
+              {t("grp_members_only")}
             </CardContent></Card>
           ) : (
             <>
@@ -454,7 +461,7 @@ function GroupDetailPage() {
               )}
               {(postsQuery.data?.approved ?? []).map((p) => {
                 const prof = profilesQuery.data?.[p.author_id];
-                const name = prof?.full_name ?? "Membre";
+                const name = prof?.full_name ?? t("cm_member");
                 const init = name.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
                 const canDelete = p.author_id === user?.id || isMod;
                 return (
@@ -480,10 +487,10 @@ function GroupDetailPage() {
                               <DropdownMenuItem
                                 className="text-destructive"
                                 onClick={() => {
-                                  if (confirm("Supprimer cette publication ?")) deletePostMut.mutate(p.id);
+                                  if (confirm(t("grp_confirm_delete_post"))) deletePostMut.mutate(p.id);
                                 }}
                               >
-                                <Trash2 className="h-4 w-4" /> Supprimer
+                                <Trash2 className="h-4 w-4" /> {t("delete")}
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -498,7 +505,7 @@ function GroupDetailPage() {
                 );
               })}
               {!postsQuery.isLoading && (postsQuery.data?.approved ?? []).length === 0 && (
-                <p className="py-8 text-center text-sm text-muted-foreground">Aucune publication encore.</p>
+                <p className="py-8 text-center text-sm text-muted-foreground">{t("grp_no_posts")}</p>
               )}
             </>
           )}
@@ -506,13 +513,13 @@ function GroupDetailPage() {
 
         <TabsContent value="about">
           <Card><CardContent className="space-y-2 p-4 text-sm">
-            <div><strong>Confidentialité :</strong> {PRIVACY[group.privacy].label}</div>
-            <div><strong>Membres :</strong> {group.members_count}</div>
-            <div><strong>Approbation des publications :</strong> {group.post_approval ? "Activée" : "Désactivée"}</div>
+            <div><strong>{t("grp_privacy_label")}</strong> {t(PRIVACY[group.privacy].label)}</div>
+            <div><strong>{t("grp_members_label")}</strong> {group.members_count}</div>
+            <div><strong>{t("grp_approval_label")}</strong> {group.post_approval ? t("grp_enabled") : t("grp_disabled")}</div>
             {group.description ? (
-              <div><strong>Description :</strong><br />{group.description}</div>
+              <div><strong>{t("grp_description_label")}</strong><br />{group.description}</div>
             ) : (
-              <div className="text-muted-foreground">Aucune description.</div>
+              <div className="text-muted-foreground">{t("grp_no_description")}</div>
             )}
           </CardContent></Card>
         </TabsContent>
@@ -520,7 +527,7 @@ function GroupDetailPage() {
         <TabsContent value="members" className="space-y-2">
           {(membersQuery.data ?? []).filter((m) => m.status === "active").map((m) => {
             const prof = profilesQuery.data?.[m.user_id];
-            const name = prof?.full_name ?? "Membre";
+            const name = prof?.full_name ?? t("cm_member");
             const init = name.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
             return (
               <Card key={m.user_id}>
@@ -536,10 +543,10 @@ function GroupDetailPage() {
                     </div>
                   </Link>
                   {m.role === "admin" && (
-                    <Badge variant="default" className="gap-1"><Crown className="h-3 w-3" />Admin</Badge>
+                    <Badge variant="default" className="gap-1"><Crown className="h-3 w-3" />{t("grp_admin")}</Badge>
                   )}
                   {m.role === "moderator" && (
-                    <Badge variant="secondary" className="gap-1"><Shield className="h-3 w-3" />Modo</Badge>
+                    <Badge variant="secondary" className="gap-1"><Shield className="h-3 w-3" />{t("grp_mod")}</Badge>
                   )}
                   {isAdmin && m.user_id !== user?.id && (
                     <DropdownMenu>
@@ -549,28 +556,28 @@ function GroupDetailPage() {
                       <DropdownMenuContent align="end">
                         {m.role !== "admin" && (
                           <DropdownMenuItem onClick={() => setRoleMut.mutate({ user_id: m.user_id, role: "admin" })}>
-                            <Crown className="h-4 w-4" /> Promouvoir admin
+                            <Crown className="h-4 w-4" /> {t("grp_promote_admin")}
                           </DropdownMenuItem>
                         )}
                         {m.role !== "moderator" && (
                           <DropdownMenuItem onClick={() => setRoleMut.mutate({ user_id: m.user_id, role: "moderator" })}>
-                            <Shield className="h-4 w-4" /> Nommer modérateur
+                            <Shield className="h-4 w-4" /> {t("grp_make_mod")}
                           </DropdownMenuItem>
                         )}
                         {m.role !== "member" && (
                           <DropdownMenuItem onClick={() => setRoleMut.mutate({ user_id: m.user_id, role: "member" })}>
-                            Rétrograder en membre
+                            {t("grp_demote")}
                           </DropdownMenuItem>
                         )}
                         <DropdownMenuSeparator />
                         <DropdownMenuItem onClick={() => removeMut.mutate({ user_id: m.user_id })}>
-                          <UserMinus className="h-4 w-4" /> Retirer du groupe
+                          <UserMinus className="h-4 w-4" /> {t("grp_remove")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           className="text-destructive"
                           onClick={() => removeMut.mutate({ user_id: m.user_id, ban: true })}
                         >
-                          <Trash2 className="h-4 w-4" /> Bannir
+                          <Trash2 className="h-4 w-4" /> {t("grp_ban")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -584,13 +591,13 @@ function GroupDetailPage() {
         {isMod && (
           <TabsContent value="requests" className="space-y-4">
             <div className="space-y-2">
-              <div className="text-sm font-semibold text-muted-foreground">Demandes d'adhésion</div>
+              <div className="text-sm font-semibold text-muted-foreground">{t("grp_join_requests")}</div>
               {(requestsQuery.data ?? []).length === 0 && (
-                <p className="py-4 text-center text-sm text-muted-foreground">Aucune demande en attente.</p>
+                <p className="py-4 text-center text-sm text-muted-foreground">{t("grp_no_requests")}</p>
               )}
               {(requestsQuery.data ?? []).map((r) => {
                 const prof = profilesQuery.data?.[r.user_id];
-                const name = prof?.full_name ?? "Utilisateur";
+                const name = prof?.full_name ?? t("common_user");
                 const init = name.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
                 return (
                   <Card key={r.id}>
@@ -604,10 +611,10 @@ function GroupDetailPage() {
                         {r.message && <div className="truncate text-xs text-muted-foreground">"{r.message}"</div>}
                       </div>
                       <Button size="sm" onClick={() => reqMut.mutate({ request_id: r.id, decision: "approve" })}>
-                        <Check className="h-4 w-4" /> Accepter
+                        <Check className="h-4 w-4" /> {t("common_accept")}
                       </Button>
                       <Button size="sm" variant="outline" onClick={() => reqMut.mutate({ request_id: r.id, decision: "reject" })}>
-                        <X className="h-4 w-4" /> Refuser
+                        <X className="h-4 w-4" /> {t("reject")}
                       </Button>
                     </CardContent>
                   </Card>
@@ -616,13 +623,13 @@ function GroupDetailPage() {
             </div>
 
             <div className="space-y-2">
-              <div className="text-sm font-semibold text-muted-foreground">Invitations envoyées</div>
+              <div className="text-sm font-semibold text-muted-foreground">{t("grp_sent_invites")}</div>
               {(sentInvitesQuery.data ?? []).length === 0 && (
-                <p className="py-4 text-center text-sm text-muted-foreground">Aucune invitation en attente.</p>
+                <p className="py-4 text-center text-sm text-muted-foreground">{t("grp_no_invites")}</p>
               )}
               {(sentInvitesQuery.data ?? []).map((inv) => {
                 const prof = profilesQuery.data?.[inv.invited_user_id];
-                const name = prof?.full_name ?? "Utilisateur";
+                const name = prof?.full_name ?? t("common_user");
                 const init = name.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
                 return (
                   <Card key={inv.id}>
@@ -638,7 +645,7 @@ function GroupDetailPage() {
                         </div>
                       </div>
                       <Button size="sm" variant="outline" onClick={() => cancelInvMut.mutate(inv.id)}>
-                        <X className="h-4 w-4" /> Annuler
+                        <X className="h-4 w-4" /> {t("cancel")}
                       </Button>
                     </CardContent>
                   </Card>
@@ -652,12 +659,12 @@ function GroupDetailPage() {
           <TabsContent value="moderation" className="space-y-2">
             {pendingPostsCount === 0 && (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                Aucune publication en attente.
+                {t("grp_no_pending_posts")}
               </p>
             )}
             {(postsQuery.data?.pending ?? []).map((p) => {
               const prof = profilesQuery.data?.[p.author_id];
-              const name = prof?.full_name ?? "Membre";
+              const name = prof?.full_name ?? t("cm_member");
               const init = name.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
               return (
                 <Card key={p.id} className="border-warning/40">
@@ -673,7 +680,7 @@ function GroupDetailPage() {
                           {formatDistanceToNow(new Date(p.created_at), { addSuffix: true })}
                         </div>
                       </div>
-                      <Badge variant="secondary">En attente</Badge>
+                      <Badge variant="secondary">{t("status_pending")}</Badge>
                     </div>
                     <p className="whitespace-pre-wrap text-sm">{p.content}</p>
                     {p.image_url && (
@@ -684,14 +691,14 @@ function GroupDetailPage() {
                         size="sm"
                         onClick={() => moderatePostMut.mutate({ post_id: p.id, decision: "approve" })}
                       >
-                        <Check className="h-4 w-4" /> Approuver
+                        <Check className="h-4 w-4" /> {t("approve")}
                       </Button>
                       <Button
                         size="sm"
                         variant="outline"
                         onClick={() => moderatePostMut.mutate({ post_id: p.id, decision: "reject" })}
                       >
-                        <X className="h-4 w-4" /> Refuser
+                        <X className="h-4 w-4" /> {t("reject")}
                       </Button>
                     </div>
                   </CardContent>
@@ -722,6 +729,7 @@ function GroupComposer({
   onSubmit: (text: string, imageUrl: string | null) => Promise<void> | void;
   postApproval: boolean;
 }) {
+  const { t } = useI18n();
   const [text, setText] = useState("");
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -729,7 +737,7 @@ function GroupComposer({
 
   const pickImage = async (file: File) => {
     if (file.size > 5 * 1024 * 1024) {
-      toast.error("Image trop volumineuse (max 5 Mo)");
+      toast.error(t("grp_image_too_big"));
       return;
     }
     setUploading(true);
@@ -756,7 +764,7 @@ function GroupComposer({
       await onSubmit(text.trim(), imageUrl);
       setText("");
       setImageUrl(null);
-      if (postApproval) toast.info("Votre publication attend l'approbation d'un modérateur.");
+      if (postApproval) toast.info(t("grp_post_pending"));
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
@@ -771,7 +779,7 @@ function GroupComposer({
         onChange={(e) => setText(e.target.value)}
         rows={2}
         maxLength={1000}
-        placeholder="Écrire une publication dans ce groupe..."
+        placeholder={t("grp_write_placeholder")}
       />
       {imageUrl && (
         <div className="relative">
@@ -788,13 +796,13 @@ function GroupComposer({
       )}
       {postApproval && (
         <p className="text-xs text-muted-foreground">
-          Les publications doivent être approuvées par un modérateur avant d'être visibles.
+          {t("grp_posts_need_approval")}
         </p>
       )}
       <div className="flex items-center justify-between">
         <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
           <ImageIcon className="h-4 w-4" />
-          {uploading ? "Envoi..." : "Image"}
+          {uploading ? t("grp_sending") : t("grp_image")}
           <input
             type="file"
             accept="image/*"
@@ -808,7 +816,7 @@ function GroupComposer({
         </label>
         <Button size="sm" onClick={submit} disabled={busy || uploading || !text.trim()}>
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-          Publier
+          {t("grp_publish")}
         </Button>
       </div>
     </CardContent></Card>
@@ -822,6 +830,7 @@ function GroupSettingsForm({
   onSaved: () => void;
   updateFn: ReturnType<typeof useServerFn<typeof updateGroup>>;
 }) {
+  const { t } = useI18n();
   const [name, setName] = useState(group.name);
   const [description, setDescription] = useState(group.description ?? "");
   const [privacy, setPrivacy] = useState(group.privacy);
@@ -830,14 +839,14 @@ function GroupSettingsForm({
     mutationFn: () => updateFn({ data: {
       group_id: group.id, name, description: description || null, privacy, post_approval: postApproval,
     } }),
-    onSuccess: () => { toast.success("Groupe mis à jour"); onSaved(); },
+    onSuccess: () => { toast.success(t("grp_updated")); onSaved(); },
     onError: (e: Error) => toast.error(e.message),
   });
 
   return (
     <Card><CardContent className="space-y-4 p-4">
       <div className="space-y-2">
-        <Label>Photo de couverture</Label>
+        <Label>{t("grp_cover")}</Label>
         <div className="flex items-center gap-3">
           {group.cover_url ? (
             <img src={group.cover_url} alt="" className="h-16 w-32 rounded border object-cover" />
@@ -858,7 +867,7 @@ function GroupSettingsForm({
       </div>
 
       <div className="space-y-2">
-        <Label>Photo de profil</Label>
+        <Label>{t("grp_avatar")}</Label>
         <div className="flex items-center gap-3">
           <Avatar className="h-16 w-16">
             {group.avatar_url && <AvatarImage src={group.avatar_url} />}
@@ -876,29 +885,29 @@ function GroupSettingsForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="s-name">Nom</Label>
+        <Label htmlFor="s-name">{t("common_name")}</Label>
         <Input id="s-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="s-desc">Description</Label>
+        <Label htmlFor="s-desc">{t("description")}</Label>
         <Textarea id="s-desc" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} maxLength={500} />
       </div>
       <div className="space-y-1.5">
-        <Label>Confidentialité</Label>
+        <Label>{t("grp_privacy")}</Label>
         <Select value={privacy} onValueChange={(v) => setPrivacy(v as Group["privacy"])}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="public">Public</SelectItem>
-            <SelectItem value="private">Privé</SelectItem>
-            <SelectItem value="secret">Secret</SelectItem>
+            <SelectItem value="public">{t("grp_privacy_public")}</SelectItem>
+            <SelectItem value="private">{t("grp_privacy_private")}</SelectItem>
+            <SelectItem value="secret">{t("grp_privacy_secret")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
       <div className="flex items-center justify-between rounded-lg border p-3">
         <div className="space-y-0.5">
-          <Label>Approbation des publications</Label>
+          <Label>{t("grp_approval")}</Label>
           <p className="text-xs text-muted-foreground">
-            Les publications des membres devront être approuvées par un modérateur.
+            {t("grp_approval_desc")}
           </p>
         </div>
         <Switch checked={postApproval} onCheckedChange={setPostApproval} />
@@ -906,7 +915,7 @@ function GroupSettingsForm({
       <div className="flex justify-end">
         <Button onClick={() => mut.mutate()} disabled={mut.isPending || name.trim().length < 3}>
           {mut.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-          Enregistrer
+          {t("save")}
         </Button>
       </div>
     </CardContent></Card>

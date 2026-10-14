@@ -24,14 +24,16 @@ import { ArrowBigUp, ArrowBigDown, Eye, MessageCircle, Stethoscope } from "lucid
 import { useAuth } from "@/lib/auth";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { toast } from "sonner";
+import { useI18n, fmt } from "@/lib/i18n";
+import { formatDateTime } from "@/lib/format";
 
 const REACTIONS: { kind: BlogReactionKind; emoji: string; label: string }[] = [
-  { kind: "like", emoji: "👍", label: "J'aime" },
-  { kind: "love", emoji: "❤️", label: "J'adore" },
-  { kind: "haha", emoji: "😂", label: "Haha" },
-  { kind: "wow", emoji: "😮", label: "Wow" },
-  { kind: "sad", emoji: "😢", label: "Triste" },
-  { kind: "angry", emoji: "😡", label: "Grrr" },
+  { kind: "like", emoji: "👍", label: "react_like" },
+  { kind: "love", emoji: "❤️", label: "react_love" },
+  { kind: "haha", emoji: "😂", label: "react_haha" },
+  { kind: "wow", emoji: "😮", label: "react_wow" },
+  { kind: "sad", emoji: "😢", label: "react_sad" },
+  { kind: "angry", emoji: "😡", label: "react_angry" },
 ];
 
 function reactionEmoji(kind: BlogReactionKind) {
@@ -51,6 +53,7 @@ export function PostInteractions({
   initialViews: number;
   initialComments: number;
 }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const qc = useQueryClient();
   const recordFn = useServerFn(recordView);
@@ -95,7 +98,7 @@ export function PostInteractions({
     onSuccess: () => {
       setBody("");
       qc.invalidateQueries({ queryKey: ["blog", "comments", postId] });
-      toast.success("Commentaire publié");
+      toast.success(t("cm_comment_posted"));
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -124,7 +127,7 @@ export function PostInteractions({
             className="h-8 w-8"
             disabled={!user || voteMut.isPending}
             onClick={() => voteMut.mutate(1)}
-            aria-label="Voter pour"
+            aria-label={t("cm_vote_up")}
           >
             <ArrowBigUp className="h-5 w-5" />
           </Button>
@@ -135,7 +138,7 @@ export function PostInteractions({
             className="h-8 w-8"
             disabled={!user || voteMut.isPending}
             onClick={() => voteMut.mutate(-1)}
-            aria-label="Voter contre"
+            aria-label={t("cm_vote_down")}
           >
             <ArrowBigDown className="h-5 w-5" />
           </Button>
@@ -148,19 +151,19 @@ export function PostInteractions({
         </span>
         {!user && (
           <Link to="/login" className="text-sm text-primary underline">
-            Connectez-vous pour voter et commenter
+            {t("cm_login_to_vote")}
           </Link>
         )}
       </div>
 
       <div className="space-y-4">
-        <h2 className="text-xl font-semibold">Commentaires</h2>
+        <h2 className="text-xl font-semibold">{t("cm_comments")}</h2>
         {user ? (
           <div className="space-y-2">
             <Textarea
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              placeholder="Partagez votre avis…"
+              placeholder={t("cm_placeholder")}
               rows={3}
               maxLength={2000}
             />
@@ -170,14 +173,14 @@ export function PostInteractions({
                 disabled={!body.trim() || addMut.isPending}
                 onClick={() => addMut.mutate({ body })}
               >
-                Publier
+                {t("grp_publish")}
               </Button>
             </div>
           </div>
         ) : null}
 
         {roots.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Aucun commentaire pour l'instant.</p>
+          <p className="text-sm text-muted-foreground">{t("cm_none")}</p>
         ) : (
           <ul className="space-y-4">
             {roots.map((c) => (
@@ -215,6 +218,7 @@ function CommentNode({
   onReply: (parent_id: string, body: string) => void;
   onReact: (comment_id: string, kind: BlogReactionKind) => void;
 }) {
+  const { t, lang } = useI18n();
   const [replying, setReplying] = useState(false);
   const [reply, setReply] = useState("");
   const replies = childrenOf(c.id);
@@ -245,20 +249,20 @@ function CommentNode({
               params={{ id: c.author_id }}
               className="font-medium hover:underline"
             >
-              {c.author_name ?? "Utilisateur"}
+              {c.author_name ?? t("common_user")}
             </Link>
             <VerifiedBadge verified={c.author_verified} size={14} />
             {c.author_is_doctor && (
               <span
-                title="Médecin"
+                title={t("doctor")}
                 className="inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary"
               >
-                <Stethoscope className="h-2.5 w-2.5" /> Médecin
+                <Stethoscope className="h-2.5 w-2.5" /> {t("doctor")}
               </span>
             )}
           </div>
           <p className="text-xs text-muted-foreground">
-            {new Date(c.created_at).toLocaleString("fr-FR")}
+            {formatDateTime(c.created_at, lang)}
           </p>
         </div>
       </div>
@@ -279,7 +283,7 @@ function CommentNode({
                 </span>
               ))}
             </span>
-            <span className="ml-1">{totalReactions}</span>
+            <span className="ms-1">{totalReactions}</span>
           </span>
         )}
         {canReply && (
@@ -288,7 +292,7 @@ function CommentNode({
             className="font-medium text-muted-foreground hover:text-foreground"
             onClick={() => setReplying((v) => !v)}
           >
-            Répondre
+            {t("cm_reply")}
           </button>
         )}
       </div>
@@ -298,13 +302,13 @@ function CommentNode({
           <Textarea
             value={reply}
             onChange={(e) => setReply(e.target.value)}
-            placeholder={`Répondre à ${c.author_name ?? "ce commentaire"}…`}
+            placeholder={fmt(t("cm_reply_to"), { name: c.author_name ?? t("cm_this_comment") })}
             rows={2}
             maxLength={2000}
           />
           <div className="flex justify-end gap-2">
             <Button size="sm" variant="ghost" onClick={() => { setReplying(false); setReply(""); }}>
-              Annuler
+              {t("cancel")}
             </Button>
             <Button
               size="sm"
@@ -315,7 +319,7 @@ function CommentNode({
                 setReplying(false);
               }}
             >
-              Publier
+              {t("grp_publish")}
             </Button>
           </div>
         </div>
@@ -349,9 +353,10 @@ function ReactionPicker({
   onPick: (k: BlogReactionKind) => void;
   disabled?: boolean;
 }) {
+  const { t } = useI18n();
   const label = current
-    ? REACTIONS.find((r) => r.kind === current)?.label ?? "J'aime"
-    : "J'aime";
+    ? REACTIONS.find((r) => r.kind === current)?.label ?? "react_like"
+    : "react_like";
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -367,7 +372,7 @@ function ReactionPicker({
           ) : (
             <span className="text-base leading-none">👍</span>
           )}
-          <span>{label}</span>
+          <span>{t(label)}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-auto rounded-full p-1" sideOffset={4}>
@@ -376,7 +381,7 @@ function ReactionPicker({
             <button
               key={r.kind}
               type="button"
-              title={r.label}
+              title={t(r.label)}
               onClick={() => onPick(r.kind)}
               className={`flex h-9 w-9 items-center justify-center rounded-full text-xl transition-transform hover:scale-125 ${
                 current === r.kind ? "bg-accent" : ""

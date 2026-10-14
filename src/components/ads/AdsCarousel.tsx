@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getPlaylist, recordImpression } from "@/lib/ads.functions";
+import { useI18n } from "@/lib/i18n";
 
 type PlaylistResult = Awaited<ReturnType<typeof getPlaylist>>;
 type Playlist = NonNullable<PlaylistResult["playlist"]>;
@@ -17,6 +18,7 @@ export function AdsCarousel({
   fullscreen?: boolean;
   className?: string;
 }) {
+  const { t } = useI18n();
   const fetchPlaylist = useServerFn(getPlaylist);
   const imp = useServerFn(recordImpression);
   const [playlist, setPlaylist] = useState<Playlist | null>(null);
@@ -50,7 +52,7 @@ export function AdsCarousel({
   if (!current?.ad) {
     return (
       <div className={`flex items-center justify-center text-muted-foreground ${className}`}>
-        <p className="text-sm">Aucune publicité programmée.</p>
+        <p className="text-sm">{t("ad_none")}</p>
       </div>
     );
   }

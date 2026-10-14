@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/reels/upload")({
   component: UploadReel,
@@ -27,6 +28,7 @@ const MAX_SIZE = 100 * 1024 * 1024;
 const MAX_DURATION = 180;
 
 function UploadReel() {
+  const { t } = useI18n();
   const { user } = useAuth();
   const nav = useNavigate();
   const create = useMutation({ mutationFn: useServerFn(createShortVideo) });
@@ -41,11 +43,11 @@ function UploadReel() {
   const onPick = (f: File | null) => {
     if (!f) return;
     if (f.size > MAX_SIZE) {
-      toast.error("Fichier trop volumineux (max 100 Mo)");
+      toast.error(t("reel_too_big"));
       return;
     }
     if (!["video/mp4", "video/webm", "video/quicktime"].includes(f.type)) {
-      toast.error("Format non supporté (mp4, webm, mov)");
+      toast.error(t("reel_bad_format"));
       return;
     }
     setFile(f);
@@ -55,7 +57,7 @@ function UploadReel() {
   const onSubmit = async () => {
     if (!file || !user) return;
     if (duration <= 0 || duration > MAX_DURATION) {
-      toast.error("Durée invalide (max 3 minutes)");
+      toast.error(t("reel_bad_duration"));
       return;
     }
     setUploading(true);
@@ -75,10 +77,10 @@ function UploadReel() {
           visibility: "public",
         },
       });
-      toast.success("Vidéo publiée");
+      toast.success(t("reel_published"));
       nav({ to: "/reels", search: { v: res.id } as never });
     } catch (e: any) {
-      toast.error(e.message ?? "Erreur d'envoi");
+      toast.error(e.message ?? t("reel_upload_error"));
     } finally {
       setUploading(false);
     }
@@ -86,10 +88,10 @@ function UploadReel() {
 
   return (
     <div className="container mx-auto max-w-lg space-y-4 py-6">
-      <h1 className="text-2xl font-semibold">Publier une vidéo</h1>
+      <h1 className="text-2xl font-semibold">{t("reel_publish_title")}</h1>
       <Card className="space-y-4 p-4">
         <div>
-          <Label>Vidéo (mp4/webm, ≤ 3 min, ≤ 100 Mo)</Label>
+          <Label>{t("reel_file_hint")}</Label>
           <Input
             ref={fileRef}
             type="file"
@@ -107,32 +109,32 @@ function UploadReel() {
           />
         )}
         <div>
-          <Label>Légende</Label>
+          <Label>{t("reel_caption")}</Label>
           <Textarea
             value={caption}
             onChange={(e) => setCaption(e.target.value)}
             maxLength={500}
-            placeholder="Écrivez quelque chose…"
+            placeholder={t("reel_caption_placeholder")}
           />
         </div>
         <div>
-          <Label>Catégorie</Label>
+          <Label>{t("category")}</Label>
           <Select value={category} onValueChange={(v) => setCategory(v as "social" | "medical")}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="social">Social</SelectItem>
-              <SelectItem value="medical">Médical</SelectItem>
+              <SelectItem value="social">{t("cat_social")}</SelectItem>
+              <SelectItem value="medical">{t("cat_medical")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => nav({ to: "/reels" })}>
-            Annuler
+            {t("cancel")}
           </Button>
           <Button onClick={onSubmit} disabled={!file || uploading}>
-            {uploading ? "Envoi…" : "Publier"}
+            {uploading ? t("reel_sending") : t("grp_publish")}
           </Button>
         </div>
       </Card>

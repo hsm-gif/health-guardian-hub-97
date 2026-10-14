@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Sparkles, Loader2 } from "lucide-react";
 import { generateBlogArticle } from "@/lib/blog-ai.functions";
+import { useI18n } from "@/lib/i18n";
 
 export type GeneratedArticle = {
   title: string;
@@ -42,6 +43,7 @@ export function AiArticleDialog({
   onOpenChange: (v: boolean) => void;
   onGenerated: (article: GeneratedArticle) => void;
 }) {
+  const { t } = useI18n();
   const fn = useServerFn(generateBlogArticle);
   const [topic, setTopic] = useState("");
   const [language, setLanguage] = useState<"fr" | "ar">("fr");
@@ -63,7 +65,7 @@ export function AiArticleDialog({
         seo_title: res.seo_title,
         seo_description: res.seo_description,
       });
-      toast.success("Article généré ! Relisez et ajustez avant de publier.");
+      toast.success(t("ai_article_done"));
       onOpenChange(false);
       setTopic("");
     },
@@ -75,63 +77,63 @@ export function AiArticleDialog({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" /> Générer un article avec l'IA
+            <Sparkles className="h-5 w-5 text-primary" /> {t("ai_article_title")}
           </DialogTitle>
           <DialogDescription>
             Décrivez le sujet, l'IA rédige un brouillon complet (titre, contenu, SEO, tags).
-            Vous restez l'auteur et pouvez tout modifier avant publication.
+            {t("ai_article_author")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div>
-            <Label>Sujet ou brief</Label>
+            <Label>{t("ai_article_brief")}</Label>
             <Textarea
               rows={4}
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
-              placeholder="Ex: Conseils pour bien gérer l'hypertension au quotidien — public 50+, ton rassurant."
+              placeholder={t("ai_article_brief_placeholder")}
               maxLength={400}
             />
           </div>
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <Label>Langue</Label>
+              <Label>{t("language")}</Label>
               <Select value={language} onValueChange={(v) => setLanguage(v as "fr" | "ar")}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="fr">Français</SelectItem>
+                  <SelectItem value="fr">{t("ai_lang_fr")}</SelectItem>
                   <SelectItem value="ar">العربية</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div>
-              <Label>Ton</Label>
+              <Label>{t("ai_tone")}</Label>
               <Select value={tone} onValueChange={(v) => setTone(v as typeof tone)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="professional">Professionnel</SelectItem>
-                  <SelectItem value="friendly">Chaleureux</SelectItem>
-                  <SelectItem value="educational">Pédagogique</SelectItem>
-                  <SelectItem value="promotional">Promotionnel</SelectItem>
+                  <SelectItem value="professional">{t("ai_tone_pro")}</SelectItem>
+                  <SelectItem value="friendly">{t("ai_tone_warm")}</SelectItem>
+                  <SelectItem value="educational">{t("ai_tone_edu")}</SelectItem>
+                  <SelectItem value="promotional">{t("ai_tone_promo")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div>
-              <Label>Longueur</Label>
+              <Label>{t("ai_length")}</Label>
               <Select value={length} onValueChange={(v) => setLength(v as typeof length)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="short">Court</SelectItem>
-                  <SelectItem value="medium">Moyen</SelectItem>
-                  <SelectItem value="long">Long</SelectItem>
+                  <SelectItem value="short">{t("ai_short")}</SelectItem>
+                  <SelectItem value="medium">{t("ai_medium")}</SelectItem>
+                  <SelectItem value="long">{t("ai_long")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -140,7 +142,7 @@ export function AiArticleDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
+            {t("cancel")}
           </Button>
           <Button
             onClick={() => mut.mutate()}
@@ -148,11 +150,11 @@ export function AiArticleDialog({
           >
             {mut.isPending ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Génération…
+                <Loader2 className="me-2 h-4 w-4 animate-spin" /> {t("ai_generating")}
               </>
             ) : (
               <>
-                <Sparkles className="mr-2 h-4 w-4" /> Générer
+                <Sparkles className="me-2 h-4 w-4" /> {t("common_generate")}
               </>
             )}
           </Button>

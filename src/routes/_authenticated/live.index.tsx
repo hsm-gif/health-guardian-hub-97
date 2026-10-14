@@ -9,12 +9,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CoinBalance } from "@/components/live/CoinBalance";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/live/")({
   component: LiveIndex,
 });
 
 function LiveIndex() {
+  const { t } = useI18n();
   const [category, setCategory] = useState<"all" | "social" | "medical">("all");
   const fetchList = useServerFn(listLiveStreams);
   const { data, isLoading } = useQuery({
@@ -28,29 +30,29 @@ function LiveIndex() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold flex items-center gap-2">
-            <Radio className="h-6 w-6 text-destructive" /> Lives
+            <Radio className="h-6 w-6 text-destructive" /> {t("live_lives")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Sessions en direct — sociales et médicales.
+            {t("live_desc")}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <CoinBalance />
           <Button asChild>
-            <Link to="/live/new">Passer en live</Link>
+            <Link to="/live/new">{t("live_go_live")}</Link>
           </Button>
         </div>
       </div>
 
       <Tabs value={category} onValueChange={(v) => setCategory(v as typeof category)}>
         <TabsList>
-          <TabsTrigger value="all">Tout</TabsTrigger>
-          <TabsTrigger value="social">Social</TabsTrigger>
-          <TabsTrigger value="medical">Médical</TabsTrigger>
+          <TabsTrigger value="all">{t("cat_all")}</TabsTrigger>
+          <TabsTrigger value="social">{t("cat_social")}</TabsTrigger>
+          <TabsTrigger value="medical">{t("cat_medical")}</TabsTrigger>
         </TabsList>
       </Tabs>
 
-      {isLoading && <p className="text-sm text-muted-foreground">Chargement…</p>}
+      {isLoading && <p className="text-sm text-muted-foreground">{t("state_loading")}</p>}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {(data ?? []).map((s) => (
@@ -63,10 +65,10 @@ function LiveIndex() {
                   <div className="flex h-full items-center justify-center text-4xl">🎥</div>
                 )}
                 <Badge className="absolute left-2 top-2 bg-destructive text-white">
-                  ● LIVE
+                  {t("live_badge")}
                 </Badge>
                 <Badge className="absolute right-2 top-2" variant="secondary">
-                  {s.category === "medical" ? "Médical" : "Social"}
+                  {s.category === "medical" ? t("cat_medical") : t("cat_social")}
                 </Badge>
               </div>
               <CardContent className="space-y-1 p-3">
@@ -80,7 +82,7 @@ function LiveIndex() {
         ))}
         {!isLoading && (data ?? []).length === 0 && (
           <p className="col-span-full text-sm text-muted-foreground">
-            Aucun live en direct pour l'instant.
+            {t("live_none")}
           </p>
         )}
       </div>

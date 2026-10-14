@@ -16,12 +16,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/live/new")({
   component: NewLive,
 });
 
 function NewLive() {
+  const { t } = useI18n();
   const nav = useNavigate();
   const create = useMutation({ mutationFn: useServerFn(createLiveStream) });
   const [title, setTitle] = useState("");
@@ -30,30 +32,30 @@ function NewLive() {
 
   const onStart = async () => {
     if (!title.trim()) {
-      toast.error("Titre requis");
+      toast.error(t("live_title_required"));
       return;
     }
     try {
       const res = await create.mutateAsync({
         data: { title: title.trim(), description: description.trim() || undefined, category },
       });
-      toast.success("Live créé");
+      toast.success(t("live_created"));
       nav({ to: "/live/$id", params: { id: res.id } });
     } catch (e: any) {
-      toast.error(e.message ?? "Impossible de créer le live");
+      toast.error(e.message ?? t("live_create_failed"));
     }
   };
 
   return (
     <div className="container mx-auto max-w-lg space-y-4 py-6">
-      <h1 className="text-2xl font-semibold">Nouveau live</h1>
+      <h1 className="text-2xl font-semibold">{t("live_new")}</h1>
       <Card className="space-y-4 p-4">
         <div>
-          <Label>Titre</Label>
+          <Label>{t("admin_help_title_field")}</Label>
           <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
         </div>
         <div>
-          <Label>Description</Label>
+          <Label>{t("description")}</Label>
           <Textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -61,21 +63,21 @@ function NewLive() {
           />
         </div>
         <div>
-          <Label>Catégorie</Label>
+          <Label>{t("category")}</Label>
           <Select value={category} onValueChange={(v) => setCategory(v as "social" | "medical")}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="social">Social</SelectItem>
+              <SelectItem value="social">{t("cat_social")}</SelectItem>
               <SelectItem value="medical">
-                Médical (réservé aux professionnels vérifiés)
+                {t("live_medical_pro")}
               </SelectItem>
             </SelectContent>
           </Select>
         </div>
         <Button onClick={onStart} disabled={create.isPending}>
-          {create.isPending ? "Création…" : "Démarrer le live"}
+          {create.isPending ? t("live_creating") : t("live_start")}
         </Button>
       </Card>
     </div>

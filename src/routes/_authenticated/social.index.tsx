@@ -452,7 +452,7 @@ function SocialFeedPage() {
               ))}
             </div>
 
-            <span className="ml-auto text-xs text-muted-foreground">
+            <span className="ms-auto text-xs text-muted-foreground">
               {content.length}/1000
             </span>
             <Button

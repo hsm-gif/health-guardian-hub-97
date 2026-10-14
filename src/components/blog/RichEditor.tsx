@@ -27,6 +27,7 @@ import {
   Minus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n";
 
 type Props = {
   value: string;
@@ -80,6 +81,7 @@ function ToolbarButton({
 }
 
 function Toolbar({ editor }: { editor: Editor }) {
+  const { t } = useI18n();
   const fileRef = useRef<HTMLInputElement>(null);
 
   const handleImage = async (file: File) => {
@@ -92,66 +94,66 @@ function Toolbar({ editor }: { editor: Editor }) {
   };
 
   const insertLink = () => {
-    const url = window.prompt("URL du lien");
+    const url = window.prompt(t("ed_link_url"));
     if (!url) return;
     editor.chain().focus().extendMarkRange("link").setLink({ href: url, target: "_blank" }).run();
   };
 
   const insertYoutube = () => {
-    const url = window.prompt("URL YouTube");
+    const url = window.prompt(t("ed_youtube_url"));
     if (!url) return;
     editor.chain().focus().setYoutubeVideo({ src: url, width: 640, height: 360 }).run();
   };
 
   return (
     <div className="flex flex-wrap items-center gap-0.5 border-b bg-muted/30 p-1">
-      <ToolbarButton title="Gras" onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive("bold")}>
+      <ToolbarButton title={t("ed_bold")} onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive("bold")}>
         <Bold className="h-4 w-4" />
       </ToolbarButton>
-      <ToolbarButton title="Italique" onClick={() => editor.chain().focus().toggleItalic().run()} active={editor.isActive("italic")}>
+      <ToolbarButton title={t("ed_italic")} onClick={() => editor.chain().focus().toggleItalic().run()} active={editor.isActive("italic")}>
         <Italic className="h-4 w-4" />
       </ToolbarButton>
-      <ToolbarButton title="Barré" onClick={() => editor.chain().focus().toggleStrike().run()} active={editor.isActive("strike")}>
+      <ToolbarButton title={t("ed_strike")} onClick={() => editor.chain().focus().toggleStrike().run()} active={editor.isActive("strike")}>
         <Strikethrough className="h-4 w-4" />
       </ToolbarButton>
       <div className="mx-1 h-5 w-px bg-border" />
-      <ToolbarButton title="Titre H2" onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} active={editor.isActive("heading", { level: 2 })}>
+      <ToolbarButton title={t("ed_h2")} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} active={editor.isActive("heading", { level: 2 })}>
         <Heading2 className="h-4 w-4" />
       </ToolbarButton>
-      <ToolbarButton title="Titre H3" onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} active={editor.isActive("heading", { level: 3 })}>
+      <ToolbarButton title={t("ed_h3")} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} active={editor.isActive("heading", { level: 3 })}>
         <Heading3 className="h-4 w-4" />
       </ToolbarButton>
       <div className="mx-1 h-5 w-px bg-border" />
-      <ToolbarButton title="Liste à puces" onClick={() => editor.chain().focus().toggleBulletList().run()} active={editor.isActive("bulletList")}>
+      <ToolbarButton title={t("ed_bullets")} onClick={() => editor.chain().focus().toggleBulletList().run()} active={editor.isActive("bulletList")}>
         <List className="h-4 w-4" />
       </ToolbarButton>
-      <ToolbarButton title="Liste numérotée" onClick={() => editor.chain().focus().toggleOrderedList().run()} active={editor.isActive("orderedList")}>
+      <ToolbarButton title={t("ed_numbered")} onClick={() => editor.chain().focus().toggleOrderedList().run()} active={editor.isActive("orderedList")}>
         <ListOrdered className="h-4 w-4" />
       </ToolbarButton>
-      <ToolbarButton title="Citation" onClick={() => editor.chain().focus().toggleBlockquote().run()} active={editor.isActive("blockquote")}>
+      <ToolbarButton title={t("ed_quote")} onClick={() => editor.chain().focus().toggleBlockquote().run()} active={editor.isActive("blockquote")}>
         <Quote className="h-4 w-4" />
       </ToolbarButton>
-      <ToolbarButton title="Code" onClick={() => editor.chain().focus().toggleCodeBlock().run()} active={editor.isActive("codeBlock")}>
+      <ToolbarButton title={t("rs_code")} onClick={() => editor.chain().focus().toggleCodeBlock().run()} active={editor.isActive("codeBlock")}>
         <Code className="h-4 w-4" />
       </ToolbarButton>
-      <ToolbarButton title="Séparateur" onClick={() => editor.chain().focus().setHorizontalRule().run()}>
+      <ToolbarButton title={t("ed_divider")} onClick={() => editor.chain().focus().setHorizontalRule().run()}>
         <Minus className="h-4 w-4" />
       </ToolbarButton>
       <div className="mx-1 h-5 w-px bg-border" />
-      <ToolbarButton title="Lien" onClick={insertLink} active={editor.isActive("link")}>
+      <ToolbarButton title={t("common_link")} onClick={insertLink} active={editor.isActive("link")}>
         <LinkIcon className="h-4 w-4" />
       </ToolbarButton>
-      <ToolbarButton title="Image" onClick={() => fileRef.current?.click()}>
+      <ToolbarButton title={t("grp_image")} onClick={() => fileRef.current?.click()}>
         <ImageIcon className="h-4 w-4" />
       </ToolbarButton>
-      <ToolbarButton title="Vidéo YouTube" onClick={insertYoutube}>
+      <ToolbarButton title={t("ed_youtube")} onClick={insertYoutube}>
         <YoutubeIcon className="h-4 w-4" />
       </ToolbarButton>
-      <div className="ml-auto flex items-center gap-0.5">
-        <ToolbarButton title="Annuler" onClick={() => editor.chain().focus().undo().run()}>
+      <div className="ms-auto flex items-center gap-0.5">
+        <ToolbarButton title={t("cancel")} onClick={() => editor.chain().focus().undo().run()}>
           <Undo2 className="h-4 w-4" />
         </ToolbarButton>
-        <ToolbarButton title="Rétablir" onClick={() => editor.chain().focus().redo().run()}>
+        <ToolbarButton title={t("ed_redo")} onClick={() => editor.chain().focus().redo().run()}>
           <Redo2 className="h-4 w-4" />
         </ToolbarButton>
       </div>
@@ -171,12 +173,13 @@ function Toolbar({ editor }: { editor: Editor }) {
 }
 
 export function RichEditor({ value, onChange, placeholder }: Props) {
+  const { t } = useI18n();
   const editor = useEditor({
     extensions: [
       StarterKit,
       Image.configure({ inline: false, allowBase64: false }),
       Link.configure({ openOnClick: false, autolink: true }),
-      Placeholder.configure({ placeholder: placeholder ?? "Rédigez votre article…" }),
+      Placeholder.configure({ placeholder: placeholder ?? t("ed_placeholder") }),
       Typography,
       Youtube.configure({ controls: true, nocookie: true }),
     ],
@@ -253,14 +256,14 @@ export function RichEditor({ value, onChange, placeholder }: Props) {
           size="sm"
           className="h-6 text-xs"
           onClick={() => {
-            const url = window.prompt("URL d'image externe");
+            const url = window.prompt(t("ed_image_url"));
             if (url) editor.chain().focus().setImage({ src: url }).run();
           }}
         >
-          Image par URL
+          {t("ed_image_by_url")}
         </Button>
         <span>·</span>
-        <span>{editor.storage.characterCount?.characters?.() ?? editor.getText().length} caractères</span>
+        <span>{editor.storage.characterCount?.characters?.() ?? editor.getText().length} {t("ed_chars")}</span>
       </div>
     </div>
   );

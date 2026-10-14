@@ -16,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useI18n, fmt } from "@/lib/i18n";
 
 export function InviteToGroupDialog({
   open,
@@ -26,6 +27,7 @@ export function InviteToGroupDialog({
   onOpenChange: (v: boolean) => void;
   groupId: string;
 }) {
+  const { t } = useI18n();
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<Record<string, { full_name: string | null; avatar_url: string | null }>>({});
   const qc = useQueryClient();
@@ -51,8 +53,8 @@ export function InviteToGroupDialog({
     onSuccess: (r) => {
       toast.success(
         r.invited > 0
-          ? `${r.invited} invitation${r.invited > 1 ? "s" : ""} envoyée${r.invited > 1 ? "s" : ""}`
-          : "Aucune nouvelle invitation",
+          ? fmt(t(r.invited > 1 ? "inv_sent_many" : "inv_sent_one"), { n: r.invited })
+          : t("inv_none_new"),
       );
       qc.invalidateQueries({ queryKey: ["social_group_invites", groupId] });
       setSelected({});
@@ -68,9 +70,9 @@ export function InviteToGroupDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Inviter au groupe</DialogTitle>
+          <DialogTitle>{t("inv_title")}</DialogTitle>
           <DialogDescription>
-            Cherchez des membres par nom et envoyez-leur une invitation.
+            {t("inv_desc")}
           </DialogDescription>
         </DialogHeader>
 
@@ -80,8 +82,8 @@ export function InviteToGroupDialog({
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Rechercher un nom..."
-              className="pl-9"
+              placeholder={t("inv_search")}
+              className="ps-9"
               autoFocus
             />
           </div>
@@ -98,7 +100,7 @@ export function InviteToGroupDialog({
                   }}
                   className="flex items-center gap-1.5 rounded-full bg-primary/10 px-2 py-1 text-xs"
                 >
-                  <span className="max-w-[140px] truncate">{selected[id].full_name ?? "Membre"}</span>
+                  <span className="max-w-[140px] truncate">{selected[id].full_name ?? t("cm_member")}</span>
                   <span className="text-muted-foreground">×</span>
                 </button>
               ))}
@@ -108,7 +110,7 @@ export function InviteToGroupDialog({
           <div className="max-h-80 space-y-1 overflow-y-auto">
             {q.trim().length < 2 && (
               <p className="py-6 text-center text-xs text-muted-foreground">
-                Tapez au moins 2 caractères pour rechercher.
+                {t("inv_min_chars")}
               </p>
             )}
             {searchQuery.isLoading && (
@@ -134,14 +136,14 @@ export function InviteToGroupDialog({
                       });
                     }
                   }}
-                  className="flex w-full items-center gap-3 rounded-md p-2 text-left hover:bg-accent"
+                  className="flex w-full items-center gap-3 rounded-md p-2 text-start hover:bg-accent"
                 >
                   <Avatar className="h-9 w-9">
                     {p.avatar_url && <AvatarImage src={p.avatar_url} />}
                     <AvatarFallback>{init}</AvatarFallback>
                   </Avatar>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium">{p.full_name ?? "Membre"}</div>
+                    <div className="truncate text-sm font-medium">{p.full_name ?? t("cm_member")}</div>
                     {p.specialty && (
                       <div className="truncate text-xs text-muted-foreground">{p.specialty}</div>
                     )}
@@ -154,7 +156,7 @@ export function InviteToGroupDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{t("cancel")}</Button>
           <Button
             onClick={() => mutation.mutate()}
             disabled={selectedIds.length === 0 || mutation.isPending}

@@ -6,10 +6,12 @@ import {
 } from "@/components/ui/popover";
 import { Share2, Link as LinkIcon, Mail } from "lucide-react";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n";
 
 type Props = { url: string; title: string; text?: string };
 
 export function SharePost({ url, title, text }: Props) {
+  const { t } = useI18n();
   const shareText = text ?? title;
 
   const handleNative = async () => {
@@ -27,9 +29,9 @@ export function SharePost({ url, title, text }: Props) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
-      toast.success("Lien copié");
+      toast.success(t("link_copied"));
     } catch {
-      toast.error("Impossible de copier le lien");
+      toast.error(t("share_copy_failed"));
     }
   };
 
@@ -60,7 +62,7 @@ export function SharePost({ url, title, text }: Props) {
       href: `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(shareText)}`,
     },
     {
-      label: "Email",
+      label: t("common_email"),
       icon: <Mail className="h-4 w-4" />,
       href: `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${shareText}\n\n${url}`)}`,
     },
@@ -77,10 +79,10 @@ export function SharePost({ url, title, text }: Props) {
             const used = await handleNative();
             if (used) e.preventDefault();
           }}
-          aria-label="Partager"
+          aria-label={t("share_label")}
         >
           <Share2 className="h-4 w-4" />
-          <span>Partager</span>
+          <span>{t("share_label")}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 p-2">
@@ -90,7 +92,7 @@ export function SharePost({ url, title, text }: Props) {
           className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent"
         >
           <LinkIcon className="h-4 w-4" />
-          Copier le lien
+          {t("tc_copy_link")}
         </button>
         <div className="my-1 h-px bg-border" />
         {links.map((l) => (

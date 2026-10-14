@@ -9,7 +9,7 @@ export function BlogTrendingRail({ posts }: { posts: BlogPostSummary[] }) {
       <div className="mb-3 flex items-center gap-2">
         <Flame className="h-4 w-4 text-destructive" />
         <h2 className="text-sm font-bold uppercase tracking-wider">Tendances</h2>
-        <div className="ml-2 h-px flex-1 bg-border" />
+        <div className="ms-2 h-px flex-1 bg-border" />
       </div>
       <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
         {posts.map((p) => (

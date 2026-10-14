@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n";
 
 export function GroupImageUploader({
   groupId,
@@ -18,16 +19,17 @@ export function GroupImageUploader({
   className?: string;
   label?: string;
 }) {
+  const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
   const handle = async (file: File) => {
     if (!file.type.startsWith("image/")) {
-      toast.error("Veuillez sélectionner une image");
+      toast.error(t("img_select"));
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      toast.error("Image trop volumineuse (max 5 Mo)");
+      toast.error(t("grp_image_too_big"));
       return;
     }
     setBusy(true);
@@ -40,7 +42,7 @@ export function GroupImageUploader({
       if (error) throw new Error(error.message);
       const { data } = supabase.storage.from("social-groups").getPublicUrl(path);
       await onUploaded(data.publicUrl);
-      toast.success("Image mise à jour");
+      toast.success(t("img_updated"));
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
@@ -70,7 +72,7 @@ export function GroupImageUploader({
         disabled={busy}
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
-        {label ?? (kind === "avatar" ? "Changer la photo" : "Changer la couverture")}
+        {label ?? (kind === "avatar" ? t("img_change_photo") : t("img_change_cover"))}
       </Button>
     </>
   );

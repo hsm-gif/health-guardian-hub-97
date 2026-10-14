@@ -15,13 +15,14 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { createPostWithPoll } from "@/lib/social-polls.functions";
+import { useI18n } from "@/lib/i18n";
 
 const DURATIONS = [
-  { value: "1", label: "1 heure" },
-  { value: "6", label: "6 heures" },
-  { value: "24", label: "1 jour" },
-  { value: "72", label: "3 jours" },
-  { value: "168", label: "7 jours" },
+  { value: "1", label: "poll_1h" },
+  { value: "6", label: "poll_6h" },
+  { value: "24", label: "poll_1d" },
+  { value: "72", label: "poll_3d" },
+  { value: "168", label: "poll_7d" },
 ];
 
 export function PollComposer({
@@ -33,6 +34,7 @@ export function PollComposer({
   onOpenChange: (o: boolean) => void;
   trigger?: React.ReactNode;
 }) {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const submit = useServerFn(createPostWithPoll);
 
@@ -60,7 +62,7 @@ export function PollComposer({
         },
       }),
     onSuccess: () => {
-      toast.success("Sondage publié");
+      toast.success(t("poll_published"));
       reset();
       onOpenChange(false);
       qc.invalidateQueries({ queryKey: ["social_posts"] });
@@ -80,28 +82,28 @@ export function PollComposer({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <BarChart3 className="h-4 w-4 text-primary" /> Créer un sondage
+            <BarChart3 className="h-4 w-4 text-primary" /> {t("poll_create")}
           </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-3">
           <div>
-            <Label className="text-xs">Publication</Label>
+            <Label className="text-xs">{t("poll_post")}</Label>
             <Textarea
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="Contexte du sondage..."
+              placeholder={t("poll_context_placeholder")}
               rows={2}
               maxLength={1000}
             />
           </div>
 
           <div>
-            <Label className="text-xs">Question</Label>
+            <Label className="text-xs">{t("poll_question")}</Label>
             <Input
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Quelle est votre opinion ?"
+              placeholder={t("poll_question_placeholder")}
               maxLength={200}
             />
           </div>
@@ -139,19 +141,19 @@ export function PollComposer({
                 size="sm"
                 onClick={() => setOptions([...options, ""])}
               >
-                <Plus className="h-3.5 w-3.5" /> Ajouter une option
+                <Plus className="h-3.5 w-3.5" /> {t("poll_add_option")}
               </Button>
             )}
           </div>
 
           <div className="flex items-center gap-3">
             <div className="flex-1">
-              <Label className="text-xs">Durée</Label>
+              <Label className="text-xs">{t("duration")}</Label>
               <Select value={duration} onValueChange={setDuration}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {DURATIONS.map((d) => (
-                    <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>
+                    <SelectItem key={d.value} value={d.value}>{t(d.label)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -162,15 +164,15 @@ export function PollComposer({
                 checked={allowMultiple}
                 onCheckedChange={setAllowMultiple}
               />
-              <Label htmlFor="multi" className="text-xs">Choix multiples</Label>
+              <Label htmlFor="multi" className="text-xs">{t("poll_multiple")}</Label>
             </div>
           </div>
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{t("cancel")}</Button>
           <Button disabled={!canSubmit || mutation.isPending} onClick={() => mutation.mutate()}>
-            {mutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Publier"}
+            {mutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : t("grp_publish")}
           </Button>
         </DialogFooter>
       </DialogContent>

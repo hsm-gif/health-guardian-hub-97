@@ -9,6 +9,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useI18n, fmt } from "@/lib/i18n";
 
 type Ad = Awaited<ReturnType<typeof pickAdsFor>>["ads"][number];
 
@@ -81,6 +82,7 @@ export function AdSlot({
 }
 
 function AdCard({ ad, onClick }: { ad: Ad; onClick: () => void }) {
+  const { t } = useI18n();
   const body = (
     <Card className="overflow-hidden border-primary/20">
       {ad.media_type === "image" && ad.media_url && (
@@ -92,7 +94,7 @@ function AdCard({ ad, onClick }: { ad: Ad; onClick: () => void }) {
       <div className="p-3">
         <div className="flex items-center justify-between gap-2">
           <Badge variant="secondary" className="text-[10px]">
-            {ad.kind === "sponsored" ? "Sponsorisé" : "Publicité"}
+            {ad.kind === "sponsored" ? t("ad_sponsored") : t("nav_ads")}
           </Badge>
           <WhyAd reasons={ad.reasons} />
         </div>
@@ -119,27 +121,28 @@ function AdCard({ ad, onClick }: { ad: Ad; onClick: () => void }) {
 }
 
 function WhyAd({ reasons }: { reasons: string[] }) {
+  const { t } = useI18n();
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button
           type="button"
           className="text-muted-foreground hover:text-foreground"
-          aria-label="Pourquoi cette pub ?"
+          aria-label={t("ad_why")}
         >
           <Info className="h-3.5 w-3.5" />
         </button>
       </PopoverTrigger>
       <PopoverContent className="text-xs w-52">
-        <div className="font-medium mb-1">Pourquoi cette publicité ?</div>
+        <div className="font-medium mb-1">{t("ad_why_title")}</div>
         {reasons.length > 0 ? (
-          <ul className="list-disc pl-4 space-y-0.5">
+          <ul className="list-disc ps-4 space-y-0.5">
             {reasons.map((r) => (
-              <li key={r}>Ciblage par {r}</li>
+              <li key={r}>{fmt(t("ad_targeting"), { r })}</li>
             ))}
           </ul>
         ) : (
-          <p className="text-muted-foreground">Annonce générale.</p>
+          <p className="text-muted-foreground">{t("ad_general")}</p>
         )}
       </PopoverContent>
     </Popover>

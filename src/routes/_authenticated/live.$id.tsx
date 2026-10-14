@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { GiftPicker } from "@/components/live/GiftPicker";
 import { toast } from "sonner";
 import { Gift, Send } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/live/$id")({
   component: LiveRoom,
@@ -34,6 +35,7 @@ type GiftEvt = {
 };
 
 function LiveRoom() {
+  const { t } = useI18n();
   const { id } = Route.useParams();
   const { user } = useAuth();
   const nav = useNavigate();
@@ -71,7 +73,7 @@ function LiveRoom() {
           setToken(r.token);
           setWsUrl(r.wsUrl);
         },
-        onError: (e: any) => toast.error(e.message ?? "Impossible de rejoindre"),
+        onError: (e: any) => toast.error(e.message ?? t("live_join_failed")),
       },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -111,25 +113,25 @@ function LiveRoom() {
   }, [chat.length]);
 
   const onSendChat = async () => {
-    const t = msg.trim();
-    if (!t) return;
+    const text = msg.trim();
+    if (!text) return;
     setMsg("");
     try {
-      await sendChat.mutateAsync({ data: { stream_id: id, content: t } });
+      await sendChat.mutateAsync({ data: { stream_id: id, content: text } });
     } catch (e: any) {
       toast.error(e.message);
     }
   };
 
   const onEnd = async () => {
-    if (!confirm("Terminer le live ?")) return;
+    if (!confirm(t("live_confirm_end"))) return;
     await end.mutateAsync({ data: { id } });
     qc.invalidateQueries({ queryKey: ["live-list"] });
     nav({ to: "/live" });
   };
 
-  if (stream.isLoading) return <div className="p-6">Chargement…</div>;
-  if (!stream.data) return <div className="p-6">Live introuvable</div>;
+  if (stream.isLoading) return <div className="p-6">{t("state_loading")}</div>;
+  if (!stream.data) return <div className="p-6">{t("live_not_found")}</div>;
 
   return (
     <div className="flex h-[calc(100vh-3.5rem)] flex-col lg:flex-row">
@@ -148,7 +150,7 @@ function LiveRoom() {
           </LiveKitRoom>
         ) : (
           <div className="flex h-full items-center justify-center text-white">
-            Connexion…
+            {t("live_connecting")}
           </div>
         )}
 
@@ -166,9 +168,9 @@ function LiveRoom() {
 
         {/* Header overlay */}
         <div className="absolute left-2 top-2 flex items-center gap-2">
-          <Badge className="bg-red-600 text-white">● LIVE</Badge>
+          <Badge className="bg-red-600 text-white">{t("live_badge")}</Badge>
           <Badge variant="secondary">
-            {stream.data.category === "medical" ? "Médical" : "Social"}
+            {stream.data.category === "medical" ? t("cat_medical") : t("cat_social")}
           </Badge>
           <span className="rounded bg-black/50 px-2 py-1 text-xs text-white">
             🎁 {stream.data.total_gifts_coins}
@@ -181,13 +183,13 @@ function LiveRoom() {
             size="sm"
             className="absolute right-2 top-2"
           >
-            Terminer
+            {t("live_end")}
           </Button>
         )}
       </div>
 
       {/* Chat panel */}
-      <div className="flex w-full flex-col border-l bg-background lg:w-96">
+      <div className="flex w-full flex-col border-s bg-background lg:w-96">
         <div className="border-b p-3">
           <h2 className="line-clamp-2 font-semibold">{stream.data.title}</h2>
           {stream.data.description && (
@@ -217,7 +219,7 @@ function LiveRoom() {
             size="icon"
             variant="ghost"
             onClick={() => setShowGifts((v) => !v)}
-            aria-label="Cadeaux"
+            aria-label={t("live_gifts")}
           >
             <Gift className={`h-5 w-5 ${showGifts ? "text-yellow-500" : ""}`} />
           </Button>
@@ -227,7 +229,7 @@ function LiveRoom() {
             onKeyDown={(e) => {
               if (e.key === "Enter") onSendChat();
             }}
-            placeholder="Envoyer un message…"
+            placeholder={t("live_message_placeholder")}
             maxLength={300}
           />
           <Button size="icon" onClick={onSendChat} disabled={!msg.trim()}>

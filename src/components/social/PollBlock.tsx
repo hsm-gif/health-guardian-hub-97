@@ -6,19 +6,21 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getPollResults, votePoll } from "@/lib/social-polls.functions";
+import { useI18n, fmt } from "@/lib/i18n";
 
-function timeLeft(closesAt: string): string {
+function timeLeft(closesAt: string, t: (key: string) => string): string {
   const ms = new Date(closesAt).getTime() - Date.now();
-  if (ms <= 0) return "Terminé";
+  if (ms <= 0) return t("poll_ended");
   const m = Math.floor(ms / 60000);
-  if (m < 60) return `${m} min`;
+  if (m < 60) return fmt(t("poll_left_min"), { n: m });
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h} h`;
+  if (h < 24) return fmt(t("poll_left_h"), { n: h });
   const d = Math.floor(h / 24);
-  return `${d} j`;
+  return fmt(t("poll_left_d"), { n: d });
 }
 
 export function PollBlock({ postId }: { postId: string }) {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchResults = useServerFn(getPollResults);
   const submitVote = useServerFn(votePoll);
@@ -35,7 +37,7 @@ export function PollBlock({ postId }: { postId: string }) {
     onSuccess: () => {
       setSelected([]);
       qc.invalidateQueries({ queryKey: ["poll", postId] });
-      toast.success("Vote enregistré");
+      toast.success(t("poll_voted"));
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -43,7 +45,7 @@ export function PollBlock({ postId }: { postId: string }) {
   if (q.isLoading) {
     return (
       <div className="mt-3 flex items-center gap-2 rounded-lg border p-3 text-xs text-muted-foreground">
-        <Loader2 className="h-3.5 w-3.5 animate-spin" /> Chargement du sondage…
+        <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("poll_loading")}
       </div>
     );
   }
@@ -71,7 +73,7 @@ export function PollBlock({ postId }: { postId: string }) {
         <BarChart3 className="h-4 w-4 text-primary" />
         <span className="flex-1">{poll.question}</span>
         {poll.allow_multiple && (
-          <span className="text-[10px] text-muted-foreground">choix multiples</span>
+          <span className="text-[10px] text-muted-foreground">{t("poll_multiple_lc")}</span>
         )}
       </div>
 
@@ -108,7 +110,7 @@ export function PollBlock({ postId }: { postId: string }) {
               type="button"
               onClick={() => toggle(opt.option_id)}
               className={cn(
-                "w-full rounded-md border px-3 py-1.5 text-left text-sm transition-colors hover:bg-accent",
+                "w-full rounded-md border px-3 py-1.5 text-start text-sm transition-colors hover:bg-accent",
                 isSel && "border-primary bg-primary/5",
               )}
             >
@@ -120,7 +122,7 @@ export function PollBlock({ postId }: { postId: string }) {
 
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>
-          {total} vote{total > 1 ? "s" : ""} · {closed ? "Terminé" : `${timeLeft(poll.closes_at)} restant`}
+          {fmt(t(total > 1 ? "poll_votes_many" : "poll_votes_one"), { n: total })} · {closed ? t("poll_ended") : fmt(t("poll_remaining"), { time: timeLeft(poll.closes_at, t) })}
         </span>
         {!showResults && (
           <Button
@@ -128,7 +130,7 @@ export function PollBlock({ postId }: { postId: string }) {
             disabled={selected.length === 0 || mutation.isPending}
             onClick={() => mutation.mutate(selected)}
           >
-            {mutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Voter"}
+            {mutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t("poll_vote")}
           </Button>
         )}
       </div>

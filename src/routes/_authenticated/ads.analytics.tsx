@@ -2,12 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/ads/analytics")({ component: AdsAnalyticsPage });
 
 type Row = { event_type: string; count: number };
 
 function AdsAnalyticsPage() {
+  const { t } = useI18n();
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -26,10 +28,10 @@ function AdsAnalyticsPage() {
 
   return (
     <div className="container mx-auto py-6 space-y-4 max-w-4xl">
-      <h1 className="text-2xl font-semibold">Analytics annonces</h1>
-      {loading ? <p className="text-sm text-muted-foreground">Chargement…</p> : (
+      <h1 className="text-2xl font-semibold">{t("ads_analytics_title")}</h1>
+      {loading ? <p className="text-sm text-muted-foreground">{t("state_loading")}</p> : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {rows.length === 0 && <Card className="p-4 col-span-full text-sm text-muted-foreground">Aucun événement enregistré.</Card>}
+          {rows.length === 0 && <Card className="p-4 col-span-full text-sm text-muted-foreground">{t("ma_empty")}</Card>}
           {rows.map((r) => (
             <Card key={r.event_type} className="p-4">
               <div className="text-xs text-muted-foreground uppercase">{r.event_type}</div>

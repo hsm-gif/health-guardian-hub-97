@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, CheckCircle2, Upload, Sparkles } from "lucide-react";
+import { useI18n, fmt } from "@/lib/i18n";
 
 type Pkg = {
   id: string;
@@ -38,6 +39,7 @@ export function SponsorPostDialog({
   onOpenChange: (v: boolean) => void;
   postId: string;
 }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const startFn = useServerFn(startSponsorship);
   const proofFn = useServerFn(submitPaymentProof);
@@ -75,7 +77,7 @@ export function SponsorPostDialog({
     setRoles((rs) => (rs.includes(r) ? rs.filter((x) => x !== r) : [...rs, r]));
 
   const submitSetup = async () => {
-    if (!pkgId) return toast.error("Choisir un forfait");
+    if (!pkgId) return toast.error(t("sp_choose_package"));
     setSubmitting(true);
     try {
       const res = await startFn({
@@ -99,9 +101,9 @@ export function SponsorPostDialog({
       setOrderId(res.order_id);
       setSponsorId(res.sponsored_post_id);
       setStep("pay");
-      toast.success("Sponsorisation créée — finalisez le paiement");
+      toast.success(t("sp_created"));
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Erreur";
+      const msg = e instanceof Error ? e.message : t("error");
       toast.error(msg);
     } finally {
       setSubmitting(false);
@@ -122,10 +124,10 @@ export function SponsorPostDialog({
     }
     try {
       await proofFn({ data: { order_id: orderId, payment_proof_path: path } });
-      toast.success("Preuve envoyée — en attente de validation");
+      toast.success(t("sp_proof_sent"));
       setStep("done");
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Erreur";
+      const msg = e instanceof Error ? e.message : t("error");
       toast.error(msg);
     } finally {
       setUploading(false);
@@ -139,17 +141,17 @@ export function SponsorPostDialog({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" /> Sponsoriser cette publication
+            <Sparkles className="h-5 w-5 text-primary" /> {t("sp_title")}
           </DialogTitle>
           <DialogDescription>
-            Boostez votre publication pour qu'elle apparaisse en haut du fil et dans les salles d'attente.
+            {t("sp_desc")}
           </DialogDescription>
         </DialogHeader>
 
         {step === "setup" && (
           <div className="space-y-4">
             <div>
-              <Label>Forfait</Label>
+              <Label>{t("sp_package")}</Label>
               <div className="mt-2 grid gap-2">
                 {packages.map((p) => (
                   <Card
@@ -163,10 +165,10 @@ export function SponsorPostDialog({
                       <div>
                         <div className="font-semibold">{p.name}</div>
                         <div className="text-xs text-muted-foreground">
-                          {p.duration_days}j · {p.impressions.toLocaleString()} vues
+                          {fmt(t("sp_days_views"), { days: p.duration_days, views: p.impressions.toLocaleString() })}
                         </div>
                       </div>
-                      <div className="text-right">
+                      <div className="text-end">
                         <div className="text-lg font-bold">{p.price.toLocaleString()} </div>
                         <div className="text-xs text-muted-foreground">{p.currency}</div>
                       </div>
@@ -177,11 +179,11 @@ export function SponsorPostDialog({
             </div>
 
             <div>
-              <Label>Audience cible (optionnel)</Label>
+              <Label>{t("sp_audience")}</Label>
               <div className="mt-2 flex flex-wrap gap-2">
                 {[
-                  ["doctor", "Médecins"],
-                  ["patient", "Patients"],
+                  ["doctor", t("sp_doctors")],
+                  ["patient", t("patients")],
                   ["clinic_admin", "Cliniques"],
                   ["lab_technician", "Laboratoires"],
                   ["supplier", "Fournisseurs"],
@@ -199,27 +201,27 @@ export function SponsorPostDialog({
             </div>
 
             <div>
-              <Label>Villes (séparées par virgule)</Label>
+              <Label>{t("sp_cities")}</Label>
               <Input
                 value={cities}
                 onChange={(e) => setCities(e.target.value)}
-                placeholder="Alger, Oran, Constantine"
+                placeholder={t("sp_cities_placeholder")}
               />
             </div>
 
             <div>
-              <Label>Mots-clés d'intérêt</Label>
+              <Label>{t("sp_keywords")}</Label>
               <Input
                 value={keywords}
                 onChange={(e) => setKeywords(e.target.value)}
-                placeholder="cardiologie, diabète, échographie"
+                placeholder={t("sp_keywords_placeholder")}
               />
             </div>
 
             <DialogFooter>
               <Button onClick={submitSetup} disabled={submitting || !pkgId}>
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                Continuer vers le paiement
+                {t("sp_continue_payment")}
               </Button>
             </DialogFooter>
           </div>
@@ -228,34 +230,34 @@ export function SponsorPostDialog({
         {step === "pay" && (
           <div className="space-y-4">
             <Card className="space-y-1 p-4">
-              <div className="text-sm text-muted-foreground">Montant à régler</div>
+              <div className="text-sm text-muted-foreground">{t("sp_amount_due")}</div>
               <div className="text-2xl font-bold">
                 {pkg?.price.toLocaleString()} {pkg?.currency}
               </div>
             </Card>
 
             <div className="rounded-lg border bg-muted/30 p-4 text-sm">
-              <div className="mb-2 font-semibold">Virement bancaire</div>
+              <div className="mb-2 font-semibold">{t("od_pay_transfer")}</div>
               <div className="space-y-1 text-xs">
                 <div>
-                  <span className="text-muted-foreground">Bénéficiaire:</span>{" "}
+                  <span className="text-muted-foreground">{t("sp_beneficiary")}</span>{" "}
                   Sahaty Plateforme SARL
                 </div>
                 <div>
-                  <span className="text-muted-foreground">RIB:</span> 002 00 123456789 12
+                  <span className="text-muted-foreground">{t("sp_rib")}</span> 002 00 123456789 12
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Banque:</span> CPA Algérie
+                  <span className="text-muted-foreground">{t("sp_bank")}</span> CPA Algérie
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Référence:</span>{" "}
+                  <span className="text-muted-foreground">{t("sp_reference")}</span>{" "}
                   <code className="rounded bg-muted px-1">{orderId?.slice(0, 8)}</code>
                 </div>
               </div>
             </div>
 
             <div>
-              <Label>Importer la preuve de virement</Label>
+              <Label>{t("sp_upload_proof")}</Label>
               <Input
                 type="file"
                 accept="image/*,application/pdf"
@@ -264,13 +266,13 @@ export function SponsorPostDialog({
               />
               {uploading && (
                 <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-                  <Loader2 className="h-3 w-3 animate-spin" /> Téléversement…
+                  <Loader2 className="h-3 w-3 animate-spin" /> {t("sp_uploading")}
                 </div>
               )}
             </div>
 
             <p className="text-xs text-muted-foreground">
-              💳 Le paiement Stripe en ligne sera disponible prochainement.
+              {t("sp_stripe_soon")}
             </p>
           </div>
         )}
@@ -278,13 +280,13 @@ export function SponsorPostDialog({
         {step === "done" && (
           <div className="flex flex-col items-center gap-3 py-6 text-center">
             <CheckCircle2 className="h-12 w-12 text-success" />
-            <div className="font-semibold">Demande envoyée</div>
+            <div className="font-semibold">{t("staff_request_sent")}</div>
             <p className="max-w-sm text-sm text-muted-foreground">
-              Un administrateur va vérifier votre virement. Vous recevrez une notification à la
+              {t("sp_admin_check")}
               validation.
             </p>
             <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Fermer
+              {t("common_close")}
             </Button>
           </div>
         )}
