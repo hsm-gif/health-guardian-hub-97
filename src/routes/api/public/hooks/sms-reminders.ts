@@ -1,12 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { getSmsProvider } from "@/lib/sms/provider";
+import { dispatchQueuedSms, sendSms } from "@/lib/sms/send";
 
-// Cron-triggered: dispatch pending reminders whose scheduled_at <= now()
-// SIMULATION MODE: we log the SMS into sms_messages but do not actually send.
+// Cron-triggered (every 5 min): sends appointment reminders whose scheduled_at
+// <= now(), then the SMS queued by clinics (campaigns, lab result PINs). Goes
+// through the SmsProvider of SMS_PROVIDER: "log" (default) only records them.
 export const Route = createFileRoute("/api/public/hooks/sms-reminders")({
   server: {
     handlers: {
       POST: async () => {
+        const provider = getSmsProvider();
         const { data: due, error } = await supabaseAdmin
           .from("appointment_reminders")
           .select(
@@ -22,7 +26,17 @@ export const Route = createFileRoute("/api/public/hooks/sms-reminders")({
 
         let sent = 0;
         for (const r of due ?? []) {
-          const appt = (r as { appointments: { doctor_id: string; patient_name: string; patient_phone: string; requested_at: string; service_type: string } }).appointments;
+          const appt = (
+            r as {
+              appointments: {
+                doctor_id: string;
+                patient_name: string;
+                patient_phone: string;
+                requested_at: string;
+                service_type: string;
+              };
+            }
+          ).appointments;
           const when = new Date(appt.requested_at);
           const dateStr = when.toLocaleString("fr-FR", {
             weekday: "long",
@@ -32,35 +46,35 @@ export const Route = createFileRoute("/api/public/hooks/sms-reminders")({
             minute: "2-digit",
           });
           const isVisio = appt.service_type === "teleconsultation";
-          const body = r.kind === "day_before"
-            ? `Rappel: vous avez RDV demain (${dateStr}). ${isVisio ? "Lien visio dans votre espace." : ""} Pour annuler, contactez le cabinet.`
-            : `Rappel: votre RDV est dans 2h (${dateStr}). ${isVisio ? "Rejoignez la visio depuis votre espace." : "À tout à l'heure."}`;
+          const body =
+            r.kind === "day_before"
+              ? `Rappel: vous avez RDV demain (${dateStr}). ${isVisio ? "Lien visio dans votre espace." : ""} Pour annuler, contactez le cabinet.`
+              : `Rappel: votre RDV est dans 2h (${dateStr}). ${isVisio ? "Rejoignez la visio depuis votre espace." : "À tout à l'heure."}`;
 
-          // Insert sms_messages row (simulation: status='simulated')
-          const { data: sms, error: smsErr } = await supabaseAdmin
-            .from("sms_messages")
-            .insert({
-              clinic_id: appt.doctor_id, // owner ref
-              created_by: appt.doctor_id,
-              to_phone: appt.patient_phone,
-              to_name: appt.patient_name,
+          let sms: Awaited<ReturnType<typeof sendSms>>;
+          try {
+            sms = await sendSms(supabaseAdmin, provider, {
+              clinicId: appt.doctor_id, // owner ref
+              createdBy: appt.doctor_id,
+              toPhone: appt.patient_phone,
+              toName: appt.patient_name,
               body,
               kind: `reminder_${r.kind}`,
-              related_type: "appointment",
-              related_id: r.appointment_id,
-              status: "simulated",
-              sent_at: new Date().toISOString(),
-            })
-            .select()
-            .single();
+              relatedType: "appointment",
+              relatedId: r.appointment_id,
+            });
+          } catch (e) {
+            sms = { id: "", result: { status: "failed", error: (e as Error).message } };
+          }
 
-          if (smsErr) {
+          if (sms.result.status === "failed") {
             await supabaseAdmin
               .from("appointment_reminders")
               .update({
                 status: "failed",
                 attempts: 1,
-                last_error: smsErr.message,
+                last_error: sms.result.error,
+                sms_message_id: sms.id || null,
               })
               .eq("id", r.id);
             continue;
@@ -77,8 +91,10 @@ export const Route = createFileRoute("/api/public/hooks/sms-reminders")({
           sent++;
         }
 
+        const queued = await dispatchQueuedSms(supabaseAdmin, provider);
+
         return new Response(
-          JSON.stringify({ ok: true, processed: due?.length ?? 0, sent }),
+          JSON.stringify({ ok: true, processed: due?.length ?? 0, sent, queued }),
           { headers: { "Content-Type": "application/json" } },
         );
       },

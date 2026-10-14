@@ -1,6 +1,7 @@
 // Stripe webhook signature verification and blog HTML sanitization.
 import { createHmac } from "node:crypto";
 import { loadTs, check, done } from "./load-ts.mjs";
+import { fakeDb } from "./fake-db.mjs";
 
 const { verifyStripeSignature } = await loadTs("src/lib/stripe-signature.server.ts");
 const { sanitizeHtml } = await loadTs("src/lib/sanitize-html.ts", ["isomorphic-dompurify"]);
@@ -72,42 +73,6 @@ const p3 = billing.nextSubscriptionPeriod(
   { plan_code: "pro", status: "active", current_period_end: new Date(t0.getTime() - DAY).toISOString() }, "pro", 1, t0);
 check("subscription: expired plan restarts now", !p3.renews && p3.end.getTime() === t0.getTime() + 30 * DAY);
 
-// Minimal in-memory stand-in for the supabase-js query builder.
-function fakeDb(tables) {
-  return {
-    tables,
-    from(name) {
-      const rows = (tables[name] ??= []);
-      const filters = [];
-      let op = { kind: "select" };
-      const match = (r) => filters.every(([c, v]) => r[c] === v);
-      const run = () => {
-        if (op.kind === "update") {
-          const hit = rows.filter(match);
-          hit.forEach((r) => Object.assign(r, op.patch));
-          return { data: hit.map((r) => ({ ...r })), error: null };
-        }
-        if (op.kind === "upsert") {
-          const key = op.onConflict;
-          const found = rows.find((r) => r[key] === op.row[key]);
-          if (found) Object.assign(found, op.row);
-          else rows.push({ ...op.row });
-          return { data: null, error: null };
-        }
-        return { data: rows.filter(match).map((r) => ({ ...r })), error: null };
-      };
-      const q = {
-        select: () => q,
-        update: (patch) => ((op = { kind: "update", patch }), q),
-        upsert: (row, o) => ((op = { kind: "upsert", row, onConflict: o.onConflict }), Promise.resolve(run())),
-        eq: (c, v) => (filters.push([c, v]), q),
-        maybeSingle: async () => ({ data: run().data[0] ?? null, error: null }),
-        then: (ok, ko) => Promise.resolve(run()).then(ok, ko),
-      };
-      return q;
-    },
-  };
-}
 const db = fakeDb({
   subscription_payments: [{ id: "pay1", user_id: "u1", plan_code: "pro", payment_method: "chargily", status: "pending" }],
   user_subscriptions: [{ user_id: "u1", plan_code: "free", status: "active", current_period_start: "2026-10-01T00:00:00Z", current_period_end: in10 }],

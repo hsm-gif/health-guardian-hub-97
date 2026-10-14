@@ -4,7 +4,7 @@
 import { createRequire } from "node:module";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, posix } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -12,16 +12,24 @@ const require = createRequire(join(ROOT, "package.json"));
 const ts = require("typescript");
 const OUT = mkdtempSync(join(tmpdir(), "medilink-unit-"));
 
-export async function loadTs(relPath, bareImports = []) {
+// Relative entries ("./provider") are transpiled too, next to the importer.
+function transpile(relPath, imports) {
   let js = ts.transpileModule(readFileSync(join(ROOT, relPath), "utf8"), {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   }).outputText;
-  for (const name of bareImports) {
-    js = js.replaceAll(`from "${name}"`, `from ${JSON.stringify(pathToFileURL(require.resolve(name)).href)}`);
+  for (const name of imports) {
+    const target = name.startsWith(".")
+      ? transpile(posix.join(posix.dirname(relPath), `${name}.ts`), [])
+      : require.resolve(name);
+    js = js.replaceAll(`from "${name}"`, `from ${JSON.stringify(pathToFileURL(target).href)}`);
   }
   const file = join(OUT, relPath.replace(/[\/]/g, "_") + ".mjs");
   writeFileSync(file, js);
-  return import(pathToFileURL(file).href);
+  return file;
+}
+
+export async function loadTs(relPath, bareImports = []) {
+  return import(pathToFileURL(transpile(relPath, bareImports)).href);
 }
 
 let failures = 0;

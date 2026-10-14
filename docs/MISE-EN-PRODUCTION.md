@@ -40,6 +40,7 @@
 | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Oui (téléconsultation) | Déjà en place |
 | `PUBLIC_APP_URL` | Non | Ancienne variable, remplacée par `PUBLIC_SITE_URL` |
 | `GOOGLE_CALENDAR_CLIENT_ID`, `MS_GRAPH_CLIENT_ID` | Non | Synchronisation des agendas |
+| `SMS_PROVIDER` | Non | Passerelle SMS. Par défaut `log` : les SMS (rappels, PIN des résultats labo, campagnes des cliniques) sont seulement journalisés dans `sms_messages`, avec le statut `simulated`. Une passerelle réelle sera ajoutée dans `src/lib/sms/provider.ts` une fois le contrat signé. |
 
 ## 4. Réglages Supabase
 
@@ -53,6 +54,7 @@
    - Déclarer dans le tableau de bord Chargily le webhook `{PUBLIC_SITE_URL}/api/public/payments/chargily/webhook`.
    - Passer en mode production seulement après un paiement réel réussi.
 2. **Plans** : *Administration › Plans & abonnements*. Vérifier les prix en DA et l'ordre d'affichage sur `/pricing`.
+   - Avec Chargily activé, l'utilisateur paie son plan par carte depuis `/billing` : le webhook valide le paiement et prolonge l'abonnement, sans action de l'équipe. Le virement et le paiement sur place restent validés à la main.
 
 ## 6. Recette par rôle
 

@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { getSmsProvider } from "@/lib/sms/provider";
+import { sendSms } from "@/lib/sms/send";
 
 async function notify(userId: string, title: string, body: string, link: string) {
   await supabaseAdmin.from("notifications").insert({
@@ -22,11 +24,7 @@ type TC = {
   share_token: string | null;
 };
 
-async function sendSmsToPatient(
-  origin: string,
-  tc: TC,
-  message: string,
-) {
+async function sendSmsToPatient(origin: string, tc: TC, message: string) {
   if (!tc.patient_id) return;
   // Resolve patient phone from profiles
   const { data: prof } = await supabaseAdmin
@@ -37,20 +35,20 @@ async function sendSmsToPatient(
   const phone = prof?.phone as string | null | undefined;
   if (!phone) return;
 
-  const joinUrl = tc.share_token ? `${origin}/j/${tc.share_token}` : `${origin}/teleconsultation/${tc.id}`;
+  const joinUrl = tc.share_token
+    ? `${origin}/j/${tc.share_token}`
+    : `${origin}/teleconsultation/${tc.id}`;
   const body = `${message} ${joinUrl}`.slice(0, 320);
 
-  await supabaseAdmin.from("sms_messages").insert({
-    clinic_id: tc.doctor_id,
-    created_by: tc.doctor_id,
-    to_phone: phone,
-    to_name: tc.patient_name,
+  await sendSms(supabaseAdmin, getSmsProvider(), {
+    clinicId: tc.doctor_id,
+    createdBy: tc.doctor_id,
+    toPhone: phone,
+    toName: tc.patient_name,
     body,
     kind: "teleconsultation_reminder",
-    related_type: "teleconsultation",
-    related_id: tc.id,
-    status: "simulated",
-    sent_at: new Date().toISOString(),
+    relatedType: "teleconsultation",
+    relatedId: tc.id,
   });
 }
 
@@ -67,7 +65,8 @@ export const Route = createFileRoute("/api/public/hooks/teleconsultation-reminde
 
         const results = { sent24h: 0, sent15m: 0, sms: 0 };
 
-        const cols = "id,title,scheduled_at,doctor_id,patient_id,patient_name,patient_email,share_token";
+        const cols =
+          "id,title,scheduled_at,doctor_id,patient_id,patient_name,patient_email,share_token";
 
         // 24h reminders
         const { data: r24 } = await supabaseAdmin
@@ -101,11 +100,7 @@ export const Route = createFileRoute("/api/public/hooks/teleconsultation-reminde
             );
           }
           try {
-            await sendSmsToPatient(
-              origin,
-              tc,
-              `Rappel: téléconsultation ${when}.`,
-            );
+            await sendSmsToPatient(origin, tc, `Rappel: téléconsultation ${when}.`);
             results.sms++;
           } catch (e) {
             console.error("sms send failed", e);
@@ -143,11 +138,7 @@ export const Route = createFileRoute("/api/public/hooks/teleconsultation-reminde
             );
           }
           try {
-            await sendSmsToPatient(
-              origin,
-              tc,
-              `Votre téléconsultation commence dans ~15 min.`,
-            );
+            await sendSmsToPatient(origin, tc, `Votre téléconsultation commence dans ~15 min.`);
             results.sms++;
           } catch (e) {
             console.error("sms send failed", e);
