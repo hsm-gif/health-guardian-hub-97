@@ -1,0 +1,88 @@
+# MediLink — Mise en production des livrables du 13 octobre 2026
+
+> Branche `feat/roadmap-phases-0-2-desktop`. Ce document décrit, dans l'ordre, ce qu'il faut faire pour que le code livré fonctionne réellement en production. Suite du travail : [PLAN-FINALISATION.md](PLAN-FINALISATION.md).
+
+## 1. Fusion
+
+1. Créer la pull request `feat/roadmap-phases-0-2-desktop` → `main` et la relire.
+2. Avant la fusion, lancer :
+   ```sh
+   npm run test:unit
+   NODE_OPTIONS=--max-old-space-size=8192 npx vite build
+   cd desktop && npm test
+   ```
+3. Fusionner. Avec Lovable, la synchronisation GitHub reprend `main`.
+
+## 2. Migrations de base de données
+
+À appliquer **dans cet ordre**, par la synchronisation Lovable ou par `supabase db push`. Chaque migration est idempotente : on peut la rejouer sans risque.
+
+| # | Fichier | Effet | Point de contrôle après application |
+|---|---|---|---|
+| 1 | `20261013120000_phase0_security_hardening.sql` | Plus d'écriture client dans les statistiques pub ; trigger de notification d'assignation de tâche ; gel des essais expirés chaque heure (pg_cron) | `select jobname from cron.job;` contient `freeze-expired-trials` |
+| 2 | `20261013130000_wilayas_referential.sql` | Table `wilayas` (69), colonne `wilaya_code` sur profils, cliniques et patients | `select count(*) from wilayas;` = 69 |
+| 3 | `20261013140000_chargily_payments.sql` | Fournisseur `chargily` (désactivé, mode test) | Ligne `chargily` dans `payment_providers` |
+| 4 | `20261013150000_user_devices.sql` | Table `user_devices` (ordinateurs activés du desktop) | Page *Sécurité › Ordinateurs* sans erreur |
+| 5 | `20261013160000_public_plans_read.sql` | Lecture des plans par les visiteurs (page `/pricing`) | `/pricing` affiche les plans sans être connecté |
+| 6 | `20261013170000_desktop_releases.sql` | Table `desktop_releases`, bucket privé `desktop-releases` | Page `/admin/desktop-releases` sans erreur |
+
+`pg_cron` doit être disponible sur le projet Supabase : c'est le cas par défaut sur Supabase hébergé.
+
+## 3. Variables d'environnement serveur
+
+| Variable | Obligatoire | Usage |
+|---|---|---|
+| `PUBLIC_SITE_URL` | **Oui** | URL publique du site, sans `/` final. Elle sert aux retours de paiement Chargily, aux URL de téléchargement des mises à jour du desktop et aux liens SMS des résultats labo. |
+| `PAYMENT_ENCRYPTION_KEY` | **Oui** | Chiffrement des secrets des passerelles de paiement et des agendas. Sans elle, l'enregistrement d'une clé Chargily échoue. Ne jamais la changer sans migrer les secrets. |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Oui | Déjà en place (Lovable Cloud) |
+| `LOVABLE_API_KEY` | Oui (IA) | Fonctions IA |
+| `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Oui (téléconsultation) | Déjà en place |
+| `PUBLIC_APP_URL` | Non | Ancienne variable, remplacée par `PUBLIC_SITE_URL` |
+| `GOOGLE_CALENDAR_CLIENT_ID`, `MS_GRAPH_CLIENT_ID` | Non | Synchronisation des agendas |
+
+## 4. Réglages Supabase
+
+- **Storage** : relever la taille maximale des fichiers à au moins **200 Mo** (*Settings › Storage*), sinon l'envoi d'un installeur desktop échoue.
+- **Authentification** : vérifier que l'URL du site et les URL de redirection contiennent `PUBLIC_SITE_URL`.
+
+## 5. Configuration dans l'application
+
+1. **Chargily** : *Administration › Paiements › Chargily*.
+   - Saisir les clés **de test**, puis activer.
+   - Déclarer dans le tableau de bord Chargily le webhook `{PUBLIC_SITE_URL}/api/public/payments/chargily/webhook`.
+   - Passer en mode production seulement après un paiement réel réussi.
+2. **Plans** : *Administration › Plans & abonnements*. Vérifier les prix en DA et l'ordre d'affichage sur `/pricing`.
+
+## 6. Recette par rôle
+
+Créer un compte de test par rôle : `patient`, `doctor`, `clinic_admin`, `assistant`, `lab_technician`, `lab_biologist`, `supplier`, `platform_admin`. Pour chacun, vérifier :
+
+| Contrôle | Attendu |
+|---|---|
+| Connexion puis page d'accueil | L'espace correspond au rôle et le menu latéral n'affiche que les entrées autorisées |
+| Chaque entrée du menu | Aucune page blanche, aucune impasse, retour possible |
+| Mode sombre | Lisible partout : pas de texte clair sur fond clair |
+| Arabe (RTL) | Mise en page inversée, icônes de direction correctes |
+| Profil | Sélecteur des 69 wilayas, enregistrement correct |
+| Sécurité | Activation de la double authentification ; liste des ordinateurs |
+
+Parcours spécifiques :
+- **Patient** : prendre un RDV de téléconsultation, puis payer par Chargily en mode test. La transaction et la téléconsultation passent à « payé ».
+- **Médecin** : dossier patient, ordonnance, file d'attente.
+- **Admin** : `/admin/kpi` en DA, `/admin/desktop-releases`.
+- **Visiteur** : `/pricing` sans être connecté.
+
+## 7. MediLink Desktop
+
+Voir [desktop/README.md](../desktop/README.md) :
+1. acheter le certificat de signature de code ;
+2. `npm run release` génère l'installeur et le publie en bêta ;
+3. installer sur un poste de test, puis activer et déverrouiller hors ligne ;
+4. publier une version supérieure et vérifier la mise à jour au démarrage ;
+5. passer en stable depuis `/admin/desktop-releases`.
+
+## 8. Retour arrière
+
+- **Code** : revenir au commit précédent de `main`. Les migrations ne font qu'ajouter, donc l'ancien code reste compatible.
+- **Paiements** : désactiver Chargily dans l'admin. Les nouveaux paiements sont alors refusés avec le message « Cette méthode de paiement n'est pas encore activée ». Les boutons restent affichés.
+- **Desktop** : suspendre la version dans `/admin/desktop-releases`.

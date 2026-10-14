@@ -126,8 +126,11 @@ export const signSampleResults = createServerFn({ method: "POST" })
     }
 
     if (phone && sample.clinic_id) {
-      const baseUrl =
-        process.env.PUBLIC_APP_URL ?? "https://app.lovable.app";
+      const baseUrl = (
+        process.env.PUBLIC_SITE_URL ??
+        process.env.PUBLIC_APP_URL ??
+        "https://app.lovable.app"
+      ).replace(/\/$/, "");
       const body = `Vos résultats sont disponibles: ${baseUrl}/r/${token} - PIN: ${pin} (valide 30 jours).`;
       await supabaseAdmin.from("sms_messages").insert({
         clinic_id: sample.clinic_id,

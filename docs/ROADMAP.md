@@ -1,7 +1,7 @@
 # MediLink — Analyse produit, marché algérien et feuille de route
 
 > Version 1.0 — 13 octobre 2026
-> **Suite** : [PLAN-V2.md](PLAN-V2.md) — reste à faire, messagerie @medilink.dz, design andalou-moderne, mises à jour desktop et tutoriels.
+> **Suite** : [PLAN-V2.md](PLAN-V2.md) (messagerie @medilink.dz, design andalou-moderne, mises à jour desktop et tutoriels), [PLAN-FINALISATION.md](PLAN-FINALISATION.md) (état d'avancement et étapes restantes) et [MISE-EN-PRODUCTION.md](MISE-EN-PRODUCTION.md).
 > Périmètre : application web MediLink (TanStack Start + Supabase), positionnée comme **super-app santé** : soins, gestion de cabinet et clinique, laboratoire, commerce médical, communauté.
 > Sources : analyse du code de ce dépôt (151 routes, 94 migrations, environ 190 tables). Les éléments de marché marqués *(à valider)* doivent être confirmés par une étude terrain ou juridique avant d'engager des développements.
 
@@ -331,7 +331,7 @@ Voir le § 9 pour le détail. Compléments livrés :
 | 2.11 | Sécurité des secrets de paiement : chiffrement uniquement avec `PAYMENT_ENCRYPTION_KEY`, migration automatique des anciens secrets | ✅ |
 | 2.12 | Bugs corrigés en passant : statut `succeeded` refusé par la base (le paiement d'une téléconsultation n'était jamais enregistré) ; moyens de paiement SATIM/Edahabia impossibles à enregistrer dans les boutiques | ✅ |
 
-**À appliquer en base** : migrations `20261013130000_wilayas_referential.sql`, `20261013140000_chargily_payments.sql`, `20261013150000_user_devices.sql`. Variable d'environnement serveur recommandée : `PUBLIC_SITE_URL`.
+**À appliquer en base** : les 6 migrations `20261013*.sql`, dans l'ordre et avec les points de contrôle décrits dans [MISE-EN-PRODUCTION.md](MISE-EN-PRODUCTION.md). Variable d'environnement serveur obligatoire : `PUBLIC_SITE_URL`.
 
 ### Chantier transverse — MediLink Desktop (installation locale) — 🟡 v1 livrée
 
@@ -341,7 +341,7 @@ Application installable (Windows `.exe`, puis macOS et Linux) avec une base de d
 |---|---|---|
 | D1–D4 | Coffre chiffré, base PGlite, activation et déverrouillage hors ligne, synchronisation par rôle, création hors ligne (patients, RDV), révocation à distance, installeur NSIS | ✅ |
 | D5 | Saisie hors ligne des résultats labo et des ordonnances | 🔲 |
-| D6 | Mises à jour automatiques et signature de code | 🔲 |
+| D6 | Mises à jour automatiques et signature de code | ✅ Mises à jour automatiques (lot D1 du plan v2). 🔲 Certificat de signature |
 | D7 | Détection et résolution de conflits | 🔲 |
 | D8 | Page « Ordinateurs » dans la plateforme web | ✅ (dans *Sécurité*) |
 

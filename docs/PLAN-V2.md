@@ -2,6 +2,7 @@
 
 > Version 1.0 — 13 octobre 2026. Ce plan complète [ROADMAP.md](ROADMAP.md) (phases 0 à 5) et [ETUDE-APPLICATION-LOCALE.md](ETUDE-APPLICATION-LOCALE.md).
 > Il couvre quatre lots : **A** (ce qu'il reste à faire), **B** (messagerie électronique @medilink.dz), **C** (nouveau design andalou-moderne), **D** (serveur de mises à jour desktop et tutoriels).
+> **Avancement et étapes restantes** : [PLAN-FINALISATION.md](PLAN-FINALISATION.md).
 
 ---
 
@@ -49,10 +50,10 @@ gantt
 | # | Action | Responsable |
 |---|---|---|
 | A1.1 | Créer et relire la pull request `feat/roadmap-phases-0-2-desktop`, puis la fusionner dans `main` | Équipe |
-| A1.2 | Appliquer les 5 migrations `supabase/migrations/20261013*.sql` (sécurité, wilayas, Chargily, appareils, tarifs publics) | DevOps |
+| A1.2 | Appliquer les 6 migrations `supabase/migrations/20261013*.sql` (sécurité, wilayas, Chargily, appareils, tarifs publics, versions desktop) : procédure dans [MISE-EN-PRODUCTION.md](MISE-EN-PRODUCTION.md) | DevOps |
 | A1.3 | Définir `PUBLIC_SITE_URL` et vérifier `PAYMENT_ENCRYPTION_KEY` côté serveur | DevOps |
 | A1.4 | Créer un compte de test par rôle et faire la recette manuelle des espaces connectés (menus, accès, mode sombre, RTL) | QA |
-| A1.5 | Commiter séparément `package-lock.json` (resynchronisé avec `package.json`) | Dev |
+| A1.5 | Commiter séparément `package-lock.json` (resynchronisé avec `package.json`) — ✅ fait | Dev |
 | A1.6 | Décider du sort de `.env` dans git (contraintes Lovable) | Responsable produit |
 
 ### A2 — Fin de la phase 2 (S2–S6)

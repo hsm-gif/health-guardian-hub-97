@@ -1,0 +1,129 @@
+# MediLink — État d'avancement et plan de finalisation
+
+> Version 1.0 — 14 octobre 2026. Complète [ROADMAP.md](ROADMAP.md) et [PLAN-V2.md](PLAN-V2.md). Mise en service du code déjà livré : [MISE-EN-PRODUCTION.md](MISE-EN-PRODUCTION.md).
+> Périmètre : le travail de **code** réalisable sans partenaire externe, découpé en étapes. Les démarches externes (contrats, juriste, certificats, données officielles) sont en annexe et relèvent du porteur du projet.
+> Chaque étape se termine par un commit poussé, et la ligne « Avancement » ci-dessous est mise à jour.
+
+**Avancement** : É1 ✅ (14 oct. 2026) · étape suivante : **É2 — centre d'aide et tutoriels**.
+
+## 1. État d'avancement au 14 octobre 2026
+
+Branche `feat/roadmap-phases-0-2-desktop`, poussée (dernier commit `98a3340`). La PR n'est pas créée, faute de connexion de `gh`. **Aucune migration du 13 octobre n'est appliquée en base** (6 fichiers `supabase/migrations/20261013*.sql`).
+
+| Chantier | État | Reste à coder | Bloqué par l'externe |
+|---|---|---|---|
+| Phase 0 — Sécurité | 🟢 ~90 % | Tests des règles d'accès en base (RLS) sur un Supabase local | Décision sur `.env` |
+| Phase 1 — Navigation et thème | 🟢 livrée | **Traduction : 98 pages sur 131 n'utilisent pas `useI18n`** (texte français en dur) | — |
+| Phase 2 — Paiements et conformité DZ | 🟡 ~60 % | Activation de l'abonnement en libre-service par Chargily, interface `SmsProvider`, interrupteur IA par clinique, consentement au scribe, volet technique 18-07 (registre, consentements, export), structure des communes | Contrats Chargily et SMS, juriste ANPDP, liste officielle des communes |
+| Desktop | 🟡 v1 + mises à jour automatiques | D5 (labo et ordonnances hors ligne), D7 (conflits) | Certificat de signature |
+| Lot D2 — Aide et tutoriels | 🔲 0 % | Tout (aucune table `help_*`, pas de visites guidées) | — |
+| Phase 3 — Profondeur clinique | 🔲 ~10 % (`book.$doctorId`, liste d'attente) | Recherche de médecins, créneaux, secrétaire, invitations, pharmacie, modèles, vaccination | CNAS/Chifa, nomenclature des médicaments, CNOM |
+| Phase 4 — Super-app | 🔲 ~10 % (`cmdk` présent) | Recherche ⌘K, préférences de notification, modération et Q&R | Reversement aux créateurs |
+| Phase 5 — Mobile et échelle | 🔲 0 % | PWA, Playwright, découpage du code, accessibilité, Sentry (optionnel) | Comptes stores, DSN Sentry |
+| Lot C — Design andalou | 🔲 | Deux pistes sur une page `/design`, puis déploiement par les tokens | **Choix de la piste** |
+| Lot B — Messagerie @medilink.dz | 🔲 | Registre de modules, contrat d'API `mail/v1`, interface webmail | Domaine `.dz`, hébergeur DZ, ANPDP |
+
+Corrigé à l'étape É1 : la ligne D6 (mises à jour automatiques) de `ROADMAP.md` est passée à ✅. Également corrigé : le SMS « résultats labo disponibles » utilise désormais `PUBLIC_SITE_URL`. Auparavant, sans `PUBLIC_APP_URL`, il envoyait un lien vers `app.lovable.app`.
+
+## 2. Étapes de finalisation, par ordre de priorité
+
+La priorité va à ce qui rend la plateforme lançable, puis à la différenciation, puis à la qualité.
+
+### É1 — Consolidation (1 session) — ✅ livrée
+- Mettre à jour les états dans `ROADMAP.md` et `PLAN-V2.md`.
+- Écrire `docs/MISE-EN-PRODUCTION.md` : ordre d'application des 6 migrations, variables d'environnement (`PUBLIC_SITE_URL`, `PAYMENT_ENCRYPTION_KEY`), réglages Storage, procédure de recette par rôle.
+- Préparer le texte de la PR, prêt à coller.
+
+### É2 — Lot D2 : centre d'aide et tutoriels (2 à 3 sessions)
+- **Migration** :
+  - `help_articles` (slug, rôle, `route`, titres et contenus en ar/fr/en, statut, version) ;
+  - `help_tours` (étapes en JSON) et `help_tour_progress` (par utilisateur) ;
+  - règles d'accès : lecture publique de ce qui est publié, écriture réservée à l'admin.
+- **Pages** :
+  - page publique `/aide` (`PublicLayout`, recherche, filtre par rôle, réutilise `faq_entries`), et `/aide/$slug` ;
+  - page « Nouveautés » liée aux notes de version de `desktop_releases`.
+- **Administration** : `/admin/aide`, avec l'éditeur riche existant et `sanitize-html.ts`.
+- **Visites guidées** :
+  - bibliothèque `driver.js` (version épinglée, installée avec le contournement du proxy) ;
+  - déclenchées à la première visite de l'agenda, du dossier patient, de la téléconsultation et du paiement ;
+  - rejouables depuis le menu.
+- **Aide contextuelle** : bouton « ? » dans `HeaderControls.tsx`, qui ouvre l'article dont la `route` correspond à la page.
+- **Desktop** :
+  - menu « Tutoriel » qui ouvre `/aide?source=desktop&version=x` par `openOnlinePlatform` ;
+  - lien « Nouveautés » dans le bandeau de mise à jour.
+- **Contenu initial** : 10 guides et 5 visites, en français et en arabe, insérés par la migration (seed).
+
+### É3 — Traduction complète (4 à 5 sessions, par lots d'espaces)
+- Passer les 98 pages en dur sur `useI18n` (`src/lib/i18n.tsx`), dans cet ordre : patient, médecin, clinique, labo, fournisseur, admin, pages publiques.
+- Ajouter les clés en arabe, français et anglais.
+- Étendre `tests/visual-rtl/assert-no-french.mjs` à chaque lot traduit.
+
+### É4 — Phase 2, partie codable (2 sessions)
+- **Abonnement en libre-service** : le webhook Chargily (`api/public/payments/chargily/webhook.ts`) prolonge automatiquement `user_subscriptions` quand le paiement porte sur un abonnement. Tests de signature et d'idempotence dans `tests/unit/security.test.mjs`.
+- **SMS** : interface `SmsProvider` (`src/lib/sms/`), avec un fournisseur « journal » par défaut. Elle sert aux rappels (`hooks/sms-reminders.ts`) et aux codes OTP.
+- **IA** :
+  - interrupteur IA par clinique (colonne et contrôle dans `ai-*.functions`) ;
+  - consentement explicite avant le scribe audio.
+- **Loi 18-07, volet technique** :
+  - page « Mes données » : consentements, export JSON (portabilité), demande de suppression ;
+  - registre des traitements dans l'admin.
+  - Le juriste valide les textes.
+- **Communes** :
+  - table et sélecteur dépendant de la wilaya (`WilayaSelect.tsx`) ;
+  - script d'import depuis un CSV officiel. La liste n'est pas saisie à la main, pour éviter des erreurs administratives.
+
+### É5 — Phase 3, partie sans partenaire (3 à 4 sessions)
+- **3.1** Annuaire public `/medecins` : wilaya, commune, spécialité, langue, prochaine disponibilité ; lien vers `book.$doctorId`.
+- **3.2** Créneaux en temps réel (Supabase Realtime) et motifs de consultation ; branchement sur `waitlist.functions.ts`.
+- **3.6** Rôle secrétaire : agenda et file d'attente, sans accès au dossier médical. Règles d'accès en base et `src/lib/navigation.ts`.
+- **3.7** Invitations de comptes `clinic_admin` et `lab_technician` par e-mail.
+- **3.5** Rôle `pharmacist` et espace pharmacie : réception des ordonnances (`verify-prescription.$token`), disponibilité.
+- **3.8** Modèles de consultation par spécialité, carnet de vaccination.
+
+### É6 — Desktop v2 (2 sessions)
+- **D5** : saisie hors ligne des résultats labo et des ordonnances (`writableTables` dans `desktop/src/core/sync.js`).
+- **D7** : détection des conflits (`updated_at` serveur plus récent que la version locale), écran de résolution, tests dans `desktop/test/core.test.js`.
+
+### É7 — Qualité et mobile (3 sessions)
+- **PWA** : service worker, cache des routes clés, page hors ligne (`public/manifest.json` existe déjà).
+- **Playwright** : parcours critiques par rôle, sur Supabase local avec des comptes de test créés par un seed.
+- **Tests des règles d'accès** (Phase 0, point 0.6) sur le même Supabase local.
+- **Performance** : découpage du code de l'admin, budget de 200 ko par route mesuré au build.
+- **Accessibilité** : audit WCAG AA sur les écrans principaux et corrections.
+- **Recherche ⌘K** (4.5) et **préférences de notification** (4.6).
+
+### É8 — Design andalou-moderne (après le choix de la piste)
+- **C1** : deux pistes (tokens, typographies, motifs SVG) présentées sur une page interne `/design`, pour un choix.
+- **C2/C3** : tokens de la piste choisie et bibliothèque `src/components/brand/andalus/`, déployés d'abord sur les pages publiques, puis dans l'application et le desktop.
+- **Règle** : aucun ornement derrière des données médicales.
+
+### É9 — Messagerie, partie code (après les décisions B0)
+- Registre de modules `src/modules/registry.ts` (menu, routes, permissions, interrupteur).
+- Contrat OpenAPI `mail/v1`.
+- Interface webmail branchée sur un serveur Stalwart local (Docker), pour le prototype.
+
+## 3. Annexe — Démarches du porteur du projet
+
+| # | Démarche | Débloque |
+|---|---|---|
+| 1 | `gh auth login`, puis création de la PR et fusion | Mise en production |
+| 2 | Appliquer les migrations (synchronisation Lovable ou `supabase db push`), définir `PUBLIC_SITE_URL` | Tout ce qui est livré |
+| 3 | Contrat marchand Chargily et clés | É4 en production |
+| 4 | Contrat SMS (opérateur ou agrégateur) | OTP, rappels |
+| 5 | Juriste 18-07 et dossier ANPDP | Lancement commercial |
+| 6 | Certificat de signature de code (Authenticode, idéalement EV) | Diffusion du desktop |
+| 7 | Liste officielle des communes (CSV issu du JO) | Communes |
+| 8 | Disponibilité de `medilink.dz` (NIC.dz), choix de l'hébergeur DZ | Lot B, hébergement |
+| 9 | Choix de la piste graphique | É8 |
+| 10 | Partenaires CNAS/Chifa, nomenclature des médicaments, CNOM | Phase 3 (3.3, 3.4, 3.9) |
+| 11 | Docker Desktop sur ce poste (si possible) | Tests RLS et Playwright (É7) |
+
+## 4. Vérification, à chaque étape
+
+- `npm run test:unit` (racine) et `cd desktop && npm test`.
+- `NODE_OPTIONS=--max-old-space-size=8192 npx tsc --noEmit -p .`, puis `npx vite build`, qui régénère aussi `routeTree.gen.ts`.
+- `npx eslint` et `npx prettier --write` sur les fichiers modifiés.
+- Pages modifiées : lancement de `npm run dev` (port 8080) et vérification dans le navigateur, en clair, en sombre et en RTL. À partir de l'étape É3 : `tests/visual-rtl`.
+- Mise à jour de la ligne « Avancement » dans `PLAN-V2.md` et de la mémoire de progression, commit, push.
+
+Temps total estimé : environ 20 à 25 sessions de travail. Le premier jalon est la fin de l'étape É4 : la plateforme est alors prête pour le lancement, dès que les contrats 3 à 5 sont signés.
