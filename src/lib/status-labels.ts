@@ -67,6 +67,7 @@ export const STATUS_CODES = [
   "submitted",
   "invited",
   "viewed",
+  "pending_review",
 ] as const;
 
 export type StatusCode = (typeof STATUS_CODES)[number];

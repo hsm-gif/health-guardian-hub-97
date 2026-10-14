@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Check, X, Lock } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/admin/permissions")({
   component: PermissionsMatrixPage,
@@ -20,20 +21,20 @@ export const Route = createFileRoute("/_authenticated/admin/permissions")({
 type Cell = "yes" | "no" | "own" | "confidential";
 
 const ROLES = [
-  { key: "platform_admin", label: "Admin plateforme" },
-  { key: "clinic_admin", label: "Admin clinique" },
-  { key: "doctor", label: "Médecin" },
-  { key: "assistant", label: "Réception / Assistant" },
-  { key: "lab_technician", label: "Technicien labo" },
-  { key: "supplier", label: "Fournisseur" },
-  { key: "patient", label: "Patient" },
+  { key: "platform_admin", label: "role_platform_admin" },
+  { key: "clinic_admin", label: "role_clinic_admin" },
+  { key: "doctor", label: "doctor" },
+  { key: "assistant", label: "perm_role_assistant" },
+  { key: "lab_technician", label: "perm_role_lab" },
+  { key: "supplier", label: "supplier" },
+  { key: "patient", label: "dash_patient" },
 ] as const;
 
 type RoleKey = (typeof ROLES)[number]["key"];
 
 const RESOURCES: { resource: string; perms: Record<RoleKey, Cell> }[] = [
   {
-    resource: "Dossier patient (lecture)",
+    resource: "perm_res_record",
     perms: {
       platform_admin: "no",
       clinic_admin: "yes",
@@ -45,7 +46,7 @@ const RESOURCES: { resource: string; perms: Record<RoleKey, Cell> }[] = [
     },
   },
   {
-    resource: "Diagnostic / Symptômes",
+    resource: "perm_res_diagnosis",
     perms: {
       platform_admin: "no",
       clinic_admin: "yes",
@@ -57,7 +58,7 @@ const RESOURCES: { resource: string; perms: Record<RoleKey, Cell> }[] = [
     },
   },
   {
-    resource: "Notes confidentielles médecin",
+    resource: "perm_res_confidential",
     perms: {
       platform_admin: "no",
       clinic_admin: "no",
@@ -69,7 +70,7 @@ const RESOURCES: { resource: string; perms: Record<RoleKey, Cell> }[] = [
     },
   },
   {
-    resource: "Ordonnances",
+    resource: "prescriptions",
     perms: {
       platform_admin: "no",
       clinic_admin: "yes",
@@ -81,7 +82,7 @@ const RESOURCES: { resource: string; perms: Record<RoleKey, Cell> }[] = [
     },
   },
   {
-    resource: "Rendez-vous",
+    resource: "appointments",
     perms: {
       platform_admin: "no",
       clinic_admin: "yes",
@@ -93,7 +94,7 @@ const RESOURCES: { resource: string; perms: Record<RoleKey, Cell> }[] = [
     },
   },
   {
-    resource: "Facturation / Paiements",
+    resource: "perm_res_billing",
     perms: {
       platform_admin: "yes",
       clinic_admin: "yes",
@@ -105,7 +106,7 @@ const RESOURCES: { resource: string; perms: Record<RoleKey, Cell> }[] = [
     },
   },
   {
-    resource: "Résultats laboratoire",
+    resource: "perm_res_lab",
     perms: {
       platform_admin: "no",
       clinic_admin: "yes",
@@ -117,7 +118,7 @@ const RESOURCES: { resource: string; perms: Record<RoleKey, Cell> }[] = [
     },
   },
   {
-    resource: "Imagerie DICOM",
+    resource: "perm_res_dicom",
     perms: {
       platform_admin: "no",
       clinic_admin: "yes",
@@ -129,7 +130,7 @@ const RESOURCES: { resource: string; perms: Record<RoleKey, Cell> }[] = [
     },
   },
   {
-    resource: "Stock / Inventaire clinique",
+    resource: "perm_res_stock",
     perms: {
       platform_admin: "no",
       clinic_admin: "yes",
@@ -141,7 +142,7 @@ const RESOURCES: { resource: string; perms: Record<RoleKey, Cell> }[] = [
     },
   },
   {
-    resource: "Catalogue boutique",
+    resource: "perm_res_shop",
     perms: {
       platform_admin: "yes",
       clinic_admin: "no",
@@ -153,7 +154,7 @@ const RESOURCES: { resource: string; perms: Record<RoleKey, Cell> }[] = [
     },
   },
   {
-    resource: "Journal d'audit médical",
+    resource: "perm_res_audit",
     perms: {
       platform_admin: "yes",
       clinic_admin: "yes",
@@ -165,7 +166,7 @@ const RESOURCES: { resource: string; perms: Record<RoleKey, Cell> }[] = [
     },
   },
   {
-    resource: "Gestion utilisateurs / rôles",
+    resource: "perm_res_users",
     perms: {
       platform_admin: "yes",
       clinic_admin: "yes",
@@ -179,47 +180,48 @@ const RESOURCES: { resource: string; perms: Record<RoleKey, Cell> }[] = [
 ];
 
 function CellIcon({ value }: { value: Cell }) {
+  const { t } = useI18n();
   if (value === "yes")
-    return <Check className="h-4 w-4 mx-auto text-success" aria-label="Autorisé" />;
+    return <Check className="h-4 w-4 mx-auto text-success" aria-label={t("perm_allowed")} />;
   if (value === "no")
-    return <X className="h-4 w-4 mx-auto text-muted-foreground/40" aria-label="Refusé" />;
+    return <X className="h-4 w-4 mx-auto text-muted-foreground/40" aria-label={t("status_rejected")} />;
   if (value === "own")
     return (
       <Badge variant="outline" className="text-[10px] py-0 px-1.5">
-        Soi
+        {t("perm_self")}
       </Badge>
     );
   return (
     <Badge variant="outline" className="text-[10px] py-0 px-1.5 border-warning text-warning-ink">
-      <Lock className="h-2.5 w-2.5 mr-0.5" />
-      Créateur
+      <Lock className="h-2.5 w-2.5 me-0.5" />
+      {t("perm_creator")}
     </Badge>
   );
 }
 
 function PermissionsMatrixPage() {
+  const { t } = useI18n();
   return (
     <div className="container mx-auto py-8 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Matrice des permissions</h1>
+        <h1 className="text-3xl font-bold">{t("perm_title")}</h1>
         <p className="text-muted-foreground mt-1">
-          Cloisonnement des données médicales par rôle. Application combinée des
-          règles RLS PostgreSQL et des contrôles UI.
+          {t("perm_desc")}
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Accès par ressource</CardTitle>
+          <CardTitle>{t("perm_by_resource")}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b">
-                <th className="text-left py-2 px-2 font-medium">Ressource</th>
+                <th className="text-start py-2 px-2 font-medium">{t("perm_resource")}</th>
                 {ROLES.map((r) => (
                   <th key={r.key} className="text-center py-2 px-2 font-medium text-xs">
-                    {r.label}
+                    {t(r.label)}
                   </th>
                 ))}
               </tr>
@@ -227,7 +229,7 @@ function PermissionsMatrixPage() {
             <tbody>
               {RESOURCES.map((row) => (
                 <tr key={row.resource} className="border-b last:border-0">
-                  <td className="py-2 px-2 font-medium">{row.resource}</td>
+                  <td className="py-2 px-2 font-medium">{t(row.resource)}</td>
                   {ROLES.map((r) => (
                     <td key={r.key} className="py-2 px-2 text-center">
                       <CellIcon value={row.perms[r.key]} />
@@ -242,52 +244,50 @@ function PermissionsMatrixPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Légende</CardTitle>
+          <CardTitle>{t("perm_legend")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
           <div className="flex items-center gap-2">
             <Check className="h-4 w-4 text-success" />
-            <span>Accès complet à la ressource</span>
+            <span>{t("perm_full")}</span>
           </div>
           <div className="flex items-center gap-2">
             <X className="h-4 w-4 text-muted-foreground/40" />
-            <span>Aucun accès</span>
+            <span>{t("perm_no_access")}</span>
           </div>
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="text-[10px] py-0 px-1.5">
-              Soi
+              {t("perm_self")}
             </Badge>
-            <span>Accès uniquement à ses propres données</span>
+            <span>{t("perm_own")}</span>
           </div>
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="text-[10px] py-0 px-1.5 border-warning text-warning-ink">
-              <Lock className="h-2.5 w-2.5 mr-0.5" />
-              Créateur
+              <Lock className="h-2.5 w-2.5 me-0.5" />
+              {t("perm_creator")}
             </Badge>
-            <span>Visible seulement par l'utilisateur qui a créé la donnée</span>
+            <span>{t("perm_creator_only")}</span>
           </div>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>Conformité RGPD</CardTitle>
+          <CardTitle>{t("perm_compliance")}</CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground space-y-2">
           <p>
-            Chaque accès aux données médicales sensibles est journalisé dans le{" "}
+            {t("perm_audit_intro")}{" "}
             <a href="/clinic/medical-audit" className="text-primary underline">
-              journal d'audit médical
+              {t("perm_audit_link")}
             </a>{" "}
-            (append-only).
+            {t("perm_append_only")}
           </p>
           <p>
-            Les notes confidentielles du médecin sont protégées par RLS PostgreSQL :
-            seul le médecin qui a créé la visite peut les lire ou les modifier.
+            {t("perm_confidential_rls")}
           </p>
           <p>
-            Déconnexion automatique après 15 minutes d'inactivité avec
-            avertissement à T-60s.
+            {t("perm_idle_logout")}
           </p>
         </CardContent>
       </Card>

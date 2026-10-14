@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   component: AdminOverview,
@@ -35,105 +36,106 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 const TILES = [
   {
     to: "/admin/doctors",
-    label: "Médecins",
-    desc: "Comptes, rôles, validation",
+    label: "sp_doctors",
+    desc: "adm_tile_doctors_desc",
     icon: ShieldCheck,
   },
-  { to: "/admin/diseases", label: "Maladies", desc: "Catalogue des pathologies", icon: Pill },
+  { to: "/admin/diseases", label: "admin_diseases", desc: "adm_tile_diseases_desc", icon: Pill },
   {
     to: "/admin/pricing",
-    label: "Tarification services",
-    desc: "Visites, ambulance, prélèvements…",
+    label: "adm_tile_pricing",
+    desc: "adm_tile_pricing_desc",
     icon: DollarSign,
   },
   {
     to: "/admin/billing-codes",
-    label: "Codes d'actes",
-    desc: "Nomenclature & prix unitaires",
+    label: "billing_codes",
+    desc: "adm_tile_billing_codes_desc",
     icon: Code2,
   },
   {
     to: "/admin/label-templates",
-    label: "Étiquettes labo",
-    desc: "Modèles d'impression",
+    label: "adm_tile_labels",
+    desc: "adm_tile_labels_desc",
     icon: Tag,
   },
-  { to: "/admin/suppliers", label: "Fournisseurs", desc: "Comptes & catalogue", icon: Truck },
+  { to: "/admin/suppliers", label: "suppliers", desc: "adm_tile_suppliers_desc", icon: Truck },
   {
     to: "/admin/ads",
-    label: "Régie publicitaire",
-    desc: "Pubs, sponsos, forfaits, playlists",
+    label: "adm_tile_ads",
+    desc: "adm_tile_ads_desc",
     icon: Megaphone,
   },
   {
     to: "/admin/plans",
-    label: "Plans & abonnements",
-    desc: "Tarifs, quotas IA, paiements",
+    label: "adm_tile_plans",
+    desc: "adm_tile_plans_desc",
     icon: DollarSign,
   },
   {
     to: "/admin/ai-settings",
-    label: "Modèles IA",
-    desc: "Modèles disponibles & coûts",
+    label: "adm_tile_ai",
+    desc: "adm_tile_ai_desc",
     icon: Activity,
   },
   {
     to: "/admin/fhir-partners",
-    label: "FHIR / HL7",
-    desc: "Partenaires interop & clés API",
+    label: "adm_tile_fhir",
+    desc: "adm_tile_fhir_desc",
     icon: Share2,
   },
-  { to: "/admin/cps", label: "Cartes CPS", desc: "Vérification RPPS & cartes pros", icon: IdCard },
+  { to: "/admin/cps", label: "adm_tile_cps", desc: "adm_tile_cps_desc", icon: IdCard },
   {
     to: "/admin/payments",
-    label: "Paiements",
-    desc: "SATIM-CIB, Edahabia, Stripe & journal",
+    label: "nav_payments",
+    desc: "adm_tile_payments_desc",
     icon: CreditCard,
   },
   {
     to: "/admin/api-keys",
-    label: "Clés API",
-    desc: "Tokens pour intégrations externes",
+    label: "adm_tile_api_keys",
+    desc: "adm_tile_api_keys_desc",
     icon: KeyRound,
   },
   {
     to: "/admin/webhooks",
-    label: "Webhooks",
-    desc: "Événements sortants & livraisons",
+    label: "adm_tile_webhooks",
+    desc: "adm_tile_webhooks_desc",
     icon: Webhook,
   },
-  { to: "/admin/blog", label: "Blog", desc: "Articles SEO, FAQ & presse", icon: Newspaper },
-  { to: "/admin/kpi", label: "KPI plateforme", desc: "MRR, ARR, DAU, churn", icon: BarChart3 },
+  { to: "/admin/blog", label: "landing_nav_blog", desc: "adm_tile_blog_desc", icon: Newspaper },
+  { to: "/admin/kpi", label: "adm_tile_kpi", desc: "adm_tile_kpi_desc", icon: BarChart3 },
   {
     to: "/admin/epidemiology",
-    label: "Santé publique",
-    desc: "Épidémiologie, alertes & rapports sanitaires",
+    label: "adm_tile_epi",
+    desc: "adm_tile_epi_desc",
     icon: BarChart3,
   },
-  { to: "/admin/moderation", label: "Modération", desc: "Signalements & décisions IA", icon: Flag },
-  { to: "/admin/sso", label: "SSO entreprise", desc: "SAML, domaines & provisioning", icon: Globe },
-  { to: "/admin/rag", label: "RAG médical", desc: "Corpus, sources & requêtes", icon: Brain },
+  { to: "/admin/moderation", label: "nav_moderation", desc: "adm_tile_moderation_desc", icon: Flag },
+  { to: "/admin/sso", label: "adm_tile_sso", desc: "adm_tile_sso_desc", icon: Globe },
+  { to: "/admin/rag", label: "adm_tile_rag", desc: "adm_tile_rag_desc", icon: Brain },
   {
     to: "/admin/permissions",
-    label: "Matrice permissions",
-    desc: "Cloisonnement RGPD par rôle",
+    label: "adm_tile_permissions",
+    desc: "adm_tile_permissions_desc",
     icon: Lock,
   },
   {
     to: "/admin/desktop-releases",
-    label: "MediLink Desktop",
-    desc: "Versions, bêta, déploiement progressif",
+    label: "help_category_desktop",
+    desc: "adm_tile_desktop_desc",
     icon: MonitorDown,
   },
   {
     to: "/admin/aide",
-    label: "Centre d'aide",
-    desc: "Guides, aide contextuelle, contenu traduit",
+    label: "landing_footer_link_help",
+    desc: "adm_tile_help_desc",
     icon: BookOpen,
   },
 ] as const;
 
 function AdminOverview() {
+  const { t } = useI18n();
   const { isPlatformAdmin, loading } = useAuth();
   const navigate = useNavigate();
 
@@ -150,22 +152,22 @@ function AdminOverview() {
           <ShieldCheck className="h-6 w-6" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold">Administration plateforme</h1>
-          <p className="text-sm text-muted-foreground">Configuration globale & supervision.</p>
+          <h1 className="text-2xl font-bold">{t("adm_title")}</h1>
+          <p className="text-sm text-muted-foreground">{t("adm_subtitle")}</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {TILES.map((t) => (
-          <Link key={t.to} to={t.to} className="group">
+        {TILES.map((tile) => (
+          <Link key={tile.to} to={tile.to} className="group">
             <Card className="h-full transition hover:-translate-y-0.5 hover:shadow-md">
               <CardContent className="flex items-start gap-3 p-5">
                 <div className="rounded-lg bg-primary-soft p-2 text-primary">
-                  <t.icon className="h-5 w-5" />
+                  <tile.icon className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="font-semibold">{t.label}</h2>
-                  <p className="text-sm text-muted-foreground">{t.desc}</p>
+                  <h2 className="font-semibold">{t(tile.label)}</h2>
+                  <p className="text-sm text-muted-foreground">{t(tile.desc)}</p>
                 </div>
               </CardContent>
             </Card>
@@ -178,8 +180,8 @@ function AdminOverview() {
           <CardContent className="flex items-center gap-3 p-5">
             <Building2 className="h-5 w-5 text-primary" />
             <div>
-              <p className="text-xs text-muted-foreground">Vue mini-site</p>
-              <p className="text-sm font-medium">Cliniques actives</p>
+              <p className="text-xs text-muted-foreground">{t("adm_mini_site")}</p>
+              <p className="text-sm font-medium">{t("adm_active_clinics")}</p>
             </div>
           </CardContent>
         </Card>
@@ -187,8 +189,8 @@ function AdminOverview() {
           <CardContent className="flex items-center gap-3 p-5">
             <Users className="h-5 w-5 text-primary" />
             <div>
-              <p className="text-xs text-muted-foreground">Comptes</p>
-              <p className="text-sm font-medium">Médecins, patients, labo</p>
+              <p className="text-xs text-muted-foreground">{t("adm_accounts")}</p>
+              <p className="text-sm font-medium">{t("adm_accounts_desc")}</p>
             </div>
           </CardContent>
         </Card>
@@ -196,8 +198,8 @@ function AdminOverview() {
           <CardContent className="flex items-center gap-3 p-5">
             <Activity className="h-5 w-5 text-primary" />
             <div>
-              <p className="text-xs text-muted-foreground">Activité</p>
-              <p className="text-sm font-medium">Supervision globale</p>
+              <p className="text-xs text-muted-foreground">{t("adm_activity")}</p>
+              <p className="text-sm font-medium">{t("adm_supervision")}</p>
             </div>
           </CardContent>
         </Card>

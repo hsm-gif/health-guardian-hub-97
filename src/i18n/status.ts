@@ -74,6 +74,7 @@ export const status: DictModule = {
     st_pending_deletion: "Suppression en attente",
     st_sick: "Malade",
     st_vacation: "En congé",
+    st_pending_review: "En cours d'examen",
   },
   ar: {
     st_submitted: "مُقدَّم",
@@ -147,6 +148,7 @@ export const status: DictModule = {
     st_pending_deletion: "في انتظار الحذف",
     st_sick: "عطلة مرضية",
     st_vacation: "في عطلة",
+    st_pending_review: "قيد المراجعة",
   },
   en: {
     st_submitted: "Submitted",
@@ -220,5 +222,6 @@ export const status: DictModule = {
     st_pending_deletion: "Pending deletion",
     st_sick: "Sick leave",
     st_vacation: "On leave",
+    st_pending_review: "Under review",
   },
 };

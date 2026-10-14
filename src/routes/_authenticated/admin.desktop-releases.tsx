@@ -51,16 +51,18 @@ import {
   type DesktopRelease,
   type DesktopReleaseStatus,
 } from "@/lib/desktop-updates";
+import { useI18n, fmt } from "@/lib/i18n";
+import { formatDate } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/desktop-releases")({
   component: DesktopReleasesPage,
 });
 
 const STATUS_LABEL: Record<DesktopReleaseStatus, string> = {
-  draft: "Brouillon",
-  beta: "Bêta",
-  stable: "Stable",
-  suspended: "Suspendue",
+  draft: "dr_status_draft",
+  beta: "dr_status_beta",
+  stable: "dr_status_stable",
+  suspended: "dr_status_suspended",
 };
 const STATUS_VARIANT: Record<
   DesktopReleaseStatus,
@@ -72,9 +74,9 @@ const STATUS_VARIANT: Record<
   suspended: "destructive",
 };
 const PLATFORM_LABEL: Record<DesktopPlatform, string> = {
-  win: "Windows",
-  mac: "macOS",
-  linux: "Linux",
+  win: "help_platform_win",
+  mac: "help_platform_mac",
+  linux: "help_platform_linux",
 };
 
 /** SHA-512 of a file, base64-encoded like electron-builder's latest.yml. */
@@ -85,11 +87,12 @@ async function sha512Base64(file: File): Promise<string> {
   return btoa(bin);
 }
 
-function formatSize(bytes: number) {
-  return `${(bytes / 1024 / 1024).toFixed(1)} Mo`;
+function formatSize(bytes: number, t: (key: string) => string) {
+  return fmt(t("dr_size_mb"), { n: (bytes / 1024 / 1024).toFixed(1) });
 }
 
 function DesktopReleasesPage() {
+  const { t, lang } = useI18n();
   const { isPlatformAdmin, loading } = useAuth();
   const navigate = useNavigate();
   useEffect(() => {
@@ -110,7 +113,7 @@ function DesktopReleasesPage() {
     mutationFn: (patch: { id: string; status?: DesktopReleaseStatus; rolloutPercent?: number }) =>
       updateFn({ data: patch }),
     onSuccess: () => {
-      toast.success("Version mise à jour");
+      toast.success(t("dr_updated"));
       qc.invalidateQueries({ queryKey: ["admin-desktop-releases"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -124,7 +127,7 @@ function DesktopReleasesPage() {
     if (
       status === "suspended" &&
       !confirm(
-        `Suspendre ${r.version} (${PLATFORM_LABEL[r.platform]}) ? Elle ne sera plus proposée.`,
+        fmt(t("dr_confirm_suspend"), { version: r.version, platform: t(PLATFORM_LABEL[r.platform]) }),
       )
     )
       return;
@@ -132,7 +135,7 @@ function DesktopReleasesPage() {
   };
   const editRollout = (r: DesktopRelease) => {
     const v = prompt(
-      "Pourcentage des postes qui reçoivent cette version (1 à 100)",
+      t("dr_rollout_prompt"),
       String(r.rollout_percent),
     );
     const n = Number(v);
@@ -143,13 +146,13 @@ function DesktopReleasesPage() {
   return (
     <div className="container mx-auto max-w-6xl py-6">
       <PageHeader
-        title="Versions de MediLink Desktop"
-        description="Publication des mises à jour : bêta, stable, déploiement progressif et suspension. L'application vérifie les mises à jour à chaque démarrage puis toutes les 6 heures."
+        title={t("dr_title")}
+        description={t("dr_desc")}
         icon={MonitorDown}
         actions={
           <Button onClick={() => setCreating(true)}>
             <Upload className="me-2 h-4 w-4" aria-hidden="true" />
-            Publier une version
+            {t("dr_publish")}
           </Button>
         }
       />
@@ -161,22 +164,22 @@ function DesktopReleasesPage() {
       ) : releases.length === 0 ? (
         <EmptyState
           icon={MonitorDown}
-          title="Aucune version publiée"
-          description="Publiez l'installeur généré par « npm run dist:win » ou par le script de release."
+          title={t("dr_none")}
+          description={t("dr_none_desc")}
         />
       ) : (
         <Card className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Version</TableHead>
-                <TableHead>Plateforme</TableHead>
-                <TableHead>Statut</TableHead>
-                <TableHead>Déploiement</TableHead>
-                <TableHead>Obligatoire</TableHead>
-                <TableHead>Postes</TableHead>
-                <TableHead>Publiée le</TableHead>
-                <TableHead className="text-end">Actions</TableHead>
+                <TableHead>{t("dr_version")}</TableHead>
+                <TableHead>{t("landing_footer_col_platform")}</TableHead>
+                <TableHead>{t("dash_status")}</TableHead>
+                <TableHead>{t("dr_rollout")}</TableHead>
+                <TableHead>{t("dr_mandatory")}</TableHead>
+                <TableHead>{t("dr_devices")}</TableHead>
+                <TableHead>{t("dr_published_on")}</TableHead>
+                <TableHead className="text-end">{t("common_actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -184,11 +187,11 @@ function DesktopReleasesPage() {
                 <TableRow key={r.id}>
                   <TableCell className="font-medium">
                     <bdi>{r.version}</bdi>
-                    <div className="text-xs text-muted-foreground">{formatSize(r.size)}</div>
+                    <div className="text-xs text-muted-foreground">{formatSize(r.size, t)}</div>
                   </TableCell>
-                  <TableCell>{PLATFORM_LABEL[r.platform]}</TableCell>
+                  <TableCell>{t(PLATFORM_LABEL[r.platform])}</TableCell>
                   <TableCell>
-                    <Badge variant={STATUS_VARIANT[r.status]}>{STATUS_LABEL[r.status]}</Badge>
+                    <Badge variant={STATUS_VARIANT[r.status]}>{t(STATUS_LABEL[r.status])}</Badge>
                   </TableCell>
                   <TableCell>
                     <button
@@ -202,22 +205,22 @@ function DesktopReleasesPage() {
                   <TableCell>{r.min_version ? <bdi>{`< ${r.min_version}`}</bdi> : "—"}</TableCell>
                   <TableCell>{devices[r.version] ?? 0}</TableCell>
                   <TableCell>
-                    {r.published_at ? new Date(r.published_at).toLocaleDateString("fr-DZ") : "—"}
+                    {r.published_at ? formatDate(r.published_at, lang) : "—"}
                   </TableCell>
                   <TableCell className="space-x-1 whitespace-nowrap text-end rtl:space-x-reverse">
                     {canTransition(r.status, "beta") && r.status !== "suspended" && (
                       <Button size="sm" variant="outline" onClick={() => setStatus(r, "beta")}>
-                        Bêta
+                        {t("dr_status_beta")}
                       </Button>
                     )}
                     {canTransition(r.status, "stable") && (
                       <Button size="sm" onClick={() => setStatus(r, "stable")}>
-                        Passer en stable
+                        {t("dr_to_stable")}
                       </Button>
                     )}
                     {r.status === "suspended" && (
                       <Button size="sm" variant="outline" onClick={() => setStatus(r, "beta")}>
-                        Remettre en bêta
+                        {t("dr_back_to_beta")}
                       </Button>
                     )}
                     {canTransition(r.status, "suspended") && (
@@ -226,7 +229,7 @@ function DesktopReleasesPage() {
                         variant="destructive"
                         onClick={() => setStatus(r, "suspended")}
                       >
-                        Suspendre
+                        {t("dr_suspend")}
                       </Button>
                     )}
                   </TableCell>
@@ -235,12 +238,12 @@ function DesktopReleasesPage() {
             </TableBody>
           </Table>
           <p className="border-t p-3 text-xs text-muted-foreground">
-            {totalDevices} ordinateur(s) actif(s). Les versions installées sans release
-            correspondante :{" "}
+            {fmt(t("dr_devices_summary"), { n: totalDevices })}
+            {" "}
             {Object.entries(devices)
               .filter(([v]) => !releases.some((r) => r.version === v))
               .map(([v, n]) => `${v} (${n})`)
-              .join(", ") || "aucune"}
+              .join(", ") || t("dr_none_lower")}
             .
           </p>
         </Card>
@@ -267,6 +270,7 @@ function NewReleaseDialog({
   releases: DesktopRelease[];
   onCreated: () => void;
 }) {
+  const { t } = useI18n();
   const uploadFn = useServerFn(adminCreateDesktopUpload);
   const createFn = useServerFn(adminCreateDesktopRelease);
   const [version, setVersion] = useState("");
@@ -294,23 +298,23 @@ function NewReleaseDialog({
     >((best, r) => (!best || compareVersions(r.version, best) > 0 ? r.version : best), null);
   const versionError =
     version && !isValidVersion(version)
-      ? "Format attendu : 1.2.3"
+      ? t("dr_format_expected")
       : version && latestVersion && compareVersions(version, latestVersion) <= 0
-        ? `Doit être supérieure à ${latestVersion}`
+        ? fmt(t("dr_must_be_higher"), { version: latestVersion })
         : null;
   const minVersionError =
-    minVersion && !isValidVersion(minVersion) ? "Format attendu : 1.2.3" : null;
+    minVersion && !isValidVersion(minVersion) ? t("dr_format_expected") : null;
   const canSubmit = Boolean(version && installer && !versionError && !minVersionError && !step);
 
   const submit = async () => {
     if (!installer) return;
     try {
-      setStep("Calcul de l'empreinte SHA-512…");
+      setStep(t("dr_hashing"));
       const sha512 = await sha512Base64(installer);
       const urls = await uploadFn({
         data: { version, platform, fileName: installer.name, withBlockmap: Boolean(blockmap) },
       });
-      setStep(`Envoi de l'installeur (${formatSize(installer.size)})…`);
+      setStep(fmt(t("dr_uploading"), { size: formatSize(installer.size, t) }));
       const bucket = supabase.storage.from("desktop-releases");
       const up = await bucket.uploadToSignedUrl(
         urls.installer.path,
@@ -319,7 +323,7 @@ function NewReleaseDialog({
       );
       if (up.error) throw up.error;
       if (blockmap && urls.blockmap) {
-        setStep("Envoi du block map…");
+        setStep(t("dr_uploading_blockmap"));
         const upB = await bucket.uploadToSignedUrl(
           urls.blockmap.path,
           urls.blockmap.token,
@@ -327,7 +331,7 @@ function NewReleaseDialog({
         );
         if (upB.error) throw upB.error;
       }
-      setStep("Enregistrement de la version…");
+      setStep(t("dr_saving"));
       await createFn({
         data: {
           version,
@@ -344,7 +348,7 @@ function NewReleaseDialog({
           status,
         },
       });
-      toast.success(`Version ${version} publiée (${STATUS_LABEL[status]})`);
+      toast.success(fmt(t("dr_published_toast"), { version, status: t(STATUS_LABEL[status]) }));
       onCreated();
       onOpenChange(false);
       setVersion("");
@@ -355,7 +359,7 @@ function NewReleaseDialog({
       setMinVersion("");
       setRollout(100);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Échec de la publication");
+      toast.error(e instanceof Error ? e.message : t("dr_publish_failed"));
     } finally {
       setStep(null);
     }
@@ -365,12 +369,12 @@ function NewReleaseDialog({
     <Dialog open={open} onOpenChange={(v) => !step && onOpenChange(v)}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Publier une version</DialogTitle>
+          <DialogTitle>{t("dr_publish")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="dr-installer">Installeur</Label>
+              <Label htmlFor="dr-installer">{t("dr_installer")}</Label>
               <Input
                 id="dr-installer"
                 type="file"
@@ -379,7 +383,7 @@ function NewReleaseDialog({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="dr-blockmap">Block map (facultatif)</Label>
+              <Label htmlFor="dr-blockmap">{t("dr_blockmap_optional")}</Label>
               <Input
                 id="dr-blockmap"
                 type="file"
@@ -388,7 +392,7 @@ function NewReleaseDialog({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="dr-version">Version</Label>
+              <Label htmlFor="dr-version">{t("dr_version")}</Label>
               <Input
                 id="dr-version"
                 value={version}
@@ -398,7 +402,7 @@ function NewReleaseDialog({
               {versionError && <p className="text-xs text-destructive">{versionError}</p>}
             </div>
             <div className="space-y-1.5">
-              <Label>Plateforme</Label>
+              <Label>{t("landing_footer_col_platform")}</Label>
               <Select value={platform} onValueChange={(v) => setPlatform(v as DesktopPlatform)}>
                 <SelectTrigger>
                   <SelectValue />
@@ -406,14 +410,14 @@ function NewReleaseDialog({
                 <SelectContent>
                   {(Object.keys(PLATFORM_LABEL) as DesktopPlatform[]).map((p) => (
                     <SelectItem key={p} value={p}>
-                      {PLATFORM_LABEL[p]}
+                      {t(PLATFORM_LABEL[p])}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="dr-rollout">Déploiement progressif (%)</Label>
+              <Label htmlFor="dr-rollout">{t("dr_progressive")}</Label>
               <Input
                 id="dr-rollout"
                 type="number"
@@ -426,23 +430,23 @@ function NewReleaseDialog({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="dr-min">Obligatoire pour les versions inférieures à</Label>
+              <Label htmlFor="dr-min">{t("dr_mandatory_below")}</Label>
               <Input
                 id="dr-min"
                 value={minVersion}
                 onChange={(e) => setMinVersion(e.target.value.trim())}
-                placeholder="ex. 1.0.3 (faille de sécurité)"
+                placeholder={t("dr_mandatory_placeholder")}
               />
               {minVersionError && <p className="text-xs text-destructive">{minVersionError}</p>}
               {minVersion && !minVersionError && (
                 <p className="text-xs text-muted-foreground">
-                  Une mise à jour obligatoire est proposée à 100 % des postes.
+                  {t("dr_mandatory_note")}
                 </p>
               )}
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="dr-notes-fr">Notes de version (français)</Label>
+            <Label htmlFor="dr-notes-fr">{t("dr_notes_fr")}</Label>
             <Textarea
               id="dr-notes-fr"
               rows={3}
@@ -451,7 +455,7 @@ function NewReleaseDialog({
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="dr-notes-ar">Notes de version (arabe)</Label>
+            <Label htmlFor="dr-notes-ar">{t("dr_notes_ar")}</Label>
             <Textarea
               id="dr-notes-ar"
               rows={3}
@@ -461,14 +465,14 @@ function NewReleaseDialog({
             />
           </div>
           <div className="space-y-1.5">
-            <Label>Statut initial</Label>
+            <Label>{t("dr_initial_status")}</Label>
             <Select value={status} onValueChange={(v) => setStatus(v as "draft" | "beta")}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="beta">Bêta : proposée aux postes du canal bêta</SelectItem>
-                <SelectItem value="draft">Brouillon : proposée à personne</SelectItem>
+                <SelectItem value="beta">{t("dr_initial_beta")}</SelectItem>
+                <SelectItem value="draft">{t("dr_initial_draft")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -481,10 +485,10 @@ function NewReleaseDialog({
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={Boolean(step)}>
-            Annuler
+            {t("cancel")}
           </Button>
           <Button onClick={submit} disabled={!canSubmit}>
-            Publier
+            {t("grp_publish")}
           </Button>
         </DialogFooter>
       </DialogContent>

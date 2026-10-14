@@ -22,18 +22,21 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Loader2, Plus, Trash2, CheckCircle2, XCircle, ExternalLink, FileText } from "lucide-react";
 import { SmartCombobox } from "@/components/common/SmartCombobox";
 import { CURRENCY_OPTIONS } from "@/hooks/use-distinct-values";
+import { useI18n, fmt } from "@/lib/i18n";
+import { statusLabel } from "@/lib/status-labels";
 
 export const Route = createFileRoute("/_authenticated/admin/ads")({
   component: AdminAdsPage,
 });
 
 function AdminAdsPage() {
+  const { t } = useI18n();
   const { isPlatformAdmin } = useAuth();
 
   if (!isPlatformAdmin) {
     return (
       <div className="container mx-auto py-12 text-center text-muted-foreground">
-        Accès réservé aux administrateurs
+        {t("ads_admin_only")}
       </div>
     );
   }
@@ -41,19 +44,19 @@ function AdminAdsPage() {
   return (
     <div className="container mx-auto space-y-6 py-6">
       <div>
-        <h1 className="text-2xl font-bold">Régie publicitaire</h1>
+        <h1 className="text-2xl font-bold">{t("adm_tile_ads")}</h1>
         <p className="text-sm text-muted-foreground">
-          Gérez les publicités plateforme, les posts sponsorisés, les forfaits et les salles d'attente.
+          {t("ads_subtitle")}
         </p>
       </div>
 
       <Tabs defaultValue="platform" className="space-y-4">
         <TabsList className="flex flex-wrap">
-          <TabsTrigger value="platform">Publicités</TabsTrigger>
-          <TabsTrigger value="sponsored">Posts sponsorisés</TabsTrigger>
-          <TabsTrigger value="packages">Forfaits</TabsTrigger>
-          <TabsTrigger value="playlists">Salles d'attente</TabsTrigger>
-          <TabsTrigger value="stats">Statistiques</TabsTrigger>
+          <TabsTrigger value="platform">{t("disp_ads")}</TabsTrigger>
+          <TabsTrigger value="sponsored">{t("ads_sponsored_posts")}</TabsTrigger>
+          <TabsTrigger value="packages">{t("ads_packages")}</TabsTrigger>
+          <TabsTrigger value="playlists">{t("ads_waiting_rooms")}</TabsTrigger>
+          <TabsTrigger value="stats">{t("nav_analytics")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="platform"><PlatformAdsTab /></TabsContent>
@@ -84,6 +87,7 @@ type PlatformAd = {
 };
 
 function PlatformAdsTab() {
+  const { t } = useI18n();
   const { user } = useAuth();
   const [ads, setAds] = useState<PlatformAd[]>([]);
   const [loading, setLoading] = useState(true);
@@ -122,7 +126,7 @@ function PlatformAdsTab() {
   };
 
   const submit = async () => {
-    if (!user || !form.title || !form.media_url) { toast.error("Titre et média requis"); return; }
+    if (!user || !form.title || !form.media_url) { toast.error(t("ads_title_media_required")); return; }
     setSaving(true);
     const { error } = await supabase.from("platform_ads").insert({
       title: form.title,
@@ -139,7 +143,7 @@ function PlatformAdsTab() {
     });
     setSaving(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("Publicité créée");
+    toast.success(t("ads_created"));
     setOpen(false);
     setForm({ title: "", description: "", media_url: "", media_type: "image", link_url: "", weight: 1, priority: 0, target_roles: "", target_cities: "", target_keywords: "" });
     reload();
@@ -150,7 +154,7 @@ function PlatformAdsTab() {
     reload();
   };
   const remove = async (id: string) => {
-    if (!confirm("Supprimer cette publicité ?")) return;
+    if (!confirm(t("ads_confirm_delete"))) return;
     await supabase.from("platform_ads").delete().eq("id", id);
     reload();
   };
@@ -162,39 +166,39 @@ function PlatformAdsTab() {
       <div className="flex justify-end">
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button><Plus className="h-4 w-4" /> Nouvelle pub</Button>
+            <Button><Plus className="h-4 w-4" /> {t("ads_new")}</Button>
           </DialogTrigger>
           <DialogContent className="max-w-lg">
-            <DialogHeader><DialogTitle>Créer une publicité plateforme</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>{t("ads_create_title")}</DialogTitle></DialogHeader>
             <div className="space-y-3">
-              <div><Label>Titre</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
-              <div><Label>Description</Label><Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+              <div><Label>{t("admin_help_title_field")}</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
+              <div><Label>{t("description")}</Label><Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
               <div>
-                <Label>Média (image ou vidéo)</Label>
+                <Label>{t("ads_media")}</Label>
                 <div className="flex items-center gap-2">
                   <Input type="file" accept="image/*,video/*" onChange={(e) => e.target.files?.[0] && uploadMedia(e.target.files[0])} />
                   {uploading && <Loader2 className="h-4 w-4 animate-spin" />}
                 </div>
                 {form.media_url && <div className="mt-2 truncate text-xs text-muted-foreground">{form.media_url}</div>}
               </div>
-              <div><Label>Lien</Label><Input placeholder="https://..." value={form.link_url} onChange={(e) => setForm({ ...form, link_url: e.target.value })} /></div>
+              <div><Label>{t("common_link")}</Label><Input placeholder="https://..." value={form.link_url} onChange={(e) => setForm({ ...form, link_url: e.target.value })} /></div>
               <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <Label>Type</Label>
+                  <Label>{t("type")}</Label>
                   <Select value={form.media_type} onValueChange={(v) => setForm({ ...form, media_type: v })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="image">Image</SelectItem>
-                      <SelectItem value="video">Vidéo</SelectItem>
+                      <SelectItem value="image">{t("grp_image")}</SelectItem>
+                      <SelectItem value="video">{t("reel_default_title")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-                <div><Label>Poids</Label><Input type="number" value={form.weight} onChange={(e) => setForm({ ...form, weight: Number(e.target.value) })} /></div>
-                <div><Label>Priorité</Label><Input type="number" value={form.priority} onChange={(e) => setForm({ ...form, priority: Number(e.target.value) })} /></div>
+                <div><Label>{t("ads_weight")}</Label><Input type="number" value={form.weight} onChange={(e) => setForm({ ...form, weight: Number(e.target.value) })} /></div>
+                <div><Label>{t("task_priority")}</Label><Input type="number" value={form.priority} onChange={(e) => setForm({ ...form, priority: Number(e.target.value) })} /></div>
               </div>
-              <div><Label>Rôles ciblés (virgule)</Label><Input placeholder="doctor, patient" value={form.target_roles} onChange={(e) => setForm({ ...form, target_roles: e.target.value })} /></div>
-              <div><Label>Villes ciblées</Label><Input placeholder="Alger, Oran" value={form.target_cities} onChange={(e) => setForm({ ...form, target_cities: e.target.value })} /></div>
-              <div><Label>Mots-clés</Label><Input placeholder="cardiologie, diabète" value={form.target_keywords} onChange={(e) => setForm({ ...form, target_keywords: e.target.value })} /></div>
+              <div><Label>{t("ads_roles")}</Label><Input placeholder="doctor, patient" value={form.target_roles} onChange={(e) => setForm({ ...form, target_roles: e.target.value })} /></div>
+              <div><Label>{t("ads_cities")}</Label><Input placeholder={t("sp_cities_placeholder")} value={form.target_cities} onChange={(e) => setForm({ ...form, target_cities: e.target.value })} /></div>
+              <div><Label>{t("ads_keywords")}</Label><Input placeholder={t("sp_keywords_placeholder")} value={form.target_keywords} onChange={(e) => setForm({ ...form, target_keywords: e.target.value })} /></div>
               <Button className="w-full" onClick={submit} disabled={saving}>
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />} Créer
               </Button>
@@ -204,7 +208,7 @@ function PlatformAdsTab() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {ads.length === 0 && <div className="col-span-full text-center text-muted-foreground">Aucune publicité</div>}
+        {ads.length === 0 && <div className="col-span-full text-center text-muted-foreground">{t("ads_none")}</div>}
         {ads.map((ad) => (
           <Card key={ad.id}>
             <CardContent className="space-y-3 p-3">
@@ -241,6 +245,7 @@ function PlatformAdsTab() {
 
 // ============ Sponsored Posts Tab ============
 function SponsoredTab() {
+  const { t } = useI18n();
   const listFn = useServerFn(adminListSponsored);
   const decideFn = useServerFn(adminDecideSponsored);
   const proofFn = useServerFn(adminGetProofUrl);
@@ -257,12 +262,12 @@ function SponsoredTab() {
   const decide = async (id: string, action: "approve" | "reject") => {
     setBusy(id);
     try {
-      const reason = action === "reject" ? prompt("Raison du rejet ?") || "" : undefined;
+      const reason = action === "reject" ? prompt(t("ads_reject_reason")) || "" : undefined;
       await decideFn({ data: { sponsored_post_id: id, action, rejection_reason: reason } });
-      toast.success(action === "approve" ? "Publication activée" : "Rejetée");
+      toast.success(action === "approve" ? t("ads_post_activated") : t("cps_rejected"));
       reload();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erreur");
+      toast.error(e instanceof Error ? e.message : t("error"));
     } finally {
       setBusy(null);
     }
@@ -272,14 +277,14 @@ function SponsoredTab() {
     try {
       const { url } = await proofFn({ data: { path } });
       if (url) window.open(url, "_blank");
-    } catch { toast.error("Impossible d'ouvrir la preuve"); }
+    } catch { toast.error(t("ads_proof_failed")); }
   };
 
   if (loading) return <Loader2 className="mx-auto h-8 w-8 animate-spin" />;
 
   return (
     <div className="space-y-3">
-      {items.length === 0 && <div className="text-center text-muted-foreground">Aucune demande de sponsorisation</div>}
+      {items.length === 0 && <div className="text-center text-muted-foreground">{t("ads_no_requests")}</div>}
       {items.map((sp) => {
         const order = (sp.ad_orders ?? [])[0];
         const post = sp.social_posts;
@@ -291,8 +296,8 @@ function SponsoredTab() {
                   sp.status === "active" ? "default" :
                   sp.status === "pending_review" ? "secondary" :
                   sp.status === "rejected" ? "destructive" : "outline"
-                }>{sp.status}</Badge>
-                <span className="text-xs text-muted-foreground">Forfait: {sp.budget_amount} {sp.currency} · {sp.impressions_paid} vues</span>
+                }>{statusLabel(t, sp.status)}</Badge>
+                <span className="text-xs text-muted-foreground">{fmt(t("ads_package_line"), { amount: `${sp.budget_amount} ${sp.currency}`, views: sp.impressions_paid })}</span>
               </div>
               {post && (
                 <div className="rounded-md border bg-muted/30 p-3 text-sm">
@@ -309,10 +314,10 @@ function SponsoredTab() {
               )}
               {order && (
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="text-muted-foreground">Commande: {order.status} ({order.provider})</span>
+                  <span className="text-muted-foreground">{fmt(t("ads_order_line"), { status: statusLabel(t, order.status), provider: order.provider })}</span>
                   {order.payment_proof_path && (
                     <Button size="sm" variant="outline" onClick={() => openProof(order.payment_proof_path)}>
-                      <FileText className="h-3 w-3" /> Preuve
+                      <FileText className="h-3 w-3" /> {t("so_proof")}
                     </Button>
                   )}
                 </div>
@@ -323,10 +328,10 @@ function SponsoredTab() {
               {(sp.status === "pending_review" || sp.status === "pending_payment") && (
                 <div className="flex gap-2">
                   <Button size="sm" disabled={busy === sp.id} onClick={() => decide(sp.id, "approve")}>
-                    <CheckCircle2 className="h-4 w-4" /> Approuver
+                    <CheckCircle2 className="h-4 w-4" /> {t("approve")}
                   </Button>
                   <Button size="sm" variant="destructive" disabled={busy === sp.id} onClick={() => decide(sp.id, "reject")}>
-                    <XCircle className="h-4 w-4" /> Rejeter
+                    <XCircle className="h-4 w-4" /> {t("common_reject")}
                   </Button>
                 </div>
               )}
@@ -352,6 +357,7 @@ type Pkg = {
 };
 
 function PackagesTab() {
+  const { t } = useI18n();
   const [pkgs, setPkgs] = useState<Pkg[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -375,7 +381,7 @@ function PackagesTab() {
       sort_order: form.sort_order,
     });
     if (error) return toast.error(error.message);
-    toast.success("Forfait créé");
+    toast.success(t("ads_package_created"));
     setOpen(false);
     reload();
   };
@@ -385,7 +391,7 @@ function PackagesTab() {
     reload();
   };
   const remove = async (id: string) => {
-    if (!confirm("Supprimer ?")) return;
+    if (!confirm(t("sm_confirm_delete"))) return;
     await supabase.from("ad_packages").delete().eq("id", id);
     reload();
   };
@@ -396,18 +402,18 @@ function PackagesTab() {
     <div className="space-y-4">
       <div className="flex justify-end">
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button><Plus className="h-4 w-4" /> Forfait</Button></DialogTrigger>
+          <DialogTrigger asChild><Button><Plus className="h-4 w-4" /> {t("sp_package")}</Button></DialogTrigger>
           <DialogContent>
-            <DialogHeader><DialogTitle>Nouveau forfait</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>{t("ads_new_package")}</DialogTitle></DialogHeader>
             <div className="space-y-3">
-              <div><Label>Nom</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-              <div><Label>Description</Label><Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+              <div><Label>{t("common_name")}</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+              <div><Label>{t("description")}</Label><Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
               <div className="grid grid-cols-2 gap-2">
-                <div><Label>Durée (jours)</Label><Input type="number" value={form.duration_days} onChange={(e) => setForm({ ...form, duration_days: Number(e.target.value) })} /></div>
-                <div><Label>Vues incluses</Label><Input type="number" value={form.impressions} onChange={(e) => setForm({ ...form, impressions: Number(e.target.value) })} /></div>
-                <div><Label>Prix</Label><Input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: Number(e.target.value) })} /></div>
+                <div><Label>{t("ads_duration_days")}</Label><Input type="number" value={form.duration_days} onChange={(e) => setForm({ ...form, duration_days: Number(e.target.value) })} /></div>
+                <div><Label>{t("ads_views_included")}</Label><Input type="number" value={form.impressions} onChange={(e) => setForm({ ...form, impressions: Number(e.target.value) })} /></div>
+                <div><Label>{t("common_price")}</Label><Input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: Number(e.target.value) })} /></div>
                 <div>
-                  <Label>Devise</Label>
+                  <Label>{t("currency")}</Label>
                   <SmartCombobox
                     value={form.currency}
                     onChange={(v) => setForm({ ...form, currency: v })}
@@ -416,7 +422,7 @@ function PackagesTab() {
                   />
                 </div>
               </div>
-              <DialogFooter><Button onClick={submit}>Créer</Button></DialogFooter>
+              <DialogFooter><Button onClick={submit}>{t("rfq_create")}</Button></DialogFooter>
             </div>
           </DialogContent>
         </Dialog>
@@ -432,7 +438,7 @@ function PackagesTab() {
               </div>
               {p.description && <p className="text-xs text-muted-foreground">{p.description}</p>}
               <div className="text-2xl font-bold">{p.price.toLocaleString()} {p.currency}</div>
-              <div className="text-xs text-muted-foreground">{p.duration_days}j · {p.impressions.toLocaleString()} vues</div>
+              <div className="text-xs text-muted-foreground">{fmt(t("sp_days_views"), { days: p.duration_days, views: p.impressions.toLocaleString() })}</div>
               <div className="flex items-center justify-between pt-2">
                 <Switch checked={p.active} onCheckedChange={() => toggle(p)} />
                 <Button size="sm" variant="ghost" onClick={() => remove(p.id)}><Trash2 className="h-4 w-4" /></Button>
@@ -458,6 +464,7 @@ type Playlist = {
 type PlaylistItem = { id: string; ad_id: string; position: number; duration_seconds: number };
 
 function PlaylistsTab() {
+  const { t } = useI18n();
   const { user } = useAuth();
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -483,7 +490,7 @@ function PlaylistsTab() {
   }, [selected]);
 
   const create = async () => {
-    if (!user || !form.name) return toast.error("Nom requis");
+    if (!user || !form.name) return toast.error(t("sm_name_required"));
     const { error } = await supabase.from("waiting_room_playlists").insert({
       name: form.name,
       slug: form.slug || null,
@@ -491,7 +498,7 @@ function PlaylistsTab() {
       created_by: user.id,
     });
     if (error) return toast.error(error.message);
-    toast.success("Playlist créée");
+    toast.success(t("ads_playlist_created"));
     setOpen(false);
     reload();
   };
@@ -536,36 +543,36 @@ function PlaylistsTab() {
       <Card>
         <CardContent className="space-y-2 p-4">
           <div className="flex items-center justify-between">
-            <div className="font-semibold">Playlists</div>
+            <div className="font-semibold">{t("ads_playlists")}</div>
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild><Button size="sm"><Plus className="h-4 w-4" /></Button></DialogTrigger>
               <DialogContent>
-                <DialogHeader><DialogTitle>Nouvelle playlist</DialogTitle></DialogHeader>
+                <DialogHeader><DialogTitle>{t("ads_new_playlist")}</DialogTitle></DialogHeader>
                 <div className="space-y-3">
-                  <div><Label>Nom</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-                  <div><Label>Slug (URL publique)</Label><Input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="default" /></div>
+                  <div><Label>{t("common_name")}</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+                  <div><Label>{t("ads_playlist_slug")}</Label><Input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="default" /></div>
                   <div>
-                    <Label>Transition</Label>
+                    <Label>{t("ads_transition")}</Label>
                     <Select value={form.transition} onValueChange={(v) => setForm({ ...form, transition: v })}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="fade">Fondu</SelectItem>
-                        <SelectItem value="slide">Glissement</SelectItem>
-                        <SelectItem value="none">Aucune</SelectItem>
+                        <SelectItem value="fade">{t("ads_fade")}</SelectItem>
+                        <SelectItem value="slide">{t("ads_slide")}</SelectItem>
+                        <SelectItem value="none">{t("common_none_f")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
-                  <Button onClick={create} className="w-full">Créer</Button>
+                  <Button onClick={create} className="w-full">{t("rfq_create")}</Button>
                 </div>
               </DialogContent>
             </Dialog>
           </div>
-          {playlists.length === 0 && <p className="text-xs text-muted-foreground">Aucune playlist</p>}
+          {playlists.length === 0 && <p className="text-xs text-muted-foreground">{t("ads_no_playlist")}</p>}
           {playlists.map((p) => (
             <button
               key={p.id}
               onClick={() => setSelected(p.id)}
-              className={`flex w-full items-center justify-between rounded-md border p-2 text-left text-sm ${selected === p.id ? "border-primary bg-primary/5" : ""}`}
+              className={`flex w-full items-center justify-between rounded-md border p-2 text-start text-sm ${selected === p.id ? "border-primary bg-primary/5" : ""}`}
             >
               <div className="min-w-0">
                 <div className="truncate font-medium">{p.name}</div>
@@ -580,13 +587,13 @@ function PlaylistsTab() {
       <Card>
         <CardContent className="space-y-3 p-4">
           {!selected ? (
-            <div className="py-8 text-center text-sm text-muted-foreground">Sélectionnez une playlist pour gérer ses items</div>
+            <div className="py-8 text-center text-sm text-muted-foreground">{t("ads_select_playlist")}</div>
           ) : (
             <>
               <div className="flex items-center justify-between">
                 <div className="font-semibold">Items ({items.length})</div>
                 <Select onValueChange={addItem}>
-                  <SelectTrigger className="w-60"><SelectValue placeholder="+ Ajouter une publicité" /></SelectTrigger>
+                  <SelectTrigger className="w-60"><SelectValue placeholder={t("ads_add_ad")} /></SelectTrigger>
                   <SelectContent>
                     {availableAds.map((a) => <SelectItem key={a.id} value={a.id}>{a.title}</SelectItem>)}
                   </SelectContent>
@@ -605,7 +612,7 @@ function PlaylistsTab() {
                   </div>
                 );
               })}
-              {items.length === 0 && <div className="text-center text-xs text-muted-foreground">Playlist vide</div>}
+              {items.length === 0 && <div className="text-center text-xs text-muted-foreground">{t("ads_empty_playlist")}</div>}
             </>
           )}
         </CardContent>
@@ -616,6 +623,7 @@ function PlaylistsTab() {
 
 // ============ Stats Tab ============
 function StatsTab() {
+  const { t } = useI18n();
   const [stats, setStats] = useState({ impressions: 0, clicks: 0, ctr: 0, activeAds: 0, activeSponsored: 0, pendingSponsored: 0 });
   const [loading, setLoading] = useState(true);
 
@@ -643,21 +651,21 @@ function StatsTab() {
   if (loading) return <Loader2 className="mx-auto h-8 w-8 animate-spin" />;
 
   const tiles = [
-    { label: "Vues totales", value: stats.impressions.toLocaleString() },
-    { label: "Clics", value: stats.clicks.toLocaleString() },
+    { label: t("ads_total_views"), value: stats.impressions.toLocaleString() },
+    { label: t("ads_clicks_label"), value: stats.clicks.toLocaleString() },
     { label: "CTR", value: `${stats.ctr}%` },
-    { label: "Pubs actives", value: stats.activeAds },
-    { label: "Sponsos actifs", value: stats.activeSponsored },
-    { label: "En attente", value: stats.pendingSponsored },
+    { label: t("ads_active_ads"), value: stats.activeAds },
+    { label: t("ads_active_sponsored"), value: stats.activeSponsored },
+    { label: t("status_pending"), value: stats.pendingSponsored },
   ];
 
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {tiles.map((t) => (
-        <Card key={t.label}>
+      {tiles.map((tile) => (
+        <Card key={tile.label}>
           <CardContent className="p-4">
-            <div className="text-xs text-muted-foreground">{t.label}</div>
-            <div className="mt-1 text-2xl font-bold">{t.value}</div>
+            <div className="text-xs text-muted-foreground">{tile.label}</div>
+            <div className="mt-1 text-2xl font-bold">{tile.value}</div>
           </CardContent>
         </Card>
       ))}

@@ -11,8 +11,9 @@ import { pro } from "./pro";
 import { lab } from "./lab";
 import { social } from "./social";
 import { site } from "./site";
+import { admin } from "./admin";
 import type { DictModule } from "./types";
 
 export type { DictModule } from "./types";
 
-export const DICT_MODULES: DictModule[] = [help, common, teleconsult, status, patient, shop, clinic, pro, lab, social, site];
+export const DICT_MODULES: DictModule[] = [help, common, teleconsult, status, patient, shop, clinic, pro, lab, social, site, admin];
