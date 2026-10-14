@@ -31,6 +31,9 @@ import {
   adminDecidePayment,
   getProofSignedUrl,
 } from "@/lib/subscriptions.functions";
+import { useI18n } from "@/lib/i18n";
+import { paymentMethodLabel, statusLabel } from "@/lib/status-labels";
+import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/plans")({
   component: AdminPlansPage,
@@ -54,6 +57,7 @@ type Plan = {
 };
 
 function AdminPlansPage() {
+  const { t, lang } = useI18n();
   const { isPlatformAdmin, loading } = useAuth();
   const navigate = useNavigate();
   useEffect(() => {
@@ -79,7 +83,7 @@ function AdminPlansPage() {
   const upsert = useMutation({
     mutationFn: (p: Plan) => upsertFn({ data: p }),
     onSuccess: () => {
-      toast.success("Plan enregistré");
+      toast.success(t("pl_saved"));
       qc.invalidateQueries({ queryKey: ["admin-plans"] });
       setEditing(null);
     },
@@ -90,7 +94,7 @@ function AdminPlansPage() {
     mutationFn: (v: { paymentId: string; decision: "approved" | "rejected"; months: number }) =>
       decideFn({ data: v }),
     onSuccess: () => {
-      toast.success("Mise à jour effectuée");
+      toast.success(t("pl_updated"));
       qc.invalidateQueries({ queryKey: ["admin-payments"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -107,12 +111,12 @@ function AdminPlansPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Plans & abonnements</h1>
+      <h1 className="text-2xl font-bold">{t("adm_tile_plans")}</h1>
 
       <Tabs defaultValue="plans">
         <TabsList>
-          <TabsTrigger value="plans">Plans</TabsTrigger>
-          <TabsTrigger value="payments">Paiements</TabsTrigger>
+          <TabsTrigger value="plans">{t("pl_plans")}</TabsTrigger>
+          <TabsTrigger value="payments">{t("nav_payments")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="plans" className="space-y-3">
@@ -137,7 +141,7 @@ function AdminPlansPage() {
                 })
               }
             >
-              + Nouveau plan
+              {t("pl_new")}
             </Button>
           </div>
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -150,16 +154,16 @@ function AdminPlansPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-1 text-sm">
-                  <div>Prix : {p.price_cents / 100} {p.currency}</div>
-                  <div>Tokens : {p.text_tokens_monthly ?? "∞"}</div>
-                  <div>Images : {p.image_count_monthly ?? "∞"}</div>
-                  <div>Vidéo (s) : {p.video_seconds_monthly ?? "∞"}</div>
-                  <div>Boutiques : {p.max_storefronts ?? "∞"}</div>
+                  <div>{t("pl_price_line")} {p.price_cents / 100} {p.currency}</div>
+                  <div>{t("pl_tokens_line")} {p.text_tokens_monthly ?? "∞"}</div>
+                  <div>{t("pl_images_line")} {p.image_count_monthly ?? "∞"}</div>
+                  <div>{t("pl_video_line")} {p.video_seconds_monthly ?? "∞"}</div>
+                  <div>{t("pl_shops_line")} {p.max_storefronts ?? "∞"}</div>
                   <div className="text-xs text-muted-foreground">
                     {p.allowed_models.length} modèles
                   </div>
                   <Button size="sm" variant="outline" className="mt-2" onClick={() => setEditing(p as Plan)}>
-                    Éditer
+                    {t("sl_edit")}
                   </Button>
                 </CardContent>
               </Card>
@@ -172,10 +176,10 @@ function AdminPlansPage() {
             <Select value={payStatus} onValueChange={(v) => setPayStatus(v as typeof payStatus)}>
               <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="pending">En attente</SelectItem>
-                <SelectItem value="approved">Approuvés</SelectItem>
-                <SelectItem value="rejected">Rejetés</SelectItem>
-                <SelectItem value="all">Tous</SelectItem>
+                <SelectItem value="pending">{t("status_pending")}</SelectItem>
+                <SelectItem value="approved">{t("pl_approved")}</SelectItem>
+                <SelectItem value="rejected">{t("pl_rejected")}</SelectItem>
+                <SelectItem value="all">{t("all")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -188,34 +192,34 @@ function AdminPlansPage() {
                       {p.plan_code.toUpperCase()} — {p.amount_cents / 100} {p.currency}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {new Date(p.created_at).toLocaleString("fr-DZ")} · {p.payment_method}
+                      {formatDateTime(p.created_at, lang)} · {paymentMethodLabel(t, p.payment_method)}
                     </div>
                     {p.notes && <div className="text-xs mt-1">{p.notes}</div>}
                   </div>
                   <div className="flex gap-2">
                     {p.proof_url && (
                       <Button size="sm" variant="outline" onClick={() => viewProof(p.proof_url!.replace(/^.*subscription-proofs:/, ""))}>
-                        Voir preuve
+                        {t("pl_view_proof")}
                       </Button>
                     )}
                     {p.status === "pending" ? (
                       <>
                         <Button size="sm" onClick={() => decide.mutate({ paymentId: p.id, decision: "approved", months: 1 })}>
-                          Approuver 1 mois
+                          {t("pl_approve_month")}
                         </Button>
                         <Button size="sm" variant="destructive" onClick={() => decide.mutate({ paymentId: p.id, decision: "rejected", months: 1 })}>
-                          Rejeter
+                          {t("common_reject")}
                         </Button>
                       </>
                     ) : (
-                      <Badge variant={p.status === "approved" ? "default" : "destructive"}>{p.status}</Badge>
+                      <Badge variant={p.status === "approved" ? "default" : "destructive"}>{statusLabel(t, p.status)}</Badge>
                     )}
                   </div>
                 </CardContent>
               </Card>
             ))}
             {(payQ.data?.payments ?? []).length === 0 && (
-              <p className="text-sm text-muted-foreground">Aucun paiement</p>
+              <p className="text-sm text-muted-foreground">{t("bill_no_payments")}</p>
             )}
           </div>
         </TabsContent>
@@ -227,6 +231,7 @@ function AdminPlansPage() {
 }
 
 function PlanEditDialog({ plan, onClose, onSave }: { plan: Plan | null; onClose: () => void; onSave: (p: Plan) => void }) {
+  const { t } = useI18n();
   const [form, setForm] = useState<Plan | null>(plan);
   useEffect(() => setForm(plan), [plan]);
   if (!form) return null;
@@ -240,23 +245,23 @@ function PlanEditDialog({ plan, onClose, onSave }: { plan: Plan | null; onClose:
           <DialogTitle>Plan {form.code || "nouveau"}</DialogTitle>
         </DialogHeader>
         <div className="grid grid-cols-2 gap-3">
-          <div><Label>Code</Label><Input value={form.code} onChange={(e) => upd({ code: e.target.value })} /></div>
-          <div><Label>Nom</Label><Input value={form.name} onChange={(e) => upd({ name: e.target.value })} /></div>
-          <div><Label>Nom (AR)</Label><Input value={form.name_ar ?? ""} onChange={(e) => upd({ name_ar: e.target.value })} /></div>
-          <div><Label>Prix (centimes)</Label><Input type="number" value={form.price_cents} onChange={(e) => upd({ price_cents: Number(e.target.value) })} /></div>
-          <div><Label>Tokens / mois (vide = ∞)</Label>
+          <div><Label>{t("rs_code")}</Label><Input value={form.code} onChange={(e) => upd({ code: e.target.value })} /></div>
+          <div><Label>{t("common_name")}</Label><Input value={form.name} onChange={(e) => upd({ name: e.target.value })} /></div>
+          <div><Label>{t("pl_name_ar")}</Label><Input value={form.name_ar ?? ""} onChange={(e) => upd({ name_ar: e.target.value })} /></div>
+          <div><Label>{t("pl_price_cents")}</Label><Input type="number" value={form.price_cents} onChange={(e) => upd({ price_cents: Number(e.target.value) })} /></div>
+          <div><Label>{t("pl_tokens_month")}</Label>
             <Input type="number" value={form.text_tokens_monthly ?? ""} onChange={(e) => upd({ text_tokens_monthly: e.target.value === "" ? null : Number(e.target.value) })} />
           </div>
-          <div><Label>Images / mois (vide = ∞)</Label>
+          <div><Label>{t("pl_images_month")}</Label>
             <Input type="number" value={form.image_count_monthly ?? ""} onChange={(e) => upd({ image_count_monthly: e.target.value === "" ? null : Number(e.target.value) })} />
           </div>
-          <div><Label>Vidéo s/mois (vide = ∞)</Label>
+          <div><Label>{t("pl_video_month")}</Label>
             <Input type="number" value={form.video_seconds_monthly ?? ""} onChange={(e) => upd({ video_seconds_monthly: e.target.value === "" ? null : Number(e.target.value) })} />
           </div>
-          <div><Label>Boutiques max (vide = ∞)</Label>
+          <div><Label>{t("pl_shops_max")}</Label>
             <Input type="number" value={form.max_storefronts ?? ""} onChange={(e) => upd({ max_storefronts: e.target.value === "" ? null : Number(e.target.value) })} />
           </div>
-          <div className="col-span-2"><Label>Modèles autorisés (un par ligne)</Label>
+          <div className="col-span-2"><Label>{t("pl_models")}</Label>
             <textarea
               className="w-full rounded border p-2 text-sm font-mono"
               rows={4}
@@ -266,8 +271,8 @@ function PlanEditDialog({ plan, onClose, onSave }: { plan: Plan | null; onClose:
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Annuler</Button>
-          <Button onClick={() => onSave(form)}>Enregistrer</Button>
+          <Button variant="outline" onClick={onClose}>{t("cancel")}</Button>
+          <Button onClick={() => onSave(form)}>{t("save")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

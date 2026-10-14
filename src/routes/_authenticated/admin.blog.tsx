@@ -29,12 +29,16 @@ import { Newspaper, Plus, Trash2, Edit3, ArrowLeft, Sparkles, Loader2, ImageIcon
 import { AiArticleDialog, type GeneratedArticle } from "@/components/blog/AiArticleDialog";
 import { AiUsageWidget } from "@/components/AiUsageWidget";
 import { generateBlogImage } from "@/lib/blog-ai.functions";
+import { useI18n } from "@/lib/i18n";
+import { statusLabel } from "@/lib/status-labels";
+import { formatDate } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/blog")({
   component: AdminBlog,
 });
 
 function AdminBlog() {
+  const { t, lang } = useI18n();
   const { isPlatformAdmin, isDoctor, isSupplier, loading } = useAuth();
   const canAuthor = isPlatformAdmin || isDoctor || isSupplier;
   const navigate = useNavigate();
@@ -84,7 +88,7 @@ function AdminBlog() {
           content_md: editing.content_md,
           tags: editing.tags
             .split(",")
-            .map((t) => t.trim())
+            .map((tag) => tag.trim())
             .filter(Boolean),
           seo_title: editing.seo_title || null,
           seo_description: editing.seo_description || null,
@@ -93,7 +97,7 @@ function AdminBlog() {
       });
     },
     onSuccess: () => {
-      toast.success("Article enregistré");
+      toast.success(t("admin_help_saved"));
       setEditing(null);
       qc.invalidateQueries({ queryKey: ["admin", "blog", "list"] });
     },
@@ -103,7 +107,7 @@ function AdminBlog() {
   const delMut = useMutation({
     mutationFn: (id: string) => deleteFn({ data: { id } }),
     onSuccess: () => {
-      toast.success("Article supprimé");
+      toast.success(t("admin_help_deleted"));
       qc.invalidateQueries({ queryKey: ["admin", "blog", "list"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -150,14 +154,14 @@ function AdminBlog() {
             size="sm"
             onClick={() => setEditing(null)}
           >
-            <ArrowLeft className="mr-2 h-4 w-4" /> Retour à la liste
+            <ArrowLeft className="me-2 h-4 w-4" /> {t("blog_back_list")}
           </Button>
           <Button
             variant="outline"
             size="sm"
             onClick={() => setAiOpen(true)}
           >
-            <Sparkles className="mr-2 h-4 w-4" /> Générer avec l'IA
+            <Sparkles className="me-2 h-4 w-4" /> {t("blog_generate_ai")}
           </Button>
         </div>
 
@@ -167,7 +171,7 @@ function AdminBlog() {
           <CardContent className="space-y-4 p-6">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <Label>Titre</Label>
+                <Label>{t("admin_help_title_field")}</Label>
                 <Input
                   value={editing.title}
                   onChange={(e) =>
@@ -176,7 +180,7 @@ function AdminBlog() {
                 />
               </div>
               <div>
-                <Label>Slug</Label>
+                <Label>{t("cm_slug_label")}</Label>
                 <Input
                   value={editing.slug}
                   onChange={(e) =>
@@ -191,7 +195,7 @@ function AdminBlog() {
               </div>
             </div>
             <div>
-              <Label>Extrait</Label>
+              <Label>{t("blog_excerpt")}</Label>
               <Textarea
                 rows={2}
                 value={editing.excerpt}
@@ -202,7 +206,7 @@ function AdminBlog() {
             </div>
             <div>
               <div className="flex items-center justify-between">
-                <Label>Image de couverture (URL)</Label>
+                <Label>{t("blog_cover_url")}</Label>
                 <Button
                   type="button"
                   variant="ghost"
@@ -211,7 +215,7 @@ function AdminBlog() {
                   onClick={async () => {
                     const prompt = editing.title || editing.excerpt;
                     if (!prompt || prompt.trim().length < 3) {
-                      toast.error("Renseignez d'abord un titre ou un extrait.");
+                      toast.error(t("blog_need_title"));
                       return;
                     }
                     setGenImgPending(true);
@@ -220,7 +224,7 @@ function AdminBlog() {
                       setEditing((prev) =>
                         prev ? { ...prev, cover_url: res.url } : prev,
                       );
-                      toast.success("Image de couverture générée");
+                      toast.success(t("blog_cover_done"));
                       qc.invalidateQueries({ queryKey: ["ai-usage", "me"] });
                     } catch (e) {
                       toast.error((e as Error).message);
@@ -230,11 +234,11 @@ function AdminBlog() {
                   }}
                 >
                   {genImgPending ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="me-2 h-4 w-4 animate-spin" />
                   ) : (
-                    <ImageIcon className="mr-2 h-4 w-4" />
+                    <ImageIcon className="me-2 h-4 w-4" />
                   )}
-                  Générer la couverture IA
+                  {t("blog_generate_cover")}
                 </Button>
               </div>
               <Input
@@ -242,7 +246,7 @@ function AdminBlog() {
                 onChange={(e) =>
                   setEditing({ ...editing, cover_url: e.target.value })
                 }
-                placeholder="https://… ou utilisez le bouton IA"
+                placeholder={t("blog_cover_placeholder")}
               />
               {editing.cover_url && (
                 <img
@@ -253,18 +257,18 @@ function AdminBlog() {
               )}
             </div>
             <div>
-              <Label>Contenu</Label>
+              <Label>{t("admin_help_body")}</Label>
               <RichEditor
                 value={editing.content_md}
                 onChange={(html) =>
                   setEditing({ ...editing, content_md: html })
                 }
-                placeholder="Rédigez un article professionnel : titres, images, vidéos…"
+                placeholder={t("blog_content_placeholder")}
               />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <Label>Tags (séparés par virgule)</Label>
+                <Label>{t("blog_tags")}</Label>
                 <Input
                   value={editing.tags}
                   onChange={(e) =>
@@ -273,7 +277,7 @@ function AdminBlog() {
                 />
               </div>
               <div>
-                <Label>Statut</Label>
+                <Label>{t("dash_status")}</Label>
                 <Select
                   value={editing.status}
                   onValueChange={(v) =>
@@ -287,16 +291,16 @@ function AdminBlog() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="draft">Brouillon</SelectItem>
-                    <SelectItem value="published">Publié</SelectItem>
-                    <SelectItem value="archived">Archivé</SelectItem>
+                    <SelectItem value="draft">{t("dr_status_draft")}</SelectItem>
+                    <SelectItem value="published">{t("admin_help_published")}</SelectItem>
+                    <SelectItem value="archived">{t("st_archived")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <Label>SEO — titre</Label>
+                <Label>{t("blog_seo_title")}</Label>
                 <Input
                   value={editing.seo_title}
                   onChange={(e) =>
@@ -305,7 +309,7 @@ function AdminBlog() {
                 />
               </div>
               <div>
-                <Label>SEO — description</Label>
+                <Label>{t("blog_seo_desc")}</Label>
                 <Input
                   value={editing.seo_description}
                   onChange={(e) =>
@@ -322,13 +326,13 @@ function AdminBlog() {
                 variant="outline"
                 onClick={() => setEditing(null)}
               >
-                Annuler
+                {t("cancel")}
               </Button>
               <Button
                 onClick={() => saveMut.mutate()}
                 disabled={saveMut.isPending}
               >
-                Enregistrer
+                {t("save")}
               </Button>
             </div>
           </CardContent>
@@ -369,26 +373,26 @@ function AdminBlog() {
             <Newspaper className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold">Blog</h1>
+            <h1 className="text-2xl font-bold">{t("landing_nav_blog")}</h1>
             <p className="text-sm text-muted-foreground">
-              Rédaction et publication des articles.
+              {t("blog_admin_subtitle")}
             </p>
           </div>
         </div>
         <Button onClick={() => startEdit()}>
-          <Plus className="mr-2 h-4 w-4" /> Nouvel article
+          <Plus className="me-2 h-4 w-4" /> {t("admin_help_new")}
         </Button>
       </div>
 
       <Card>
         <CardContent className="p-0">
           <table className="w-full text-sm">
-            <thead className="border-b bg-muted/40 text-left">
+            <thead className="border-b bg-muted/40 text-start">
               <tr>
-                <th className="p-3">Titre</th>
-                <th className="p-3">Statut</th>
-                <th className="p-3">Tags</th>
-                <th className="p-3">Mis à jour</th>
+                <th className="p-3">{t("admin_help_title_field")}</th>
+                <th className="p-3">{t("dash_status")}</th>
+                <th className="p-3">{t("blog_tags_col")}</th>
+                <th className="p-3">{t("blog_updated_col")}</th>
                 <th className="p-3"></th>
               </tr>
             </thead>
@@ -406,16 +410,16 @@ function AdminBlog() {
                             : "outline"
                       }
                     >
-                      {p.status}
+                      {statusLabel(t, p.status)}
                     </Badge>
                   </td>
                   <td className="p-3 text-xs text-muted-foreground">
                     {(p.tags ?? []).join(", ")}
                   </td>
                   <td className="p-3 text-xs text-muted-foreground">
-                    {new Date(p.updated_at).toLocaleDateString("fr-FR")}
+                    {formatDate(p.updated_at, lang)}
                   </td>
-                  <td className="p-3 text-right">
+                  <td className="p-3 text-end">
                     <Button
                       variant="ghost"
                       size="icon"
@@ -427,7 +431,7 @@ function AdminBlog() {
                       variant="ghost"
                       size="icon"
                       onClick={() => {
-                        if (confirm("Supprimer cet article ?"))
+                        if (confirm(t("blog_confirm_delete")))
                           delMut.mutate(p.id);
                       }}
                     >
@@ -442,7 +446,7 @@ function AdminBlog() {
                     colSpan={5}
                     className="p-8 text-center text-muted-foreground"
                   >
-                    Aucun article. Créez le premier !
+                    {t("blog_admin_empty")}
                   </td>
                 </tr>
               )}

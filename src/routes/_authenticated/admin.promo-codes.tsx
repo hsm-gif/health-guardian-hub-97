@@ -21,6 +21,7 @@ import { Plus, Loader2, Trash2 } from "lucide-react";
 import {
   listPromoCodes, upsertPromoCode, togglePromoCode, deletePromoCode,
 } from "@/lib/promo.functions";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/admin/promo-codes")({
   component: PromoCodesAdmin,
@@ -50,6 +51,7 @@ const blank = {
 };
 
 function PromoCodesAdmin() {
+  const { t } = useI18n();
   const list = useServerFn(listPromoCodes);
   const upsert = useServerFn(upsertPromoCode);
   const toggle = useServerFn(togglePromoCode);
@@ -70,7 +72,7 @@ function PromoCodesAdmin() {
   useEffect(refresh, []);
 
   const onSave = async () => {
-    if (!form.code || form.discount_value <= 0) return toast.error("Code et valeur requis");
+    if (!form.code || form.discount_value <= 0) return toast.error(t("promo_required"));
     try {
       await upsert({
         data: {
@@ -79,52 +81,52 @@ function PromoCodesAdmin() {
           product_ids: [],
         },
       });
-      toast.success("Code enregistré");
+      toast.success(t("promo_saved"));
       setOpen(false);
       setForm(blank);
       refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erreur");
+      toast.error(e instanceof Error ? e.message : t("error"));
     }
   };
 
   return (
     <div className="container mx-auto max-w-5xl space-y-4 p-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Codes promo</h1>
+        <h1 className="text-2xl font-bold">{t("promo_title")}</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button size="sm"><Plus className="h-4 w-4" /> Nouveau</Button>
+            <Button size="sm"><Plus className="h-4 w-4" /> {t("st_new")}</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Nouveau code promo</DialogTitle>
+              <DialogTitle>{t("promo_new")}</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
               <div>
-                <Label>Code (sera mis en majuscules)</Label>
+                <Label>{t("promo_code_upper")}</Label>
                 <Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} />
               </div>
               <div>
-                <Label>Description</Label>
+                <Label>{t("description")}</Label>
                 <Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <Label>Type</Label>
+                  <Label>{t("type")}</Label>
                   <Select
                     value={form.discount_type}
                     onValueChange={(v) => setForm({ ...form, discount_type: v as "percent" | "fixed" })}
                   >
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="percent">Pourcentage</SelectItem>
-                      <SelectItem value="fixed">Montant fixe (centimes)</SelectItem>
+                      <SelectItem value="percent">{t("promo_percent")}</SelectItem>
+                      <SelectItem value="fixed">{t("promo_fixed")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
-                  <Label>Valeur</Label>
+                  <Label>{t("res_value")}</Label>
                   <Input
                     type="number"
                     value={form.discount_value}
@@ -134,7 +136,7 @@ function PromoCodesAdmin() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <Label>Min. panier (centimes)</Label>
+                  <Label>{t("promo_min_cart")}</Label>
                   <Input
                     type="number"
                     value={form.min_subtotal_cents}
@@ -142,7 +144,7 @@ function PromoCodesAdmin() {
                   />
                 </div>
                 <div>
-                  <Label>Usage max (total)</Label>
+                  <Label>{t("promo_max_uses")}</Label>
                   <Input
                     type="number"
                     value={form.usage_limit_total ?? ""}
@@ -151,12 +153,12 @@ function PromoCodesAdmin() {
                 </div>
               </div>
               <div className="flex items-center justify-between">
-                <Label>Actif</Label>
+                <Label>{t("active")}</Label>
                 <Switch checked={form.active} onCheckedChange={(v) => setForm({ ...form, active: v })} />
               </div>
             </div>
             <DialogFooter>
-              <Button onClick={onSave}>Créer</Button>
+              <Button onClick={onSave}>{t("rfq_create")}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -170,11 +172,11 @@ function PromoCodesAdmin() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Code</TableHead>
-                  <TableHead>Réduction</TableHead>
-                  <TableHead>Scope</TableHead>
-                  <TableHead>Utilisations</TableHead>
-                  <TableHead>Actif</TableHead>
+                  <TableHead>{t("rs_code")}</TableHead>
+                  <TableHead>{t("promo_discount")}</TableHead>
+                  <TableHead>{t("promo_scope")}</TableHead>
+                  <TableHead>{t("promo_uses")}</TableHead>
+                  <TableHead>{t("active")}</TableHead>
                   <TableHead></TableHead>
                 </TableRow>
               </TableHeader>
@@ -202,7 +204,7 @@ function PromoCodesAdmin() {
                       <Button
                         size="sm" variant="ghost"
                         onClick={async () => {
-                          if (!confirm("Supprimer ?")) return;
+                          if (!confirm(t("sm_confirm_delete"))) return;
                           await del({ data: { id: p.id } });
                           refresh();
                         }}
@@ -215,7 +217,7 @@ function PromoCodesAdmin() {
                 {items.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
-                      Aucun code promo.
+                      {t("promo_none")}
                     </TableCell>
                   </TableRow>
                 )}

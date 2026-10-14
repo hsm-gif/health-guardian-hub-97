@@ -26,6 +26,9 @@ import {
   adminGetSignedUrl,
   adminDecision,
 } from "@/lib/verification.functions";
+import { useI18n } from "@/lib/i18n";
+import { codeLabel, statusLabel } from "@/lib/status-labels";
+import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/verifications")({
   component: AdminVerificationsPage,
@@ -49,6 +52,7 @@ type Item = {
 };
 
 function AdminVerificationsPage() {
+  const { t, lang } = useI18n();
   const listFn = useServerFn(adminListVerifications);
   const signFn = useServerFn(adminGetSignedUrl);
   const decideFn = useServerFn(adminDecision);
@@ -68,7 +72,7 @@ function AdminVerificationsPage() {
       const r = await listFn({ data: { status } });
       setItems(r.items as Item[]);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erreur");
+      toast.error(e instanceof Error ? e.message : t("error"));
     } finally {
       setLoading(false);
     }
@@ -99,7 +103,7 @@ function AdminVerificationsPage() {
   const decide = async (decision: "approve" | "reject" | "needs_more") => {
     if (!selected) return;
     if (decision === "reject" && !reason.trim()) {
-      toast.error("Motif requis");
+      toast.error(t("vr_reason_required"));
       return;
     }
     setBusy(true);
@@ -112,11 +116,11 @@ function AdminVerificationsPage() {
           rejection_reason: reason,
         },
       });
-      toast.success("Décision enregistrée");
+      toast.success(t("vr_decision_saved"));
       setSelected(null);
       await reload();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erreur");
+      toast.error(e instanceof Error ? e.message : t("error"));
     } finally {
       setBusy(false);
     }
@@ -127,21 +131,21 @@ function AdminVerificationsPage() {
       <div className="flex items-center gap-3">
         <ShieldCheck className="h-7 w-7 text-info" />
         <div>
-          <h1 className="text-2xl font-bold">Vérifications d'identité</h1>
+          <h1 className="text-2xl font-bold">{t("vr_title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Révision des demandes utilisateurs avec pré-analyse IA.
+            {t("vr_desc")}
           </p>
         </div>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ms-auto flex items-center gap-2">
           <Select value={status} onValueChange={(v) => setStatus(v as typeof status)}>
             <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="in_review">Analyse IA (à revoir)</SelectItem>
-              <SelectItem value="pending">En attente</SelectItem>
-              <SelectItem value="needs_more">Complément demandé</SelectItem>
-              <SelectItem value="approved">Approuvés</SelectItem>
-              <SelectItem value="rejected">Refusés</SelectItem>
-              <SelectItem value="all">Tous</SelectItem>
+              <SelectItem value="in_review">{t("vr_ai_review")}</SelectItem>
+              <SelectItem value="pending">{t("status_pending")}</SelectItem>
+              <SelectItem value="needs_more">{t("st_needs_info")}</SelectItem>
+              <SelectItem value="approved">{t("vr_approved")}</SelectItem>
+              <SelectItem value="rejected">{t("vr_rejected")}</SelectItem>
+              <SelectItem value="all">{t("all")}</SelectItem>
             </SelectContent>
           </Select>
           <Button variant="outline" size="sm" onClick={reload}>
@@ -152,10 +156,10 @@ function AdminVerificationsPage() {
 
       {loading ? (
         <div className="flex items-center justify-center py-10 text-muted-foreground">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Chargement…
+          <Loader2 className="me-2 h-4 w-4 animate-spin" /> {t("state_loading")}
         </div>
       ) : items.length === 0 ? (
-        <Card className="p-10 text-center text-muted-foreground">Aucune demande.</Card>
+        <Card className="p-10 text-center text-muted-foreground">{t("vr_none")}</Card>
       ) : (
         <div className="grid gap-3">
           {items.map((it) => (
@@ -164,7 +168,7 @@ function AdminVerificationsPage() {
                 <div className="font-medium">{it.user_full_name ?? it.user_id}</div>
                 <div className="text-xs text-muted-foreground">
                   {it.role_at_submission} · {it.id_document_type} ·{" "}
-                  {new Date(it.submitted_at).toLocaleString()}
+                  {formatDateTime(it.submitted_at, lang)}
                 </div>
               </div>
               {it.face_match_score !== null && (
@@ -185,8 +189,8 @@ function AdminVerificationsPage() {
                   IA: {it.ai_recommendation}
                 </Badge>
               )}
-              <Badge>{it.status}</Badge>
-              <Button size="sm" onClick={() => openItem(it)}>Examiner</Button>
+              <Badge>{statusLabel(t, it.status)}</Badge>
+              <Button size="sm" onClick={() => openItem(it)}>{t("vr_review")}</Button>
             </Card>
           ))}
         </div>
@@ -202,21 +206,21 @@ function AdminVerificationsPage() {
           {selected && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-2 text-sm">
-                <div>Rôle : <b>{selected.role_at_submission}</b></div>
-                <div>Type doc : <b>{selected.id_document_type}</b></div>
-                <div>Statut : <b>{selected.status}</b></div>
-                <div>Score : <b>{selected.face_match_score !== null ? Math.round(selected.face_match_score * 100) + "%" : "—"}</b></div>
+                <div>{t("vr_role")} <b>{selected.role_at_submission}</b></div>
+                <div>{t("vr_doc_type")} <b>{codeLabel(t, "verif_doc_", selected.id_document_type)}</b></div>
+                <div>{t("common_status_label")} <b>{statusLabel(t, selected.status)}</b></div>
+                <div>{t("vr_score")} <b>{selected.face_match_score !== null ? Math.round(selected.face_match_score * 100) + "%" : "—"}</b></div>
               </div>
 
               {selected.ai_reasoning && (
                 <div className="rounded-md bg-muted p-3 text-xs">
-                  <b>IA :</b> {selected.ai_reasoning}
+                  <b>{t("vr_ai")}</b> {selected.ai_reasoning}
                 </div>
               )}
 
               {selected.ocr_extracted && (
                 <div className="rounded-md border p-3 text-xs">
-                  <b>OCR :</b>
+                  <b>{t("vr_ocr")}</b>
                   <pre className="mt-1 whitespace-pre-wrap">{JSON.stringify(selected.ocr_extracted, null, 2)}</pre>
                 </div>
               )}
@@ -226,7 +230,7 @@ function AdminVerificationsPage() {
                   p && urls[p] ? (
                     <div key={p} className="space-y-1">
                       <div className="text-xs text-muted-foreground">
-                        {idx === 0 ? "Recto" : idx === 1 ? "Verso" : "Selfie"}
+                        {idx === 0 ? t("vr_front") : idx === 1 ? t("vr_back") : t("vr_selfie")}
                       </div>
                       <a href={urls[p]} target="_blank" rel="noreferrer">
                         <img src={urls[p]} alt="" className="w-full rounded-md border" />
@@ -238,12 +242,12 @@ function AdminVerificationsPage() {
 
               <div className="space-y-2">
                 <Textarea
-                  placeholder="Note interne pour l'utilisateur (optionnel)"
+                  placeholder={t("vr_note_placeholder")}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                 />
                 <Textarea
-                  placeholder="Motif du refus (obligatoire si Refuser)"
+                  placeholder={t("vr_reason_placeholder")}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                 />
@@ -252,13 +256,13 @@ function AdminVerificationsPage() {
           )}
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => decide("needs_more")} disabled={busy}>
-              Demander un complément
+              {t("vr_ask_more")}
             </Button>
             <Button variant="destructive" onClick={() => decide("reject")} disabled={busy}>
-              <XCircle className="mr-2 h-4 w-4" /> Refuser
+              <XCircle className="me-2 h-4 w-4" /> {t("reject")}
             </Button>
             <Button onClick={() => decide("approve")} disabled={busy}>
-              <CheckCircle2 className="mr-2 h-4 w-4" /> Approuver
+              <CheckCircle2 className="me-2 h-4 w-4" /> {t("approve")}
             </Button>
           </DialogFooter>
         </DialogContent>

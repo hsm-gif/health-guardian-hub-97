@@ -56,15 +56,17 @@ import {
   listStandardDiseases,
   runAnomalyScan,
 } from "@/lib/epidemiology.functions";
+import { useI18n, fmt } from "@/lib/i18n";
+import { codeLabel } from "@/lib/status-labels";
 
 export const Route = createFileRoute("/_authenticated/admin/epidemiology")({
   component: EpidemiologyPage,
 });
 
 const RANGES = [
-  { label: "7 derniers jours", value: "7" },
-  { label: "30 derniers jours", value: "30" },
-  { label: "90 derniers jours", value: "90" },
+  { label: "epi_last_7", value: "7" },
+  { label: "epi_last_30", value: "30" },
+  { label: "epi_last_90", value: "90" },
 ];
 
 function rangeToDates(days: number) {
@@ -74,6 +76,7 @@ function rangeToDates(days: number) {
 }
 
 function EpidemiologyPage() {
+  const { t } = useI18n();
   const [rangeDays, setRangeDays] = useState(7);
   const range = useMemo(() => rangeToDates(rangeDays), [rangeDays]);
   const [diseaseId, setDiseaseId] = useState<string>("");
@@ -143,9 +146,9 @@ function EpidemiologyPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Santé publique & Épidémiologie</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{t("epi_title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Indicateurs structurés, alertes statistiques et reporting sanitaire.
+            {t("epi_subtitle")}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -156,7 +159,7 @@ function EpidemiologyPage() {
             <SelectContent>
               {RANGES.map((r) => (
                 <SelectItem key={r.value} value={r.value}>
-                  {r.label}
+                  {t(r.label)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -166,12 +169,12 @@ function EpidemiologyPage() {
             size="sm"
             onClick={async () => {
               const r = await scan({ data: undefined as any });
-              toast.success(`Analyse terminée — ${r.newAlerts} nouvelle(s) alerte(s)`);
+              toast.success(fmt(t("epi_scan_done"), { n: r.newAlerts }));
               qc.invalidateQueries({ queryKey: ["epi", "alerts"] });
               qc.invalidateQueries({ queryKey: ["epi", "kpis"] });
             }}
           >
-            <Sparkles className="mr-2 h-4 w-4" /> Lancer l'analyse
+            <Sparkles className="me-2 h-4 w-4" /> {t("epi_run_scan")}
           </Button>
           <Popover>
             <PopoverTrigger asChild>
@@ -185,10 +188,10 @@ function EpidemiologyPage() {
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-80 p-0">
-              <div className="border-b p-3 text-sm font-semibold">Alertes santé publique</div>
+              <div className="border-b p-3 text-sm font-semibold">{t("epi_alerts")}</div>
               <div className="max-h-80 overflow-y-auto">
                 {openAlerts.length === 0 ? (
-                  <div className="p-4 text-sm text-muted-foreground">Aucune alerte ouverte.</div>
+                  <div className="p-4 text-sm text-muted-foreground">{t("epi_no_alerts")}</div>
                 ) : (
                   openAlerts.map((a: any) => (
                     <div key={a.id} className="border-b p-3 last:border-0">
@@ -218,10 +221,10 @@ function EpidemiologyPage() {
                   Anomalie détectée : {heroAlert.disease?.name_fr}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  {heroAlert.case_count} cas sur la période —{" "}
+                  {fmt(t("epi_cases_period"), { n: heroAlert.case_count })} —{" "}
                   {heroAlert.pct_change
-                    ? `hausse de ${heroAlert.pct_change}% vs ligne de base`
-                    : "nouveau cluster"}
+                    ? fmt(t("epi_increase_vs_baseline"), { pct: heroAlert.pct_change })
+                    : t("epi_new_cluster")}
                   .
                 </p>
               </div>
@@ -235,7 +238,7 @@ function EpidemiologyPage() {
                   qc.invalidateQueries({ queryKey: ["epi", "alerts"] });
                 }}
               >
-                Acquitter
+                {t("epi_acknowledge")}
               </Button>
               <Button
                 size="sm"
@@ -251,15 +254,15 @@ function EpidemiologyPage() {
                     a.download = `rapport-${heroAlert.id}.json`;
                     a.click();
                     URL.revokeObjectURL(url);
-                    toast.success("Rapport généré");
+                    toast.success(t("epi_report_done"));
                     qc.invalidateQueries({ queryKey: ["epi", "alerts"] });
                   } catch (e: any) {
                     toast.error(e.message);
                   }
                 }}
               >
-                <Send className="mr-2 h-4 w-4" />
-                Générer & envoyer à l'autorité sanitaire
+                <Send className="me-2 h-4 w-4" />
+                {t("epi_send_authority")}
               </Button>
             </div>
           </div>
@@ -270,7 +273,7 @@ function EpidemiologyPage() {
       <div className="grid gap-3 md:grid-cols-3">
         <Card className="p-4">
           <div className="flex items-center justify-between">
-            <div className="text-xs uppercase text-muted-foreground">Total diagnostics</div>
+            <div className="text-xs uppercase text-muted-foreground">{t("epi_total_dx")}</div>
             <Activity className="h-4 w-4 text-muted-foreground" />
           </div>
           <div className="mt-2 text-3xl font-bold">{kpis.data?.totalDiagnoses ?? "—"}</div>
@@ -292,7 +295,7 @@ function EpidemiologyPage() {
         </Card>
         <Card className="p-4">
           <div className="flex items-center justify-between">
-            <div className="text-xs uppercase text-muted-foreground">Top médicament</div>
+            <div className="text-xs uppercase text-muted-foreground">{t("epi_top_med")}</div>
             <Pill className="h-4 w-4 text-muted-foreground" />
           </div>
           <div className="mt-2 truncate text-2xl font-bold">
@@ -301,17 +304,17 @@ function EpidemiologyPage() {
           <div className="mt-1 text-xs text-muted-foreground">
             {kpis.data?.topMedication?.count
               ? `${kpis.data.topMedication.count} prescriptions`
-              : "Aucune prescription structurée"}
+              : t("epi_no_structured")}
           </div>
         </Card>
         <Card className="p-4">
           <div className="flex items-center justify-between">
-            <div className="text-xs uppercase text-muted-foreground">Alertes ouvertes</div>
+            <div className="text-xs uppercase text-muted-foreground">{t("epi_open_alerts")}</div>
             <AlertTriangle className="h-4 w-4 text-muted-foreground" />
           </div>
           <div className="mt-2 text-3xl font-bold">{kpis.data?.openAlerts ?? 0}</div>
           <div className="mt-1 text-xs text-muted-foreground">
-            {kpis.data?.openAlerts ? "Nécessite une revue" : "Surveillance nominale"}
+            {kpis.data?.openAlerts ? t("epi_needs_review") : t("epi_nominal")}
           </div>
         </Card>
       </div>
@@ -320,7 +323,7 @@ function EpidemiologyPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="p-4">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-semibold">Diagnostics par démographie</h2>
+            <h2 className="font-semibold">{t("epi_dx_demographics")}</h2>
             <Badge variant="outline">{rangeDays} j</Badge>
           </div>
           <DemographicBarChart rows={(demographic.data as any[]) ?? []} />
@@ -328,7 +331,7 @@ function EpidemiologyPage() {
 
         <Card className="p-4">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-semibold">Top 5 médicaments prescrits</h2>
+            <h2 className="font-semibold">{t("epi_top5_meds")}</h2>
             <Badge variant="outline">{rangeDays} j</Badge>
           </div>
           <MedicationPieChart rows={(topMeds.data as any[]) ?? []} />
@@ -336,10 +339,10 @@ function EpidemiologyPage() {
 
         <Card className="p-4">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="font-semibold">Tendance saisonnière</h2>
+            <h2 className="font-semibold">{t("epi_seasonal")}</h2>
             <Select value={diseaseId} onValueChange={setDiseaseId}>
               <SelectTrigger className="w-[260px]">
-                <SelectValue placeholder="Choisir une maladie..." />
+                <SelectValue placeholder={t("epi_choose_disease")} />
               </SelectTrigger>
               <SelectContent>
                 {(diseases.data as any[] | undefined)?.map((d) => (
@@ -354,14 +357,14 @@ function EpidemiologyPage() {
             <SeasonalTrendChart rows={(trend.data as any[]) ?? []} />
           ) : (
             <div className="flex h-[280px] items-center justify-center text-sm text-muted-foreground">
-              Sélectionnez une maladie pour comparer avec l'an dernier.
+              {t("epi_choose_disease_hint")}
             </div>
           )}
         </Card>
 
         <Card className="p-4">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-semibold">Rechutes à 14 jours (antibiorésistance)</h2>
+            <h2 className="font-semibold">{t("epi_relapses")}</h2>
             <Badge variant="outline">180 j</Badge>
           </div>
           <TreatmentFailureChart rows={(failures.data as any[]) ?? []} />
@@ -372,17 +375,17 @@ function EpidemiologyPage() {
       <Card className="p-4">
         <div className="mb-3 flex items-center justify-between">
           <div>
-            <h2 className="font-semibold">Seuils d'alerte configurés</h2>
+            <h2 className="font-semibold">{t("epi_thresholds")}</h2>
             <p className="text-xs text-muted-foreground">
-              Déclenchent un signalement quand les diagnostics franchissent le seuil défini.
+              {t("epi_thresholds_desc")}
             </p>
           </div>
           <AlertRuleDialog
             diseases={(diseases.data as any[]) ?? []}
             trigger={
               <Button size="sm">
-                <Plus className="mr-2 h-4 w-4" />
-                Nouvelle règle
+                <Plus className="me-2 h-4 w-4" />
+                {t("epi_new_rule")}
               </Button>
             }
           />
@@ -390,13 +393,13 @@ function EpidemiologyPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Maladie</TableHead>
-              <TableHead>Fenêtre</TableHead>
-              <TableHead>Seuil</TableHead>
-              <TableHead>Hausse %</TableHead>
-              <TableHead>Portée</TableHead>
-              <TableHead>Statut</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead>{t("disease")}</TableHead>
+              <TableHead>{t("epi_window_col")}</TableHead>
+              <TableHead>{t("epi_threshold_col")}</TableHead>
+              <TableHead>{t("epi_increase")}</TableHead>
+              <TableHead>{t("epi_scope")}</TableHead>
+              <TableHead>{t("dash_status")}</TableHead>
+              <TableHead className="text-end">{t("common_actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -406,26 +409,26 @@ function EpidemiologyPage() {
                   <TableCell className="font-medium">
                     {r.disease?.icd10_code} — {r.disease?.name_fr}
                   </TableCell>
-                  <TableCell>{r.window_days} j</TableCell>
+                  <TableCell>{fmt(t("epi_days"), { n: r.window_days })}</TableCell>
                   <TableCell>≥ {r.min_cases}</TableCell>
                   <TableCell>+{r.pct_spike}%</TableCell>
-                  <TableCell className="capitalize">{r.scope}</TableCell>
+                  <TableCell>{codeLabel(t, "epi_scope_", r.scope)}</TableCell>
                   <TableCell>
                     <Badge variant={r.active ? "default" : "secondary"}>
-                      {r.active ? "Active" : "Inactive"}
+                      {r.active ? t("epi_active") : t("epi_inactive")}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-end">
                     <Button
                       size="sm"
                       variant="ghost"
                       onClick={async () => {
-                        if (!confirm("Supprimer cette règle ?")) return;
+                        if (!confirm(t("epi_confirm_delete_rule"))) return;
                         await dropRule({ data: { id: r.id } });
                         qc.invalidateQueries({ queryKey: ["epi", "rules"] });
                       }}
                     >
-                      Supprimer
+                      {t("delete")}
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -433,7 +436,7 @@ function EpidemiologyPage() {
             ) : (
               <TableRow>
                 <TableCell colSpan={7} className="text-center text-sm text-muted-foreground">
-                  Aucune règle configurée.
+                  {t("epi_no_rules")}
                 </TableCell>
               </TableRow>
             )}
