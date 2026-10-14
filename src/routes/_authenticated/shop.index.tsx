@@ -5,12 +5,16 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
+import { statusLabel } from "@/lib/status-labels";
+import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/shop/")({
   component: ShopHome,
 });
 
 function ShopHome() {
+  const { lang, t } = useI18n();
   const { user } = useAuth();
 
   const { data: supplierIds = [] } = useQuery({
@@ -99,9 +103,9 @@ function ShopHome() {
   });
 
   const tiles = [
-    { to: "/suppliers/orders", label: "Nouvelles commandes", icon: ShoppingBag, color: "from-primary/15 to-primary/5" },
-    { to: "/shop/manage", label: "Gérer mes produits", icon: Package, color: "from-accent/15 to-accent/5" },
-    { to: "/shop/manage", label: "Ma boutique", icon: Store, color: "from-secondary/30 to-secondary/10" },
+    { to: "/suppliers/orders", label: t("sh_new_orders"), icon: ShoppingBag, color: "from-primary/15 to-primary/5" },
+    { to: "/shop/manage", label: t("sh_manage_products"), icon: Package, color: "from-accent/15 to-accent/5" },
+    { to: "/shop/manage", label: t("sh_my_shop"), icon: Store, color: "from-secondary/30 to-secondary/10" },
   ] as const;
 
   return (
@@ -112,8 +116,8 @@ function ShopHome() {
             <Store className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold">Espace fournisseur</h1>
-            <p className="text-sm text-muted-foreground">Commandes, catalogue, boutique en ligne.</p>
+            <h1 className="text-2xl font-bold">{t("sh_title")}</h1>
+            <p className="text-sm text-muted-foreground">{t("sh_subtitle")}</p>
           </div>
         </div>
         {storefront?.slug && (
@@ -122,27 +126,27 @@ function ShopHome() {
             params={{ slug: storefront.slug }}
             className="inline-flex items-center gap-1 text-sm text-primary underline"
           >
-            <ExternalLink className="h-4 w-4" /> Voir ma vitrine
+            <ExternalLink className="h-4 w-4" /> {t("sh_view_storefront")}
           </Link>
         )}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Kpi label="Commandes aujourd'hui" value={stats?.ordersToday ?? 0} icon={ShoppingBag} />
-        <Kpi label="CA du mois" value={`${(stats?.revenue ?? 0).toLocaleString()} DZD`} icon={DollarSign} />
-        <Kpi label="Produits actifs" value={stats?.products ?? 0} icon={Package} />
-        <Kpi label="Stock faible (≤5)" value={stats?.lowStock ?? 0} icon={AlertTriangle} accent />
+        <Kpi label={t("sh_orders_today")} value={stats?.ordersToday ?? 0} icon={ShoppingBag} />
+        <Kpi label={t("sh_revenue_month")} value={`${(stats?.revenue ?? 0).toLocaleString()} DZD`} icon={DollarSign} />
+        <Kpi label={t("sh_active_products")} value={stats?.products ?? 0} icon={Package} />
+        <Kpi label={t("sh_low_stock")} value={stats?.lowStock ?? 0} icon={AlertTriangle} accent />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {tiles.map((t) => (
-          <Link key={t.label} to={t.to} className="group">
+        {tiles.map((tile) => (
+          <Link key={tile.label} to={tile.to} className="group">
             <Card className="h-full transition hover:-translate-y-0.5 hover:shadow-md">
-              <CardContent className={`flex flex-col gap-3 rounded-lg bg-gradient-to-br ${t.color} p-5`}>
+              <CardContent className={`flex flex-col gap-3 rounded-lg bg-gradient-to-br ${tile.color} p-5`}>
                 <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-background/80 text-primary">
-                  <t.icon className="h-5 w-5" />
+                  <tile.icon className="h-5 w-5" />
                 </div>
-                <h2 className="font-semibold">{t.label}</h2>
+                <h2 className="font-semibold">{tile.label}</h2>
               </CardContent>
             </Card>
           </Link>
@@ -151,9 +155,9 @@ function ShopHome() {
 
       <Card>
         <CardContent className="p-5">
-          <h2 className="mb-3 font-semibold">Dernières commandes</h2>
+          <h2 className="mb-3 font-semibold">{t("sh_last_orders")}</h2>
           {recent.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aucune commande pour l'instant.</p>
+            <p className="text-sm text-muted-foreground">{t("sh_no_orders")}</p>
           ) : (
             <ul className="divide-y">
               {recent.map((o: any) => (
@@ -161,12 +165,12 @@ function ShopHome() {
                   <div className="min-w-0">
                     <p className="truncate font-medium">#{o.order_number} — {o.buyer_name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {new Date(o.created_at).toLocaleString("fr-FR")}
+                      {formatDateTime(o.created_at, lang)}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="font-semibold">{Number(o.total).toLocaleString()} {o.currency}</span>
-                    <Badge variant="secondary">{o.status}</Badge>
+                    <Badge variant="secondary">{statusLabel(t, o.status)}</Badge>
                   </div>
                 </li>
               ))}

@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/table";
 import { Loader2, ArrowLeft, Download } from "lucide-react";
 import { listStorefrontEvents } from "@/lib/storefront-events.functions";
+import { useI18n } from "@/lib/i18n";
+import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/storefronts_/$id/events")({
   component: EventsPage,
@@ -30,6 +32,7 @@ type Ev = {
 const TYPES = ["view", "product_view", "add_to_cart", "checkout_start", "purchase"];
 
 function EventsPage() {
+  const { t, lang } = useI18n();
   const { id } = useParams({ from: "/_authenticated/storefronts_/$id/events" });
   const list = useServerFn(listStorefrontEvents);
   const [events, setEvents] = useState<Ev[]>([]);
@@ -71,11 +74,11 @@ function EventsPage() {
   return (
     <div className="container mx-auto max-w-6xl space-y-4 p-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Events bruts</h1>
+        <h1 className="text-2xl font-bold">{t("se_title")}</h1>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" asChild>
             <Link to="/storefronts/$id/edit" params={{ id }}>
-              <ArrowLeft className="h-4 w-4" /> Retour
+              <ArrowLeft className="h-4 w-4" /> {t("back")}
             </Link>
           </Button>
           <Button size="sm" variant="outline" onClick={exportCsv} disabled={!events.length}>
@@ -87,12 +90,12 @@ function EventsPage() {
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 p-4">
           <div>
-            <label className="text-xs text-muted-foreground">Type</label>
+            <label className="text-xs text-muted-foreground">{t("type")}</label>
             <Select value={type} onValueChange={setType}>
               <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Tous</SelectItem>
-                {TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                <SelectItem value="all">{t("all")}</SelectItem>
+                {TYPES.map((ty) => <SelectItem key={ty} value={ty}>{ty}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
@@ -101,7 +104,7 @@ function EventsPage() {
             <Input className="w-40" value={utm} onChange={(e) => setUtm(e.target.value)} />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground">Période (jours)</label>
+            <label className="text-xs text-muted-foreground">{t("se_period")}</label>
             <Input
               className="w-24" type="number" min={1} max={365}
               value={days}
@@ -119,19 +122,19 @@ function EventsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Session</TableHead>
-                  <TableHead>Montant</TableHead>
+                  <TableHead>{t("date")}</TableHead>
+                  <TableHead>{t("type")}</TableHead>
+                  <TableHead>{t("se_session")}</TableHead>
+                  <TableHead>{t("amount")}</TableHead>
                   <TableHead>UTM source</TableHead>
-                  <TableHead>Campaign</TableHead>
-                  <TableHead>Variant</TableHead>
+                  <TableHead>{t("se_campaign")}</TableHead>
+                  <TableHead>{t("se_variant")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {events.map((e) => (
                   <TableRow key={e.id}>
-                    <TableCell className="text-xs">{new Date(e.created_at).toLocaleString()}</TableCell>
+                    <TableCell className="text-xs">{formatDateTime(e.created_at, lang)}</TableCell>
                     <TableCell><Badge variant="outline" className="text-xs">{e.event_type}</Badge></TableCell>
                     <TableCell className="font-mono text-xs">{e.session_id.slice(0, 8)}…</TableCell>
                     <TableCell>{e.amount_cents != null ? `${(e.amount_cents / 100).toFixed(2)}` : "—"}</TableCell>
@@ -143,7 +146,7 @@ function EventsPage() {
                 {events.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
-                      Aucun event sur cette période.
+                      {t("se_none")}
                     </TableCell>
                   </TableRow>
                 )}

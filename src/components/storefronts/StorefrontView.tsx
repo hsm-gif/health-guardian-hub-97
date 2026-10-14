@@ -7,6 +7,8 @@ import { Star, ShieldCheck, MapPin, Clock, ShoppingCart, Calendar } from "lucide
 import { OrderDialog } from "./OrderDialog";
 import { track } from "@/lib/storefront-tracker";
 import { trackPixelEvent } from "./PixelLoader";
+import { useI18n } from "@/lib/i18n";
+import { formatDate } from "@/lib/format";
 
 type Storefront = {
   id: string;
@@ -60,6 +62,7 @@ export function StorefrontView({
   bankDetails?: { bank?: string; iban?: string; account_name?: string; notes?: string } | null;
   variantId?: string | null;
 }) {
+  const { lang, t } = useI18n();
   const [orderOpen, setOrderOpen] = useState(false);
   const isService = storefront.kind === "service";
   const price = (storefront.price_cents / 100).toLocaleString();
@@ -72,15 +75,15 @@ export function StorefrontView({
       ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
       : null;
 
-  const t = storefront.template;
+  const template = storefront.template;
   const heroClass =
-    t === "bold"
+    template === "bold"
       ? "bg-gradient-to-br from-primary/20 via-background to-accent/10"
-      : t === "clinical"
+      : template === "clinical"
       ? "bg-info/10 "
-      : t === "pharma"
+      : template === "pharma"
       ? "bg-success/10 "
-      : t === "minimal"
+      : template === "minimal"
       ? "bg-background"
       : "bg-muted/30";
 
@@ -91,9 +94,9 @@ export function StorefrontView({
         <div className="container mx-auto grid gap-8 px-4 py-10 md:grid-cols-2 md:py-16">
           <div className="space-y-4">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Badge variant="outline">{isService ? "Service" : "Produit"}</Badge>
+              <Badge variant="outline">{isService ? t("cm_service") : t("product")}</Badge>
               {storefront.availability === "in_stock" && !isService && (
-                <Badge className="bg-success">En stock</Badge>
+                <Badge className="bg-success">{t("sv_in_stock")}</Badge>
               )}
               {avg && (
                 <span className="flex items-center gap-1">
@@ -146,18 +149,18 @@ export function StorefrontView({
               >
                 {isService ? (
                   <>
-                    <Calendar className="h-4 w-4" /> Réserver
+                    <Calendar className="h-4 w-4" /> {t("rooms_book")}
                   </>
                 ) : (
                   <>
-                    <ShoppingCart className="h-4 w-4" /> Commander
+                    <ShoppingCart className="h-4 w-4" /> {t("sv_order")}
                   </>
                 )}
               </Button>
               {owner && (
                 <Button variant="outline" size="lg" asChild>
                   <Link to="/u/$id" params={{ id: owner.id }}>
-                    Voir le créateur
+                    {t("sv_view_creator")}
                   </Link>
                 </Button>
               )}
@@ -227,7 +230,7 @@ export function StorefrontView({
       {/* Gallery */}
       {storefront.gallery.length > 0 && (
         <section className="container mx-auto px-4 py-10">
-          <h2 className="mb-4 text-2xl font-semibold">Galerie</h2>
+          <h2 className="mb-4 text-2xl font-semibold">{t("tc_gallery")}</h2>
           <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
             {storefront.gallery.map((g, i) => (
               <img key={i} src={g} alt="" className="aspect-square rounded-lg object-cover" />
@@ -239,7 +242,7 @@ export function StorefrontView({
       {/* FAQ */}
       {storefront.faq.length > 0 && (
         <section className="container mx-auto max-w-3xl px-4 py-10">
-          <h2 className="mb-4 text-2xl font-semibold">Questions fréquentes</h2>
+          <h2 className="mb-4 text-2xl font-semibold">{t("help_faq")}</h2>
           <div className="space-y-3">
             {storefront.faq.map((f, i) => (
               <Card key={i}>
@@ -256,7 +259,7 @@ export function StorefrontView({
       {/* Reviews */}
       {reviews.length > 0 && (
         <section className="container mx-auto max-w-3xl px-4 py-10">
-          <h2 className="mb-4 text-2xl font-semibold">Avis</h2>
+          <h2 className="mb-4 text-2xl font-semibold">{t("sv_reviews")}</h2>
           <div className="space-y-3">
             {reviews.map((r) => (
               <Card key={r.id}>
@@ -268,7 +271,7 @@ export function StorefrontView({
                   </div>
                   {r.comment && <div className="text-sm">{r.comment}</div>}
                   <div className="text-xs text-muted-foreground">
-                    {new Date(r.created_at).toLocaleDateString("fr-FR")}
+                    {formatDate(r.created_at, lang)}
                   </div>
                 </CardContent>
               </Card>
@@ -293,7 +296,7 @@ export function StorefrontView({
               setOrderOpen(true);
             }}
           >
-            {isService ? "Réserver" : "Commander"}
+            {isService ? t("rooms_book") : t("sv_order")}
           </Button>
         </div>
       </div>

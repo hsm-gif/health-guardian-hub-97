@@ -14,6 +14,7 @@ import { CompareBar } from "@/components/shop/CompareBar";
 import { addToWishlist } from "@/lib/wishlist.functions";
 
 import { withPublicLayout } from "@/components/layout/PublicLayout";
+import { useI18n, fmt } from "@/lib/i18n";
 export const Route = createFileRoute("/shop/$slug")({
   component: withPublicLayout(ShopPage),
 });
@@ -30,6 +31,7 @@ type Product = {
 };
 
 function ShopPage() {
+  const { t } = useI18n();
   const { slug } = Route.useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -62,7 +64,7 @@ function ShopPage() {
       user_id: user.id, product_id: p.id, supplier_id: p.supplier_id, quantity: 1,
     }, { onConflict: "user_id,product_id,variant_id" });
     if (error) { toast.error(error.message); return; }
-    toast.success("Ajouté au panier");
+    toast.success(t("wish_added_to_cart"));
   };
 
   const categories = Array.from(new Set(products.map((p) => p.shop_category).filter(Boolean) as string[]));
@@ -76,7 +78,7 @@ function ShopPage() {
     return <div className="container mx-auto py-20 text-center"><Loader2 className="mx-auto h-8 w-8 animate-spin" /></div>;
   }
   if (!shop) {
-    return <div className="container mx-auto py-20 text-center text-muted-foreground">Boutique introuvable</div>;
+    return <div className="container mx-auto py-20 text-center text-muted-foreground">{t("sp_not_found")}</div>;
   }
 
   return (
@@ -94,17 +96,17 @@ function ShopPage() {
             {shop.bio && <p className="text-sm text-muted-foreground">{shop.bio}</p>}
           </div>
           {user && (
-            <Button asChild variant="outline"><Link to="/cart"><ShoppingCart className="h-4 w-4 mr-1" /> Panier</Link></Button>
+            <Button asChild variant="outline"><Link to="/cart"><ShoppingCart className="h-4 w-4 me-1" /> {t("cart")}</Link></Button>
           )}
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3">
           <div className="relative flex-1 min-w-[200px]">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Rechercher un produit" className="pl-8" value={q} onChange={(e) => setQ(e.target.value)} />
+            <Input placeholder={t("sp_search")} className="ps-8" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           <div className="flex flex-wrap gap-1">
-            <Button size="sm" variant={cat === "" ? "default" : "outline"} onClick={() => setCat("")}>Tous</Button>
+            <Button size="sm" variant={cat === "" ? "default" : "outline"} onClick={() => setCat("")}>{t("all")}</Button>
             {categories.map((c) => (
               <Button key={c} size="sm" variant={cat === c ? "default" : "outline"} onClick={() => setCat(c)}>{c}</Button>
             ))}
@@ -113,7 +115,7 @@ function ShopPage() {
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.length === 0 && (
-            <div className="col-span-full py-12 text-center text-muted-foreground">Aucun produit</div>
+            <div className="col-span-full py-12 text-center text-muted-foreground">{t("no_products")}</div>
           )}
           {filtered.map((p) => (
             <Card key={p.id} className="overflow-hidden">
@@ -130,10 +132,10 @@ function ShopPage() {
                 {p.description && <p className="text-xs text-muted-foreground line-clamp-2">{p.description}</p>}
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-primary">{Number(p.unit_price).toLocaleString()} {p.currency}</span>
-                  <span className="text-xs text-muted-foreground">{p.stock > 0 ? `${p.stock} dispo` : "Rupture"}</span>
+                  <span className="text-xs text-muted-foreground">{p.stock > 0 ? `${p.stock} dispo` : t("sp_out_of_stock")}</span>
                 </div>
                 <Button size="sm" className="w-full" disabled={p.stock <= 0} onClick={() => addToCart(p)}>
-                  <ShoppingCart className="h-4 w-4 mr-1" /> Ajouter
+                  <ShoppingCart className="h-4 w-4 me-1" /> {t("common_add")}
                 </Button>
                 <div className="flex gap-1">
                   <Button
@@ -144,11 +146,11 @@ function ShopPage() {
                       if (!user) { navigate({ to: "/login" }); return; }
                       try {
                         await addWish({ data: { item_type: "product", product_id: p.id } });
-                        toast.success("Ajouté à la liste d'envies");
+                        toast.success(t("sp_added_wishlist"));
                       } catch (e) { toast.error((e as Error).message); }
                     }}
                   >
-                    <Heart className="h-3 w-3 mr-1" /> Envies
+                    <Heart className="h-3 w-3 me-1" /> {t("sp_wishlist")}
                   </Button>
                   <Button
                     size="sm"
@@ -156,11 +158,11 @@ function ShopPage() {
                     className="flex-1"
                     onClick={() => {
                       const r = toggleCompare(p.id);
-                      if (r.full) toast.error(`Maximum ${max} produits`);
+                      if (r.full) toast.error(fmt(t("sp_max_compare"), { max }));
                     }}
                   >
-                    <GitCompare className="h-3 w-3 mr-1" />
-                    {compareIds.includes(p.id) ? "Comparer ✓" : "Comparer"}
+                    <GitCompare className="h-3 w-3 me-1" />
+                    {compareIds.includes(p.id) ? t("sp_compare_on") : t("nav_compare")}
                   </Button>
                 </div>
               </CardContent>

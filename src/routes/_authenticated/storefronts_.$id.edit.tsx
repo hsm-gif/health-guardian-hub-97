@@ -18,6 +18,7 @@ import { Loader2, Sparkles, Wand2, Upload, X } from "lucide-react";
 import {
   upsertStorefront, getMyStorefront, generateCopy, enhanceProductImage,
 } from "@/lib/storefronts.functions";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/storefronts_/$id/edit")({
   component: EditorPage,
@@ -69,6 +70,7 @@ const blank: FormState = {
 };
 
 function EditorPage() {
+  const { t } = useI18n();
   const { id } = useParams({ from: "/_authenticated/storefronts_/$id/edit" }) as { id: string };
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -113,7 +115,7 @@ function EditorPage() {
           status: (s.status as FormState["status"]) ?? "draft",
         });
       })
-      .catch(() => toast.error("Boutique introuvable"))
+      .catch(() => toast.error(t("sp_not_found")))
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -127,23 +129,23 @@ function EditorPage() {
   };
 
   const onEnhance = async () => {
-    if (!form.hero_image_url) return toast.error("Téléversez une image d'abord");
+    if (!form.hero_image_url) return toast.error(t("sfe_upload_first"));
     setImgBusy(true);
     try {
       const r = await aiImg({
         data: { storefrontId: form.id, imageUrl: form.hero_image_url, variants: 3 },
       });
       setImgVariants(r.variants);
-      toast.success("Variantes générées");
+      toast.success(t("sfe_variants_done"));
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Erreur IA image");
+      toast.error(e instanceof Error ? e.message : t("sfe_ai_image_error"));
     } finally {
       setImgBusy(false);
     }
   };
 
   const onGenerateCopy = async () => {
-    if (!aiBrief.trim()) return toast.error("Décrivez votre offre");
+    if (!aiBrief.trim()) return toast.error(t("sfe_describe_offer"));
     setAiBusy(true);
     try {
       const r = await aiCopy({
@@ -164,9 +166,9 @@ function EditorPage() {
         faq: r.copy.faq,
         seo: r.copy.seo,
       }));
-      toast.success("Contenu généré");
+      toast.success(t("sfe_content_done"));
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Erreur IA");
+      toast.error(e instanceof Error ? e.message : t("sfe_ai_error"));
     } finally {
       setAiBusy(false);
     }
@@ -191,11 +193,11 @@ function EditorPage() {
           gallery: form.gallery,
         },
       });
-      toast.success(publish ? "Boutique publiée" : "Enregistré");
+      toast.success(publish ? t("sfe_published") : t("saved"));
       const newId = (r.storefront as { id: string }).id;
       if (id === "new") navigate({ to: "/storefronts/$id/edit", params: { id: newId } });
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Erreur");
+      toast.error(e instanceof Error ? e.message : t("error"));
     } finally {
       setSaving(false);
     }
@@ -206,18 +208,18 @@ function EditorPage() {
   return (
     <div className="container mx-auto max-w-3xl space-y-4 p-4">
       <h1 className="text-2xl font-bold">
-        {id === "new" ? "Nouvelle boutique" : "Éditer la boutique"}
+        {id === "new" ? t("sfe_new") : t("sfe_edit")}
       </h1>
 
       <Card>
         <CardContent className="space-y-3 p-4">
           <div className="flex items-center gap-2">
-            <Label>Type :</Label>
+            <Label>{t("verif_type_label")}</Label>
             <Select value={form.kind} onValueChange={(v) => setForm({ ...form, kind: v as "product" | "service" })}>
               <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="product">Produit</SelectItem>
-                <SelectItem value="service">Service</SelectItem>
+                <SelectItem value="product">{t("product")}</SelectItem>
+                <SelectItem value="service">{t("cm_service")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -227,17 +229,17 @@ function EditorPage() {
       <Card>
         <CardContent className="space-y-3 p-4">
           <div className="flex items-center gap-2 text-sm font-semibold">
-            <Sparkles className="h-4 w-4 text-primary" /> Génération IA du contenu
+            <Sparkles className="h-4 w-4 text-primary" /> {t("sfe_ai_generation")}
           </div>
           <Textarea
-            placeholder="Décrivez votre offre en quelques phrases (ex : consultation de cardiologie à Alger, première séance d'évaluation, 45 min)."
+            placeholder={t("sfe_offer_placeholder")}
             value={aiBrief}
             onChange={(e) => setAiBrief(e.target.value)}
             rows={3}
           />
           <Button onClick={onGenerateCopy} disabled={aiBusy}>
             {aiBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
-            Générer titre + description + FAQ
+            {t("sfe_generate_all")}
           </Button>
         </CardContent>
       </Card>
@@ -245,7 +247,7 @@ function EditorPage() {
       <Card>
         <CardContent className="space-y-3 p-4">
           <div className="flex items-center gap-2 text-sm font-semibold">
-            <Upload className="h-4 w-4 text-primary" /> Visuel principal
+            <Upload className="h-4 w-4 text-primary" /> {t("sfe_main_visual")}
           </div>
           {form.hero_image_url && (
             <img src={form.hero_image_url} alt="" className="h-40 rounded object-cover" />
@@ -277,15 +279,15 @@ function EditorPage() {
       <Card>
         <CardContent className="space-y-3 p-4">
           <div>
-            <Label>Titre</Label>
+            <Label>{t("admin_help_title_field")}</Label>
             <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
           </div>
           <div>
-            <Label>Sous-titre</Label>
+            <Label>{t("sfe_subtitle")}</Label>
             <Input value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} />
           </div>
           <div>
-            <Label>Description (markdown)</Label>
+            <Label>{t("sfe_description_md")}</Label>
             <Textarea
               rows={6}
               value={form.description_md}
@@ -293,7 +295,7 @@ function EditorPage() {
             />
           </div>
           <div>
-            <Label>Bénéfices (un par ligne)</Label>
+            <Label>{t("sfe_benefits")}</Label>
             <Textarea
               rows={4}
               value={form.benefits.join("\n")}
@@ -302,7 +304,7 @@ function EditorPage() {
           </div>
           {form.faq.length > 0 && (
             <div className="space-y-2">
-              <Label>FAQ générée</Label>
+              <Label>{t("sfe_faq_generated")}</Label>
               {form.faq.map((q, i) => (
                 <Card key={i} className="bg-muted/30">
                   <CardContent className="space-y-1 p-3 text-sm">
@@ -334,7 +336,7 @@ function EditorPage() {
       <Card>
         <CardContent className="grid grid-cols-2 gap-3 p-4">
           <div>
-            <Label>Prix (DZD)</Label>
+            <Label>{t("sfe_price_dzd")}</Label>
             <Input
               type="number"
               value={form.price_cents / 100}
@@ -343,7 +345,7 @@ function EditorPage() {
           </div>
           {form.kind === "product" ? (
             <div>
-              <Label>Stock</Label>
+              <Label>{t("stock")}</Label>
               <Input
                 type="number"
                 value={form.stock ?? ""}
@@ -353,7 +355,7 @@ function EditorPage() {
           ) : (
             <>
               <div>
-                <Label>Durée (min)</Label>
+                <Label>{t("tc_duration_min")}</Label>
                 <Input
                   type="number"
                   value={form.service_duration_minutes ?? ""}
@@ -361,16 +363,16 @@ function EditorPage() {
                 />
               </div>
               <div className="col-span-2">
-                <Label>Lieu</Label>
+                <Label>{t("sfe_place")}</Label>
                 <Select
                   value={form.service_location ?? ""}
                   onValueChange={(v) => setForm({ ...form, service_location: v as FormState["service_location"] })}
                 >
-                  <SelectTrigger><SelectValue placeholder="Sélectionner" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder={t("sfe_select")} /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="in_clinic">En cabinet</SelectItem>
-                    <SelectItem value="home_visit">À domicile</SelectItem>
-                    <SelectItem value="online">En ligne</SelectItem>
+                    <SelectItem value="in_clinic">{t("sfe_in_clinic")}</SelectItem>
+                    <SelectItem value="home_visit">{t("sfe_at_home")}</SelectItem>
+                    <SelectItem value="online">{t("sfe_online")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -381,7 +383,7 @@ function EditorPage() {
 
       <Card>
         <CardContent className="space-y-2 p-4">
-          <Label>Audience cible</Label>
+          <Label>{t("sfe_audience")}</Label>
           <div className="flex flex-wrap gap-1.5">
             {(["patient", "doctor", "clinic", "lab"] as const).map((a) => (
               <Badge
@@ -406,15 +408,15 @@ function EditorPage() {
 
       <Card>
         <CardContent className="space-y-3 p-4">
-          <Label>Moyens de paiement acceptés</Label>
+          <Label>{t("sfe_payment_methods")}</Label>
           {(["on_site", "bank_transfer", "chargily"] as const).map((m) => (
             <div key={m} className="flex items-center justify-between">
               <span className="text-sm">
                 {m === "on_site"
-                  ? "Paiement sur place / à la livraison"
+                  ? t("sfe_pm_on_site")
                   : m === "bank_transfer"
-                    ? "Virement bancaire / BaridiMob (preuve)"
-                    : "Carte Edahabia / CIB en ligne (Chargily)"}
+                    ? t("sfe_pm_transfer")
+                    : t("sfe_pm_chargily")}
               </span>
               <Switch
                 checked={form.payment_methods.includes(m)}
@@ -432,7 +434,7 @@ function EditorPage() {
           {form.payment_methods.includes("bank_transfer") && (
             <div className="space-y-2 rounded border bg-muted/30 p-3">
               <Input
-                placeholder="Banque (ex : CPA Algérie)"
+                placeholder={t("sfe_bank_placeholder")}
                 value={form.bank_details.bank ?? ""}
                 onChange={(e) => setForm({ ...form, bank_details: { ...form.bank_details, bank: e.target.value } })}
               />
@@ -442,7 +444,7 @@ function EditorPage() {
                 onChange={(e) => setForm({ ...form, bank_details: { ...form.bank_details, iban: e.target.value } })}
               />
               <Input
-                placeholder="Titulaire du compte"
+                placeholder={t("sfe_account_holder")}
                 value={form.bank_details.account_name ?? ""}
                 onChange={(e) => setForm({ ...form, bank_details: { ...form.bank_details, account_name: e.target.value } })}
               />

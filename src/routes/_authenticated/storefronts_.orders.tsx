@@ -9,6 +9,9 @@ import { Loader2, FileText, Check, X, Truck, RotateCcw } from "lucide-react";
 import {
   listOrdersForOwner, ownerDecideOrder, getProofSignedUrl,
 } from "@/lib/storefronts.functions";
+import { useI18n } from "@/lib/i18n";
+import { statusLabel } from "@/lib/status-labels";
+import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/storefronts_/orders")({
   component: OrdersPage,
@@ -26,6 +29,7 @@ const colors: Record<string, string> = {
 };
 
 function OrdersPage() {
+  const { lang, t } = useI18n();
   const list = useServerFn(listOrdersForOwner);
   const decide = useServerFn(ownerDecideOrder);
   const proof = useServerFn(getProofSignedUrl);
@@ -46,7 +50,7 @@ function OrdersPage() {
   ) => {
     try {
       await decide({ data: { order_id: id, decision: d } });
-      toast.success("Mise à jour");
+      toast.success(t("so_updated"));
       refresh();
     } catch (e) {
       toast.error((e as Error).message);
@@ -57,7 +61,7 @@ function OrdersPage() {
     try {
       const { url } = await proof({ data: { order_id: id } });
       if (url) window.open(url, "_blank");
-      else toast.error("Aucune preuve");
+      else toast.error(t("so_no_proof"));
     } catch (e) {
       toast.error((e as Error).message);
     }
@@ -72,11 +76,11 @@ function OrdersPage() {
 
   return (
     <div className="container mx-auto max-w-4xl space-y-3 p-4">
-      <h1 className="text-2xl font-bold">Commandes reçues</h1>
+      <h1 className="text-2xl font-bold">{t("nav_orders_received")}</h1>
       {orders.length === 0 && (
         <Card>
           <CardContent className="py-12 text-center text-muted-foreground">
-            Aucune commande pour l'instant.
+            {t("sh_no_orders")}
           </CardContent>
         </Card>
       )}
@@ -86,37 +90,37 @@ function OrdersPage() {
           <Card key={o.id}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
               <div>
-                <CardTitle className="text-base">{sf?.title ?? "Boutique"}</CardTitle>
+                <CardTitle className="text-base">{sf?.title ?? t("common_shop")}</CardTitle>
                 <p className="text-xs text-muted-foreground">
-                  {new Date(o.created_at).toLocaleString("fr-FR")}
+                  {formatDateTime(o.created_at, lang)}
                 </p>
               </div>
-              <Badge className={colors[o.status] || "bg-muted-foreground"}>{o.status}</Badge>
+              <Badge className={colors[o.status] || "bg-muted-foreground"}>{statusLabel(t, o.status)}</Badge>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <span className="text-muted-foreground">Client :</span> {o.buyer_name}
+                  <span className="text-muted-foreground">{t("so_customer")}</span> {o.buyer_name}
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Tél :</span> {o.buyer_phone}
+                  <span className="text-muted-foreground">{t("so_phone")}</span> {o.buyer_phone}
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Quantité :</span> {o.quantity}
+                  <span className="text-muted-foreground">{t("so_qty")}</span> {o.quantity}
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Total :</span>{" "}
+                  <span className="text-muted-foreground">{t("rfqp_total")}</span>{" "}
                   <span className="font-semibold">
                     {(Number(o.total_cents) / 100).toLocaleString()} {o.currency}
                   </span>
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Paiement :</span> {o.payment_method}
+                  <span className="text-muted-foreground">{t("common_payment_label")}</span> {o.payment_method}
                 </div>
                 {o.scheduled_at && (
                   <div>
-                    <span className="text-muted-foreground">RDV :</span>{" "}
-                    {new Date(o.scheduled_at).toLocaleString("fr-FR")}
+                    <span className="text-muted-foreground">{t("common_appointment_label")}</span>{" "}
+                    {formatDateTime(o.scheduled_at, lang)}
                   </div>
                 )}
               </div>
@@ -130,16 +134,16 @@ function OrdersPage() {
               <div className="flex flex-wrap gap-2 pt-2">
                 {o.payment_proof_path && (
                   <Button size="sm" variant="outline" onClick={() => viewProof(o.id)}>
-                    <FileText className="h-4 w-4" /> Preuve
+                    <FileText className="h-4 w-4" /> {t("so_proof")}
                   </Button>
                 )}
                 {o.status === "pending" && (
                   <>
                     <Button size="sm" onClick={() => act(o.id, "confirm")}>
-                      <Check className="h-4 w-4" /> Confirmer
+                      <Check className="h-4 w-4" /> {t("common_confirm")}
                     </Button>
                     <Button size="sm" variant="destructive" onClick={() => act(o.id, "cancel")}>
-                      <X className="h-4 w-4" /> Refuser
+                      <X className="h-4 w-4" /> {t("reject")}
                     </Button>
                   </>
                 )}
@@ -147,22 +151,22 @@ function OrdersPage() {
                   <>
                     {o.payment_method !== "on_site" && (
                       <Button size="sm" onClick={() => act(o.id, "mark_paid")}>
-                        <Check className="h-4 w-4" /> Marquer payé
+                        <Check className="h-4 w-4" /> {t("so_mark_paid")}
                       </Button>
                     )}
                     <Button size="sm" variant="outline" onClick={() => act(o.id, "fulfill")}>
-                      <Truck className="h-4 w-4" /> Honorer
+                      <Truck className="h-4 w-4" /> {t("so_fulfil")}
                     </Button>
                   </>
                 )}
                 {o.status === "paid" && (
                   <Button size="sm" variant="outline" onClick={() => act(o.id, "fulfill")}>
-                    <Truck className="h-4 w-4" /> Honorer
+                    <Truck className="h-4 w-4" /> {t("so_fulfil")}
                   </Button>
                 )}
                 {(o.status === "paid" || o.status === "fulfilled") && (
                   <Button size="sm" variant="ghost" onClick={() => act(o.id, "refund")}>
-                    <RotateCcw className="h-4 w-4" /> Rembourser
+                    <RotateCcw className="h-4 w-4" /> {t("so_refund")}
                   </Button>
                 )}
               </div>

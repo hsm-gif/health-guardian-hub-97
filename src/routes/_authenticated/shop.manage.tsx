@@ -23,6 +23,8 @@ import {
 import { Loader2, Plus, Trash2, Upload, ExternalLink, Store, Package } from "lucide-react";
 import { SmartCombobox } from "@/components/common/SmartCombobox";
 import { useDistinctValues, CURRENCY_OPTIONS } from "@/hooks/use-distinct-values";
+import { useI18n } from "@/lib/i18n";
+import { formatDate } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/shop/manage")({
   component: ShopManagePage,
@@ -51,6 +53,7 @@ const emptyProduct = (): Partial<Product> => ({
 });
 
 function ShopManagePage() {
+  const { t, lang } = useI18n();
   const { user } = useAuth();
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [shop, setShop] = useState<Storefront | null>(null);
@@ -93,7 +96,7 @@ function ShopManagePage() {
 
   const createShop = async () => {
     if (!user || !newShop.supplier_id || !newShop.slug || !newShop.shop_name) {
-      toast.error("Tous les champs sont requis"); return;
+      toast.error(t("sm_all_required")); return;
     }
     setCreating(true);
     const { data, error } = await supabase.from("supplier_storefronts").insert({
@@ -104,7 +107,7 @@ function ShopManagePage() {
     setCreating(false);
     if (error) { toast.error(error.message); return; }
     setShop(data as Storefront);
-    toast.success("Boutique créée");
+    toast.success(t("sm_shop_created"));
   };
 
   const saveShop = async () => {
@@ -114,7 +117,7 @@ function ShopManagePage() {
       banner_url: shop.banner_url, currency: shop.currency, active: shop.active,
     }).eq("id", shop.id);
     if (error) { toast.error(error.message); return; }
-    toast.success("Enregistré");
+    toast.success(t("saved"));
   };
 
   const uploadImg = async (file: File, prefix: string) => {
@@ -142,7 +145,7 @@ function ShopManagePage() {
   };
 
   const saveProduct = async () => {
-    if (!shop || !pForm.name) { toast.error("Nom requis"); return; }
+    if (!shop || !pForm.name) { toast.error(t("sm_name_required")); return; }
     const payload = {
       supplier_id: shop.supplier_id, name: pForm.name!,
       description: pForm.description || null, unit_price: Number(pForm.unit_price || 0),
@@ -155,14 +158,14 @@ function ShopManagePage() {
       ? await supabase.from("supplier_products").update(payload).eq("id", editingId)
       : await supabase.from("supplier_products").insert(payload);
     if (error) { toast.error(error.message); return; }
-    toast.success("Enregistré");
+    toast.success(t("saved"));
     setPDialog(false); setEditingId(null); setPForm(emptyProduct());
     const { data } = await supabase.from("supplier_products").select("*").eq("supplier_id", shop.supplier_id).order("created_at", { ascending: false });
     setProducts((data || []) as Product[]);
   };
 
   const deleteProduct = async (id: string) => {
-    if (!confirm("Supprimer ?")) return;
+    if (!confirm(t("sm_confirm_delete"))) return;
     const { error } = await supabase.from("supplier_products").delete().eq("id", id);
     if (error) { toast.error(error.message); return; }
     setProducts(products.filter((p) => p.id !== id));
@@ -172,7 +175,7 @@ function ShopManagePage() {
     const { error } = await supabase.from("supplier_orders").update({ status }).eq("id", id);
     if (error) { toast.error(error.message); return; }
     setOrders(orders.map((o) => o.id === id ? { ...o, status } : o));
-    toast.success("Statut mis à jour");
+    toast.success(t("sm_status_updated"));
   };
 
   if (loading) return <div className="container mx-auto py-20 text-center"><Loader2 className="mx-auto h-8 w-8 animate-spin" /></div>;
@@ -181,23 +184,23 @@ function ShopManagePage() {
     return (
       <div className="container mx-auto max-w-xl px-4 py-10">
         <Card>
-          <CardHeader><CardTitle>Créer ma boutique</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{t("sm_create_title")}</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <Label>Profil fournisseur *</Label>
+              <Label>{t("sm_supplier_profile")}</Label>
               <Select value={newShop.supplier_id} onValueChange={(v) => setNewShop({ ...newShop, supplier_id: v })}>
-                <SelectTrigger><SelectValue placeholder="Choisir" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={t("common_choose")} /></SelectTrigger>
                 <SelectContent>
                   {suppliers.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
                 </SelectContent>
               </Select>
-              {!suppliers.length && <p className="text-xs text-muted-foreground mt-1">Demandez à l'admin de créer votre profil fournisseur.</p>}
+              {!suppliers.length && <p className="text-xs text-muted-foreground mt-1">{t("sm_ask_admin")}</p>}
             </div>
-            <div><Label>Nom boutique *</Label><Input value={newShop.shop_name} onChange={(e) => setNewShop({ ...newShop, shop_name: e.target.value })} /></div>
-            <div><Label>Slug (URL) *</Label><Input value={newShop.slug} onChange={(e) => setNewShop({ ...newShop, slug: e.target.value })} placeholder="ma-boutique" /></div>
-            <div><Label>Bio</Label><Textarea value={newShop.bio} onChange={(e) => setNewShop({ ...newShop, bio: e.target.value })} /></div>
+            <div><Label>{t("sm_shop_name")}</Label><Input value={newShop.shop_name} onChange={(e) => setNewShop({ ...newShop, shop_name: e.target.value })} /></div>
+            <div><Label>{t("sm_slug")}</Label><Input value={newShop.slug} onChange={(e) => setNewShop({ ...newShop, slug: e.target.value })} placeholder="ma-boutique" /></div>
+            <div><Label>{t("sm_bio")}</Label><Textarea value={newShop.bio} onChange={(e) => setNewShop({ ...newShop, bio: e.target.value })} /></div>
             <Button onClick={createShop} disabled={creating} className="w-full">
-              {creating && <Loader2 className="h-4 w-4 animate-spin mr-1" />} Créer
+              {creating && <Loader2 className="h-4 w-4 animate-spin me-1" />} Créer
             </Button>
           </CardContent>
         </Card>
@@ -212,43 +215,43 @@ function ShopManagePage() {
           <Store className="h-6 w-6 text-primary" />
           <h1 className="text-2xl font-bold">{shop.shop_name}</h1>
         </div>
-        <Button asChild variant="outline"><Link to="/shop/$slug" params={{ slug: shop.slug }} target="_blank"><ExternalLink className="h-4 w-4 mr-1" /> Voir la boutique</Link></Button>
+        <Button asChild variant="outline"><Link to="/shop/$slug" params={{ slug: shop.slug }} target="_blank"><ExternalLink className="h-4 w-4 me-1" /> {t("sm_view_shop")}</Link></Button>
       </div>
 
       <Tabs defaultValue="products">
         <TabsList>
-          <TabsTrigger value="products">Produits ({products.length})</TabsTrigger>
-          <TabsTrigger value="orders">Commandes ({orders.length})</TabsTrigger>
-          <TabsTrigger value="settings">Paramètres</TabsTrigger>
+          <TabsTrigger value="products">{t("sm_products_n")} ({products.length})</TabsTrigger>
+          <TabsTrigger value="orders">{t("sm_orders_n")} ({orders.length})</TabsTrigger>
+          <TabsTrigger value="settings">{t("settings")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="products">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-base">Catalogue</CardTitle>
+              <CardTitle className="text-base">{t("rs_catalogue")}</CardTitle>
               <Dialog open={pDialog} onOpenChange={(o) => { setPDialog(o); if (!o) { setEditingId(null); setPForm(emptyProduct()); } }}>
-                <DialogTrigger asChild><Button size="sm"><Plus className="h-4 w-4 mr-1" /> Produit</Button></DialogTrigger>
+                <DialogTrigger asChild><Button size="sm"><Plus className="h-4 w-4 me-1" /> {t("product")}</Button></DialogTrigger>
                 <DialogContent className="max-w-2xl">
-                  <DialogHeader><DialogTitle>{editingId ? "Modifier" : "Nouveau"} produit</DialogTitle></DialogHeader>
+                  <DialogHeader><DialogTitle>{editingId ? t("edit") : t("st_new")} produit</DialogTitle></DialogHeader>
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="sm:col-span-2"><Label>Nom *</Label><Input value={pForm.name || ""} onChange={(e) => setPForm({ ...pForm, name: e.target.value })} /></div>
-                    <div className="sm:col-span-2"><Label>Description</Label><Textarea value={pForm.description || ""} onChange={(e) => setPForm({ ...pForm, description: e.target.value })} /></div>
-                    <div><Label>Prix</Label><Input type="number" value={pForm.unit_price || 0} onChange={(e) => setPForm({ ...pForm, unit_price: Number(e.target.value) })} /></div>
-                    <div><Label>Stock</Label><Input type="number" value={pForm.stock || 0} onChange={(e) => setPForm({ ...pForm, stock: Number(e.target.value) })} /></div>
+                    <div className="sm:col-span-2"><Label>{t("common_name_required")}</Label><Input value={pForm.name || ""} onChange={(e) => setPForm({ ...pForm, name: e.target.value })} /></div>
+                    <div className="sm:col-span-2"><Label>{t("description")}</Label><Textarea value={pForm.description || ""} onChange={(e) => setPForm({ ...pForm, description: e.target.value })} /></div>
+                    <div><Label>{t("common_price")}</Label><Input type="number" value={pForm.unit_price || 0} onChange={(e) => setPForm({ ...pForm, unit_price: Number(e.target.value) })} /></div>
+                    <div><Label>{t("stock")}</Label><Input type="number" value={pForm.stock || 0} onChange={(e) => setPForm({ ...pForm, stock: Number(e.target.value) })} /></div>
                     <div><Label>SKU</Label><Input value={pForm.sku || ""} onChange={(e) => setPForm({ ...pForm, sku: e.target.value })} /></div>
                     <div>
-                      <Label>Catégorie</Label>
+                      <Label>{t("category")}</Label>
                       <SmartCombobox
                         value={pForm.shop_category || ""}
                         onChange={(v) => setPForm({ ...pForm, shop_category: v })}
                         options={shopCategories.map((c) => ({ value: c }))}
-                        placeholder="Choisir / ajouter..."
-                        searchPlaceholder="Rechercher une catégorie..."
-                        createLabel="Ajouter la catégorie"
+                        placeholder={t("inv_category_placeholder")}
+                        searchPlaceholder={t("inv_category_search")}
+                        createLabel={t("inv_category_add")}
                       />
                     </div>
                     <div>
-                      <Label>Devise</Label>
+                      <Label>{t("currency")}</Label>
                       <SmartCombobox
                         value={pForm.currency || "DZD"}
                         onChange={(v) => setPForm({ ...pForm, currency: v })}
@@ -257,7 +260,7 @@ function ShopManagePage() {
                       />
                     </div>
                     <div className="sm:col-span-2">
-                      <Label>Images</Label>
+                      <Label>{t("sm_images")}</Label>
                       <div className="flex gap-2 flex-wrap mt-1">
                         {(pForm.images || []).map((url, i) => (
                           <div key={i} className="relative">
@@ -271,12 +274,12 @@ function ShopManagePage() {
                         </label>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2"><Switch checked={!!pForm.featured} onCheckedChange={(v) => setPForm({ ...pForm, featured: v })} /><Label>Mise en avant</Label></div>
-                    <div className="flex items-center gap-2"><Switch checked={pForm.active !== false} onCheckedChange={(v) => setPForm({ ...pForm, active: v })} /><Label>Actif</Label></div>
+                    <div className="flex items-center gap-2"><Switch checked={!!pForm.featured} onCheckedChange={(v) => setPForm({ ...pForm, featured: v })} /><Label>{t("sm_featured")}</Label></div>
+                    <div className="flex items-center gap-2"><Switch checked={pForm.active !== false} onCheckedChange={(v) => setPForm({ ...pForm, active: v })} /><Label>{t("active")}</Label></div>
                   </div>
                   <DialogFooter>
-                    <Button variant="outline" onClick={() => setPDialog(false)}>Annuler</Button>
-                    <Button onClick={saveProduct}>Enregistrer</Button>
+                    <Button variant="outline" onClick={() => setPDialog(false)}>{t("cancel")}</Button>
+                    <Button onClick={saveProduct}>{t("save")}</Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
@@ -284,8 +287,8 @@ function ShopManagePage() {
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
-                  <TableHead></TableHead><TableHead>Nom</TableHead><TableHead>Catégorie</TableHead>
-                  <TableHead>Prix</TableHead><TableHead>Stock</TableHead><TableHead>Statut</TableHead><TableHead></TableHead>
+                  <TableHead></TableHead><TableHead>{t("common_name")}</TableHead><TableHead>{t("category")}</TableHead>
+                  <TableHead>{t("common_price")}</TableHead><TableHead>{t("stock")}</TableHead><TableHead>{t("dash_status")}</TableHead><TableHead></TableHead>
                 </TableRow></TableHeader>
                 <TableBody>
                   {products.map((p) => (
@@ -295,14 +298,14 @@ function ShopManagePage() {
                       <TableCell>{p.shop_category || "—"}</TableCell>
                       <TableCell>{Number(p.unit_price).toLocaleString()} {p.currency}</TableCell>
                       <TableCell>{p.stock}</TableCell>
-                      <TableCell>{p.active ? <Badge>Actif</Badge> : <Badge variant="outline">Inactif</Badge>}</TableCell>
+                      <TableCell>{p.active ? <Badge>{t("active")}</Badge> : <Badge variant="outline">{t("inactive")}</Badge>}</TableCell>
                       <TableCell>
-                        <Button size="sm" variant="ghost" onClick={() => { setEditingId(p.id); setPForm(p); setPDialog(true); }}>Modifier</Button>
+                        <Button size="sm" variant="ghost" onClick={() => { setEditingId(p.id); setPForm(p); setPDialog(true); }}>{t("edit")}</Button>
                         <Button size="icon" variant="ghost" onClick={() => deleteProduct(p.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                       </TableCell>
                     </TableRow>
                   ))}
-                  {products.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">Aucun produit</TableCell></TableRow>}
+                  {products.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">{t("no_products")}</TableCell></TableRow>}
                 </TableBody>
               </Table>
             </CardContent>
@@ -311,18 +314,18 @@ function ShopManagePage() {
 
         <TabsContent value="orders">
           <Card>
-            <CardHeader><CardTitle className="text-base">Commandes reçues</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-base">{t("nav_orders_received")}</CardTitle></CardHeader>
             <CardContent>
               <Table>
                 <TableHeader><TableRow>
-                  <TableHead>N°</TableHead><TableHead>Date</TableHead><TableHead>Client</TableHead>
-                  <TableHead>Adresse</TableHead><TableHead>Total</TableHead><TableHead>Statut</TableHead>
+                  <TableHead>N°</TableHead><TableHead>{t("date")}</TableHead><TableHead>{t("sm_customer")}</TableHead>
+                  <TableHead>{t("address")}</TableHead><TableHead>{t("total")}</TableHead><TableHead>{t("dash_status")}</TableHead>
                 </TableRow></TableHeader>
                 <TableBody>
                   {orders.map((o) => (
                     <TableRow key={o.id}>
                       <TableCell className="font-mono text-xs">{o.order_number}</TableCell>
-                      <TableCell>{new Date(o.created_at).toLocaleDateString()}</TableCell>
+                      <TableCell>{formatDate(o.created_at, lang)}</TableCell>
                       <TableCell><div>{o.buyer_name}</div><div className="text-xs text-muted-foreground">{o.buyer_phone}</div></TableCell>
                       <TableCell className="text-xs">{o.shipping_address}</TableCell>
                       <TableCell className="font-medium">{Number(o.total).toLocaleString()} {o.currency}</TableCell>
@@ -330,17 +333,17 @@ function ShopManagePage() {
                         <Select value={o.status} onValueChange={(v) => updateOrderStatus(o.id, v)}>
                           <SelectTrigger className="w-[140px] h-8"><SelectValue /></SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="pending">En attente</SelectItem>
-                            <SelectItem value="confirmed">Confirmée</SelectItem>
-                            <SelectItem value="shipped">Expédiée</SelectItem>
-                            <SelectItem value="delivered">Livrée</SelectItem>
-                            <SelectItem value="cancelled">Annulée</SelectItem>
+                            <SelectItem value="pending">{t("status_pending")}</SelectItem>
+                            <SelectItem value="confirmed">{t("sm_order_confirmed")}</SelectItem>
+                            <SelectItem value="shipped">{t("sm_order_shipped")}</SelectItem>
+                            <SelectItem value="delivered">{t("sm_order_delivered")}</SelectItem>
+                            <SelectItem value="cancelled">{t("cancelled")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </TableCell>
                     </TableRow>
                   ))}
-                  {orders.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">Aucune commande</TableCell></TableRow>}
+                  {orders.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">{t("no_orders")}</TableCell></TableRow>}
                 </TableBody>
               </Table>
             </CardContent>
@@ -349,22 +352,22 @@ function ShopManagePage() {
 
         <TabsContent value="settings">
           <Card>
-            <CardHeader><CardTitle className="text-base">Paramètres boutique</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-base">{t("sm_settings_title")}</CardTitle></CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
-              <div className="sm:col-span-2"><Label>Nom</Label><Input value={shop.shop_name} onChange={(e) => setShop({ ...shop, shop_name: e.target.value })} /></div>
-              <div className="sm:col-span-2"><Label>Bio</Label><Textarea value={shop.bio || ""} onChange={(e) => setShop({ ...shop, bio: e.target.value })} /></div>
+              <div className="sm:col-span-2"><Label>{t("common_name")}</Label><Input value={shop.shop_name} onChange={(e) => setShop({ ...shop, shop_name: e.target.value })} /></div>
+              <div className="sm:col-span-2"><Label>{t("sm_bio")}</Label><Textarea value={shop.bio || ""} onChange={(e) => setShop({ ...shop, bio: e.target.value })} /></div>
               <div>
-                <Label>Logo</Label>
+                <Label>{t("cm_logo")}</Label>
                 {shop.logo_url && <img src={shop.logo_url} alt="" className="h-20 w-20 rounded-full object-cover my-2" />}
                 <Input type="file" accept="image/*" onChange={onLogo} />
               </div>
               <div>
-                <Label>Bannière</Label>
+                <Label>{t("sm_banner")}</Label>
                 {shop.banner_url && <img src={shop.banner_url} alt="" className="h-20 w-full object-cover rounded my-2" />}
                 <Input type="file" accept="image/*" onChange={onBanner} />
               </div>
-              <div className="flex items-center gap-2"><Switch checked={shop.active} onCheckedChange={(v) => setShop({ ...shop, active: v })} /><Label>Boutique active</Label></div>
-              <div className="sm:col-span-2"><Button onClick={saveShop}>Enregistrer</Button></div>
+              <div className="flex items-center gap-2"><Switch checked={shop.active} onCheckedChange={(v) => setShop({ ...shop, active: v })} /><Label>{t("sm_shop_active")}</Label></div>
+              <div className="sm:col-span-2"><Button onClick={saveShop}>{t("save")}</Button></div>
             </CardContent>
           </Card>
         </TabsContent>

@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Check, ArrowLeft } from "lucide-react";
 import { listTemplates, applyTemplate } from "@/lib/storefront-templates.functions";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/storefronts_/$id/templates")({
   component: TemplatesPage,
@@ -21,6 +22,7 @@ type Template = {
 };
 
 function TemplatesPage() {
+  const { t } = useI18n();
   const { id } = useParams({ from: "/_authenticated/storefronts_/$id/templates" });
   const list = useServerFn(listTemplates);
   const apply = useServerFn(applyTemplate);
@@ -35,17 +37,17 @@ function TemplatesPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const cats = Array.from(new Set(items.map((t) => t.category).filter(Boolean) as string[]));
-  const filtered = filter === "all" ? items : items.filter((t) => t.category === filter);
+  const cats = Array.from(new Set(items.map((tpl) => tpl.category).filter(Boolean) as string[]));
+  const filtered = filter === "all" ? items : items.filter((tpl) => tpl.category === filter);
 
   const onApply = async (slug: string) => {
-    if (!confirm("Appliquer ce template ? Cela écrasera votre theme actuel.")) return;
+    if (!confirm(t("st_confirm_apply"))) return;
     setApplying(slug);
     try {
       await apply({ data: { storefrontId: id, slug } });
-      toast.success("Template appliqué");
+      toast.success(t("st_applied"));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erreur");
+      toast.error(e instanceof Error ? e.message : t("error"));
     } finally {
       setApplying(null);
     }
@@ -54,10 +56,10 @@ function TemplatesPage() {
   return (
     <div className="container mx-auto max-w-5xl space-y-4 p-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Galerie de templates</h1>
+        <h1 className="text-2xl font-bold">{t("st_gallery")}</h1>
         <Button variant="ghost" size="sm" asChild>
           <Link to="/storefronts/$id/edit" params={{ id }}>
-            <ArrowLeft className="h-4 w-4" /> Retour
+            <ArrowLeft className="h-4 w-4" /> {t("back")}
           </Link>
         </Button>
       </div>
@@ -68,7 +70,7 @@ function TemplatesPage() {
           className="cursor-pointer"
           onClick={() => setFilter("all")}
         >
-          Tous
+          {t("all")}
         </Badge>
         {cats.map((c) => (
           <Badge
@@ -85,39 +87,39 @@ function TemplatesPage() {
       {loading && <Loader2 className="h-6 w-6 animate-spin" />}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((t) => (
-          <Card key={t.slug} className="overflow-hidden">
-            {t.preview_image_url ? (
-              <img src={t.preview_image_url} alt={t.name} className="h-40 w-full object-cover" />
+        {filtered.map((tpl) => (
+          <Card key={tpl.slug} className="overflow-hidden">
+            {tpl.preview_image_url ? (
+              <img src={tpl.preview_image_url} alt={tpl.name} className="h-40 w-full object-cover" />
             ) : (
               <div className="h-40 w-full bg-gradient-to-br from-primary/20 to-primary/5" />
             )}
             <CardContent className="space-y-2 p-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="font-semibold">{t.name}</div>
-                  {t.category && (
+                  <div className="font-semibold">{tpl.name}</div>
+                  {tpl.category && (
                     <Badge variant="secondary" className="mt-1 text-xs">
-                      {t.category}
+                      {tpl.category}
                     </Badge>
                   )}
                 </div>
               </div>
-              {t.description && (
-                <p className="text-sm text-muted-foreground line-clamp-2">{t.description}</p>
+              {tpl.description && (
+                <p className="text-sm text-muted-foreground line-clamp-2">{tpl.description}</p>
               )}
               <Button
                 size="sm"
                 className="w-full"
-                disabled={applying === t.slug}
-                onClick={() => onApply(t.slug)}
+                disabled={applying === tpl.slug}
+                onClick={() => onApply(tpl.slug)}
               >
-                {applying === t.slug ? (
+                {applying === tpl.slug ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <Check className="h-4 w-4" />
                 )}
-                Appliquer
+                {t("apply")}
               </Button>
             </CardContent>
           </Card>
@@ -127,7 +129,7 @@ function TemplatesPage() {
       {!loading && filtered.length === 0 && (
         <Card>
           <CardContent className="p-8 text-center text-muted-foreground">
-            Aucun template disponible pour cette catégorie.
+            {t("st_none")}
           </CardContent>
         </Card>
       )}

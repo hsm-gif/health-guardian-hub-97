@@ -24,6 +24,9 @@ import {
   listExperiments, createExperiment, setExperimentStatus,
   deleteExperiment, getExperimentResults, declareWinner,
 } from "@/lib/storefront-experiments.functions";
+import { useI18n } from "@/lib/i18n";
+import { statusLabel } from "@/lib/status-labels";
+import { formatDate } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/storefronts_/$id/experiments")({
   component: ExperimentsPage,
@@ -42,13 +45,14 @@ type Experiment = {
 };
 
 const BLOCK_TYPES = [
-  { value: "hero_title", label: "Titre du hero", field: "title" },
-  { value: "cta_color", label: "Couleur du CTA", field: "ctaColor" },
-  { value: "hero_image", label: "Image du hero", field: "heroImage" },
-  { value: "price_promo", label: "Prix promo", field: "promoPrice" },
+  { value: "hero_title", label: "exp_block_hero_title", field: "title" },
+  { value: "cta_color", label: "exp_block_cta_color", field: "ctaColor" },
+  { value: "hero_image", label: "exp_block_hero_image", field: "heroImage" },
+  { value: "price_promo", label: "exp_block_price_promo", field: "promoPrice" },
 ];
 
 function ExperimentsPage() {
+  const { t, lang } = useI18n();
   const { id } = useParams({ from: "/_authenticated/storefronts_/$id/experiments" });
   const list = useServerFn(listExperiments);
   const create = useServerFn(createExperiment);
@@ -83,7 +87,7 @@ function ExperimentsPage() {
   useEffect(refresh, []);
 
   const onCreate = async () => {
-    if (!form.name || !form.valueB) return toast.error("Nom et variante B requis");
+    if (!form.name || !form.valueB) return toast.error(t("exp_required"));
     const block = BLOCK_TYPES.find((b) => b.value === form.blockType)!;
     try {
       await create({
@@ -107,12 +111,12 @@ function ExperimentsPage() {
           ],
         },
       });
-      toast.success("Expérience créée");
+      toast.success(t("exp_created"));
       setCreateOpen(false);
       setForm({ name: "", hypothesis: "", blockType: "hero_title", valueA: "", valueB: "", weightA: 50 });
       refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erreur");
+      toast.error(e instanceof Error ? e.message : t("error"));
     }
   };
 
@@ -122,7 +126,7 @@ function ExperimentsPage() {
   };
 
   const onDelete = async (expId: string) => {
-    if (!confirm("Supprimer cette expérience ?")) return;
+    if (!confirm(t("exp_confirm_delete"))) return;
     await del({ data: { experimentId: expId } });
     refresh();
   };
@@ -137,7 +141,7 @@ function ExperimentsPage() {
   const onDeclareWinner = async (variantId: string) => {
     if (!resultsOf) return;
     await declare({ data: { experimentId: resultsOf, variantId } });
-    toast.success("Gagnant désigné, expérience terminée");
+    toast.success(t("exp_winner_set"));
     setResultsOf(null);
     refresh();
   };
@@ -145,52 +149,52 @@ function ExperimentsPage() {
   return (
     <div className="container mx-auto max-w-5xl space-y-4 p-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Expériences A/B</h1>
+        <h1 className="text-2xl font-bold">{t("exp_title")}</h1>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" asChild>
             <Link to="/storefronts/$id/edit" params={{ id }}>
-              <ArrowLeft className="h-4 w-4" /> Retour
+              <ArrowLeft className="h-4 w-4" /> {t("back")}
             </Link>
           </Button>
           <Dialog open={createOpen} onOpenChange={setCreateOpen}>
             <DialogTrigger asChild>
-              <Button size="sm"><Plus className="h-4 w-4" /> Nouvelle</Button>
+              <Button size="sm"><Plus className="h-4 w-4" /> {t("exp_new_short")}</Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Nouvelle expérience A/B</DialogTitle>
+                <DialogTitle>{t("exp_new")}</DialogTitle>
               </DialogHeader>
               <div className="space-y-3">
                 <div>
-                  <Label>Nom</Label>
+                  <Label>{t("common_name")}</Label>
                   <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
                 </div>
                 <div>
-                  <Label>Hypothèse</Label>
+                  <Label>{t("exp_hypothesis")}</Label>
                   <Textarea
                     rows={2}
-                    placeholder="Un titre plus émotionnel augmentera la conversion de 15%"
+                    placeholder={t("exp_hypothesis_placeholder")}
                     value={form.hypothesis}
                     onChange={(e) => setForm({ ...form, hypothesis: e.target.value })}
                   />
                 </div>
                 <div>
-                  <Label>Élément à tester</Label>
+                  <Label>{t("exp_element")}</Label>
                   <Select value={form.blockType} onValueChange={(v) => setForm({ ...form, blockType: v })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {BLOCK_TYPES.map((b) => (
-                        <SelectItem key={b.value} value={b.value}>{b.label}</SelectItem>
+                        <SelectItem key={b.value} value={b.value}>{t(b.label)}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
-                  <Label>Variante A (contrôle — laissez vide pour valeur actuelle)</Label>
+                  <Label>{t("exp_variant_a")}</Label>
                   <Input value={form.valueA} onChange={(e) => setForm({ ...form, valueA: e.target.value })} />
                 </div>
                 <div>
-                  <Label>Variante B (alternative)</Label>
+                  <Label>{t("exp_variant_b")}</Label>
                   <Input value={form.valueB} onChange={(e) => setForm({ ...form, valueB: e.target.value })} />
                 </div>
                 <div>
@@ -203,7 +207,7 @@ function ExperimentsPage() {
                 </div>
               </div>
               <DialogFooter>
-                <Button onClick={onCreate}>Créer</Button>
+                <Button onClick={onCreate}>{t("rfq_create")}</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -217,11 +221,11 @@ function ExperimentsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Nom</TableHead>
-                <TableHead>Statut</TableHead>
-                <TableHead>Variantes</TableHead>
-                <TableHead>Démarrée</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{t("common_name")}</TableHead>
+                <TableHead>{t("dash_status")}</TableHead>
+                <TableHead>{t("exp_variants")}</TableHead>
+                <TableHead>{t("exp_started")}</TableHead>
+                <TableHead className="text-end">{t("common_actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -234,15 +238,15 @@ function ExperimentsPage() {
                     )}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={e.status === "running" ? "default" : "secondary"}>{e.status}</Badge>
+                    <Badge variant={e.status === "running" ? "default" : "secondary"}>{statusLabel(t, e.status)}</Badge>
                   </TableCell>
                   <TableCell className="text-xs">
                     {e.variants.map((v) => v.key + (v.is_control ? "*" : "")).join(" / ")}
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
-                    {e.started_at ? new Date(e.started_at).toLocaleDateString() : "—"}
+                    {e.started_at ? formatDate(e.started_at, lang) : "—"}
                   </TableCell>
-                  <TableCell className="text-right space-x-1">
+                  <TableCell className="text-end space-x-1">
                     {e.status === "draft" && (
                       <Button size="sm" variant="outline" onClick={() => changeStatus(e.id, "running")}>
                         <Play className="h-3 w-3" />
@@ -275,7 +279,7 @@ function ExperimentsPage() {
               {!loading && items.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
-                    Aucune expérience. Créez votre première.
+                    {t("exp_none")}
                   </TableCell>
                 </TableRow>
               )}
@@ -287,7 +291,7 @@ function ExperimentsPage() {
       <Dialog open={!!resultsOf} onOpenChange={(o) => !o && setResultsOf(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Résultats de l'expérience</DialogTitle>
+            <DialogTitle>{t("exp_results")}</DialogTitle>
           </DialogHeader>
           {!results ? (
             <Loader2 className="h-6 w-6 animate-spin" />
@@ -295,11 +299,11 @@ function ExperimentsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Variante</TableHead>
-                  <TableHead>Visiteurs</TableHead>
-                  <TableHead>Conv.</TableHead>
-                  <TableHead>Taux</TableHead>
-                  <TableHead>Uplift</TableHead>
+                  <TableHead>{t("exp_variant")}</TableHead>
+                  <TableHead>{t("exp_visitors")}</TableHead>
+                  <TableHead>{t("exp_conv")}</TableHead>
+                  <TableHead>{t("exp_rate")}</TableHead>
+                  <TableHead>{t("exp_uplift")}</TableHead>
                   <TableHead>p-value</TableHead>
                   <TableHead></TableHead>
                 </TableRow>
@@ -323,7 +327,7 @@ function ExperimentsPage() {
                     </TableCell>
                     <TableCell>
                       <Button size="sm" variant="outline" onClick={() => onDeclareWinner(r.id)}>
-                        <Trophy className="h-3 w-3" /> Gagnant
+                        <Trophy className="h-3 w-3" /> {t("exp_winner")}
                       </Button>
                     </TableCell>
                   </TableRow>

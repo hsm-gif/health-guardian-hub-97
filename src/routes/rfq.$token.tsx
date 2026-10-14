@@ -9,12 +9,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Send } from "lucide-react";
 import { SmartCombobox } from "@/components/common/SmartCombobox";
 import { CURRENCY_OPTIONS } from "@/hooks/use-distinct-values";
+import { useI18n } from "@/lib/i18n";
+import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/rfq/$token")({
   component: SupplierRFQPortal,
 });
 
 function SupplierRFQPortal() {
+  const { t, lang } = useI18n();
   const { token } = Route.useParams();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any | null>(null);
@@ -25,7 +28,7 @@ function SupplierRFQPortal() {
   useEffect(() => {
     (async () => {
       const res = await fetch(`/api/public/rfq/${token}`);
-      if (!res.ok) { toast.error("Lien invalide ou expiré"); setLoading(false); return; }
+      if (!res.ok) { toast.error(t("rfqp_invalid")); setLoading(false); return; }
       const json = await res.json();
       setData(json);
       setMeta((m) => ({ ...m, currency: json.rfq.currency }));
@@ -46,27 +49,27 @@ function SupplierRFQPortal() {
       line_total: (prices[i.id]?.unit_price ?? 0) * Number(i.quantity),
       lead_time_days: prices[i.id]?.lead_time_days ?? null,
     })).filter((i: any) => i.unit_price > 0);
-    if (!items.length) { toast.error("Saisissez au moins un prix"); return; }
+    if (!items.length) { toast.error(t("rfqp_price_required")); return; }
     const res = await fetch(`/api/public/rfq/${token}`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ total, currency: meta.currency, valid_until: meta.valid_until || null, delivery_days: meta.delivery_days, notes: meta.notes || null, items }),
     });
     if (!res.ok) { toast.error(await res.text()); return; }
     setSubmitted(true);
-    toast.success("Devis envoyé");
+    toast.success(t("rfqp_sent"));
   };
 
   if (loading) return <div className="flex h-screen items-center justify-center"><Loader2 className="h-6 w-6 animate-spin"/></div>;
-  if (!data) return <div className="p-8 text-center">Lien invalide ou RFQ clôturée.</div>;
-  if (submitted) return <div className="max-w-lg mx-auto mt-20 text-center"><h1 className="text-2xl font-bold">Merci !</h1><p className="text-muted-foreground">Votre devis a bien été transmis.</p></div>;
+  if (!data) return <div className="p-8 text-center">{t("rfqp_closed")}</div>;
+  if (submitted) return <div className="max-w-lg mx-auto mt-20 text-center"><h1 className="text-2xl font-bold">{t("rfqp_thanks")}</h1><p className="text-muted-foreground">{t("rfqp_transmitted")}</p></div>;
 
   return (
     <div className="max-w-3xl mx-auto p-6 space-y-4">
       <Card>
         <CardHeader>
           <CardTitle>{data.rfq.title}</CardTitle>
-          <p className="text-sm text-muted-foreground">{data.rfq.rfq_number} · Pour {data.supplier?.name}</p>
-          {data.rfq.deadline && <p className="text-sm">Date limite: <strong>{new Date(data.rfq.deadline).toLocaleString()}</strong></p>}
+          <p className="text-sm text-muted-foreground">{data.rfq.rfq_number} · {t("rfqp_for")} {data.supplier?.name}</p>
+          {data.rfq.deadline && <p className="text-sm">{t("rfqp_deadline")} <strong>{formatDateTime(data.rfq.deadline, lang)}</strong></p>}
         </CardHeader>
         <CardContent className="space-y-3">
           {data.rfq.notes && <p className="text-sm whitespace-pre-wrap">{data.rfq.notes}</p>}
@@ -79,11 +82,11 @@ function SupplierRFQPortal() {
                 </div>
                 <div className="col-span-2 text-sm">{it.quantity} {it.unit}</div>
                 <div className="col-span-3">
-                  <Label className="text-xs">Prix unitaire</Label>
+                  <Label className="text-xs">{t("unit_price")}</Label>
                   <Input type="number" min={0} step="0.01" value={prices[it.id]?.unit_price ?? ""} onChange={(e) => setPrices({ ...prices, [it.id]: { unit_price: Number(e.target.value), lead_time_days: prices[it.id]?.lead_time_days ?? 0 } })}/>
                 </div>
                 <div className="col-span-2">
-                  <Label className="text-xs">Délai (j)</Label>
+                  <Label className="text-xs">{t("rfqp_lead_days")}</Label>
                   <Input type="number" min={0} value={prices[it.id]?.lead_time_days ?? ""} onChange={(e) => setPrices({ ...prices, [it.id]: { unit_price: prices[it.id]?.unit_price ?? 0, lead_time_days: Number(e.target.value) } })}/>
                 </div>
               </div>
@@ -91,7 +94,7 @@ function SupplierRFQPortal() {
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <Label>Devise</Label>
+              <Label>{t("currency")}</Label>
               <SmartCombobox
                 value={meta.currency}
                 onChange={(v) => setMeta({ ...meta, currency: v })}
@@ -99,13 +102,13 @@ function SupplierRFQPortal() {
                 allowFreeText={false}
               />
             </div>
-            <div><Label>Valide jusqu'au</Label><Input type="date" value={meta.valid_until} onChange={(e) => setMeta({ ...meta, valid_until: e.target.value })}/></div>
-            <div><Label>Délai global (j)</Label><Input type="number" min={0} value={meta.delivery_days} onChange={(e) => setMeta({ ...meta, delivery_days: Number(e.target.value) })}/></div>
+            <div><Label>{t("cps_valid_until")}</Label><Input type="date" value={meta.valid_until} onChange={(e) => setMeta({ ...meta, valid_until: e.target.value })}/></div>
+            <div><Label>{t("rfqp_global_lead")}</Label><Input type="number" min={0} value={meta.delivery_days} onChange={(e) => setMeta({ ...meta, delivery_days: Number(e.target.value) })}/></div>
           </div>
-          <div><Label>Notes</Label><Textarea value={meta.notes} onChange={(e) => setMeta({ ...meta, notes: e.target.value })}/></div>
+          <div><Label>{t("notes")}</Label><Textarea value={meta.notes} onChange={(e) => setMeta({ ...meta, notes: e.target.value })}/></div>
           <div className="flex items-center justify-between pt-2">
-            <div className="text-lg font-bold">Total: {total.toFixed(2)} {meta.currency}</div>
-            <Button onClick={submit}><Send className="h-4 w-4 mr-1"/>Envoyer le devis</Button>
+            <div className="text-lg font-bold">{t("rfqp_total")} {total.toFixed(2)} {meta.currency}</div>
+            <Button onClick={submit}><Send className="h-4 w-4 me-1"/>{t("rfqp_send")}</Button>
           </div>
         </CardContent>
       </Card>

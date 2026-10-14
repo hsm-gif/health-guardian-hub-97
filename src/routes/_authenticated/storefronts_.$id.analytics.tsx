@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, ArrowLeft } from "lucide-react";
 import { getStorefrontAnalytics } from "@/lib/storefront-analytics.functions";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/storefronts_/$id/analytics")({
   component: AnalyticsPage,
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/_authenticated/storefronts_/$id/analytics
 type Data = Awaited<ReturnType<typeof getStorefrontAnalytics>>;
 
 function AnalyticsPage() {
+  const { t } = useI18n();
   const { id } = Route.useParams();
   const fetchFn = useServerFn(getStorefrontAnalytics);
   const [data, setData] = useState<Data | null>(null);
@@ -45,10 +47,10 @@ function AnalyticsPage() {
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="sm" asChild>
             <Link to="/storefronts">
-              <ArrowLeft className="h-4 w-4" /> Retour
+              <ArrowLeft className="h-4 w-4" /> {t("back")}
             </Link>
           </Button>
-          <h1 className="text-2xl font-bold">Analytics</h1>
+          <h1 className="text-2xl font-bold">{t("sa_title")}</h1>
         </div>
         <div className="flex gap-2">
           {[7, 30, 90].map((d) => (
@@ -65,50 +67,50 @@ function AnalyticsPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
-        <Kpi label="Visiteurs uniques" value={fmt(kpi.visitors)} />
-        <Kpi label="Taux conversion" value={pct(kpi.conversion_rate)} />
-        <Kpi label="Commandes" value={fmt(kpi.purchases)} />
-        <Kpi label="Revenu" value={fmtMoney(kpi.revenue_cents)} />
+        <Kpi label={t("sa_unique_visitors")} value={fmt(kpi.visitors)} />
+        <Kpi label={t("sa_conversion")} value={pct(kpi.conversion_rate)} />
+        <Kpi label={t("sm_orders_n")} value={fmt(kpi.purchases)} />
+        <Kpi label={t("sa_revenue")} value={fmtMoney(kpi.revenue_cents)} />
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Funnel</CardTitle>
+          <CardTitle>{t("sa_funnel")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          <FunnelRow label="Vues" value={kpi.views} total={kpi.views} />
-          <FunnelRow label="Vues produit" value={kpi.product_views} total={kpi.views} />
-          <FunnelRow label="Ajouts panier" value={kpi.add_to_carts} total={kpi.views} />
-          <FunnelRow label="Checkout commencé" value={kpi.checkouts} total={kpi.views} />
-          <FunnelRow label="Achats" value={kpi.purchases} total={kpi.views} />
+          <FunnelRow label={t("sa_views")} value={kpi.views} total={kpi.views} />
+          <FunnelRow label={t("sa_product_views")} value={kpi.product_views} total={kpi.views} />
+          <FunnelRow label={t("sa_add_to_cart")} value={kpi.add_to_carts} total={kpi.views} />
+          <FunnelRow label={t("sa_checkout")} value={kpi.checkouts} total={kpi.views} />
+          <FunnelRow label={t("sa_purchases")} value={kpi.purchases} total={kpi.views} />
         </CardContent>
       </Card>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Évolution quotidienne</CardTitle>
+            <CardTitle>{t("sa_daily")}</CardTitle>
           </CardHeader>
           <CardContent>
             {series.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Aucune donnée sur la période.</p>
+              <p className="text-sm text-muted-foreground">{t("sa_no_data")}</p>
             ) : (
               <table className="w-full text-sm">
-                <thead className="text-left text-muted-foreground">
+                <thead className="text-start text-muted-foreground">
                   <tr>
-                    <th className="pb-2">Jour</th>
-                    <th className="pb-2 text-right">Visiteurs</th>
-                    <th className="pb-2 text-right">Achats</th>
-                    <th className="pb-2 text-right">Revenu</th>
+                    <th className="pb-2">{t("sa_day")}</th>
+                    <th className="pb-2 text-end">{t("exp_visitors")}</th>
+                    <th className="pb-2 text-end">{t("sa_purchases")}</th>
+                    <th className="pb-2 text-end">{t("sa_revenue")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {series.slice(-14).map((row) => (
                     <tr key={row.day} className="border-t">
                       <td className="py-1.5">{row.day}</td>
-                      <td className="py-1.5 text-right">{fmt(row.visitors)}</td>
-                      <td className="py-1.5 text-right">{fmt(row.purchases)}</td>
-                      <td className="py-1.5 text-right">{fmtMoney(row.revenue_cents)}</td>
+                      <td className="py-1.5 text-end">{fmt(row.visitors)}</td>
+                      <td className="py-1.5 text-end">{fmt(row.purchases)}</td>
+                      <td className="py-1.5 text-end">{fmtMoney(row.revenue_cents)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -119,11 +121,11 @@ function AnalyticsPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Sources de trafic</CardTitle>
+            <CardTitle>{t("sa_sources")}</CardTitle>
           </CardHeader>
           <CardContent>
             {sources.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Aucune source identifiée.</p>
+              <p className="text-sm text-muted-foreground">{t("sa_no_source")}</p>
             ) : (
               <ul className="space-y-2">
                 {sources.map((s) => (

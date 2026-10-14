@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { statusLabel } from "@/lib/status-labels";
 
 export const Route = createFileRoute("/_authenticated/suppliers/orders")({
   component: PurchaseOrdersList,
@@ -114,7 +115,7 @@ function PurchaseOrdersList() {
                             : "secondary"
                       }
                     >
-                      {t(o.status) || o.status}
+                      {statusLabel(t, o.status)}
                     </Badge>
                     <span className="font-semibold">
                       {Number(o.total).toFixed(2)} {o.currency}
@@ -128,7 +129,7 @@ function PurchaseOrdersList() {
                         <TableHead>{t("product")}</TableHead>
                         <TableHead>{t("quantity")}</TableHead>
                         <TableHead>{t("unit_price")}</TableHead>
-                        <TableHead className="text-right">Total</TableHead>
+                        <TableHead className="text-end">{t("total")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -137,7 +138,7 @@ function PurchaseOrdersList() {
                           <TableCell>{i.product_name}</TableCell>
                           <TableCell>{i.quantity}</TableCell>
                           <TableCell>{Number(i.unit_price).toFixed(2)}</TableCell>
-                          <TableCell className="text-right">
+                          <TableCell className="text-end">
                             {Number(i.line_total).toFixed(2)}
                           </TableCell>
                         </TableRow>

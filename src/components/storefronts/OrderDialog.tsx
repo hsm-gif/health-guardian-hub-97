@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { createStorefrontOrder } from "@/lib/storefronts.functions";
 import { createPaymentIntent } from "@/lib/payments.functions";
+import { useI18n } from "@/lib/i18n";
 
 type Props = {
   open: boolean;
@@ -35,6 +36,7 @@ type Props = {
 };
 
 export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Props) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const create = useServerFn(createStorefrontOrder);
   const [submitting, setSubmitting] = useState(false);
@@ -65,13 +67,13 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
     const { error } = await supabase.storage.from("storefront-proofs").upload(path, f);
     if (error) return toast.error(error.message);
     upd("payment_proof_path", path);
-    toast.success("Preuve uploadée");
+    toast.success(t("od_proof_uploaded"));
   };
 
   const submit = async () => {
-    if (!user) return toast.error("Connectez-vous d'abord");
+    if (!user) return toast.error(t("od_login_first"));
     if (form.payment_method === "bank_transfer" && !form.payment_proof_path)
-      return toast.error("Ajoutez la preuve de virement");
+      return toast.error(t("od_add_proof"));
     setSubmitting(true);
     try {
       await create({
@@ -106,7 +108,7 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
         }
         toast.info(intent.message);
       } else {
-        toast.success(isService ? "Réservation envoyée" : "Commande envoyée");
+        toast.success(isService ? t("od_booking_sent") : t("od_order_sent"));
       }
       onOpenChange(false);
     } catch (e) {
@@ -123,7 +125,7 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {isService ? "Réserver : " : "Commander : "}
+            {isService ? t("od_book_prefix") : t("od_order_prefix")}
             {storefront.title}
           </DialogTitle>
         </DialogHeader>
@@ -131,16 +133,16 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <Label>Nom complet</Label>
+              <Label>{t("full_name")}</Label>
               <Input value={form.buyer_name} onChange={(e) => upd("buyer_name", e.target.value)} />
             </div>
             <div>
-              <Label>Téléphone</Label>
+              <Label>{t("phone")}</Label>
               <Input value={form.buyer_phone} onChange={(e) => upd("buyer_phone", e.target.value)} />
             </div>
           </div>
           <div>
-            <Label>Email (optionnel)</Label>
+            <Label>{t("od_email_optional")}</Label>
             <Input
               type="email"
               value={form.buyer_email}
@@ -152,7 +154,7 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
             <>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <Label>Quantité</Label>
+                  <Label>{t("quantity")}</Label>
                   <Input
                     type="number"
                     min={1}
@@ -162,14 +164,14 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
                   />
                 </div>
                 <div>
-                  <Label>Total</Label>
+                  <Label>{t("total")}</Label>
                   <div className="rounded-md border bg-muted px-3 py-2 text-sm font-semibold">
                     {total.toLocaleString()} {storefront.currency}
                   </div>
                 </div>
               </div>
               <div>
-                <Label>Adresse de livraison</Label>
+                <Label>{t("od_delivery_address")}</Label>
                 <Textarea
                   rows={2}
                   value={form.delivery_address}
@@ -182,7 +184,7 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
           {isService && (
             <>
               <div>
-                <Label>Date et heure souhaitées</Label>
+                <Label>{t("od_datetime")}</Label>
                 <Input
                   type="datetime-local"
                   value={form.scheduled_at}
@@ -190,7 +192,7 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
                 />
               </div>
               <div>
-                <Label>Lieu (si applicable)</Label>
+                <Label>{t("od_place")}</Label>
                 <Input
                   value={form.service_location}
                   onChange={(e) => upd("service_location", e.target.value)}
@@ -201,12 +203,12 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
           )}
 
           <div>
-            <Label>Notes (optionnel)</Label>
+            <Label>{t("od_notes_optional")}</Label>
             <Textarea rows={2} value={form.notes} onChange={(e) => upd("notes", e.target.value)} />
           </div>
 
           <div>
-            <Label>Mode de paiement</Label>
+            <Label>{t("payment_method")}</Label>
             <Select
               value={form.payment_method}
               onValueChange={(v) => upd("payment_method", v as typeof form.payment_method)}
@@ -216,22 +218,22 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
               </SelectTrigger>
               <SelectContent>
                 {storefront.payment_methods.includes("on_site") && (
-                  <SelectItem value="on_site">Paiement sur place</SelectItem>
+                  <SelectItem value="on_site">{t("od_pay_on_site")}</SelectItem>
                 )}
                 {storefront.payment_methods.includes("bank_transfer") && (
-                  <SelectItem value="bank_transfer">Virement bancaire</SelectItem>
+                  <SelectItem value="bank_transfer">{t("od_pay_transfer")}</SelectItem>
                 )}
                 {storefront.payment_methods.includes("stripe") && (
-                  <SelectItem value="stripe">Carte (Stripe)</SelectItem>
+                  <SelectItem value="stripe">{t("od_pay_stripe")}</SelectItem>
                 )}
                 {storefront.payment_methods.includes("chargily") && (
-                  <SelectItem value="chargily">Edahabia / CIB (Chargily)</SelectItem>
+                  <SelectItem value="chargily">{t("od_pay_chargily")}</SelectItem>
                 )}
                 {storefront.payment_methods.includes("satim_cib") && (
-                  <SelectItem value="satim_cib">Carte CIB (SATIM)</SelectItem>
+                  <SelectItem value="satim_cib">{t("pm_satim_cib")}</SelectItem>
                 )}
                 {storefront.payment_methods.includes("edahabia") && (
-                  <SelectItem value="edahabia">Edahabia (Algérie Poste)</SelectItem>
+                  <SelectItem value="edahabia">{t("od_pay_edahabia")}</SelectItem>
                 )}
               </SelectContent>
             </Select>
@@ -240,13 +242,13 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
 
           {form.payment_method === "bank_transfer" && (
             <div className="space-y-2 rounded border bg-muted/50 p-3 text-sm">
-              <div className="font-medium">Coordonnées bancaires</div>
+              <div className="font-medium">{t("od_bank_details")}</div>
               {bankDetails?.bank && <div>Banque : {bankDetails.bank}</div>}
               {bankDetails?.account_name && <div>Titulaire : {bankDetails.account_name}</div>}
               {bankDetails?.iban && <div className="font-mono">IBAN : {bankDetails.iban}</div>}
               {bankDetails?.notes && <div className="text-muted-foreground">{bankDetails.notes}</div>}
               <div>
-                <Label className="text-xs">Preuve de virement</Label>
+                <Label className="text-xs">{t("od_transfer_proof")}</Label>
                 <div className="flex items-center gap-2">
                   <Input type="file" accept="image/*,application/pdf" onChange={onProof} />
                   {form.payment_proof_path && <Upload className="h-4 w-4 text-success" />}
@@ -257,18 +259,18 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
 
           {form.payment_method === "stripe" && (
             <p className="rounded border bg-muted/50 p-3 text-xs text-muted-foreground">
-              Paiement Stripe à activer par le créateur. Pour l'instant la commande est créée en attente.
+              {t("od_stripe_pending")}
             </p>
           )}
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
+            {t("cancel")}
           </Button>
           <Button onClick={submit} disabled={submitting || !form.buyer_name || !form.buyer_phone}>
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-            {isService ? "Confirmer la réservation" : "Valider la commande"}
+            {isService ? t("od_confirm_booking") : t("od_confirm_order")}
           </Button>
         </DialogFooter>
       </DialogContent>

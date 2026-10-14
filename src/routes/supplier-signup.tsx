@@ -80,16 +80,16 @@ function SupplierSignupPage() {
       <main className="container mx-auto px-4 py-12">
         <Card className="mx-auto max-w-2xl p-6">
           <h1 className="mb-2 text-2xl font-bold">
-            Inscription fournisseur pharmaceutique
+            {t("ss_title")}
           </h1>
           <p className="mb-6 text-sm text-muted-foreground">
-            Créez votre compte fournisseur pour publier vos produits
+            {t("ss_subtitle")}
             pharmaceutiques et recevoir des commandes directement depuis la
             plateforme.
           </p>
           <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <Label htmlFor="companyName">Nom de la société *</Label>
+              <Label htmlFor="companyName">{t("ss_company")}</Label>
               <Input
                 id="companyName"
                 required
@@ -138,16 +138,16 @@ function SupplierSignupPage() {
               />
             </div>
             <div>
-              <Label htmlFor="category">Catégorie</Label>
+              <Label htmlFor="category">{t("category")}</Label>
               <Input
                 id="category"
-                placeholder="Médicaments, Matériel médical…"
+                placeholder={t("ss_category_placeholder")}
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
               />
             </div>
             <div>
-              <Label htmlFor="city">Ville</Label>
+              <Label htmlFor="city">{t("city")}</Label>
               <Input
                 id="city"
                 value={city}
@@ -155,7 +155,7 @@ function SupplierSignupPage() {
               />
             </div>
             <div>
-              <Label htmlFor="country">Pays</Label>
+              <Label htmlFor="country">{t("cart_country")}</Label>
               <Input
                 id="country"
                 maxLength={2}
@@ -164,7 +164,7 @@ function SupplierSignupPage() {
               />
             </div>
             <div>
-              <Label htmlFor="website">Site web</Label>
+              <Label htmlFor="website">{t("cm_website")}</Label>
               <Input
                 id="website"
                 type="url"
@@ -173,7 +173,7 @@ function SupplierSignupPage() {
               />
             </div>
             <div className="sm:col-span-2">
-              <Label htmlFor="address">Adresse</Label>
+              <Label htmlFor="address">{t("address")}</Label>
               <Textarea
                 id="address"
                 rows={2}
