@@ -8,11 +8,13 @@ import { useCompare } from "@/hooks/use-compare";
 import { compareProducts } from "@/lib/compare.functions";
 
 import { withPublicLayout } from "@/components/layout/PublicLayout";
+import { useI18n } from "@/lib/i18n";
 export const Route = createFileRoute("/compare")({
   component: withPublicLayout(ComparePage),
 });
 
 function ComparePage() {
+  const { t } = useI18n();
   const { ids, remove, clear } = useCompare();
   const fn = useServerFn(compareProducts);
 
@@ -31,10 +33,10 @@ function ComparePage() {
   return (
     <div className="container mx-auto px-4 py-6 space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Comparateur de produits</h1>
+        <h1 className="text-2xl font-bold">{t("cmp_title")}</h1>
         {ids.length > 0 && (
           <Button size="sm" variant="outline" onClick={clear}>
-            Tout vider
+            {t("cmp_clear")}
           </Button>
         )}
       </div>
@@ -43,10 +45,10 @@ function ComparePage() {
         <Card>
           <CardContent className="py-12 text-center text-muted-foreground space-y-3">
             <Package className="h-12 w-12 mx-auto opacity-30" />
-            <p>Aucun produit sélectionné. Ajoutez 2 à 4 produits depuis une boutique.</p>
+            <p>{t("cmp_empty")}</p>
             <Button asChild variant="outline">
               <Link to="/social">
-                <ArrowLeft className="h-4 w-4 mr-1" /> Voir les boutiques
+                <ArrowLeft className="h-4 w-4 me-1" /> {t("cmp_see_shops")}
               </Link>
             </Button>
           </CardContent>
@@ -56,7 +58,7 @@ function ComparePage() {
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr>
-                <th className="text-left p-2 w-32 align-bottom">Caractéristique</th>
+                <th className="text-start p-2 w-32 align-bottom">{t("cmp_feature")}</th>
                 {products.map((p) => (
                   <th key={p.id} className="p-2 min-w-[180px] align-top">
                     <div className="space-y-2">
@@ -67,7 +69,7 @@ function ComparePage() {
                           <Package className="h-10 w-10 text-muted-foreground" />
                         )}
                       </div>
-                      <div className="font-semibold text-left">{p.name}</div>
+                      <div className="font-semibold text-start">{p.name}</div>
                       <Button
                         size="icon"
                         variant="ghost"
@@ -82,7 +84,7 @@ function ComparePage() {
               </tr>
             </thead>
             <tbody className="divide-y">
-              <Row label="Prix">
+              <Row label={t("common_price")}>
                 {products.map((p) => (
                   <td key={p.id} className="p-2">
                     <span
@@ -97,14 +99,14 @@ function ComparePage() {
                   </td>
                 ))}
               </Row>
-              <Row label="Stock">
+              <Row label={t("stock")}>
                 {products.map((p) => (
                   <td key={p.id} className="p-2">
-                    {p.stock > 0 ? `${p.stock} dispo` : "Rupture"}
+                    {p.stock > 0 ? `${p.stock} dispo` : t("sp_out_of_stock")}
                   </td>
                 ))}
               </Row>
-              <Row label="Catégorie">
+              <Row label={t("category")}>
                 {products.map((p) => (
                   <td key={p.id} className="p-2">
                     {p.shop_category ?? p.category ?? "—"}
@@ -118,14 +120,14 @@ function ComparePage() {
                   </td>
                 ))}
               </Row>
-              <Row label="Fournisseur">
+              <Row label={t("supplier")}>
                 {products.map((p) => (
                   <td key={p.id} className="p-2">
                     {(p.supplier as { name?: string } | null)?.name ?? "—"}
                   </td>
                 ))}
               </Row>
-              <Row label="Description">
+              <Row label={t("description")}>
                 {products.map((p) => (
                   <td key={p.id} className="p-2 text-xs">
                     {p.description ?? "—"}

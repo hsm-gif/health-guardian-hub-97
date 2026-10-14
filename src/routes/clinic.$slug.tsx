@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { withPublicLayout } from "@/components/layout/PublicLayout";
+import { useI18n } from "@/lib/i18n";
 export const Route = createFileRoute("/clinic/$slug")({
   component: withPublicLayout(ClinicPublicPage),
 });
@@ -58,10 +59,11 @@ type Service = {
 
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const DAY_LABELS: Record<string, string> = {
-  mon: "Lun", tue: "Mar", wed: "Mer", thu: "Jeu", fri: "Ven", sat: "Sam", sun: "Dim",
+  mon: "common_day_short_mon", tue: "common_day_short_tue", wed: "common_day_short_wed", thu: "common_day_short_thu", fri: "common_day_short_fri", sat: "common_day_short_sat", sun: "common_day_short_sun",
 };
 
 function ClinicPublicPage() {
+  const { t } = useI18n();
   const { slug } = useParams({ from: "/clinic/$slug" });
   const [clinic, setClinic] = useState<Clinic | null>(null);
   const [services, setServices] = useState<Service[]>([]);
@@ -107,9 +109,9 @@ function ClinicPublicPage() {
   if (!clinic) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
-        <h1 className="text-2xl font-semibold">Clinique introuvable</h1>
+        <h1 className="text-2xl font-semibold">{t("disp_not_found")}</h1>
         <Button asChild>
-          <Link to="/">Retour</Link>
+          <Link to="/">{t("back")}</Link>
         </Button>
       </div>
     );
@@ -169,10 +171,10 @@ function ClinicPublicPage() {
           <div className="flex flex-wrap gap-2">
             <Button asChild>
               <Link to="/u/$id" params={{ id: clinic.owner_id }}>
-                <Calendar className="h-4 w-4" /> Prendre rendez-vous
+                <Calendar className="h-4 w-4" /> {t("book_appointment")}
               </Link>
             </Button>
-            <MessageUserButton target="clinic" clinicId={clinic.id} label="Contacter la clinique" variant="outline" />
+            <MessageUserButton target="clinic" clinicId={clinic.id} label={t("cp_contact_clinic")} variant="outline" />
             <ShareProfileButton
               url={typeof window !== "undefined" ? `${window.location.origin}/clinic/${clinic.slug}` : ""}
               title={clinic.name}
@@ -218,7 +220,7 @@ function ClinicPublicPage() {
             {clinic.bio && (
               <Card>
                 <CardContent className="p-6">
-                  <h2 className="mb-2 font-semibold">À propos</h2>
+                  <h2 className="mb-2 font-semibold">{t("landing_nav_about")}</h2>
                   <p className="whitespace-pre-wrap text-sm text-muted-foreground">{clinic.bio}</p>
                 </CardContent>
               </Card>
@@ -228,7 +230,7 @@ function ClinicPublicPage() {
             {clinic.specialties?.length > 0 && (
               <Card>
                 <CardContent className="p-6">
-                  <h2 className="mb-3 font-semibold">Spécialités</h2>
+                  <h2 className="mb-3 font-semibold">{t("cm_tab_specialties")}</h2>
                   <div className="flex flex-wrap gap-2">
                     {clinic.specialties.map((s) => (
                       <Badge key={s} variant="secondary">{s}</Badge>
@@ -242,7 +244,7 @@ function ClinicPublicPage() {
             {clinic.equipment?.length > 0 && (
               <Card>
                 <CardContent className="p-6">
-                  <h2 className="mb-3 font-semibold">Équipements</h2>
+                  <h2 className="mb-3 font-semibold">{t("cm_equipment")}</h2>
                   <div className="flex flex-wrap gap-2">
                     {clinic.equipment.map((e) => (
                       <Badge key={e} variant="outline">{e}</Badge>
@@ -259,7 +261,7 @@ function ClinicPublicPage() {
             {services.length > 0 && (
               <Card>
                 <CardContent className="p-6">
-                  <h2 className="mb-4 font-semibold">Services & Tarifs</h2>
+                  <h2 className="mb-4 font-semibold">{t("cm_services_prices")}</h2>
                   <div className="space-y-3">
                     {services.map((s) => (
                       <div key={s.id} className="flex items-start justify-between gap-4 border-b pb-3 last:border-0 last:pb-0">
@@ -270,12 +272,12 @@ function ClinicPublicPage() {
                           )}
                           {s.duration_minutes && (
                             <p className="mt-1 text-xs text-muted-foreground">
-                              <Clock className="mr-1 inline h-3 w-3" />
+                              <Clock className="me-1 inline h-3 w-3" />
                               {s.duration_minutes} min
                             </p>
                           )}
                         </div>
-                        <div className="flex-shrink-0 text-right">
+                        <div className="flex-shrink-0 text-end">
                           <p className="font-semibold text-primary">
                             {s.price} <span className="text-xs">{s.currency}</span>
                           </p>
@@ -292,7 +294,7 @@ function ClinicPublicPage() {
               <Card>
                 <CardContent className="p-3">
                   <iframe
-                    title="Carte"
+                    title={t("ca_pm_card")}
                     src={mapSrc}
                     className="h-64 w-full rounded-lg border-0"
                     loading="lazy"
@@ -306,7 +308,7 @@ function ClinicPublicPage() {
           <div className="space-y-4">
             <Card>
               <CardContent className="space-y-3 p-6 text-sm">
-                <h3 className="font-semibold">Contact</h3>
+                <h3 className="font-semibold">{t("contact")}</h3>
                 {clinic.address && (
                   <div className="flex items-start gap-2">
                     <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-muted-foreground" />
@@ -348,13 +350,13 @@ function ClinicPublicPage() {
               <Card>
                 <CardContent className="p-6 text-sm">
                   <h3 className="mb-3 flex items-center gap-2 font-semibold">
-                    <Clock className="h-4 w-4" /> Horaires
+                    <Clock className="h-4 w-4" /> {t("cm_tab_hours")}
                   </h3>
                   <div className="space-y-1.5">
                     {DAYS.map((d) => (
                       <div key={d} className="flex justify-between">
-                        <span className="text-muted-foreground">{DAY_LABELS[d]}</span>
-                        <span>{clinic.hours[d] || "Fermé"}</span>
+                        <span className="text-muted-foreground">{t(DAY_LABELS[d])}</span>
+                        <span>{clinic.hours[d] || t("cp_closed")}</span>
                       </div>
                     ))}
                   </div>

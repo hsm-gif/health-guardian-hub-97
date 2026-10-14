@@ -8,12 +8,14 @@ import { Input } from "@/components/ui/input";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { getRoleHome } from "@/lib/navigation";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/mfa-challenge")({
   component: MfaChallengePage,
 });
 
 function MfaChallengePage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const { roles } = useAuth();
   const [loading, setLoading] = useState(true);
@@ -66,7 +68,7 @@ function MfaChallengePage() {
       _target_table: "auth.mfa_factors",
       _target_id: factorId,
     });
-    toast.success("Vérification réussie");
+    toast.success(t("mfa_success"));
     navigate({ to: getRoleHome(roles) });
   };
 
@@ -76,16 +78,16 @@ function MfaChallengePage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <ShieldCheck className="h-6 w-6 text-primary" />
-            Vérification en deux étapes
+            {t("mfa_title")}
           </CardTitle>
           <CardDescription>
-            Saisissez le code à 6 chiffres affiché par votre application d'authentification.
+            {t("mfa_desc")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {loading ? (
             <div className="flex items-center gap-2 text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Préparation…
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("bk_preparing")}
             </div>
           ) : (
             <>
@@ -103,8 +105,8 @@ function MfaChallengePage() {
                 disabled={code.length !== 6 || verifying}
                 className="w-full"
               >
-                {verifying && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                Vérifier
+                {verifying && <Loader2 className="h-4 w-4 me-2 animate-spin" />}
+                {t("mfa_verify")}
               </Button>
               <Button
                 variant="ghost"
@@ -114,7 +116,7 @@ function MfaChallengePage() {
                   navigate({ to: "/login" });
                 }}
               >
-                Se déconnecter
+                {t("logout")}
               </Button>
             </>
           )}

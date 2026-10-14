@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { withPublicLayout } from "@/components/layout/PublicLayout";
+import { fmt, useI18n } from "@/lib/i18n";
+import { formatDate } from "@/lib/format";
 export const Route = createFileRoute("/legal/terms")({
   head: () => ({
     meta: [
@@ -17,41 +19,26 @@ export const Route = createFileRoute("/legal/terms")({
 });
 
 function TermsPage() {
+  const { t, lang } = useI18n();
   return (
     <div className="bg-background">
-
       <div className="container mx-auto max-w-3xl px-4 py-16">
-        <h1 className="text-4xl font-bold tracking-tight">
-          Conditions générales d'utilisation
-        </h1>
+        <h1 className="text-4xl font-bold tracking-tight">{t("terms_title")}</h1>
         <p className="mt-3 text-muted-foreground">
-          Dernière mise à jour : 14 mai 2026
+          {fmt(t("legal_updated"), { date: formatDate("2026-05-14", lang) })}
         </p>
 
-        <h2 className="mt-8 text-2xl font-semibold">1. Objet</h2>
-        <p className="mt-2 text-muted-foreground">
-          Les présentes conditions encadrent l'utilisation de la plateforme
-          MediLink par les patients, médecins, laboratoires et personnel
-          administratif.
-        </p>
+        <h2 className="mt-8 text-2xl font-semibold">{t("terms_s1_title")}</h2>
+        <p className="mt-2 text-muted-foreground">{t("terms_s1")}</p>
 
-        <h2 className="mt-8 text-2xl font-semibold">2. Compte utilisateur</h2>
-        <p className="mt-2 text-muted-foreground">
-          L'utilisateur est responsable de la confidentialité de ses
-          identifiants. Tout accès non autorisé doit être signalé immédiatement.
-        </p>
+        <h2 className="mt-8 text-2xl font-semibold">{t("terms_s2_title")}</h2>
+        <p className="mt-2 text-muted-foreground">{t("terms_s2")}</p>
 
-        <h2 className="mt-8 text-2xl font-semibold">3. Usage médical</h2>
-        <p className="mt-2 text-muted-foreground">
-          MediLink ne se substitue pas à une consultation médicale. En cas
-          d'urgence, contactez le SAMU au 14.
-        </p>
+        <h2 className="mt-8 text-2xl font-semibold">{t("terms_s3_title")}</h2>
+        <p className="mt-2 text-muted-foreground">{t("terms_s3")}</p>
 
-        <h2 className="mt-8 text-2xl font-semibold">4. Limitation de responsabilité</h2>
-        <p className="mt-2 text-muted-foreground">
-          MediLink met tout en œuvre pour la disponibilité du service mais ne
-          peut garantir un fonctionnement sans interruption.
-        </p>
+        <h2 className="mt-8 text-2xl font-semibold">{t("terms_s4_title")}</h2>
+        <p className="mt-2 text-muted-foreground">{t("terms_s4")}</p>
       </div>
     </div>
   );

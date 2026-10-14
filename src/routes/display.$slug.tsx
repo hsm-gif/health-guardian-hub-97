@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
 import { AdsCarousel } from "@/components/ads/AdsCarousel";
+import { useI18n } from "@/lib/i18n";
+import { localeFor } from "@/lib/format";
 
 export const Route = createFileRoute("/display/$slug")({
   component: WaitingRoomDisplay,
@@ -18,6 +20,7 @@ type Queue = {
 };
 
 function WaitingRoomDisplay() {
+  const { t, lang } = useI18n();
   const { slug } = Route.useParams();
   const [clinic, setClinic] = useState<Clinic | null>(null);
   const [queue, setQueue] = useState<Queue[]>([]);
@@ -76,7 +79,7 @@ function WaitingRoomDisplay() {
   if (!clinic)
     return (
       <div className="flex h-screen items-center justify-center bg-background text-2xl">
-        Clinique introuvable
+        {t("disp_not_found")}
       </div>
     );
 
@@ -93,29 +96,29 @@ function WaitingRoomDisplay() {
             )}
             <h1 className="text-3xl font-bold">{clinic.name}</h1>
           </div>
-          <div className="text-right">
+          <div className="text-end">
             <div className="text-5xl font-bold tabular-nums">
-              {now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+              {now.toLocaleTimeString(localeFor(lang), { hour: "2-digit", minute: "2-digit" })}
             </div>
             <div className="text-sm text-muted-foreground">
-              {now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
+              {now.toLocaleDateString(localeFor(lang), { weekday: "long", day: "numeric", month: "long" })}
             </div>
           </div>
         </div>
 
         <div className="my-auto flex flex-col items-center justify-center rounded-2xl bg-primary/10 p-12">
-          <div className="text-2xl uppercase text-muted-foreground">Numéro en cours</div>
+          <div className="text-2xl uppercase text-muted-foreground">{t("disp_now_serving")}</div>
           <div className="my-4 text-[12rem] font-bold leading-none text-primary tabular-nums">
             {current ? String(current.ticket_number).padStart(3, "0") : "---"}
           </div>
-          <div className="text-3xl">{current ? "Veuillez vous présenter" : "—"}</div>
+          <div className="text-3xl">{current ? t("disp_please_come") : "—"}</div>
         </div>
 
         <div className="mt-6">
-          <div className="mb-2 text-lg font-semibold">Prochains</div>
+          <div className="mb-2 text-lg font-semibold">{t("disp_next")}</div>
           <div className="flex flex-wrap gap-3">
             {upcoming.length === 0 && (
-              <div className="text-muted-foreground">Aucun patient en attente</div>
+              <div className="text-muted-foreground">{t("disp_none")}</div>
             )}
             {upcoming.map((q) => (
               <div
@@ -130,7 +133,7 @@ function WaitingRoomDisplay() {
       </div>
 
       <div className="col-span-1 flex flex-col bg-muted/30 p-6">
-        <div className="mb-3 text-sm uppercase text-muted-foreground">Publicités</div>
+        <div className="mb-3 text-sm uppercase text-muted-foreground">{t("disp_ads")}</div>
         <AdsCarousel slug={slug} clinicId={clinic.id} className="flex-1 min-h-[60vh]" />
       </div>
 

@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Mail, Phone, MapPin } from "lucide-react";
 
 import { withPublicLayout } from "@/components/layout/PublicLayout";
+import { useI18n } from "@/lib/i18n";
+import { CONTACT, EMERGENCY_NUMBER } from "@/lib/contact-info";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
@@ -19,42 +21,25 @@ export const Route = createFileRoute("/contact")({
 });
 
 function ContactPage() {
+  const { t } = useI18n();
   return (
     <div className="bg-background">
-
       <div className="container mx-auto max-w-3xl px-4 py-16">
-        <h1 className="text-4xl font-bold tracking-tight">Nous contacter</h1>
-        <p className="mt-3 text-muted-foreground">
-          Une question, une démo, un partenariat ? Notre équipe vous répond
-          sous 24 heures ouvrées.
-        </p>
+        <h1 className="text-4xl font-bold tracking-tight">{t("contact_title")}</h1>
+        <p className="mt-3 text-muted-foreground">{t("contact_intro")}</p>
 
         <div className="mt-10 grid gap-4 sm:grid-cols-3">
-          <ContactCard
-            icon={Mail}
-            title="Email"
-            value="contact@medilink.dz"
-            href="mailto:contact@medilink.dz"
-          />
-          <ContactCard
-            icon={Phone}
-            title="Téléphone"
-            value="+213 (0) 555 00 00 00"
-            href="tel:+213555000000"
-          />
-          <ContactCard
-            icon={MapPin}
-            title="Adresse"
-            value="Alger, Algérie"
-          />
+          <ContactCard icon={Mail} title={t("common_email")} value={CONTACT.email} href={`mailto:${CONTACT.email}`} />
+          <ContactCard icon={Phone} title={t("phone")} value={CONTACT.phoneDisplay} href={CONTACT.phoneHref} />
+          <ContactCard icon={MapPin} title={t("address")} value={t("contact_address_value")} />
         </div>
 
         <div className="mt-10 rounded-xl border bg-card p-6">
-          <h2 className="text-lg font-semibold">Urgence médicale</h2>
+          <h2 className="text-lg font-semibold">{t("contact_emergency_title")}</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Pour toute urgence vitale, contactez immédiatement le SAMU au{" "}
-            <a href="tel:14" className="font-semibold text-destructive">
-              14
+            {t("contact_emergency")}{" "}
+            <a href={`tel:${EMERGENCY_NUMBER}`} className="font-semibold text-destructive">
+              {EMERGENCY_NUMBER}
             </a>
             .
           </p>
@@ -81,7 +66,9 @@ function ContactCard({
       <div className="mt-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         {title}
       </div>
-      <div className="mt-1 text-sm font-medium">{value}</div>
+      <div className="mt-1 text-sm font-medium">
+        <bdi>{value}</bdi>
+      </div>
     </div>
   );
   return href ? <a href={href}>{inner}</a> : inner;

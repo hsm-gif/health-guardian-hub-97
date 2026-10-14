@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { withPublicLayout } from "@/components/layout/PublicLayout";
+import { fmt, useI18n } from "@/lib/i18n";
+import { formatDate } from "@/lib/format";
 export const Route = createFileRoute("/legal/privacy")({
   head: () => ({
     meta: [
@@ -21,41 +23,27 @@ export const Route = createFileRoute("/legal/privacy")({
 });
 
 function PrivacyPage() {
+  const { t, lang } = useI18n();
   return (
     <div className="bg-background">
-
       <div className="container mx-auto max-w-3xl px-4 py-16 prose prose-slate dark:prose-invert">
-        <h1 className="text-4xl font-bold tracking-tight">
-          Politique de confidentialité
-        </h1>
+        <h1 className="text-4xl font-bold tracking-tight">{t("privacy_title")}</h1>
         <p className="mt-3 text-muted-foreground">
-          Dernière mise à jour : 14 mai 2026
+          {fmt(t("legal_updated"), { date: formatDate("2026-05-14", lang) })}
         </p>
 
-        <h2 className="mt-8 text-2xl font-semibold">1. Données collectées</h2>
-        <p className="mt-2 text-muted-foreground">
-          MediLink collecte uniquement les données nécessaires à la prestation
-          des services médicaux : identité, coordonnées, historique médical,
-          résultats d'analyses et informations de facturation.
-        </p>
+        <h2 className="mt-8 text-2xl font-semibold">{t("privacy_s1_title")}</h2>
+        <p className="mt-2 text-muted-foreground">{t("privacy_s1")}</p>
 
-        <h2 className="mt-8 text-2xl font-semibold">2. Sécurité</h2>
-        <p className="mt-2 text-muted-foreground">
-          Toutes les données sont chiffrées en transit (TLS) et au repos.
-          L'accès est strictement contrôlé par rôle (RBAC) et journalisé.
-        </p>
+        <h2 className="mt-8 text-2xl font-semibold">{t("privacy_s2_title")}</h2>
+        <p className="mt-2 text-muted-foreground">{t("privacy_s2")}</p>
 
-        <h2 className="mt-8 text-2xl font-semibold">3. Partage</h2>
-        <p className="mt-2 text-muted-foreground">
-          Vos données médicales ne sont jamais vendues ni partagées avec des
-          tiers à des fins commerciales. Elles ne sont accessibles qu'aux
-          professionnels de santé que vous avez autorisés.
-        </p>
+        <h2 className="mt-8 text-2xl font-semibold">{t("privacy_s3_title")}</h2>
+        <p className="mt-2 text-muted-foreground">{t("privacy_s3")}</p>
 
-        <h2 className="mt-8 text-2xl font-semibold">4. Vos droits</h2>
+        <h2 className="mt-8 text-2xl font-semibold">{t("privacy_s4_title")}</h2>
         <p className="mt-2 text-muted-foreground">
-          Vous pouvez à tout moment consulter, exporter ou demander la
-          suppression de vos données via votre profil ou par email à{" "}
+          {t("privacy_s4")}{" "}
           <a href="mailto:privacy@medilink.dz" className="text-primary">
             privacy@medilink.dz
           </a>

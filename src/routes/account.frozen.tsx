@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/lib/i18n";
+import { CONTACT } from "@/lib/contact-info";
 
 export const Route = createFileRoute("/account/frozen")({
   component: FrozenPage,
@@ -17,6 +19,7 @@ export const Route = createFileRoute("/account/frozen")({
 
 function FrozenPage() {
   const { user } = useAuth();
+  const { t } = useI18n();
 
   const signOut = async () => {
     await supabase.auth.signOut();
@@ -30,37 +33,34 @@ function FrozenPage() {
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-warning/15 text-warning">
             <Lock className="h-7 w-7" />
           </div>
-          <CardTitle className="text-2xl">Votre période d'essai est terminée</CardTitle>
-          <p className="text-muted-foreground">
-            Votre essai gratuit de 7 jours est arrivé à échéance. Pour
-            réactiver votre compte et continuer à utiliser MediLink, merci de
-            contacter notre service commercial.
-          </p>
+          <CardTitle className="text-2xl">{t("frozen_title")}</CardTitle>
+          <p className="text-muted-foreground">{t("frozen_desc")}</p>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="rounded-lg border bg-muted/30 p-4 space-y-3">
-            <a
-              href="mailto:commercial@medilink.test?subject=Activation%20de%20mon%20compte%20MediLink"
-              className="flex items-center gap-3 hover:text-primary"
-            >
+            <a href={`mailto:${CONTACT.email}`} className="flex items-center gap-3 hover:text-primary">
               <Mail className="h-5 w-5 text-primary" />
               <div>
-                <p className="text-xs text-muted-foreground">Email commercial</p>
-                <p className="font-medium">commercial@medilink.test</p>
+                <p className="text-xs text-muted-foreground">{t("frozen_sales_email")}</p>
+                <p className="font-medium">
+                  <bdi>{CONTACT.email}</bdi>
+                </p>
               </div>
             </a>
-            <a href="tel:+33000000000" className="flex items-center gap-3 hover:text-primary">
+            <a href={CONTACT.phoneHref} className="flex items-center gap-3 hover:text-primary">
               <Phone className="h-5 w-5 text-primary" />
               <div>
-                <p className="text-xs text-muted-foreground">Téléphone</p>
-                <p className="font-medium">+33 0 00 00 00 00</p>
+                <p className="text-xs text-muted-foreground">{t("phone")}</p>
+                <p className="font-medium">
+                  <bdi>{CONTACT.phoneDisplay}</bdi>
+                </p>
               </div>
             </a>
           </div>
 
           {user?.email && (
             <p className="text-xs text-muted-foreground text-center">
-              Référence de votre compte&nbsp;: <span className="font-mono">{user.email}</span>
+              {t("frozen_account_ref")} <span className="font-mono">{user.email}</span>
             </p>
           )}
 
@@ -68,19 +68,16 @@ function FrozenPage() {
             <Button asChild className="flex-1">
               <Link to="/contact">
                 <Mail className="h-4 w-4" />
-                Formulaire de contact
+                {t("frozen_contact_form")}
               </Link>
             </Button>
             <Button variant="outline" className="flex-1" onClick={signOut}>
-              <ArrowLeft className="h-4 w-4" />
-              Se déconnecter
+              <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+              {t("logout")}
             </Button>
           </div>
 
-          <p className="text-xs text-muted-foreground text-center pt-2">
-            Vos données restent conservées en sécurité pendant 30 jours. Aucune
-            information ne sera perdue à la réactivation.
-          </p>
+          <p className="text-xs text-muted-foreground text-center pt-2">{t("frozen_data_kept")}</p>
         </CardContent>
       </Card>
     </div>

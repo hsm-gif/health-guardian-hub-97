@@ -13,6 +13,7 @@ import {
 } from "@livekit/components-react";
 import "@livekit/components-styles";
 import { joinAsGuest } from "@/lib/teleconsultations.functions";
+import { useI18n, fmt } from "@/lib/i18n";
 
 export const Route = createFileRoute("/g/$token")({
   component: GuestJoin,
@@ -27,6 +28,7 @@ type Session = {
 };
 
 function GuestJoin() {
+  const { t } = useI18n();
   const { token } = Route.useParams();
   const join = useServerFn(joinAsGuest);
   const [displayName, setDisplayName] = useState("");
@@ -52,7 +54,7 @@ function GuestJoin() {
       const r = await join({ data: { token, displayName: displayName.trim() || undefined } });
       setSession(r);
     } catch (e) {
-      setError((e as Error).message ?? "Impossible de rejoindre");
+      setError((e as Error).message ?? t("live_join_failed"));
     } finally {
       setLoading(false);
     }
@@ -83,7 +85,7 @@ function GuestJoin() {
       <div className="container max-w-md py-16">
         <Card>
           <CardHeader>
-            <CardTitle>Lien invalide</CardTitle>
+            <CardTitle>{t("tc_join_invalid")}</CardTitle>
             <CardDescription>{error}</CardDescription>
           </CardHeader>
         </Card>
@@ -105,32 +107,31 @@ function GuestJoin() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Video className="h-5 w-5" />
-            Rejoindre la téléconsultation
+            {t("tc_join_title")}
           </CardTitle>
           <CardDescription>
-            {meta.title ?? "Téléconsultation"}
-            {meta.patientName ? ` — patient : ${meta.patientName}` : ""}
+            {meta.title ?? t("tc_single")}
+            {meta.patientName ? ` — ${fmt(t("guest_patient"), { name: meta.patientName })}` : ""}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="display-name">Votre nom (affiché aux participants)</Label>
+            <Label htmlFor="display-name">{t("guest_display_name")}</Label>
             <Input
               id="display-name"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="Ex. Mme Dupont"
+              placeholder={t("tc_guest_name_placeholder")}
               maxLength={120}
             />
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <Button onClick={handleJoin} disabled={loading || !displayName.trim()} className="w-full">
-            {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Rejoindre la salle
+            {loading && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+            {t("guest_join_room")}
           </Button>
           <p className="text-xs text-muted-foreground">
-            Aucun compte requis. Le médecin vous a invité en tant qu'accompagnant.
-            Le lien expire automatiquement.
+            {t("guest_note")}
           </p>
         </CardContent>
       </Card>

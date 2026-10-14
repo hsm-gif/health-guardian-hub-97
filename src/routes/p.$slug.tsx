@@ -7,6 +7,7 @@ import { StorefrontView } from "@/components/storefronts/StorefrontView";
 import { PixelLoader } from "@/components/storefronts/PixelLoader";
 import { ConsentBanner } from "@/components/storefronts/ConsentBanner";
 import { track, getSessionId } from "@/lib/storefront-tracker";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/p/$slug")({
   component: PublicStorefrontPage,
@@ -45,6 +46,7 @@ function pickVariant(experimentId: string, variants: Variant[]): Variant | null 
 }
 
 function PublicStorefrontPage() {
+  const { t } = useI18n();
   const { slug } = Route.useParams();
   const get = useServerFn(getStorefrontBySlug);
 
@@ -78,8 +80,8 @@ function PublicStorefrontPage() {
   if (!data?.storefront) {
     return (
       <div className="container mx-auto py-20 text-center">
-        <h1 className="text-2xl font-bold">Boutique introuvable</h1>
-        <p className="mt-2 text-muted-foreground">Cette landing page n'existe pas ou n'est pas publiée.</p>
+        <h1 className="text-2xl font-bold">{t("sp_not_found")}</h1>
+        <p className="mt-2 text-muted-foreground">{t("sf_not_published")}</p>
       </div>
     );
   }

@@ -26,6 +26,8 @@ import { useMemo } from "react";
 
 import { withPublicLayout } from "@/components/layout/PublicLayout";
 import { sanitizeHtml } from "@/lib/sanitize-html";
+import { useI18n } from "@/lib/i18n";
+import { localeFor } from "@/lib/format";
 const BASE_URL = "https://health-guardian-hub-97.lovable.app";
 
 export const Route = createFileRoute("/blog/$slug")({
@@ -69,27 +71,38 @@ export const Route = createFileRoute("/blog/$slug")({
       ],
     };
   },
-  notFoundComponent: () => (
-    <div className="container mx-auto max-w-2xl px-4 py-20 text-center">
-      <h1 className="text-3xl font-bold">Article introuvable</h1>
-      <Link to="/blog" className="mt-6 inline-block text-primary underline">
-        Retour au blog
-      </Link>
-    </div>
-  ),
-  errorComponent: ({ error }) => (
-    <div className="container mx-auto max-w-2xl px-4 py-20 text-center">
-      <h1 className="text-2xl font-bold">Erreur</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
-      <Link to="/blog" className="mt-6 inline-block text-primary underline">
-        Retour au blog
-      </Link>
-    </div>
-  ),
+  notFoundComponent: BlogNotFound,
+  errorComponent: BlogError,
   component: withPublicLayout(BlogPostPage),
 });
 
+function BlogNotFound() {
+  const { t } = useI18n();
+  return (
+    <div className="container mx-auto max-w-2xl px-4 py-20 text-center">
+      <h1 className="text-3xl font-bold">{t("help_not_found")}</h1>
+      <Link to="/blog" className="mt-6 inline-block text-primary underline">
+        {t("blog_back")}
+      </Link>
+    </div>
+  );
+}
+
+function BlogError({ error }: { error: Error }) {
+  const { t } = useI18n();
+  return (
+    <div className="container mx-auto max-w-2xl px-4 py-20 text-center">
+      <h1 className="text-2xl font-bold">{t("error")}</h1>
+      <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
+      <Link to="/blog" className="mt-6 inline-block text-primary underline">
+        {t("blog_back")}
+      </Link>
+    </div>
+  );
+}
+
 function BlogPostPage() {
+  const { t, lang } = useI18n();
   const { post } = Route.useLoaderData();
   const isHtml = post.content_md.trim().startsWith("<");
   const primaryTag = post.tags?.[0];
@@ -132,12 +145,12 @@ function BlogPostPage() {
                   to="/blog"
                   className="mb-4 inline-flex items-center gap-1 text-xs uppercase tracking-wider text-white/80 hover:text-white"
                 >
-                  <ArrowLeft className="h-3 w-3" /> Blog
+                  <ArrowLeft className="h-3 w-3" /> {t("landing_nav_blog")}
                 </Link>
                 <div className="flex flex-wrap gap-2">
                   {post.featured_rank && post.featured_rank <= 10 && (
                     <Badge className="gap-1 bg-destructive text-destructive-foreground">
-                      <Flame className="h-3 w-3" /> Tendance
+                      <Flame className="h-3 w-3" /> {t("blog_trending")}
                     </Badge>
                   )}
                   {primaryTag && (
@@ -163,7 +176,7 @@ function BlogPostPage() {
               to="/blog"
               className="mb-4 inline-flex items-center gap-1 text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground"
             >
-              <ArrowLeft className="h-3 w-3" /> Blog
+              <ArrowLeft className="h-3 w-3" /> {t("landing_nav_blog")}
             </Link>
             <h1 className="font-kufic text-4xl font-bold md:text-5xl">{post.title}</h1>
           </div>
@@ -174,9 +187,9 @@ function BlogPostPage() {
       <div className="border-b bg-muted/30">
         <div className="container mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 text-xs">
           <nav className="flex items-center gap-1.5 text-muted-foreground">
-            <Link to="/" className="hover:text-foreground">Accueil</Link>
+            <Link to="/" className="hover:text-foreground">{t("landing_nav_home")}</Link>
             <span>›</span>
-            <Link to="/blog" className="hover:text-foreground">Blog</Link>
+            <Link to="/blog" className="hover:text-foreground">{t("landing_nav_blog")}</Link>
             <span>›</span>
             <span className="line-clamp-1 text-foreground">{post.title}</span>
           </nav>
@@ -199,10 +212,10 @@ function BlogPostPage() {
                   params={{ id: post.author.id }}
                   className="text-sm font-semibold hover:underline"
                 >
-                  {post.author.full_name ?? "Auteur"}
+                  {post.author.full_name ?? t("blog_author")}
                 </Link>
                 <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                  <span>{post.author.is_doctor ? "Médecin" : "Rédacteur"}</span>
+                  <span>{post.author.is_doctor ? t("doctor") : t("blog_writer")}</span>
                   {post.author.clinic && (
                     <>
                       <span>·</span>
@@ -219,7 +232,7 @@ function BlogPostPage() {
                     <>
                       <span>·</span>
                       <span>
-                        {new Date(post.published_at).toLocaleDateString("fr-FR", {
+                        {new Date(post.published_at).toLocaleDateString(localeFor(lang), {
                           day: "numeric",
                           month: "long",
                           year: "numeric",
@@ -250,7 +263,7 @@ function BlogPostPage() {
                 params={{ doctorId: post.author.id }}
                 className="inline-flex items-center gap-1 rounded-md border px-3 py-1.5 text-xs hover:bg-accent"
               >
-                <Stethoscope className="h-3.5 w-3.5" /> Profil
+                <Stethoscope className="h-3.5 w-3.5" /> {t("nav_profile")}
               </Link>
             )}
             {post.author?.clinic && (
@@ -259,7 +272,7 @@ function BlogPostPage() {
                 params={{ slug: post.author.clinic.slug }}
                 className="inline-flex items-center gap-1 rounded-md border px-3 py-1.5 text-xs hover:bg-accent"
               >
-                <Building2 className="h-3.5 w-3.5" /> Cabinet
+                <Building2 className="h-3.5 w-3.5" /> {t("msg_clinic_fallback")}
               </Link>
             )}
             <SharePost
@@ -309,9 +322,9 @@ function BlogPostPage() {
           <section className="mt-12 border-t pt-10">
             <div className="mb-4 flex items-center gap-2">
               <h2 className="font-kufic text-xl font-bold uppercase tracking-wide">
-                Articles recommandés
+                {t("blog_recommended")}
               </h2>
-              <div className="ml-2 h-px flex-1 bg-border" />
+              <div className="ms-2 h-px flex-1 bg-border" />
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {recommended.map((p) => (

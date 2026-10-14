@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { withPublicLayout } from "@/components/layout/PublicLayout";
+import { useI18n } from "@/lib/i18n";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
@@ -21,30 +22,22 @@ export const Route = createFileRoute("/about")({
 });
 
 function AboutPage() {
+  const { t } = useI18n();
   return (
     <div className="bg-background">
-
       <div className="container mx-auto max-w-3xl px-4 py-16">
-        <h1 className="text-4xl font-bold tracking-tight">À propos de MediLink</h1>
-        <p className="mt-4 text-lg text-muted-foreground">
-          MediLink est une plateforme de santé connectée qui réunit patients,
-          professionnels de santé et laboratoires d'analyses médicales sur un
-          seul outil sécurisé, conçu pour l'Algérie et le monde arabe.
-        </p>
+        <h1 className="text-4xl font-bold tracking-tight">{t("about_title")}</h1>
+        <p className="mt-4 text-lg text-muted-foreground">{t("about_intro")}</p>
 
-        <h2 className="mt-10 text-2xl font-semibold">Notre mission</h2>
-        <p className="mt-3 text-muted-foreground">
-          Rendre la santé plus accessible, plus transparente et plus humaine
-          grâce à des outils numériques modernes — sans jamais compromettre la
-          confidentialité des données médicales.
-        </p>
+        <h2 className="mt-10 text-2xl font-semibold">{t("about_mission_title")}</h2>
+        <p className="mt-3 text-muted-foreground">{t("about_mission")}</p>
 
-        <h2 className="mt-10 text-2xl font-semibold">Nos valeurs</h2>
+        <h2 className="mt-10 text-2xl font-semibold">{t("about_values_title")}</h2>
         <ul className="mt-3 list-disc space-y-2 ps-6 text-muted-foreground">
-          <li>Confidentialité des données patient — par conception.</li>
-          <li>Ergonomie pour les professionnels en environnement clinique.</li>
-          <li>Transparence des tarifs et des résultats.</li>
-          <li>Multilinguisme natif (arabe, français).</li>
+          <li>{t("about_value_privacy")}</li>
+          <li>{t("about_value_ux")}</li>
+          <li>{t("about_value_transparency")}</li>
+          <li>{t("about_value_languages")}</li>
         </ul>
       </div>
     </div>
