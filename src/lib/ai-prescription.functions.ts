@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
 
 import { redactPII } from "@/lib/pii-redact";
-import { AI_DISABLED_BY_CLINIC, clinicalAiAllowed } from "@/lib/ai-policy.server";
+import { clinicalAiRefusal } from "@/lib/ai-policy.server";
 const InputSchema = z.object({
   patient_id: z.string().uuid(),
   medication: z.string().max(300).optional(),
@@ -63,9 +63,8 @@ export const analyzePrescription = createServerFn({ method: "POST" })
         error: "LOVABLE_API_KEY missing",
       };
     }
-    if (!(await clinicalAiAllowed(supabase, userId))) {
-      return { ok: false as const, error: AI_DISABLED_BY_CLINIC };
-    }
+    const refusal = await clinicalAiRefusal(supabase, userId, data.patient_id);
+    if (refusal) return { ok: false as const, error: refusal };
 
     // Load patient
     const { data: patient, error: pErr } = await supabase

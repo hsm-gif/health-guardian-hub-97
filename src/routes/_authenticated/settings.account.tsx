@@ -2,7 +2,15 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { ChevronLeft, ChevronRight, Globe, LogOut, Trash2, KeyRound } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Globe,
+  LogOut,
+  Trash2,
+  KeyRound,
+  ShieldCheck,
+} from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,7 +76,11 @@ function SettingsAccountPage() {
   return (
     <div className="container mx-auto max-w-2xl p-4 space-y-4">
       <div className="flex items-center gap-2">
-        <Button asChild variant="ghost" size="icon"><Link to="/patient"><ChevronLeft className="h-5 w-5" /></Link></Button>
+        <Button asChild variant="ghost" size="icon">
+          <Link to="/patient">
+            <ChevronLeft className="h-5 w-5" />
+          </Link>
+        </Button>
         <h1 className="text-xl font-semibold">{t("settings")}</h1>
       </div>
 
@@ -77,11 +89,14 @@ function SettingsAccountPage() {
           <Globe className="h-5 w-5 text-primary" />
           <Label className="flex-1">{t("language")}</Label>
           <Select value={lang} onValueChange={(v) => setLang(v as any)}>
-            <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-32">
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               {LANGS.map((l) => (
                 <SelectItem key={l.code} value={l.code}>
-                  <span className="me-1">{l.flag}</span>{l.label}
+                  <span className="me-1">{l.flag}</span>
+                  {l.label}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -96,6 +111,17 @@ function SettingsAccountPage() {
         >
           <KeyRound className="h-5 w-5 text-primary" />
           <span className="flex-1">{t("change_password_now")}</span>
+          <ChevronRight className="h-4 w-4 text-muted-foreground" />
+        </Link>
+      </Card>
+
+      <Card>
+        <Link
+          to="/settings/data"
+          className="flex items-center gap-3 p-4 hover:bg-accent rounded-md"
+        >
+          <ShieldCheck className="h-5 w-5 text-primary" />
+          <span className="flex-1">{t("md_title")}</span>
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
         </Link>
       </Card>
@@ -128,7 +154,6 @@ function SettingsAccountPage() {
             <DialogTitle>{t("settings_delete_confirm_title")}</DialogTitle>
             <DialogDescription>
               {fmt(t("settings_delete_desc"), { word: t("settings_delete_word") })}
-              
             </DialogDescription>
           </DialogHeader>
           <Input
@@ -138,7 +163,9 @@ function SettingsAccountPage() {
             autoFocus
           />
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setConfirmOpen(false)}>{t("cancel")}</Button>
+            <Button variant="ghost" onClick={() => setConfirmOpen(false)}>
+              {t("cancel")}
+            </Button>
             <Button
               variant="destructive"
               onClick={handleDelete}

@@ -43,6 +43,34 @@ function rowFields(result: SmsSendResult, now: Date) {
   };
 }
 
+/**
+ * Loi 18-07: false when the account withdrew the "sms_reminders" consent in
+ * "Mes données". Pass the account (userId) or a patient record (patientId,
+ * resolved to its linked account). No account or no choice recorded: allowed.
+ */
+export async function smsRemindersAllowed(
+  db: Db,
+  who: { userId?: string | null; patientId?: string | null },
+): Promise<boolean> {
+  let userId = who.userId ?? null;
+  if (!userId && who.patientId) {
+    const { data: patient } = await db
+      .from("patients")
+      .select("user_id")
+      .eq("id", who.patientId)
+      .maybeSingle();
+    userId = patient?.user_id ?? null;
+  }
+  if (!userId) return true;
+  const { data: consent } = await db
+    .from("user_consents")
+    .select("granted")
+    .eq("user_id", userId)
+    .eq("purpose", "sms_reminders")
+    .maybeSingle();
+  return consent?.granted !== false;
+}
+
 /** Sends one message now and logs it. Returns the sms_messages id and outcome. */
 export async function sendSms(
   db: Db,

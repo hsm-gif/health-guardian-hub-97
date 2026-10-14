@@ -1709,6 +1709,33 @@ export type Database = {
         }
         Relationships: []
       }
+      consent_events: {
+        Row: {
+          created_at: string
+          granted: boolean
+          id: string
+          purpose: string
+          source: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          granted: boolean
+          id?: string
+          purpose: string
+          source?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          granted?: boolean
+          id?: string
+          purpose?: string
+          source?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       conversation_participants: {
         Row: {
           conversation_id: string
@@ -4522,6 +4549,60 @@ export type Database = {
           id?: string
           service_type?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      processing_register: {
+        Row: {
+          code: string
+          created_at: string
+          data_categories: string
+          data_subjects: string
+          id: string
+          legal_basis: string
+          name: string
+          purpose: string
+          recipients: string
+          retention: string
+          security_measures: string
+          sort_order: number
+          transfers_abroad: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          data_categories: string
+          data_subjects: string
+          id?: string
+          legal_basis: string
+          name: string
+          purpose: string
+          recipients?: string
+          retention: string
+          security_measures?: string
+          sort_order?: number
+          transfers_abroad?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          data_categories?: string
+          data_subjects?: string
+          id?: string
+          legal_basis?: string
+          name?: string
+          purpose?: string
+          recipients?: string
+          retention?: string
+          security_measures?: string
+          sort_order?: number
+          transfers_abroad?: string
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -7745,6 +7826,27 @@ export type Database = {
         }
         Relationships: []
       }
+      user_consents: {
+        Row: {
+          granted: boolean
+          purpose: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          granted: boolean
+          purpose: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          granted?: boolean
+          purpose?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_e2e_keys: {
         Row: {
           algorithm: string
@@ -8770,6 +8872,8 @@ export type Database = {
       }
     }
     Functions: {
+      consent_withdrawn: { Args: { _purpose: string; _user_id: string }; Returns: boolean }
+      patient_ai_allowed: { Args: { _patient_id: string }; Returns: boolean }
       clinical_ai_allowed: { Args: { _user_id: string }; Returns: boolean }
       add_clinic_member_by_email: {
         Args: {

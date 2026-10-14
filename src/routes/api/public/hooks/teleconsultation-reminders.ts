@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getSmsProvider } from "@/lib/sms/provider";
-import { sendSms } from "@/lib/sms/send";
+import { sendSms, smsRemindersAllowed } from "@/lib/sms/send";
 import { checkCronAuth } from "@/lib/cron-auth.server";
 
 async function notify(userId: string, title: string, body: string, link: string) {
@@ -27,6 +27,8 @@ type TC = {
 
 async function sendSmsToPatient(origin: string, tc: TC, message: string) {
   if (!tc.patient_id) return;
+  // Consent withdrawn in "Mes données" (loi 18-07): e-mail only, no SMS.
+  if (!(await smsRemindersAllowed(supabaseAdmin, { userId: tc.patient_id }))) return;
   // Resolve patient phone from profiles
   const { data: prof } = await supabaseAdmin
     .from("profiles")

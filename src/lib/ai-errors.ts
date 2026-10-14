@@ -2,6 +2,7 @@
 // (no server import here, so components can use it).
 
 export const AI_DISABLED_BY_CLINIC = "AI_DISABLED_BY_CLINIC";
+export const AI_REFUSED_BY_PATIENT = "AI_REFUSED_BY_PATIENT";
 
 /** Translated message for an AI error, or the raw message when it is not a known code. */
 export function aiErrorMessage(
@@ -9,5 +10,6 @@ export function aiErrorMessage(
   message: string | null | undefined,
 ): string {
   if (message === AI_DISABLED_BY_CLINIC) return t("ai_disabled_by_clinic");
+  if (message === AI_REFUSED_BY_PATIENT) return t("ai_refused_by_patient");
   return message || t("ai_failed");
 }

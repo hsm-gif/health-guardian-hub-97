@@ -1,6 +1,6 @@
 // Minimal in-memory stand-in for the supabase-js query builder, enough for the
 // server helpers that take the client as a parameter (subscription-billing,
-// sms/send). Supports select/insert/update/upsert, eq filters, order, limit,
+// sms/send, my-data). Supports select/insert/update/upsert, eq/in filters, order, limit,
 // single and maybeSingle. Each awaited step yields to the event loop, so
 // concurrent callers interleave like real requests.
 export function fakeDb(tables) {
@@ -13,7 +13,7 @@ export function fakeDb(tables) {
       let op = { kind: "select" };
       let orderBy = null;
       let max = Infinity;
-      const match = (r) => filters.every(([c, v]) => r[c] === v);
+      const match = (r) => filters.every((test) => test(r));
       const run = () => {
         if (op.kind === "insert") {
           const added = [op.rows].flat().map((r) => ({ id: `row${++seq}`, created_at: new Date(seq).toISOString(), ...r }));
@@ -42,7 +42,8 @@ export function fakeDb(tables) {
         insert: (r) => ((op = { kind: "insert", rows: r }), q),
         update: (patch) => ((op = { kind: "update", patch }), q),
         upsert: (row, o) => ((op = { kind: "upsert", row, onConflict: o.onConflict }), later(run)),
-        eq: (c, v) => (filters.push([c, v]), q),
+        eq: (c, v) => (filters.push((r) => r[c] === v), q),
+        in: (c, vs) => (filters.push((r) => vs.includes(r[c])), q),
         order: (col, o = {}) => ((orderBy = { col, dir: o.ascending === false ? -1 : 1 }), q),
         limit: (n) => ((max = n), q),
         single: () => later(() => ({ data: run().data[0] ?? null, error: null })),

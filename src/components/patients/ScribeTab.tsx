@@ -51,10 +51,10 @@ export function ScribeTab({ patientId, doctorId }: { patientId: string; doctorId
   const applyFn = useServerFn(applyScribeToVisit);
   const aiStatusFn = useServerFn(getClinicalAiStatus);
   const { data: aiStatus } = useQuery({
-    queryKey: ["clinical-ai-status"],
-    queryFn: () => aiStatusFn(),
+    queryKey: ["clinical-ai-status", patientId],
+    queryFn: () => aiStatusFn({ data: { patientId } }),
   });
-  const aiDisabled = aiStatus?.allowed === false;
+  const aiDisabled = !!aiStatus?.refusal;
   // Consent is asked again for every recording.
   const [consent, setConsent] = useState(false);
 
@@ -211,7 +211,7 @@ export function ScribeTab({ patientId, doctorId }: { patientId: string; doctorId
         {aiDisabled ? (
           <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
             <AlertTriangle className="h-4 w-4" />
-            {t("ai_disabled_by_clinic")}
+            {aiErrorMessage(t, aiStatus?.refusal)}
           </p>
         ) : (
           !recording &&

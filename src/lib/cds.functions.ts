@@ -29,7 +29,7 @@ export const analyzePrescriptionSafety = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    await assertClinicalAiAllowed(supabase, userId);
+    await assertClinicalAiAllowed(supabase, userId, data.patientId);
 
     // Vérifier accès patient
     const { data: patient, error: pErr } = await supabase

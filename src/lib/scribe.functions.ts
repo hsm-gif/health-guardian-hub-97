@@ -1,13 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { assertClinicalAiAllowed, clinicalAiAllowed } from "@/lib/ai-policy.server";
+import { assertClinicalAiAllowed, clinicalAiRefusal } from "@/lib/ai-policy.server";
 
-/** Whether the doctor's clinics allow clinical AI (clinics.ai_enabled). */
+/** Why AI may not process this patient's data (clinic switch, patient consent), or null. */
 export const getClinicalAiStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => ({
-    allowed: await clinicalAiAllowed(context.supabase, context.userId),
+  .inputValidator((input) => z.object({ patientId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => ({
+    refusal: await clinicalAiRefusal(context.supabase, context.userId, data.patientId),
   }));
 
 /**
@@ -28,7 +29,7 @@ export const createScribeSession = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    await assertClinicalAiAllowed(supabase, userId);
+    await assertClinicalAiAllowed(supabase, userId, data.patientId);
     const { data: row, error } = await supabase
       .from("scribe_sessions")
       .insert({
@@ -66,14 +67,14 @@ export const transcribeAndAnalyze = createServerFn({ method: "POST" })
     // Vérifier propriété
     const { data: sess, error: fetchErr } = await supabase
       .from("scribe_sessions")
-      .select("id, doctor_id, consent_obtained_at")
+      .select("id, doctor_id, patient_id, consent_obtained_at")
       .eq("id", data.sessionId)
       .single();
     if (fetchErr || !sess) throw new Error("Session introuvable");
     if (sess.doctor_id !== userId) throw new Error("Non autorisé");
     // No audio reaches the AI without the patient's recorded consent.
     if (!sess.consent_obtained_at) throw new Error("Consentement du patient non recueilli");
-    await assertClinicalAiAllowed(supabase, userId);
+    await assertClinicalAiAllowed(supabase, userId, sess.patient_id);
 
     await supabase
       .from("scribe_sessions")

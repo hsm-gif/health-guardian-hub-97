@@ -111,13 +111,24 @@ const TILES = [
     desc: "adm_tile_epi_desc",
     icon: BarChart3,
   },
-  { to: "/admin/moderation", label: "nav_moderation", desc: "adm_tile_moderation_desc", icon: Flag },
+  {
+    to: "/admin/moderation",
+    label: "nav_moderation",
+    desc: "adm_tile_moderation_desc",
+    icon: Flag,
+  },
   { to: "/admin/sso", label: "adm_tile_sso", desc: "adm_tile_sso_desc", icon: Globe },
   { to: "/admin/rag", label: "adm_tile_rag", desc: "adm_tile_rag_desc", icon: Brain },
   {
     to: "/admin/permissions",
     label: "adm_tile_permissions",
     desc: "adm_tile_permissions_desc",
+    icon: Lock,
+  },
+  {
+    to: "/admin/privacy-register",
+    label: "adm_tile_register",
+    desc: "adm_tile_register_desc",
     icon: Lock,
   },
   {

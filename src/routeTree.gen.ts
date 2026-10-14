@@ -80,6 +80,7 @@ import { Route as AuthenticatedStorefrontsMyOrdersRouteImport } from './routes/_
 import { Route as AuthenticatedSocialGroupsRouteImport } from './routes/_authenticated/social.groups'
 import { Route as AuthenticatedShopManageRouteImport } from './routes/_authenticated/shop.manage'
 import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/_authenticated/settings.prescription'
+import { Route as AuthenticatedSettingsDataRouteImport } from './routes/_authenticated/settings.data'
 import { Route as AuthenticatedSettingsCalendarRouteImport } from './routes/_authenticated/settings.calendar'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings.account'
 import { Route as AuthenticatedReelsUploadRouteImport } from './routes/_authenticated/reels.upload'
@@ -112,6 +113,7 @@ import { Route as AuthenticatedAdminSsoRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAdminSmsRouteImport } from './routes/_authenticated/admin.sms'
 import { Route as AuthenticatedAdminRagRouteImport } from './routes/_authenticated/admin.rag'
 import { Route as AuthenticatedAdminPromoCodesRouteImport } from './routes/_authenticated/admin.promo-codes'
+import { Route as AuthenticatedAdminPrivacyRegisterRouteImport } from './routes/_authenticated/admin.privacy-register'
 import { Route as AuthenticatedAdminPricingRouteImport } from './routes/_authenticated/admin.pricing'
 import { Route as AuthenticatedAdminPlansRouteImport } from './routes/_authenticated/admin.plans'
 import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin.permissions'
@@ -538,6 +540,12 @@ const AuthenticatedSettingsPrescriptionRoute =
     path: '/settings/prescription',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedSettingsDataRoute =
+  AuthenticatedSettingsDataRouteImport.update({
+    id: '/settings/data',
+    path: '/settings/data',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedSettingsCalendarRoute =
   AuthenticatedSettingsCalendarRouteImport.update({
     id: '/settings/calendar',
@@ -719,6 +727,12 @@ const AuthenticatedAdminPromoCodesRoute =
   AuthenticatedAdminPromoCodesRouteImport.update({
     id: '/admin/promo-codes',
     path: '/admin/promo-codes',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAdminPrivacyRegisterRoute =
+  AuthenticatedAdminPrivacyRegisterRouteImport.update({
+    id: '/admin/privacy-register',
+    path: '/admin/privacy-register',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedAdminPricingRoute =
@@ -1118,6 +1132,7 @@ export interface FileRoutesByFullPath {
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
+  '/admin/privacy-register': typeof AuthenticatedAdminPrivacyRegisterRoute
   '/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
   '/admin/rag': typeof AuthenticatedAdminRagRoute
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
@@ -1150,6 +1165,7 @@ export interface FileRoutesByFullPath {
   '/reels/upload': typeof AuthenticatedReelsUploadRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
+  '/settings/data': typeof AuthenticatedSettingsDataRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
   '/social/groups': typeof AuthenticatedSocialGroupsRouteWithChildren
@@ -1277,6 +1293,7 @@ export interface FileRoutesByTo {
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/admin/pricing': typeof AuthenticatedAdminPricingRoute
+  '/admin/privacy-register': typeof AuthenticatedAdminPrivacyRegisterRoute
   '/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
   '/admin/rag': typeof AuthenticatedAdminRagRoute
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
@@ -1309,6 +1326,7 @@ export interface FileRoutesByTo {
   '/reels/upload': typeof AuthenticatedReelsUploadRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
+  '/settings/data': typeof AuthenticatedSettingsDataRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
   '/storefronts/my-orders': typeof AuthenticatedStorefrontsMyOrdersRoute
@@ -1438,6 +1456,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/_authenticated/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/_authenticated/admin/pricing': typeof AuthenticatedAdminPricingRoute
+  '/_authenticated/admin/privacy-register': typeof AuthenticatedAdminPrivacyRegisterRoute
   '/_authenticated/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
   '/_authenticated/admin/rag': typeof AuthenticatedAdminRagRoute
   '/_authenticated/admin/sms': typeof AuthenticatedAdminSmsRoute
@@ -1470,6 +1489,7 @@ export interface FileRoutesById {
   '/_authenticated/reels/upload': typeof AuthenticatedReelsUploadRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
+  '/_authenticated/settings/data': typeof AuthenticatedSettingsDataRoute
   '/_authenticated/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/_authenticated/shop/manage': typeof AuthenticatedShopManageRoute
   '/_authenticated/social/groups': typeof AuthenticatedSocialGroupsRouteWithChildren
@@ -1600,6 +1620,7 @@ export interface FileRouteTypes {
     | '/admin/permissions'
     | '/admin/plans'
     | '/admin/pricing'
+    | '/admin/privacy-register'
     | '/admin/promo-codes'
     | '/admin/rag'
     | '/admin/sms'
@@ -1632,6 +1653,7 @@ export interface FileRouteTypes {
     | '/reels/upload'
     | '/settings/account'
     | '/settings/calendar'
+    | '/settings/data'
     | '/settings/prescription'
     | '/shop/manage'
     | '/social/groups'
@@ -1759,6 +1781,7 @@ export interface FileRouteTypes {
     | '/admin/permissions'
     | '/admin/plans'
     | '/admin/pricing'
+    | '/admin/privacy-register'
     | '/admin/promo-codes'
     | '/admin/rag'
     | '/admin/sms'
@@ -1791,6 +1814,7 @@ export interface FileRouteTypes {
     | '/reels/upload'
     | '/settings/account'
     | '/settings/calendar'
+    | '/settings/data'
     | '/settings/prescription'
     | '/shop/manage'
     | '/storefronts/my-orders'
@@ -1919,6 +1943,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/permissions'
     | '/_authenticated/admin/plans'
     | '/_authenticated/admin/pricing'
+    | '/_authenticated/admin/privacy-register'
     | '/_authenticated/admin/promo-codes'
     | '/_authenticated/admin/rag'
     | '/_authenticated/admin/sms'
@@ -1951,6 +1976,7 @@ export interface FileRouteTypes {
     | '/_authenticated/reels/upload'
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/calendar'
+    | '/_authenticated/settings/data'
     | '/_authenticated/settings/prescription'
     | '/_authenticated/shop/manage'
     | '/_authenticated/social/groups'
@@ -2565,6 +2591,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsPrescriptionRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/settings/data': {
+      id: '/_authenticated/settings/data'
+      path: '/settings/data'
+      fullPath: '/settings/data'
+      preLoaderRoute: typeof AuthenticatedSettingsDataRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/settings/calendar': {
       id: '/_authenticated/settings/calendar'
       path: '/settings/calendar'
@@ -2787,6 +2820,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/promo-codes'
       fullPath: '/admin/promo-codes'
       preLoaderRoute: typeof AuthenticatedAdminPromoCodesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/admin/privacy-register': {
+      id: '/_authenticated/admin/privacy-register'
+      path: '/admin/privacy-register'
+      fullPath: '/admin/privacy-register'
+      preLoaderRoute: typeof AuthenticatedAdminPrivacyRegisterRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/admin/pricing': {
@@ -3318,6 +3358,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
   AuthenticatedAdminPlansRoute: typeof AuthenticatedAdminPlansRoute
   AuthenticatedAdminPricingRoute: typeof AuthenticatedAdminPricingRoute
+  AuthenticatedAdminPrivacyRegisterRoute: typeof AuthenticatedAdminPrivacyRegisterRoute
   AuthenticatedAdminPromoCodesRoute: typeof AuthenticatedAdminPromoCodesRoute
   AuthenticatedAdminRagRoute: typeof AuthenticatedAdminRagRoute
   AuthenticatedAdminSmsRoute: typeof AuthenticatedAdminSmsRoute
@@ -3349,6 +3390,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedPatientsIdRoute: typeof AuthenticatedPatientsIdRoute
   AuthenticatedSettingsAccountRoute: typeof AuthenticatedSettingsAccountRoute
   AuthenticatedSettingsCalendarRoute: typeof AuthenticatedSettingsCalendarRoute
+  AuthenticatedSettingsDataRoute: typeof AuthenticatedSettingsDataRoute
   AuthenticatedSettingsPrescriptionRoute: typeof AuthenticatedSettingsPrescriptionRoute
   AuthenticatedShopManageRoute: typeof AuthenticatedShopManageRoute
   AuthenticatedStorefrontsMyOrdersRoute: typeof AuthenticatedStorefrontsMyOrdersRoute
@@ -3409,6 +3451,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminPermissionsRoute: AuthenticatedAdminPermissionsRoute,
   AuthenticatedAdminPlansRoute: AuthenticatedAdminPlansRoute,
   AuthenticatedAdminPricingRoute: AuthenticatedAdminPricingRoute,
+  AuthenticatedAdminPrivacyRegisterRoute:
+    AuthenticatedAdminPrivacyRegisterRoute,
   AuthenticatedAdminPromoCodesRoute: AuthenticatedAdminPromoCodesRoute,
   AuthenticatedAdminRagRoute: AuthenticatedAdminRagRoute,
   AuthenticatedAdminSmsRoute: AuthenticatedAdminSmsRoute,
@@ -3441,6 +3485,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedPatientsIdRoute: AuthenticatedPatientsIdRoute,
   AuthenticatedSettingsAccountRoute: AuthenticatedSettingsAccountRoute,
   AuthenticatedSettingsCalendarRoute: AuthenticatedSettingsCalendarRoute,
+  AuthenticatedSettingsDataRoute: AuthenticatedSettingsDataRoute,
   AuthenticatedSettingsPrescriptionRoute:
     AuthenticatedSettingsPrescriptionRoute,
   AuthenticatedShopManageRoute: AuthenticatedShopManageRoute,

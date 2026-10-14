@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getSmsProvider } from "@/lib/sms/provider";
-import { dispatchQueuedSms, sendSms } from "@/lib/sms/send";
+import { dispatchQueuedSms, sendSms, smsRemindersAllowed } from "@/lib/sms/send";
 import { checkCronAuth } from "@/lib/cron-auth.server";
 
 // Cron-triggered (every 5 min): sends appointment reminders whose scheduled_at
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/api/public/hooks/sms-reminders")({
         const { data: due, error } = await supabaseAdmin
           .from("appointment_reminders")
           .select(
-            "id, kind, appointment_id, appointments!inner(id, doctor_id, patient_name, patient_phone, requested_at, service_type)",
+            "id, kind, appointment_id, appointments!inner(id, doctor_id, patient_id, patient_name, patient_phone, requested_at, service_type)",
           )
           .eq("status", "pending")
           .lte("scheduled_at", new Date().toISOString())
@@ -33,6 +33,7 @@ export const Route = createFileRoute("/api/public/hooks/sms-reminders")({
             r as {
               appointments: {
                 doctor_id: string;
+                patient_id: string | null;
                 patient_name: string;
                 patient_phone: string;
                 requested_at: string;
@@ -40,6 +41,14 @@ export const Route = createFileRoute("/api/public/hooks/sms-reminders")({
               };
             }
           ).appointments;
+          // Consent withdrawn in "Mes données" (loi 18-07): no reminder SMS.
+          if (!(await smsRemindersAllowed(supabaseAdmin, { patientId: appt.patient_id }))) {
+            await supabaseAdmin
+              .from("appointment_reminders")
+              .update({ status: "cancelled", last_error: "Consentement SMS retiré" })
+              .eq("id", r.id);
+            continue;
+          }
           const when = new Date(appt.requested_at);
           const dateStr = when.toLocaleString("fr-FR", {
             weekday: "long",
