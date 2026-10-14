@@ -11,8 +11,7 @@ export const Route = createFileRoute("/_authenticated/admin/permissions")({
       { title: "Matrice des permissions par rôle" },
       {
         name: "description",
-        content:
-          "Vue d'ensemble RGPD des accès aux données médicales par rôle utilisateur.",
+        content: "Vue d'ensemble RGPD des accès aux données médicales par rôle utilisateur.",
       },
     ],
   }),
@@ -39,7 +38,8 @@ const RESOURCES: { resource: string; perms: Record<RoleKey, Cell> }[] = [
       platform_admin: "no",
       clinic_admin: "yes",
       doctor: "yes",
-      assistant: "yes",
+      // Secretary: agenda only, never the record (secretary_role migration).
+      assistant: "no",
       lab_technician: "no",
       supplier: "no",
       patient: "own",
@@ -184,7 +184,9 @@ function CellIcon({ value }: { value: Cell }) {
   if (value === "yes")
     return <Check className="h-4 w-4 mx-auto text-success" aria-label={t("perm_allowed")} />;
   if (value === "no")
-    return <X className="h-4 w-4 mx-auto text-muted-foreground/40" aria-label={t("status_rejected")} />;
+    return (
+      <X className="h-4 w-4 mx-auto text-muted-foreground/40" aria-label={t("status_rejected")} />
+    );
   if (value === "own")
     return (
       <Badge variant="outline" className="text-[10px] py-0 px-1.5">
@@ -205,9 +207,7 @@ function PermissionsMatrixPage() {
     <div className="container mx-auto py-8 space-y-6">
       <div>
         <h1 className="text-3xl font-bold">{t("perm_title")}</h1>
-        <p className="text-muted-foreground mt-1">
-          {t("perm_desc")}
-        </p>
+        <p className="text-muted-foreground mt-1">{t("perm_desc")}</p>
       </div>
 
       <Card>
@@ -262,7 +262,10 @@ function PermissionsMatrixPage() {
             <span>{t("perm_own")}</span>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-[10px] py-0 px-1.5 border-warning text-warning-ink">
+            <Badge
+              variant="outline"
+              className="text-[10px] py-0 px-1.5 border-warning text-warning-ink"
+            >
               <Lock className="h-2.5 w-2.5 me-0.5" />
               {t("perm_creator")}
             </Badge>
@@ -283,12 +286,8 @@ function PermissionsMatrixPage() {
             </a>{" "}
             {t("perm_append_only")}
           </p>
-          <p>
-            {t("perm_confidential_rls")}
-          </p>
-          <p>
-            {t("perm_idle_logout")}
-          </p>
+          <p>{t("perm_confidential_rls")}</p>
+          <p>{t("perm_idle_logout")}</p>
         </CardContent>
       </Card>
     </div>

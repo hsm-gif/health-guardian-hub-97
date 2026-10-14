@@ -1,10 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -32,6 +26,7 @@ type AuthCtx = {
   isDoctor: boolean;
   isLab: boolean;
   isSupplier: boolean;
+  isAssistant: boolean;
   isPatient: boolean;
   refreshRoles: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -45,6 +40,7 @@ function pickPrimary(roles: AppRole[]): AppRole | null {
   if (roles.includes("doctor")) return "doctor";
   if (roles.includes("lab_technician")) return "lab_technician";
   if (roles.includes("supplier")) return "supplier";
+  if (roles.includes("assistant")) return "assistant";
   if (roles.includes("patient")) return "patient";
   return roles[0] ?? null;
 }
@@ -64,11 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     const [{ data: rolesData }, { data: profile }] = await Promise.all([
       supabase.from("user_roles").select("role").eq("user_id", uid),
-      supabase
-        .from("profiles")
-        .select("must_change_password")
-        .eq("id", uid)
-        .maybeSingle(),
+      supabase.from("profiles").select("must_change_password").eq("id", uid).maybeSingle(),
     ]);
     setRoles(((rolesData ?? []) as { role: AppRole }[]).map((r) => r.role));
     setMustChangePassword(!!profile?.must_change_password);
@@ -116,6 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isDoctor: roles.includes("doctor"),
         isLab: roles.includes("lab_technician"),
         isSupplier: roles.includes("supplier"),
+        isAssistant: roles.includes("assistant"),
         isPatient: roles.includes("patient"),
         refreshRoles,
         signOut,

@@ -42,9 +42,20 @@ const algiersToIso = (local: string) => new Date(`${local}:00+01:00`).toISOStrin
 
 function AvailabilityPage() {
   const { t, lang } = useI18n();
-  const { user } = useAuth();
+  const { user, isDoctor, isAssistant } = useAuth();
   const qc = useQueryClient();
-  const uid = user?.id;
+  // A secretary manages the hours of the doctors who delegated their agenda (É5 / 3.6).
+  const { data: assisted = [] } = useQuery({
+    queryKey: ["my-secretariat"],
+    enabled: isAssistant,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("my_secretariat_links");
+      if (error) throw error;
+      return (data ?? []).filter((l) => l.assistant_id === user?.id);
+    },
+  });
+  const [doctorId, setDoctorId] = useState<string | null>(null);
+  const uid = doctorId ?? (isDoctor ? user?.id : assisted[0]?.doctor_id);
 
   const { data, isLoading } = useQuery({
     queryKey: ["my-availability", uid],
@@ -132,6 +143,22 @@ function AvailabilityPage() {
           </p>
         </div>
       </div>
+
+      {assisted.length > 0 && (
+        <Select value={uid ?? ""} onValueChange={setDoctorId}>
+          <SelectTrigger className="w-72" aria-label={t("doctor")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {isDoctor && user && <SelectItem value={user.id}>{t("sec_myself")}</SelectItem>}
+            {assisted.map((d) => (
+              <SelectItem key={d.doctor_id} value={d.doctor_id}>
+                {d.doctor_name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
 
       <Card>
         <CardHeader>

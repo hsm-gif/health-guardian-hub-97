@@ -75,6 +75,8 @@ export type RoleFlags = {
   isDoctor: boolean;
   isLab: boolean;
   isSupplier: boolean;
+  /** Secretary (É5 / 3.6): a doctor's agenda and queue, no medical record. */
+  isAssistant: boolean;
   isPatient: boolean;
 };
 
@@ -85,13 +87,16 @@ export function roleFlags(roles: readonly AppRole[]): RoleFlags {
     isDoctor: roles.includes("doctor"),
     isLab: roles.includes("lab_technician"),
     isSupplier: roles.includes("supplier"),
+    isAssistant: roles.includes("assistant"),
     isPatient: roles.includes("patient"),
   };
 }
 
 export function isProRole(roles: readonly AppRole[]): boolean {
   const f = roleFlags(roles);
-  return f.isDoctor || f.isClinicAdmin || f.isLab || f.isSupplier || f.isPlatformAdmin;
+  return (
+    f.isDoctor || f.isClinicAdmin || f.isLab || f.isSupplier || f.isAssistant || f.isPlatformAdmin
+  );
 }
 
 /** True when the user only has the patient experience (no professional role). */
@@ -106,6 +111,7 @@ export function getRoleHome(roles: readonly AppRole[]): string {
   if (f.isClinicAdmin || f.isDoctor) return "/dashboard";
   if (f.isLab) return "/lab";
   if (f.isSupplier) return "/shop";
+  if (f.isAssistant) return "/secretariat";
   if (f.isPatient) return "/patient";
   if (f.isPlatformAdmin) return "/admin";
   return "/social";
@@ -170,6 +176,14 @@ const SUPPLIER_ALLOWED = [
   "/ads",
   "/wishlist",
   "/billing",
+];
+
+const ASSISTANT_ALLOWED = [
+  ...COMMON_ALLOWED,
+  "/secretariat",
+  "/clinic/queue",
+  "/settings/availability",
+  "/settings/account",
 ];
 
 const DOCTOR_UNVERIFIED_ALLOWED = [
@@ -263,6 +277,12 @@ export function resolveRedirect(
 
   if (f.isSupplier && !f.isClinicAdmin && !f.isDoctor && !f.isLab) {
     return matchesAny(pathname, SUPPLIER_ALLOWED) ? null : "/shop";
+  }
+
+  // Secretary: agenda, queue and availability of their doctors, never the medical record.
+  if (f.isAssistant && !f.isClinicAdmin && !f.isDoctor && !f.isLab && !f.isSupplier) {
+    const allowed = f.isPatient ? [...ASSISTANT_ALLOWED, ...PATIENT_ALLOWED] : ASSISTANT_ALLOWED;
+    return matchesAny(pathname, allowed) ? null : "/secretariat";
   }
 
   // Professionals should not land on the patient portal
@@ -384,6 +404,18 @@ export function getNavSections(roles: readonly AppRole[]): NavSection[] {
     sections.push({ id: "management", label: "nav_section_management", items: management });
   }
 
+  if (f.isAssistant && !f.isDoctor && !f.isClinicAdmin) {
+    sections.push({
+      id: "secretariat",
+      label: "nav_section_secretariat",
+      items: [
+        { to: "/secretariat", label: "nav_secretariat", icon: CalendarDays },
+        { to: "/clinic/queue", label: "nav_queue", icon: ListOrdered },
+        { to: "/settings/availability", label: "nav_availability", icon: CalendarClock },
+      ],
+    });
+  }
+
   if (f.isLab && !f.isDoctor && !f.isClinicAdmin) {
     sections.push({
       id: "lab",
@@ -447,9 +479,12 @@ export function getNavSections(roles: readonly AppRole[]): NavSection[] {
       : COMMUNITY,
   );
 
+  // A secretary has no subscription of their own.
+  const secretaryOnly =
+    f.isAssistant && !f.isDoctor && !f.isClinicAdmin && !f.isLab && !f.isSupplier;
   const account: NavItem[] = [
     { to: "/profile", label: "nav_profile", icon: UserCircle2 },
-    { to: "/billing", label: "nav_billing", icon: CreditCard },
+    ...(secretaryOnly ? [] : [{ to: "/billing", label: "nav_billing", icon: CreditCard }]),
     { to: "/security", label: "nav_security", icon: KeyRound },
     { to: "/settings/data", label: "md_title", icon: ShieldCheck },
   ];
@@ -460,6 +495,8 @@ export function getNavSections(roles: readonly AppRole[]): NavSection[] {
       { to: "/settings/account", label: "nav_settings", icon: Settings },
     );
   }
+  if (f.isDoctor)
+    account.push({ to: "/settings/assistants", label: "nav_assistants", icon: Users });
   account.push(
     { to: "/aide", label: "nav_help", icon: BookOpen },
     { to: "/support", label: "nav_support", icon: LifeBuoy },

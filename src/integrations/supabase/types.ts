@@ -2181,6 +2181,27 @@ export type Database = {
         }
         Relationships: []
       }
+      doctor_assistants: {
+        Row: {
+          added_clinic_member_ids: string[]
+          assistant_id: string
+          created_at: string
+          doctor_id: string
+        }
+        Insert: {
+          added_clinic_member_ids?: string[]
+          assistant_id: string
+          created_at?: string
+          doctor_id: string
+        }
+        Update: {
+          added_clinic_member_ids?: string[]
+          assistant_id?: string
+          created_at?: string
+          doctor_id?: string
+        }
+        Relationships: []
+      }
       doctor_availability: {
         Row: {
           active: boolean
@@ -9040,6 +9061,19 @@ export type Database = {
       }
     }
     Functions: {
+      add_assistant_by_email: { Args: { _email: string }; Returns: string }
+      is_assistant_of: { Args: { _doctor_id: string; _user_id: string }; Returns: boolean }
+      my_secretariat_links: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          assistant_email: string | null
+          assistant_id: string
+          assistant_name: string | null
+          doctor_id: string
+          doctor_name: string | null
+        }[]
+      }
+      remove_assistant: { Args: { _assistant_id: string }; Returns: undefined }
       consent_withdrawn: { Args: { _purpose: string; _user_id: string }; Returns: boolean }
       patient_ai_allowed: { Args: { _patient_id: string }; Returns: boolean }
       clinical_ai_allowed: { Args: { _user_id: string }; Returns: boolean }

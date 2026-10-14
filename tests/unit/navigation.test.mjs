@@ -18,7 +18,12 @@ const routes = readdirSync(join(ROOT, "src/routes/_authenticated")).map(
       .join("/"),
 );
 
-const ok = { mustChangePassword: false, verificationStatus: "verified", accountStatus: "active", mfaState: "ok" };
+const ok = {
+  mustChangePassword: false,
+  verificationStatus: "verified",
+  accountStatus: "active",
+  mfaState: "ok",
+};
 const personas = {
   patient: ["patient"],
   doctor: ["doctor"],
@@ -26,6 +31,8 @@ const personas = {
   lab: ["lab_technician"],
   supplier: ["supplier"],
   platform_admin: ["platform_admin"],
+  assistant: ["assistant"],
+  assistant_patient: ["assistant", "patient"],
 };
 
 for (const [name, roles] of Object.entries(personas)) {
@@ -34,7 +41,10 @@ for (const [name, roles] of Object.entries(personas)) {
   check(`${name}: home ${home} is allowed`, !nav.resolveRedirect(home, roles, state));
   const items = [...nav.getNavSections(roles).flatMap((s) => s.items), ...nav.getMobileTabs(roles)];
   const dead = items.filter((it) => nav.resolveRedirect(it.to, roles, state)).map((it) => it.to);
-  check(`${name}: all ${items.length} menu links reachable${dead.length ? ` (dead: ${dead})` : ""}`, !dead.length);
+  check(
+    `${name}: all ${items.length} menu links reachable${dead.length ? ` (dead: ${dead})` : ""}`,
+    !dead.length,
+  );
   const loops = routes.filter((r) => {
     const to = nav.resolveRedirect(r, roles, state);
     return to && nav.resolveRedirect(to, roles, state);
@@ -43,15 +53,78 @@ for (const [name, roles] of Object.entries(personas)) {
 }
 
 const as = (role, extra = {}) => ({ ...ok, primaryRole: role, ...extra });
-check("patient cannot open /patients", nav.resolveRedirect("/patients", ["patient"], as("patient")) === "/patient");
-check("doctor cannot open clinic admin pages", nav.resolveRedirect("/clinic/staff", ["doctor"], as("doctor")) === "/dashboard");
-check("doctor cannot open /admin", nav.resolveRedirect("/admin/kpi", ["doctor"], as("doctor")) === "/dashboard");
+check(
+  "patient cannot open /patients",
+  nav.resolveRedirect("/patients", ["patient"], as("patient")) === "/patient",
+);
+check(
+  "doctor cannot open clinic admin pages",
+  nav.resolveRedirect("/clinic/staff", ["doctor"], as("doctor")) === "/dashboard",
+);
+check(
+  "doctor cannot open /admin",
+  nav.resolveRedirect("/admin/kpi", ["doctor"], as("doctor")) === "/dashboard",
+);
 check("doctor can open /admin/blog", !nav.resolveRedirect("/admin/blog", ["doctor"], as("doctor")));
-check("pro without MFA goes to /security", nav.resolveRedirect("/lab", ["lab_technician"], as("lab_technician", { mfaState: "needs_enrollment" })) === "/security");
-check("MFA enrollment page reachable for lab", !nav.resolveRedirect("/security", ["lab_technician"], as("lab_technician", { mfaState: "needs_enrollment" })));
-check("unverified doctor goes to /verification", nav.resolveRedirect("/dashboard", ["doctor"], as("doctor", { verificationStatus: "pending" })) === "/verification");
-check("frozen pro goes to /account/frozen", nav.resolveRedirect("/patients", ["doctor"], as("doctor", { accountStatus: "frozen" })) === "/account/frozen");
-check("pro is sent away from patient portal", nav.resolveRedirect("/patient/results", ["clinic_admin"], as("clinic_admin")) === "/dashboard");
-check("matchesPath is segment-aware", nav.matchesPath("/patient/results", "/patient") && !nav.matchesPath("/patients", "/patient"));
+check(
+  "pro without MFA goes to /security",
+  nav.resolveRedirect(
+    "/lab",
+    ["lab_technician"],
+    as("lab_technician", { mfaState: "needs_enrollment" }),
+  ) === "/security",
+);
+check(
+  "MFA enrollment page reachable for lab",
+  !nav.resolveRedirect(
+    "/security",
+    ["lab_technician"],
+    as("lab_technician", { mfaState: "needs_enrollment" }),
+  ),
+);
+check(
+  "unverified doctor goes to /verification",
+  nav.resolveRedirect("/dashboard", ["doctor"], as("doctor", { verificationStatus: "pending" })) ===
+    "/verification",
+);
+check(
+  "frozen pro goes to /account/frozen",
+  nav.resolveRedirect("/patients", ["doctor"], as("doctor", { accountStatus: "frozen" })) ===
+    "/account/frozen",
+);
+check(
+  "pro is sent away from patient portal",
+  nav.resolveRedirect("/patient/results", ["clinic_admin"], as("clinic_admin")) === "/dashboard",
+);
+check(
+  "matchesPath is segment-aware",
+  nav.matchesPath("/patient/results", "/patient") && !nav.matchesPath("/patients", "/patient"),
+);
+
+// Secretary (É5 / 3.6): agenda and queue, never a medical page.
+const sec = { ...ok, primaryRole: "assistant" };
+for (const path of [
+  "/patients",
+  "/patients/x",
+  "/appointments",
+  "/dashboard",
+  "/lab/samples",
+  "/teleconsultations",
+  "/clinic/medical-audit",
+]) {
+  check(
+    `assistant: ${path} redirected`,
+    nav.resolveRedirect(path, ["assistant"], sec) === "/secretariat",
+  );
+}
+check(
+  "assistant: MFA required like other professionals",
+  nav.resolveRedirect("/secretariat", ["assistant"], { ...sec, mfaState: "needs_enrollment" }) ===
+    "/security",
+);
+check(
+  "assistant + patient keeps the patient portal",
+  nav.resolveRedirect("/patient", ["assistant", "patient"], sec) === null,
+);
 
 done();

@@ -32,6 +32,7 @@
 | 11 | `20261014210000_law_18_07_my_data.sql` | Loi 18-07 : consentements (`user_consents`, journal `consent_events`), fonctions `consent_withdrawn` et `patient_ai_allowed`, registre des traitements (`processing_register`, 8 entrées à faire valider) | Page `/settings/data` ; `/admin/privacy-register` liste 8 traitements |
 | 12 | `20261014220000_communes.sql` | Table `communes` (1 541, générée par `npm run import:communes` depuis `data/communes/`) et colonne `commune_id` sur profils, cliniques et patients | `select count(*) from communes;` = 1541 ; le profil propose les communes de la wilaya choisie |
 | 13 | `20261015090000_doctor_slots.sql` | Horaires, absences et motifs des médecins ; table publique `booked_slots` (Realtime) tenue par triggers ; refus des doubles réservations (`SLOT_TAKEN`) ; créneaux retenus pour la liste d'attente | `/medecins` affiche la prochaine disponibilité ; deux réservations du même créneau : la seconde est refusée |
+| 14 | `20261015100000_secretary_role.sql` | Rôle secrétaire (`assistant`) : délégation `doctor_assistants`, accès à l'agenda, aux horaires et à la file d'attente, jamais au dossier médical ; fonctions `add_assistant_by_email`, `remove_assistant`, `my_secretariat_links` | Un compte ajouté depuis *Mon secrétariat* voit `/secretariat` et est redirigé hors de `/patients` |
 
 `pg_cron` doit être disponible sur le projet Supabase : c'est le cas par défaut sur Supabase hébergé.
 

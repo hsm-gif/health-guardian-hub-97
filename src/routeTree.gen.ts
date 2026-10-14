@@ -55,6 +55,7 @@ import { Route as AuthenticatedSuppliersRouteImport } from './routes/_authentica
 import { Route as AuthenticatedStorefrontsRouteImport } from './routes/_authenticated/storefronts'
 import { Route as AuthenticatedSocialRouteImport } from './routes/_authenticated/social'
 import { Route as AuthenticatedSecurityRouteImport } from './routes/_authenticated/security'
+import { Route as AuthenticatedSecretariatRouteImport } from './routes/_authenticated/secretariat'
 import { Route as AuthenticatedReelsRouteImport } from './routes/_authenticated/reels'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedPatientsRouteImport } from './routes/_authenticated/patients'
@@ -85,6 +86,7 @@ import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/
 import { Route as AuthenticatedSettingsDataRouteImport } from './routes/_authenticated/settings.data'
 import { Route as AuthenticatedSettingsCalendarRouteImport } from './routes/_authenticated/settings.calendar'
 import { Route as AuthenticatedSettingsAvailabilityRouteImport } from './routes/_authenticated/settings.availability'
+import { Route as AuthenticatedSettingsAssistantsRouteImport } from './routes/_authenticated/settings.assistants'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings.account'
 import { Route as AuthenticatedReelsUploadRouteImport } from './routes/_authenticated/reels.upload'
 import { Route as AuthenticatedPatientsIdRouteImport } from './routes/_authenticated/patients_.$id'
@@ -406,6 +408,12 @@ const AuthenticatedSecurityRoute = AuthenticatedSecurityRouteImport.update({
   path: '/security',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedSecretariatRoute =
+  AuthenticatedSecretariatRouteImport.update({
+    id: '/secretariat',
+    path: '/secretariat',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedReelsRoute = AuthenticatedReelsRouteImport.update({
   id: '/reels',
   path: '/reels',
@@ -569,6 +577,12 @@ const AuthenticatedSettingsAvailabilityRoute =
   AuthenticatedSettingsAvailabilityRouteImport.update({
     id: '/settings/availability',
     path: '/settings/availability',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedSettingsAssistantsRoute =
+  AuthenticatedSettingsAssistantsRouteImport.update({
+    id: '/settings/assistants',
+    path: '/settings/assistants',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedSettingsAccountRoute =
@@ -1106,6 +1120,7 @@ export interface FileRoutesByFullPath {
   '/patients': typeof AuthenticatedPatientsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/reels': typeof AuthenticatedReelsRouteWithChildren
+  '/secretariat': typeof AuthenticatedSecretariatRoute
   '/security': typeof AuthenticatedSecurityRoute
   '/social': typeof AuthenticatedSocialRouteWithChildren
   '/storefronts': typeof AuthenticatedStorefrontsRoute
@@ -1185,6 +1200,7 @@ export interface FileRoutesByFullPath {
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
   '/reels/upload': typeof AuthenticatedReelsUploadRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
+  '/settings/assistants': typeof AuthenticatedSettingsAssistantsRoute
   '/settings/availability': typeof AuthenticatedSettingsAvailabilityRoute
   '/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/settings/data': typeof AuthenticatedSettingsDataRoute
@@ -1271,6 +1287,7 @@ export interface FileRoutesByTo {
   '/patients': typeof AuthenticatedPatientsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/reels': typeof AuthenticatedReelsRouteWithChildren
+  '/secretariat': typeof AuthenticatedSecretariatRoute
   '/security': typeof AuthenticatedSecurityRoute
   '/storefronts': typeof AuthenticatedStorefrontsRoute
   '/suppliers': typeof AuthenticatedSuppliersRouteWithChildren
@@ -1349,6 +1366,7 @@ export interface FileRoutesByTo {
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
   '/reels/upload': typeof AuthenticatedReelsUploadRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
+  '/settings/assistants': typeof AuthenticatedSettingsAssistantsRoute
   '/settings/availability': typeof AuthenticatedSettingsAvailabilityRoute
   '/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/settings/data': typeof AuthenticatedSettingsDataRoute
@@ -1436,6 +1454,7 @@ export interface FileRoutesById {
   '/_authenticated/patients': typeof AuthenticatedPatientsRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/reels': typeof AuthenticatedReelsRouteWithChildren
+  '/_authenticated/secretariat': typeof AuthenticatedSecretariatRoute
   '/_authenticated/security': typeof AuthenticatedSecurityRoute
   '/_authenticated/social': typeof AuthenticatedSocialRouteWithChildren
   '/_authenticated/storefronts': typeof AuthenticatedStorefrontsRoute
@@ -1515,6 +1534,7 @@ export interface FileRoutesById {
   '/_authenticated/patients_/$id': typeof AuthenticatedPatientsIdRoute
   '/_authenticated/reels/upload': typeof AuthenticatedReelsUploadRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
+  '/_authenticated/settings/assistants': typeof AuthenticatedSettingsAssistantsRoute
   '/_authenticated/settings/availability': typeof AuthenticatedSettingsAvailabilityRoute
   '/_authenticated/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/_authenticated/settings/data': typeof AuthenticatedSettingsDataRoute
@@ -1603,6 +1623,7 @@ export interface FileRouteTypes {
     | '/patients'
     | '/profile'
     | '/reels'
+    | '/secretariat'
     | '/security'
     | '/social'
     | '/storefronts'
@@ -1682,6 +1703,7 @@ export interface FileRouteTypes {
     | '/patients/$id'
     | '/reels/upload'
     | '/settings/account'
+    | '/settings/assistants'
     | '/settings/availability'
     | '/settings/calendar'
     | '/settings/data'
@@ -1768,6 +1790,7 @@ export interface FileRouteTypes {
     | '/patients'
     | '/profile'
     | '/reels'
+    | '/secretariat'
     | '/security'
     | '/storefronts'
     | '/suppliers'
@@ -1846,6 +1869,7 @@ export interface FileRouteTypes {
     | '/patients/$id'
     | '/reels/upload'
     | '/settings/account'
+    | '/settings/assistants'
     | '/settings/availability'
     | '/settings/calendar'
     | '/settings/data'
@@ -1932,6 +1956,7 @@ export interface FileRouteTypes {
     | '/_authenticated/patients'
     | '/_authenticated/profile'
     | '/_authenticated/reels'
+    | '/_authenticated/secretariat'
     | '/_authenticated/security'
     | '/_authenticated/social'
     | '/_authenticated/storefronts'
@@ -2011,6 +2036,7 @@ export interface FileRouteTypes {
     | '/_authenticated/patients_/$id'
     | '/_authenticated/reels/upload'
     | '/_authenticated/settings/account'
+    | '/_authenticated/settings/assistants'
     | '/_authenticated/settings/availability'
     | '/_authenticated/settings/calendar'
     | '/_authenticated/settings/data'
@@ -2455,6 +2481,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSecurityRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/secretariat': {
+      id: '/_authenticated/secretariat'
+      path: '/secretariat'
+      fullPath: '/secretariat'
+      preLoaderRoute: typeof AuthenticatedSecretariatRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/reels': {
       id: '/_authenticated/reels'
       path: '/reels'
@@ -2663,6 +2696,13 @@ declare module '@tanstack/react-router' {
       path: '/settings/availability'
       fullPath: '/settings/availability'
       preLoaderRoute: typeof AuthenticatedSettingsAvailabilityRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/settings/assistants': {
+      id: '/_authenticated/settings/assistants'
+      path: '/settings/assistants'
+      fullPath: '/settings/assistants'
+      preLoaderRoute: typeof AuthenticatedSettingsAssistantsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/settings/account': {
@@ -3391,6 +3431,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedPatientsRoute: typeof AuthenticatedPatientsRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedReelsRoute: typeof AuthenticatedReelsRouteWithChildren
+  AuthenticatedSecretariatRoute: typeof AuthenticatedSecretariatRoute
   AuthenticatedSecurityRoute: typeof AuthenticatedSecurityRoute
   AuthenticatedSocialRoute: typeof AuthenticatedSocialRouteWithChildren
   AuthenticatedStorefrontsRoute: typeof AuthenticatedStorefrontsRoute
@@ -3449,6 +3490,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedPatientTransactionsRoute: typeof AuthenticatedPatientTransactionsRoute
   AuthenticatedPatientsIdRoute: typeof AuthenticatedPatientsIdRoute
   AuthenticatedSettingsAccountRoute: typeof AuthenticatedSettingsAccountRoute
+  AuthenticatedSettingsAssistantsRoute: typeof AuthenticatedSettingsAssistantsRoute
   AuthenticatedSettingsAvailabilityRoute: typeof AuthenticatedSettingsAvailabilityRoute
   AuthenticatedSettingsCalendarRoute: typeof AuthenticatedSettingsCalendarRoute
   AuthenticatedSettingsDataRoute: typeof AuthenticatedSettingsDataRoute
@@ -3484,6 +3526,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedPatientsRoute: AuthenticatedPatientsRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedReelsRoute: AuthenticatedReelsRouteWithChildren,
+  AuthenticatedSecretariatRoute: AuthenticatedSecretariatRoute,
   AuthenticatedSecurityRoute: AuthenticatedSecurityRoute,
   AuthenticatedSocialRoute: AuthenticatedSocialRouteWithChildren,
   AuthenticatedStorefrontsRoute: AuthenticatedStorefrontsRoute,
@@ -3545,6 +3588,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedPatientTransactionsRoute: AuthenticatedPatientTransactionsRoute,
   AuthenticatedPatientsIdRoute: AuthenticatedPatientsIdRoute,
   AuthenticatedSettingsAccountRoute: AuthenticatedSettingsAccountRoute,
+  AuthenticatedSettingsAssistantsRoute: AuthenticatedSettingsAssistantsRoute,
   AuthenticatedSettingsAvailabilityRoute:
     AuthenticatedSettingsAvailabilityRoute,
   AuthenticatedSettingsCalendarRoute: AuthenticatedSettingsCalendarRoute,
