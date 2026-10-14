@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
+import { statusLabel } from "@/lib/status-labels";
 
 export const Route = createFileRoute("/_authenticated/patient/results")({
   head: () => ({
@@ -19,6 +21,7 @@ export const Route = createFileRoute("/_authenticated/patient/results")({
 });
 
 function PatientResultsPage() {
+  const { t } = useI18n();
   const { user } = useAuth();
 
   const { data: patient } = useQuery({
@@ -70,26 +73,26 @@ function PatientResultsPage() {
     <div className="container mx-auto max-w-3xl p-4 space-y-4">
       <div className="flex items-center gap-2">
         <Button asChild variant="ghost" size="icon"><Link to="/patient"><ChevronLeft className="h-5 w-5" /></Link></Button>
-        <h1 className="text-xl font-semibold">Mes résultats</h1>
+        <h1 className="text-xl font-semibold">{t("pt_results_title")}</h1>
       </div>
 
       {empty && (
-        <p className="text-center text-muted-foreground py-16">Aucun résultat trouvé</p>
+        <p className="text-center text-muted-foreground py-16">{t("pt_no_results")}</p>
       )}
 
       {samples.length > 0 && (
         <section className="space-y-2">
-          <h2 className="text-sm font-medium text-muted-foreground">Analyses</h2>
+          <h2 className="text-sm font-medium text-muted-foreground">{t("pt_analyses")}</h2>
           {samples.map((s: any) => (
             <Card key={s.id} className="p-3 flex items-center gap-3">
               <FlaskConical className="h-5 w-5 text-primary shrink-0" />
               <div className="flex-1 min-w-0">
-                <div className="font-medium truncate">{s.barcode || s.test_name || "Échantillon"}</div>
+                <div className="font-medium truncate">{s.barcode || s.test_name || t("pt_sample_fallback")}</div>
                 <div className="text-xs text-muted-foreground">
                   {s.collected_at ? formatDate(s.collected_at) : "—"}
                 </div>
               </div>
-              <Badge variant={s.status === "validated" ? "default" : "secondary"}>{s.status}</Badge>
+              <Badge variant={s.status === "validated" ? "default" : "secondary"}>{statusLabel(t, s.status)}</Badge>
             </Card>
           ))}
         </section>
@@ -97,14 +100,14 @@ function PatientResultsPage() {
 
       {files.length > 0 && (
         <section className="space-y-2">
-          <h2 className="text-sm font-medium text-muted-foreground">Documents</h2>
+          <h2 className="text-sm font-medium text-muted-foreground">{t("common_documents")}</h2>
           {files.map((f: any) => (
             <Card key={f.id} className="p-3 flex items-center gap-3">
               <FileText className="h-5 w-5 text-primary shrink-0" />
               <div className="flex-1 min-w-0">
                 <div className="font-medium truncate">{f.file_name}</div>
                 <div className="text-xs text-muted-foreground">
-                  {f.category || "Document"} · {formatDate(f.created_at)}
+                  {f.category || t("common_document")} · {formatDate(f.created_at)}
                 </div>
               </div>
               <Button

@@ -1,8 +1,13 @@
 // Translation modules merged into the dictionaries of src/lib/i18n.tsx.
 // New areas get their own module here instead of growing i18n.tsx.
 import { help } from "./help";
+import { common } from "./common";
+import { teleconsult } from "./teleconsult";
+import { status } from "./status";
+import { patient } from "./patient";
+import { shop } from "./shop";
 import type { DictModule } from "./types";
 
 export type { DictModule } from "./types";
 
-export const DICT_MODULES: DictModule[] = [help];
+export const DICT_MODULES: DictModule[] = [help, common, teleconsult, status, patient, shop];

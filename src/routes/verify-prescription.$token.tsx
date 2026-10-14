@@ -5,6 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ShieldCheck, ShieldX, Loader2 } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
+import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/verify-prescription/$token")({
   component: VerifyPage,
@@ -35,6 +37,7 @@ type VerifyResult = {
 };
 
 function VerifyPage() {
+  const { lang, t } = useI18n();
   const { token } = Route.useParams();
 
   const { data, isLoading, error } = useQuery<VerifyResult | null>({
@@ -53,9 +56,9 @@ function VerifyPage() {
     <div className="min-h-screen bg-background py-12 px-4">
       <div className="max-w-xl mx-auto space-y-6">
         <div className="text-center">
-          <h1 className="text-2xl font-bold">Vérification d'ordonnance</h1>
+          <h1 className="text-2xl font-bold">{t("rx_verify_title")}</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            MediLink · Authentification numérique
+            {t("rx_verify_brand")}
           </p>
         </div>
 
@@ -70,9 +73,9 @@ function VerifyPage() {
         {error && (
           <Alert variant="destructive">
             <ShieldX className="h-4 w-4" />
-            <AlertTitle>Erreur de vérification</AlertTitle>
+            <AlertTitle>{t("rx_verify_error")}</AlertTitle>
             <AlertDescription>
-              Impossible de vérifier ce QR code. Le lien est peut-être invalide.
+              {t("rx_verify_error_desc")}
             </AlertDescription>
           </Alert>
         )}
@@ -80,9 +83,9 @@ function VerifyPage() {
         {!isLoading && !error && !data && (
           <Alert variant="destructive">
             <ShieldX className="h-4 w-4" />
-            <AlertTitle>Ordonnance introuvable</AlertTitle>
+            <AlertTitle>{t("rx_not_found")}</AlertTitle>
             <AlertDescription>
-              Ce QR code ne correspond à aucune ordonnance enregistrée.
+              {t("rx_not_found_desc")}
             </AlertDescription>
           </Alert>
         )}
@@ -92,16 +95,16 @@ function VerifyPage() {
             <CardHeader className="space-y-3">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-lg">
-                  {data.is_valid ? "Ordonnance valide" : "Ordonnance non valide"}
+                  {data.is_valid ? t("rx_valid") : t("rx_invalid")}
                 </CardTitle>
                 {data.is_valid ? (
                   <Badge className="gap-1 bg-success hover:bg-success">
-                    <ShieldCheck className="h-3 w-3" /> Authentique
+                    <ShieldCheck className="h-3 w-3" /> {t("rx_authentic")}
                   </Badge>
                 ) : (
                   <Badge variant="destructive" className="gap-1">
                     <ShieldX className="h-3 w-3" />
-                    {data.revoked_at ? "Révoquée" : "Non signée"}
+                    {data.revoked_at ? t("rx_revoked_short") : t("rx_unsigned")}
                   </Badge>
                 )}
               </div>
@@ -109,26 +112,26 @@ function VerifyPage() {
             <CardContent className="space-y-4">
               {data.revoked_at && (
                 <Alert variant="destructive">
-                  <AlertTitle>Ordonnance révoquée</AlertTitle>
+                  <AlertTitle>{t("rx_revoked")}</AlertTitle>
                   <AlertDescription>
-                    {data.revoked_reason ?? "Aucun motif fourni."}
+                    {data.revoked_reason ?? t("rx_no_reason")}
                   </AlertDescription>
                 </Alert>
               )}
 
-              <Field label="Médicament" value={data.medication} />
-              {data.dosage && <Field label="Dosage" value={data.dosage} />}
-              {data.frequency && <Field label="Fréquence" value={data.frequency} />}
-              {data.duration && <Field label="Durée" value={data.duration} />}
-              {data.notes && <Field label="Notes" value={data.notes} />}
+              <Field label={t("medication")} value={data.medication} />
+              {data.dosage && <Field label={t("dosage")} value={data.dosage} />}
+              {data.frequency && <Field label={t("frequency")} value={data.frequency} />}
+              {data.duration && <Field label={t("duration")} value={data.duration} />}
+              {data.notes && <Field label={t("notes")} value={data.notes} />}
 
               <div className="border-t pt-4 grid grid-cols-2 gap-4 text-sm">
-                <Field label="Médecin" value={data.doctor_name} />
-                <Field label="Patient" value={data.patient_initials} />
+                <Field label={t("doctor")} value={data.doctor_name} />
+                <Field label={t("dash_patient")} value={data.patient_initials} />
                 {data.signed_at && (
                   <Field
-                    label="Signée le"
-                    value={new Date(data.signed_at).toLocaleString("fr-FR")}
+                    label={t("rx_signed_on")}
+                    value={formatDateTime(data.signed_at, lang)}
                   />
                 )}
               </div>
@@ -137,7 +140,7 @@ function VerifyPage() {
         )}
 
         <p className="text-xs text-center text-muted-foreground">
-          Vérification effectuée par MediLink · Données chiffrées et signées numériquement
+          {t("rx_footer")}
         </p>
       </div>
     </div>

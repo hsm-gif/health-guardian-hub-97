@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Trash2, Plus, Minus, ShoppingBag, Package, Tag, Check, X } from "lucide-react";
 import { validatePromo } from "@/lib/promo.functions";
 import { checkoutCart } from "@/lib/checkout.functions";
+import { useI18n, fmt } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/cart")({
   component: CartPage,
@@ -23,6 +24,7 @@ type CartRow = {
 };
 
 function CartPage() {
+  const { t } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
   const validateFn = useServerFn(validatePromo);
@@ -93,7 +95,7 @@ function CartPage() {
         setPromo(null);
       } else {
         setPromo({ code: r.code, discount_cents: r.discount_cents });
-        toast.success(`Code appliqué : -${(r.discount_cents / 100).toLocaleString()} ${currency}`);
+        toast.success(fmt(t("cart_promo_applied"), { amount: `${(r.discount_cents / 100).toLocaleString()} ${currency}` }));
       }
     } finally {
       setValidating(false);
@@ -103,7 +105,7 @@ function CartPage() {
   const placeOrder = async () => {
     if (!user) return;
     if (!checkout.buyer_name || !checkout.buyer_phone || !checkout.shipping_address) {
-      toast.error("Nom, téléphone et adresse requis"); return;
+      toast.error(t("cart_required_fields")); return;
     }
     setPlacing(true);
     try {
@@ -119,10 +121,10 @@ function CartPage() {
           promo_code: promo?.code ?? null,
         },
       });
-      toast.success("Commande passée !");
+      toast.success(t("cart_order_placed"));
       navigate({ to: "/my-orders" });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erreur");
+      toast.error(e instanceof Error ? e.message : t("error"));
     } finally { setPlacing(false); }
   };
 
@@ -132,8 +134,8 @@ function CartPage() {
     return (
       <div className="container mx-auto max-w-md py-20 text-center space-y-4">
         <ShoppingBag className="h-16 w-16 mx-auto text-muted-foreground" />
-        <h2 className="text-xl font-semibold">Votre panier est vide</h2>
-        <Button asChild><Link to="/social">Découvrir les boutiques</Link></Button>
+        <h2 className="text-xl font-semibold">{t("cart_empty")}</h2>
+        <Button asChild><Link to="/social">{t("common_discover_shops")}</Link></Button>
       </div>
     );
   }
@@ -143,7 +145,7 @@ function CartPage() {
       <div className="lg:col-span-2 space-y-4">
         {groups.map(([supplierId, rows]) => (
           <Card key={supplierId}>
-            <CardHeader><CardTitle className="text-base">Boutique</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-base">{t("common_shop")}</CardTitle></CardHeader>
             <CardContent className="space-y-3">
               {rows.map((it) => (
                 <div key={it.id} className="flex gap-3 items-center border-b pb-3 last:border-0 last:pb-0">
@@ -168,20 +170,20 @@ function CartPage() {
       </div>
       <div>
         <Card>
-          <CardHeader><CardTitle className="text-base">Livraison & paiement</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">{t("cart_delivery_payment")}</CardTitle></CardHeader>
           <CardContent className="space-y-3">
-            <div><Label>Nom complet *</Label><Input value={checkout.buyer_name} onChange={(e) => setCheckout({ ...checkout, buyer_name: e.target.value })} /></div>
-            <div><Label>Téléphone *</Label><Input value={checkout.buyer_phone} onChange={(e) => setCheckout({ ...checkout, buyer_phone: e.target.value })} /></div>
-            <div><Label>Email</Label><Input type="email" value={checkout.buyer_email} onChange={(e) => setCheckout({ ...checkout, buyer_email: e.target.value })} /></div>
-            <div><Label>Adresse *</Label><Textarea value={checkout.shipping_address} onChange={(e) => setCheckout({ ...checkout, shipping_address: e.target.value })} /></div>
+            <div><Label>{t("cart_full_name")}</Label><Input value={checkout.buyer_name} onChange={(e) => setCheckout({ ...checkout, buyer_name: e.target.value })} /></div>
+            <div><Label>{t("cart_phone")}</Label><Input value={checkout.buyer_phone} onChange={(e) => setCheckout({ ...checkout, buyer_phone: e.target.value })} /></div>
+            <div><Label>{t("common_email")}</Label><Input type="email" value={checkout.buyer_email} onChange={(e) => setCheckout({ ...checkout, buyer_email: e.target.value })} /></div>
+            <div><Label>{t("cart_address")}</Label><Textarea value={checkout.shipping_address} onChange={(e) => setCheckout({ ...checkout, shipping_address: e.target.value })} /></div>
             <div className="grid grid-cols-2 gap-2">
-              <div><Label>Ville</Label><Input value={checkout.shipping_city} onChange={(e) => setCheckout({ ...checkout, shipping_city: e.target.value })} /></div>
-              <div><Label>Pays</Label><Input value={checkout.shipping_country} onChange={(e) => setCheckout({ ...checkout, shipping_country: e.target.value })} /></div>
+              <div><Label>{t("cart_city")}</Label><Input value={checkout.shipping_city} onChange={(e) => setCheckout({ ...checkout, shipping_city: e.target.value })} /></div>
+              <div><Label>{t("cart_country")}</Label><Input value={checkout.shipping_country} onChange={(e) => setCheckout({ ...checkout, shipping_country: e.target.value })} /></div>
             </div>
-            <div><Label>Notes</Label><Textarea value={checkout.notes} onChange={(e) => setCheckout({ ...checkout, notes: e.target.value })} /></div>
+            <div><Label>{t("notes")}</Label><Textarea value={checkout.notes} onChange={(e) => setCheckout({ ...checkout, notes: e.target.value })} /></div>
 
             <div className="space-y-1 pt-2 border-t">
-              <Label className="flex items-center gap-1"><Tag className="h-3 w-3" /> Code promo</Label>
+              <Label className="flex items-center gap-1"><Tag className="h-3 w-3" /> {t("cart_promo_code")}</Label>
               {promo ? (
                 <div className="flex items-center justify-between rounded-md bg-success/10 px-3 py-2 text-sm">
                   <span className="flex items-center gap-1 font-mono">
@@ -199,7 +201,7 @@ function CartPage() {
                     onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                   />
                   <Button variant="outline" onClick={applyPromo} disabled={validating || !promoInput.trim()}>
-                    {validating ? <Loader2 className="h-4 w-4 animate-spin" /> : "Appliquer"}
+                    {validating ? <Loader2 className="h-4 w-4 animate-spin" /> : t("apply")}
                   </Button>
                 </div>
               )}
@@ -207,23 +209,23 @@ function CartPage() {
 
             <div className="space-y-1 pt-3 border-t text-sm">
               <div className="flex justify-between text-muted-foreground">
-                <span>Sous-total</span>
+                <span>{t("subtotal")}</span>
                 <span>{subtotal.toLocaleString()} {currency}</span>
               </div>
               {discount > 0 && (
                 <div className="flex justify-between text-success">
-                  <span>Remise</span>
+                  <span>{t("cart_discount")}</span>
                   <span>-{discount.toLocaleString()} {currency}</span>
                 </div>
               )}
               <div className="flex items-center justify-between pt-1">
-                <span className="font-medium">Total</span>
+                <span className="font-medium">{t("total")}</span>
                 <span className="text-xl font-bold text-primary">{total.toLocaleString()} {currency}</span>
               </div>
             </div>
-            <p className="text-xs text-muted-foreground">Paiement à la livraison</p>
+            <p className="text-xs text-muted-foreground">{t("cart_cod")}</p>
             <Button className="w-full" onClick={placeOrder} disabled={placing}>
-              {placing && <Loader2 className="h-4 w-4 animate-spin mr-1" />} Valider la commande
+              {placing && <Loader2 className="h-4 w-4 animate-spin me-1" />} Valider la commande
             </Button>
           </CardContent>
         </Card>

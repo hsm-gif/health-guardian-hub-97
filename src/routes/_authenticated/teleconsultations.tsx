@@ -44,6 +44,8 @@ import {
 } from "@/lib/teleconsultations.functions";
 import { useAuth } from "@/lib/auth";
 import { PatientPicker } from "@/components/patients/PatientPicker";
+import { useI18n, fmt } from "@/lib/i18n";
+import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/teleconsultations")({
   component: TeleconsultationsPage,
@@ -52,6 +54,7 @@ export const Route = createFileRoute("/_authenticated/teleconsultations")({
 type Mode = "instant" | "schedule" | "link";
 
 function TeleconsultationsPage() {
+  const { t } = useI18n();
   const { user, isDoctor, isClinicAdmin } = useAuth();
   const navigate = useNavigate();
   const listFn = useServerFn(listMyTeleconsultations);
@@ -100,17 +103,17 @@ function TeleconsultationsPage() {
 
   const handleCreate = async () => {
     if (!patientName.trim()) {
-      toast.error("Nom du patient requis");
+      toast.error(t("tc_err_patient_name"));
       return;
     }
     if (mode !== "instant" && !patientEmail.trim()) {
-      toast.error("Email du patient inscrit requis");
+      toast.error(t("tc_err_patient_email"));
       return;
     }
     let scheduledAt: string | undefined;
     if (mode === "schedule") {
       if (!scheduledDate || !scheduledTime) {
-        toast.error("Date et heure requises");
+        toast.error(t("tc_err_datetime"));
         return;
       }
       scheduledAt = new Date(`${scheduledDate}T${scheduledTime}`).toISOString();
@@ -129,10 +132,10 @@ function TeleconsultationsPage() {
       });
       toast.success(
         mode === "schedule"
-          ? "Téléconsultation programmée"
+          ? t("tc_created_scheduled")
           : mode === "link"
-            ? "Lien créé"
-            : "Salle créée",
+            ? t("tc_created_link")
+            : t("tc_created_room"),
       );
       setOpen(false);
       await refetch();
@@ -144,10 +147,10 @@ function TeleconsultationsPage() {
       } else if (mode === "link") {
         const url = `${window.location.origin}/j/${res.teleconsultation.share_token}`;
         navigator.clipboard.writeText(url);
-        toast.success("Lien copié dans le presse-papier");
+        toast.success(t("tc_link_copied_clipboard"));
       }
     } catch (e: any) {
-      toast.error(e.message ?? "Erreur");
+      toast.error(e.message ?? t("error"));
     } finally {
       setCreating(false);
     }
@@ -158,17 +161,17 @@ function TeleconsultationsPage() {
       ? `${window.location.origin}/j/${tc.share_token}`
       : `${window.location.origin}/teleconsultation/${tc.id}`;
     navigator.clipboard.writeText(url);
-    toast.success("Lien d'invitation copié");
+    toast.success(t("tc_invite_copied"));
   };
 
   const handleCancel = async (id: string) => {
-    if (!confirm("Annuler cette téléconsultation ?")) return;
+    if (!confirm(t("tc_confirm_cancel"))) return;
     try {
       await cancelFn({ data: { teleconsultationId: id } });
-      toast.success("Annulée");
+      toast.success(t("cancelled"));
       await refetch();
     } catch (e: any) {
-      toast.error(e.message ?? "Erreur");
+      toast.error(e.message ?? t("error"));
     }
   };
 
@@ -180,7 +183,7 @@ function TeleconsultationsPage() {
         await rescheduleFn({
           data: { teleconsultationId: reschedId, scheduledAt: iso },
         });
-        toast.success("Reprogrammée");
+        toast.success(t("tc_rescheduled"));
       } else {
         await patientReschedFn({
           data: {
@@ -189,13 +192,13 @@ function TeleconsultationsPage() {
             note: reschedNote || undefined,
           },
         });
-        toast.success("Demande envoyée au médecin");
+        toast.success(t("tc_request_sent"));
       }
       setReschedId(null);
       setReschedNote("");
       await refetch();
     } catch (e: any) {
-      toast.error(e.message ?? "Erreur");
+      toast.error(e.message ?? t("error"));
     }
   };
 
@@ -218,31 +221,31 @@ function TeleconsultationsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Téléconsultations</h1>
+          <h1 className="text-2xl font-bold">{t("tc_title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Visioconférences sécurisées avec salle d'attente et calendrier
+            {t("tc_subtitle")}
           </p>
         </div>
         {canCreate && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button data-tour="tc-new">
-                <Plus className="h-4 w-4 mr-2" /> Nouvelle réunion
+                <Plus className="h-4 w-4 me-2" /> {t("tc_new_meeting")}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-64">
               <DropdownMenuItem onClick={() => openCreate("instant")}>
-                <Zap className="h-4 w-4 mr-2" />
-                Démarrer une réunion instantanée
+                <Zap className="h-4 w-4 me-2" />
+                {t("tc_menu_instant")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => openCreate("schedule")}>
-                <CalendarIcon className="h-4 w-4 mr-2" />
-                Programmer dans le calendrier
+                <CalendarIcon className="h-4 w-4 me-2" />
+                {t("tc_menu_schedule")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => openCreate("link")}>
-                <LinkIcon className="h-4 w-4 mr-2" />
-                Obtenir un lien à partager
+                <LinkIcon className="h-4 w-4 me-2" />
+                {t("tc_menu_link")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -250,7 +253,7 @@ function TeleconsultationsPage() {
       </div>
 
       {isLoading ? (
-        <p className="text-muted-foreground">Chargement…</p>
+        <p className="text-muted-foreground">{t("state_loading")}</p>
       ) : (
         <Tabs defaultValue="upcoming">
           <TabsList data-tour="tc-tabs">
@@ -277,7 +280,7 @@ function TeleconsultationsPage() {
                 setReschedNote("");
               }}
               isDoctor={canCreate}
-              emptyText="Aucune téléconsultation programmée."
+              emptyText={t("tc_empty_upcoming")}
             />
           </TabsContent>
           <TabsContent value="live" className="mt-4">
@@ -286,7 +289,7 @@ function TeleconsultationsPage() {
               onCopy={copyLink}
               onCancel={handleCancel}
               isDoctor={canCreate}
-              emptyText="Aucune téléconsultation en cours."
+              emptyText={t("tc_empty_live")}
             />
           </TabsContent>
           <TabsContent value="past" className="mt-4">
@@ -294,7 +297,7 @@ function TeleconsultationsPage() {
               items={grouped.past}
               onCopy={copyLink}
               isDoctor={canCreate}
-              emptyText="Aucun historique."
+              emptyText={t("tc_empty_past")}
             />
           </TabsContent>
         </Tabs>
@@ -306,31 +309,31 @@ function TeleconsultationsPage() {
           <DialogHeader>
             <DialogTitle>
               {mode === "instant"
-                ? "Réunion instantanée"
+                ? t("tc_mode_instant")
                 : mode === "schedule"
-                  ? "Programmer une téléconsultation"
-                  : "Lien à partager"}
+                  ? t("tc_mode_schedule")
+                  : t("tc_mode_link")}
             </DialogTitle>
             <DialogDescription>
               {mode === "instant"
-                ? "Créez une salle et rejoignez-la immédiatement."
+                ? t("tc_mode_instant_desc")
                 : mode === "schedule"
-                  ? "Le patient sera notifié et recevra un rappel."
-                  : "Générez un lien à envoyer. Le patient doit être inscrit pour rejoindre."}
+                  ? t("tc_mode_schedule_desc")
+                  : t("tc_mode_link_desc")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label htmlFor="title">Sujet (optionnel)</Label>
+              <Label htmlFor="title">{t("tc_subject_optional")}</Label>
               <Input
                 id="title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Ex. Suivi post-opératoire"
+                placeholder={t("tc_subject_placeholder")}
               />
             </div>
             <div>
-              <Label htmlFor="pname">Nom du patient *</Label>
+              <Label htmlFor="pname">{t("tc_patient_name_label")}</Label>
               {user ? (
                 <PatientPicker
                   doctorId={user.id}
@@ -342,7 +345,7 @@ function TeleconsultationsPage() {
                   id="pname"
                   value={patientName}
                   onChange={(e) => setPatientName(e.target.value)}
-                  placeholder="Ex. Mohamed B."
+                  placeholder={t("tc_patient_name_placeholder")}
                 />
               )}
             </div>
@@ -358,13 +361,13 @@ function TeleconsultationsPage() {
                 placeholder="patient@example.com"
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Le patient doit être inscrit sur la plateforme.
+                {t("tc_patient_must_register")}
               </p>
             </div>
             {mode === "schedule" && (
               <div className="grid grid-cols-3 gap-2">
                 <div className="col-span-1">
-                  <Label htmlFor="date">Date *</Label>
+                  <Label htmlFor="date">{t("tc_date_label")}</Label>
                   <Input
                     id="date"
                     type="date"
@@ -373,7 +376,7 @@ function TeleconsultationsPage() {
                   />
                 </div>
                 <div className="col-span-1">
-                  <Label htmlFor="time">Heure *</Label>
+                  <Label htmlFor="time">{t("tc_time_label")}</Label>
                   <Input
                     id="time"
                     type="time"
@@ -382,7 +385,7 @@ function TeleconsultationsPage() {
                   />
                 </div>
                 <div className="col-span-1">
-                  <Label htmlFor="duration">Durée (min)</Label>
+                  <Label htmlFor="duration">{t("tc_duration_min")}</Label>
                   <Input
                     id="duration"
                     type="number"
@@ -396,9 +399,9 @@ function TeleconsultationsPage() {
             )}
             <div className="flex items-center justify-between rounded-md border p-3">
               <div>
-                <Label className="text-sm">Salle d'attente</Label>
+                <Label className="text-sm">{t("tc_waiting_room")}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Les patients attendent votre admission
+                  {t("tc_waiting_room_desc")}
                 </p>
               </div>
               <Switch checked={waitingRoom} onCheckedChange={setWaitingRoom} />
@@ -406,14 +409,14 @@ function TeleconsultationsPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>
-              Annuler
+              {t("cancel")}
             </Button>
             <Button onClick={handleCreate} disabled={creating}>
               {mode === "instant"
-                ? "Créer et rejoindre"
+                ? t("tc_create_join")
                 : mode === "schedule"
-                  ? "Programmer"
-                  : "Générer le lien"}
+                  ? t("common_schedule")
+                  : t("tc_generate_link")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -424,17 +427,17 @@ function TeleconsultationsPage() {
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle>
-              {reschedMode === "doctor" ? "Reprogrammer" : "Demander un autre créneau"}
+              {reschedMode === "doctor" ? t("common_reschedule") : t("tc_request_other_slot")}
             </DialogTitle>
             {reschedMode === "patient" && (
               <DialogDescription>
-                Votre demande sera envoyée au médecin pour validation.
+                {t("tc_request_note")}
               </DialogDescription>
             )}
           </DialogHeader>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <Label>Date</Label>
+              <Label>{t("date")}</Label>
               <Input
                 type="date"
                 value={reschedDate}
@@ -442,7 +445,7 @@ function TeleconsultationsPage() {
               />
             </div>
             <div>
-              <Label>Heure</Label>
+              <Label>{t("common_time")}</Label>
               <Input
                 type="time"
                 value={reschedTime}
@@ -452,24 +455,24 @@ function TeleconsultationsPage() {
           </div>
           {reschedMode === "patient" && (
             <div>
-              <Label>Motif (optionnel)</Label>
+              <Label>{t("tc_reason_optional")}</Label>
               <Input
                 value={reschedNote}
                 onChange={(e) => setReschedNote(e.target.value)}
-                placeholder="Indisponibilité, urgence…"
+                placeholder={t("tc_reason_placeholder")}
                 maxLength={500}
               />
             </div>
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setReschedId(null)}>
-              Annuler
+              {t("cancel")}
             </Button>
             <Button
               onClick={submitReschedule}
               disabled={!reschedDate || !reschedTime}
             >
-              Confirmer
+              {t("common_confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -493,6 +496,7 @@ function TcList({
   isDoctor: boolean;
   emptyText: string;
 }) {
+  const { t, lang } = useI18n();
   if (items.length === 0) {
     return (
       <Card>
@@ -511,7 +515,7 @@ function TcList({
               <span className="flex items-center gap-2 min-w-0">
                 <Video className="h-4 w-4 shrink-0" />
                 <span className="truncate">
-                  {tc.title || tc.patient_name || "Téléconsultation"}
+                  {tc.title || tc.patient_name || t("tc_single")}
                 </span>
               </span>
               <StatusBadge status={tc.status} />
@@ -525,13 +529,13 @@ function TcList({
               </span>
               <span className="text-xs">
                 {tc.scheduled_at
-                  ? `Prévue le ${new Date(tc.scheduled_at).toLocaleString("fr-FR")} (${tc.duration_minutes} min)`
-                  : `Créée le ${new Date(tc.created_at).toLocaleString("fr-FR")}`}
+                  ? fmt(t("tc_scheduled_on"), { date: formatDateTime(tc.scheduled_at, lang), min: tc.duration_minutes })
+                  : fmt(t("tc_created_on"), { date: formatDateTime(tc.created_at, lang) })}
               </span>
             </div>
             <div className="flex gap-2 flex-wrap">
               <Button size="sm" variant="outline" onClick={() => onCopy(tc)}>
-                <Copy className="h-3 w-3 mr-1" /> Lien
+                <Copy className="h-3 w-3 me-1" /> {t("common_link")}
               </Button>
               {onReschedule && tc.status === "scheduled" && (
                 <Button
@@ -539,8 +543,8 @@ function TcList({
                   variant="outline"
                   onClick={() => onReschedule(tc.id)}
                 >
-                  <CalendarIcon className="h-3 w-3 mr-1" />
-                  {isDoctor ? "Reprogrammer" : "Autre créneau"}
+                  <CalendarIcon className="h-3 w-3 me-1" />
+                  {isDoctor ? t("common_reschedule") : t("tc_other_slot")}
                 </Button>
               )}
               {isDoctor && onCancel && tc.status !== "ended" && tc.status !== "cancelled" && (
@@ -549,13 +553,13 @@ function TcList({
                   variant="ghost"
                   onClick={() => onCancel(tc.id)}
                 >
-                  <X className="h-3 w-3 mr-1" /> Annuler
+                  <X className="h-3 w-3 me-1" /> {t("cancel")}
                 </Button>
               )}
               {tc.status !== "ended" && tc.status !== "cancelled" && (
                 <Button size="sm" asChild>
                   <Link to="/teleconsultation/$id" params={{ id: tc.id }}>
-                    Rejoindre
+                    {t("common_join")}
                   </Link>
                 </Button>
               )}
@@ -568,12 +572,13 @@ function TcList({
 }
 
 function StatusBadge({ status }: { status: string }) {
+  const { t } = useI18n();
   const map: Record<string, { label: string; variant: any }> = {
-    scheduled: { label: "Programmée", variant: "outline" },
-    pending: { label: "En attente", variant: "outline" },
-    live: { label: "En direct", variant: "default" },
-    ended: { label: "Terminée", variant: "secondary" },
-    cancelled: { label: "Annulée", variant: "destructive" },
+    scheduled: { label: t("tc_status_scheduled"), variant: "outline" },
+    pending: { label: t("status_pending"), variant: "outline" },
+    live: { label: t("tc_status_live"), variant: "default" },
+    ended: { label: t("tc_status_ended"), variant: "secondary" },
+    cancelled: { label: t("cancelled"), variant: "destructive" },
   };
   const cfg = map[status] ?? { label: status, variant: "outline" };
   return <Badge variant={cfg.variant}>{cfg.label}</Badge>;

@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
+import { statusLabel } from "@/lib/status-labels";
 
 export const Route = createFileRoute("/_authenticated/patient/transactions")({
   head: () => ({
@@ -19,6 +21,7 @@ export const Route = createFileRoute("/_authenticated/patient/transactions")({
 });
 
 function PatientTransactionsPage() {
+  const { t } = useI18n();
   const { user } = useAuth();
 
   const { data: patient } = useQuery({
@@ -54,11 +57,11 @@ function PatientTransactionsPage() {
     <div className="container mx-auto max-w-3xl p-4 space-y-4">
       <div className="flex items-center gap-2">
         <Button asChild variant="ghost" size="icon"><Link to="/patient"><ChevronLeft className="h-5 w-5" /></Link></Button>
-        <h1 className="text-xl font-semibold">Transactions</h1>
+        <h1 className="text-xl font-semibold">{t("common_transactions")}</h1>
       </div>
 
       {invoices.length === 0 ? (
-        <p className="text-center text-muted-foreground py-16">Aucune transaction trouvée</p>
+        <p className="text-center text-muted-foreground py-16">{t("pt_no_transactions")}</p>
       ) : (
         <div className="space-y-2">
           {invoices.map((inv: any) => (
@@ -68,10 +71,10 @@ function PatientTransactionsPage() {
                 <div className="font-medium truncate">N° {inv.invoice_number}</div>
                 <div className="text-xs text-muted-foreground">{formatDate(inv.created_at)}</div>
               </div>
-              <div className="text-right">
+              <div className="text-end">
                 <div className="font-semibold">{Number(inv.total).toFixed(2)} {inv.currency}</div>
                 <Badge variant={inv.status === "paid" ? "default" : "secondary"} className="text-[10px]">
-                  {inv.status}
+                  {statusLabel(t, inv.status)}
                 </Badge>
               </div>
             </Card>

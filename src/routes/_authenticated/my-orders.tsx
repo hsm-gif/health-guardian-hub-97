@@ -5,6 +5,9 @@ import { useAuth } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Package } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
+import { statusLabel } from "@/lib/status-labels";
+import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/my-orders")({
   component: MyOrdersPage,
@@ -22,6 +25,7 @@ const statusColor: Record<string, string> = {
 };
 
 function MyOrdersPage() {
+  const { t, lang } = useI18n();
   const { user } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,18 +52,18 @@ function MyOrdersPage() {
 
   return (
     <div className="container mx-auto px-4 py-6 space-y-4 max-w-3xl">
-      <h1 className="text-2xl font-bold">Mes commandes</h1>
+      <h1 className="text-2xl font-bold">{t("nav_my_orders")}</h1>
       {orders.length === 0 && (
-        <Card><CardContent className="py-12 text-center text-muted-foreground">Aucune commande</CardContent></Card>
+        <Card><CardContent className="py-12 text-center text-muted-foreground">{t("no_orders")}</CardContent></Card>
       )}
       {orders.map((o) => (
         <Card key={o.id}>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle className="text-base font-mono">{o.order_number}</CardTitle>
-              <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString()}</p>
+              <p className="text-xs text-muted-foreground">{formatDateTime(o.created_at, lang)}</p>
             </div>
-            <Badge className={statusColor[o.status] || "bg-muted-foreground"}>{o.status}</Badge>
+            <Badge className={statusColor[o.status] || "bg-muted-foreground"}>{statusLabel(t, o.status)}</Badge>
           </CardHeader>
           <CardContent className="space-y-2">
             {o.items?.map((it, i) => (
@@ -69,7 +73,7 @@ function MyOrdersPage() {
               </div>
             ))}
             <div className="flex justify-between pt-2 font-bold">
-              <span>Total</span><span>{Number(o.total).toLocaleString()} {o.currency}</span>
+              <span>{t("total")}</span><span>{Number(o.total).toLocaleString()} {o.currency}</span>
             </div>
             <p className="text-xs text-muted-foreground">Livraison : {o.shipping_address}</p>
           </CardContent>

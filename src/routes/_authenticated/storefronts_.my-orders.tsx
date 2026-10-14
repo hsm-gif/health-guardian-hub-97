@@ -6,6 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, Package } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { listOrdersForBuyer } from "@/lib/storefronts.functions";
+import { useI18n } from "@/lib/i18n";
+import { paymentMethodLabel, statusLabel } from "@/lib/status-labels";
+import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/storefronts_/my-orders")({
   component: BuyerOrdersPage,
@@ -23,6 +26,7 @@ const colors: Record<string, string> = {
 };
 
 function BuyerOrdersPage() {
+  const { lang, t } = useI18n();
   const list = useServerFn(listOrdersForBuyer);
   const [orders, setOrders] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,11 +46,11 @@ function BuyerOrdersPage() {
 
   return (
     <div className="container mx-auto max-w-3xl space-y-3 p-4">
-      <h1 className="text-2xl font-bold">Mes commandes & réservations</h1>
+      <h1 className="text-2xl font-bold">{t("orders_and_bookings")}</h1>
       {orders.length === 0 && (
         <Card>
           <CardContent className="py-12 text-center text-muted-foreground">
-            Aucune commande
+            {t("no_orders")}
           </CardContent>
         </Card>
       )}
@@ -72,15 +76,15 @@ function BuyerOrdersPage() {
                         {sf.title}
                       </Link>
                     ) : (
-                      sf?.title ?? "Boutique"
+                      sf?.title ?? t("common_shop")
                     )}
                   </CardTitle>
                   <p className="text-xs text-muted-foreground">
-                    {new Date(o.created_at).toLocaleString("fr-FR")}
+                    {formatDateTime(o.created_at, lang)}
                   </p>
                 </div>
               </div>
-              <Badge className={colors[o.status] || "bg-muted-foreground"}>{o.status}</Badge>
+              <Badge className={colors[o.status] || "bg-muted-foreground"}>{statusLabel(t, o.status)}</Badge>
             </CardHeader>
             <CardContent className="space-y-1 text-sm">
               <div className="flex items-center justify-between">
@@ -93,11 +97,11 @@ function BuyerOrdersPage() {
                 </span>
               </div>
               <div className="text-xs text-muted-foreground">
-                Paiement : {o.payment_method}
+                {t("common_payment_label")} {paymentMethodLabel(t, o.payment_method)}
               </div>
               {o.scheduled_at && (
                 <div className="text-xs text-muted-foreground">
-                  RDV : {new Date(o.scheduled_at).toLocaleString("fr-FR")}
+                  {t("common_appointment_label")} {formatDateTime(o.scheduled_at, lang)}
                 </div>
               )}
             </CardContent>

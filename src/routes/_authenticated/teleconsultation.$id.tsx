@@ -76,11 +76,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { PayOnlineButtons } from "@/components/payments/PayOnlineButtons";
+import { useI18n } from "@/lib/i18n";
+import { formatDateTime } from "@/lib/format";
 export const Route = createFileRoute("/_authenticated/teleconsultation/$id")({
   component: TeleconsultationRoom,
 });
 
 function TeleconsultationRoom() {
+  const { t } = useI18n();
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const getToken = useServerFn(getTeleconsultationToken);
@@ -117,7 +120,7 @@ function TeleconsultationRoom() {
       setRole(r.role as "doctor" | "patient");
       setWaiting(false);
     } catch (e: any) {
-      const msg = e.message ?? "Erreur";
+      const msg = e.message ?? t("error");
       if (msg.includes("admission") || msg.includes("rejoindre")) {
         setWaiting(true);
       } else {
@@ -145,10 +148,10 @@ function TeleconsultationRoom() {
       if (r.admitted) await tryConnect();
       else {
         setWaiting(true);
-        toast.info("En attente d'admission par le médecin");
+        toast.info(t("tc_waiting_admission"));
       }
     } catch (e: any) {
-      toast.error(e.message ?? "Erreur");
+      toast.error(e.message ?? t("error"));
     } finally {
       setJoining(false);
     }
@@ -159,23 +162,23 @@ function TeleconsultationRoom() {
       await acceptConsent({ data: { teleconsultationId: id } });
       setConsentDone(true);
     } catch (e: any) {
-      toast.error(e.message ?? "Erreur");
+      toast.error(e.message ?? t("error"));
     }
   };
 
   const copyInvite = () => {
     const url = `${window.location.origin}/teleconsultation/${id}`;
     navigator.clipboard.writeText(url);
-    toast.success("Lien copié");
+    toast.success(t("link_copied"));
   };
 
   const handleEnd = async () => {
     try {
       await endFn({ data: { teleconsultationId: id } });
-      toast.success("Téléconsultation terminée");
+      toast.success(t("tc_ended_toast"));
       navigate({ to: "/teleconsultations" });
     } catch (e: any) {
-      toast.error(e.message ?? "Erreur");
+      toast.error(e.message ?? t("error"));
     }
   };
 
@@ -185,10 +188,10 @@ function TeleconsultationRoom() {
         <p className="text-destructive">{error}</p>
         <div className="flex gap-2">
           <Button variant="outline" onClick={handleRequestJoin} disabled={joining}>
-            Demander à rejoindre
+            {t("tc_ask_to_join")}
           </Button>
           <Button onClick={() => navigate({ to: "/teleconsultations" })}>
-            Retour
+            {t("back")}
           </Button>
         </div>
       </div>
@@ -199,9 +202,9 @@ function TeleconsultationRoom() {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
-        <h2 className="text-xl font-semibold">Salle d'attente</h2>
+        <h2 className="text-xl font-semibold">{t("tc_waiting_room")}</h2>
         <p className="text-muted-foreground">
-          Le médecin va vous admettre dans la consultation.
+          {t("tc_doctor_will_admit")}
         </p>
       </div>
     );
@@ -223,25 +226,23 @@ function TeleconsultationRoom() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-primary" />
-              Consentement de téléconsultation
+              {t("tc_consent_title")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-sm">
             <p>
-              En rejoignant cette téléconsultation, vous reconnaissez :
+              {t("tc_consent_intro")}
             </p>
-            <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
-              <li>Avoir été informé(e) du caractère médical à distance de la consultation.</li>
+            <ul className="list-disc ps-5 space-y-1 text-muted-foreground">
+              <li>{t("tc_consent_remote")}</li>
               <li>
-                Que la session peut être enregistrée par le médecin uniquement à des fins
-                médicales, avec une bannière affichée le cas échéant.
+                {t("tc_consent_recording")}
               </li>
               <li>
-                Que vos données sont traitées conformément au RGPD et conservées dans votre
-                dossier médical.
+                {t("tc_consent_data")}
               </li>
               <li>
-                Pouvoir interrompre la consultation à tout moment.
+                {t("tc_consent_stop")}
               </li>
             </ul>
             <label className="flex items-start gap-2 cursor-pointer pt-2">
@@ -249,17 +250,17 @@ function TeleconsultationRoom() {
                 checked={consentChecked}
                 onCheckedChange={(v) => setConsentChecked(!!v)}
               />
-              <span>J'accepte les conditions ci-dessus et je donne mon consentement.</span>
+              <span>{t("tc_consent_accept")}</span>
             </label>
             <div className="flex justify-end gap-2 pt-2">
               <Button
                 variant="outline"
                 onClick={() => navigate({ to: "/teleconsultations" })}
               >
-                Refuser
+                {t("reject")}
               </Button>
               <Button disabled={!consentChecked} onClick={handleAcceptConsent}>
-                Continuer
+                {t("common_continue")}
               </Button>
             </div>
           </CardContent>
@@ -287,11 +288,11 @@ function TeleconsultationRoom() {
               />
             </div>
           )}
-        <h1 className="text-xl font-semibold">Vérifiez votre caméra et micro</h1>
+        <h1 className="text-xl font-semibold">{t("tc_check_devices")}</h1>
         <div className="w-full max-w-2xl rounded-lg overflow-hidden border bg-muted/30">
           <PreJoin
             defaults={{
-              username: role === "doctor" ? "Médecin" : "Patient",
+              username: role === "doctor" ? t("doctor") : t("dash_patient"),
               videoEnabled: true,
               audioEnabled: true,
             }}
@@ -307,9 +308,9 @@ function TeleconsultationRoom() {
     <div className="h-[calc(100vh-8rem)] flex flex-col gap-2">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <h1 className="text-xl font-semibold flex items-center gap-2">
-          Téléconsultation
+          {t("tc_single")}
           <Badge variant="outline">
-            {role === "doctor" ? "Médecin" : "Patient"}
+            {role === "doctor" ? t("doctor") : t("dash_patient")}
           </Badge>
           {detail?.teleconsultation?.patient_name && (
             <span className="text-sm font-normal text-muted-foreground">
@@ -319,11 +320,11 @@ function TeleconsultationRoom() {
         </h1>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={copyInvite}>
-            <Copy className="h-3 w-3 mr-1" /> Copier le lien
+            <Copy className="h-3 w-3 me-1" /> {t("tc_copy_link")}
           </Button>
           {role === "doctor" && (
             <Button variant="destructive" size="sm" onClick={handleEnd}>
-              Terminer
+              {t("tc_end")}
             </Button>
           )}
         </div>
@@ -367,6 +368,7 @@ function DoctorTools({
   patientId: string | null;
   initialNotes: string;
 }) {
+  const { lang, t } = useI18n();
   const { localParticipant } = useLocalParticipant();
   const saveFn = useServerFn(saveSnapshot);
   const listFn = useServerFn(listSnapshots);
@@ -417,7 +419,7 @@ function DoctorTools({
     const pub = localParticipant.getTrackPublication(Track.Source.Camera);
     const track = pub?.videoTrack?.mediaStreamTrack;
     if (!track) {
-      toast.error("Caméra indisponible");
+      toast.error(t("tc_camera_unavailable"));
       return;
     }
     setCapturing(true);
@@ -445,10 +447,10 @@ function DoctorTools({
       video.pause();
 
       await saveFn({ data: { teleconsultationId: id, dataUrl } });
-      toast.success("Photo capturée");
+      toast.success(t("tc_photo_captured"));
       if (galleryOpen) refetchSnapshots();
     } catch (e: any) {
-      toast.error(e.message ?? "Erreur capture");
+      toast.error(e.message ?? t("tc_capture_error"));
     } finally {
       setCapturing(false);
     }
@@ -458,7 +460,7 @@ function DoctorTools({
   const qualityBadge = (
     <div className="absolute left-4 top-4 z-10 flex items-center gap-1 rounded-md bg-background/80 backdrop-blur px-2 py-1 text-xs border">
       <ConnectionQualityIndicator />
-      <span className="text-muted-foreground">Qualité</span>
+      <span className="text-muted-foreground">{t("tc_quality")}</span>
     </div>
   );
 
@@ -494,11 +496,11 @@ function DoctorTools({
                   await admitFn({
                     data: { teleconsultationId: id, userId: p.user_id },
                   });
-                  toast.success("Admis");
+                  toast.success(t("tc_admitted"));
                   refetchParticipants();
                 }}
               >
-                <UserCheck className="h-3 w-3 mr-1" />
+                <UserCheck className="h-3 w-3 me-1" />
                 Admettre {p.user_id.slice(0, 6)}
               </Button>
             ))}
@@ -508,42 +510,42 @@ function DoctorTools({
 
       <div className="absolute right-4 top-20 z-10 flex flex-col gap-2">
         <Button size="sm" onClick={handleCapture} disabled={capturing}>
-          <Camera className="h-3 w-3 mr-1" />
-          {capturing ? "..." : "Capturer"}
+          <Camera className="h-3 w-3 me-1" />
+          {capturing ? "..." : t("tc_capture")}
         </Button>
         <Button
           size="sm"
           variant="outline"
           onClick={() => setGalleryOpen(true)}
         >
-          <Images className="h-3 w-3 mr-1" /> Galerie
+          <Images className="h-3 w-3 me-1" /> {t("tc_gallery")}
         </Button>
         <Button
           size="sm"
           variant="outline"
           onClick={() => setNotesOpen(true)}
         >
-          <StickyNote className="h-3 w-3 mr-1" /> Notes
+          <StickyNote className="h-3 w-3 me-1" /> {t("notes")}
         </Button>
         <Button
           size="sm"
           variant="outline"
           onClick={() => setInviteOpen(true)}
         >
-          <UserPlus className="h-3 w-3 mr-1" /> Inviter
+          <UserPlus className="h-3 w-3 me-1" /> {t("common_invite")}
         </Button>
         <Button
           size="sm"
           variant="outline"
           onClick={() => setPaymentOpen(true)}
         >
-          <Wallet className="h-3 w-3 mr-1" /> Paiement
+          <Wallet className="h-3 w-3 me-1" /> {t("common_payment")}
         </Button>
         <RescheduleRequestsButton teleconsultationId={id} />
         {patientId && (
           <Button size="sm" variant="outline" asChild>
             <Link to="/patients/$id" params={{ id: patientId }} target="_blank">
-              <UserIcon className="h-3 w-3 mr-1" /> Dossier
+              <UserIcon className="h-3 w-3 me-1" /> {t("common_record")}
             </Link>
           </Button>
         )}
@@ -567,18 +569,18 @@ function DoctorTools({
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <StickyNote className="h-4 w-4" /> Notes médicales (auto-enregistrées)
+              <StickyNote className="h-4 w-4" /> {t("tc_notes_auto")}
             </DialogTitle>
           </DialogHeader>
           <Textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={14}
-            placeholder="Observations, diagnostic, prescription envisagée…"
+            placeholder={t("tc_notes_placeholder")}
             className="font-mono text-sm"
           />
           <p className="text-xs text-muted-foreground">
-            Sauvegarde automatique 1,5 s après la dernière frappe.
+            {t("tc_notes_autosave")}
           </p>
         </DialogContent>
       </Dialog>
@@ -593,7 +595,7 @@ function DoctorTools({
           </DialogHeader>
           {snapshots?.items.length === 0 ? (
             <p className="text-sm text-muted-foreground py-8 text-center">
-              Aucune photo capturée pour cette session.
+              {t("tc_no_photos")}
             </p>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -607,7 +609,7 @@ function DoctorTools({
                     />
                   )}
                   <div className="text-xs text-muted-foreground mt-1">
-                    {new Date(s.created_at).toLocaleString("fr-FR")}
+                    {formatDateTime(s.created_at, lang)}
                   </div>
                   <Button
                     size="icon"
@@ -639,6 +641,7 @@ function GuestInvitePanel({
   open: boolean;
   onOpenChange: (v: boolean) => void;
 }) {
+  const { lang, t } = useI18n();
   const createFn = useServerFn(createGuestInvite);
   const listFn = useServerFn(listGuestInvites);
   const revokeFn = useServerFn(revokeGuestInvite);
@@ -679,10 +682,10 @@ function GuestInvitePanel({
         },
       });
       setGuestName("");
-      toast.success("Invitation créée");
+      toast.success(t("tc_invite_created"));
       refetch();
     } catch (e) {
-      toast.error((e as Error).message ?? "Erreur");
+      toast.error((e as Error).message ?? t("error"));
     } finally {
       setCreating(false);
     }
@@ -691,28 +694,28 @@ function GuestInvitePanel({
   const copy = (token: string) => {
     const url = `${window.location.origin}/g/${token}`;
     navigator.clipboard.writeText(url);
-    toast.success("Lien copié");
+    toast.success(t("link_copied"));
   };
 
   const handleRevoke = async (inviteId: string) => {
     await revokeFn({ data: { inviteId } });
-    toast.success("Invitation révoquée");
+    toast.success(t("tc_invite_revoked"));
     refetch();
   };
 
   const statusOf = (i: { revoked_at: string | null; used_at: string | null; expires_at: string }) => {
-    if (i.revoked_at) return { label: "Révoqué", variant: "destructive" as const };
+    if (i.revoked_at) return { label: t("tc_invite_status_revoked"), variant: "destructive" as const };
     if (new Date(i.expires_at).getTime() < Date.now())
-      return { label: "Expiré", variant: "secondary" as const };
-    if (i.used_at) return { label: "Utilisé", variant: "default" as const };
-    return { label: "Actif", variant: "default" as const };
+      return { label: t("tc_invite_status_expired"), variant: "secondary" as const };
+    if (i.used_at) return { label: t("tc_invite_status_used"), variant: "default" as const };
+    return { label: t("active"), variant: "default" as const };
   };
 
   const roleLabel: Record<string, string> = {
-    family: "Proche / Famille",
-    translator: "Traducteur",
-    second_opinion: "Second avis",
-    other: "Autre",
+    family: t("tc_guest_family"),
+    translator: t("tc_guest_translator"),
+    second_opinion: t("tc_guest_second_opinion"),
+    other: t("other"),
   };
 
   return (
@@ -720,38 +723,38 @@ function GuestInvitePanel({
       <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <UserPlus className="h-4 w-4" /> Inviter un participant
+            <UserPlus className="h-4 w-4" /> {t("tc_invite_participant")}
           </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-3 border-b pb-4">
           <div className="space-y-2">
-            <Label htmlFor="guest-name">Nom de l'invité</Label>
+            <Label htmlFor="guest-name">{t("tc_guest_name")}</Label>
             <Input
               id="guest-name"
               value={guestName}
               onChange={(e) => setGuestName(e.target.value)}
-              placeholder="Ex. Mme Dupont"
+              placeholder={t("tc_guest_name_placeholder")}
               maxLength={120}
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label>Rôle</Label>
+              <Label>{t("tc_guest_role")}</Label>
               <Select value={guestRole} onValueChange={(v) => setGuestRole(v as typeof guestRole)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="family">Proche / Famille</SelectItem>
-                  <SelectItem value="translator">Traducteur</SelectItem>
-                  <SelectItem value="second_opinion">Second avis (confrère)</SelectItem>
-                  <SelectItem value="other">Autre</SelectItem>
+                  <SelectItem value="family">{t("tc_guest_family")}</SelectItem>
+                  <SelectItem value="translator">{t("tc_guest_translator")}</SelectItem>
+                  <SelectItem value="second_opinion">{t("tc_guest_second_opinion_peer")}</SelectItem>
+                  <SelectItem value="other">{t("other")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ttl">Validité (heures)</Label>
+              <Label htmlFor="ttl">{t("tc_invite_validity")}</Label>
               <Input
                 id="ttl"
                 type="number"
@@ -769,18 +772,18 @@ function GuestInvitePanel({
             disabled={creating || !guestName.trim()}
             className="w-full"
           >
-            {creating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Générer un lien d'invitation
+            {creating && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+            {t("tc_invite_generate")}
           </Button>
           <p className="text-xs text-muted-foreground">
-            L'invité rejoint via un lien unique — sans création de compte.
+            {t("tc_invite_no_account")}
           </p>
         </div>
 
         <div className="space-y-2 max-h-72 overflow-y-auto">
           {invites.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-4">
-              Aucune invitation pour cette séance.
+              {t("tc_invite_none")}
             </p>
           ) : (
             invites.map((i) => {
@@ -794,7 +797,7 @@ function GuestInvitePanel({
                     <div className="font-medium truncate">{i.guest_name}</div>
                     <div className="text-xs text-muted-foreground">
                       {roleLabel[i.guest_role] ?? i.guest_role} · expire le{" "}
-                      {new Date(i.expires_at).toLocaleString("fr-FR")}
+                      {formatDateTime(i.expires_at, lang)}
                     </div>
                   </div>
                   <Badge variant={s.variant}>{s.label}</Badge>
@@ -827,6 +830,7 @@ function PaymentPanel({
   open: boolean;
   onOpenChange: (v: boolean) => void;
 }) {
+  const { lang, t } = useI18n();
   const detailFn = useServerFn(getTeleconsultationDetail);
   const setPriceFn = useServerFn(setTeleconsultationPrice);
   const requestPayFn = useServerFn(requestTeleconsultationPayment);
@@ -872,7 +876,7 @@ function PaymentPanel({
   const saveSetPrice = async () => {
     const p = Number(price);
     if (!Number.isFinite(p) || p < 0) {
-      toast.error("Tarif invalide");
+      toast.error(t("tc_fee_invalid"));
       return;
     }
     setSaving(true);
@@ -880,7 +884,7 @@ function PaymentPanel({
       await setPriceFn({
         data: { teleconsultationId, price: p, currency: currency.toUpperCase() },
       });
-      toast.success("Tarif enregistré");
+      toast.success(t("tc_fee_saved"));
       refetchDetail();
     } catch (e) {
       toast.error((e as Error).message);
@@ -895,7 +899,7 @@ function PaymentPanel({
       await requestPayFn({
         data: { teleconsultationId, providerCode: provider },
       });
-      toast.success("Demande de paiement envoyée");
+      toast.success(t("tc_payment_requested"));
       refetchDetail();
       refetchTx();
     } catch (e) {
@@ -908,7 +912,7 @@ function PaymentPanel({
   const markPaid = async () => {
     try {
       await markPaidFn({ data: { teleconsultationId } });
-      toast.success("Paiement confirmé");
+      toast.success(t("tc_payment_confirmed"));
       refetchDetail();
       refetchTx();
     } catch (e) {
@@ -917,10 +921,10 @@ function PaymentPanel({
   };
 
   const statusBadge = (s: string | null) => {
-    if (s === "paid") return <Badge className="bg-success text-success-foreground hover:bg-success">Payé</Badge>;
-    if (s === "pending") return <Badge variant="secondary">En attente</Badge>;
-    if (s === "failed") return <Badge variant="destructive">Échec</Badge>;
-    return <Badge variant="outline">Non défini</Badge>;
+    if (s === "paid") return <Badge className="bg-success text-success-foreground hover:bg-success">{t("tc_pay_paid")}</Badge>;
+    if (s === "pending") return <Badge variant="secondary">{t("status_pending")}</Badge>;
+    if (s === "failed") return <Badge variant="destructive">{t("tc_pay_failed")}</Badge>;
+    return <Badge variant="outline">{t("tc_pay_undefined")}</Badge>;
   };
 
   return (
@@ -928,15 +932,15 @@ function PaymentPanel({
       <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Wallet className="h-4 w-4" /> Paiement de la téléconsultation
+            <Wallet className="h-4 w-4" /> {t("tc_pay_title")}
           </DialogTitle>
         </DialogHeader>
 
         <div className="flex items-center gap-2 text-sm">
-          <span className="text-muted-foreground">Statut :</span>
+          <span className="text-muted-foreground">{t("common_status_label")}</span>
           {statusBadge(tc?.payment_status ?? null)}
           {tc?.price ? (
-            <span className="ml-auto font-medium">
+            <span className="ms-auto font-medium">
               {tc.price} {tc.currency ?? "DZD"}
             </span>
           ) : null}
@@ -945,7 +949,7 @@ function PaymentPanel({
         <div className="space-y-3 border-y py-4">
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2 space-y-2">
-              <Label htmlFor="tc-price">Tarif</Label>
+              <Label htmlFor="tc-price">{t("tc_fee")}</Label>
               <Input
                 id="tc-price"
                 type="number"
@@ -957,7 +961,7 @@ function PaymentPanel({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="tc-cur">Devise</Label>
+              <Label htmlFor="tc-cur">{t("currency")}</Label>
               <Select value={currency} onValueChange={setCurrency}>
                 <SelectTrigger id="tc-cur">
                   <SelectValue />
@@ -971,24 +975,24 @@ function PaymentPanel({
             </div>
           </div>
           <Button onClick={saveSetPrice} disabled={saving} variant="outline" className="w-full">
-            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Enregistrer le tarif
+            {saving && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+            {t("tc_fee_save")}
           </Button>
         </div>
 
         <div className="space-y-3">
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2 space-y-2">
-              <Label>Méthode de paiement</Label>
+              <Label>{t("tc_pay_method")}</Label>
               <Select value={provider} onValueChange={(v) => setProvider(v as typeof provider)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="chargily">Chargily — Edahabia / CIB</SelectItem>
-                  <SelectItem value="satim_cib">SATIM — Carte CIB</SelectItem>
-                  <SelectItem value="edahabia">Edahabia</SelectItem>
-                  <SelectItem value="stripe">Stripe (international)</SelectItem>
+                  <SelectItem value="chargily">{t("tc_pay_chargily")}</SelectItem>
+                  <SelectItem value="satim_cib">{t("tc_pay_satim")}</SelectItem>
+                  <SelectItem value="edahabia">{t("tc_pay_edahabia")}</SelectItem>
+                  <SelectItem value="stripe">{t("tc_pay_stripe")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -998,8 +1002,8 @@ function PaymentPanel({
                 disabled={requesting || !tc?.price}
                 className="w-full"
               >
-                {requesting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Demander
+                {requesting && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+                {t("tc_pay_request")}
               </Button>
             </div>
           </div>
@@ -1009,37 +1013,41 @@ function PaymentPanel({
             className="w-full"
             disabled={tc?.payment_status === "paid"}
           >
-            <CheckCircle2 className="mr-2 h-4 w-4" />
-            Marquer comme payé
+            <CheckCircle2 className="me-2 h-4 w-4" />
+            {t("tc_pay_mark_paid")}
           </Button>
         </div>
 
         {transactions.length > 0 && (
           <div className="space-y-2 max-h-48 overflow-y-auto border-t pt-3">
-            <p className="text-xs font-medium text-muted-foreground">Transactions</p>
-            {transactions.map((t) => (
+            <p className="text-xs font-medium text-muted-foreground">{t("common_transactions")}</p>
+            {transactions.map((tx) => (
               <div
-                key={t.id}
+                key={tx.id}
                 className="flex items-center justify-between rounded-md border p-2 text-xs"
               >
                 <div>
                   <div className="font-medium">
-                    {(t.amount_cents / 100).toFixed(2)} {t.currency}
+                    {(tx.amount_cents / 100).toFixed(2)} {tx.currency}
                   </div>
                   <div className="text-muted-foreground">
-                    {t.provider_code} · {new Date(t.created_at).toLocaleString("fr-FR")}
+                    {tx.provider_code} · {formatDateTime(tx.created_at, lang)}
                   </div>
                 </div>
                 <Badge
                   variant={
-                    t.status === "succeeded"
+                    tx.status === "succeeded"
                       ? "default"
-                      : t.status === "pending"
+                      : tx.status === "pending"
                         ? "secondary"
                         : "destructive"
                   }
                 >
-                  {t.status}
+                  {tx.status === "succeeded"
+                    ? t("tc_pay_paid")
+                    : tx.status === "pending"
+                      ? t("status_pending")
+                      : t("tc_pay_failed")}
                 </Badge>
               </div>
             ))}
@@ -1055,6 +1063,7 @@ function PaymentPanel({
 type Caption = { name: string; text: string; ts: number };
 
 function SubtitlesOverlay() {
+  const { t } = useI18n();
   const { localParticipant } = useLocalParticipant();
   const [enabled, setEnabled] = useState(false);
   const [captions, setCaptions] = useState<Caption[]>([]);
@@ -1081,7 +1090,7 @@ function SubtitlesOverlay() {
     const SR =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
-      toast.error("Sous-titres non supportés par ce navigateur (Chrome/Edge requis)");
+      toast.error(t("tc_subtitles_unsupported"));
       setEnabled(false);
       return;
     }
@@ -1096,14 +1105,14 @@ function SubtitlesOverlay() {
       const text = String(last[0]?.transcript ?? "").trim();
       if (!text) return;
       const myName =
-        localParticipant?.name || localParticipant?.identity?.slice(0, 8) || "Participant";
+        localParticipant?.name || localParticipant?.identity?.slice(0, 8) || t("common_participant");
       const payload = JSON.stringify({ name: myName, text });
       try {
         send?.(new TextEncoder().encode(payload), { reliable: true } as never);
       } catch {
         /* ignore send error */
       }
-      setCaptions((c) => [...c.slice(-4), { name: "Vous", text, ts: Date.now() }]);
+      setCaptions((c) => [...c.slice(-4), { name: t("common_you"), text, ts: Date.now() }]);
     };
     rec.onerror = () => {};
     rec.onend = () => {
@@ -1147,7 +1156,7 @@ function SubtitlesOverlay() {
         className="absolute left-4 top-14 z-10"
         onClick={() => setEnabled((v) => !v)}
       >
-        <Captions className="h-3 w-3 mr-1" />
+        <Captions className="h-3 w-3 me-1" />
         Sous-titres {enabled ? "ON" : "OFF"}
       </Button>
       {captions.length > 0 && (
@@ -1157,7 +1166,7 @@ function SubtitlesOverlay() {
               key={`${c.ts}-${i}`}
               className="rounded-md bg-background/90 backdrop-blur px-3 py-1.5 text-sm border shadow"
             >
-              <span className="font-medium mr-2">{c.name}:</span>
+              <span className="font-medium me-2">{c.name}:</span>
               {c.text}
             </div>
           ))}
@@ -1170,6 +1179,7 @@ function SubtitlesOverlay() {
 // ============ Lot 6 — Reschedule requests (doctor) ============
 
 function RescheduleRequestsButton({ teleconsultationId }: { teleconsultationId: string }) {
+  const { lang, t } = useI18n();
   const [open, setOpen] = useState(false);
   const listFn = useServerFn(listRescheduleRequests);
   const respondFn = useServerFn(respondToRescheduleRequest);
@@ -1184,10 +1194,10 @@ function RescheduleRequestsButton({ teleconsultationId }: { teleconsultationId: 
   const handle = async (id: string, accept: boolean) => {
     try {
       await respondFn({ data: { requestId: id, accept } });
-      toast.success(accept ? "Créneau accepté" : "Demande refusée");
+      toast.success(accept ? t("tc_slot_accepted") : t("tc_request_refused"));
       refetch();
     } catch (e: any) {
-      toast.error(e.message ?? "Erreur");
+      toast.error(e.message ?? t("error"));
     }
   };
 
@@ -1198,10 +1208,10 @@ function RescheduleRequestsButton({ teleconsultationId }: { teleconsultationId: 
         variant={pending.length > 0 ? "default" : "outline"}
         onClick={() => setOpen(true)}
       >
-        <CalendarClock className="h-3 w-3 mr-1" />
-        Replanif.
+        <CalendarClock className="h-3 w-3 me-1" />
+        {t("tc_resched_short")}
         {pending.length > 0 && (
-          <Badge variant="secondary" className="ml-1 h-4 px-1 text-[10px]">
+          <Badge variant="secondary" className="ms-1 h-4 px-1 text-[10px]">
             {pending.length}
           </Badge>
         )}
@@ -1210,12 +1220,12 @@ function RescheduleRequestsButton({ teleconsultationId }: { teleconsultationId: 
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <CalendarClock className="h-4 w-4" /> Demandes de replanification
+              <CalendarClock className="h-4 w-4" /> {t("tc_resched_requests")}
             </DialogTitle>
           </DialogHeader>
           {items.length === 0 ? (
             <p className="text-sm text-muted-foreground py-6 text-center">
-              Aucune demande pour le moment.
+              {t("tc_resched_none")}
             </p>
           ) : (
             <div className="space-y-2">
@@ -1226,7 +1236,7 @@ function RescheduleRequestsButton({ teleconsultationId }: { teleconsultationId: 
                 >
                   <div className="text-sm">
                     <div className="font-medium">
-                      {new Date(r.proposed_at).toLocaleString("fr-FR")}
+                      {formatDateTime(r.proposed_at, lang)}
                     </div>
                     {r.note && (
                       <div className="text-xs text-muted-foreground mt-1">
@@ -1240,14 +1250,14 @@ function RescheduleRequestsButton({ teleconsultationId }: { teleconsultationId: 
                   {r.status === "pending" && (
                     <div className="flex gap-2 shrink-0">
                       <Button size="sm" onClick={() => handle(r.id, true)}>
-                        <CheckCircle2 className="h-3 w-3 mr-1" /> Accepter
+                        <CheckCircle2 className="h-3 w-3 me-1" /> {t("common_accept")}
                       </Button>
                       <Button
                         size="sm"
                         variant="outline"
                         onClick={() => handle(r.id, false)}
                       >
-                        <X className="h-3 w-3 mr-1" /> Refuser
+                        <X className="h-3 w-3 me-1" /> {t("reject")}
                       </Button>
                     </div>
                   )}

@@ -10,12 +10,14 @@ import {
   removeFromWishlist,
   moveWishlistToCart,
 } from "@/lib/wishlist.functions";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/wishlist")({
   component: WishlistPage,
 });
 
 function WishlistPage() {
+  const { t } = useI18n();
   const list = useServerFn(listWishlist);
   const remove = useServerFn(removeFromWishlist);
   const move = useServerFn(moveWishlistToCart);
@@ -33,7 +35,7 @@ function WishlistPage() {
   const moveMut = useMutation({
     mutationFn: (id: string) => move({ data: { id } }),
     onSuccess: () => {
-      toast.success("Ajouté au panier");
+      toast.success(t("wish_added_to_cart"));
       qc.invalidateQueries({ queryKey: ["wishlist"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -48,7 +50,7 @@ function WishlistPage() {
           <Heart className="h-6 w-6" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold">Ma liste d'envies</h1>
+          <h1 className="text-2xl font-bold">{t("wish_title")}</h1>
           <p className="text-sm text-muted-foreground">
             {items.length} article{items.length > 1 ? "s" : ""} sauvegardé
             {items.length > 1 ? "s" : ""}
@@ -57,14 +59,14 @@ function WishlistPage() {
       </div>
 
       {isLoading ? (
-        <p className="text-center py-12 text-muted-foreground">Chargement…</p>
+        <p className="text-center py-12 text-muted-foreground">{t("state_loading")}</p>
       ) : items.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center text-muted-foreground space-y-3">
             <Heart className="h-12 w-12 mx-auto opacity-30" />
-            <p>Votre liste d'envies est vide.</p>
+            <p>{t("wish_empty")}</p>
             <Button asChild variant="outline">
-              <Link to="/social">Découvrir les boutiques</Link>
+              <Link to="/social">{t("common_discover_shops")}</Link>
             </Button>
           </CardContent>
         </Card>
@@ -105,13 +107,13 @@ function WishlistPage() {
                         disabled={(p?.stock ?? 0) <= 0 || moveMut.isPending}
                         onClick={() => moveMut.mutate(it.id)}
                       >
-                        <ShoppingCart className="h-3 w-3 mr-1" /> Panier
+                        <ShoppingCart className="h-3 w-3 me-1" /> {t("cart")}
                       </Button>
                     ) : (
                       s?.slug && (
                         <Button asChild size="sm" className="flex-1">
                           <Link to="/p/$slug" params={{ slug: s.slug }}>
-                            Voir
+                            {t("common_view")}
                           </Link>
                         </Button>
                       )

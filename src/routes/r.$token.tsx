@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Lock, FileText } from "lucide-react";
+import { useI18n, fmt } from "@/lib/i18n";
+import { formatDate, formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/r/$token")({
   component: ResultsPortal,
@@ -37,6 +39,7 @@ type Sample = {
 };
 
 function ResultsPortal() {
+  const { t, lang } = useI18n();
   const { token } = Route.useParams();
   const [meta, setMeta] = useState<Meta | null>(null);
   const [loadingMeta, setLoadingMeta] = useState(true);
@@ -53,12 +56,12 @@ function ResultsPortal() {
       try {
         const res = await fetch(`/api/public/results/${token}`);
         if (!res.ok) {
-          setError(res.status === 410 ? "Lien expiré" : "Lien invalide");
+          setError(res.status === 410 ? t("res_link_expired") : t("tc_join_invalid"));
         } else {
           setMeta(await res.json());
         }
       } catch {
-        setError("Erreur réseau");
+        setError(t("common_network_error"));
       } finally {
         setLoadingMeta(false);
       }
@@ -76,19 +79,19 @@ function ResultsPortal() {
         body: JSON.stringify({ pin }),
       });
       if (res.status === 429) {
-        setError("Trop de tentatives, réessayez dans 30 minutes.");
+        setError(t("res_too_many_attempts"));
       } else if (res.status === 410) {
-        setError("Lien expiré");
+        setError(t("res_link_expired"));
       } else if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         setAttemptsLeft(body.attemptsLeft ?? null);
-        setError("PIN incorrect");
+        setError(t("res_wrong_pin"));
       } else {
         const body = await res.json();
         setData(body);
       }
     } catch {
-      setError("Erreur réseau");
+      setError(t("common_network_error"));
     } finally {
       setVerifying(false);
     }
@@ -106,11 +109,11 @@ function ResultsPortal() {
       <div className="flex min-h-screen items-center justify-center p-6">
         <Card className="max-w-md">
           <CardHeader>
-            <CardTitle>Lien indisponible</CardTitle>
+            <CardTitle>{t("res_unavailable")}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">
-              {error ?? "Ce lien de résultats n'est plus actif."}
+              {error ?? t("res_inactive")}
             </p>
           </CardContent>
         </Card>
@@ -124,14 +127,14 @@ function ResultsPortal() {
           <>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Lock className="size-5" /> Accès résultats — {meta.initials}
+                <Lock className="size-5" /> {t("res_access_title")} — {meta.initials}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="mb-4 text-sm text-muted-foreground">
-                Prélèvement du{" "}
-                {new Date(meta.collectedAt).toLocaleDateString("fr-FR")}.
-                Saisissez le PIN à 6 chiffres reçu par SMS.
+                {fmt(t("res_sample_of"), { date: formatDate(meta.collectedAt, lang) })}
+                {" "}
+                {t("res_enter_pin")}
               </p>
               <form onSubmit={verify} className="space-y-3">
                 <Label htmlFor="pin">PIN</Label>
@@ -147,7 +150,7 @@ function ResultsPortal() {
                 {error && (
                   <p className="text-sm text-destructive">
                     {error}
-                    {attemptsLeft !== null && ` (${attemptsLeft} restantes)`}
+                    {attemptsLeft !== null && ` (${fmt(t("res_attempts_left"), { n: attemptsLeft })})`}
                   </p>
                 )}
                 <Button
@@ -155,8 +158,8 @@ function ResultsPortal() {
                   disabled={verifying || pin.length !== 6}
                   className="w-full"
                 >
-                  {verifying && <Loader2 className="mr-2 size-4 animate-spin" />}
-                  Accéder
+                  {verifying && <Loader2 className="me-2 size-4 animate-spin" />}
+                  {t("res_open")}
                 </Button>
               </form>
             </CardContent>
@@ -165,28 +168,28 @@ function ResultsPortal() {
           <>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <FileText className="size-5" /> Résultats —{" "}
+                <FileText className="size-5" /> {t("res_results")} —{" "}
                 {data.sample.patient_name}
               </CardTitle>
               <p className="text-sm text-muted-foreground">
-                {data.sample.test_type} • prélevé le{" "}
-                {new Date(data.sample.collected_at).toLocaleString("fr-FR")}
+                {data.sample.test_type} • {t("res_collected_on")}{" "}
+                {formatDateTime(data.sample.collected_at, lang)}
                 {data.sample.validated_at && (
                   <>
-                    {" • validé le "}
-                    {new Date(data.sample.validated_at).toLocaleString("fr-FR")}
+                    {" • "}{t("res_validated_on")}{" "}
+                    {formatDateTime(data.sample.validated_at, lang)}
                   </>
                 )}
               </p>
             </CardHeader>
             <CardContent>
               <table className="w-full text-sm">
-                <thead className="border-b text-left">
+                <thead className="border-b text-start">
                   <tr>
-                    <th className="py-2">Analyte</th>
-                    <th>Valeur</th>
-                    <th>Réf.</th>
-                    <th>Flag</th>
+                    <th className="py-2">{t("res_analyte")}</th>
+                    <th>{t("res_value")}</th>
+                    <th>{t("res_ref")}</th>
+                    <th>{t("res_flag")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -223,7 +226,7 @@ function ResultsPortal() {
                         colSpan={4}
                         className="py-6 text-center text-muted-foreground"
                       >
-                        Aucun résultat final disponible.
+                        {t("res_no_final")}
                       </td>
                     </tr>
                   )}
