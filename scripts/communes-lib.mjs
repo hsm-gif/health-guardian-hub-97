@@ -1,0 +1,172 @@
+// Communes import (step É4): CSV parsing, corrections, checks and SQL output.
+// Used by scripts/import-communes.mjs and tests/unit/communes.test.mjs.
+
+/** RFC 4180 CSV (quoted fields, "" escapes, CRLF or LF) to objects keyed by header. */
+export function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+  const src = text.replace(/^﻿/, "");
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (quoted) {
+      if (c === '"' && src[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === "," || c === ";") {
+      row.push(cell);
+      cell = "";
+    } else if (c === "\n" || c === "\r") {
+      if (c === "\r" && src[i + 1] === "\n") i++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else cell += c;
+  }
+  if (cell || row.length) {
+    row.push(cell);
+    rows.push(row);
+  }
+  const [header, ...body] = rows.filter((r) => r.some((x) => x.trim() !== ""));
+  const keys = header.map((h) => h.trim().toLowerCase());
+  return body.map((r) => Object.fromEntries(keys.map((k, i) => [k, (r[i] ?? "").trim()])));
+}
+
+// Accepted column names, so an official file with other headers can be mapped.
+const COLUMNS = {
+  name: ["name_fr", "commune_name_fr", "commune", "nom", "nom_commune", "name"],
+  name_ar: ["name_ar", "commune_name_ar", "nom_ar", "nom_arabe"],
+  wilaya_code: ["wilaya_code", "code_wilaya", "wilaya_id", "wilaya"],
+  daira: ["daira", "daira_name_fr", "nom_daira"],
+  postal_code: ["postal_code", "code_postal"],
+  official_code: ["code_commune", "official_code", "code"],
+  lat: ["latitude", "lat"],
+  lng: ["longitude", "lng", "lon"],
+};
+
+function pick(row, field) {
+  const key = COLUMNS[field].find((k) => k in row);
+  return key === undefined ? "" : row[key];
+}
+
+/** Rows to commune records: 2-digit wilaya code, numbers parsed, empties as null. */
+export function normalizeCommunes(rows) {
+  const num = (v) => (v === "" || Number.isNaN(Number(v)) ? null : Number(v));
+  return rows.map((r) => ({
+    wilaya_code: String(pick(r, "wilaya_code")).padStart(2, "0"),
+    name: pick(r, "name"),
+    name_ar: pick(r, "name_ar"),
+    daira: pick(r, "daira") || null,
+    postal_code: pick(r, "postal_code") || null,
+    official_code: pick(r, "official_code") || null,
+    lat: num(pick(r, "lat")),
+    lng: num(pick(r, "lng")),
+  }));
+}
+
+/** Applies data/communes/corrections.json; every correction must match exactly one row. */
+export function applyCorrections(communes, corrections) {
+  const out = communes.map((c) => ({ ...c }));
+  for (const fix of corrections) {
+    const hits = out.filter((c) => c.name === fix.commune && String(c[fix.field]) === fix.from);
+    if (hits.length !== 1) {
+      throw new Error(
+        `Correction « ${fix.commune} » : ${hits.length} ligne(s) avec ${fix.field}=${fix.from}`,
+      );
+    }
+    hits[0][fix.field] = fix.to;
+  }
+  return out;
+}
+
+/**
+ * Problems that make the file unusable: unknown wilaya, wilaya without commune,
+ * missing names, duplicates, and (when given) counts different from wilayas.csv.
+ */
+export function checkCommunes(communes, wilayaCodes, expectedCounts = null) {
+  const problems = [];
+  const known = new Set(wilayaCodes);
+  const perWilaya = new Map();
+  const seen = new Set();
+  for (const c of communes) {
+    if (!known.has(c.wilaya_code)) problems.push(`Wilaya inconnue ${c.wilaya_code} (${c.name})`);
+    if (!c.name || !c.name_ar)
+      problems.push(`Nom manquant : ${c.wilaya_code} « ${c.name || c.name_ar} »`);
+    const key = `${c.wilaya_code}|${c.name.toLowerCase()}`;
+    if (seen.has(key)) problems.push(`Doublon : ${c.wilaya_code} ${c.name}`);
+    seen.add(key);
+    perWilaya.set(c.wilaya_code, (perWilaya.get(c.wilaya_code) ?? 0) + 1);
+  }
+  for (const code of wilayaCodes)
+    if (!perWilaya.get(code)) problems.push(`Aucune commune pour la wilaya ${code}`);
+  if (expectedCounts) {
+    for (const [code, n] of Object.entries(expectedCounts)) {
+      if ((perWilaya.get(code) ?? 0) !== n) {
+        problems.push(`Wilaya ${code} : ${perWilaya.get(code) ?? 0} communes, ${n} attendues`);
+      }
+    }
+  }
+  return problems;
+}
+
+const sql = (v) =>
+  v === null || v === undefined
+    ? "NULL"
+    : typeof v === "number"
+      ? String(v)
+      : `'${String(v).replace(/'/g, "''")}'`;
+
+/** The migration: table, links from profiles/clinics/patients, and the upserted rows. */
+export function communesMigrationSql(communes, sourceNote) {
+  const values = communes
+    .map(
+      (c) =>
+        `  (${[c.wilaya_code, c.name, c.name_ar, c.daira, c.postal_code, c.official_code, c.lat, c.lng].map(sql).join(", ")})`,
+    )
+    .join(",\n");
+  return `-- É4 — Communes of Algeria (${communes.length}), linked from profiles, clinics and patients.
+-- GENERATED by scripts/import-communes.mjs: do not edit by hand.
+-- ${sourceNote}
+
+CREATE TABLE IF NOT EXISTS public.communes (
+  id serial PRIMARY KEY,
+  wilaya_code text NOT NULL REFERENCES public.wilayas(code),
+  name text NOT NULL,
+  name_ar text NOT NULL,
+  daira text,
+  postal_code text,
+  official_code text,
+  lat double precision,
+  lng double precision,
+  UNIQUE (wilaya_code, name)
+);
+CREATE INDEX IF NOT EXISTS idx_communes_wilaya ON public.communes(wilaya_code);
+
+ALTER TABLE public.communes ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Public read communes" ON public.communes;
+CREATE POLICY "Public read communes" ON public.communes FOR SELECT TO anon, authenticated USING (true);
+DROP POLICY IF EXISTS "Admin manages communes" ON public.communes;
+CREATE POLICY "Admin manages communes" ON public.communes FOR ALL TO authenticated
+  USING (public.has_role(auth.uid(), 'platform_admin')) WITH CHECK (public.has_role(auth.uid(), 'platform_admin'));
+
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS commune_id integer REFERENCES public.communes(id) ON DELETE SET NULL;
+ALTER TABLE public.clinics ADD COLUMN IF NOT EXISTS commune_id integer REFERENCES public.communes(id) ON DELETE SET NULL;
+ALTER TABLE public.patients ADD COLUMN IF NOT EXISTS commune_id integer REFERENCES public.communes(id) ON DELETE SET NULL;
+
+-- Upsert on (wilaya_code, name): re-importing keeps the ids already referenced.
+INSERT INTO public.communes (wilaya_code, name, name_ar, daira, postal_code, official_code, lat, lng) VALUES
+${values}
+ON CONFLICT (wilaya_code, name) DO UPDATE SET
+  name_ar = EXCLUDED.name_ar,
+  daira = EXCLUDED.daira,
+  postal_code = EXCLUDED.postal_code,
+  official_code = EXCLUDED.official_code,
+  lat = EXCLUDED.lat,
+  lng = EXCLUDED.lng;
+`;
+}

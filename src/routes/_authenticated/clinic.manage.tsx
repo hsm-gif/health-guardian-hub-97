@@ -65,6 +65,7 @@ import { RoomsManager } from "@/components/clinic/RoomsManager";
 import { SmsManager } from "@/components/clinic/SmsManager";
 import { WilayaSelect } from "@/components/common/WilayaSelect";
 import { useI18n, fmt } from "@/lib/i18n";
+import { CommuneSelect } from "@/components/common/CommuneSelect";
 import { formatDateTime } from "@/lib/format";
 import { codeLabel } from "@/lib/status-labels";
 
@@ -85,6 +86,7 @@ type Clinic = {
   logo_url: string | null;
   address: string;
   wilaya_code: string | null;
+  commune_id: number | null;
   city: string;
   country: string;
   lat: number | null;
@@ -908,12 +910,22 @@ function ClinicManagePage() {
                   onChange={(e) => setClinic({ ...clinic, address: e.target.value })}
                 />
               </div>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                   <Label>{t("wilaya_label")}</Label>
                   <WilayaSelect
                     value={clinic.wilaya_code}
-                    onChange={(code) => setClinic({ ...clinic, wilaya_code: code })}
+                    onChange={(code) =>
+                      setClinic({ ...clinic, wilaya_code: code, commune_id: null })
+                    }
+                  />
+                </div>
+                <div>
+                  <Label>{t("commune_label")}</Label>
+                  <CommuneSelect
+                    wilayaCode={clinic.wilaya_code}
+                    value={clinic.commune_id}
+                    onChange={(id) => setClinic({ ...clinic, commune_id: id })}
                   />
                 </div>
                 <div>
@@ -973,6 +985,7 @@ function ClinicManagePage() {
                     saveClinic({
                       address: clinic.address,
                       wilaya_code: clinic.wilaya_code,
+                      commune_id: clinic.commune_id,
                       city: clinic.city,
                       country: clinic.country,
                       lat: clinic.lat,

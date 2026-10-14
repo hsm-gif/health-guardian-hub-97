@@ -1621,6 +1621,7 @@ export type Database = {
       }
       clinics: {
         Row: {
+          commune_id: number | null
           ai_enabled: boolean
           ai_updated_at: string | null
           ai_updated_by: string | null
@@ -1650,6 +1651,7 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          commune_id?: number | null
           ai_enabled?: boolean
           ai_updated_at?: string | null
           ai_updated_by?: string | null
@@ -1679,6 +1681,7 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          commune_id?: number | null
           ai_enabled?: boolean
           ai_updated_at?: string | null
           ai_updated_by?: string | null
@@ -1706,6 +1709,42 @@ export type Database = {
           specialties?: string[]
           updated_at?: string
           website?: string | null
+        }
+        Relationships: []
+      }
+      communes: {
+        Row: {
+          daira: string | null
+          id: number
+          lat: number | null
+          lng: number | null
+          name: string
+          name_ar: string
+          official_code: string | null
+          postal_code: string | null
+          wilaya_code: string
+        }
+        Insert: {
+          daira?: string | null
+          id?: number
+          lat?: number | null
+          lng?: number | null
+          name: string
+          name_ar: string
+          official_code?: string | null
+          postal_code?: string | null
+          wilaya_code: string
+        }
+        Update: {
+          daira?: string | null
+          id?: number
+          lat?: number | null
+          lng?: number | null
+          name?: string
+          name_ar?: string
+          official_code?: string | null
+          postal_code?: string | null
+          wilaya_code?: string
         }
         Relationships: []
       }
@@ -3762,6 +3801,7 @@ export type Database = {
       }
       patients: {
         Row: {
+          commune_id: number | null
           wilaya_code: string | null
           address: string | null
           allergies: string | null
@@ -3778,6 +3818,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          commune_id?: number | null
           wilaya_code?: string | null
           address?: string | null
           allergies?: string | null
@@ -3794,6 +3835,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          commune_id?: number | null
           wilaya_code?: string | null
           address?: string | null
           allergies?: string | null
@@ -4647,6 +4689,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          commune_id: number | null
           wilaya_code: string | null
           accept_messages: boolean
           account_status: Database["public"]["Enums"]["account_status_t"]
@@ -4686,6 +4729,7 @@ export type Database = {
           years_experience: number | null
         }
         Insert: {
+          commune_id?: number | null
           wilaya_code?: string | null
           accept_messages?: boolean
           account_status?: Database["public"]["Enums"]["account_status_t"]
@@ -4725,6 +4769,7 @@ export type Database = {
           years_experience?: number | null
         }
         Update: {
+          commune_id?: number | null
           wilaya_code?: string | null
           accept_messages?: boolean
           account_status?: Database["public"]["Enums"]["account_status_t"]

@@ -83,6 +83,9 @@ export const common: DictModule = {
     common_choose_ellipsis: "Choisir...",
     common_search_ellipsis: "Rechercher...",
     verified_identity: "Identité vérifiée",
+    commune_label: "Commune",
+    commune_select: "Choisir une commune",
+    commune_pick_wilaya: "Choisissez d'abord la wilaya",
   },
   ar: {
     common_confirm: "تأكيد",
@@ -165,6 +168,9 @@ export const common: DictModule = {
     common_choose_ellipsis: "اختر...",
     common_search_ellipsis: "بحث...",
     verified_identity: "هوية موثّقة",
+    commune_label: "البلدية",
+    commune_select: "اختر البلدية",
+    commune_pick_wilaya: "اختر الولاية أولاً",
   },
   en: {
     common_confirm: "Confirm",
@@ -247,5 +253,8 @@ export const common: DictModule = {
     common_choose_ellipsis: "Choose...",
     common_search_ellipsis: "Search...",
     verified_identity: "Verified identity",
+    commune_label: "Commune",
+    commune_select: "Choose a commune",
+    commune_pick_wilaya: "Choose the wilaya first",
   },
 };

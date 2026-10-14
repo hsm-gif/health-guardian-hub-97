@@ -1,0 +1,10 @@
+[
+  {
+    "commune": "Tabelbala",
+    "field": "wilaya_code",
+    "from": "08",
+    "to": "52",
+    "reason": "Tabelbala belongs to the wilaya of Béni Abbès since its creation (law 19-12, 2019). The source lists it under Béchar, which gives Béchar 12 communes and Béni Abbès 9, against 11 and 10 in its own wilayas.csv.",
+    "source": "https://en.wikipedia.org/wiki/Tabelbala"
+  }
+]
