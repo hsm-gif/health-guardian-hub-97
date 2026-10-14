@@ -4,7 +4,7 @@
 > Périmètre : le travail de **code** réalisable sans partenaire externe, découpé en étapes. Les démarches externes (contrats, juriste, certificats, données officielles) sont en annexe et relèvent du porteur du projet.
 > Chaque étape se termine par un commit poussé, et la ligne « Avancement » ci-dessous est mise à jour.
 
-**Avancement** : É1 ✅ · É2 ✅ · É3 ✅ (14 oct. 2026) · **É4 🟡 en cours** : abonnement en libre-service (paiement Chargily, prolongation par le webhook), interface SMS, interrupteur IA par clinique et consentement au scribe faits ; endpoints cron protégés par un secret partagé. Restent la page « Mes données » et le registre des traitements (loi 18-07), et les communes.
+**Avancement** : É1 ✅ · É2 ✅ · É3 ✅ (14 oct. 2026) · **É4 🟡 presque fini** : abonnement en libre-service (Chargily), interface SMS, interrupteur IA par clinique et consentement au scribe, page « Mes données » et registre des traitements (loi 18-07) faits ; endpoints cron protégés par un secret partagé. Reste les communes, bloquées par le CSV officiel (annexe, point 7). Textes 18-07 à faire valider par le juriste.
 
 ## 1. État d'avancement au 14 octobre 2026
 
