@@ -17,6 +17,7 @@
     "test:unit": "node tests/unit/run.mjs",
     "test:rls": "node tests/rls/run.mjs",
     "size": "node scripts/bundle-budget.mjs",
+    "test:a11y": "node tests/a11y/audit.mjs",
     "import:communes": "node scripts/import-communes.mjs",
     "format": "prettier --write ."
   },

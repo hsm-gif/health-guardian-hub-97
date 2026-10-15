@@ -44,7 +44,10 @@ function PrivacyPage() {
         <h2 className="mt-8 text-2xl font-semibold">{t("privacy_s4_title")}</h2>
         <p className="mt-2 text-muted-foreground">
           {t("privacy_s4")}{" "}
-          <a href="mailto:privacy@medilink.dz" className="text-primary">
+          <a
+            href="mailto:privacy@medilink.dz"
+            className="text-primary underline underline-offset-2"
+          >
             privacy@medilink.dz
           </a>
           .

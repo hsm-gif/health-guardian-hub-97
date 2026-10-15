@@ -21,7 +21,12 @@ export function LoadingState({
   const { t } = useI18n();
   if (rows > 0) {
     return (
-      <div className={cn("space-y-3", className)} aria-busy="true" aria-label={label ?? t("state_loading")}>
+      <div
+        className={cn("space-y-3", className)}
+        role="status"
+        aria-busy="true"
+        aria-label={label ?? t("state_loading")}
+      >
         {Array.from({ length: rows }).map((_, i) => (
           <Skeleton key={i} className="h-16 w-full rounded-lg" />
         ))}
@@ -59,7 +64,9 @@ export function EmptyState({
 }) {
   const { t } = useI18n();
   return (
-    <div className={cn("flex flex-col items-center justify-center gap-3 py-10 text-center", className)}>
+    <div
+      className={cn("flex flex-col items-center justify-center gap-3 py-10 text-center", className)}
+    >
       <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
         <Icon className="h-6 w-6" aria-hidden="true" />
       </div>
@@ -91,7 +98,9 @@ export function ErrorState({
         <AlertTriangle className="h-6 w-6" aria-hidden="true" />
       </div>
       <p className="font-medium">{title ?? t("state_error_title")}</p>
-      <p className="max-w-sm text-sm text-muted-foreground">{description ?? t("state_error_desc")}</p>
+      <p className="max-w-sm text-sm text-muted-foreground">
+        {description ?? t("state_error_desc")}
+      </p>
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry}>
           {t("state_retry")}

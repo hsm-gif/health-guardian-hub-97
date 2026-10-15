@@ -31,7 +31,12 @@ export function LanguageMenu({ compact = false }: { compact?: boolean }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="px-2" aria-label={t("language")}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="px-2"
+          aria-label={`${lang.toUpperCase()} — ${t("language")}`}
+        >
           <Languages className="h-4 w-4" />
           {!compact && <span className="hidden uppercase sm:inline">{lang}</span>}
         </Button>
@@ -156,7 +161,10 @@ export function UserMenu() {
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
+        <DropdownMenuItem
+          onClick={handleSignOut}
+          className="text-destructive focus:text-destructive"
+        >
           <LogOut className="h-4 w-4" /> {t("logout")}
         </DropdownMenuItem>
       </DropdownMenuContent>

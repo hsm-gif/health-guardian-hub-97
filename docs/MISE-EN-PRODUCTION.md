@@ -93,6 +93,7 @@ Parcours spécifiques :
 - **Médecin** : dossier patient, ordonnance, file d'attente.
 - **Admin** : `/admin/kpi` en DA, `/admin/desktop-releases`.
 - **Visiteur** : `/pricing` sans être connecté.
+- **Accessibilité (É7)** : `npm i --no-save axe-core`, serveur lancé, puis `npm run test:a11y` doit afficher « Aucune violation ». Vérifier à l'œil que le bleu principal, plus foncé depuis l'audit, convient à la marque.
 - **PWA hors ligne (É7)**, sur le build de production (`npx vite build` puis `npx vite preview`), le service worker n'étant pas actif en développement : en médecin, ouvrir deux dossiers, couper le réseau (DevTools → Network → Offline), recharger. Les dossiers restent lisibles et une page jamais visitée affiche `/offline.html`. Dans DevTools → Application → IndexedDB `medilink-vault`, le cache doit être illisible (chiffré). Se déconnecter : la base `medilink-vault` est vide, la clé `medilink-query-cache` n'existe plus dans le localStorage, et le cache `medilink-pages-v1` a disparu.
 
 ## 7. MediLink Desktop

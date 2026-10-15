@@ -91,8 +91,9 @@ function DirectoryPage() {
         <CardContent className="p-4">
           <form onSubmit={apply} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <Label>{t("wilaya_label")}</Label>
+              <Label htmlFor="dir-wilaya">{t("wilaya_label")}</Label>
               <WilayaSelect
+                id="dir-wilaya"
                 allowAll
                 value={wilaya}
                 onChange={(code) => {
@@ -102,8 +103,13 @@ function DirectoryPage() {
               />
             </div>
             <div>
-              <Label>{t("commune_label")}</Label>
-              <CommuneSelect wilayaCode={wilaya} value={communeId} onChange={setCommuneId} />
+              <Label htmlFor="dir-commune">{t("commune_label")}</Label>
+              <CommuneSelect
+                id="dir-commune"
+                wilayaCode={wilaya}
+                value={communeId}
+                onChange={setCommuneId}
+              />
             </div>
             <div>
               <Label htmlFor="dir-specialty">{t("specialty")}</Label>
@@ -115,12 +121,12 @@ function DirectoryPage() {
               />
             </div>
             <div>
-              <Label>{t("dir_language")}</Label>
+              <Label htmlFor="dir-language">{t("dir_language")}</Label>
               <Select
                 value={language}
                 onValueChange={(v) => setLanguage(v as SpokenLanguage | "all")}
               >
-                <SelectTrigger>
+                <SelectTrigger id="dir-language">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

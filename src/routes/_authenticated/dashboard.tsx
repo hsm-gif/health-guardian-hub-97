@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import {
   CalendarDays,
   Users,
@@ -114,7 +114,10 @@ function Dashboard() {
   ];
 
   const displayName =
-    profile?.full_name || (user?.user_metadata as any)?.full_name || user?.email || t("dash_practitioner");
+    profile?.full_name ||
+    (user?.user_metadata as any)?.full_name ||
+    user?.email ||
+    t("dash_practitioner");
   const roleLabels: Record<string, string> = {
     platform_admin: t("role_platform_admin"),
     clinic_admin: t("role_clinic_admin"),
@@ -125,7 +128,8 @@ function Dashboard() {
   };
 
   return (
-    <div>
+    <MotionConfig reducedMotion="user">
+      <div>
         {/* PROFILE CARD */}
         <motion.section
           initial={{ opacity: 0, y: 12 }}
@@ -244,16 +248,12 @@ function Dashboard() {
                             })}
                           </td>
                           <td className="py-2.5 pr-3 font-medium">{a.patient_name}</td>
-                          <td className="py-2.5 pr-3 text-muted-foreground">
-                            {a.reason ?? "—"}
-                          </td>
+                          <td className="py-2.5 pr-3 text-muted-foreground">{a.reason ?? "—"}</td>
                           <td className="py-2.5 pr-3">
                             <Badge
                               variant={a.status === "confirmed" ? "default" : "secondary"}
                               className={
-                                a.status === "confirmed"
-                                  ? "bg-success text-success-foreground"
-                                  : ""
+                                a.status === "confirmed" ? "bg-success text-success-foreground" : ""
                               }
                             >
                               {a.status}
@@ -310,7 +310,8 @@ function Dashboard() {
             </CardContent>
           </Card>
         </section>
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
 

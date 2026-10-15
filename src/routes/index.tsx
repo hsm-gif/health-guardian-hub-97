@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import {
   Calendar,
   Stethoscope,
@@ -44,16 +44,19 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <PublicHeader />
-      <main id="main-content" tabIndex={-1}>
-        <Hero />
-        <BentoFeatures />
-        <StatsStrip />
-        <FinalCTA />
-      </main>
-      <PublicFooter />
-    </div>
+    // Honour the system "reduce motion" setting (WCAG 2.3.3).
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-background text-foreground">
+        <PublicHeader />
+        <main id="main-content" tabIndex={-1}>
+          <Hero />
+          <BentoFeatures />
+          <StatsStrip />
+          <FinalCTA />
+        </main>
+        <PublicFooter />
+      </div>
+    </MotionConfig>
   );
 }
 
@@ -116,9 +119,10 @@ function Hero() {
             <Link to="/signup">{t("landing_hero_cta_pro")}</Link>
           </Button>
           <Button asChild size="lg" variant="ghost">
-            <Link to="/demo">{t("landing_hero_cta_demo")} <ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/demo">
+              {t("landing_hero_cta_demo")} <ArrowRight className="h-4 w-4" />
+            </Link>
           </Button>
-
         </motion.div>
         <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
           <li className="inline-flex items-center gap-1.5">
@@ -185,7 +189,10 @@ function BentoFeatures() {
             className="pointer-events-none absolute inset-0 opacity-70"
             style={{ background: "var(--gradient-primary)" }}
           />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-primary/10 to-primary/40" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-primary/10 to-primary/40"
+          />
           <div className="relative">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white backdrop-blur">
               <Sparkles className="h-3.5 w-3.5" /> {t("landing_bento_product_tag")}
@@ -196,11 +203,13 @@ function BentoFeatures() {
             <p className="mt-2 max-w-md text-sm text-white/90">{t("landing_feature_emr_d")}</p>
           </div>
           <div className="relative mt-6 flex items-center gap-3 text-sm font-medium text-white">
-            <Link to="/pricing" className="inline-flex items-center gap-1 rounded-md bg-white/15 px-3 py-1.5 backdrop-blur hover:bg-white/25">
+            <Link
+              to="/pricing"
+              className="inline-flex items-center gap-1 rounded-md bg-white/15 px-3 py-1.5 backdrop-blur hover:bg-white/25"
+            >
               {t("landing_bento_discover")} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-
         </BentoTile>
 
         {/* Stat tile */}
@@ -215,14 +224,38 @@ function BentoFeatures() {
         </BentoTile>
 
         {/* Feature tiles row */}
-        <FeatureTile icon={Calendar} title={t("landing_feature_appt_t")} desc={t("landing_feature_appt_d")} />
-        <FeatureTile icon={Video} title={t("landing_feature_tele_t")} desc={t("landing_feature_tele_d")} />
+        <FeatureTile
+          icon={Calendar}
+          title={t("landing_feature_appt_t")}
+          desc={t("landing_feature_appt_d")}
+        />
+        <FeatureTile
+          icon={Video}
+          title={t("landing_feature_tele_t")}
+          desc={t("landing_feature_tele_d")}
+        />
 
         {/* Bottom row */}
-        <FeatureTile icon={Stethoscope} title={t("landing_feature_rx_t")} desc={t("landing_feature_rx_d")} />
-        <FeatureTile icon={FlaskConical} title={t("landing_feature_lab_t")} desc={t("landing_feature_lab_d")} />
-        <FeatureTile icon={Package} title={t("landing_feature_pharma_t")} desc={t("landing_feature_pharma_d")} />
-        <FeatureTile icon={Store} title={t("landing_feature_store_t")} desc={t("landing_feature_store_d")} />
+        <FeatureTile
+          icon={Stethoscope}
+          title={t("landing_feature_rx_t")}
+          desc={t("landing_feature_rx_d")}
+        />
+        <FeatureTile
+          icon={FlaskConical}
+          title={t("landing_feature_lab_t")}
+          desc={t("landing_feature_lab_d")}
+        />
+        <FeatureTile
+          icon={Package}
+          title={t("landing_feature_pharma_t")}
+          desc={t("landing_feature_pharma_d")}
+        />
+        <FeatureTile
+          icon={Store}
+          title={t("landing_feature_store_t")}
+          desc={t("landing_feature_store_d")}
+        />
 
         {/* Full-width AI tile */}
         <BentoTile className="md:col-span-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -243,7 +276,6 @@ function BentoFeatures() {
             </Link>
           </Button>
         </BentoTile>
-
       </div>
     </section>
   );
@@ -285,7 +317,10 @@ function StatsStrip() {
     { k: data ? fmt(data.patients) : "—", v: t("landing_stat_patients") },
     { k: data ? fmt(data.doctors) : "—", v: t("landing_stat_doctors") },
     { k: data ? fmt(data.clinics) : "—", v: t("landing_stat_clinics") },
-    { k: data ? `${data.uptime.toFixed(1).replace(".", ",")} %` : "—", v: t("landing_stat_uptime") },
+    {
+      k: data ? `${data.uptime.toFixed(1).replace(".", ",")} %` : "—",
+      v: t("landing_stat_uptime"),
+    },
   ];
   return (
     <section className="border-y border-border bg-card">
@@ -317,16 +352,19 @@ function FinalCTA() {
           <h2 className="mx-auto max-w-2xl text-3xl font-semibold text-white md:text-5xl">
             {t("landing_final_cta_title")}
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-white/85">
-            {t("landing_final_cta_sub")}
-          </p>
+          <p className="mx-auto mt-4 max-w-xl text-white/85">{t("landing_final_cta_sub")}</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button asChild size="lg" variant="secondary">
               <Link to={user ? getRoleHome(roles) : "/signup"}>
                 {t("landing_final_cta_signup")} <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="border-white/40 bg-white/10 text-white hover:bg-white/20">
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="border-white/40 bg-white/10 text-white hover:bg-white/20"
+            >
               <Link to="/contact">{t("landing_final_cta_contact")}</Link>
             </Button>
           </div>

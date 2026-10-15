@@ -112,8 +112,8 @@ function PharmacistSignupPage() {
               <Input id="phone" type="tel" required value={form.phone} onChange={set("phone")} />
             </div>
             <div>
-              <Label>{t("wilaya_label")}</Label>
-              <WilayaSelect value={wilaya} onChange={setWilaya} />
+              <Label htmlFor="wilaya">{t("wilaya_label")}</Label>
+              <WilayaSelect id="wilaya" value={wilaya} onChange={setWilaya} />
             </div>
             <div>
               <Label htmlFor="email">{t("email")} *</Label>

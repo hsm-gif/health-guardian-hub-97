@@ -218,12 +218,11 @@ export function PublicLayout({
 
 /** Minimal chrome for sign-in / sign-up flows: logo, language, theme — no app navigation. */
 export function AuthHeader() {
-  const { t } = useI18n();
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border/70 bg-background/80 backdrop-blur no-print">
       <SkipToContent />
       <div className="container mx-auto flex h-14 items-center justify-between gap-3 px-4">
-        <Link to="/" aria-label={t("app_name")}>
+        <Link to="/">
           <Wordmark size="sm" />
         </Link>
         <div className="flex items-center gap-1">
