@@ -10,6 +10,7 @@ export const PUBLIC_TITLE_KEYS: Record<string, string> = {
   "/pricing": "landing_nav_pricing",
   "/blog": "landing_nav_blog",
   "/faq": "landing_nav_faq",
+  "/comment-ca-marche": "how_title",
   "/contact": "landing_nav_contact",
   "/demo": "landing_footer_link_demo",
   "/compare": "nav_compare",

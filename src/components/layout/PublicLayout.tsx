@@ -16,6 +16,7 @@ function usePublicLinks() {
   return [
     { to: "/", label: t("landing_nav_home") },
     { to: "/medecins", label: t("dir_title") },
+    { to: "/comment-ca-marche", label: t("how_title") },
     { to: "/about", label: t("landing_nav_about") },
     { to: "/pricing", label: t("landing_nav_pricing") },
     { to: "/blog", label: t("landing_nav_blog") },
@@ -161,6 +162,7 @@ export function PublicFooter() {
           title={t("landing_footer_col_product")}
           links={[
             { to: "/medecins", label: t("dir_title") },
+            { to: "/comment-ca-marche", label: t("how_title") },
             { to: "/pricing", label: t("landing_nav_pricing") },
             { to: "/demo", label: t("landing_footer_link_demo") },
             { to: "/blog", label: t("landing_nav_blog") },

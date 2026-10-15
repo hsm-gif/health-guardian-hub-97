@@ -7,14 +7,7 @@ const BASE_URL = "https://health-guardian-hub-97.lovable.app";
 interface SitemapEntry {
   path: string;
   lastmod?: string;
-  changefreq?:
-    | "always"
-    | "hourly"
-    | "daily"
-    | "weekly"
-    | "monthly"
-    | "yearly"
-    | "never";
+  changefreq?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
   priority?: string;
 }
 
@@ -29,6 +22,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/pricing", changefreq: "monthly", priority: "0.7" },
           { path: "/blog", changefreq: "weekly", priority: "0.8" },
           { path: "/faq", changefreq: "monthly", priority: "0.7" },
+          { path: "/comment-ca-marche", changefreq: "monthly", priority: "0.7" },
           { path: "/aide", changefreq: "weekly", priority: "0.7" },
           { path: "/aide/nouveautes", changefreq: "weekly", priority: "0.5" },
           { path: "/press", changefreq: "monthly", priority: "0.5" },
@@ -45,10 +39,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           for (const p of posts ?? []) {
             dynamic.push({
               path: `/blog/${p.slug}`,
-              lastmod: (p.updated_at ?? p.published_at ?? undefined)?.slice(
-                0,
-                10,
-              ),
+              lastmod: (p.updated_at ?? p.published_at ?? undefined)?.slice(0, 10),
               changefreq: "monthly",
               priority: "0.7",
             });
@@ -62,7 +53,12 @@ export const Route = createFileRoute("/sitemap.xml")({
             .select("slug, updated_at")
             .eq("status", "published");
           for (const a of articles ?? []) {
-            dynamic.push({ path: `/aide/${a.slug}`, lastmod: a.updated_at.slice(0, 10), changefreq: "monthly", priority: "0.6" });
+            dynamic.push({
+              path: `/aide/${a.slug}`,
+              lastmod: a.updated_at.slice(0, 10),
+              changefreq: "monthly",
+              priority: "0.6",
+            });
           }
         } catch {
           /* ignore — help articles are optional in the sitemap */

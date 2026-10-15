@@ -26,6 +26,7 @@ import { Route as DesignRouteImport } from './routes/design'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CompareRouteImport } from './routes/compare'
+import { Route as CommentCaMarcheRouteImport } from './routes/comment-ca-marche'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
@@ -268,6 +269,11 @@ const ContactRoute = ContactRouteImport.update({
 const CompareRoute = CompareRouteImport.update({
   id: '/compare',
   path: '/compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommentCaMarcheRoute = CommentCaMarcheRouteImport.update({
+  id: '/comment-ca-marche',
+  path: '/comment-ca-marche',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -1154,6 +1160,7 @@ const ApiPublicDesktopUpdateChannelPlatformFileRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/comment-ca-marche': typeof CommentCaMarcheRoute
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/demo': typeof DemoRoute
@@ -1330,6 +1337,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/comment-ca-marche': typeof CommentCaMarcheRoute
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/demo': typeof DemoRoute
@@ -1506,6 +1514,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/about': typeof AboutRoute
+  '/comment-ca-marche': typeof CommentCaMarcheRoute
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/demo': typeof DemoRoute
@@ -1684,6 +1693,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/comment-ca-marche'
     | '/compare'
     | '/contact'
     | '/demo'
@@ -1860,6 +1870,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/comment-ca-marche'
     | '/compare'
     | '/contact'
     | '/demo'
@@ -2035,6 +2046,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/about'
+    | '/comment-ca-marche'
     | '/compare'
     | '/contact'
     | '/demo'
@@ -2213,6 +2225,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AboutRoute: typeof AboutRoute
+  CommentCaMarcheRoute: typeof CommentCaMarcheRoute
   CompareRoute: typeof CompareRoute
   ContactRoute: typeof ContactRoute
   DemoRoute: typeof DemoRoute
@@ -2393,6 +2406,13 @@ declare module '@tanstack/react-router' {
       path: '/compare'
       fullPath: '/compare'
       preLoaderRoute: typeof CompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/comment-ca-marche': {
+      id: '/comment-ca-marche'
+      path: '/comment-ca-marche'
+      fullPath: '/comment-ca-marche'
+      preLoaderRoute: typeof CommentCaMarcheRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -3843,6 +3863,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AboutRoute: AboutRoute,
+  CommentCaMarcheRoute: CommentCaMarcheRoute,
   CompareRoute: CompareRoute,
   ContactRoute: ContactRoute,
   DemoRoute: DemoRoute,

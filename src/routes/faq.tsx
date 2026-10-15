@@ -3,72 +3,41 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import ReactMarkdown from "react-markdown";
 import { listFaq } from "@/lib/blog.functions";
-import { faqJsonLd, jsonLdScript } from "@/lib/seo-jsonld";
+import { faqJsonLd } from "@/lib/seo-jsonld";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-
 import { withPublicLayout } from "@/components/layout/PublicLayout";
 import { useI18n } from "@/lib/i18n";
 const BASE_URL = "https://health-guardian-hub-97.lovable.app";
 
-const FALLBACK_FAQ: Array<{
-  id: string;
-  question: string;
-  answer_md: string;
-  category: string | null;
-}> = [
-  {
-    id: "f1",
-    question: "Comment prendre un rendez-vous médical ?",
-    answer_md:
-      "Rendez-vous sur la fiche d'un médecin et cliquez sur **Prendre rendez-vous**. Vous recevrez une confirmation par SMS et email.",
-    category: "Patients",
-  },
-  {
-    id: "f2",
-    question: "Mes données médicales sont-elles sécurisées ?",
-    answer_md:
-      "Oui. Toutes les données sont chiffrées au repos et en transit, hébergées en conformité avec les normes santé.",
-    category: "Sécurité",
-  },
-  {
-    id: "f3",
-    question: "Comment ouvrir un cabinet sur la plateforme ?",
-    answer_md:
-      "Créez un compte professionnel, puis ajoutez votre carte CPS pour vérification. L'équipe valide sous 48h.",
-    category: "Professionnels",
-  },
+// Built-in questions by audience, in the three languages (src/i18n/guide.ts).
+// Entries published by the team (faq_entries, one language) follow them.
+const FAQ_SECTIONS: { cat: string; count: number }[] = [
+  { cat: "patients", count: 4 },
+  { cat: "doctors", count: 3 },
+  { cat: "pharmacies", count: 2 },
+  { cat: "labs", count: 2 },
+  { cat: "security", count: 3 },
 ];
 
 export const Route = createFileRoute("/faq")({
   component: withPublicLayout(FaqPage),
   head: () => ({
     meta: [
-      { title: "FAQ — Plateforme Santé" },
+      { title: "FAQ — MediLink" },
       {
         name: "description",
         content:
-          "Réponses aux questions fréquentes : rendez-vous, sécurité, professionnels.",
+          "Réponses aux questions fréquentes des patients, médecins, pharmacies et laboratoires.",
       },
-      { property: "og:title", content: "FAQ — Plateforme Santé" },
-      {
-        property: "og:description",
-        content: "Questions fréquentes des patients et des professionnels.",
-      },
+      { property: "og:title", content: "FAQ — MediLink" },
       { property: "og:url", content: `${BASE_URL}/faq` },
     ],
     links: [{ rel: "canonical", href: `${BASE_URL}/faq` }],
-    scripts: [
-      jsonLdScript(
-        faqJsonLd(
-          FALLBACK_FAQ.map((f) => ({ q: f.question, a: f.answer_md })),
-        ),
-      ),
-    ],
   }),
 });
 
@@ -79,33 +48,57 @@ function FaqPage() {
     queryKey: ["faq"],
     queryFn: () => fetcher(),
   });
-  const items = data?.faq?.length ? data.faq : FALLBACK_FAQ;
+  const published = data?.faq ?? [];
 
-  const byCategory = items.reduce<
-    Record<string, typeof items>
-  >((acc, it) => {
-    const k = it.category ?? t("faq_general");
-    (acc[k] ||= []).push(it);
-    return acc;
-  }, {});
+  const sections = FAQ_SECTIONS.map(({ cat, count }) => ({
+    cat,
+    title: t(`faqx_cat_${cat}`),
+    items: Array.from({ length: count }, (_, i) => ({
+      id: `${cat}-${i + 1}`,
+      q: t(`faqx_${cat}_${i + 1}_q`),
+      a: t(`faqx_${cat}_${i + 1}_a`),
+    })),
+  }));
+  // Structured data in the language shown (search engines read the rendered page).
+  const jsonLd = faqJsonLd(sections.flatMap((s) => s.items.map(({ q, a }) => ({ q, a }))));
 
   return (
     <div className="container mx-auto max-w-3xl px-4 py-12">
-      <h1 className="mb-6 text-4xl font-bold">FAQ</h1>
-      <p className="mb-8 text-muted-foreground">
-        {t("faq_subtitle")}
-      </p>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <h1 className="font-display mb-6 text-4xl font-semibold">{t("faqx_title")}</h1>
+      <p className="mb-8 text-muted-foreground">{t("faq_subtitle")}</p>
 
       <div className="space-y-8">
-        {Object.entries(byCategory).map(([cat, entries]) => (
-          <section key={cat}>
-            <h2 className="mb-3 text-xl font-semibold">{cat}</h2>
+        {sections.map((s) => (
+          <section key={s.cat} aria-labelledby={`faq-${s.cat}`}>
+            <h2 id={`faq-${s.cat}`} className="mb-3 text-xl font-semibold">
+              {s.title}
+            </h2>
             <Accordion type="single" collapsible className="w-full">
-              {entries.map((it) => (
+              {s.items.map((it) => (
                 <AccordionItem key={it.id} value={it.id}>
-                  <AccordionTrigger className="text-start">
-                    {it.question}
-                  </AccordionTrigger>
+                  <AccordionTrigger className="text-start">{it.q}</AccordionTrigger>
+                  <AccordionContent>
+                    <p className="text-sm text-muted-foreground">{it.a}</p>
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </section>
+        ))}
+
+        {published.length > 0 && (
+          <section aria-labelledby="faq-more">
+            <h2 id="faq-more" className="mb-3 text-xl font-semibold">
+              {t("faqx_more")}
+            </h2>
+            <Accordion type="single" collapsible className="w-full">
+              {published.map((it) => (
+                <AccordionItem key={it.id} value={it.id}>
+                  <AccordionTrigger className="text-start">{it.question}</AccordionTrigger>
                   <AccordionContent>
                     <div className="prose prose-sm dark:prose-invert">
                       <ReactMarkdown>{it.answer_md}</ReactMarkdown>
@@ -115,7 +108,7 @@ function FaqPage() {
               ))}
             </Accordion>
           </section>
-        ))}
+        )}
       </div>
     </div>
   );

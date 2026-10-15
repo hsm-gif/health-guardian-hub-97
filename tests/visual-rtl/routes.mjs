@@ -6,6 +6,7 @@ export const PUBLIC_ROUTES = [
   { name: "contact", path: "/contact" },
   { name: "pricing", path: "/pricing" },
   { name: "faq", path: "/faq" },
+  { name: "how-it-works", path: "/comment-ca-marche" },
   { name: "press", path: "/press" },
   { name: "compare", path: "/compare" },
   { name: "demo", path: "/demo" },
