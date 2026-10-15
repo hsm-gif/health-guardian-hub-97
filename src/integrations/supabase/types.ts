@@ -8905,6 +8905,16 @@ export type Database = {
       }
     }
     Views: {
+      lab_patients: {
+        Row: {
+          date_of_birth: string | null
+          full_name: string | null
+          gender: string | null
+          id: string | null
+          phone: string | null
+        }
+        Relationships: []
+      }
       doctor_review_stats: {
         Row: {
           avg_rating: number | null
@@ -9061,6 +9071,7 @@ export type Database = {
       }
     }
     Functions: {
+      is_lab_staff: { Args: { _user_id: string }; Returns: boolean }
       is_treating_doctor: { Args: { _patient_id: string; _user_id: string }; Returns: boolean }
       mark_social_post_treated: { Args: { _post_id: string; _treated?: boolean }; Returns: undefined }
       add_assistant_by_email: { Args: { _email: string }; Returns: string }

@@ -1,5 +1,7 @@
--- Row-level security: lab staff and clinic admins only see their own scope
--- (migration 20261015110000_lab_patient_scoping.sql). Runs on the LOCAL
+-- Row-level security and medical secrecy: a lab sees its own samples and only
+-- the identity of those patients; clinic and platform admins see no record
+-- (migrations 20261015110000_lab_patient_scoping.sql and
+-- 20261015130000_medical_secrecy.sql). Runs on the LOCAL
 -- database with the seeded accounts (npm run db:seed), inside a transaction
 -- that is rolled back: nothing is left behind. Run with: npm run test:rls
 \set ON_ERROR_STOP 1
@@ -12,6 +14,7 @@ SELECT
   set_config('t.doc2', (SELECT id::text FROM auth.users WHERE email = 'docteur2@medilink.test'), true),
   set_config('t.sec', (SELECT id::text FROM auth.users WHERE email = 'secretaire@medilink.test'), true),
   set_config('t.pat', (SELECT id::text FROM auth.users WHERE email = 'patient@medilink.test'), true),
+  set_config('t.admin', (SELECT id::text FROM auth.users WHERE email = 'admin@medilink.test'), true),
   set_config('t.patient_row', (SELECT p.id::text FROM public.patients p JOIN auth.users u ON u.id = p.user_id
                                WHERE u.email = 'patient@medilink.test' LIMIT 1), true);
 
@@ -45,13 +48,17 @@ SELECT 'INV-RLS-TEST', 'Yacine Larbi', current_setting('t.patient_row')::uuid, i
 FROM public.lab_samples WHERE sample_code = 'SMP-RLS-TEST';
 
 DO $$ BEGIN
-  IF (SELECT count(*) FROM public.patients) <> 1 THEN
-    RAISE EXCEPTION 'FAIL lab: expected exactly its sampled patient, sees %', (SELECT count(*) FROM public.patients);
+  IF (SELECT count(*) FROM public.patients) <> 0 THEN
+    RAISE EXCEPTION 'FAIL lab: reads patient records directly (allergies, notes)';
+  END IF;
+  IF (SELECT count(*) FROM public.lab_patients) <> 1 THEN
+    RAISE EXCEPTION 'FAIL lab: expected the identity of exactly its sampled patient, sees %',
+      (SELECT count(*) FROM public.lab_patients);
   END IF;
   IF (SELECT count(*) FROM public.lab_results) <> 1 OR (SELECT count(*) FROM public.invoices) <> 1 THEN
     RAISE EXCEPTION 'FAIL lab: cannot see its own result or invoice';
   END IF;
-  RAISE NOTICE 'PASS lab: sees exactly the patient, result and invoice of its own sample';
+  RAISE NOTICE 'PASS lab: identity only (not the record) of its sampled patient, plus its result and invoice';
 END $$;
 
 RESET ROLE;
@@ -96,27 +103,32 @@ DO $$ BEGIN
 END $$;
 RESET ROLE;
 
--- ---------- Clinic admin: patients of the doctors of their clinic only ----------
+-- ---------- Clinic admin: no record, even for the doctors of their own clinic ----------
 INSERT INTO public.user_roles (user_id, role) VALUES (current_setting('t.doc2')::uuid, 'clinic_admin')
 ON CONFLICT DO NOTHING;
+INSERT INTO public.clinic_members (clinic_id, user_id, role)
+SELECT id, current_setting('t.doc2')::uuid, 'admin' FROM public.clinics WHERE owner_id = current_setting('t.doc')::uuid;
 SELECT set_config('request.jwt.claims', json_build_object('sub', current_setting('t.doc2'), 'role', 'authenticated')::text, true);
 SET LOCAL ROLE authenticated;
 DO $$ BEGIN
-  IF EXISTS (SELECT 1 FROM public.patients WHERE doctor_id = current_setting('t.doc')::uuid) THEN
-    RAISE EXCEPTION 'FAIL clinic admin: sees patients of a doctor outside their clinics';
+  IF EXISTS (SELECT 1 FROM public.patients WHERE doctor_id = current_setting('t.doc')::uuid)
+     OR (SELECT count(*) FROM public.lab_samples) + (SELECT count(*) FROM public.lab_results) <> 0 THEN
+    RAISE EXCEPTION 'FAIL clinic admin: sees records or lab data of the doctors of their clinic';
   END IF;
-  RAISE NOTICE 'PASS clinic admin: no access to doctors outside their clinics';
+  RAISE NOTICE 'PASS clinic admin: no patient record or lab data, even for their own clinic';
 END $$;
 RESET ROLE;
 
-INSERT INTO public.clinic_members (clinic_id, user_id, role)
-SELECT id, current_setting('t.doc2')::uuid, 'admin' FROM public.clinics WHERE owner_id = current_setting('t.doc')::uuid;
+-- ---------- Platform admin: no access to any record ----------
+SELECT set_config('request.jwt.claims', json_build_object('sub', current_setting('t.admin'), 'role', 'authenticated')::text, true);
 SET LOCAL ROLE authenticated;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.patients WHERE doctor_id = current_setting('t.doc')::uuid) THEN
-    RAISE EXCEPTION 'FAIL clinic admin: cannot see patients of a doctor of their clinic';
+  IF (SELECT count(*) FROM public.patients) + (SELECT count(*) FROM public.visits)
+     + (SELECT count(*) FROM public.prescriptions) + (SELECT count(*) FROM public.lab_samples)
+     + (SELECT count(*) FROM public.lab_results) + (SELECT count(*) FROM public.lab_patients) <> 0 THEN
+    RAISE EXCEPTION 'FAIL platform admin: sees medical data';
   END IF;
-  RAISE NOTICE 'PASS clinic admin: sees the patients of the doctors of their clinic';
+  RAISE NOTICE 'PASS platform admin: no patient record, consultation, prescription or lab data';
 END $$;
 RESET ROLE;
 

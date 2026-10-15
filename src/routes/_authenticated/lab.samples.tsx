@@ -111,7 +111,11 @@ function LabSamplesPage() {
     const [{ data: s }, { data: tpl }, { data: p }] = await Promise.all([
       supabase.from("lab_samples").select("*").order("created_at", { ascending: false }).limit(200),
       supabase.from("label_templates").select("*").eq("active", true),
-      supabase.from("patients").select("id, full_name, phone, date_of_birth, gender").order("full_name"),
+      // Identity only (secret médical): patients of the lab's own samples.
+      supabase
+        .from("lab_patients")
+        .select("id, full_name, phone, date_of_birth, gender")
+        .order("full_name"),
     ]);
     setSamples((s ?? []) as Sample[]);
     setTemplates((tpl ?? []) as unknown as LabelTemplate[]);
@@ -241,7 +245,9 @@ function LabSamplesPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{fmt(t("lab_samples_count"), { n: samples.length })}</CardTitle>
+          <CardTitle className="text-base">
+            {fmt(t("lab_samples_count"), { n: samples.length })}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -285,7 +291,12 @@ function LabSamplesPage() {
                       </Select>
                     </TableCell>
                     <TableCell className="space-x-1 text-end">
-                      <Button size="sm" variant="ghost" onClick={() => setResultsFor(s)} title={t("lab_results_signature")}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setResultsFor(s)}
+                        title={t("lab_results_signature")}
+                      >
                         <FileCheck2 className="h-4 w-4" />
                       </Button>
                       <Button size="sm" variant="ghost" onClick={() => showQr(s)}>
@@ -351,8 +362,13 @@ function LabSamplesPage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>{t("test_type")}</Label>
-                <Select value={form.test_type} onValueChange={(v) => setForm({ ...form, test_type: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                <Select
+                  value={form.test_type}
+                  onValueChange={(v) => setForm({ ...form, test_type: v })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Biochimie">{t("lab_tt_Biochimie")}</SelectItem>
                     <SelectItem value="Hématologie">{t("lab_tt_Hématologie")}</SelectItem>
@@ -365,8 +381,13 @@ function LabSamplesPage() {
               </div>
               <div>
                 <Label>{t("tube_color")}</Label>
-                <Select value={form.tube_color} onValueChange={(v) => setForm({ ...form, tube_color: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                <Select
+                  value={form.tube_color}
+                  onValueChange={(v) => setForm({ ...form, tube_color: v })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Rouge">{t("lab_tube_Rouge")}</SelectItem>
                     <SelectItem value="Violet">{t("lab_tube_Violet")}</SelectItem>
@@ -380,7 +401,9 @@ function LabSamplesPage() {
             <div>
               <Label>{t("urgency")}</Label>
               <Select value={form.urgency} onValueChange={(v) => setForm({ ...form, urgency: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="normal">{t("normal")}</SelectItem>
                   <SelectItem value="urgent">{t("urgent")}</SelectItem>
@@ -389,11 +412,16 @@ function LabSamplesPage() {
             </div>
             <div>
               <Label>{t("notes")}</Label>
-              <Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+              <Textarea
+                value={form.notes}
+                onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setOpen(false)}>{t("cancel")}</Button>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              {t("cancel")}
+            </Button>
             <Button onClick={create} disabled={saving}>
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               {t("save")}
