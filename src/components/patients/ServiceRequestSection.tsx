@@ -24,7 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ClinicMap, getCurrentPosition } from "@/components/ClinicMap";
+import { ClinicMap, getCurrentPosition } from "@/components/LazyClinicMap";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
@@ -71,9 +71,7 @@ export function ServiceRequestSection({
   const [diseaseId, setDiseaseId] = useState("");
   const [reason, setReason] = useState("");
   const [address, setAddress] = useState(patient?.address ?? "");
-  const [location, setLocation] = useState<{ lat: number; lng: number } | null>(
-    null,
-  );
+  const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const sortedDoctors = useMemo(() => {
@@ -94,18 +92,12 @@ export function ServiceRequestSection({
     return arr;
   }, [doctors, location]);
 
-  const doctor = useMemo(
-    () => doctors.find((d) => d.id === doctorId),
-    [doctors, doctorId],
-  );
+  const doctor = useMemo(() => doctors.find((d) => d.id === doctorId), [doctors, doctorId]);
 
   const { data: rules = [] } = useQuery({
     queryKey: ["pricing-rules"],
     queryFn: async () => {
-      const { data } = await supabase
-        .from("pricing_rules")
-        .select("*")
-        .eq("active", true);
+      const { data } = await supabase.from("pricing_rules").select("*").eq("active", true);
       return (data ?? []) as PricingRule[];
     },
   });
@@ -114,10 +106,7 @@ export function ServiceRequestSection({
 
   const distanceKm =
     location && doctor?.clinic_lat != null && doctor?.clinic_lng != null
-      ? haversineKm(
-          { lat: doctor.clinic_lat, lng: doctor.clinic_lng },
-          location,
-        )
+      ? haversineKm({ lat: doctor.clinic_lat, lng: doctor.clinic_lng }, location)
       : 0;
   const minutes = estimateMinutes(distanceKm);
   const price = estimatePrice(rule, distanceKm, minutes);
@@ -142,13 +131,8 @@ export function ServiceRequestSection({
       toast.error(t("choose_doctor"));
       return;
     }
-    if (
-      serviceType !== "clinic_visit" &&
-      (!location || doctor?.clinic_lat == null)
-    ) {
-      toast.error(
-        location ? t("no_clinic_location") : t("pick_location_on_map"),
-      );
+    if (serviceType !== "clinic_visit" && (!location || doctor?.clinic_lat == null)) {
+      toast.error(location ? t("no_clinic_location") : t("pick_location_on_map"));
       return;
     }
     setSubmitting(true);
@@ -224,10 +208,7 @@ export function ServiceRequestSection({
                 {sortedDoctors.map((d) => {
                   const dist =
                     location && d.clinic_lat != null && d.clinic_lng != null
-                      ? haversineKm(
-                          { lat: d.clinic_lat, lng: d.clinic_lng },
-                          location,
-                        )
+                      ? haversineKm({ lat: d.clinic_lat, lng: d.clinic_lng }, location)
                       : null;
                   return (
                     <SelectItem key={d.id} value={d.id}>
@@ -245,9 +226,7 @@ export function ServiceRequestSection({
             <div>
               <Label>
                 {t("disease")}{" "}
-                <span className="text-xs text-muted-foreground">
-                  ({t("optional")})
-                </span>
+                <span className="text-xs text-muted-foreground">({t("optional")})</span>
               </Label>
               <Select value={diseaseId} onValueChange={setDiseaseId}>
                 <SelectTrigger>
@@ -266,26 +245,16 @@ export function ServiceRequestSection({
 
           <div>
             <Label>
-              {t("reason")}{" "}
-              <span className="text-xs text-muted-foreground">
-                ({t("optional")})
-              </span>
+              {t("reason")} <span className="text-xs text-muted-foreground">({t("optional")})</span>
             </Label>
-            <Textarea
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              rows={2}
-            />
+            <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} />
           </div>
 
           {serviceType !== "clinic_visit" && (
             <>
               <div>
                 <Label>{t("patient_address")}</Label>
-                <Input
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                />
+                <Input value={address} onChange={(e) => setAddress(e.target.value)} />
               </div>
 
               <div className="space-y-2">
@@ -319,10 +288,7 @@ export function ServiceRequestSection({
                             id: "clinic",
                             lat: doctor.clinic_lat,
                             lng: doctor.clinic_lng,
-                            label:
-                              doctor.clinic_name ||
-                              doctor.full_name ||
-                              t("clinic_location"),
+                            label: doctor.clinic_name || doctor.full_name || t("clinic_location"),
                           },
                         ]
                       : []
@@ -335,9 +301,7 @@ export function ServiceRequestSection({
                   height={300}
                 />
                 {doctor && doctor.clinic_lat == null && (
-                  <p className="text-xs text-destructive">
-                    {t("no_clinic_location")}
-                  </p>
+                  <p className="text-xs text-destructive">{t("no_clinic_location")}</p>
                 )}
               </div>
             </>
@@ -345,14 +309,8 @@ export function ServiceRequestSection({
 
           {rule ? (
             <div className="rounded-md border bg-muted/30 p-4 grid gap-2 sm:grid-cols-3">
-              <Stat
-                label={t("distance")}
-                value={`${distanceKm.toFixed(1)} ${t("km")}`}
-              />
-              <Stat
-                label={t("estimated_duration")}
-                value={`${minutes} ${t("minutes")}`}
-              />
+              <Stat label={t("distance")} value={`${distanceKm.toFixed(1)} ${t("km")}`} />
+              <Stat label={t("estimated_duration")} value={`${minutes} ${t("minutes")}`} />
               <Stat
                 label={t("estimated_price")}
                 value={formatMoney(price.total, price.currency)}
@@ -373,20 +331,15 @@ export function ServiceRequestSection({
       <div className="space-y-3">
         <h3 className="font-semibold">{t("my_services")}</h3>
         {requests.length === 0 ? (
-          <Card className="p-6 text-center text-muted-foreground">
-            {t("no_service_requests")}
-          </Card>
+          <Card className="p-6 text-center text-muted-foreground">{t("no_service_requests")}</Card>
         ) : (
           requests.map((r: any) => (
             <Card key={r.id} className="flex items-center justify-between p-4">
               <div>
-                <p className="font-medium">
-                  {t(`service_${r.service_type}` as any)}
-                </p>
+                <p className="font-medium">{t(`service_${r.service_type}` as any)}</p>
                 <p className="text-xs text-muted-foreground">
                   {formatDate(r.created_at, lang)}{" "}
-                  {r.created_at &&
-                    `· ${format(new Date(r.created_at), "HH:mm")}`}
+                  {r.created_at && `· ${format(new Date(r.created_at), "HH:mm")}`}
                 </p>
                 <p className="text-xs">{statusLabel(t, r.status)}</p>
                 {r.estimated_price != null && (
@@ -396,11 +349,7 @@ export function ServiceRequestSection({
                 )}
               </div>
               {r.status === "pending" && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => cancel(r.id)}
-                >
+                <Button size="sm" variant="outline" onClick={() => cancel(r.id)}>
                   <XCircle className="h-4 w-4" /> {t("cancel_appointment")}
                 </Button>
               )}
@@ -412,21 +361,11 @@ export function ServiceRequestSection({
   );
 }
 
-function Stat({
-  label,
-  value,
-  accent,
-}: {
-  label: string;
-  value: string;
-  accent?: boolean;
-}) {
+function Stat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div>
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={`font-semibold ${accent ? "text-primary text-lg" : ""}`}>
-        {value}
-      </p>
+      <p className={`font-semibold ${accent ? "text-primary text-lg" : ""}`}>{value}</p>
     </div>
   );
 }

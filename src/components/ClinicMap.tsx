@@ -13,12 +13,9 @@ import "leaflet/dist/leaflet.css";
 
 // Fix default marker icons (Vite/Webpack break Leaflet's default icon URLs)
 const defaultIcon = L.icon({
-  iconUrl:
-    "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/marker-icon.png",
-  iconRetinaUrl:
-    "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  shadowUrl:
-    "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/marker-shadow.png",
+  iconUrl: "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/marker-icon.png",
+  iconRetinaUrl: "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+  shadowUrl: "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/marker-shadow.png",
   iconSize: [25, 41],
   iconAnchor: [12, 41],
   popupAnchor: [1, -34],
@@ -26,7 +23,7 @@ const defaultIcon = L.icon({
 });
 L.Marker.prototype.options.icon = defaultIcon;
 
-type LatLng = { lat: number; lng: number };
+import type { LatLng } from "@/lib/geolocation";
 
 function ClickHandler({ onPick }: { onPick: (p: LatLng) => void }) {
   useMapEvents({
@@ -78,12 +75,7 @@ export function ClinicMap({
   useEffect(() => setMounted(true), []);
 
   if (!mounted) {
-    return (
-      <div
-        className="rounded-md border bg-muted/30"
-        style={{ height }}
-      />
-    );
+    return <div className="rounded-md border bg-muted/30" style={{ height }} />;
   }
 
   const center = value ?? defaultCenter;
@@ -102,7 +94,7 @@ export function ClinicMap({
         style={{ height: "100%", width: "100%" }}
       >
         <TileLayer
-          attribution='&copy; OpenStreetMap'
+          attribution="&copy; OpenStreetMap"
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         {value && routePoints.length === 0 && <Recenter center={value} />}
@@ -129,17 +121,4 @@ export function ClinicMap({
   );
 }
 
-export async function getCurrentPosition(): Promise<LatLng> {
-  return new Promise((resolve, reject) => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      reject(new Error("Geolocation not supported"));
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) =>
-        resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      (err) => reject(err),
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
-  });
-}
+export { getCurrentPosition } from "@/lib/geolocation";

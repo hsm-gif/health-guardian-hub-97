@@ -1,4 +1,5 @@
-import jsPDF from "jspdf";
+// jsPDF (~120 KB gzipped) is loaded only when a PDF is generated.
+const loadJsPdf = () => import("jspdf").then((m) => m.default);
 import QRCode from "qrcode";
 
 export type LabelField = {
@@ -59,12 +60,10 @@ function resolveSource(sample: SampleData, source: string): string {
   }
 }
 
-export async function generateLabelPdf(
-  template: LabelTemplate,
-  sample: SampleData,
-): Promise<Blob> {
+export async function generateLabelPdf(template: LabelTemplate, sample: SampleData): Promise<Blob> {
   const w = template.width_mm;
   const h = template.height_mm;
+  const jsPDF = await loadJsPdf();
   const doc = new jsPDF({
     orientation: w > h ? "landscape" : "portrait",
     unit: "mm",
@@ -109,7 +108,8 @@ export type InvoiceData = {
   lab_name?: string;
 };
 
-export function generateInvoicePdf(invoice: InvoiceData): Blob {
+export async function generateInvoicePdf(invoice: InvoiceData): Promise<Blob> {
+  const jsPDF = await loadJsPdf();
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const m = 15;
   let y = m;
@@ -126,12 +126,9 @@ export function generateInvoicePdf(invoice: InvoiceData): Blob {
   doc.setFontSize(11);
   doc.setFont("helvetica", "bold");
   doc.text(`N° ${invoice.invoice_number}`, m, y);
-  doc.text(
-    new Date(invoice.created_at).toLocaleDateString("fr-FR"),
-    210 - m,
-    y,
-    { align: "right" },
-  );
+  doc.text(new Date(invoice.created_at).toLocaleDateString("fr-FR"), 210 - m, y, {
+    align: "right",
+  });
   y += 8;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
@@ -173,30 +170,17 @@ export function generateInvoicePdf(invoice: InvoiceData): Blob {
   doc.line(120, y, 210 - m, y);
   y += 6;
   doc.text(`Sous-total :`, 130, y);
-  doc.text(
-    `${invoice.subtotal.toFixed(2)} ${invoice.currency}`,
-    210 - m - 2,
-    y,
-    { align: "right" },
-  );
+  doc.text(`${invoice.subtotal.toFixed(2)} ${invoice.currency}`, 210 - m - 2, y, {
+    align: "right",
+  });
   y += 6;
   doc.text(`TVA :`, 130, y);
-  doc.text(
-    `${invoice.tax.toFixed(2)} ${invoice.currency}`,
-    210 - m - 2,
-    y,
-    { align: "right" },
-  );
+  doc.text(`${invoice.tax.toFixed(2)} ${invoice.currency}`, 210 - m - 2, y, { align: "right" });
   y += 7;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(12);
   doc.text(`Total :`, 130, y);
-  doc.text(
-    `${invoice.total.toFixed(2)} ${invoice.currency}`,
-    210 - m - 2,
-    y,
-    { align: "right" },
-  );
+  doc.text(`${invoice.total.toFixed(2)} ${invoice.currency}`, 210 - m - 2, y, { align: "right" });
   y += 10;
 
   doc.setFont("helvetica", "italic");

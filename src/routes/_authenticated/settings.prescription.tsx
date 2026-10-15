@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/settings/prescription")({
   component: PrescriptionSettingsPage,
 });
 
-import { ClinicMap, getCurrentPosition } from "@/components/ClinicMap";
+import { ClinicMap, getCurrentPosition } from "@/components/LazyClinicMap";
 
 type FormState = {
   full_name: string;
@@ -75,16 +75,14 @@ function PrescriptionSettingsPage() {
     }
   }, [profile]);
 
-  const update = (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }));
+  const update =
+    (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const handleSave = async () => {
     if (!user) return;
     setSaving(true);
-    const { error } = await supabase
-      .from("profiles")
-      .update(form)
-      .eq("id", user.id);
+    const { error } = await supabase.from("profiles").update(form).eq("id", user.id);
     setSaving(false);
     if (error) {
       toast.error(t("error"));
@@ -166,9 +164,7 @@ function PrescriptionSettingsPage() {
                       ? { lat: form.clinic_lat, lng: form.clinic_lng }
                       : null
                   }
-                  onChange={(p) =>
-                    setForm((f) => ({ ...f, clinic_lat: p.lat, clinic_lng: p.lng }))
-                  }
+                  onChange={(p) => setForm((f) => ({ ...f, clinic_lat: p.lat, clinic_lng: p.lng }))}
                   height={260}
                 />
               </div>
@@ -234,9 +230,7 @@ function PrescriptionSettingsPage() {
               </div>
             </div>
             <h3 className="text-center font-bold underline mb-3">{t("prescription")}</h3>
-            <div className="text-xs text-muted-foreground italic text-center py-6">
-              ...
-            </div>
+            <div className="text-xs text-muted-foreground italic text-center py-6">...</div>
             {form.prescription_footer && (
               <div className="border-t mt-6 pt-3 text-center text-xs whitespace-pre-line text-gray-600">
                 {form.prescription_footer}

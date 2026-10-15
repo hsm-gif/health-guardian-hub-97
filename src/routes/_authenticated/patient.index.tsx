@@ -19,12 +19,7 @@ import {
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,10 +40,9 @@ import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import { listDoctorsPublic, linkMyPatientRecords } from "@/lib/patient-account.functions";
 import { ServiceRequestSection } from "@/components/patients/ServiceRequestSection";
-import { ClinicMap } from "@/components/ClinicMap";
+import { ClinicMap } from "@/components/LazyClinicMap";
 import { haversineKm } from "@/lib/distance";
 import { MapPin, ChevronDown, ChevronUp } from "lucide-react";
-import jsPDF from "jspdf";
 import { statusLabel } from "@/lib/status-labels";
 
 const PORTAL_TABS = [
@@ -75,8 +69,19 @@ export const Route = createFileRoute("/_authenticated/patient/")({
 });
 
 const TIME_SLOTS = [
-  "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
-  "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00",
+  "09:00",
+  "09:30",
+  "10:00",
+  "10:30",
+  "11:00",
+  "11:30",
+  "14:00",
+  "14:30",
+  "15:00",
+  "15:30",
+  "16:00",
+  "16:30",
+  "17:00",
 ];
 
 function PatientPortalPage() {
@@ -197,7 +202,8 @@ function PatientPortalPage() {
 
   const [selectedSample, setSelectedSample] = useState<any | null>(null);
 
-  const downloadSampleReport = (s: any) => {
+  const downloadSampleReport = async (s: any) => {
+    const { default: jsPDF } = await import("jspdf");
     const doc = new jsPDF({ unit: "mm", format: "a4" });
     const m = 15;
     let y = m;
@@ -216,9 +222,7 @@ function PatientPortalPage() {
       ["Status", s.status ?? "—"],
       [
         t("collected") + " (date)",
-        s.collected_at
-          ? new Date(s.collected_at).toLocaleString("fr-FR")
-          : "—",
+        s.collected_at ? new Date(s.collected_at).toLocaleString("fr-FR") : "—",
       ],
     ];
     for (const [k, v] of rows) {
@@ -320,9 +324,7 @@ function PatientPortalPage() {
   };
 
   const downloadFile = async (storagePath: string, fileName: string) => {
-    const { data, error } = await supabase.storage
-      .from("medical-files")
-      .download(storagePath);
+    const { data, error } = await supabase.storage.from("medical-files").download(storagePath);
     if (error || !data) {
       toast.error(t("error"));
       return;
@@ -369,8 +371,7 @@ function PatientPortalPage() {
               requested.setHours(h, m, 0, 0);
               const { error } = await supabase.from("appointments").insert({
                 doctor_id: doctorId,
-                patient_name:
-                  user?.user_metadata?.full_name || user?.email || "",
+                patient_name: user?.user_metadata?.full_name || user?.email || "",
                 patient_phone: user?.user_metadata?.phone ?? "",
                 patient_email: user?.email ?? null,
                 reason: reason.trim() || null,
@@ -415,14 +416,30 @@ function PatientPortalPage() {
         }
       >
         <TabsList className="flex flex-wrap">
-          <TabsTrigger value="appointments"><CalendarDays className="h-4 w-4" /> {t("my_appointments")}</TabsTrigger>
-          <TabsTrigger value="book"><CalendarPlus className="h-4 w-4" /> {t("book_with_doctor")}</TabsTrigger>
-          <TabsTrigger value="services"><Ambulance className="h-4 w-4" /> {t("services")}</TabsTrigger>
-          <TabsTrigger value="visits"><Stethoscope className="h-4 w-4" /> {t("my_visits")}</TabsTrigger>
-          <TabsTrigger value="prescriptions"><Pill className="h-4 w-4" /> {t("my_prescriptions")}</TabsTrigger>
-          <TabsTrigger value="lab"><FlaskConical className="h-4 w-4" /> {t("my_lab_samples")}</TabsTrigger>
-          <TabsTrigger value="files"><Download className="h-4 w-4" /> {t("documents")}</TabsTrigger>
-          <TabsTrigger value="info"><UserIcon className="h-4 w-4" /> {t("my_info")}</TabsTrigger>
+          <TabsTrigger value="appointments">
+            <CalendarDays className="h-4 w-4" /> {t("my_appointments")}
+          </TabsTrigger>
+          <TabsTrigger value="book">
+            <CalendarPlus className="h-4 w-4" /> {t("book_with_doctor")}
+          </TabsTrigger>
+          <TabsTrigger value="services">
+            <Ambulance className="h-4 w-4" /> {t("services")}
+          </TabsTrigger>
+          <TabsTrigger value="visits">
+            <Stethoscope className="h-4 w-4" /> {t("my_visits")}
+          </TabsTrigger>
+          <TabsTrigger value="prescriptions">
+            <Pill className="h-4 w-4" /> {t("my_prescriptions")}
+          </TabsTrigger>
+          <TabsTrigger value="lab">
+            <FlaskConical className="h-4 w-4" /> {t("my_lab_samples")}
+          </TabsTrigger>
+          <TabsTrigger value="files">
+            <Download className="h-4 w-4" /> {t("documents")}
+          </TabsTrigger>
+          <TabsTrigger value="info">
+            <UserIcon className="h-4 w-4" /> {t("my_info")}
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="info">
@@ -496,8 +513,16 @@ function PatientPortalPage() {
               {visits.map((v: any) => (
                 <Card key={v.id} className="p-4">
                   <p className="text-sm text-muted-foreground">{formatDate(v.visit_date, lang)}</p>
-                  {v.diagnosis && <p className="font-medium">{t("diagnosis")}: {v.diagnosis}</p>}
-                  {v.symptoms && <p className="text-sm">{t("symptoms")}: {v.symptoms}</p>}
+                  {v.diagnosis && (
+                    <p className="font-medium">
+                      {t("diagnosis")}: {v.diagnosis}
+                    </p>
+                  )}
+                  {v.symptoms && (
+                    <p className="text-sm">
+                      {t("symptoms")}: {v.symptoms}
+                    </p>
+                  )}
                   {v.notes && <p className="text-sm text-muted-foreground">{v.notes}</p>}
                 </Card>
               ))}
@@ -566,18 +591,10 @@ function PatientPortalPage() {
                         </p>
                       </div>
                       <div className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setSelectedSample(s)}
-                        >
+                        <Button variant="outline" size="sm" onClick={() => setSelectedSample(s)}>
                           {t("view_details")}
                         </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => downloadSampleReport(s)}
-                        >
+                        <Button variant="outline" size="sm" onClick={() => downloadSampleReport(s)}>
                           <Download className="h-4 w-4" /> {t("download_report")}
                         </Button>
                       </div>
@@ -588,10 +605,7 @@ function PatientPortalPage() {
             </div>
           )}
 
-          <Dialog
-            open={!!selectedSample}
-            onOpenChange={(o) => !o && setSelectedSample(null)}
-          >
+          <Dialog open={!!selectedSample} onOpenChange={(o) => !o && setSelectedSample(null)}>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>{t("sample_details")}</DialogTitle>
@@ -601,11 +615,11 @@ function PatientPortalPage() {
                   <Field label={t("sample_code")} value={selectedSample.sample_code} />
                   <Field label={t("test_type")} value={selectedSample.test_type} />
                   <Field label={t("tube_color")} value={selectedSample.tube_color ?? "—"} />
-                  <Field label={t("urgency")} value={t((selectedSample.urgency ?? "normal") as any)} />
                   <Field
-                    label={t("dash_status")}
-                    value={statusLabel(t, selectedSample.status)}
+                    label={t("urgency")}
+                    value={t((selectedSample.urgency ?? "normal") as any)}
                   />
+                  <Field label={t("dash_status")} value={statusLabel(t, selectedSample.status)} />
                   <Field
                     label={t("collected")}
                     value={formatDate(selectedSample.collected_at, lang)}
@@ -617,10 +631,7 @@ function PatientPortalPage() {
                     </div>
                   )}
                   <div className="sm:col-span-2">
-                    <Button
-                      className="w-full"
-                      onClick={() => downloadSampleReport(selectedSample)}
-                    >
+                    <Button className="w-full" onClick={() => downloadSampleReport(selectedSample)}>
                       <Download className="h-4 w-4" /> {t("download_report")}
                     </Button>
                   </div>
@@ -643,7 +654,11 @@ function PatientPortalPage() {
                       {f.category ?? ""} · {formatDate(f.created_at, lang)}
                     </p>
                   </div>
-                  <Button variant="outline" size="sm" onClick={() => downloadFile(f.storage_path, f.file_name)}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => downloadFile(f.storage_path, f.file_name)}
+                  >
                     <Download className="h-4 w-4" /> {t("download")}
                   </Button>
                 </Card>
@@ -656,15 +671,7 @@ function PatientPortalPage() {
   );
 }
 
-function Field({
-  label,
-  value,
-  className,
-}: {
-  label: string;
-  value: string;
-  className?: string;
-}) {
+function Field({ label, value, className }: { label: string; value: string; className?: string }) {
   return (
     <div className={className}>
       <Label className="text-xs text-muted-foreground">{label}</Label>
@@ -691,15 +698,30 @@ function BookSection(props: {
   t: (k: any) => string;
   lang: string;
 }) {
-  const { doctors, doctorId, setDoctorId, date, setDate, time, setTime, reason, setReason, diseaseId, setDiseaseId, diseases, submitting, onSubmit, t, lang } = props;
+  const {
+    doctors,
+    doctorId,
+    setDoctorId,
+    date,
+    setDate,
+    time,
+    setTime,
+    reason,
+    setReason,
+    diseaseId,
+    setDiseaseId,
+    diseases,
+    submitting,
+    onSubmit,
+    t,
+    lang,
+  } = props;
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm flex items-start gap-2">
         <Home className="h-4 w-4 mt-0.5 text-primary shrink-0" />
-        <div>
-          {t("pt_booking_note")}
-        </div>
+        <div>{t("pt_booking_note")}</div>
       </div>
 
       <div>
@@ -724,7 +746,9 @@ function BookSection(props: {
 
       {diseases && setDiseaseId && (
         <div>
-          <Label>{t("disease")} <span className="text-xs text-muted-foreground">({t("optional")})</span></Label>
+          <Label>
+            {t("disease")} <span className="text-xs text-muted-foreground">({t("optional")})</span>
+          </Label>
           <Select value={diseaseId} onValueChange={setDiseaseId}>
             <SelectTrigger>
               <SelectValue placeholder={t("choose_disease")} />
@@ -748,17 +772,19 @@ function BookSection(props: {
               <Button
                 type="button"
                 variant="outline"
-                className={cn(
-                  "w-full justify-start font-normal",
-                  !date && "text-muted-foreground",
-                )}
+                className={cn("w-full justify-start font-normal", !date && "text-muted-foreground")}
               >
                 <CalendarDays className="h-4 w-4" />
                 {date ? format(date, "PPP") : t("pick_date")}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0">
-              <Calendar mode="single" selected={date} onSelect={setDate} disabled={(d) => d < new Date(new Date().setHours(0, 0, 0, 0))} />
+              <Calendar
+                mode="single"
+                selected={date}
+                onSelect={setDate}
+                disabled={(d) => d < new Date(new Date().setHours(0, 0, 0, 0))}
+              />
             </PopoverContent>
           </Popover>
         </div>
@@ -780,7 +806,9 @@ function BookSection(props: {
       </div>
 
       <div>
-        <Label>{t("reason")} <span className="text-xs text-muted-foreground">({t("optional")})</span></Label>
+        <Label>
+          {t("reason")} <span className="text-xs text-muted-foreground">({t("optional")})</span>
+        </Label>
         <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} />
       </div>
 
@@ -813,8 +841,7 @@ function AppointmentCard({
     doctor?.clinic_lat != null && doctor?.clinic_lng != null
       ? { lat: doctor.clinic_lat, lng: doctor.clinic_lng }
       : null;
-  const distance =
-    patientLoc && clinicLoc ? haversineKm(patientLoc, clinicLoc) : null;
+  const distance = patientLoc && clinicLoc ? haversineKm(patientLoc, clinicLoc) : null;
   const hasMap = !!(patientLoc || clinicLoc);
 
   return (
@@ -827,15 +854,10 @@ function AppointmentCard({
           </p>
           <p className="text-sm text-muted-foreground">
             {statusLabel(t, appointment.status)}
-            {appointment.service_type &&
-              ` · ${t(`service_${appointment.service_type}` as any)}`}
+            {appointment.service_type && ` · ${t(`service_${appointment.service_type}` as any)}`}
           </p>
-          {doctor?.full_name && (
-            <p className="text-sm">{doctor.full_name}</p>
-          )}
-          {appointment.reason && (
-            <p className="text-sm">{appointment.reason}</p>
-          )}
+          {doctor?.full_name && <p className="text-sm">{doctor.full_name}</p>}
+          {appointment.reason && <p className="text-sm">{appointment.reason}</p>}
           {appointment.patient_address && (
             <p className="text-xs text-muted-foreground">
               <MapPin className="me-1 inline h-3 w-3" />
@@ -850,16 +872,8 @@ function AppointmentCard({
             </Button>
           )}
           {hasMap && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setOpen((v) => !v)}
-            >
-              {open ? (
-                <ChevronUp className="h-4 w-4" />
-              ) : (
-                <ChevronDown className="h-4 w-4" />
-              )}
+            <Button variant="ghost" size="sm" onClick={() => setOpen((v) => !v)}>
+              {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
               {t("show_on_map")}
             </Button>
           )}
@@ -879,10 +893,7 @@ function AppointmentCard({
                       id: "clinic",
                       lat: clinicLoc.lat,
                       lng: clinicLoc.lng,
-                      label:
-                        doctor?.clinic_name ||
-                        doctor?.full_name ||
-                        t("clinic_location"),
+                      label: doctor?.clinic_name || doctor?.full_name || t("clinic_location"),
                     },
                   ]
                 : []

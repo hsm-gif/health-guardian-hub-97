@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import jsPDF from "jspdf";
 import { Button } from "@/components/ui/button";
 import { Download, QrCode } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -31,8 +30,9 @@ export function ProfileQRCode({ url, name, subtitle, size = 160 }: Props) {
     QRCode.toDataURL(url, { width: 600, margin: 1 }).then(setDataUrl);
   }, [url, size]);
 
-  const downloadPdf = () => {
+  const downloadPdf = async () => {
     if (!dataUrl) return;
+    const { default: jsPDF } = await import("jspdf");
     const pdf = new jsPDF({
       orientation: "landscape",
       unit: "mm",
@@ -58,12 +58,7 @@ export function ProfileQRCode({ url, name, subtitle, size = 160 }: Props) {
         <QrCode className="h-4 w-4" /> {t("qr_business_card")}
       </div>
       <canvas ref={canvasRef} className="rounded" />
-      <Button
-        size="sm"
-        variant="outline"
-        onClick={downloadPdf}
-        disabled={!dataUrl}
-      >
+      <Button size="sm" variant="outline" onClick={downloadPdf} disabled={!dataUrl}>
         <Download className="me-2 h-4 w-4" /> {t("download_pdf")}
       </Button>
     </div>

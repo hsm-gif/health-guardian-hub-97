@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { BookOpen, Pencil, Plus, Trash2 } from "lucide-react";
-import { RichEditor } from "@/components/blog/RichEditor";
+import { RichEditor } from "@/components/blog/LazyRichEditor";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/PageStates";
 import { Badge } from "@/components/ui/badge";

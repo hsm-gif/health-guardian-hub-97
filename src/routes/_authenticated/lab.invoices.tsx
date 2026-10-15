@@ -181,7 +181,7 @@ function LabInvoicesPage() {
       .from("invoice_items")
       .select("*")
       .eq("invoice_id", inv.id);
-    const blob = generateInvoicePdf({
+    const blob = await generateInvoicePdf({
       invoice_number: inv.invoice_number,
       patient_name: inv.patient_name,
       patient_phone: inv.patient_phone,
@@ -241,7 +241,9 @@ function LabInvoicesPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{fmt(t("lab_inv_count"), { n: invoices.length })}</CardTitle>
+          <CardTitle className="text-base">
+            {fmt(t("lab_inv_count"), { n: invoices.length })}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -281,9 +283,7 @@ function LabInvoicesPage() {
                         {t(inv.status as any)}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-xs">
-                      {formatDate(inv.created_at, lang)}
-                    </TableCell>
+                    <TableCell className="text-xs">{formatDate(inv.created_at, lang)}</TableCell>
                     <TableCell className="space-x-1 text-end">
                       <Button size="sm" variant="ghost" onClick={() => downloadInvoice(inv)}>
                         <Download className="h-4 w-4" />
@@ -405,7 +405,9 @@ function LabInvoicesPage() {
             )}
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setOpen(false)}>{t("cancel")}</Button>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              {t("cancel")}
+            </Button>
             <Button onClick={create} disabled={saving}>
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               {t("save")}
@@ -421,7 +423,9 @@ function LabInvoicesPage() {
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label>{t("amount")} ({payOpen?.currency})</Label>
+              <Label>
+                {t("amount")} ({payOpen?.currency})
+              </Label>
               <Input
                 type="number"
                 value={pay.amount}
@@ -431,7 +435,9 @@ function LabInvoicesPage() {
             <div>
               <Label>{t("payment_method")}</Label>
               <Select value={pay.method} onValueChange={(v) => setPay({ ...pay, method: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="cash">{t("cash")}</SelectItem>
                   <SelectItem value="card">{t("card")}</SelectItem>
@@ -450,7 +456,9 @@ function LabInvoicesPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setPayOpen(null)}>{t("cancel")}</Button>
+            <Button variant="ghost" onClick={() => setPayOpen(null)}>
+              {t("cancel")}
+            </Button>
             <Button onClick={recordPayment}>{t("save")}</Button>
           </DialogFooter>
         </DialogContent>

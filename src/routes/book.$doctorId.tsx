@@ -34,7 +34,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ClinicMap, getCurrentPosition } from "@/components/ClinicMap";
+import { ClinicMap, getCurrentPosition } from "@/components/LazyClinicMap";
 import {
   haversineKm,
   estimateMinutes,

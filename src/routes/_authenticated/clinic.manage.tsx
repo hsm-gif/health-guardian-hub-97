@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -57,10 +57,21 @@ import {
   Sparkles,
   Mail,
 } from "lucide-react";
-import { AdminBillingCodes } from "./admin.billing-codes";
-import { AdminPricingPage } from "./admin.pricing";
-import { AdminDiseasesPage } from "./admin.diseases";
-import { AdminLabelTemplates } from "./admin.label-templates";
+import { LoadingState } from "@/components/common/PageStates";
+
+// Platform tabs, loaded when opened (the label templates pull in jsPDF).
+const AdminBillingCodes = lazy(() =>
+  import("@/components/admin/BillingCodes").then((m) => ({ default: m.AdminBillingCodes })),
+);
+const AdminPricingPage = lazy(() =>
+  import("@/components/admin/Pricing").then((m) => ({ default: m.AdminPricingPage })),
+);
+const AdminDiseasesPage = lazy(() =>
+  import("@/components/admin/Diseases").then((m) => ({ default: m.AdminDiseasesPage })),
+);
+const AdminLabelTemplates = lazy(() =>
+  import("@/components/admin/LabelTemplates").then((m) => ({ default: m.AdminLabelTemplates })),
+);
 import { TasksManager } from "@/components/clinic/TasksManager";
 import { RoomsManager } from "@/components/clinic/RoomsManager";
 import { SmsManager } from "@/components/clinic/SmsManager";
@@ -1159,22 +1170,30 @@ function ClinicManagePage() {
 
         {/* Codes d'actes (plateforme) */}
         <TabsContent value="billing" className="space-y-4">
-          <AdminBillingCodes />
+          <Suspense fallback={<LoadingState />}>
+            <AdminBillingCodes />
+          </Suspense>
         </TabsContent>
 
         {/* Tarifs services (plateforme) */}
         <TabsContent value="pricing" className="space-y-4">
-          <AdminPricingPage />
+          <Suspense fallback={<LoadingState />}>
+            <AdminPricingPage />
+          </Suspense>
         </TabsContent>
 
         {/* Maladies (plateforme) */}
         <TabsContent value="diseases" className="space-y-4">
-          <AdminDiseasesPage />
+          <Suspense fallback={<LoadingState />}>
+            <AdminDiseasesPage />
+          </Suspense>
         </TabsContent>
 
         {/* Étiquettes (plateforme) */}
         <TabsContent value="labels" className="space-y-4">
-          <AdminLabelTemplates />
+          <Suspense fallback={<LoadingState />}>
+            <AdminLabelTemplates />
+          </Suspense>
         </TabsContent>
       </Tabs>
 

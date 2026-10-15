@@ -16,6 +16,7 @@
     "lint": "eslint .",
     "test:unit": "node tests/unit/run.mjs",
     "test:rls": "node tests/rls/run.mjs",
+    "size": "node scripts/bundle-budget.mjs",
     "import:communes": "node scripts/import-communes.mjs",
     "format": "prettier --write ."
   },
