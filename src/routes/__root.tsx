@@ -14,6 +14,7 @@ import { AuthProvider } from "@/lib/auth";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import { pageTitle } from "@/lib/page-titles";
 import { OfflineBanner } from "@/components/OfflineBanner";
+import { LanguageSync } from "@/components/LanguageSync";
 import { THEME_BOOTSTRAP, ThemeProvider } from "@/lib/theme";
 
 import appCss from "../styles.css?url";
@@ -195,6 +196,7 @@ function RootComponent() {
           <AuthProvider>
             <OfflineBanner />
             <DocumentTitle />
+            <LanguageSync />
             <Outlet />
             <Toaster richColors position="top-center" />
           </AuthProvider>

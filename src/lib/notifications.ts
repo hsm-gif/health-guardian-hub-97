@@ -5,8 +5,16 @@
 import { formatDate, formatDateTime } from "./format";
 import type { Lang } from "./i18n";
 
-/** A value is shown as is, translated ({ $t: key, params }) or, for an ISO date, formatted. */
-export type NotificationParam = string | number | { $t: string; params?: NotificationParams };
+/**
+ * A value is shown as is, translated ({ $t: key, params }), picked in the
+ * reader's language ({ $lang: { fr, ar, en } }, e.g. a vaccine name stored in
+ * three languages) or, for an ISO date, formatted.
+ */
+export type NotificationParam =
+  | string
+  | number
+  | { $t: string; params?: NotificationParams }
+  | { $lang: Partial<Record<Lang, string>> };
 export type NotificationParams = Record<string, NotificationParam>;
 
 type Lookup = (key: string) => string | undefined;
@@ -16,6 +24,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function renderValue(v: NotificationParam, lookup: Lookup, lang: Lang): string {
   if (typeof v === "number") return String(v);
+  if (typeof v === "object" && v && "$lang" in v) return v.$lang[lang] ?? v.$lang.fr ?? "";
   if (typeof v === "object" && v && "$t" in v) {
     const template = lookup(v.$t);
     // Unknown key (e.g. a status code without label): show the code itself.

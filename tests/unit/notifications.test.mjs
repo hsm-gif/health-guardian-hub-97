@@ -52,6 +52,23 @@ check(
   ar.body.includes("استشارة عن بُعد") && ar.body.includes("أضف إلى التقويم"),
 );
 
+// Vaccine name stored in three languages: the reader's one is shown.
+const vac = n.renderNotification(
+  {
+    title: "Vaccination à prévoir",
+    body: null,
+    title_key: "notif_vaccine_due_title",
+    body_key: "notif_vaccine_due_patient_body",
+    params: { vaccine: { $lang: { fr: "ROR", ar: "الحصبة", en: "MMR" } }, date: "2026-11-02" },
+  },
+  lookupOf("ar"),
+  "ar",
+);
+check(
+  "per-language value picked for the reader",
+  vac.body.includes("الحصبة") && !vac.body.includes("ROR"),
+);
+
 // Free text typed by a person stays as is; old rows keep their text.
 const free = n.notificationRow(
   { userId: "u", kind: "info", titleKey: "notif_verif_rejected_title", body: "Photo floue" },
@@ -96,6 +113,12 @@ for (const f of files) {
   for (const m of src.matchAll(/(?:titleKey|bodyKey|\$t|message_key):\s*([^,\n}]+)/g))
     for (const k of m[1].matchAll(/"((?:notif|pay_msg|cal_msg)_[a-z0-9_]+)"/g)) keys.add(k[1]);
 }
+// Keys written by SQL functions (migrations).
+for (const f of readdirSync(join(ROOT, "supabase/migrations")))
+  for (const k of readFileSync(join(ROOT, "supabase/migrations", f), "utf8").matchAll(
+    /'(notif_[a-z0-9_]+)'/g,
+  ))
+    keys.add(k[1]);
 const missing = [...keys].filter((k) => !packs.fr[k] || !packs.ar[k]);
 check(
   `${keys.size} clés envoyées par le serveur, toutes traduites${missing.length ? ` (manquantes : ${missing})` : ""}`,

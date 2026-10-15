@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getSmsProvider } from "@/lib/sms/provider";
-import { sendSms, smsRemindersAllowed } from "@/lib/sms/send";
+import { recipientLanguage, sendSms, smsRemindersAllowed, type SmsLang } from "@/lib/sms/send";
 import { checkCronAuth } from "@/lib/cron-auth.server";
 import { sendNotification } from "@/lib/notify.server";
+import { smsDate, smsText } from "@/lib/sms/messages.server";
 
 type TC = {
   id: string;
@@ -16,7 +17,12 @@ type TC = {
   share_token: string | null;
 };
 
-async function sendSmsToPatient(origin: string, tc: TC, message: string) {
+async function sendSmsToPatient(
+  origin: string,
+  tc: TC,
+  key: string,
+  params: (lang: SmsLang) => Record<string, string> = () => ({}),
+) {
   if (!tc.patient_id) return;
   // Consent withdrawn in "Mes données" (loi 18-07): e-mail only, no SMS.
   if (!(await smsRemindersAllowed(supabaseAdmin, { userId: tc.patient_id }))) return;
@@ -32,7 +38,9 @@ async function sendSmsToPatient(origin: string, tc: TC, message: string) {
   const joinUrl = tc.share_token
     ? `${origin}/j/${tc.share_token}`
     : `${origin}/teleconsultation/${tc.id}`;
-  const body = `${message} ${joinUrl}`.slice(0, 320);
+  // In the patient's language (profiles.ui_language), French by default.
+  const lang = await recipientLanguage(supabaseAdmin, { userId: tc.patient_id });
+  const body = `${smsText(lang, key, params(lang))} ${joinUrl}`.slice(0, 320);
 
   await sendSms(supabaseAdmin, getSmsProvider(), {
     clinicId: tc.doctor_id,
@@ -74,7 +82,6 @@ export const Route = createFileRoute("/api/public/hooks/teleconsultation-reminde
           .lte("scheduled_at", in24hEnd);
 
         for (const tc of (r24 ?? []) as TC[]) {
-          const when = new Date(tc.scheduled_at!).toLocaleString("fr-FR");
           const icsUrl = tc.share_token
             ? `${origin}/api/public/teleconsultations/${tc.id}/ics?token=${tc.share_token}`
             : null;
@@ -104,7 +111,9 @@ export const Route = createFileRoute("/api/public/hooks/teleconsultation-reminde
             });
           }
           try {
-            await sendSmsToPatient(origin, tc, `Rappel: téléconsultation ${when}.`);
+            await sendSmsToPatient(origin, tc, "sms_tc_reminder", (lang) => ({
+              date: smsDate(tc.scheduled_at!, lang),
+            }));
             results.sms++;
           } catch (e) {
             console.error("sms send failed", e);
@@ -150,7 +159,7 @@ export const Route = createFileRoute("/api/public/hooks/teleconsultation-reminde
             });
           }
           try {
-            await sendSmsToPatient(origin, tc, `Votre téléconsultation commence dans ~15 min.`);
+            await sendSmsToPatient(origin, tc, "sms_tc_imminent");
             results.sms++;
           } catch (e) {
             console.error("sms send failed", e);

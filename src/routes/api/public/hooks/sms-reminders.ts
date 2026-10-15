@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getSmsProvider } from "@/lib/sms/provider";
-import { dispatchQueuedSms, sendSms, smsRemindersAllowed } from "@/lib/sms/send";
+import { dispatchQueuedSms, sendSms, smsRemindersAllowed, recipientLanguage } from "@/lib/sms/send";
 import { sendPendingWaitlistOffers } from "@/lib/waitlist-offers";
 import { checkCronAuth } from "@/lib/cron-auth.server";
+import { smsDate, smsText } from "@/lib/sms/messages.server";
 
 // Cron-triggered (every 5 min): sends appointment reminders whose scheduled_at
 // <= now(), then the SMS queued by clinics (campaigns, lab result PINs). Goes
@@ -51,19 +52,11 @@ export const Route = createFileRoute("/api/public/hooks/sms-reminders")({
               .eq("id", r.id);
             continue;
           }
-          const when = new Date(appt.requested_at);
-          const dateStr = when.toLocaleString("fr-FR", {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            hour: "2-digit",
-            minute: "2-digit",
-          });
+          // In the patient's language (profiles.ui_language), French by default.
+          const lang = await recipientLanguage(supabaseAdmin, { patientId: appt.patient_id });
           const isVisio = appt.service_type === "teleconsultation";
-          const body =
-            r.kind === "day_before"
-              ? `Rappel: vous avez RDV demain (${dateStr}). ${isVisio ? "Lien visio dans votre espace." : ""} Pour annuler, contactez le cabinet.`
-              : `Rappel: votre RDV est dans 2h (${dateStr}). ${isVisio ? "Rejoignez la visio depuis votre espace." : "À tout à l'heure."}`;
+          const key = `sms_appt_${r.kind === "day_before" ? "day_before" : "2h"}${isVisio ? "_visio" : ""}`;
+          const body = smsText(lang, key, { date: smsDate(appt.requested_at, lang) });
 
           let sms: Awaited<ReturnType<typeof sendSms>>;
           try {

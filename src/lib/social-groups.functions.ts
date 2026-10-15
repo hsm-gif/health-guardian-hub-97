@@ -1,15 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { sendNotification } from "@/lib/notify.server";
 
 function slugify(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60) || "group";
+  return (
+    name
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60) || "group"
+  );
 }
 
 const createSchema = z.object({
@@ -101,12 +104,13 @@ export const joinGroup = createServerFn({ method: "POST" })
         .in("role", ["admin", "moderator"]);
       if (mods && groupInfo) {
         for (const m of mods) {
-          await supabase.rpc("notify_user", {
-            _user_id: m.user_id,
-            _kind: "group_join_request",
-            _title: "Nouvelle demande d'adhésion",
-            _body: `Un utilisateur souhaite rejoindre « ${groupInfo.name} »`,
-            _link: `/social/groups/${groupInfo.slug}?tab=requests`,
+          await sendNotification({
+            userId: m.user_id,
+            kind: "group_join_request",
+            titleKey: "notif_group_join_request_title",
+            bodyKey: "notif_group_join_request_body",
+            params: { group: groupInfo.name },
+            link: `/social/groups/${groupInfo.slug}?tab=requests`,
           });
         }
       }
@@ -133,7 +137,9 @@ export const leaveGroup = createServerFn({ method: "POST" })
         .eq("role", "admin")
         .eq("status", "active");
       if ((count ?? 0) <= 1) {
-        throw new Error("Impossible de quitter : vous êtes le dernier administrateur. Promouvez d'abord un autre membre.");
+        throw new Error(
+          "Impossible de quitter : vous êtes le dernier administrateur. Promouvez d'abord un autre membre.",
+        );
       }
     }
     const { error } = await supabase
@@ -148,11 +154,13 @@ export const leaveGroup = createServerFn({ method: "POST" })
 export const setMemberRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({
-      group_id: z.string().uuid(),
-      user_id: z.string().uuid(),
-      role: z.enum(["admin", "moderator", "member"]),
-    }).parse(input),
+    z
+      .object({
+        group_id: z.string().uuid(),
+        user_id: z.string().uuid(),
+        role: z.enum(["admin", "moderator", "member"]),
+      })
+      .parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase } = context;
@@ -171,7 +179,8 @@ export const setMemberRole = createServerFn({ method: "POST" })
           .eq("group_id", data.group_id)
           .eq("role", "admin")
           .eq("status", "active");
-        if ((count ?? 0) <= 1) throw new Error("Impossible de rétrograder le dernier administrateur.");
+        if ((count ?? 0) <= 1)
+          throw new Error("Impossible de rétrograder le dernier administrateur.");
       }
     }
     const { error } = await supabase
@@ -186,11 +195,13 @@ export const setMemberRole = createServerFn({ method: "POST" })
 export const removeMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({
-      group_id: z.string().uuid(),
-      user_id: z.string().uuid(),
-      ban: z.boolean().optional(),
-    }).parse(input),
+    z
+      .object({
+        group_id: z.string().uuid(),
+        user_id: z.string().uuid(),
+        ban: z.boolean().optional(),
+      })
+      .parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase } = context;
@@ -230,10 +241,12 @@ export const removeMember = createServerFn({ method: "POST" })
 export const processJoinRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({
-      request_id: z.string().uuid(),
-      decision: z.enum(["approve", "reject"]),
-    }).parse(input),
+    z
+      .object({
+        request_id: z.string().uuid(),
+        decision: z.enum(["approve", "reject"]),
+      })
+      .parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase } = context;
@@ -262,14 +275,13 @@ export const processJoinRequest = createServerFn({ method: "POST" })
       .single();
     if (groupInfo) {
       const approved = data.decision === "approve";
-      await supabase.rpc("notify_user", {
-        _user_id: req.user_id,
-        _kind: approved ? "group_join_approved" : "group_join_rejected",
-        _title: approved ? "Demande acceptée" : "Demande refusée",
-        _body: approved
-          ? `Vous êtes membre de « ${groupInfo.name} »`
-          : `Votre demande pour « ${groupInfo.name} » a été refusée`,
-        _link: approved ? `/social/groups/${groupInfo.slug}` : `/social/groups`,
+      await sendNotification({
+        userId: req.user_id,
+        kind: approved ? "group_join_approved" : "group_join_rejected",
+        titleKey: approved ? "notif_group_join_approved_title" : "notif_group_join_rejected_title",
+        bodyKey: approved ? "notif_group_join_approved_body" : "notif_group_join_rejected_body",
+        params: { group: groupInfo.name },
+        link: approved ? `/social/groups/${groupInfo.slug}` : `/social/groups`,
       });
     }
     return { ok: true };
@@ -278,15 +290,17 @@ export const processJoinRequest = createServerFn({ method: "POST" })
 export const updateGroup = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({
-      group_id: z.string().uuid(),
-      name: z.string().trim().min(3).max(80).optional(),
-      description: z.string().trim().max(500).nullable().optional(),
-      privacy: z.enum(["public", "private", "secret"]).optional(),
-      avatar_url: z.string().url().nullable().optional(),
-      cover_url: z.string().url().nullable().optional(),
-      post_approval: z.boolean().optional(),
-    }).parse(input),
+    z
+      .object({
+        group_id: z.string().uuid(),
+        name: z.string().trim().min(3).max(80).optional(),
+        description: z.string().trim().max(500).nullable().optional(),
+        privacy: z.enum(["public", "private", "secret"]).optional(),
+        avatar_url: z.string().url().nullable().optional(),
+        cover_url: z.string().url().nullable().optional(),
+        post_approval: z.boolean().optional(),
+      })
+      .parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase } = context;
@@ -299,10 +313,12 @@ export const updateGroup = createServerFn({ method: "POST" })
 export const inviteToGroup = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({
-      group_id: z.string().uuid(),
-      user_ids: z.array(z.string().uuid()).min(1).max(50),
-    }).parse(input),
+    z
+      .object({
+        group_id: z.string().uuid(),
+        user_ids: z.array(z.string().uuid()).min(1).max(50),
+      })
+      .parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
@@ -337,10 +353,12 @@ export const inviteToGroup = createServerFn({ method: "POST" })
 export const respondToInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({
-      invite_id: z.string().uuid(),
-      decision: z.enum(["accept", "decline"]),
-    }).parse(input),
+    z
+      .object({
+        invite_id: z.string().uuid(),
+        decision: z.enum(["accept", "decline"]),
+      })
+      .parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
@@ -365,10 +383,7 @@ export const cancelInvite = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({ invite_id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const { error } = await supabase
-      .from("social_group_invites")
-      .delete()
-      .eq("id", data.invite_id);
+    const { error } = await supabase.from("social_group_invites").delete().eq("id", data.invite_id);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -376,10 +391,12 @@ export const cancelInvite = createServerFn({ method: "POST" })
 export const moderateGroupPost = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({
-      post_id: z.string().uuid(),
-      decision: z.enum(["approve", "reject"]),
-    }).parse(input),
+    z
+      .object({
+        post_id: z.string().uuid(),
+        decision: z.enum(["approve", "reject"]),
+      })
+      .parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase } = context;
@@ -406,15 +423,14 @@ export const moderateGroupPost = createServerFn({ method: "POST" })
       .eq("post_id", data.post_id);
     if (error) throw new Error(error.message);
     if (post && g) {
-      await supabase.rpc("notify_user", {
-        _user_id: post.author_id,
-        _kind: data.decision === "approve" ? "group_post_approved" : "group_post_rejected",
-        _title: data.decision === "approve" ? "Publication approuvée" : "Publication refusée",
-        _body:
-          data.decision === "approve"
-            ? `Votre publication dans « ${g.name} » est en ligne`
-            : `Votre publication dans « ${g.name} » a été refusée`,
-        _link: `/social/groups/${g.slug}`,
+      const approved = data.decision === "approve";
+      await sendNotification({
+        userId: post.author_id,
+        kind: approved ? "group_post_approved" : "group_post_rejected",
+        titleKey: approved ? "notif_group_post_approved_title" : "notif_group_post_rejected_title",
+        bodyKey: approved ? "notif_group_post_approved_body" : "notif_group_post_rejected_body",
+        params: { group: g.name },
+        link: `/social/groups/${g.slug}`,
       });
     }
     return { ok: true };
@@ -439,11 +455,13 @@ export const deleteGroupPost = createServerFn({ method: "POST" })
 export const createGroupPost = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({
-      group_id: z.string().uuid(),
-      content: z.string().trim().min(1).max(1000),
-      image_url: z.string().url().nullable().optional(),
-    }).parse(input),
+    z
+      .object({
+        group_id: z.string().uuid(),
+        content: z.string().trim().min(1).max(1000),
+        image_url: z.string().url().nullable().optional(),
+      })
+      .parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;

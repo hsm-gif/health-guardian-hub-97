@@ -71,6 +71,37 @@ export async function smsRemindersAllowed(
   return consent?.granted !== false;
 }
 
+export type SmsLang = "fr" | "ar" | "en";
+
+/**
+ * Language of an SMS (É10): the one the recipient uses in the app
+ * (profiles.ui_language, saved by the app). Recipients without an account —
+ * a phone number on a waiting list or an appointment — or who never opened
+ * the app since get French, as before.
+ */
+export async function recipientLanguage(
+  db: Db,
+  who: { userId?: string | null; patientId?: string | null },
+): Promise<SmsLang> {
+  let userId = who.userId ?? null;
+  if (!userId && who.patientId) {
+    const { data: patient } = await db
+      .from("patients")
+      .select("user_id")
+      .eq("id", who.patientId)
+      .maybeSingle();
+    userId = patient?.user_id ?? null;
+  }
+  if (!userId) return "fr";
+  const { data: profile } = await db
+    .from("profiles")
+    .select("ui_language")
+    .eq("id", userId)
+    .maybeSingle();
+  const lang = profile?.ui_language;
+  return lang === "ar" || lang === "en" ? lang : "fr";
+}
+
 /** Sends one message now and logs it. Returns the sms_messages id and outcome. */
 export async function sendSms(
   db: Db,

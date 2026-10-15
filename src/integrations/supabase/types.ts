@@ -5006,6 +5006,7 @@ export type Database = {
           specialty: string | null;
           trial_ends_at: string | null;
           trial_started_at: string | null;
+          ui_language: string | null;
           updated_at: string;
           verification_status: string;
           verified_at: string | null;
@@ -5046,6 +5047,7 @@ export type Database = {
           specialty?: string | null;
           trial_ends_at?: string | null;
           trial_started_at?: string | null;
+          ui_language?: string | null;
           updated_at?: string;
           verification_status?: string;
           verified_at?: string | null;
@@ -5086,6 +5088,7 @@ export type Database = {
           specialty?: string | null;
           trial_ends_at?: string | null;
           trial_started_at?: string | null;
+          ui_language?: string | null;
           updated_at?: string;
           verification_status?: string;
           verified_at?: string | null;

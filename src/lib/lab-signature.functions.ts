@@ -4,6 +4,8 @@ import { createClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database } from "@/integrations/supabase/types";
+import { smsText } from "@/lib/sms/messages.server";
+import { recipientLanguage } from "@/lib/sms/send";
 import {
   canonicalHash,
   generateAccessToken,
@@ -103,9 +105,7 @@ export const signSampleResults = createServerFn({ method: "POST" })
     const pin = generatePin();
     const token = generateAccessToken();
     const pinHash = await hashPin(pin, token);
-    const expiresAt = new Date(
-      Date.now() + 30 * 24 * 60 * 60 * 1000,
-    ).toISOString();
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
     await supabaseAdmin.from("lab_result_access").insert({
       sample_id: sample.id,
@@ -131,7 +131,9 @@ export const signSampleResults = createServerFn({ method: "POST" })
         process.env.PUBLIC_APP_URL ??
         "https://app.lovable.app"
       ).replace(/\/$/, "");
-      const body = `Vos résultats sont disponibles: ${baseUrl}/r/${token} - PIN: ${pin} (valide 30 jours).`;
+      // In the patient's language (profiles.ui_language), French by default.
+      const lang = await recipientLanguage(supabaseAdmin, { patientId: sample.patient_id });
+      const body = smsText(lang, "sms_lab_results", { url: `${baseUrl}/r/${token}`, pin });
       await supabaseAdmin.from("sms_messages").insert({
         clinic_id: sample.clinic_id,
         to_phone: phone,
@@ -197,9 +199,7 @@ export const revokeSignature = createServerFn({ method: "POST" })
 
 export const getSignature = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
-    z.object({ sampleId: z.string().uuid() }).parse(input),
-  )
+  .inputValidator((input: unknown) => z.object({ sampleId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { data: sig } = await supabase

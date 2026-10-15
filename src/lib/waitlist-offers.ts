@@ -44,6 +44,8 @@ export async function sendPendingWaitlistOffers(
       Array.isArray(o.waitlist_entries) ? o.waitlist_entries[0] : o.waitlist_entries
     ) as { patient_phone: string; patient_name: string } | null;
     if (!entry?.patient_phone) continue;
+    // Waiting-list entries are a name and a phone number, without an account:
+    // French, the SMS default (src/lib/sms/send.ts, recipientLanguage).
     const body = `Un créneau s'est libéré : ${offerSlotLabel(o.slot_at)}. Réservez-le dans les 30 min : ${siteUrl}/w/${o.token}`;
     const { id } = await sendSms(
       db,

@@ -36,6 +36,8 @@ type I18nCtx = {
   setLang: (l: Lang) => void;
   t: (key: string) => string;
   dir: "rtl" | "ltr";
+  /** The saved language is loaded and shown (false during the Arabic SSR render). */
+  ready: boolean;
 };
 
 const I18nContext = createContext<I18nCtx | null>(null);
@@ -99,7 +101,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const t = (key: string) => dict[key] ?? key;
   const dir: "rtl" | "ltr" = lang === "ar" ? "rtl" : "ltr";
 
-  return <I18nContext.Provider value={{ lang, setLang, t, dir }}>{children}</I18nContext.Provider>;
+  return (
+    <I18nContext.Provider value={{ lang, setLang, t, dir, ready }}>{children}</I18nContext.Provider>
+  );
 }
 
 /** Fills {placeholders} in a translated string: fmt(t("tour_step_of"), { n: 1, total: 4 }). */

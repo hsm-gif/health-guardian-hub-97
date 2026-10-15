@@ -23,6 +23,7 @@ import { landing } from "./landing";
 import { ui } from "./ui";
 import { notifications } from "./notifications";
 import { guide } from "./guide";
+import { sms } from "./sms";
 import type { DictModule } from "./types";
 
 export type { DictModule } from "./types";
@@ -51,4 +52,5 @@ export const DICT_MODULES: DictModule[] = [
   ui,
   notifications,
   guide,
+  sms,
 ];
