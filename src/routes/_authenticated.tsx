@@ -1,9 +1,4 @@
-import {
-  createFileRoute,
-  Outlet,
-  useLocation,
-  useNavigate,
-} from "@tanstack/react-router";
+import { createFileRoute, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { HelpProvider } from "@/components/help/HelpProvider";
@@ -12,6 +7,7 @@ import { LoadingState } from "@/components/common/PageStates";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { isProRole, resolveRedirect, type AccessState } from "@/lib/navigation";
+import { readAccessSnapshot, saveAccessSnapshot } from "@/lib/offline-access";
 
 export const Route = createFileRoute("/_authenticated")({
   component: AuthLayout,
@@ -38,9 +34,19 @@ function AuthLayout() {
       .select("verification_status, account_status")
       .eq("id", user.id)
       .maybeSingle()
-      .then(({ data }) => {
-        setVerificationStatus(data?.verification_status ?? "unverified");
-        setAccountStatus((data as { account_status?: string } | null)?.account_status ?? "active");
+      .then(({ data, error }) => {
+        if (error) {
+          // Offline: last answer from the server, or the most restrictive default.
+          const snap = readAccessSnapshot(user.id);
+          setVerificationStatus(snap?.verificationStatus ?? "unverified");
+          setAccountStatus(snap?.accountStatus ?? "active");
+          return;
+        }
+        const verification = data?.verification_status ?? "unverified";
+        const account = (data as { account_status?: string } | null)?.account_status ?? "active";
+        setVerificationStatus(verification);
+        setAccountStatus(account);
+        saveAccessSnapshot(user.id, { verificationStatus: verification, accountStatus: account });
       });
   }, [user]);
 
@@ -52,14 +58,17 @@ function AuthLayout() {
     }
     (async () => {
       try {
-        const [{ data: aal }, { data: factors }] = await Promise.all([
-          supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
-          supabase.auth.mfa.listFactors(),
-        ]);
+        // aal2 is read from the session token and already proves a verified
+        // second factor, so it needs no network (works offline).
+        const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (aal?.currentLevel === "aal2") {
+          setMfaState("ok");
+          return;
+        }
+        const { data: factors } = await supabase.auth.mfa.listFactors();
         const hasVerified = (factors?.totp ?? []).some((f) => f.status === "verified");
         if (!hasVerified) setMfaState("needs_enrollment");
-        else if (aal?.currentLevel !== "aal2") setMfaState("needs_challenge");
-        else setMfaState("ok");
+        else setMfaState("needs_challenge");
       } catch {
         // Fail closed: ask for the second factor rather than letting the user through.
         setMfaState("needs_challenge");

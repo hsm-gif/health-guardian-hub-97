@@ -1,6 +1,15 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  clearAccessSnapshot,
+  isOffline,
+  readAccessSnapshot,
+  readStoredSession,
+  saveAccessSnapshot,
+} from "@/lib/offline-access";
+import { wipeOfflineData } from "@/lib/offline-vault";
 
 export type AppRole =
   | "platform_admin"
@@ -36,6 +45,12 @@ type AuthCtx = {
 
 const AuthContext = createContext<AuthCtx | null>(null);
 
+// Offline with an expired token Supabase reports no session but keeps it
+// stored (and refreshes it once back online): keep the user signed in.
+function withOfflineFallback(s: Session | null): Session | null {
+  return s ?? (isOffline() ? readStoredSession<Session>() : null);
+}
+
 function pickPrimary(roles: AppRole[]): AppRole | null {
   if (roles.includes("platform_admin")) return "platform_admin";
   if (roles.includes("clinic_admin")) return "clinic_admin";
@@ -55,6 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [roles, setRoles] = useState<AppRole[]>([]);
   const [mustChangePassword, setMustChangePassword] = useState(false);
+  const queryClient = useQueryClient();
 
   const loadRoles = async (uid: string | undefined) => {
     if (!uid) {
@@ -62,36 +78,61 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setMustChangePassword(false);
       return;
     }
-    const [{ data: rolesData }, { data: profile }] = await Promise.all([
+    const [rolesRes, profileRes] = await Promise.all([
       supabase.from("user_roles").select("role").eq("user_id", uid),
       supabase.from("profiles").select("must_change_password").eq("id", uid).maybeSingle(),
     ]);
-    setRoles(((rolesData ?? []) as { role: AppRole }[]).map((r) => r.role));
-    setMustChangePassword(!!profile?.must_change_password);
+    if (rolesRes.error || profileRes.error) {
+      // Offline: fall back to what the server last said for this user.
+      const snap = readAccessSnapshot(uid);
+      setRoles((snap?.roles ?? []) as AppRole[]);
+      setMustChangePassword(snap?.mustChangePassword ?? false);
+      return;
+    }
+    const nextRoles = ((rolesRes.data ?? []) as { role: AppRole }[]).map((r) => r.role);
+    const mustChange = !!profileRes.data?.must_change_password;
+    setRoles(nextRoles);
+    setMustChangePassword(mustChange);
+    saveAccessSnapshot(uid, { roles: nextRoles, mustChangePassword: mustChange });
   };
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
-      setSession(s);
-      setUser(s?.user ?? null);
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === "SIGNED_OUT") {
+        // Nothing from the session may stay readable on the device.
+        queryClient.clear();
+        clearAccessSnapshot();
+        void wipeOfflineData();
+      }
+      const current = event === "SIGNED_OUT" ? null : withOfflineFallback(s);
+      setSession(current);
+      setUser(current?.user ?? null);
       // Defer to avoid recursive supabase calls inside callback
       setTimeout(() => {
-        loadRoles(s?.user?.id);
+        loadRoles(current?.user?.id);
       }, 0);
     });
 
     supabase.auth.getSession().then(async ({ data }) => {
-      setSession(data.session);
-      setUser(data.session?.user ?? null);
-      await loadRoles(data.session?.user?.id);
+      const current = withOfflineFallback(data.session);
+      setSession(current);
+      setUser(current?.user ?? null);
+      await loadRoles(current?.user?.id);
       setLoading(false);
     });
 
     return () => sub.subscription.unsubscribe();
-  }, []);
+  }, [queryClient]);
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    try {
+      await supabase.auth.signOut();
+    } finally {
+      // Also when offline, where the SIGNED_OUT event may not reach us.
+      queryClient.clear();
+      clearAccessSnapshot();
+      await wipeOfflineData();
+    }
   };
 
   const refreshRoles = async () => {

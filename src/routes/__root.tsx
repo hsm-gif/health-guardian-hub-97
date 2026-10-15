@@ -112,7 +112,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "mobile-web-app-capable", content: "yes" },
       { title: "MediLink — Plateforme de santé moderne" },
-      { name: "description", content: "Rendez-vous, téléconsultation, dossier patient, laboratoire, pharmacie — une plateforme santé unifiée, sécurisée et moderne." },
+      {
+        name: "description",
+        content:
+          "Rendez-vous, téléconsultation, dossier patient, laboratoire, pharmacie — une plateforme santé unifiée, sécurisée et moderne.",
+      },
       { property: "og:title", content: "MediLink — Plateforme de santé moderne" },
       { property: "og:description", content: "La santé connectée, simple et sécurisée." },
       { property: "og:type", content: "website" },
@@ -158,11 +162,15 @@ function RootShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => {
     import("@/integrations/supabase/server-fn-fetch");
+    // PWA: offline pages and static files (public/sw.js). Production only, so
+    // the dev server never serves stale modules.
+    if (import.meta.env.PROD && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
   }, []);
   return (
     <QueryClientProvider client={queryClient}>
