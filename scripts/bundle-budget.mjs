@@ -4,7 +4,7 @@
 // sums the gzip size of the files each page adds on top of the shared entry.
 // - ROUTE_BUDGET: what one page adds (its code + its layouts) — 200 KB.
 // - ENTRY_BUDGET: the shared entry loaded by every page (React, router,
-//   Supabase, translations). Lowered as the entry shrinks; see
+//   Supabase, Arabic translations). Lowered as the entry shrinks; see
 //   docs/PLAN-FINALISATION.md (É7).
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -12,7 +12,7 @@ import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 
 export const ROUTE_BUDGET = 200 * 1024;
-export const ENTRY_BUDGET = 370 * 1024;
+export const ENTRY_BUDGET = 300 * 1024;
 /** Pages whose purpose is a heavy library, with their own budget and the reason. */
 export const EXCEPTIONS = {
   "/_authenticated/teleconsultation/$id": { budget: 300 * 1024, reason: "vidéo LiveKit" },
