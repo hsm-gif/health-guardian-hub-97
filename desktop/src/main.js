@@ -8,7 +8,7 @@ const { app, BrowserWindow, ipcMain, net, shell, Menu } = require("electron");
 const { createClient } = require("@supabase/supabase-js");
 const { LocalStore } = require("./core/store");
 const { DesktopSession } = require("./core/session");
-const { pull, push, datasetsFor, writableTables } = require("./core/sync");
+const { pull, push, datasetsFor, writableTables, editableTables, writeRule, canWrite, resolveConflict } = require("./core/sync");
 const { DesktopUpdater } = require("./core/updater");
 const config = require("../config.json");
 
@@ -162,6 +162,7 @@ function registerIpc() {
     profile: session.profile,
     datasets: session.profile ? datasetsFor(session.profile.roles).map((d) => d.tbl) : [],
     writable: session.profile ? writableTables(session.profile.roles) : [],
+    editable: session.profile ? editableTables(session.profile.roles) : [],
     counts: store.unlocked ? await store.counts() : {},
     syncStates: await store.allSyncStates(),
     pending: store.unlocked ? (await store.pendingChanges()).map(({ seq, tbl, op, status, error, created_at }) => ({ seq, tbl, op, status, error, created_at })) : [],
@@ -174,11 +175,36 @@ function registerIpc() {
   });
 
   handle("data:create", async ({ tbl, row }) => {
-    if (!writableTables(session.profile?.roles ?? []).includes(tbl)) throw new Error("FORBIDDEN_TABLE");
-    const record = { ...row, id: crypto.randomUUID(), doctor_id: session.profile.user_id, created_at: new Date().toISOString() };
+    const roles = session.profile?.roles ?? [];
+    if (!canWrite(roles, tbl, "insert")) throw new Error("FORBIDDEN_TABLE");
+    const owner = writeRule(roles, tbl).owner;
+    const record = { ...row, id: crypto.randomUUID(), created_at: new Date().toISOString() };
+    if (owner) record[owner] = session.profile.user_id;
     await store.queueChange(tbl, "insert", record);
     if (session.online && isOnline()) await push(session.supabase, store).catch(() => {});
     return record;
+  });
+
+  // D5: offline edit of an existing record (only the changed fields are sent).
+  handle("data:update", async ({ tbl, id, patch }) => {
+    if (!canWrite(session.profile?.roles ?? [], tbl, "update")) throw new Error("FORBIDDEN_TABLE");
+    const clean = Object.fromEntries(
+      Object.entries(patch ?? {}).filter(([k]) => !["id", "doctor_id", "user_id", "created_at", "updated_at", "_pending"].includes(k)),
+    );
+    await store.queueChange(tbl, "update", { ...clean, id });
+    if (session.online && isOnline()) await push(session.supabase, store).catch(() => {});
+    return store.getRecord(tbl, id);
+  });
+
+  // D7: conflicts between an offline edit and a newer server version.
+  handle("sync:conflicts", async () =>
+    (await store.pendingChanges())
+      .filter((c) => c.status === "conflict")
+      .map(({ seq, tbl, record_id, row, server, created_at }) => ({ seq, tbl, record_id, mine: row, theirs: server, created_at })),
+  );
+  handle("sync:resolve", async ({ seq, choice }) => {
+    await resolveConflict(store, seq, choice);
+    if (choice === "mine" && session.online && isOnline()) await push(session.supabase, store).catch(() => {});
   });
 
   handle("sync:now", syncNow);

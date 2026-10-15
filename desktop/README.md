@@ -20,7 +20,11 @@ Application de bureau MediLink : base de données locale **chiffrée**, utilisat
    | Fournisseur | Produits, commandes |
    | Patient | Rendez-vous, ordonnances, résultats, notifications |
 
-   Les médecins peuvent créer des patients et des rendez-vous hors ligne. Ces créations sont envoyées au retour du réseau.
+   Saisie hors ligne, envoyée au retour du réseau :
+   - **médecin** : nouveaux patients, rendez-vous, consultations et ordonnances (non signées : la signature et le QR code se font en ligne) ; modification des patients et des rendez-vous ;
+   - **laboratoire** : saisie des résultats, mise à jour du statut des échantillons.
+
+   **Conflits** : une modification hors ligne garde la version du serveur sur laquelle elle a été faite (`updated_at`). Si la fiche a été modifiée en ligne entre-temps, rien n'est écrasé : un bandeau « conflit(s) à résoudre » montre les deux versions côte à côte, et l'utilisateur garde la sienne ou celle du serveur. Plusieurs modifications d'une même fiche hors ligne sont regroupées en un seul envoi.
 4. **Sécurité** :
    - données chiffrées en AES-256-GCM sur le disque ;
    - verrouillage automatique après 15 minutes d'inactivité ;

@@ -74,7 +74,8 @@ function createClientFactory(backend) {
       let limit = Infinity;
       const builder = {
         select() { return builder; },
-        eq(col, val) { filters.push((r) => r[col] === val); return builder; },
+        // Timestamps compare as instants, like Postgres timestamptz.
+        eq(col, val) { filters.push((r) => (col.endsWith("_at") && r[col] && val ? Date.parse(r[col]) === Date.parse(val) : r[col] === val)); return builder; },
         gt(col, val) { filters.push((r) => r[col] != null && r[col] > val); return builder; },
         order() { return builder; },
         limit(n) { limit = n; return builder; },

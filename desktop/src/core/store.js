@@ -37,6 +37,12 @@ CREATE TABLE IF NOT EXISTS outbox (
   error       text,
   created_at  timestamptz NOT NULL DEFAULT now()
 );
+-- D7: version of the server row an update was made on, and the server row
+-- kept when a conflict is detected (encrypted).
+ALTER TABLE outbox ADD COLUMN IF NOT EXISTS base_updated_at timestamptz;
+ALTER TABLE outbox ADD COLUMN IF NOT EXISTS server_payload text;
+ALTER TABLE outbox DROP CONSTRAINT IF EXISTS outbox_status_check;
+ALTER TABLE outbox ADD CONSTRAINT outbox_status_check CHECK (status IN ('pending', 'error', 'conflict'));
 CREATE TABLE IF NOT EXISTS sync_state (
   tbl         text PRIMARY KEY,
   last_sync   timestamptz,
@@ -128,9 +134,9 @@ class LocalStore {
     }
   }
 
-  /** Replaces a whole table (full refresh for tables without updated_at). */
-  async replaceTable(tbl, rows) {
-    await this.db.query("DELETE FROM records WHERE tbl = $1", [tbl]);
+  /** Replaces a whole table (full refresh for tables without updated_at), keeping the ids in `keep`. */
+  async replaceTable(tbl, rows, keep = new Set()) {
+    await this.db.query("DELETE FROM records WHERE tbl = $1 AND NOT (id = ANY($2::text[]))", [tbl, [...keep]]);
     await this.upsertRecords(tbl, rows);
   }
 
@@ -155,20 +161,70 @@ class LocalStore {
   }
 
   // ---------- outbox ----------
-  /** Saves a local change: visible immediately, sent to the server later. */
+  /**
+   * Saves a local change: visible immediately, sent to the server later.
+   * An update keeps the updated_at of the version it was made on (conflict
+   * detection); successive changes of a record not sent yet are merged.
+   */
   async queueChange(tbl, op, row) {
     const key = this.#requireKey();
-    await this.upsertRecords(tbl, [{ ...row, _pending: true }]);
+    const id = String(row.id);
+    const existing = await this.getRecord(tbl, id);
+    if (op === "update" && !existing) throw Object.assign(new Error("NOT_FOUND"), { code: "NOT_FOUND" });
+    const local = op === "update" ? { ...existing, ...row } : row;
+    await this.upsertRecords(tbl, [{ ...local, _pending: true }]);
+
+    const { rows: open } = await this.db.query(
+      "SELECT seq, payload FROM outbox WHERE tbl = $1 AND record_id = $2 AND status <> 'conflict' ORDER BY seq DESC LIMIT 1",
+      [tbl, id],
+    );
+    if (open[0]) {
+      const merged = { ...JSON.parse(decrypt(key, open[0].payload)), ...row };
+      await this.db.query("UPDATE outbox SET payload = $2, status = 'pending', error = NULL WHERE seq = $1", [
+        open[0].seq,
+        encrypt(key, JSON.stringify(merged)),
+      ]);
+      return;
+    }
+    const base = op === "update" ? (existing.updated_at ?? null) : null;
     await this.db.query(
-      "INSERT INTO outbox (tbl, op, record_id, payload) VALUES ($1, $2, $3, $4)",
-      [tbl, op, String(row.id), encrypt(key, JSON.stringify(row))],
+      "INSERT INTO outbox (tbl, op, record_id, payload, base_updated_at) VALUES ($1, $2, $3, $4, $5)",
+      [tbl, op, id, encrypt(key, JSON.stringify(row)), base],
     );
   }
 
   async pendingChanges() {
     const key = this.#requireKey();
     const { rows } = await this.db.query("SELECT * FROM outbox ORDER BY seq");
-    return rows.map((r) => ({ ...r, row: JSON.parse(decrypt(key, r.payload)) }));
+    return rows.map(({ payload, server_payload, ...r }) => ({
+      ...r,
+      base_updated_at: r.base_updated_at ? new Date(r.base_updated_at).toISOString() : null,
+      row: JSON.parse(decrypt(key, payload)),
+      server: server_payload ? JSON.parse(decrypt(key, server_payload)) : null,
+    }));
+  }
+
+  /** Ids of the records of a table with a change not sent yet. */
+  async pendingIds(tbl) {
+    const { rows } = await this.db.query("SELECT DISTINCT record_id FROM outbox WHERE tbl = $1", [tbl]);
+    return new Set(rows.map((r) => r.record_id));
+  }
+
+  /** D7: the server row changed since the local edit; keep both for the user. */
+  async markConflict(seq, serverRow) {
+    const key = this.#requireKey();
+    await this.db.query("UPDATE outbox SET status = 'conflict', error = NULL, server_payload = $2 WHERE seq = $1", [
+      seq,
+      encrypt(key, JSON.stringify(serverRow)),
+    ]);
+  }
+
+  /** D7, "keep mine": send the local version on top of the server version seen. */
+  async retryOnTopOf(seq, serverUpdatedAt) {
+    await this.db.query(
+      "UPDATE outbox SET status = 'pending', error = NULL, server_payload = NULL, base_updated_at = $2 WHERE seq = $1",
+      [seq, serverUpdatedAt ?? null],
+    );
   }
 
   async pendingCount() {

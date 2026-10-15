@@ -25,7 +25,12 @@ const T = {
     update_news: "Nouveautés", help: "Aide", close: "Fermer", help_title: "Aide de MediLink Desktop",
     help_activate: "Activation : la première connexion se fait en ligne, avec votre compte MediLink et, pour les professionnels, le code de double authentification.",
     help_unlock: "Déverrouillage : ensuite, votre mot de passe ouvre l'application, même sans Internet. Une vérification en ligne est demandée après 30 jours sans connexion.",
-    help_sync: "Synchronisation : les patients et rendez-vous créés hors ligne sont envoyés au retour du réseau. « Synchroniser » force l'envoi.",
+    help_sync: "Synchronisation : patients, rendez-vous, consultations, ordonnances et résultats saisis hors ligne sont envoyés au retour du réseau. « Synchroniser » force l'envoi. Si une fiche a aussi été modifiée en ligne, rien n'est écrasé : vous choisissez la version à garder.",
+    edit: "Modifier", conflicts_badge: "{n} conflit(s) à résoudre", conflicts_title: "Modifications en conflit",
+    conflicts_desc: "Ces fiches ont aussi été modifiées en ligne pendant que vous travailliez hors ligne. Choisissez la version à garder pour chacune.",
+    conflict_field: "Champ", conflict_mine: "Ma version (hors ligne)", conflict_theirs: "Version en ligne",
+    keep_mine: "Garder ma version", keep_theirs: "Garder la version en ligne", no_conflicts: "Aucun conflit.",
+    choose: "Choisir…", unsigned_note: "Ordonnance non signée : signez-la sur la plateforme en ligne pour la remettre au patient.",
     help_security: "Sécurité : verrouillage après 15 minutes d'inactivité. Un ordinateur perdu se révoque depuis la plateforme (Sécurité › Ordinateurs) : ses données locales sont alors effacées.",
     help_updates: "Mises à jour : vérifiées à chaque démarrage ; un bandeau propose de redémarrer. Vos données locales ne sont jamais touchées.",
     help_online: "Centre d'aide en ligne", help_online_note: "Le centre d'aide en ligne nécessite une connexion Internet.",
@@ -45,6 +50,8 @@ const T = {
       DEVICE_REVOKED: "Cet ordinateur a été révoqué depuis votre compte. Les données locales ont été effacées.",
       LOCAL_PASSWORD_MISMATCH: "Votre mot de passe a changé. Déverrouillez d'abord avec l'ancien pour envoyer les modifications en attente.",
       NOT_ACTIVATED: "Cet ordinateur n'est pas encore activé.",
+      FORBIDDEN_TABLE: "Cette saisie n'est pas autorisée hors ligne pour votre rôle.",
+      NOT_FOUND: "Fiche introuvable sur cet ordinateur.",
       ERROR: "Une erreur est survenue.",
     },
   },
@@ -69,7 +76,12 @@ const T = {
     update_news: "المستجدات", help: "المساعدة", close: "إغلاق", help_title: "مساعدة MediLink Desktop",
     help_activate: "التفعيل: يتم أول دخول عبر الإنترنت بحسابك في ميديلينك، مع رمز المصادقة الثنائية للمهنيين.",
     help_unlock: "فتح القفل: بعد ذلك، تفتح كلمة المرور التطبيق حتى دون إنترنت. يُطلب تحقق عبر الإنترنت بعد 30 يوماً دون اتصال.",
-    help_sync: "المزامنة: يُرسَل المرضى والمواعيد المنشأة دون اتصال عند عودة الشبكة. زر «مزامنة» يفرض الإرسال.",
+    help_sync: "المزامنة: يُرسَل المرضى والمواعيد والاستشارات والوصفات والنتائج المدخلة دون اتصال عند عودة الشبكة. زر «مزامنة» يفرض الإرسال. إذا عُدّلت بطاقة أيضًا عبر الإنترنت، لا يُستبدل شيء: أنت من يختار النسخة التي تُحفظ.",
+    edit: "تعديل", conflicts_badge: "{n} تعارض(ات) للحل", conflicts_title: "تعديلات متعارضة",
+    conflicts_desc: "عُدّلت هذه البطاقات أيضًا عبر الإنترنت أثناء عملك دون اتصال. اختر النسخة التي تريد الاحتفاظ بها لكل واحدة.",
+    conflict_field: "الحقل", conflict_mine: "نسختي (دون اتصال)", conflict_theirs: "النسخة على الإنترنت",
+    keep_mine: "الاحتفاظ بنسختي", keep_theirs: "الاحتفاظ بالنسخة على الإنترنت", no_conflicts: "لا توجد تعارضات.",
+    choose: "اختر…", unsigned_note: "وصفة غير موقّعة: وقّعها على المنصة عبر الإنترنت لتسليمها للمريض.",
     help_security: "الأمان: قفل بعد 15 دقيقة من عدم النشاط. يمكن إلغاء حاسوب مفقود من المنصة (الأمان › الحواسيب): تُحذف حينها بياناته المحلية.",
     help_updates: "التحديثات: يتم التحقق منها عند كل تشغيل؛ يقترح شريط إعادة التشغيل. لا تُمسّ بياناتك المحلية أبداً.",
     help_online: "مركز المساعدة عبر الإنترنت", help_online_note: "يتطلب مركز المساعدة عبر الإنترنت اتصالاً بالإنترنت.",
@@ -89,6 +101,8 @@ const T = {
       DEVICE_REVOKED: "تم إلغاء هذا الحاسوب من حسابك. تم حذف البيانات المحلية.",
       LOCAL_PASSWORD_MISMATCH: "تغيّرت كلمة المرور. افتح أولاً بكلمة المرور القديمة لإرسال التعديلات المعلّقة.",
       NOT_ACTIVATED: "هذا الحاسوب غير مفعّل بعد.",
+      FORBIDDEN_TABLE: "هذا الإدخال غير مسموح به دون اتصال لدورك.",
+      NOT_FOUND: "البطاقة غير موجودة على هذا الحاسوب.",
       ERROR: "حدث خطأ.",
     },
   },
@@ -184,8 +198,8 @@ const LABELS = {
   },
 };
 const VALUES = {
-  fr: { male: "Homme", female: "Femme", pending: "En attente", confirmed: "Confirmé", cancelled: "Annulé", completed: "Terminé", paid: "Payé", none: "—" },
-  ar: { male: "ذكر", female: "أنثى", pending: "قيد الانتظار", confirmed: "مؤكد", cancelled: "ملغى", completed: "منتهٍ", paid: "مدفوع", none: "—" },
+  fr: { male: "Homme", female: "Femme", pending: "En attente", confirmed: "Confirmé", cancelled: "Annulé", completed: "Terminé", paid: "Payé", none: "—", collected: "Prélevé", received: "Reçu", rejected: "Rejeté" },
+  ar: { male: "ذكر", female: "أنثى", pending: "قيد الانتظار", confirmed: "مؤكد", cancelled: "ملغى", completed: "منتهٍ", paid: "مدفوع", none: "—", collected: "مأخوذة", received: "مستلمة", rejected: "مرفوضة" },
 };
 const colLabel = (k) => LABELS[lang][k] ?? k.replace(/_/g, " ");
 
@@ -205,6 +219,41 @@ const FORMS = {
     { name: "patient_phone", type: "tel", required: true, label: { fr: "Téléphone", ar: "الهاتف" } },
     { name: "requested_at", type: "datetime-local", required: true, label: { fr: "Date et heure", ar: "التاريخ والساعة" } },
     { name: "reason", type: "text", label: { fr: "Motif", ar: "السبب" } },
+  ],
+  // D5: consultations, unsigned prescriptions and lab results entered offline.
+  visits: [
+    { name: "patient_id", type: "ref", ref: "patients", refLabel: (r) => r.full_name, required: true, label: { fr: "Patient", ar: "المريض" } },
+    { name: "symptoms", type: "text", label: { fr: "Symptômes", ar: "الأعراض" } },
+    { name: "diagnosis", type: "text", label: { fr: "Diagnostic", ar: "التشخيص" } },
+    { name: "notes", type: "text", label: { fr: "Notes", ar: "ملاحظات" } },
+  ],
+  prescriptions: [
+    { name: "patient_id", type: "ref", ref: "patients", refLabel: (r) => r.full_name, required: true, label: { fr: "Patient", ar: "المريض" } },
+    { name: "medication", type: "text", required: true, label: { fr: "Médicament", ar: "الدواء" } },
+    { name: "dosage", type: "text", label: { fr: "Posologie", ar: "الجرعة" } },
+    { name: "frequency", type: "text", label: { fr: "Fréquence", ar: "التكرار" } },
+    { name: "duration", type: "text", label: { fr: "Durée", ar: "المدة" } },
+  ],
+  lab_results: [
+    { name: "sample_id", type: "ref", ref: "lab_samples", refLabel: (r) => [r.sample_code, r.patient_name, r.test_type].filter(Boolean).join(" · "), required: true, label: { fr: "Échantillon", ar: "العينة" } },
+    { name: "analyte", type: "text", required: true, label: { fr: "Paramètre", ar: "المؤشر" } },
+    { name: "value", type: "text", required: true, label: { fr: "Valeur", ar: "القيمة" } },
+    { name: "unit", type: "text", label: { fr: "Unité", ar: "الوحدة" } },
+    { name: "ref_text", type: "text", label: { fr: "Valeurs de référence", ar: "القيم المرجعية" } },
+  ],
+};
+
+/** Offline edit forms (D5): only tables synchronised with updated_at. */
+const EDIT_FORMS = {
+  patients: [...FORMS.patients, { name: "address", type: "text", label: { fr: "Adresse", ar: "العنوان" } }],
+  appointments: [
+    { name: "requested_at", type: "datetime-local", required: true, label: { fr: "Date et heure", ar: "التاريخ والساعة" } },
+    { name: "reason", type: "text", label: { fr: "Motif", ar: "السبب" } },
+    { name: "status", type: "select", options: ["pending", "confirmed", "cancelled", "completed"], label: { fr: "Statut", ar: "الحالة" } },
+  ],
+  lab_samples: [
+    { name: "status", type: "select", options: ["collected", "received", "completed", "rejected"], label: { fr: "Statut", ar: "الحالة" } },
+    { name: "notes", type: "text", label: { fr: "Notes", ar: "ملاحظات" } },
   ],
 };
 
@@ -318,9 +367,12 @@ async function refresh() {
   const conn = $("#conn-badge");
   conn.textContent = status.online ? t("online") : t("offline");
   conn.className = `badge ${status.online ? "ok" : "off"}`;
-  const pending = status.pending.length;
+  const conflicts = status.pending.filter((p) => p.status === "conflict").length;
+  const pending = status.pending.length - conflicts;
   $("#pending-badge").hidden = pending === 0;
   $("#pending-badge").textContent = `${pending} ${t("pending")}`;
+  $("#conflict-btn").hidden = conflicts === 0;
+  $("#conflict-btn").textContent = t("conflicts_badge").replace("{n}", conflicts);
   $("#sync-btn").disabled = !status.online;
   const last = status.syncStates.map((s) => s.last_sync).filter(Boolean).sort().pop();
   $("#sync-info").textContent = `${t("last_sync")} : ${last ? fmtDate(last) : t("never")}`;
@@ -400,7 +452,10 @@ function renderTable() {
   $("#table-wrap").replaceChildren(table);
 }
 
+let selected = null;
 function showDetail(r) {
+  selected = r;
+  show("#detail-edit", status.editable.includes(current) && Boolean(EDIT_FORMS[current]));
   const dl = $("#detail-body");
   dl.replaceChildren();
   for (const [k, v] of Object.entries(r)) {
@@ -426,10 +481,26 @@ async function sync() {
 }
 
 // ------------------------------------------------------------------ create dialog
-function openCreate() {
-  const fields = FORMS[current];
+/** ISO date to the value of a datetime-local / date input. */
+function inputValue(type, v) {
+  if (v == null) return "";
+  if (type === "datetime-local") {
+    const d = new Date(v);
+    if (isNaN(d)) return "";
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+  if (type === "date") return String(v).slice(0, 10);
+  return String(v);
+}
+
+let editing = null; // record being edited, null when creating
+async function openForm(record = null) {
+  editing = record;
+  const fields = record ? EDIT_FORMS[current] : FORMS[current];
   if (!fields) return;
-  $("#create-title").textContent = `${t("new")} — ${tableName(current)}`;
+  $("#create-title").textContent = `${record ? t("edit") : t("new")} — ${tableName(current)}`;
+  show("#unsigned-note", !record && current === "prescriptions");
   const wrap = $("#create-fields");
   wrap.replaceChildren();
   for (const f of fields) {
@@ -437,31 +508,53 @@ function openCreate() {
     const span = document.createElement("span");
     span.textContent = f.label[lang] ?? f.label.fr;
     let input;
-    if (f.type === "select") {
+    if (f.type === "select" || f.type === "ref") {
       input = document.createElement("select");
-      input.append(new Option("—", ""));
-      f.options.forEach((o) => input.append(new Option(o, o)));
+      input.append(new Option(f.type === "ref" ? t("choose") : "—", ""));
+      if (f.type === "ref") {
+        const res = await api.list({ tbl: f.ref });
+        for (const r of res.ok ? res.data : []) input.append(new Option(f.refLabel(r) || r.id, r.id));
+      } else {
+        f.options.forEach((o) => input.append(new Option(VALUES[lang]?.[o] ?? o, o)));
+      }
     } else {
       input = document.createElement("input");
       input.type = f.type;
     }
     input.name = f.name;
     input.required = Boolean(f.required);
+    if (record) input.value = inputValue(f.type, record[f.name]);
     label.append(span, input);
     wrap.append(label);
   }
   $("#create-dialog").showModal();
 }
+const openCreate = () => openForm(null);
 
 $("#create-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const data = Object.fromEntries(new FormData(e.currentTarget).entries());
-  for (const k of Object.keys(data)) if (data[k] === "") delete data[k];
-  if (data.requested_at) data.requested_at = new Date(data.requested_at).toISOString();
-  if (current === "appointments") data.status = "pending";
-  const res = await api.create({ tbl: current, row: data });
+  const form = new FormData(e.currentTarget);
+  const data = Object.fromEntries(form.entries());
+  let res;
+  if (editing) {
+    // Only the fields actually changed are sent (smaller conflicts).
+    const patch = {};
+    for (const f of EDIT_FORMS[current]) {
+      const after = String(form.get(f.name) ?? "");
+      if (inputValue(f.type, editing[f.name]) === after) continue;
+      patch[f.name] = after === "" ? null : f.type === "datetime-local" ? new Date(after).toISOString() : after;
+    }
+    if (!Object.keys(patch).length) return $("#create-dialog").close();
+    res = await api.update({ tbl: current, id: editing.id, patch });
+  } else {
+    for (const k of Object.keys(data)) if (data[k] === "") delete data[k];
+    if (data.requested_at) data.requested_at = new Date(data.requested_at).toISOString();
+    if (current === "appointments") data.status = "pending";
+    res = await api.create({ tbl: current, row: data });
+  }
   if (!res.ok) return alert(errText(res));
   $("#create-dialog").close();
+  show("#detail", false);
   await refresh();
 });
 $("#create-cancel").addEventListener("click", () => $("#create-dialog").close());
@@ -502,6 +595,65 @@ $("#search").addEventListener("input", renderTable);
 $("#sync-btn").addEventListener("click", sync);
 $("#new-btn").addEventListener("click", openCreate);
 $("#detail-close").addEventListener("click", () => show("#detail", false));
+$("#detail-edit").addEventListener("click", () => selected && openForm(selected));
+$("#conflict-btn").addEventListener("click", openConflicts);
+$("#conflict-close").addEventListener("click", () => $("#conflict-dialog").close());
+
+// ------------------------------------------------------------------ conflicts (D7)
+const SKIP_DIFF = new Set(["updated_at", "created_at", "_pending", "id"]);
+async function openConflicts() {
+  const res = await api.conflicts();
+  const list = $("#conflict-list");
+  list.replaceChildren();
+  const items = res.ok ? res.data : [];
+  if (!items.length) {
+    const p = document.createElement("p");
+    p.className = "muted";
+    p.textContent = t("no_conflicts");
+    list.append(p);
+  }
+  for (const c of items) {
+    const box = document.createElement("section");
+    box.className = "conflict";
+    const h = document.createElement("h3");
+    h.textContent = `${tableName(c.tbl)} — ${c.theirs?.full_name ?? c.theirs?.patient_name ?? c.theirs?.sample_code ?? c.record_id}`;
+    const table = document.createElement("table");
+    const head = table.createTHead().insertRow();
+    for (const k of ["conflict_field", "conflict_mine", "conflict_theirs"]) {
+      const th = document.createElement("th");
+      th.textContent = t(k);
+      head.append(th);
+    }
+    const body = table.createTBody();
+    for (const k of Object.keys(c.mine).filter((k) => !SKIP_DIFF.has(k))) {
+      const tr = body.insertRow();
+      if (String(c.mine[k] ?? "") !== String(c.theirs?.[k] ?? "")) tr.className = "diff";
+      for (const v of [colLabel(k), display(k, c.mine[k]), display(k, c.theirs?.[k])]) {
+        const bdi = document.createElement("bdi");
+        bdi.textContent = v;
+        tr.insertCell().append(bdi);
+      }
+    }
+    const actions = document.createElement("div");
+    actions.className = "row-end";
+    for (const [choice, label, cls] of [["theirs", "keep_theirs", "ghost"], ["mine", "keep_mine", "primary"]]) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = cls;
+      b.textContent = t(label);
+      b.addEventListener("click", async () => {
+        const r = await api.resolve({ seq: c.seq, choice });
+        if (!r.ok) return alert(errText(r));
+        await refresh();
+        await openConflicts();
+      });
+      actions.append(b);
+    }
+    box.append(h, table, actions);
+    list.append(box);
+  }
+  if (!$("#conflict-dialog").open) $("#conflict-dialog").showModal();
+}
 $("#lock-btn").addEventListener("click", async () => {
   await api.lock();
   boot();

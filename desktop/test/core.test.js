@@ -5,7 +5,17 @@ const assert = require("node:assert/strict");
 const { createVault, openVault, encrypt, decrypt } = require("../src/core/vault");
 const { LocalStore } = require("../src/core/store");
 const { DesktopSession } = require("../src/core/session");
-const { pull, push, datasetsFor, writableTables } = require("../src/core/sync");
+const {
+  DATASETS,
+  OFFLINE_WRITABLE,
+  pull,
+  push,
+  datasetsFor,
+  writableTables,
+  editableTables,
+  canWrite,
+  resolveConflict,
+} = require("../src/core/sync");
 const { createBackend, createClientFactory } = require("./fake-supabase");
 
 const DEVICE = { name: "PC-CABINET", platform: "win32-x64", appVersion: "1.0.0" };
@@ -131,7 +141,112 @@ test("sync: datasets and offline-writable tables follow the roles", () => {
   assert.ok(!datasetsFor(["doctor", "patient"]).some((d) => d.tbl === "notifications"));
   assert.deepEqual(datasetsFor(["platform_admin"]), []);
   assert.deepEqual(writableTables(["patient"]), []);
-  assert.deepEqual(writableTables(["doctor"]), ["patients", "appointments"]);
+  assert.deepEqual(writableTables(["doctor"]), ["patients", "appointments", "visits", "prescriptions"]);
+});
+
+test("sync (D5): offline writes per role, updates only where conflicts can be detected", () => {
+  assert.deepEqual(writableTables(["lab_technician"]), ["lab_results"]);
+  assert.deepEqual(editableTables(["lab_technician"]), ["lab_samples"]);
+  assert.ok(canWrite(["doctor"], "visits", "insert"));
+  assert.ok(!canWrite(["doctor"], "visits", "update"));
+  assert.ok(!canWrite(["doctor"], "lab_results", "insert"));
+  assert.ok(!canWrite(["patient"], "patients", "insert"));
+  // Every offline update targets a table synchronised with updated_at.
+  for (const [role, tables] of Object.entries(OFFLINE_WRITABLE)) {
+    for (const [tbl, rule] of Object.entries(tables)) {
+      const ds = Object.values(DATASETS).flat().find((d) => d.tbl === tbl);
+      assert.ok(ds, `${role}/${tbl} is not synchronised`);
+      if (rule.ops.includes("update")) assert.ok(ds.incremental, `${role}/${tbl}: update without updated_at`);
+    }
+  }
+});
+
+async function doctorSession() {
+  const env = setup();
+  const { store, session } = await newSession(env);
+  await session.activate("dr@medilink.dz", "S3cret!pass");
+  await session.verifyMfa("123456");
+  await pull(session.supabase, store, ["doctor"]);
+  return { env, store, session };
+}
+
+test("sync (D5): offline edits are merged and sent once", async () => {
+  const { env, store, session } = await doctorSession();
+  await store.queueChange("patients", "update", { id: "p1", phone: "0550 00 00 01" });
+  await store.queueChange("patients", "update", { id: "p1", allergies: "Pénicilline" });
+  assert.equal((await store.pendingChanges()).length, 1);
+  const local = await store.getRecord("patients", "p1");
+  assert.equal(local.full_name, "Amina B.");
+  assert.equal(local.allergies, "Pénicilline");
+
+  // A pull before the push keeps the local version.
+  await pull(session.supabase, store, ["doctor"]);
+  assert.equal((await store.getRecord("patients", "p1")).allergies, "Pénicilline");
+
+  assert.deepEqual(await push(session.supabase, store), { sent: 1, failed: 0, conflicts: 0 });
+  const server = env.backend.table("patients").get("p1");
+  assert.equal(server.phone, "0550 00 00 01");
+  assert.equal(server.allergies, "Pénicilline");
+  assert.ok(!(await store.getRecord("patients", "p1"))._pending);
+  await assert.rejects(store.queueChange("patients", "update", { id: "nope", phone: "1" }), { code: "NOT_FOUND" });
+  await store.close();
+});
+
+test("sync (D7): a newer server version is never overwritten silently", async () => {
+  const { env, store, session } = await doctorSession();
+  await store.queueChange("patients", "update", { id: "p1", allergies: "Aspirine" });
+  // Meanwhile, the web platform changes the same patient.
+  Object.assign(env.backend.table("patients").get("p1"), {
+    allergies: "Iode",
+    updated_at: "2026-10-05T12:00:00Z",
+  });
+
+  assert.deepEqual(await push(session.supabase, store), { sent: 0, failed: 0, conflicts: 1 });
+  assert.equal(env.backend.table("patients").get("p1").allergies, "Iode");
+  const [conflict] = (await store.pendingChanges()).filter((c) => c.status === "conflict");
+  assert.equal(conflict.row.allergies, "Aspirine");
+  assert.equal(conflict.server.allergies, "Iode");
+  // Still a conflict on the next push, until the user decides.
+  assert.equal((await push(session.supabase, store)).conflicts, 1);
+
+  // "Keep mine": sent on top of the server version seen.
+  await resolveConflict(store, conflict.seq, "mine");
+  assert.deepEqual(await push(session.supabase, store), { sent: 1, failed: 0, conflicts: 0 });
+  assert.equal(env.backend.table("patients").get("p1").allergies, "Aspirine");
+  await store.close();
+});
+
+test("sync (D7): keeping the server version drops the local change", async () => {
+  const { env, store, session } = await doctorSession();
+  await store.queueChange("appointments", "update", { id: "a1", status: "cancelled" });
+  Object.assign(env.backend.table("appointments").get("a1"), { status: "confirmed", updated_at: "2026-10-06T08:00:00Z" });
+  await push(session.supabase, store);
+  const [conflict] = await store.pendingChanges();
+  await assert.rejects(resolveConflict(store, conflict.seq, "maybe"), { code: "BAD_CHOICE" });
+  await resolveConflict(store, conflict.seq, "theirs");
+  assert.equal((await store.pendingChanges()).length, 0);
+  const local = await store.getRecord("appointments", "a1");
+  assert.equal(local.status, "confirmed");
+  assert.ok(!local._pending);
+  assert.equal(env.backend.table("appointments").get("a1").status, "confirmed");
+  await assert.rejects(resolveConflict(store, conflict.seq, "mine"), { code: "NO_CONFLICT" });
+  await store.close();
+});
+
+test("sync (D5): a lab result entered offline reaches the server", async () => {
+  const env = setup({ roles: ["lab_technician"] });
+  env.backend.canSee = (tbl, row, uid) => tbl === "user_roles" || row.technician_id === uid || tbl === "lab_results";
+  env.backend.table("lab_samples").set("s1", { id: "s1", technician_id: "u-doc", sample_code: "S-1", status: "collected", updated_at: "2026-10-01T08:00:00Z" });
+  const { store, session } = await newSession(env);
+  await session.activate("dr@medilink.dz", "S3cret!pass");
+  await session.verifyMfa("123456");
+  await pull(session.supabase, store, ["lab_technician"]);
+  await store.queueChange("lab_results", "insert", { id: "r1", sample_id: "s1", analyte: "Glucose", value: "1.05", unit: "g/L" });
+  await store.queueChange("lab_samples", "update", { id: "s1", status: "analyzed" });
+  assert.deepEqual(await push(session.supabase, store), { sent: 2, failed: 0, conflicts: 0 });
+  assert.equal(env.backend.table("lab_results").get("r1").value, "1.05");
+  assert.equal(env.backend.table("lab_samples").get("s1").status, "analyzed");
+  await store.close();
 });
 
 test("sync: pull keeps only the user's rows, push sends offline changes once", async () => {
@@ -149,14 +264,14 @@ test("sync: pull keeps only the user's rows, push sends offline changes once", a
   await store.queueChange("patients", "insert", { id: "p-new", doctor_id: "u-doc", full_name: "Nouveau patient" });
   assert.equal((await store.pendingChanges()).length, 1);
   assert.ok((await store.listRecords("patients")).find((p) => p.id === "p-new")._pending);
-  assert.deepEqual(await push(session.supabase, store), { sent: 1, failed: 0 });
+  assert.deepEqual(await push(session.supabase, store), { sent: 1, failed: 0, conflicts: 0 });
   assert.equal((await store.pendingChanges()).length, 0);
   assert.equal(env.backend.table("patients").get("p-new").full_name, "Nouveau patient");
   assert.ok(!(await store.listRecords("patients")).find((p) => p.id === "p-new")._pending);
 
   // A change the server refuses stays in the outbox, flagged as an error
   await store.queueChange("patients", "insert", { id: "p-bad", doctor_id: "someone-else", full_name: "X" });
-  assert.deepEqual(await push(session.supabase, store), { sent: 0, failed: 1 });
+  assert.deepEqual(await push(session.supabase, store), { sent: 0, failed: 1, conflicts: 0 });
   const [failed] = await store.pendingChanges();
   assert.equal(failed.status, "error");
 

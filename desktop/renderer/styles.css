@@ -125,3 +125,14 @@ dialog h2 { margin-top: 0; font-size: 18px; }
 .update-banner .row-end { margin-top: 0; flex-shrink: 0; }
 .help-list { margin: 12px 0; padding-inline-start: 20px; display: grid; gap: 8px; line-height: 1.5; }
 #help-dialog { width: min(560px, 92vw); }
+
+/* D7 conflicts */
+.badge.danger { color: var(--danger, #b91c1c); border-color: currentColor; background: transparent; cursor: pointer; }
+#conflict-dialog { width: min(760px, 94vw); }
+#conflict-list { max-height: 60vh; overflow: auto; }
+.conflict { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+.conflict h3 { margin: 0 0 8px; font-size: 15px; }
+.conflict table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.conflict th, .conflict td { text-align: start; padding: 4px 6px; border-bottom: 1px solid var(--border); }
+.conflict tr.diff td { font-weight: 600; background: color-mix(in srgb, var(--warning) 12%, transparent); }
+#detail-edit { margin-top: 12px; }

@@ -85,6 +85,7 @@
           <div class="actions">
             <span class="badge" id="conn-badge"></span>
             <span class="badge warn" id="pending-badge" hidden></span>
+            <button type="button" class="badge danger" id="conflict-btn" hidden></button>
             <button type="button" id="sync-btn" data-i18n="sync">Synchroniser</button>
           </div>
         </header>
@@ -101,6 +102,7 @@
       <aside id="detail" class="detail" hidden>
         <div class="detail-head"><h2 data-i18n="detail">Détail</h2><button type="button" class="ghost" id="detail-close" aria-label="Fermer">✕</button></div>
         <dl id="detail-body"></dl>
+        <button type="button" class="primary" id="detail-edit" hidden data-i18n="edit">Modifier</button>
       </aside>
     </div>
 
@@ -108,12 +110,22 @@
       <form id="create-form" method="dialog">
         <h2 id="create-title"></h2>
         <div id="create-fields"></div>
+        <p class="muted small" id="unsigned-note" hidden data-i18n="unsigned_note">Ordonnance non signée.</p>
         <p class="muted small" data-i18n="offline_note">Enregistré localement, envoyé automatiquement dès que la connexion revient.</p>
         <div class="row-end">
           <button type="button" class="ghost" id="create-cancel" data-i18n="cancel">Annuler</button>
           <button type="submit" class="primary" data-i18n="save">Enregistrer</button>
         </div>
       </form>
+    </dialog>
+
+    <dialog id="conflict-dialog" aria-labelledby="conflict-title">
+      <h2 id="conflict-title" data-i18n="conflicts_title">Modifications en conflit</h2>
+      <p class="muted small" data-i18n="conflicts_desc">Choisissez la version à garder pour chaque fiche.</p>
+      <div id="conflict-list"></div>
+      <div class="row-end">
+        <button type="button" class="ghost" id="conflict-close" data-i18n="close">Fermer</button>
+      </div>
     </dialog>
 
     <dialog id="help-dialog" aria-labelledby="help-title">

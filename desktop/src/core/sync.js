@@ -33,10 +33,28 @@ const DATASETS = {
   ],
 };
 
-/** Tables a role may create rows in while offline. */
+/**
+ * What a role may write while offline (D5): operations per table and the
+ * column filled with the user's id on creation (null: ownership comes from a
+ * parent row, e.g. a lab result belongs to its sample). Updates only on tables
+ * with updated_at, needed to detect conflicts (D7).
+ */
 const OFFLINE_WRITABLE = {
-  doctor: ["patients", "appointments"],
-  clinic_admin: ["patients", "appointments"],
+  doctor: {
+    patients: { ops: ["insert", "update"], owner: "doctor_id" },
+    appointments: { ops: ["insert", "update"], owner: "doctor_id" },
+    visits: { ops: ["insert"], owner: "doctor_id" },
+    // Unsigned: signing (QR code, pharmacy) needs the online platform.
+    prescriptions: { ops: ["insert"], owner: "doctor_id" },
+  },
+  clinic_admin: {
+    patients: { ops: ["insert", "update"], owner: "doctor_id" },
+    appointments: { ops: ["insert", "update"], owner: "doctor_id" },
+  },
+  lab_technician: {
+    lab_results: { ops: ["insert"], owner: null },
+    lab_samples: { ops: ["update"], owner: null },
+  },
 };
 
 function datasetsFor(roles) {
@@ -51,8 +69,29 @@ function datasetsFor(roles) {
   return [...out.values()];
 }
 
+/** Offline rules of a table for these roles, merged across roles; null if not writable. */
+function writeRule(roles, tbl) {
+  const rules = roles.map((r) => OFFLINE_WRITABLE[r]?.[tbl]).filter(Boolean);
+  if (!rules.length) return null;
+  return { ops: [...new Set(rules.flatMap((x) => x.ops))], owner: rules[0].owner };
+}
+
+function canWrite(roles, tbl, op) {
+  return Boolean(writeRule(roles, tbl)?.ops.includes(op));
+}
+
+/** Tables where the role can create rows offline. */
 function writableTables(roles) {
-  return [...new Set(roles.flatMap((r) => OFFLINE_WRITABLE[r] ?? []))];
+  return [...new Set(roles.flatMap((r) => Object.keys(OFFLINE_WRITABLE[r] ?? {})))].filter((t) =>
+    canWrite(roles, t, "insert"),
+  );
+}
+
+/** Tables where the role can modify rows offline. */
+function editableTables(roles) {
+  return [...new Set(roles.flatMap((r) => Object.keys(OFFLINE_WRITABLE[r] ?? {})))].filter((t) =>
+    canWrite(roles, t, "update"),
+  );
 }
 
 /**
@@ -71,9 +110,12 @@ async function pull(supabase, store, roles) {
       if (ds.incremental) q = q.order("updated_at", { ascending: true });
       const { data, error } = await q;
       if (error) throw new Error(error.message);
-      const rows = data ?? [];
+      // A record changed locally and not sent yet keeps its local version;
+      // the push decides (sent, or conflict shown to the user).
+      const waiting = await store.pendingIds(ds.tbl);
+      const rows = (data ?? []).filter((r) => !waiting.has(String(r.id)));
       if (incremental) await store.upsertRecords(ds.tbl, rows);
-      else await store.replaceTable(ds.tbl, rows);
+      else await store.replaceTable(ds.tbl, rows, waiting);
       const total = (await store.counts())[ds.tbl] ?? 0;
       await store.setSyncState(ds.tbl, startedAt, total);
       report.push({ tbl: ds.tbl, ok: true, count: rows.length });
@@ -84,26 +126,88 @@ async function pull(supabase, store, roles) {
   return report;
 }
 
-/** Sends changes made offline. Client-generated UUIDs make retries idempotent. */
+/**
+ * Sends changes made offline. Client-generated UUIDs make insert retries
+ * idempotent. An update is applied only if the server row has not changed
+ * since it was read (same updated_at): otherwise it becomes a conflict that
+ * the user resolves (D7), nothing is overwritten silently.
+ */
 async function push(supabase, store) {
-  const report = { sent: 0, failed: 0 };
+  const report = { sent: 0, failed: 0, conflicts: 0 };
   for (const change of await store.pendingChanges()) {
+    if (change.status === "conflict") {
+      report.conflicts++;
+      continue;
+    }
     const { _pending, ...row } = change.row;
     void _pending;
-    const res =
-      change.op === "insert"
-        ? await supabase.from(change.tbl).upsert(row, { onConflict: "id" }).select().single()
-        : await supabase.from(change.tbl).update(row).eq("id", row.id).select().single();
+    let res;
+    if (change.op === "insert") {
+      res = await supabase.from(change.tbl).upsert(row, { onConflict: "id" }).select().single();
+    } else {
+      let q = supabase.from(change.tbl).update(row).eq("id", row.id);
+      if (change.base_updated_at) q = q.eq("updated_at", change.base_updated_at);
+      res = await q.select().maybeSingle();
+      if (!res.error && !res.data) {
+        // Nothing updated: changed on the server meanwhile, or not allowed.
+        const { data: server } = await supabase.from(change.tbl).select("*").eq("id", row.id).maybeSingle();
+        if (server && sameInstant(server.updated_at, change.base_updated_at) === false) {
+          await store.markConflict(change.seq, server);
+          report.conflicts++;
+          continue;
+        }
+        res = { error: { message: server ? "update refused" : "record not found or not allowed" } };
+      }
+    }
     if (res.error) {
       await store.markChangeError(change.seq, res.error.message);
       report.failed++;
       continue;
     }
-    await store.upsertRecords(change.tbl, [res.data]);
     await store.markChangeDone(change.seq);
+    if (!(await store.pendingIds(change.tbl)).has(String(row.id))) {
+      await store.upsertRecords(change.tbl, [res.data]);
+    }
     report.sent++;
   }
   return report;
 }
 
-module.exports = { DATASETS, datasetsFor, writableTables, pull, push, MAX_ROWS };
+/** Compares two timestamps (formats differ between Postgres and JS). */
+function sameInstant(a, b) {
+  if (!a || !b) return a === b;
+  return Date.parse(a) === Date.parse(b);
+}
+
+/**
+ * Resolves a conflict: "mine" sends the local version over the server one
+ * (on the next push), "theirs" keeps the server version and drops the change.
+ */
+async function resolveConflict(store, seq, choice) {
+  const change = (await store.pendingChanges()).find((c) => c.seq === seq && c.status === "conflict");
+  if (!change) throw Object.assign(new Error("NO_CONFLICT"), { code: "NO_CONFLICT" });
+  if (choice === "theirs") {
+    await store.markChangeDone(seq);
+    if (!(await store.pendingIds(change.tbl)).has(String(change.record_id))) {
+      await store.upsertRecords(change.tbl, [change.server]);
+    }
+  } else if (choice === "mine") {
+    await store.retryOnTopOf(seq, change.server.updated_at);
+  } else {
+    throw Object.assign(new Error("BAD_CHOICE"), { code: "BAD_CHOICE" });
+  }
+}
+
+module.exports = {
+  DATASETS,
+  OFFLINE_WRITABLE,
+  datasetsFor,
+  writeRule,
+  canWrite,
+  writableTables,
+  editableTables,
+  pull,
+  push,
+  resolveConflict,
+  MAX_ROWS,
+};
