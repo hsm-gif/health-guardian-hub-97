@@ -28,6 +28,7 @@ import { useAuth } from "@/lib/auth";
 import { calcAge, formatDate } from "@/lib/format";
 import { PatientFormDialog } from "@/components/patients/PatientFormDialog";
 import { HistoryTab } from "@/components/patients/HistoryTab";
+import { PatientTimeline } from "@/components/patients/PatientTimeline";
 import { VisitsTab } from "@/components/patients/VisitsTab";
 import { PrescriptionsTab } from "@/components/patients/PrescriptionsTab";
 import { FilesTab } from "@/components/patients/FilesTab";
@@ -228,9 +229,10 @@ function PatientDetail() {
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList
-          className={`grid w-full ${isOwner ? "grid-cols-8" : "grid-cols-6"}`}
+          className={`grid w-full ${isOwner ? "grid-cols-9" : "grid-cols-7"}`}
           data-tour="patient-tabs"
         >
+          <TabsTrigger value="timeline">{t("tl_tab")}</TabsTrigger>
           <TabsTrigger value="visits">{t("visits")}</TabsTrigger>
           <TabsTrigger value="prescriptions">{t("prescriptions")}</TabsTrigger>
           <TabsTrigger value="vaccinations">{t("vac_tab")}</TabsTrigger>
@@ -240,6 +242,9 @@ function PatientDetail() {
           <TabsTrigger value="history">{t("history")}</TabsTrigger>
           <TabsTrigger value="files">{t("files")}</TabsTrigger>
         </TabsList>
+        <TabsContent value="timeline">
+          <PatientTimeline patientId={patient.id} onOpenTab={setTab} />
+        </TabsContent>
         <TabsContent value="visits">
           <VisitsTab
             patientId={patient.id}

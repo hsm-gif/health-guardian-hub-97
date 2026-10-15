@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Logo } from "@/components/brand/Logo";
+import { TimelineView } from "@/components/patients/PatientTimeline";
 import {
   ArchFrame,
   ArchOutline,
@@ -191,6 +192,69 @@ function DesignPage() {
             </div>
             <p className="text-sm">{t("design_motif_logo")}</p>
           </Card>
+        </div>
+      </section>
+
+      <section className="mt-14" aria-labelledby="timeline">
+        <h2 id="timeline" className="font-display text-2xl font-semibold">
+          {t("design_tl_title")}
+        </h2>
+        <div className="mt-5 max-w-2xl">
+          <TimelineView
+            sources={{
+              visits: [
+                {
+                  id: "v1",
+                  visit_date: "2026-03-10",
+                  diagnosis: t("design_tl_sample_dx"),
+                  symptoms: t("design_tl_sample_symptoms"),
+                },
+              ],
+              prescriptions: [
+                {
+                  id: "p1",
+                  created_at: "2026-03-10T10:00:00Z",
+                  medication: "Amlodipine",
+                  dosage: "5 mg",
+                  revoked_at: null,
+                },
+              ],
+              labs: [
+                {
+                  id: "l1",
+                  collected_at: "2026-03-12T08:00:00Z",
+                  test_type: t("design_tl_sample_lab"),
+                  status: "collected",
+                  validated_at: null,
+                },
+              ],
+              vaccinations: [
+                {
+                  id: "x1",
+                  administered_on: "2025-11-02",
+                  vaccine: t("design_tl_sample_vaccine"),
+                  lot_number: null,
+                },
+              ],
+              files: [
+                {
+                  id: "f1",
+                  created_at: "2025-06-20T09:00:00Z",
+                  file_name: t("design_tl_sample_file"),
+                  category: null,
+                },
+              ],
+              history: [
+                {
+                  id: "h1",
+                  occurred_at: "2012-01-01",
+                  created_at: "2025-01-01T00:00:00Z",
+                  type: "chronic",
+                  description: t("design_tl_sample_history"),
+                },
+              ],
+            }}
+          />
         </div>
       </section>
 

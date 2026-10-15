@@ -3,6 +3,13 @@ import type { DictModule } from "./types";
 
 export const design: DictModule = {
   fr: {
+    design_tl_title: "Frise du patient (exemple fictif)",
+    design_tl_sample_dx: "Hypertension artérielle",
+    design_tl_sample_symptoms: "Céphalées matinales",
+    design_tl_sample_history: "Asthme depuis l'enfance",
+    design_tl_sample_vaccine: "Grippe saisonnière",
+    design_tl_sample_lab: "Glycémie à jeun",
+    design_tl_sample_file: "Compte rendu d'échographie",
     design_title: "Identité visuelle",
     design_intro:
       "Deux pistes graphiques, présentées avec les mêmes éléments. La piste retenue est appliquée à toute la plateforme par les tokens de couleur et de typographie.",
@@ -46,6 +53,13 @@ export const design: DictModule = {
     design_rule_weight: "Motifs en SVG de moins de 2 ko, sans image lourde.",
   },
   ar: {
+    design_tl_title: "الخط الزمني للمريض (مثال وهمي)",
+    design_tl_sample_dx: "ارتفاع ضغط الدم",
+    design_tl_sample_symptoms: "صداع صباحي",
+    design_tl_sample_history: "ربو منذ الطفولة",
+    design_tl_sample_vaccine: "الإنفلونزا الموسمية",
+    design_tl_sample_lab: "سكر الدم صائمًا",
+    design_tl_sample_file: "تقرير الفحص بالموجات فوق الصوتية",
     design_title: "الهوية البصرية",
     design_intro:
       "مساران تصميميان معروضان بالعناصر نفسها. يُطبَّق المسار المعتمد على المنصة كلها عبر رموز الألوان والخطوط.",
@@ -88,6 +102,13 @@ export const design: DictModule = {
     design_rule_weight: "زخارف SVG أقل من 2 كيلوبايت، دون صور ثقيلة.",
   },
   en: {
+    design_tl_title: "Patient timeline (fictitious example)",
+    design_tl_sample_dx: "High blood pressure",
+    design_tl_sample_symptoms: "Morning headaches",
+    design_tl_sample_history: "Asthma since childhood",
+    design_tl_sample_vaccine: "Seasonal flu",
+    design_tl_sample_lab: "Fasting glucose",
+    design_tl_sample_file: "Ultrasound report",
     design_title: "Visual identity",
     design_intro:
       "Two graphic tracks, shown with the same elements. The chosen track is applied across the platform through the colour and typography tokens.",
