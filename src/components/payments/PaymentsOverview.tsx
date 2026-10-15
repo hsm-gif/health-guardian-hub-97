@@ -118,7 +118,7 @@ export function PaymentsOverview() {
                   </div>
                   <Button asChild size="sm">
                     <Link to={`/admin/payments/${slug}` as "/admin/payments/satim"}>
-                      Configurer <ChevronRight className="ms-1 h-4 w-4" />
+                      {t("ui_configure")} <ChevronRight className="ms-1 h-4 w-4" />
                     </Link>
                   </Button>
                 </div>

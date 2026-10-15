@@ -5,17 +5,25 @@ import { Loader2, Plus, Trash2, BarChart3 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { createPostWithPoll } from "@/lib/social-polls.functions";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, fmt } from "@/lib/i18n";
 
 const DURATIONS = [
   { value: "1", label: "poll_1h" },
@@ -45,8 +53,11 @@ export function PollComposer({
   const [allowMultiple, setAllowMultiple] = useState(false);
 
   const reset = () => {
-    setContent(""); setQuestion(""); setOptions(["", ""]);
-    setDuration("24"); setAllowMultiple(false);
+    setContent("");
+    setQuestion("");
+    setOptions(["", ""]);
+    setDuration("24");
+    setAllowMultiple(false);
   };
 
   const mutation = useMutation({
@@ -72,9 +83,7 @@ export function PollComposer({
 
   const validOptions = options.map((o) => o.trim()).filter(Boolean);
   const canSubmit =
-    content.trim().length > 0 &&
-    question.trim().length > 0 &&
-    validOptions.length >= 2;
+    content.trim().length > 0 && question.trim().length > 0 && validOptions.length >= 2;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -109,7 +118,9 @@ export function PollComposer({
           </div>
 
           <div className="space-y-2">
-            <Label className="text-xs">Options ({validOptions.length}/4)</Label>
+            <Label className="text-xs">
+              {fmt(t("poll_options_n"), { n: validOptions.length, max: 4 })}
+            </Label>
             {options.map((opt, i) => (
               <div key={i} className="flex gap-2">
                 <Input
@@ -150,27 +161,31 @@ export function PollComposer({
             <div className="flex-1">
               <Label className="text-xs">{t("duration")}</Label>
               <Select value={duration} onValueChange={setDuration}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {DURATIONS.map((d) => (
-                    <SelectItem key={d.value} value={d.value}>{t(d.label)}</SelectItem>
+                    <SelectItem key={d.value} value={d.value}>
+                      {t(d.label)}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="flex items-center gap-2 pt-5">
-              <Switch
-                id="multi"
-                checked={allowMultiple}
-                onCheckedChange={setAllowMultiple}
-              />
-              <Label htmlFor="multi" className="text-xs">{t("poll_multiple")}</Label>
+              <Switch id="multi" checked={allowMultiple} onCheckedChange={setAllowMultiple} />
+              <Label htmlFor="multi" className="text-xs">
+                {t("poll_multiple")}
+              </Label>
             </div>
           </div>
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>{t("cancel")}</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            {t("cancel")}
+          </Button>
           <Button disabled={!canSubmit || mutation.isPending} onClick={() => mutation.mutate()}>
             {mutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : t("grp_publish")}
           </Button>

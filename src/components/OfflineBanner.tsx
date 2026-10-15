@@ -7,7 +7,7 @@ import { useI18n } from "@/lib/i18n";
  * Pairs with the persisted react-query cache so cached data stays usable.
  */
 export function OfflineBanner() {
-  const { lang } = useI18n();
+  const { t } = useI18n();
   const [online, setOnline] = useState(true);
 
   useEffect(() => {
@@ -24,14 +24,7 @@ export function OfflineBanner() {
 
   if (online) return null;
 
-  const label =
-    lang === "ar"
-      ? "أنت غير متصل — يتم عرض البيانات المخزنة"
-      : lang === "en"
-        ? "You're offline — showing cached data"
-        : lang === "ber"
-          ? "Ulac tuqqna — askan n yisefka yettwaḥerzen"
-          : "Vous êtes hors-ligne — données en cache affichées";
+  const label = t("offline_banner");
 
   return (
     <div

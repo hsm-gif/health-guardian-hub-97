@@ -9,22 +9,48 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import {
-  Loader2, ArrowLeft, Plus, Play, Pause, Square, Trophy, Trash2, BarChart3,
+  Loader2,
+  ArrowLeft,
+  Plus,
+  Play,
+  Pause,
+  Square,
+  Trophy,
+  Trash2,
+  BarChart3,
 } from "lucide-react";
 import {
-  listExperiments, createExperiment, setExperimentStatus,
-  deleteExperiment, getExperimentResults, declareWinner,
+  listExperiments,
+  createExperiment,
+  setExperimentStatus,
+  deleteExperiment,
+  getExperimentResults,
+  declareWinner,
 } from "@/lib/storefront-experiments.functions";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, fmt } from "@/lib/i18n";
 import { statusLabel } from "@/lib/status-labels";
 import { formatDate } from "@/lib/format";
 
@@ -33,13 +59,19 @@ export const Route = createFileRoute("/_authenticated/storefronts_/$id/experimen
 });
 
 type Variant = {
-  id: string; key: string; is_control: boolean; overrides: Record<string, unknown>;
+  id: string;
+  key: string;
+  is_control: boolean;
+  overrides: Record<string, unknown>;
   traffic_weight: number;
 };
 type Experiment = {
-  id: string; name: string; hypothesis: string | null;
+  id: string;
+  name: string;
+  hypothesis: string | null;
   status: "draft" | "running" | "paused" | "ended";
-  started_at: string | null; ended_at: string | null;
+  started_at: string | null;
+  ended_at: string | null;
   winner_variant_id: string | null;
   variants: Variant[];
 };
@@ -65,7 +97,15 @@ function ExperimentsPage() {
   const [loading, setLoading] = useState(true);
   const [createOpen, setCreateOpen] = useState(false);
   const [resultsOf, setResultsOf] = useState<string | null>(null);
-  type ResultRow = { id: string; key: string; visitors: number; purchases: number; rate: number; uplift: number; p_value: number | null };
+  type ResultRow = {
+    id: string;
+    key: string;
+    visitors: number;
+    purchases: number;
+    rate: number;
+    uplift: number;
+    p_value: number | null;
+  };
   const [results, setResults] = useState<ResultRow[] | null>(null);
 
   const [form, setForm] = useState({
@@ -113,7 +153,14 @@ function ExperimentsPage() {
       });
       toast.success(t("exp_created"));
       setCreateOpen(false);
-      setForm({ name: "", hypothesis: "", blockType: "hero_title", valueA: "", valueB: "", weightA: 50 });
+      setForm({
+        name: "",
+        hypothesis: "",
+        blockType: "hero_title",
+        valueA: "",
+        valueB: "",
+        weightA: 50,
+      });
       refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t("error"));
@@ -158,7 +205,9 @@ function ExperimentsPage() {
           </Button>
           <Dialog open={createOpen} onOpenChange={setCreateOpen}>
             <DialogTrigger asChild>
-              <Button size="sm"><Plus className="h-4 w-4" /> {t("exp_new_short")}</Button>
+              <Button size="sm">
+                <Plus className="h-4 w-4" /> {t("exp_new_short")}
+              </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
@@ -167,7 +216,10 @@ function ExperimentsPage() {
               <div className="space-y-3">
                 <div>
                   <Label>{t("common_name")}</Label>
-                  <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                  <Input
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  />
                 </div>
                 <div>
                   <Label>{t("exp_hypothesis")}</Label>
@@ -180,27 +232,45 @@ function ExperimentsPage() {
                 </div>
                 <div>
                   <Label>{t("exp_element")}</Label>
-                  <Select value={form.blockType} onValueChange={(v) => setForm({ ...form, blockType: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                  <Select
+                    value={form.blockType}
+                    onValueChange={(v) => setForm({ ...form, blockType: v })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
                       {BLOCK_TYPES.map((b) => (
-                        <SelectItem key={b.value} value={b.value}>{t(b.label)}</SelectItem>
+                        <SelectItem key={b.value} value={b.value}>
+                          {t(b.label)}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
                   <Label>{t("exp_variant_a")}</Label>
-                  <Input value={form.valueA} onChange={(e) => setForm({ ...form, valueA: e.target.value })} />
+                  <Input
+                    value={form.valueA}
+                    onChange={(e) => setForm({ ...form, valueA: e.target.value })}
+                  />
                 </div>
                 <div>
                   <Label>{t("exp_variant_b")}</Label>
-                  <Input value={form.valueB} onChange={(e) => setForm({ ...form, valueB: e.target.value })} />
+                  <Input
+                    value={form.valueB}
+                    onChange={(e) => setForm({ ...form, valueB: e.target.value })}
+                  />
                 </div>
                 <div>
-                  <Label>Trafic A : {form.weightA}% / B : {100 - form.weightA}%</Label>
+                  <Label>
+                    {fmt(t("exp_traffic_split"), { a: form.weightA, b: 100 - form.weightA })}
+                  </Label>
                   <Input
-                    type="range" min={10} max={90} step={5}
+                    type="range"
+                    min={10}
+                    max={90}
+                    step={5}
                     value={form.weightA}
                     onChange={(e) => setForm({ ...form, weightA: Number(e.target.value) })}
                   />
@@ -234,11 +304,15 @@ function ExperimentsPage() {
                   <TableCell>
                     <div className="font-medium">{e.name}</div>
                     {e.hypothesis && (
-                      <div className="text-xs text-muted-foreground line-clamp-1">{e.hypothesis}</div>
+                      <div className="text-xs text-muted-foreground line-clamp-1">
+                        {e.hypothesis}
+                      </div>
                     )}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={e.status === "running" ? "default" : "secondary"}>{statusLabel(t, e.status)}</Badge>
+                    <Badge variant={e.status === "running" ? "default" : "secondary"}>
+                      {statusLabel(t, e.status)}
+                    </Badge>
                   </TableCell>
                   <TableCell className="text-xs">
                     {e.variants.map((v) => v.key + (v.is_control ? "*" : "")).join(" / ")}
@@ -248,22 +322,38 @@ function ExperimentsPage() {
                   </TableCell>
                   <TableCell className="text-end space-x-1">
                     {e.status === "draft" && (
-                      <Button size="sm" variant="outline" onClick={() => changeStatus(e.id, "running")}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => changeStatus(e.id, "running")}
+                      >
                         <Play className="h-3 w-3" />
                       </Button>
                     )}
                     {e.status === "running" && (
                       <>
-                        <Button size="sm" variant="outline" onClick={() => changeStatus(e.id, "paused")}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => changeStatus(e.id, "paused")}
+                        >
                           <Pause className="h-3 w-3" />
                         </Button>
-                        <Button size="sm" variant="outline" onClick={() => changeStatus(e.id, "ended")}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => changeStatus(e.id, "ended")}
+                        >
                           <Square className="h-3 w-3" />
                         </Button>
                       </>
                     )}
                     {e.status === "paused" && (
-                      <Button size="sm" variant="outline" onClick={() => changeStatus(e.id, "running")}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => changeStatus(e.id, "running")}
+                      >
                         <Play className="h-3 w-3" />
                       </Button>
                     )}
@@ -315,15 +405,23 @@ function ExperimentsPage() {
                     <TableCell>{r.visitors}</TableCell>
                     <TableCell>{r.purchases}</TableCell>
                     <TableCell>{(r.rate * 100).toFixed(2)}%</TableCell>
-                    <TableCell className={r.uplift > 0 ? "text-success" : r.uplift < 0 ? "text-destructive" : ""}>
+                    <TableCell
+                      className={
+                        r.uplift > 0 ? "text-success" : r.uplift < 0 ? "text-destructive" : ""
+                      }
+                    >
                       {r.uplift !== 0 ? `${(r.uplift * 100).toFixed(1)}%` : "—"}
                     </TableCell>
                     <TableCell>
-                      {r.p_value != null
-                        ? r.p_value < 0.05
-                          ? <Badge variant="default">{r.p_value.toFixed(3)} ★</Badge>
-                          : r.p_value.toFixed(3)
-                        : "—"}
+                      {r.p_value != null ? (
+                        r.p_value < 0.05 ? (
+                          <Badge variant="default">{r.p_value.toFixed(3)} ★</Badge>
+                        ) : (
+                          r.p_value.toFixed(3)
+                        )
+                      ) : (
+                        "—"
+                      )}
                     </TableCell>
                     <TableCell>
                       <Button size="sm" variant="outline" onClick={() => onDeclareWinner(r.id)}>

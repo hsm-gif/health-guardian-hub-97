@@ -11,12 +11,19 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Loader2, Sparkles, Wand2, Upload, X } from "lucide-react";
 import {
-  upsertStorefront, getMyStorefront, generateCopy, enhanceProductImage,
+  upsertStorefront,
+  getMyStorefront,
+  generateCopy,
+  enhanceProductImage,
 } from "@/lib/storefronts.functions";
 import { useI18n } from "@/lib/i18n";
 
@@ -109,7 +116,7 @@ function EditorPage() {
           service_duration_minutes: (s.service_duration_minutes as number | null) ?? null,
           service_location: (s.service_location as FormState["service_location"]) ?? null,
           audience: (s.audience as string[]) ?? [],
-          payment_methods: ((s.payment_methods as FormState["payment_methods"]) ?? ["on_site"]),
+          payment_methods: (s.payment_methods as FormState["payment_methods"]) ?? ["on_site"],
           bank_details: (s.bank_details as FormState["bank_details"]) ?? {},
           seo: (s.seo as FormState["seo"]) ?? {},
           status: (s.status as FormState["status"]) ?? "draft",
@@ -207,16 +214,19 @@ function EditorPage() {
 
   return (
     <div className="container mx-auto max-w-3xl space-y-4 p-4">
-      <h1 className="text-2xl font-bold">
-        {id === "new" ? t("sfe_new") : t("sfe_edit")}
-      </h1>
+      <h1 className="text-2xl font-bold">{id === "new" ? t("sfe_new") : t("sfe_edit")}</h1>
 
       <Card>
         <CardContent className="space-y-3 p-4">
           <div className="flex items-center gap-2">
             <Label>{t("verif_type_label")}</Label>
-            <Select value={form.kind} onValueChange={(v) => setForm({ ...form, kind: v as "product" | "service" })}>
-              <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+            <Select
+              value={form.kind}
+              onValueChange={(v) => setForm({ ...form, kind: v as "product" | "service" })}
+            >
+              <SelectTrigger className="w-40">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="product">{t("product")}</SelectItem>
                 <SelectItem value="service">{t("cm_service")}</SelectItem>
@@ -252,12 +262,21 @@ function EditorPage() {
           {form.hero_image_url && (
             <img src={form.hero_image_url} alt="" className="h-40 rounded object-cover" />
           )}
-          <Input type="file" accept="image/*" onChange={(e) => {
-            const f = e.target.files?.[0]; if (f) onPickImage(f);
-          }} />
+          <Input
+            type="file"
+            accept="image/*"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) onPickImage(f);
+            }}
+          />
           <Button onClick={onEnhance} disabled={imgBusy || !form.hero_image_url} variant="outline">
-            {imgBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            Améliorer avec l'IA (3 variantes)
+            {imgBusy ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="h-4 w-4" />
+            )}
+            {t("sf_improve_ai")}
           </Button>
           {imgVariants.length > 0 && (
             <div className="grid grid-cols-3 gap-2">
@@ -280,11 +299,17 @@ function EditorPage() {
         <CardContent className="space-y-3 p-4">
           <div>
             <Label>{t("admin_help_title_field")}</Label>
-            <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+            <Input
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+            />
           </div>
           <div>
             <Label>{t("sfe_subtitle")}</Label>
-            <Input value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} />
+            <Input
+              value={form.subtitle}
+              onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
+            />
           </div>
           <div>
             <Label>{t("sfe_description_md")}</Label>
@@ -299,7 +324,9 @@ function EditorPage() {
             <Textarea
               rows={4}
               value={form.benefits.join("\n")}
-              onChange={(e) => setForm({ ...form, benefits: e.target.value.split("\n").filter(Boolean) })}
+              onChange={(e) =>
+                setForm({ ...form, benefits: e.target.value.split("\n").filter(Boolean) })
+              }
             />
           </div>
           {form.faq.length > 0 && (
@@ -340,7 +367,9 @@ function EditorPage() {
             <Input
               type="number"
               value={form.price_cents / 100}
-              onChange={(e) => setForm({ ...form, price_cents: Math.round(Number(e.target.value || 0) * 100) })}
+              onChange={(e) =>
+                setForm({ ...form, price_cents: Math.round(Number(e.target.value || 0) * 100) })
+              }
             />
           </div>
           {form.kind === "product" ? (
@@ -349,7 +378,9 @@ function EditorPage() {
               <Input
                 type="number"
                 value={form.stock ?? ""}
-                onChange={(e) => setForm({ ...form, stock: e.target.value ? Number(e.target.value) : null })}
+                onChange={(e) =>
+                  setForm({ ...form, stock: e.target.value ? Number(e.target.value) : null })
+                }
               />
             </div>
           ) : (
@@ -359,16 +390,25 @@ function EditorPage() {
                 <Input
                   type="number"
                   value={form.service_duration_minutes ?? ""}
-                  onChange={(e) => setForm({ ...form, service_duration_minutes: e.target.value ? Number(e.target.value) : null })}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      service_duration_minutes: e.target.value ? Number(e.target.value) : null,
+                    })
+                  }
                 />
               </div>
               <div className="col-span-2">
                 <Label>{t("sfe_place")}</Label>
                 <Select
                   value={form.service_location ?? ""}
-                  onValueChange={(v) => setForm({ ...form, service_location: v as FormState["service_location"] })}
+                  onValueChange={(v) =>
+                    setForm({ ...form, service_location: v as FormState["service_location"] })
+                  }
                 >
-                  <SelectTrigger><SelectValue placeholder={t("sfe_select")} /></SelectTrigger>
+                  <SelectTrigger>
+                    <SelectValue placeholder={t("sfe_select")} />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="in_clinic">{t("sfe_in_clinic")}</SelectItem>
                     <SelectItem value="home_visit">{t("sfe_at_home")}</SelectItem>
@@ -436,17 +476,26 @@ function EditorPage() {
               <Input
                 placeholder={t("sfe_bank_placeholder")}
                 value={form.bank_details.bank ?? ""}
-                onChange={(e) => setForm({ ...form, bank_details: { ...form.bank_details, bank: e.target.value } })}
+                onChange={(e) =>
+                  setForm({ ...form, bank_details: { ...form.bank_details, bank: e.target.value } })
+                }
               />
               <Input
                 placeholder="IBAN / RIB"
                 value={form.bank_details.iban ?? ""}
-                onChange={(e) => setForm({ ...form, bank_details: { ...form.bank_details, iban: e.target.value } })}
+                onChange={(e) =>
+                  setForm({ ...form, bank_details: { ...form.bank_details, iban: e.target.value } })
+                }
               />
               <Input
                 placeholder={t("sfe_account_holder")}
                 value={form.bank_details.account_name ?? ""}
-                onChange={(e) => setForm({ ...form, bank_details: { ...form.bank_details, account_name: e.target.value } })}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    bank_details: { ...form.bank_details, account_name: e.target.value },
+                  })
+                }
               />
             </div>
           )}
@@ -455,10 +504,10 @@ function EditorPage() {
 
       <div className="flex justify-end gap-2 pb-8">
         <Button variant="outline" onClick={() => onSave(false)} disabled={saving}>
-          {saving && <Loader2 className="h-4 w-4 animate-spin" />} Enregistrer brouillon
+          {saving && <Loader2 className="h-4 w-4 animate-spin" />} {t("ui_save_draft")}
         </Button>
         <Button onClick={() => onSave(true)} disabled={saving || !form.title}>
-          {saving && <Loader2 className="h-4 w-4 animate-spin" />} Publier
+          {saving && <Loader2 className="h-4 w-4 animate-spin" />} {t("ui_publish")}
         </Button>
       </div>
     </div>

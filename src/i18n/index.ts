@@ -20,6 +20,7 @@ import { clinical } from "./clinical";
 import { quality } from "./quality";
 import { design } from "./design";
 import { landing } from "./landing";
+import { ui } from "./ui";
 import type { DictModule } from "./types";
 
 export type { DictModule } from "./types";
@@ -45,4 +46,5 @@ export const DICT_MODULES: DictModule[] = [
   quality,
   design,
   landing,
+  ui,
 ];

@@ -53,8 +53,7 @@ export function AiArticleDialog({
   const [length, setLength] = useState<"short" | "medium" | "long">("medium");
 
   const mut = useMutation({
-    mutationFn: () =>
-      fn({ data: { topic: topic.trim(), language, tone, length } }),
+    mutationFn: () => fn({ data: { topic: topic.trim(), language, tone, length } }),
     onSuccess: (res) => {
       onGenerated({
         title: res.title,
@@ -80,7 +79,7 @@ export function AiArticleDialog({
             <Sparkles className="h-5 w-5 text-primary" /> {t("ai_article_title")}
           </DialogTitle>
           <DialogDescription>
-            Décrivez le sujet, l'IA rédige un brouillon complet (titre, contenu, SEO, tags).
+            {t("blog_ai_dialog_desc")}
             {t("ai_article_author")}
           </DialogDescription>
         </DialogHeader>
@@ -144,10 +143,7 @@ export function AiArticleDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t("cancel")}
           </Button>
-          <Button
-            onClick={() => mut.mutate()}
-            disabled={mut.isPending || topic.trim().length < 3}
-          >
+          <Button onClick={() => mut.mutate()} disabled={mut.isPending || topic.trim().length < 3}>
             {mut.isPending ? (
               <>
                 <Loader2 className="me-2 h-4 w-4 animate-spin" /> {t("ai_generating")}

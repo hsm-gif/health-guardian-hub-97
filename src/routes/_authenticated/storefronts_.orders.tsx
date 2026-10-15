@@ -7,7 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Loader2, FileText, Check, X, Truck, RotateCcw } from "lucide-react";
 import {
-  listOrdersForOwner, ownerDecideOrder, getProofSignedUrl,
+  listOrdersForOwner,
+  ownerDecideOrder,
+  getProofSignedUrl,
 } from "@/lib/storefronts.functions";
 import { useI18n } from "@/lib/i18n";
 import { statusLabel } from "@/lib/status-labels";
@@ -44,10 +46,7 @@ function OrdersPage() {
   };
   useEffect(refresh, []);
 
-  const act = async (
-    id: string,
-    d: "confirm" | "mark_paid" | "fulfill" | "cancel" | "refund",
-  ) => {
+  const act = async (id: string, d: "confirm" | "mark_paid" | "fulfill" | "cancel" | "refund") => {
     try {
       await decide({ data: { order_id: id, decision: d } });
       toast.success(t("so_updated"));
@@ -95,7 +94,9 @@ function OrdersPage() {
                   {formatDateTime(o.created_at, lang)}
                 </p>
               </div>
-              <Badge className={colors[o.status] || "bg-muted-foreground"}>{statusLabel(t, o.status)}</Badge>
+              <Badge className={colors[o.status] || "bg-muted-foreground"}>
+                {statusLabel(t, o.status)}
+              </Badge>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
               <div className="grid grid-cols-2 gap-2">
@@ -115,7 +116,8 @@ function OrdersPage() {
                   </span>
                 </div>
                 <div>
-                  <span className="text-muted-foreground">{t("common_payment_label")}</span> {o.payment_method}
+                  <span className="text-muted-foreground">{t("common_payment_label")}</span>{" "}
+                  {o.payment_method}
                 </div>
                 {o.scheduled_at && (
                   <div>
@@ -126,7 +128,7 @@ function OrdersPage() {
               </div>
               {o.delivery_address && (
                 <div className="text-xs text-muted-foreground">
-                  Livraison : {o.delivery_address}
+                  {t("ui_delivery")} {o.delivery_address}
                 </div>
               )}
               {o.notes && <div className="text-xs italic">"{o.notes}"</div>}

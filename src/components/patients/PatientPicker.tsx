@@ -3,11 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronsUpDown, Plus, UserPlus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Command,
   CommandEmpty,
@@ -19,7 +15,7 @@ import {
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 import { PatientFormDialog } from "./PatientFormDialog";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, fmt } from "@/lib/i18n";
 
 export type PatientPickerValue = {
   id?: string | null;
@@ -76,9 +72,7 @@ export function PatientPicker({
     const q = search.trim().toLowerCase();
     if (!q) return patients;
     return patients.filter(
-      (p) =>
-        p.full_name.toLowerCase().includes(q) ||
-        (p.phone ?? "").toLowerCase().includes(q),
+      (p) => p.full_name.toLowerCase().includes(q) || (p.phone ?? "").toLowerCase().includes(q),
     );
   }, [patients, search]);
 
@@ -125,18 +119,12 @@ export function PatientPicker({
             />
             <CommandList>
               <CommandEmpty>
-                <div className="px-2 py-3 text-sm text-muted-foreground">
-                  {t("picker_none")}
-                </div>
+                <div className="px-2 py-3 text-sm text-muted-foreground">{t("picker_none")}</div>
               </CommandEmpty>
               {filtered.length > 0 && (
                 <CommandGroup heading={t("picker_existing")}>
                   {filtered.slice(0, 50).map((p) => (
-                    <CommandItem
-                      key={p.id}
-                      value={p.id}
-                      onSelect={() => selectPatient(p)}
-                    >
+                    <CommandItem key={p.id} value={p.id} onSelect={() => selectPatient(p)}>
                       <Check
                         className={cn(
                           "me-2 h-4 w-4",
@@ -146,9 +134,7 @@ export function PatientPicker({
                       <div className="flex flex-col">
                         <span>{p.full_name}</span>
                         {p.phone && (
-                          <span className="text-xs text-muted-foreground">
-                            {p.phone}
-                          </span>
+                          <span className="text-xs text-muted-foreground">{p.phone}</span>
                         )}
                       </div>
                     </CommandItem>
@@ -162,7 +148,7 @@ export function PatientPicker({
                     {allowFreeText && search.trim() && (
                       <CommandItem onSelect={useFreeText}>
                         <Plus className="me-2 h-4 w-4" />
-                        Utiliser « {search.trim()} »
+                        {fmt(t("ui_use_value"), { v: search.trim() })}
                       </CommandItem>
                     )}
                     {allowCreate && (

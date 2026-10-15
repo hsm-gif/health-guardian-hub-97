@@ -29,10 +29,7 @@ import { Badge } from "@/components/ui/badge";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import {
-  getMyVerification,
-  submitVerification,
-} from "@/lib/verification.functions";
+import { getMyVerification, submitVerification } from "@/lib/verification.functions";
 import { useI18n, fmt } from "@/lib/i18n";
 import { codeLabel } from "@/lib/status-labels";
 import { formatDateTime } from "@/lib/format";
@@ -63,13 +60,23 @@ function StatusBadge({ status }: { status: string }) {
     pending: { label: t("status_pending"), cls: "bg-warning/10 text-warning-ink", icon: Clock },
     in_review: { label: t("verif_ai_review"), cls: "bg-info/10 text-info", icon: Loader2 },
     approved: { label: t("dash_verified"), cls: "bg-success/10 text-success", icon: CheckCircle2 },
-    rejected: { label: t("status_rejected"), cls: "bg-destructive/10 text-destructive", icon: XCircle },
-    needs_more: { label: t("st_needs_info"), cls: "bg-warning/10 text-warning-ink", icon: AlertCircle },
+    rejected: {
+      label: t("status_rejected"),
+      cls: "bg-destructive/10 text-destructive",
+      icon: XCircle,
+    },
+    needs_more: {
+      label: t("st_needs_info"),
+      cls: "bg-warning/10 text-warning-ink",
+      icon: AlertCircle,
+    },
   };
   const m = map[status] ?? { label: status, cls: "bg-muted", icon: Clock };
   const Ic = m.icon;
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${m.cls}`}>
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${m.cls}`}
+    >
       <Ic className="h-3.5 w-3.5" /> {m.label}
     </span>
   );
@@ -112,10 +119,7 @@ function VerificationPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const canResubmit =
-    !verif ||
-    verif.status === "rejected" ||
-    verif.status === "needs_more";
+  const canResubmit = !verif || verif.status === "rejected" || verif.status === "needs_more";
 
   const uploadOne = async (file: File, kind: string) => {
     if (!user) throw new Error("not authed");
@@ -177,9 +181,7 @@ function VerificationPage() {
             {t("verif_title")}
             <VerifiedBadge verified={verifiedBadge} />
           </h1>
-          <p className="text-sm text-muted-foreground">
-            {t("verif_subtitle")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("verif_subtitle")}</p>
         </div>
       </div>
 
@@ -187,10 +189,7 @@ function VerificationPage() {
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>{t("verif_restricted")}</AlertTitle>
-          <AlertDescription>
-            {t("verif_restricted_desc")}
-            
-          </AlertDescription>
+          <AlertDescription>{t("verif_restricted_desc")}</AlertDescription>
         </Alert>
       )}
 
@@ -205,13 +204,13 @@ function VerificationPage() {
           </div>
           {verif.face_match_score !== null && (
             <div className="text-sm">
-              Score de correspondance faciale :{" "}
+              {t("verif_face_score")}{" "}
               <Badge variant="outline">{Math.round(verif.face_match_score * 100)}%</Badge>
             </div>
           )}
           {verif.ai_recommendation && (
             <div className="text-sm">
-              Recommandation IA : <Badge>{verif.ai_recommendation}</Badge>
+              {t("verif_ai_reco")} <Badge>{verif.ai_recommendation}</Badge>
             </div>
           )}
           {verif.ai_reasoning && (
@@ -242,9 +241,7 @@ function VerificationPage() {
             <CheckCircle2 className="h-6 w-6 text-success" />
             <div>
               <div className="font-semibold">{t("verif_verified")}</div>
-              <div className="text-sm text-muted-foreground">
-                {t("verif_badge_active")}
-              </div>
+              <div className="text-sm text-muted-foreground">{t("verif_badge_active")}</div>
             </div>
             <Link to="/dashboard" className="ms-auto">
               <Button>{t("verif_go_dashboard")}</Button>
@@ -264,28 +261,46 @@ function VerificationPage() {
             <div className="space-y-3">
               <Label>{t("verif_doc_type")}</Label>
               <Select value={docType} onValueChange={(v) => setDocType(v as DocType)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="cni">{t("verif_doc_cni")}</SelectItem>
                   <SelectItem value="passport">{t("verif_doc_passport")}</SelectItem>
                   <SelectItem value="medical_license">
                     {t("verif_doc_medical_license")} {isDoctor && t("verif_recommended")}
                   </SelectItem>
-                  <SelectItem value="business_license">{t("verif_doc_business_license")}</SelectItem>
+                  <SelectItem value="business_license">
+                    {t("verif_doc_business_license")}
+                  </SelectItem>
                 </SelectContent>
               </Select>
-              <Button onClick={() => setStep(2)} className="w-full">{t("common_continue")}</Button>
+              <Button onClick={() => setStep(2)} className="w-full">
+                {t("common_continue")}
+              </Button>
             </div>
           )}
 
           {step === 2 && (
             <div className="space-y-3">
               <Label>{t("verif_front")}</Label>
-              <FilePicker file={frontFile} onChange={setFrontFile} icon={<FileText />} label={t("verif_pick_photo")} />
+              <FilePicker
+                file={frontFile}
+                onChange={setFrontFile}
+                icon={<FileText />}
+                label={t("verif_pick_photo")}
+              />
               <Label>{t("verif_back_optional")}</Label>
-              <FilePicker file={backFile} onChange={setBackFile} icon={<FileText />} label={t("verif_pick_photo")} />
+              <FilePicker
+                file={backFile}
+                onChange={setBackFile}
+                icon={<FileText />}
+                label={t("verif_pick_photo")}
+              />
               <div className="flex gap-2">
-                <Button variant="outline" onClick={() => setStep(1)}>{t("back")}</Button>
+                <Button variant="outline" onClick={() => setStep(1)}>
+                  {t("back")}
+                </Button>
                 <Button onClick={() => setStep(3)} disabled={!frontFile} className="flex-1">
                   {t("common_continue")}
                 </Button>
@@ -295,13 +310,15 @@ function VerificationPage() {
 
           {step === 3 && (
             <div className="space-y-3">
-              <Label>{t("verif_selfie")} {isDoctor && t("verif_required")}</Label>
-              <p className="text-xs text-muted-foreground">
-                {t("verif_selfie_hint")}
-              </p>
+              <Label>
+                {t("verif_selfie")} {isDoctor && t("verif_required")}
+              </Label>
+              <p className="text-xs text-muted-foreground">{t("verif_selfie_hint")}</p>
               <SelfieCapture file={selfieFile} onChange={setSelfieFile} />
               <div className="flex gap-2">
-                <Button variant="outline" onClick={() => setStep(2)}>{t("back")}</Button>
+                <Button variant="outline" onClick={() => setStep(2)}>
+                  {t("back")}
+                </Button>
                 <Button onClick={() => setStep(4)} disabled={!selfieFile} className="flex-1">
                   {t("common_continue")}
                 </Button>
@@ -312,19 +329,30 @@ function VerificationPage() {
           {step === 4 && (
             <div className="space-y-3">
               <div className="rounded-md bg-muted p-4 text-sm space-y-1">
-                <div>{t("verif_type_label")} <b>{codeLabel(t, "verif_doc_", docType)}</b></div>
-                <div>{t("verif_front_label")} {frontFile?.name ?? "—"}</div>
-                <div>{t("verif_back_label")} {backFile?.name ?? "—"}</div>
-                <div>{t("verif_selfie_label")} {selfieFile?.name ?? "—"}</div>
+                <div>
+                  {t("verif_type_label")} <b>{codeLabel(t, "verif_doc_", docType)}</b>
+                </div>
+                <div>
+                  {t("verif_front_label")} {frontFile?.name ?? "—"}
+                </div>
+                <div>
+                  {t("verif_back_label")} {backFile?.name ?? "—"}
+                </div>
+                <div>
+                  {t("verif_selfie_label")} {selfieFile?.name ?? "—"}
+                </div>
               </div>
-              <p className="text-xs text-muted-foreground">
-                {t("verif_consent")}
-                
-              </p>
+              <p className="text-xs text-muted-foreground">{t("verif_consent")}</p>
               <div className="flex gap-2">
-                <Button variant="outline" onClick={() => setStep(3)}>{t("back")}</Button>
+                <Button variant="outline" onClick={() => setStep(3)}>
+                  {t("back")}
+                </Button>
                 <Button onClick={onSubmit} disabled={submitting} className="flex-1">
-                  {submitting ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <Upload className="me-2 h-4 w-4" />}
+                  {submitting ? (
+                    <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Upload className="me-2 h-4 w-4" />
+                  )}
                   {t("verif_send")}
                 </Button>
               </div>
@@ -358,7 +386,12 @@ function FilePicker({
         className="hidden"
         onChange={(e) => onChange(e.target.files?.[0] ?? null)}
       />
-      <Button type="button" variant="outline" className="w-full" onClick={() => ref.current?.click()}>
+      <Button
+        type="button"
+        variant="outline"
+        className="w-full"
+        onClick={() => ref.current?.click()}
+      >
         <span className="me-2 h-4 w-4">{icon}</span>
         {file ? file.name : label}
       </Button>
@@ -412,12 +445,16 @@ function SelfieCapture({
     c.width = v.videoWidth;
     c.height = v.videoHeight;
     c.getContext("2d")?.drawImage(v, 0, 0);
-    c.toBlob((blob) => {
-      if (!blob) return;
-      const f = new File([blob], `selfie-${Date.now()}.jpg`, { type: "image/jpeg" });
-      onChange(f);
-      stop();
-    }, "image/jpeg", 0.9);
+    c.toBlob(
+      (blob) => {
+        if (!blob) return;
+        const f = new File([blob], `selfie-${Date.now()}.jpg`, { type: "image/jpeg" });
+        onChange(f);
+        stop();
+      },
+      "image/jpeg",
+      0.9,
+    );
   };
 
   return (
@@ -427,7 +464,12 @@ function SelfieCapture({
           <Button type="button" variant="outline" className="flex-1" onClick={start}>
             <Camera className="me-2 h-4 w-4" /> {t("verif_enable_camera")}
           </Button>
-          <Button type="button" variant="outline" className="flex-1" onClick={() => fileInputRef.current?.click()}>
+          <Button
+            type="button"
+            variant="outline"
+            className="flex-1"
+            onClick={() => fileInputRef.current?.click()}
+          >
             <Upload className="me-2 h-4 w-4" /> {t("common_import")}
           </Button>
           <input
@@ -447,7 +489,9 @@ function SelfieCapture({
             <Button type="button" onClick={capture} className="flex-1">
               <Camera className="me-2 h-4 w-4" /> {t("tc_capture")}
             </Button>
-            <Button type="button" variant="outline" onClick={stop}>{t("cancel")}</Button>
+            <Button type="button" variant="outline" onClick={stop}>
+              {t("cancel")}
+            </Button>
           </div>
         </div>
       )}

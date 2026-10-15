@@ -58,9 +58,7 @@ export function DevicesCard() {
         <CardTitle className="flex items-center gap-2">
           <Laptop className="h-5 w-5 text-primary" /> {t("dev_title")}
         </CardTitle>
-        <CardDescription>
-          {t("dev_desc")}
-        </CardDescription>
+        <CardDescription>{t("dev_desc")}</CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -77,7 +75,8 @@ export function DevicesCard() {
                     {d.revoked_at && <Badge variant="destructive">{t("st_revoked")}</Badge>}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {d.platform} · v{d.app_version} · vu le {formatDateTime(d.last_seen_at, lang)}
+                    {d.platform} · v{d.app_version} · {t("devices_seen_on")}{" "}
+                    {formatDateTime(d.last_seen_at, lang)}
                   </p>
                 </div>
                 {!d.revoked_at && (

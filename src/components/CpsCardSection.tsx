@@ -65,7 +65,9 @@ export function CpsCardSection() {
   const handleUpload = async (file: File) => {
     setUploading(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) throw new Error(t("common_not_authenticated"));
       const ext = file.name.split(".").pop() ?? "jpg";
       const path = `cps/${user.id}/card-${Date.now()}.${ext}`;
@@ -88,15 +90,14 @@ export function CpsCardSection() {
       const ocr = await ocrDoc({ data: { document_path: form.document_path } });
       setForm((f) => ({
         ...f,
-        rpps: ocr.extracted_rpps && /^\d{11}$/.test(ocr.extracted_rpps) ? ocr.extracted_rpps : f.rpps,
+        rpps:
+          ocr.extracted_rpps && /^\d{11}$/.test(ocr.extracted_rpps) ? ocr.extracted_rpps : f.rpps,
         cps_serial: ocr.extracted_serial ?? f.cps_serial,
         issuer: ocr.extracted_issuer ?? f.issuer,
         valid_from: ocr.extracted_valid_from ?? f.valid_from,
         valid_to: ocr.extracted_valid_to ?? f.valid_to,
       }));
-      toast.success(
-        fmt(t("cps_ocr_done"), { pct: Math.round((ocr.confidence ?? 0) * 100) }),
-      );
+      toast.success(fmt(t("cps_ocr_done"), { pct: Math.round((ocr.confidence ?? 0) * 100) }));
     } catch (e: any) {
       toast.error(e.message);
     }
@@ -127,19 +128,16 @@ export function CpsCardSection() {
 
   const editable = !card || card.status === "pending" || card.status === "rejected";
   const expiresAt = card?.expires_at ? new Date(card.expires_at) : null;
-  const expiresSoon =
-    expiresAt && expiresAt.getTime() - Date.now() < 30 * 86400_000;
+  const expiresSoon = expiresAt && expiresAt.getTime() - Date.now() < 30 * 86400_000;
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <IdCard className="h-5 w-5 text-primary" />
-          Carte Professionnelle de Santé (CPS)
+          {t("cps_card_title")}
         </CardTitle>
-        <CardDescription>
-          {t("cps_desc")}
-        </CardDescription>
+        <CardDescription>{t("cps_desc")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {loading ? (
@@ -162,9 +160,7 @@ export function CpsCardSection() {
             {card?.status === "verified" && expiresSoon && (
               <Alert variant="destructive">
                 <AlertTitle>{t("cps_renew_soon")}</AlertTitle>
-                <AlertDescription>
-                  {t("cps_renew_desc")}
-                </AlertDescription>
+                <AlertDescription>{t("cps_renew_desc")}</AlertDescription>
               </Alert>
             )}
             {card?.status === "rejected" && card.verification_notes && (
@@ -225,8 +221,9 @@ export function CpsCardSection() {
               {card?.ocr_extracted && (
                 <details className="text-xs">
                   <summary className="cursor-pointer text-muted-foreground">
-                    Résultat OCR (confiance{" "}
-                    {Math.round(((card.ocr_extracted as any).confidence ?? 0) * 100)}%)
+                    {fmt(t("cps_ocr_result"), {
+                      pct: Math.round(((card.ocr_extracted as any).confidence ?? 0) * 100),
+                    })}
                   </summary>
                   <pre className="mt-1 bg-background p-2 rounded overflow-x-auto">
                     {JSON.stringify(card.ocr_extracted, null, 2)}
@@ -237,7 +234,7 @@ export function CpsCardSection() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <Label htmlFor="rpps">{t("cps_rpps")}</Label>
+                <Label htmlFor="rpps">{t("cps_form_rpps")}</Label>
                 <Input
                   id="rpps"
                   value={form.rpps}
@@ -249,7 +246,7 @@ export function CpsCardSection() {
                 />
               </div>
               <div>
-                <Label htmlFor="serial">{t("cps_serial")}</Label>
+                <Label htmlFor="serial">{t("cps_form_serial")}</Label>
                 <Input
                   id="serial"
                   value={form.cps_serial}
@@ -259,7 +256,7 @@ export function CpsCardSection() {
                 />
               </div>
               <div>
-                <Label htmlFor="issuer">{t("cps_issuer")}</Label>
+                <Label htmlFor="issuer">{t("cps_form_issuer")}</Label>
                 <Input
                   id="issuer"
                   value={form.issuer}
@@ -270,7 +267,7 @@ export function CpsCardSection() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <Label htmlFor="vf">{t("cps_valid_from")}</Label>
+                  <Label htmlFor="vf">{t("cps_form_valid_from")}</Label>
                   <Input
                     id="vf"
                     type="date"

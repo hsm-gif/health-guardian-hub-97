@@ -2,11 +2,7 @@ import { useMemo, useState } from "react";
 import { Check, ChevronsUpDown, Plus, Loader2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Command,
   CommandEmpty,
@@ -80,11 +76,7 @@ export function SmartCombobox({
   const duplicateOption = useMemo(() => {
     const q = normalize(search);
     if (!q) return null;
-    return (
-      options.find(
-        (o) => normalize(o.value) === q || normalize(o.label ?? "") === q,
-      ) ?? null
-    );
+    return options.find((o) => normalize(o.value) === q || normalize(o.label ?? "") === q) ?? null;
   }, [options, search]);
 
   const exactMatch = !!duplicateOption;
@@ -101,7 +93,9 @@ export function SmartCombobox({
     if (duplicateOption) {
       toast.error(
         `« ${v} » existe déjà${
-          duplicateOption.value !== v ? ` (sous « ${duplicateOption.label ?? duplicateOption.value} »)` : ""
+          duplicateOption.value !== v
+            ? ` (sous « ${duplicateOption.label ?? duplicateOption.value} »)`
+            : ""
         }. Sélection automatique.`,
       );
       select(duplicateOption.value);
@@ -133,7 +127,6 @@ export function SmartCombobox({
     setSearch("");
   };
 
-
   const selected = options.find((o) => o.value === value);
   const display = selected?.label || value || placeholder;
 
@@ -155,16 +148,9 @@ export function SmartCombobox({
           <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent
-        className="w-[--radix-popover-trigger-width] p-0"
-        align="start"
-      >
+      <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
         <Command shouldFilter={false}>
-          <CommandInput
-            placeholder={searchPlaceholder}
-            value={search}
-            onValueChange={setSearch}
-          />
+          <CommandInput placeholder={searchPlaceholder} value={search} onValueChange={setSearch} />
           <CommandList>
             <CommandEmpty>
               <div className="px-2 py-3 text-sm text-muted-foreground">
@@ -174,11 +160,7 @@ export function SmartCombobox({
             {filtered.length > 0 && (
               <CommandGroup>
                 {filtered.slice(0, 100).map((o) => (
-                  <CommandItem
-                    key={o.value}
-                    value={o.value}
-                    onSelect={() => select(o.value)}
-                  >
+                  <CommandItem key={o.value} value={o.value} onSelect={() => select(o.value)}>
                     <Check
                       className={cn(
                         "me-2 h-4 w-4",
@@ -187,59 +169,54 @@ export function SmartCombobox({
                     />
                     <div className="flex flex-col">
                       <span>{o.label ?? o.value}</span>
-                      {o.hint && (
-                        <span className="text-xs text-muted-foreground">
-                          {o.hint}
-                        </span>
-                      )}
+                      {o.hint && <span className="text-xs text-muted-foreground">{o.hint}</span>}
                     </div>
                   </CommandItem>
                 ))}
               </CommandGroup>
             )}
-          {search.trim() && duplicateOption && (
-            <>
-              <CommandSeparator />
-              <div className="flex items-start gap-2 px-3 py-2 text-xs text-muted-foreground">
-                <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0 text-warning-ink" />
-                <span>
-                  « {search.trim()} » existe déjà sous «{" "}
-                  {duplicateOption.label ?? duplicateOption.value} ».
-                </span>
-              </div>
-            </>
-          )}
-          {search.trim() && !exactMatch && (onCreate || allowFreeText) && (
-            <>
-              <CommandSeparator />
-              <CommandGroup>
-                {onCreate ? (
-                  <CommandItem
-                    onSelect={handleCreate}
-                    disabled={creating}
-                    value={`__create__${search}`}
-                  >
-                    {creating ? (
-                      <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                    ) : (
-                      <Plus className="me-2 h-4 w-4" />
-                    )}
-                    {createLabel} « {search.trim()} »
-                  </CommandItem>
-                ) : (
-                  allowFreeText && (
+            {search.trim() && duplicateOption && (
+              <>
+                <CommandSeparator />
+                <div className="flex items-start gap-2 px-3 py-2 text-xs text-muted-foreground">
+                  <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0 text-warning-ink" />
+                  <span>
+                    {fmt(t("ui_duplicate_of"), {
+                      v: search.trim(),
+                      other: duplicateOption.label ?? duplicateOption.value,
+                    })}
+                  </span>
+                </div>
+              </>
+            )}
+            {search.trim() && !exactMatch && (onCreate || allowFreeText) && (
+              <>
+                <CommandSeparator />
+                <CommandGroup>
+                  {onCreate ? (
                     <CommandItem
-                      onSelect={handleFreeText}
-                      value={`__free__${search}`}
+                      onSelect={handleCreate}
+                      disabled={creating}
+                      value={`__create__${search}`}
                     >
-                      <Plus className="me-2 h-4 w-4" />
-                      Utiliser « {search.trim()} »
+                      {creating ? (
+                        <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                      ) : (
+                        <Plus className="me-2 h-4 w-4" />
+                      )}
+                      {createLabel} « {search.trim()} »
                     </CommandItem>
-                  )
-                )}
-              </CommandGroup>
-            </>
-          )}
+                  ) : (
+                    allowFreeText && (
+                      <CommandItem onSelect={handleFreeText} value={`__free__${search}`}>
+                        <Plus className="me-2 h-4 w-4" />
+                        {fmt(t("ui_use_value"), { v: search.trim() })}
+                      </CommandItem>
+                    )
+                  )}
+                </CommandGroup>
+              </>
+            )}
           </CommandList>
         </Command>
       </PopoverContent>

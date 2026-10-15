@@ -26,7 +26,7 @@ import {
   adminGetSignedUrl,
   adminDecision,
 } from "@/lib/verification.functions";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, fmt } from "@/lib/i18n";
 import { codeLabel, statusLabel } from "@/lib/status-labels";
 import { formatDateTime } from "@/lib/format";
 
@@ -57,7 +57,9 @@ function AdminVerificationsPage() {
   const signFn = useServerFn(adminGetSignedUrl);
   const decideFn = useServerFn(adminDecision);
 
-  const [status, setStatus] = useState<"in_review" | "pending" | "approved" | "rejected" | "needs_more" | "all">("in_review");
+  const [status, setStatus] = useState<
+    "in_review" | "pending" | "approved" | "rejected" | "needs_more" | "all"
+  >("in_review");
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Item | null>(null);
@@ -87,7 +89,9 @@ function AdminVerificationsPage() {
     setSelected(it);
     setNotes("");
     setReason("");
-    const paths = [it.id_document_front_path, it.id_document_back_path, it.selfie_path].filter(Boolean) as string[];
+    const paths = [it.id_document_front_path, it.id_document_back_path, it.selfie_path].filter(
+      Boolean,
+    ) as string[];
     const next: Record<string, string> = {};
     for (const p of paths) {
       try {
@@ -132,13 +136,13 @@ function AdminVerificationsPage() {
         <ShieldCheck className="h-7 w-7 text-info" />
         <div>
           <h1 className="text-2xl font-bold">{t("vr_title")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t("vr_desc")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("vr_desc")}</p>
         </div>
         <div className="ms-auto flex items-center gap-2">
           <Select value={status} onValueChange={(v) => setStatus(v as typeof status)}>
-            <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-48">
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="in_review">{t("vr_ai_review")}</SelectItem>
               <SelectItem value="pending">{t("status_pending")}</SelectItem>
@@ -173,7 +177,7 @@ function AdminVerificationsPage() {
               </div>
               {it.face_match_score !== null && (
                 <Badge variant="outline">
-                  Match {Math.round(it.face_match_score * 100)}%
+                  {fmt(t("verif_match_pct"), { pct: Math.round(it.face_match_score * 100) })}
                 </Badge>
               )}
               {it.ai_recommendation && (
@@ -186,11 +190,13 @@ function AdminVerificationsPage() {
                         : "bg-warning/10 text-warning-ink"
                   }
                 >
-                  IA: {it.ai_recommendation}
+                  {t("verif_ai")} {it.ai_recommendation}
                 </Badge>
               )}
               <Badge>{statusLabel(t, it.status)}</Badge>
-              <Button size="sm" onClick={() => openItem(it)}>{t("vr_review")}</Button>
+              <Button size="sm" onClick={() => openItem(it)}>
+                {t("vr_review")}
+              </Button>
             </Card>
           ))}
         </div>
@@ -199,17 +205,28 @@ function AdminVerificationsPage() {
       <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>
-              {selected?.user_full_name ?? selected?.user_id}
-            </DialogTitle>
+            <DialogTitle>{selected?.user_full_name ?? selected?.user_id}</DialogTitle>
           </DialogHeader>
           {selected && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-2 text-sm">
-                <div>{t("vr_role")} <b>{selected.role_at_submission}</b></div>
-                <div>{t("vr_doc_type")} <b>{codeLabel(t, "verif_doc_", selected.id_document_type)}</b></div>
-                <div>{t("common_status_label")} <b>{statusLabel(t, selected.status)}</b></div>
-                <div>{t("vr_score")} <b>{selected.face_match_score !== null ? Math.round(selected.face_match_score * 100) + "%" : "—"}</b></div>
+                <div>
+                  {t("vr_role")} <b>{selected.role_at_submission}</b>
+                </div>
+                <div>
+                  {t("vr_doc_type")} <b>{codeLabel(t, "verif_doc_", selected.id_document_type)}</b>
+                </div>
+                <div>
+                  {t("common_status_label")} <b>{statusLabel(t, selected.status)}</b>
+                </div>
+                <div>
+                  {t("vr_score")}{" "}
+                  <b>
+                    {selected.face_match_score !== null
+                      ? Math.round(selected.face_match_score * 100) + "%"
+                      : "—"}
+                  </b>
+                </div>
               </div>
 
               {selected.ai_reasoning && (
@@ -221,12 +238,18 @@ function AdminVerificationsPage() {
               {selected.ocr_extracted && (
                 <div className="rounded-md border p-3 text-xs">
                   <b>{t("vr_ocr")}</b>
-                  <pre className="mt-1 whitespace-pre-wrap">{JSON.stringify(selected.ocr_extracted, null, 2)}</pre>
+                  <pre className="mt-1 whitespace-pre-wrap">
+                    {JSON.stringify(selected.ocr_extracted, null, 2)}
+                  </pre>
                 </div>
               )}
 
               <div className="grid grid-cols-3 gap-2">
-                {[selected.id_document_front_path, selected.id_document_back_path, selected.selfie_path].map((p, idx) =>
+                {[
+                  selected.id_document_front_path,
+                  selected.id_document_back_path,
+                  selected.selfie_path,
+                ].map((p, idx) =>
                   p && urls[p] ? (
                     <div key={p} className="space-y-1">
                       <div className="text-xs text-muted-foreground">

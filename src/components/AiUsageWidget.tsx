@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Sparkles, ImageIcon, Crown } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, fmt as fmtText } from "@/lib/i18n";
 import { localeFor } from "@/lib/format";
 
 function fmt(n: number) {
@@ -50,10 +50,7 @@ export function AiUsageWidget({ compact = false }: { compact?: boolean }) {
               {data.plan_name}
             </Badge>
           </div>
-          <Link
-            to="/pricing"
-            className="text-xs font-medium text-primary hover:underline"
-          >
+          <Link to="/pricing" className="text-xs font-medium text-primary hover:underline">
             {t("ai_usage_upgrade")}
           </Link>
         </div>
@@ -83,7 +80,7 @@ export function AiUsageWidget({ compact = false }: { compact?: boolean }) {
         </div>
 
         <p className="text-[11px] text-muted-foreground">
-          Quota réinitialisé le {periodEnd}.
+          {fmtText(t("ai_quota_reset_on"), { date: periodEnd })}
         </p>
       </CardContent>
     </Card>

@@ -35,7 +35,7 @@ function KpiPage() {
           <div className="text-2xl font-bold">{last?.dau ?? 0}</div>
         </Card>
         <Card className="p-4">
-          <div className="text-xs text-muted-foreground">Churn</div>
+          <div className="text-xs text-muted-foreground">{t("kpi_churn")}</div>
           <div className="text-2xl font-bold">{((last?.churn_rate ?? 0) * 100).toFixed(1)}%</div>
         </Card>
       </div>

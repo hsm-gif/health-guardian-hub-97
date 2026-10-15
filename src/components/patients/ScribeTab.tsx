@@ -327,7 +327,7 @@ function SessionCard({
                 onClick={() => setShowTranscript((v) => !v)}
               >
                 <FileText className="h-4 w-4" />
-                {showTranscript ? t("common_hide") : t("common_view")} la transcription
+                {showTranscript ? t("scribe_hide_transcript") : t("scribe_show_transcript")}
               </Button>
               {showTranscript && (
                 <Textarea

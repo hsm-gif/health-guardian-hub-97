@@ -3,11 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { X, SlidersHorizontal } from "lucide-react";
-import {
-  listPublishedPosts,
-  listTrendingPosts,
-  type BlogPostSummary,
-} from "@/lib/blog.functions";
+import { listPublishedPosts, listTrendingPosts, type BlogPostSummary } from "@/lib/blog.functions";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { BlogCard } from "@/components/blog/BlogCard";
@@ -15,7 +11,6 @@ import { BlogCategoryBar } from "@/components/blog/BlogCategoryBar";
 import { BlogTrendingRail } from "@/components/blog/BlogTrendingRail";
 import { BlogCategorySection } from "@/components/blog/BlogCategorySection";
 import { BlogAdBlock } from "@/components/blog/BlogAdBlock";
-
 
 import { withPublicLayout } from "@/components/layout/PublicLayout";
 import { useI18n, fmt } from "@/lib/i18n";
@@ -92,8 +87,7 @@ function BlogIndex() {
   const topRow = filtered.slice(1, 5);
   const featuredGrid = filtered.slice(5, 9);
   const categoryGroups = useMemo(
-    () =>
-      activeCat ? [] : groupByCategory(posts.slice(9), cats.slice(0, 4)),
+    () => (activeCat ? [] : groupByCategory(posts.slice(9), cats.slice(0, 4))),
     [posts, cats, activeCat],
   );
   const usedIds = new Set([
@@ -111,9 +105,7 @@ function BlogIndex() {
           <h1 className="font-kufic text-4xl font-bold tracking-tight md:text-5xl">
             {t("blog_title")}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("blog_subtitle")}
-          </p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("blog_subtitle")}</p>
         </div>
         <p className="hidden text-xs uppercase tracking-wider text-muted-foreground md:block">
           {new Date().toLocaleDateString("fr-FR", {
@@ -153,10 +145,12 @@ function BlogIndex() {
           <div className="mb-6 flex items-center justify-between">
             <div>
               <h2 className="font-kufic text-xl font-bold">
-                Articles dans « {activeCat} »
+                {fmt(t("blog_in_category"), { cat: activeCat })}
               </h2>
               <p className="mt-0.5 text-sm text-muted-foreground">
-                {filtered.length} article{filtered.length > 1 ? "s" : ""} trouvé{filtered.length > 1 ? "s" : ""}
+                {fmt(t(filtered.length > 1 ? "blog_found_many" : "blog_found_one"), {
+                  n: filtered.length,
+                })}
               </p>
             </div>
             <Button variant="ghost" size="sm" onClick={() => setActiveCat(null)}>
@@ -217,9 +211,7 @@ function BlogIndex() {
           {categoryGroups.map((g, idx) => (
             <div key={g.cat}>
               <BlogCategorySection title={g.cat} posts={g.items} />
-              {idx === 1 && (
-                <BlogAdBlock variant="banner" surface="feed" keywords={[g.cat]} />
-              )}
+              {idx === 1 && <BlogAdBlock variant="banner" surface="feed" keywords={[g.cat]} />}
             </div>
           ))}
 

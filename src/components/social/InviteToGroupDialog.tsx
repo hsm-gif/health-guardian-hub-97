@@ -29,7 +29,9 @@ export function InviteToGroupDialog({
 }) {
   const { t } = useI18n();
   const [q, setQ] = useState("");
-  const [selected, setSelected] = useState<Record<string, { full_name: string | null; avatar_url: string | null }>>({});
+  const [selected, setSelected] = useState<
+    Record<string, { full_name: string | null; avatar_url: string | null }>
+  >({});
   const qc = useQueryClient();
   const invite = useServerFn(inviteToGroup);
 
@@ -48,8 +50,7 @@ export function InviteToGroupDialog({
   });
 
   const mutation = useMutation({
-    mutationFn: () =>
-      invite({ data: { group_id: groupId, user_ids: Object.keys(selected) } }),
+    mutationFn: () => invite({ data: { group_id: groupId, user_ids: Object.keys(selected) } }),
     onSuccess: (r) => {
       toast.success(
         r.invited > 0
@@ -70,10 +71,8 @@ export function InviteToGroupDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{t("inv_title")}</DialogTitle>
-          <DialogDescription>
-            {t("inv_desc")}
-          </DialogDescription>
+          <DialogTitle>{t("grp_invite_title")}</DialogTitle>
+          <DialogDescription>{t("inv_desc")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3">
@@ -100,7 +99,9 @@ export function InviteToGroupDialog({
                   }}
                   className="flex items-center gap-1.5 rounded-full bg-primary/10 px-2 py-1 text-xs"
                 >
-                  <span className="max-w-[140px] truncate">{selected[id].full_name ?? t("cm_member")}</span>
+                  <span className="max-w-[140px] truncate">
+                    {selected[id].full_name ?? t("cm_member")}
+                  </span>
                   <span className="text-muted-foreground">×</span>
                 </button>
               ))}
@@ -109,9 +110,7 @@ export function InviteToGroupDialog({
 
           <div className="max-h-80 space-y-1 overflow-y-auto">
             {q.trim().length < 2 && (
-              <p className="py-6 text-center text-xs text-muted-foreground">
-                {t("inv_min_chars")}
-              </p>
+              <p className="py-6 text-center text-xs text-muted-foreground">{t("inv_min_chars")}</p>
             )}
             {searchQuery.isLoading && (
               <div className="flex justify-center p-4">
@@ -120,7 +119,12 @@ export function InviteToGroupDialog({
             )}
             {(searchQuery.data ?? []).map((p) => {
               const isSel = !!selected[p.id];
-              const init = (p.full_name ?? "M").split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
+              const init = (p.full_name ?? "M")
+                .split(" ")
+                .map((s) => s[0])
+                .join("")
+                .slice(0, 2)
+                .toUpperCase();
               return (
                 <button
                   key={p.id}
@@ -143,7 +147,9 @@ export function InviteToGroupDialog({
                     <AvatarFallback>{init}</AvatarFallback>
                   </Avatar>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium">{p.full_name ?? t("cm_member")}</div>
+                    <div className="truncate text-sm font-medium">
+                      {p.full_name ?? t("cm_member")}
+                    </div>
                     {p.specialty && (
                       <div className="truncate text-xs text-muted-foreground">{p.specialty}</div>
                     )}
@@ -156,7 +162,9 @@ export function InviteToGroupDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>{t("cancel")}</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            {t("cancel")}
+          </Button>
           <Button
             onClick={() => mutation.mutate()}
             disabled={selectedIds.length === 0 || mutation.isPending}
@@ -166,7 +174,7 @@ export function InviteToGroupDialog({
             ) : (
               <UserPlus className="h-4 w-4" />
             )}
-            Envoyer {selectedIds.length > 0 ? `(${selectedIds.length})` : ""}
+            {t("common_send")} {selectedIds.length > 0 ? `(${selectedIds.length})` : ""}
           </Button>
         </DialogFooter>
       </DialogContent>

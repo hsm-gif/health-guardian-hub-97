@@ -9,21 +9,33 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import {
-  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  Loader2, Plus, Trash2, Pencil, AlertTriangle, RefreshCcw, BellOff,
-} from "lucide-react";
+import { Loader2, Plus, Trash2, Pencil, AlertTriangle, RefreshCcw, BellOff } from "lucide-react";
 import { SmartCombobox } from "@/components/common/SmartCombobox";
 import { useDistinctValues, CURRENCY_OPTIONS, UNIT_DEFAULTS } from "@/hooks/use-distinct-values";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, fmt } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/clinic/inventory")({
   component: ClinicInventoryPage,
@@ -86,11 +98,10 @@ function ClinicInventoryPage() {
   const [editing, setEditing] = useState<Partial<Item>>(emptyItem());
   const qc = useQueryClient();
 
-  const { data: categoriesRaw = [] } = useDistinctValues(
-    "clinic_inventory",
-    "category",
-    { column: "clinic_id", value: clinicId },
-  );
+  const { data: categoriesRaw = [] } = useDistinctValues("clinic_inventory", "category", {
+    column: "clinic_id",
+    value: clinicId,
+  });
   const categories = useMemo(() => categoriesRaw, [categoriesRaw]);
   const { data: unitsRaw = [] } = useDistinctValues(
     "clinic_inventory",
@@ -119,9 +130,7 @@ function ClinicInventoryPage() {
         .from("clinic_members")
         .select("clinic_id, clinics(id, slug, name)")
         .eq("user_id", user.id);
-      const list = (members ?? [])
-        .map((m: any) => m.clinics)
-        .filter(Boolean) as Clinic[];
+      const list = (members ?? []).map((m: any) => m.clinics).filter(Boolean) as Clinic[];
       setClinics(list);
       if (list[0]) setClinicId(list[0].id);
       setLoading(false);
@@ -219,7 +228,11 @@ function ClinicInventoryPage() {
   const ackAlert = async (id: string) => {
     const { error } = await supabase
       .from("inventory_alerts")
-      .update({ acknowledged: true, acknowledged_at: new Date().toISOString(), acknowledged_by: user?.id })
+      .update({
+        acknowledged: true,
+        acknowledged_at: new Date().toISOString(),
+        acknowledged_by: user?.id,
+      })
       .eq("id", id);
     if (error) return toast.error(error.message);
     reload();
@@ -263,10 +276,8 @@ function ClinicInventoryPage() {
     <div className="container mx-auto space-y-6 p-4 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{t("inv_title")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t("inv_subtitle")}
-          </p>
+          <h1 className="text-2xl font-bold">{t("inv_stock_title")}</h1>
+          <p className="text-sm text-muted-foreground">{t("inv_subtitle")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {clinics.length > 1 && (
@@ -276,7 +287,9 @@ function ClinicInventoryPage() {
               </SelectTrigger>
               <SelectContent>
                 {clinics.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                  <SelectItem key={c.id} value={c.id}>
+                    {c.name}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -321,7 +334,8 @@ function ClinicInventoryPage() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <AlertTriangle className="h-4 w-4 text-warning-ink" /> Alertes ({alerts.length})
+              <AlertTriangle className="h-4 w-4 text-warning-ink" />{" "}
+              {fmt(t("inv_alerts_n"), { n: alerts.length })}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -331,14 +345,12 @@ function ClinicInventoryPage() {
                 className="flex items-center justify-between rounded-md border p-3 text-sm"
               >
                 <div className="flex items-center gap-2">
-                  <Badge
-                    variant={a.severity === "critical" ? "destructive" : "secondary"}
-                  >
+                  <Badge variant={a.severity === "critical" ? "destructive" : "secondary"}>
                     {a.alert_type === "expired"
                       ? t("st_expired")
                       : a.alert_type === "expiring_soon"
-                      ? t("inv_soon")
-                      : t("inv_stock_low_badge")}
+                        ? t("inv_soon")
+                        : t("inv_stock_low_badge")}
                   </Badge>
                   <span>{a.message}</span>
                 </div>
@@ -370,7 +382,7 @@ function ClinicInventoryPage() {
               {items.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={8} className="py-10 text-center text-muted-foreground">
-                    Aucun produit. Cliquez sur t("common_add").
+                    {fmt(t("inv_empty"), { add: t("common_add") })}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -383,12 +395,20 @@ function ClinicInventoryPage() {
                         {it.sku && <div className="text-xs text-muted-foreground">{it.sku}</div>}
                       </TableCell>
                       <TableCell>{it.category || "—"}</TableCell>
-                      <TableCell className={`text-end ${low ? "font-semibold text-warning-ink" : ""}`}>
+                      <TableCell
+                        className={`text-end ${low ? "font-semibold text-warning-ink" : ""}`}
+                      >
                         {it.quantity} {it.unit}
                       </TableCell>
-                      <TableCell className="text-end text-muted-foreground">{it.min_quantity}</TableCell>
-                      <TableCell className="text-end">{it.purchase_price} {it.currency}</TableCell>
-                      <TableCell className="text-end">{it.sale_price} {it.currency}</TableCell>
+                      <TableCell className="text-end text-muted-foreground">
+                        {it.min_quantity}
+                      </TableCell>
+                      <TableCell className="text-end">
+                        {it.purchase_price} {it.currency}
+                      </TableCell>
+                      <TableCell className="text-end">
+                        {it.sale_price} {it.currency}
+                      </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <span className="text-sm">{it.expiry_date || "—"}</span>
@@ -420,11 +440,17 @@ function ClinicInventoryPage() {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div className="md:col-span-2">
               <Label>{t("common_name_required")}</Label>
-              <Input value={editing.name ?? ""} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
+              <Input
+                value={editing.name ?? ""}
+                onChange={(e) => setEditing({ ...editing, name: e.target.value })}
+              />
             </div>
             <div>
               <Label>{t("inv_sku")}</Label>
-              <Input value={editing.sku ?? ""} onChange={(e) => setEditing({ ...editing, sku: e.target.value })} />
+              <Input
+                value={editing.sku ?? ""}
+                onChange={(e) => setEditing({ ...editing, sku: e.target.value })}
+              />
             </div>
             <div>
               <Label>{t("category")}</Label>
@@ -460,27 +486,52 @@ function ClinicInventoryPage() {
             </div>
             <div>
               <Label>{t("quantity")}</Label>
-              <Input type="number" value={editing.quantity ?? 0} onChange={(e) => setEditing({ ...editing, quantity: Number(e.target.value) })} />
+              <Input
+                type="number"
+                value={editing.quantity ?? 0}
+                onChange={(e) => setEditing({ ...editing, quantity: Number(e.target.value) })}
+              />
             </div>
             <div>
               <Label>{t("inv_min_qty")}</Label>
-              <Input type="number" value={editing.min_quantity ?? 0} onChange={(e) => setEditing({ ...editing, min_quantity: Number(e.target.value) })} />
+              <Input
+                type="number"
+                value={editing.min_quantity ?? 0}
+                onChange={(e) => setEditing({ ...editing, min_quantity: Number(e.target.value) })}
+              />
             </div>
             <div>
               <Label>{t("inv_purchase_price")}</Label>
-              <Input type="number" step="0.01" value={editing.purchase_price ?? 0} onChange={(e) => setEditing({ ...editing, purchase_price: Number(e.target.value) })} />
+              <Input
+                type="number"
+                step="0.01"
+                value={editing.purchase_price ?? 0}
+                onChange={(e) => setEditing({ ...editing, purchase_price: Number(e.target.value) })}
+              />
             </div>
             <div>
               <Label>{t("inv_sale_price")}</Label>
-              <Input type="number" step="0.01" value={editing.sale_price ?? 0} onChange={(e) => setEditing({ ...editing, sale_price: Number(e.target.value) })} />
+              <Input
+                type="number"
+                step="0.01"
+                value={editing.sale_price ?? 0}
+                onChange={(e) => setEditing({ ...editing, sale_price: Number(e.target.value) })}
+              />
             </div>
             <div>
               <Label>{t("inv_expiry_date")}</Label>
-              <Input type="date" value={editing.expiry_date ?? ""} onChange={(e) => setEditing({ ...editing, expiry_date: e.target.value })} />
+              <Input
+                type="date"
+                value={editing.expiry_date ?? ""}
+                onChange={(e) => setEditing({ ...editing, expiry_date: e.target.value })}
+              />
             </div>
             <div>
               <Label>{t("lot_number")}</Label>
-              <Input value={editing.batch_number ?? ""} onChange={(e) => setEditing({ ...editing, batch_number: e.target.value })} />
+              <Input
+                value={editing.batch_number ?? ""}
+                onChange={(e) => setEditing({ ...editing, batch_number: e.target.value })}
+              />
             </div>
             <div className="md:col-span-2">
               <Label>{t("supplier")}</Label>
@@ -508,11 +559,16 @@ function ClinicInventoryPage() {
             </div>
             <div className="md:col-span-2">
               <Label>{t("notes")}</Label>
-              <Input value={editing.notes ?? ""} onChange={(e) => setEditing({ ...editing, notes: e.target.value })} />
+              <Input
+                value={editing.notes ?? ""}
+                onChange={(e) => setEditing({ ...editing, notes: e.target.value })}
+              />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setOpen(false)}>{t("cancel")}</Button>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              {t("cancel")}
+            </Button>
             <Button onClick={save}>{t("save")}</Button>
           </DialogFooter>
         </DialogContent>

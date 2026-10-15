@@ -68,11 +68,11 @@ export function AdminLabelTemplates() {
     try {
       fields = JSON.parse(form.fields);
     } catch {
-      toast.error("JSON des champs invalide");
+      toast.error(t("lt_fields_json_invalid"));
       return;
     }
     if (!form.name.trim()) {
-      toast.error("Nom requis");
+      toast.error(t("lt_name_required"));
       return;
     }
     if (form.is_default) {

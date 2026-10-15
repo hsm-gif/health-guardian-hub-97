@@ -69,9 +69,7 @@ function FhirPartnersPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">{t("fhir_title")}</h1>
-          <p className="text-sm text-muted-foreground">
-            Clés API pour l'interopérabilité (export FHIR R4, ingestion HL7 v2)
-          </p>
+          <p className="text-sm text-muted-foreground">{t("fhir_subtitle")}</p>
         </div>
         <Dialog
           open={open}

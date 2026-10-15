@@ -15,11 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { listResultsBySample } from "@/lib/lab-results.functions";
-import {
-  signSampleResults,
-  revokeSignature,
-  getSignature,
-} from "@/lib/lab-signature.functions";
+import { signSampleResults, revokeSignature, getSignature } from "@/lib/lab-signature.functions";
 import { useI18n } from "@/lib/i18n";
 import { formatDateTime } from "@/lib/format";
 import { statusLabel } from "@/lib/status-labels";
@@ -142,7 +138,7 @@ export function LabResultsDialog({
         <DialogContent className="max-w-3xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <FileCheck2 className="size-5" /> Résultats — {sampleCode}
+              <FileCheck2 className="size-5" /> {t("lab_results_title")} — {sampleCode}
             </DialogTitle>
           </DialogHeader>
 
@@ -187,9 +183,7 @@ export function LabResultsDialog({
                             {r.flag && (
                               <Badge
                                 variant={
-                                  r.flag === "H" || r.flag === "L"
-                                    ? "destructive"
-                                    : "secondary"
+                                  r.flag === "H" || r.flag === "L" ? "destructive" : "secondary"
                                 }
                               >
                                 {r.flag}
@@ -210,8 +204,7 @@ export function LabResultsDialog({
                 <div className="rounded border border-success/30 bg-success/5 p-3 text-sm">
                   <div className="flex items-center gap-2 font-medium">
                     <ShieldCheck className="size-4 text-success" />
-                    Signé le{" "}
-                    {formatDateTime(signature!.signed_at, lang)}
+                    {t("lab_signed_on")} {formatDateTime(signature!.signed_at, lang)}
                   </div>
                   <div className="mt-1 break-all font-mono text-xs text-muted-foreground">
                     {signature!.signature_hash.slice(0, 32)}…
@@ -234,17 +227,12 @@ export function LabResultsDialog({
                     onChange={(e) => setPassword(e.target.value)}
                     autoComplete="current-password"
                   />
-                  <Button
-                    onClick={handleSign}
-                    disabled={signing || results.length === 0}
-                  >
+                  <Button onClick={handleSign} disabled={signing || results.length === 0}>
                     {signing && <Loader2 className="me-2 size-4 animate-spin" />}
                     <ShieldCheck className="me-1 size-4" /> {t("lab_sign_release")}
                   </Button>
                   {results.length === 0 && (
-                    <p className="text-xs text-muted-foreground">
-                      {t("lab_nothing_to_sign")}
-                    </p>
+                    <p className="text-xs text-muted-foreground">{t("lab_nothing_to_sign")}</p>
                   )}
                 </div>
               )}
@@ -255,13 +243,11 @@ export function LabResultsDialog({
                   <p className="mt-1">
                     PIN: <span className="font-mono">{smsInfo.pin}</span>
                     {" • "}
-                    Lien:{" "}
+                    {t("lab_link_label")}{" "}
                     <span className="font-mono break-all">/r/{smsInfo.token}</span>
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {smsInfo.smsQueued
-                      ? t("lab_sms_queued")
-                      : t("lab_no_phone_pin")}
+                    {smsInfo.smsQueued ? t("lab_sms_queued") : t("lab_no_phone_pin")}
                   </p>
                 </div>
               )}

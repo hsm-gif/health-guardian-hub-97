@@ -119,7 +119,7 @@ function SecurityPage() {
   };
 
   const removeFactor = async (id: string) => {
-    if (!confirm(t("sec_confirm_remove"))) return;
+    if (!confirm(t("sec_confirm_remove_factor"))) return;
     const { error } = await supabase.auth.mfa.unenroll({ factorId: id });
     if (error) {
       toast.error(error.message);
@@ -139,9 +139,7 @@ function SecurityPage() {
             <Shield className="h-7 w-7 text-primary" />
             {t("sec_title")}
           </h1>
-          <p className="text-muted-foreground mt-1">
-            Authentification à deux facteurs (TOTP) et journal d'activité.
-          </p>
+          <p className="text-muted-foreground mt-1">{t("sec_subtitle")}</p>
         </div>
         <Button variant="outline" asChild>
           <Link to="/profile">{t("bill_back_profile")}</Link>
@@ -156,11 +154,9 @@ function SecurityPage() {
             ) : (
               <ShieldOff className="h-5 w-5 text-warning-ink" />
             )}
-            Authentification à deux facteurs (TOTP)
+            {t("sec_mfa_title")}
           </CardTitle>
-          <CardDescription>
-            {t("sec_app_hint")}
-          </CardDescription>
+          <CardDescription>{t("sec_app_hint")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {loading ? (
@@ -172,9 +168,7 @@ function SecurityPage() {
               {factors.length === 0 && !enrolling && (
                 <Alert variant="destructive">
                   <AlertTitle>{t("sec_required_title")}</AlertTitle>
-                  <AlertDescription>
-                    {t("sec_required_desc")}
-                  </AlertDescription>
+                  <AlertDescription>{t("sec_required_desc")}</AlertDescription>
                 </Alert>
               )}
 
@@ -232,14 +226,12 @@ function SecurityPage() {
                     )}
                     {secret && (
                       <p className="text-xs text-muted-foreground mt-2 font-mono break-all">
-                        Clé manuelle : {secret}
+                        {t("sec_manual_key")} {secret}
                       </p>
                     )}
                   </div>
                   <div>
-                    <h3 className="font-semibold mb-2">
-                      {t("sec_step2")}
-                    </h3>
+                    <h3 className="font-semibold mb-2">{t("sec_step2")}</h3>
                     <div className="flex gap-2">
                       <Input
                         value={code}
@@ -272,10 +264,7 @@ function SecurityPage() {
       <Card>
         <CardHeader>
           <CardTitle>{t("sec_activity")}</CardTitle>
-          <CardDescription>
-            Consultez les actions sensibles effectuées sur votre compte (prescriptions,
-            patients, paiements, rôles).
-          </CardDescription>
+          <CardDescription>{t("sec_activity_desc")}</CardDescription>
         </CardHeader>
         <CardContent>
           <Button asChild variant="outline">

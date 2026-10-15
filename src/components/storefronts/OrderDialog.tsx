@@ -3,14 +3,22 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Loader2, Upload } from "lucide-react";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -50,7 +58,12 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
     service_location: "",
     notes: "",
     payment_method: (storefront.payment_methods[0] ?? "on_site") as
-      | "on_site" | "bank_transfer" | "stripe" | "chargily" | "satim_cib" | "edahabia",
+      | "on_site"
+      | "bank_transfer"
+      | "stripe"
+      | "chargily"
+      | "satim_cib"
+      | "edahabia",
     payment_proof_path: "",
   });
   const payIntent = useServerFn(createPaymentIntent);
@@ -138,7 +151,10 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
             </div>
             <div>
               <Label>{t("phone")}</Label>
-              <Input value={form.buyer_phone} onChange={(e) => upd("buyer_phone", e.target.value)} />
+              <Input
+                value={form.buyer_phone}
+                onChange={(e) => upd("buyer_phone", e.target.value)}
+              />
             </div>
           </div>
           <div>
@@ -239,14 +255,23 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
             </Select>
           </div>
 
-
           {form.payment_method === "bank_transfer" && (
             <div className="space-y-2 rounded border bg-muted/50 p-3 text-sm">
               <div className="font-medium">{t("od_bank_details")}</div>
-              {bankDetails?.bank && <div>Banque : {bankDetails.bank}</div>}
-              {bankDetails?.account_name && <div>Titulaire : {bankDetails.account_name}</div>}
+              {bankDetails?.bank && (
+                <div>
+                  {t("sf_bank")} {bankDetails.bank}
+                </div>
+              )}
+              {bankDetails?.account_name && (
+                <div>
+                  {t("sf_holder")} {bankDetails.account_name}
+                </div>
+              )}
               {bankDetails?.iban && <div className="font-mono">IBAN : {bankDetails.iban}</div>}
-              {bankDetails?.notes && <div className="text-muted-foreground">{bankDetails.notes}</div>}
+              {bankDetails?.notes && (
+                <div className="text-muted-foreground">{bankDetails.notes}</div>
+              )}
               <div>
                 <Label className="text-xs">{t("od_transfer_proof")}</Label>
                 <div className="flex items-center gap-2">

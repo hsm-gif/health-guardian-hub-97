@@ -55,19 +55,17 @@ function BuyerOrdersPage() {
         </Card>
       )}
       {orders.map((o) => {
-        const sf = (o as Row & {
-          storefronts?: { title?: string; slug?: string; kind?: string; hero_image_url?: string };
-        }).storefronts;
+        const sf = (
+          o as Row & {
+            storefronts?: { title?: string; slug?: string; kind?: string; hero_image_url?: string };
+          }
+        ).storefronts;
         return (
           <Card key={o.id}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
               <div className="flex items-center gap-3">
                 {sf?.hero_image_url && (
-                  <img
-                    src={sf.hero_image_url}
-                    alt=""
-                    className="h-12 w-12 rounded object-cover"
-                  />
+                  <img src={sf.hero_image_url} alt="" className="h-12 w-12 rounded object-cover" />
                 )}
                 <div>
                   <CardTitle className="text-base">
@@ -76,7 +74,7 @@ function BuyerOrdersPage() {
                         {sf.title}
                       </Link>
                     ) : (
-                      sf?.title ?? t("common_shop")
+                      (sf?.title ?? t("common_shop"))
                     )}
                   </CardTitle>
                   <p className="text-xs text-muted-foreground">
@@ -84,13 +82,15 @@ function BuyerOrdersPage() {
                   </p>
                 </div>
               </div>
-              <Badge className={colors[o.status] || "bg-muted-foreground"}>{statusLabel(t, o.status)}</Badge>
+              <Badge className={colors[o.status] || "bg-muted-foreground"}>
+                {statusLabel(t, o.status)}
+              </Badge>
             </CardHeader>
             <CardContent className="space-y-1 text-sm">
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <Package className="h-4 w-4 text-muted-foreground" />
-                  Quantité {o.quantity}
+                  {t("quantity")} {o.quantity}
                 </span>
                 <span className="font-semibold">
                   {(Number(o.total_cents) / 100).toLocaleString()} {o.currency}

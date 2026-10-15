@@ -24,7 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
-import { useI18n } from "@/lib/i18n";
+import { fmt, useI18n } from "@/lib/i18n";
 import { SmartCombobox } from "@/components/common/SmartCombobox";
 import { useDistinctValues } from "@/hooks/use-distinct-values";
 
@@ -110,7 +110,9 @@ export function AdminBillingCodes() {
       </div>
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{items.length} code(s)</CardTitle>
+          <CardTitle className="text-base">
+            {fmt(t("billing_codes_n"), { n: items.length })}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (

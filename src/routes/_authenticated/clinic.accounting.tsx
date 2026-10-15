@@ -3,15 +3,28 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { getAccountingSettings, upsertAccountingSettings, previewExport, runExport, listExports, getExportContent } from "@/lib/accounting.functions";
+import {
+  getAccountingSettings,
+  upsertAccountingSettings,
+  previewExport,
+  runExport,
+  listExports,
+  getExportContent,
+} from "@/lib/accounting.functions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, fmt } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/clinic/accounting")({
   component: AccountingPage,
@@ -21,11 +34,25 @@ export const Route = createFileRoute("/_authenticated/clinic/accounting")({
 function download(name: string, content: string) {
   const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a"); a.href = url; a.download = name; a.click();
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
   URL.revokeObjectURL(url);
 }
 
-const DEFAULTS = { journal_code_sales: "VT", journal_code_cash: "CA", account_sales: "7060000", account_vat: "4457100", account_cash: "5300000", account_bank: "5121000", account_customer: "4110000", vat_rate_default: 0, currency: "MAD", fiscal_year_start_month: 1 };
+const DEFAULTS = {
+  journal_code_sales: "VT",
+  journal_code_cash: "CA",
+  account_sales: "7060000",
+  account_vat: "4457100",
+  account_cash: "5300000",
+  account_bank: "5121000",
+  account_customer: "4110000",
+  vat_rate_default: 0,
+  currency: "MAD",
+  fiscal_year_start_month: 1,
+};
 
 function AccountingPage() {
   const { t } = useI18n();
@@ -35,7 +62,9 @@ function AccountingPage() {
   const monthStart = today.slice(0, 8) + "01";
   const [from, setFrom] = useState(monthStart);
   const [to, setTo] = useState(today);
-  const [format, setFormat] = useState<"csv_generic" | "sage_pnm" | "ciel_ximport" | "fec" | "json">("csv_generic");
+  const [format, setFormat] = useState<
+    "csv_generic" | "sage_pnm" | "ciel_ximport" | "fec" | "json"
+  >("csv_generic");
   const qc = useQueryClient();
   const fGet = useServerFn(getAccountingSettings);
   const fSet = useServerFn(upsertAccountingSettings);
@@ -48,14 +77,20 @@ function AccountingPage() {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return;
-      const { data } = await supabase.from("clinics").select("id").eq("owner_id", u.user.id).maybeSingle();
+      const { data } = await supabase
+        .from("clinics")
+        .select("id")
+        .eq("owner_id", u.user.id)
+        .maybeSingle();
       if (data) setClinicId(data.id);
     })();
   }, []);
 
   useEffect(() => {
     if (!clinicId) return;
-    fGet({ data: { clinicId } }).then((r) => { if (r.settings) setS({ ...DEFAULTS, ...r.settings }); });
+    fGet({ data: { clinicId } }).then((r) => {
+      if (r.settings) setS({ ...DEFAULTS, ...r.settings });
+    });
   }, [clinicId]);
 
   const preview = useQuery({
@@ -71,8 +106,19 @@ function AccountingPage() {
 
   async function save() {
     if (!clinicId) return;
-    try { await fSet({ data: { clinicId, ...s, vat_rate_default: Number(s.vat_rate_default), fiscal_year_start_month: Number(s.fiscal_year_start_month) } }); toast.success(t("acc_settings_saved")); }
-    catch (e: any) { toast.error(e.message); }
+    try {
+      await fSet({
+        data: {
+          clinicId,
+          ...s,
+          vat_rate_default: Number(s.vat_rate_default),
+          fiscal_year_start_month: Number(s.fiscal_year_start_month),
+        },
+      });
+      toast.success(t("acc_settings_saved"));
+    } catch (e: any) {
+      toast.error(e.message);
+    }
   }
   async function doExport() {
     if (!clinicId) return;
@@ -81,7 +127,9 @@ function AccountingPage() {
       download(r.fileName, r.content);
       qc.invalidateQueries({ queryKey: ["acct-exports"] });
       toast.success(t("acc_export_done"));
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) {
+      toast.error(e.message);
+    }
   }
 
   return (
@@ -101,13 +149,24 @@ function AccountingPage() {
 
           <TabsContent value="export">
             <Card>
-              <CardHeader><CardTitle>{t("acc_new_export")}</CardTitle></CardHeader>
+              <CardHeader>
+                <CardTitle>{t("acc_new_export")}</CardTitle>
+              </CardHeader>
               <CardContent className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                <div><Label>{t("common_from")}</Label><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
-                <div><Label>{t("common_to")}</Label><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
-                <div><Label>{t("acc_format")}</Label>
+                <div>
+                  <Label>{t("common_from")}</Label>
+                  <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+                </div>
+                <div>
+                  <Label>{t("common_to")}</Label>
+                  <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+                </div>
+                <div>
+                  <Label>{t("acc_format")}</Label>
                   <Select value={format} onValueChange={(v) => setFormat(v as any)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="csv_generic">{t("acc_csv_generic")}</SelectItem>
                       <SelectItem value="fec">FEC</SelectItem>
@@ -117,16 +176,40 @@ function AccountingPage() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="flex items-end"><Button onClick={doExport} className="w-full">{t("acc_generate_download")}</Button></div>
+                <div className="flex items-end">
+                  <Button onClick={doExport} className="w-full">
+                    {t("acc_generate_download")}
+                  </Button>
+                </div>
                 <div className="md:col-span-4 text-sm text-muted-foreground">
-                  Aperçu : {preview.data?.count ?? 0} lignes · Débit {preview.data?.totalDebit?.toFixed(2) ?? 0} · Crédit {preview.data?.totalCredit?.toFixed(2) ?? 0}
+                  {t("acc_preview")} {fmt(t("acc_lines_n"), { n: preview.data?.count ?? 0 })} ·{" "}
+                  {t("acc_debit")} {preview.data?.totalDebit?.toFixed(2) ?? 0} · {t("acc_credit")}{" "}
+                  {preview.data?.totalCredit?.toFixed(2) ?? 0}
                 </div>
                 <div className="md:col-span-4 max-h-96 overflow-auto border rounded">
                   <table className="w-full text-xs">
-                    <thead className="bg-muted sticky top-0"><tr><th className="text-start p-1">{t("date")}</th><th className="text-start p-1">{t("acc_journal")}</th><th className="text-start p-1">{t("acc_account")}</th><th className="text-start p-1">{t("common_label")}</th><th className="text-end p-1">{t("acc_debit")}</th><th className="text-end p-1">{t("acc_credit")}</th></tr></thead>
+                    <thead className="bg-muted sticky top-0">
+                      <tr>
+                        <th className="text-start p-1">{t("date")}</th>
+                        <th className="text-start p-1">{t("acc_journal")}</th>
+                        <th className="text-start p-1">{t("acc_account")}</th>
+                        <th className="text-start p-1">{t("common_label")}</th>
+                        <th className="text-end p-1">{t("acc_debit")}</th>
+                        <th className="text-end p-1">{t("acc_credit")}</th>
+                      </tr>
+                    </thead>
                     <tbody>
                       {(preview.data?.entries ?? []).map((e: any, i: number) => (
-                        <tr key={i} className="border-b"><td className="p-1">{e.date}</td><td className="p-1">{e.journal}</td><td className="p-1">{e.account}</td><td className="p-1">{e.label}</td><td className="p-1 text-end">{e.debit > 0 ? e.debit.toFixed(2) : ""}</td><td className="p-1 text-end">{e.credit > 0 ? e.credit.toFixed(2) : ""}</td></tr>
+                        <tr key={i} className="border-b">
+                          <td className="p-1">{e.date}</td>
+                          <td className="p-1">{e.journal}</td>
+                          <td className="p-1">{e.account}</td>
+                          <td className="p-1">{e.label}</td>
+                          <td className="p-1 text-end">{e.debit > 0 ? e.debit.toFixed(2) : ""}</td>
+                          <td className="p-1 text-end">
+                            {e.credit > 0 ? e.credit.toFixed(2) : ""}
+                          </td>
+                        </tr>
                       ))}
                     </tbody>
                   </table>
@@ -137,7 +220,9 @@ function AccountingPage() {
 
           <TabsContent value="settings">
             <Card>
-              <CardHeader><CardTitle>{t("acc_settings_title")}</CardTitle></CardHeader>
+              <CardHeader>
+                <CardTitle>{t("acc_settings_title")}</CardTitle>
+              </CardHeader>
               <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {[
                   ["journal_code_sales", "Journal ventes"],
@@ -149,30 +234,67 @@ function AccountingPage() {
                   ["account_customer", "Compte client"],
                   ["currency", "Devise"],
                 ].map(([k, l]) => (
-                  <div key={k}><Label>{l}</Label><Input value={s[k] ?? ""} onChange={(e) => setS({ ...s, [k]: e.target.value })} /></div>
+                  <div key={k}>
+                    <Label>{l}</Label>
+                    <Input
+                      value={s[k] ?? ""}
+                      onChange={(e) => setS({ ...s, [k]: e.target.value })}
+                    />
+                  </div>
                 ))}
-                <div><Label>{t("acc_default_vat")}</Label><Input type="number" step="0.01" value={s.vat_rate_default} onChange={(e) => setS({ ...s, vat_rate_default: e.target.value })} /></div>
-                <div><Label>{t("acc_fiscal_start")}</Label><Input type="number" min={1} max={12} value={s.fiscal_year_start_month} onChange={(e) => setS({ ...s, fiscal_year_start_month: e.target.value })} /></div>
-                <div className="md:col-span-3"><Button onClick={save}>{t("save")}</Button></div>
+                <div>
+                  <Label>{t("acc_default_vat")}</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={s.vat_rate_default}
+                    onChange={(e) => setS({ ...s, vat_rate_default: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>{t("acc_fiscal_start")}</Label>
+                  <Input
+                    type="number"
+                    min={1}
+                    max={12}
+                    value={s.fiscal_year_start_month}
+                    onChange={(e) => setS({ ...s, fiscal_year_start_month: e.target.value })}
+                  />
+                </div>
+                <div className="md:col-span-3">
+                  <Button onClick={save}>{t("save")}</Button>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="history">
             <Card>
-              <CardHeader><CardTitle>{t("acc_previous_exports")}</CardTitle></CardHeader>
+              <CardHeader>
+                <CardTitle>{t("acc_previous_exports")}</CardTitle>
+              </CardHeader>
               <CardContent>
                 <div className="space-y-2 text-sm">
                   {(exports.data?.exports ?? []).map((x: any) => (
                     <div key={x.id} className="flex justify-between items-center border-b py-2">
                       <div>
                         <div className="font-medium">{x.file_name}</div>
-                        <div className="text-xs text-muted-foreground">{x.period_start} → {x.period_end} · {x.rows_count} lignes · {Number(x.total_amount).toFixed(2)}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {x.period_start} → {x.period_end} ·{" "}
+                          {fmt(t("acc_lines_n"), { n: x.rows_count })} ·{" "}
+                          {Number(x.total_amount).toFixed(2)}
+                        </div>
                       </div>
-                      <Button size="sm" variant="outline" onClick={async () => {
-                        const r = await fContent({ data: { id: x.id } });
-                        download(r.fileName, r.content || "");
-                      }}>{t("download")}</Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={async () => {
+                          const r = await fContent({ data: { id: x.id } });
+                          download(r.fileName, r.content || "");
+                        }}
+                      >
+                        {t("download")}
+                      </Button>
                     </div>
                   ))}
                 </div>

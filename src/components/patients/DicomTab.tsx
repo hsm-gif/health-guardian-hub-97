@@ -52,7 +52,7 @@ export function DicomTab({
                 <p className="font-medium">{s.description || t("dicom_study")}</p>
                 <p className="text-xs text-muted-foreground">
                   {s.study_date ?? t("dicom_unknown_date")} • {s.modality ?? "?"} •{" "}
-                  {s.instances_count} instance(s)
+                  {fmt(t("dicom_instances_n"), { n: s.instances_count })}
                 </p>
               </div>
               <Button
@@ -172,6 +172,7 @@ function UploadDicom({
 }
 
 function StudyInstances({ studyId, patientId }: { studyId: string; patientId: string }) {
+  const { t } = useI18n();
   const fetchInst = useServerFn(listStudyInstances);
   const getUrl = useServerFn(getDicomSignedUrl);
   const { data } = useQuery({
@@ -190,10 +191,7 @@ function StudyInstances({ studyId, patientId }: { studyId: string; patientId: st
 
   return (
     <div className="mt-4 space-y-2 border-t pt-3">
-      <p className="text-xs text-muted-foreground">
-        Le viewer DICOM intégré (Cornerstone.js) sera ajouté dans une itération dédiée. En
-        attendant, vous pouvez télécharger les fichiers .dcm pour visualisation locale.
-      </p>
+      <p className="text-xs text-muted-foreground">{t("dicom_viewer_soon")}</p>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
         {data?.items?.map((i: any) => (
           <button
@@ -206,7 +204,7 @@ function StudyInstances({ studyId, patientId }: { studyId: string; patientId: st
               <p className="text-xs font-mono truncate">{i.sop_instance_uid}</p>
               {i.size_bytes && (
                 <p className="text-[10px] text-muted-foreground">
-                  {Math.round(i.size_bytes / 1024)} Ko
+                  {Math.round(i.size_bytes / 1024)} {t("ui_kb")}
                 </p>
               )}
             </div>

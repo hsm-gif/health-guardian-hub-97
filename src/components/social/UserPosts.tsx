@@ -83,9 +83,7 @@ export function UserPosts({ userId, ar }: { userId: string; ar: boolean }) {
         )}
 
         {!postsQuery.isLoading && (postsQuery.data ?? []).length === 0 && (
-          <p className="py-4 text-center text-xs text-muted-foreground">
-            {t("up_none")}
-          </p>
+          <p className="py-4 text-center text-xs text-muted-foreground">{t("up_none")}</p>
         )}
 
         <div className="space-y-3">
@@ -96,14 +94,12 @@ export function UserPosts({ userId, ar }: { userId: string; ar: boolean }) {
               className="scroll-mt-20 rounded-lg border p-3 transition-shadow"
             >
               <div className="mb-1 flex items-center gap-2 text-xs text-muted-foreground">
-                <span>
-                  {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
-                </span>
-                <Badge variant="outline" className="text-[10px]">Public</Badge>
+                <span>{formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}</span>
+                <Badge variant="outline" className="text-[10px]">
+                  {t("social_public")}
+                </Badge>
               </div>
-              {post.content && (
-                <p className="whitespace-pre-wrap text-sm">{post.content}</p>
-              )}
+              {post.content && <p className="whitespace-pre-wrap text-sm">{post.content}</p>}
               {post.image_url && (
                 <a href={post.image_url} target="_blank" rel="noreferrer">
                   <img
@@ -114,7 +110,9 @@ export function UserPosts({ userId, ar }: { userId: string; ar: boolean }) {
                   />
                 </a>
               )}
-              {Array.isArray(pollsIndexQuery.data) && pollsIndexQuery.data.includes(post.id) && <PollBlock postId={post.id} />}
+              {Array.isArray(pollsIndexQuery.data) && pollsIndexQuery.data.includes(post.id) && (
+                <PollBlock postId={post.id} />
+              )}
             </div>
           ))}
         </div>

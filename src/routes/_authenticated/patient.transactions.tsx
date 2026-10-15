@@ -56,7 +56,11 @@ function PatientTransactionsPage() {
   return (
     <div className="container mx-auto max-w-3xl p-4 space-y-4">
       <div className="flex items-center gap-2">
-        <Button asChild variant="ghost" size="icon"><Link to="/patient"><ChevronLeft className="h-5 w-5" /></Link></Button>
+        <Button asChild variant="ghost" size="icon">
+          <Link to="/patient">
+            <ChevronLeft className="h-5 w-5" />
+          </Link>
+        </Button>
         <h1 className="text-xl font-semibold">{t("common_transactions")}</h1>
       </div>
 
@@ -68,12 +72,19 @@ function PatientTransactionsPage() {
             <Card key={inv.id} className="p-3 flex items-center gap-3">
               <CreditCard className="h-5 w-5 text-primary shrink-0" />
               <div className="flex-1 min-w-0">
-                <div className="font-medium truncate">N° {inv.invoice_number}</div>
+                <div className="font-medium truncate">
+                  {t("ui_number_short")} {inv.invoice_number}
+                </div>
                 <div className="text-xs text-muted-foreground">{formatDate(inv.created_at)}</div>
               </div>
               <div className="text-end">
-                <div className="font-semibold">{Number(inv.total).toFixed(2)} {inv.currency}</div>
-                <Badge variant={inv.status === "paid" ? "default" : "secondary"} className="text-[10px]">
+                <div className="font-semibold">
+                  {Number(inv.total).toFixed(2)} {inv.currency}
+                </div>
+                <Badge
+                  variant={inv.status === "paid" ? "default" : "secondary"}
+                  className="text-[10px]"
+                >
                   {statusLabel(t, inv.status)}
                 </Badge>
               </div>

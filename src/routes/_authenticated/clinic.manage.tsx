@@ -414,7 +414,7 @@ function ClinicManagePage() {
         <div>
           <h1 className="text-2xl font-semibold">{clinic.name}</h1>
           <p className="text-sm text-muted-foreground">
-            Page publique : <code>/clinic/{clinic.slug}</code>
+            {t("clinic_public_page")} <code>/clinic/{clinic.slug}</code>
           </p>
         </div>
         <Button asChild variant="outline">
@@ -638,7 +638,7 @@ function ClinicManagePage() {
 
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <Label>Galerie ({clinic.images?.length || 0})</Label>
+                  <Label>{fmt(t("clinic_gallery_n"), { n: clinic.images?.length || 0 })}</Label>
                   <input
                     ref={fileInput}
                     type="file"

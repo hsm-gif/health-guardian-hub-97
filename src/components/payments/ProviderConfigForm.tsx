@@ -25,7 +25,7 @@ import {
   setProviderSecret,
   deleteProviderSecret,
 } from "@/lib/payments.functions";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, fmt } from "@/lib/i18n";
 
 type Field = { key: string; label: string; placeholder?: string; secret?: boolean };
 
@@ -212,10 +212,7 @@ export function ProviderConfigForm({
           <Alert>
             <AlertTitle>{t("pcf_webhook")}</AlertTitle>
             <AlertDescription className="mt-2 space-y-2">
-              <p className="text-xs">
-                Copiez cette URL dans le dashboard {title} pour recevoir les notifications de
-                paiement.
-              </p>
+              <p className="text-xs">{fmt(t("pay_webhook_copy"), { provider: title })}</p>
               <div className="flex items-center gap-2">
                 <code className="flex-1 rounded bg-muted px-2 py-1 text-xs break-all">
                   {webhookUrl}

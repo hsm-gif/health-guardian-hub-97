@@ -8,16 +8,7 @@ import { Separator } from "@/components/ui/separator";
 import { ShareProfileButton } from "@/components/ShareProfileButton";
 import { MessageUserButton } from "@/components/MessageUserButton";
 import { ClinicAffiliatedDoctors } from "@/components/ClinicAffiliatedDoctors";
-import {
-  MapPin,
-  Phone,
-  Mail,
-  Globe,
-  Clock,
-  Stethoscope,
-  Calendar,
-  Loader2,
-} from "lucide-react";
+import { MapPin, Phone, Mail, Globe, Clock, Stethoscope, Calendar, Loader2 } from "lucide-react";
 
 import { withPublicLayout } from "@/components/layout/PublicLayout";
 import { useI18n } from "@/lib/i18n";
@@ -59,7 +50,13 @@ type Service = {
 
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const DAY_LABELS: Record<string, string> = {
-  mon: "common_day_short_mon", tue: "common_day_short_tue", wed: "common_day_short_wed", thu: "common_day_short_thu", fri: "common_day_short_fri", sat: "common_day_short_sat", sun: "common_day_short_sun",
+  mon: "common_day_short_mon",
+  tue: "common_day_short_tue",
+  wed: "common_day_short_wed",
+  thu: "common_day_short_thu",
+  fri: "common_day_short_fri",
+  sat: "common_day_short_sat",
+  sun: "common_day_short_sun",
 };
 
 function ClinicPublicPage() {
@@ -73,11 +70,7 @@ function ClinicPublicPage() {
   useEffect(() => {
     (async () => {
       setLoading(true);
-      const { data } = await supabase
-        .from("clinics")
-        .select("*")
-        .eq("slug", slug)
-        .maybeSingle();
+      const { data } = await supabase.from("clinics").select("*").eq("slug", slug).maybeSingle();
       if (data) {
         setClinic(data as Clinic);
         const { data: svc } = await supabase
@@ -153,7 +146,11 @@ function ClinicPublicPage() {
           <div className="flex items-end gap-4">
             <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-4 border-background bg-card shadow-lg">
               {clinic.logo_url ? (
-                <img src={clinic.logo_url} alt={clinic.name} className="h-full w-full object-cover" />
+                <img
+                  src={clinic.logo_url}
+                  alt={clinic.name}
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 <Stethoscope className="h-10 w-10 text-primary" />
               )}
@@ -174,9 +171,18 @@ function ClinicPublicPage() {
                 <Calendar className="h-4 w-4" /> {t("book_appointment")}
               </Link>
             </Button>
-            <MessageUserButton target="clinic" clinicId={clinic.id} label={t("cp_contact_clinic")} variant="outline" />
+            <MessageUserButton
+              target="clinic"
+              clinicId={clinic.id}
+              label={t("cp_contact_clinic")}
+              variant="outline"
+            />
             <ShareProfileButton
-              url={typeof window !== "undefined" ? `${window.location.origin}/clinic/${clinic.slug}` : ""}
+              url={
+                typeof window !== "undefined"
+                  ? `${window.location.origin}/clinic/${clinic.slug}`
+                  : ""
+              }
               title={clinic.name}
               description={clinic.bio ?? `${clinic.name} — MediLink`}
             />
@@ -191,11 +197,7 @@ function ClinicPublicPage() {
               <Card>
                 <CardContent className="p-3">
                   <div className="aspect-video w-full overflow-hidden rounded-lg bg-muted">
-                    <img
-                      src={gallery[activeImg]}
-                      alt=""
-                      className="h-full w-full object-cover"
-                    />
+                    <img src={gallery[activeImg]} alt="" className="h-full w-full object-cover" />
                   </div>
                   {gallery.length > 1 && (
                     <div className="mt-2 flex gap-2 overflow-x-auto">
@@ -233,7 +235,9 @@ function ClinicPublicPage() {
                   <h2 className="mb-3 font-semibold">{t("cm_tab_specialties")}</h2>
                   <div className="flex flex-wrap gap-2">
                     {clinic.specialties.map((s) => (
-                      <Badge key={s} variant="secondary">{s}</Badge>
+                      <Badge key={s} variant="secondary">
+                        {s}
+                      </Badge>
                     ))}
                   </div>
                 </CardContent>
@@ -247,7 +251,9 @@ function ClinicPublicPage() {
                   <h2 className="mb-3 font-semibold">{t("cm_equipment")}</h2>
                   <div className="flex flex-wrap gap-2">
                     {clinic.equipment.map((e) => (
-                      <Badge key={e} variant="outline">{e}</Badge>
+                      <Badge key={e} variant="outline">
+                        {e}
+                      </Badge>
                     ))}
                   </div>
                 </CardContent>
@@ -264,7 +270,10 @@ function ClinicPublicPage() {
                   <h2 className="mb-4 font-semibold">{t("cm_services_prices")}</h2>
                   <div className="space-y-3">
                     {services.map((s) => (
-                      <div key={s.id} className="flex items-start justify-between gap-4 border-b pb-3 last:border-0 last:pb-0">
+                      <div
+                        key={s.id}
+                        className="flex items-start justify-between gap-4 border-b pb-3 last:border-0 last:pb-0"
+                      >
                         <div className="min-w-0">
                           <p className="font-medium">{s.name}</p>
                           {s.description && (
@@ -327,7 +336,10 @@ function ClinicPublicPage() {
                   </a>
                 )}
                 {clinic.email && (
-                  <a href={`mailto:${clinic.email}`} className="flex items-center gap-2 hover:text-primary">
+                  <a
+                    href={`mailto:${clinic.email}`}
+                    className="flex items-center gap-2 hover:text-primary"
+                  >
                     <Mail className="h-4 w-4 text-muted-foreground" />
                     <span>{clinic.email}</span>
                   </a>
@@ -368,7 +380,10 @@ function ClinicPublicPage() {
 
         <Separator className="my-8" />
         <p className="text-center text-xs text-muted-foreground">
-          Propulsé par MediLink — <Link to="/" className="hover:underline">medilink</Link>
+          {t("clinic_powered_by")}{" "}
+          <Link to="/" className="hover:underline">
+            medilink
+          </Link>
         </p>
       </div>
     </div>

@@ -32,9 +32,7 @@ function LiveIndex() {
           <h1 className="text-2xl font-semibold flex items-center gap-2">
             <Radio className="h-6 w-6 text-destructive" /> {t("live_lives")}
           </h1>
-          <p className="text-sm text-muted-foreground">
-            {t("live_desc")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("live_desc")}</p>
         </div>
         <div className="flex items-center gap-2">
           <CoinBalance />
@@ -74,16 +72,15 @@ function LiveIndex() {
               <CardContent className="space-y-1 p-3">
                 <h3 className="line-clamp-2 font-semibold">{s.title}</h3>
                 <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Users className="h-3 w-3" /> {s.viewer_count} viewers · 🎁 {s.total_gifts_coins}
+                  <Users className="h-3 w-3" /> {s.viewer_count} {t("live_viewers")} · 🎁{" "}
+                  {s.total_gifts_coins}
                 </p>
               </CardContent>
             </Card>
           </Link>
         ))}
         {!isLoading && (data ?? []).length === 0 && (
-          <p className="col-span-full text-sm text-muted-foreground">
-            {t("live_none")}
-          </p>
+          <p className="col-span-full text-sm text-muted-foreground">{t("live_none")}</p>
         )}
       </div>
     </div>

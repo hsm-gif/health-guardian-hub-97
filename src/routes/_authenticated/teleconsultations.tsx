@@ -211,9 +211,7 @@ function TeleconsultationsPage() {
         (!t.scheduled_at || new Date(t.scheduled_at).getTime() > now - 15 * 60 * 1000),
     );
     const live = items.filter((t: any) => t.status === "live" || t.status === "pending");
-    const past = items.filter(
-      (t: any) => t.status === "ended" || t.status === "cancelled",
-    );
+    const past = items.filter((t: any) => t.status === "ended" || t.status === "cancelled");
     return { upcoming, live, past };
   }, [data]);
 
@@ -222,9 +220,7 @@ function TeleconsultationsPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold">{t("tc_title")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t("tc_subtitle")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("tc_subtitle")}</p>
         </div>
         {canCreate && (
           <DropdownMenu>
@@ -258,13 +254,13 @@ function TeleconsultationsPage() {
         <Tabs defaultValue="upcoming">
           <TabsList data-tour="tc-tabs">
             <TabsTrigger value="upcoming">
-              À venir ({grouped.upcoming.length})
+              {fmt(t("tc_tab_upcoming_n"), { n: grouped.upcoming.length })}
             </TabsTrigger>
             <TabsTrigger value="live">
-              En cours ({grouped.live.length})
+              {fmt(t("tc_tab_live_n"), { n: grouped.live.length })}
             </TabsTrigger>
             <TabsTrigger value="past">
-              Historique ({grouped.past.length})
+              {fmt(t("tc_tab_past_n"), { n: grouped.past.length })}
             </TabsTrigger>
           </TabsList>
           <TabsContent value="upcoming" className="mt-4">
@@ -351,7 +347,7 @@ function TeleconsultationsPage() {
             </div>
             <div>
               <Label htmlFor="pemail">
-                Email du patient {mode === "instant" ? "(optionnel)" : "*"}
+                {t("tc_patient_email")} {mode === "instant" ? t("tc_optional_paren") : "*"}
               </Label>
               <Input
                 id="pemail"
@@ -360,9 +356,7 @@ function TeleconsultationsPage() {
                 onChange={(e) => setPatientEmail(e.target.value)}
                 placeholder="patient@example.com"
               />
-              <p className="text-xs text-muted-foreground mt-1">
-                {t("tc_patient_must_register")}
-              </p>
+              <p className="text-xs text-muted-foreground mt-1">{t("tc_patient_must_register")}</p>
             </div>
             {mode === "schedule" && (
               <div className="grid grid-cols-3 gap-2">
@@ -400,9 +394,7 @@ function TeleconsultationsPage() {
             <div className="flex items-center justify-between rounded-md border p-3">
               <div>
                 <Label className="text-sm">{t("tc_waiting_room")}</Label>
-                <p className="text-xs text-muted-foreground">
-                  {t("tc_waiting_room_desc")}
-                </p>
+                <p className="text-xs text-muted-foreground">{t("tc_waiting_room_desc")}</p>
               </div>
               <Switch checked={waitingRoom} onCheckedChange={setWaitingRoom} />
             </div>
@@ -430,9 +422,7 @@ function TeleconsultationsPage() {
               {reschedMode === "doctor" ? t("common_reschedule") : t("tc_request_other_slot")}
             </DialogTitle>
             {reschedMode === "patient" && (
-              <DialogDescription>
-                {t("tc_request_note")}
-              </DialogDescription>
+              <DialogDescription>{t("tc_request_note")}</DialogDescription>
             )}
           </DialogHeader>
           <div className="grid grid-cols-2 gap-2">
@@ -468,10 +458,7 @@ function TeleconsultationsPage() {
             <Button variant="outline" onClick={() => setReschedId(null)}>
               {t("cancel")}
             </Button>
-            <Button
-              onClick={submitReschedule}
-              disabled={!reschedDate || !reschedTime}
-            >
+            <Button onClick={submitReschedule} disabled={!reschedDate || !reschedTime}>
               {t("common_confirm")}
             </Button>
           </DialogFooter>
@@ -500,9 +487,7 @@ function TcList({
   if (items.length === 0) {
     return (
       <Card>
-        <CardContent className="py-10 text-center text-muted-foreground">
-          {emptyText}
-        </CardContent>
+        <CardContent className="py-10 text-center text-muted-foreground">{emptyText}</CardContent>
       </Card>
     );
   }
@@ -514,9 +499,7 @@ function TcList({
             <CardTitle className="flex items-center justify-between gap-2 text-base">
               <span className="flex items-center gap-2 min-w-0">
                 <Video className="h-4 w-4 shrink-0" />
-                <span className="truncate">
-                  {tc.title || tc.patient_name || t("tc_single")}
-                </span>
+                <span className="truncate">{tc.title || tc.patient_name || t("tc_single")}</span>
               </span>
               <StatusBadge status={tc.status} />
             </CardTitle>
@@ -529,7 +512,10 @@ function TcList({
               </span>
               <span className="text-xs">
                 {tc.scheduled_at
-                  ? fmt(t("tc_scheduled_on"), { date: formatDateTime(tc.scheduled_at, lang), min: tc.duration_minutes })
+                  ? fmt(t("tc_scheduled_on"), {
+                      date: formatDateTime(tc.scheduled_at, lang),
+                      min: tc.duration_minutes,
+                    })
                   : fmt(t("tc_created_on"), { date: formatDateTime(tc.created_at, lang) })}
               </span>
             </div>
@@ -538,21 +524,13 @@ function TcList({
                 <Copy className="h-3 w-3 me-1" /> {t("common_link")}
               </Button>
               {onReschedule && tc.status === "scheduled" && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => onReschedule(tc.id)}
-                >
+                <Button size="sm" variant="outline" onClick={() => onReschedule(tc.id)}>
                   <CalendarIcon className="h-3 w-3 me-1" />
                   {isDoctor ? t("common_reschedule") : t("tc_other_slot")}
                 </Button>
               )}
               {isDoctor && onCancel && tc.status !== "ended" && tc.status !== "cancelled" && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => onCancel(tc.id)}
-                >
+                <Button size="sm" variant="ghost" onClick={() => onCancel(tc.id)}>
                   <X className="h-3 w-3 me-1" /> {t("cancel")}
                 </Button>
               )}

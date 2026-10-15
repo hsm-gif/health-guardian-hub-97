@@ -5,12 +5,8 @@ import { toast } from "sonner";
 import { Heart, Trash2, ShoppingCart, Package, Store } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import {
-  listWishlist,
-  removeFromWishlist,
-  moveWishlistToCart,
-} from "@/lib/wishlist.functions";
-import { useI18n } from "@/lib/i18n";
+import { listWishlist, removeFromWishlist, moveWishlistToCart } from "@/lib/wishlist.functions";
+import { useI18n, fmt } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/wishlist")({
   component: WishlistPage,
@@ -52,7 +48,7 @@ function WishlistPage() {
         <div>
           <h1 className="text-2xl font-bold">{t("wish_title")}</h1>
           <p className="text-sm text-muted-foreground">
-            {items.length} article{items.length > 1 ? "s" : ""} sauvegardé
+            {fmt(t(items.length > 1 ? "wish_saved_many" : "wish_saved_one"), { n: items.length })}
             {items.length > 1 ? "s" : ""}
           </p>
         </div>
@@ -74,12 +70,21 @@ function WishlistPage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((it) => {
             const isProduct = it.item_type === "product";
-            const p = it.product as
-              | { name: string; unit_price: number; currency: string; stock: number; images: string[] }
-              | null;
-            const s = it.storefront as
-              | { title: string; slug: string; hero_image_url: string | null; price_cents: number; currency: string; status: string }
-              | null;
+            const p = it.product as {
+              name: string;
+              unit_price: number;
+              currency: string;
+              stock: number;
+              images: string[];
+            } | null;
+            const s = it.storefront as {
+              title: string;
+              slug: string;
+              hero_image_url: string | null;
+              price_cents: number;
+              currency: string;
+              status: string;
+            } | null;
             const img = isProduct ? p?.images?.[0] : s?.hero_image_url;
             const title = isProduct ? p?.name : s?.title;
             const price = isProduct
@@ -118,11 +123,7 @@ function WishlistPage() {
                         </Button>
                       )
                     )}
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={() => removeMut.mutate(it.id)}
-                    >
+                    <Button size="icon" variant="ghost" onClick={() => removeMut.mutate(it.id)}>
                       <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
                   </div>

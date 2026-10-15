@@ -3,14 +3,30 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { clockIn, clockOut, getOpenEntry, listMyEntries, listClinicEntries, monthlyHoursReport, submitLeave, listLeaves, decideLeave } from "@/lib/timetracking.functions";
+import {
+  clockIn,
+  clockOut,
+  getOpenEntry,
+  listMyEntries,
+  listClinicEntries,
+  monthlyHoursReport,
+  submitLeave,
+  listLeaves,
+  decideLeave,
+} from "@/lib/timetracking.functions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
 import { codeLabel, statusLabel } from "@/lib/status-labels";
@@ -20,15 +36,23 @@ export const Route = createFileRoute("/_authenticated/clinic/staff")({
   head: () => ({ meta: [{ title: "Personnel & pointage" }] }),
 });
 
-function fmt(d: string | null) { return d ? new Date(d).toLocaleString() : "—"; }
+function fmt(d: string | null) {
+  return d ? new Date(d).toLocaleString() : "—";
+}
 
 function StaffPage() {
   const { t } = useI18n();
   const [clinicId, setClinicId] = useState<string | null>(null);
   const [now, setNow] = useState(new Date());
-  const [leaveForm, setLeaveForm] = useState({ kind: "vacation", startsAt: "", endsAt: "", reason: "" });
+  const [leaveForm, setLeaveForm] = useState({
+    kind: "vacation",
+    startsAt: "",
+    endsAt: "",
+    reason: "",
+  });
   const qc = useQueryClient();
-  const year = now.getFullYear(); const month = now.getMonth() + 1;
+  const year = now.getFullYear();
+  const month = now.getMonth() + 1;
   const cIn = useServerFn(clockIn);
   const cOut = useServerFn(clockOut);
   const fOpen = useServerFn(getOpenEntry);
@@ -43,7 +67,12 @@ function StaffPage() {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return;
-      const { data } = await supabase.from("clinic_members").select("clinic_id").eq("user_id", u.user.id).limit(1).maybeSingle();
+      const { data } = await supabase
+        .from("clinic_members")
+        .select("clinic_id")
+        .eq("user_id", u.user.id)
+        .limit(1)
+        .maybeSingle();
       if (data) setClinicId(data.clinic_id);
     })();
     const timer = setInterval(() => setNow(new Date()), 30000);
@@ -72,21 +101,41 @@ function StaffPage() {
 
   async function doClockIn() {
     if (!clinicId) return toast.error(t("common_no_clinic"));
-    try { await cIn({ data: { clinicId, note: null } }); qc.invalidateQueries(); toast.success(t("staff_clocked_in")); }
-    catch (e: any) { toast.error(e.message); }
+    try {
+      await cIn({ data: { clinicId, note: null } });
+      qc.invalidateQueries();
+      toast.success(t("staff_clocked_in"));
+    } catch (e: any) {
+      toast.error(e.message);
+    }
   }
   async function doClockOut() {
-    try { await cOut({ data: { breakMinutes: 0, note: null } }); qc.invalidateQueries(); toast.success(t("staff_clocked_out")); }
-    catch (e: any) { toast.error(e.message); }
+    try {
+      await cOut({ data: { breakMinutes: 0, note: null } });
+      qc.invalidateQueries();
+      toast.success(t("staff_clocked_out"));
+    } catch (e: any) {
+      toast.error(e.message);
+    }
   }
   async function doLeave() {
     if (!clinicId || !leaveForm.startsAt || !leaveForm.endsAt) return;
     try {
-      await fSubmit({ data: { clinicId, kind: leaveForm.kind as any, startsAt: leaveForm.startsAt, endsAt: leaveForm.endsAt, reason: leaveForm.reason || null } });
+      await fSubmit({
+        data: {
+          clinicId,
+          kind: leaveForm.kind as any,
+          startsAt: leaveForm.startsAt,
+          endsAt: leaveForm.endsAt,
+          reason: leaveForm.reason || null,
+        },
+      });
       setLeaveForm({ kind: "vacation", startsAt: "", endsAt: "", reason: "" });
       qc.invalidateQueries({ queryKey: ["tt-leaves"] });
       toast.success(t("staff_request_sent"));
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) {
+      toast.error(e.message);
+    }
   }
 
   return (
@@ -99,8 +148,12 @@ function StaffPage() {
         <div className="flex gap-2 items-center">
           {isOpen ? (
             <>
-              <Badge>{t("staff_clocked_since")} {fmt(open.data!.entry!.clock_in)}</Badge>
-              <Button onClick={doClockOut} variant="destructive">{t("staff_clock_out")}</Button>
+              <Badge>
+                {t("staff_clocked_since")} {fmt(open.data!.entry!.clock_in)}
+              </Badge>
+              <Button onClick={doClockOut} variant="destructive">
+                {t("staff_clock_out")}
+              </Button>
             </>
           ) : (
             <Button onClick={doClockIn}>{t("staff_clock_in")}</Button>
@@ -117,13 +170,20 @@ function StaffPage() {
         </TabsList>
 
         <TabsContent value="me">
-          <Card><CardHeader><CardTitle>{t("staff_last_50")}</CardTitle></CardHeader>
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("staff_last_50")}</CardTitle>
+            </CardHeader>
             <CardContent>
               <div className="space-y-1 text-sm">
                 {(mine.data?.entries ?? []).map((e: any) => (
                   <div key={e.id} className="flex justify-between border-b py-1">
-                    <span>{fmt(e.clock_in)} → {fmt(e.clock_out)}</span>
-                    <span className="text-muted-foreground">{e.break_minutes ? `${e.break_minutes} min pause` : ""}</span>
+                    <span>
+                      {fmt(e.clock_in)} → {fmt(e.clock_out)}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {e.break_minutes ? `${e.break_minutes} min pause` : ""}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -132,13 +192,18 @@ function StaffPage() {
         </TabsContent>
 
         <TabsContent value="team">
-          <Card><CardHeader><CardTitle>{t("staff_team_entries")}</CardTitle></CardHeader>
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("staff_team_entries")}</CardTitle>
+            </CardHeader>
             <CardContent>
               <div className="space-y-1 text-sm">
                 {(clinicEntries.data?.entries ?? []).map((e: any) => (
                   <div key={e.id} className="flex justify-between border-b py-1">
                     <span className="font-medium">{e.user_name}</span>
-                    <span>{fmt(e.clock_in)} → {fmt(e.clock_out)}</span>
+                    <span>
+                      {fmt(e.clock_in)} → {fmt(e.clock_out)}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -147,10 +212,22 @@ function StaffPage() {
         </TabsContent>
 
         <TabsContent value="report">
-          <Card><CardHeader><CardTitle>Rapport {month}/{year}</CardTitle></CardHeader>
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                {t("staff_report")} {month}/{year}
+              </CardTitle>
+            </CardHeader>
             <CardContent>
               <table className="w-full text-sm">
-                <thead><tr className="border-b"><th className="text-start py-1">{t("common_user")}</th><th className="text-end">{t("staff_hours_worked")}</th><th className="text-end">{t("staff_breaks")}</th><th className="text-end">{t("staff_entries")}</th></tr></thead>
+                <thead>
+                  <tr className="border-b">
+                    <th className="text-start py-1">{t("common_user")}</th>
+                    <th className="text-end">{t("staff_hours_worked")}</th>
+                    <th className="text-end">{t("staff_breaks")}</th>
+                    <th className="text-end">{t("staff_entries")}</th>
+                  </tr>
+                </thead>
                 <tbody>
                   {(report.data?.rows ?? []).map((r: any) => (
                     <tr key={r.user_id} className="border-b">
@@ -167,11 +244,20 @@ function StaffPage() {
         </TabsContent>
 
         <TabsContent value="leaves">
-          <Card><CardHeader><CardTitle>{t("staff_request_leave")}</CardTitle></CardHeader>
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("staff_request_leave")}</CardTitle>
+            </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-4 gap-3">
-              <div><Label>{t("type")}</Label>
-                <Select value={leaveForm.kind} onValueChange={(v) => setLeaveForm({ ...leaveForm, kind: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+              <div>
+                <Label>{t("type")}</Label>
+                <Select
+                  value={leaveForm.kind}
+                  onValueChange={(v) => setLeaveForm({ ...leaveForm, kind: v })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="vacation">{t("staff_leave_vacation")}</SelectItem>
                     <SelectItem value="sick">{t("staff_leave_sick")}</SelectItem>
@@ -180,27 +266,84 @@ function StaffPage() {
                   </SelectContent>
                 </Select>
               </div>
-              <div><Label>{t("common_start")}</Label><Input type="datetime-local" value={leaveForm.startsAt} onChange={(e) => setLeaveForm({ ...leaveForm, startsAt: e.target.value })} /></div>
-              <div><Label>{t("common_end")}</Label><Input type="datetime-local" value={leaveForm.endsAt} onChange={(e) => setLeaveForm({ ...leaveForm, endsAt: e.target.value })} /></div>
-              <div><Label>{t("common_reason")}</Label><Input value={leaveForm.reason} onChange={(e) => setLeaveForm({ ...leaveForm, reason: e.target.value })} /></div>
-              <div className="md:col-span-4"><Button onClick={doLeave}>{t("common_send")}</Button></div>
+              <div>
+                <Label>{t("common_start")}</Label>
+                <Input
+                  type="datetime-local"
+                  value={leaveForm.startsAt}
+                  onChange={(e) => setLeaveForm({ ...leaveForm, startsAt: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>{t("common_end")}</Label>
+                <Input
+                  type="datetime-local"
+                  value={leaveForm.endsAt}
+                  onChange={(e) => setLeaveForm({ ...leaveForm, endsAt: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>{t("common_reason")}</Label>
+                <Input
+                  value={leaveForm.reason}
+                  onChange={(e) => setLeaveForm({ ...leaveForm, reason: e.target.value })}
+                />
+              </div>
+              <div className="md:col-span-4">
+                <Button onClick={doLeave}>{t("common_send")}</Button>
+              </div>
             </CardContent>
           </Card>
-          <Card className="mt-4"><CardHeader><CardTitle>{t("staff_pending_requests")}</CardTitle></CardHeader>
+          <Card className="mt-4">
+            <CardHeader>
+              <CardTitle>{t("staff_pending_requests")}</CardTitle>
+            </CardHeader>
             <CardContent>
               <div className="space-y-2 text-sm">
                 {(leaves.data?.leaves ?? []).map((l: any) => (
                   <div key={l.id} className="flex justify-between items-center border-b py-2">
                     <div>
-                      <div className="font-medium">{l.user_name} — {codeLabel(t, "staff_leave_", l.kind)}</div>
-                      <div className="text-xs text-muted-foreground">{fmt(l.starts_at)} → {fmt(l.ends_at)} · {l.reason || ""}</div>
+                      <div className="font-medium">
+                        {l.user_name} — {codeLabel(t, "staff_leave_", l.kind)}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {fmt(l.starts_at)} → {fmt(l.ends_at)} · {l.reason || ""}
+                      </div>
                     </div>
                     <div className="flex gap-2 items-center">
-                      <Badge variant={l.status === "approved" ? "default" : l.status === "rejected" ? "destructive" : "outline"}>{statusLabel(t, l.status)}</Badge>
+                      <Badge
+                        variant={
+                          l.status === "approved"
+                            ? "default"
+                            : l.status === "rejected"
+                              ? "destructive"
+                              : "outline"
+                        }
+                      >
+                        {statusLabel(t, l.status)}
+                      </Badge>
                       {l.status === "pending" && (
                         <>
-                          <Button size="sm" variant="outline" onClick={async () => { await fDecide({ data: { id: l.id, status: "approved" } }); qc.invalidateQueries({ queryKey: ["tt-leaves"] }); }}>{t("approve")}</Button>
-                          <Button size="sm" variant="ghost" onClick={async () => { await fDecide({ data: { id: l.id, status: "rejected" } }); qc.invalidateQueries({ queryKey: ["tt-leaves"] }); }}>{t("common_reject")}</Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={async () => {
+                              await fDecide({ data: { id: l.id, status: "approved" } });
+                              qc.invalidateQueries({ queryKey: ["tt-leaves"] });
+                            }}
+                          >
+                            {t("approve")}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={async () => {
+                              await fDecide({ data: { id: l.id, status: "rejected" } });
+                              qc.invalidateQueries({ queryKey: ["tt-leaves"] });
+                            }}
+                          >
+                            {t("common_reject")}
+                          </Button>
                         </>
                       )}
                     </div>

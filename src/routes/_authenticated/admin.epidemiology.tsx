@@ -24,11 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Table,
   TableBody,
@@ -147,9 +143,7 @@ function EpidemiologyPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{t("epi_title")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t("epi_subtitle")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("epi_subtitle")}</p>
         </div>
         <div className="flex items-center gap-2">
           <Select value={String(rangeDays)} onValueChange={(v) => setRangeDays(Number(v))}>
@@ -197,7 +191,8 @@ function EpidemiologyPage() {
                     <div key={a.id} className="border-b p-3 last:border-0">
                       <p className="text-sm font-medium">{a.disease?.name_fr}</p>
                       <p className="text-xs text-muted-foreground">
-                        {a.case_count} cas — {a.pct_change ? `+${a.pct_change}%` : "nouveau"}
+                        {fmt(t("epi_cases_n"), { n: a.case_count })} —{" "}
+                        {a.pct_change ? `+${a.pct_change}%` : t("epi_new")}
                       </p>
                     </div>
                   ))
@@ -218,7 +213,7 @@ function EpidemiologyPage() {
               </div>
               <div>
                 <p className="font-semibold">
-                  Anomalie détectée : {heroAlert.disease?.name_fr}
+                  {t("epi_anomaly_detected")} {heroAlert.disease?.name_fr}
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {fmt(t("epi_cases_period"), { n: heroAlert.case_count })} —{" "}
@@ -283,13 +278,9 @@ function EpidemiologyPage() {
                 wow >= 0 ? "text-destructive" : "text-emerald-600"
               }`}
             >
-              {wow >= 0 ? (
-                <TrendingUp className="h-3 w-3" />
-              ) : (
-                <TrendingDown className="h-3 w-3" />
-              )}
+              {wow >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
               {wow > 0 ? "+" : ""}
-              {wow}% vs période précédente
+              {wow}% {t("epi_vs_previous")}
             </div>
           )}
         </Card>
@@ -365,7 +356,7 @@ function EpidemiologyPage() {
         <Card className="p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold">{t("epi_relapses")}</h2>
-            <Badge variant="outline">180 j</Badge>
+            <Badge variant="outline">{fmt(t("ui_days_short"), { n: 180 })}</Badge>
           </div>
           <TreatmentFailureChart rows={(failures.data as any[]) ?? []} />
         </Card>
@@ -376,9 +367,7 @@ function EpidemiologyPage() {
         <div className="mb-3 flex items-center justify-between">
           <div>
             <h2 className="font-semibold">{t("epi_thresholds")}</h2>
-            <p className="text-xs text-muted-foreground">
-              {t("epi_thresholds_desc")}
-            </p>
+            <p className="text-xs text-muted-foreground">{t("epi_thresholds_desc")}</p>
           </div>
           <AlertRuleDialog
             diseases={(diseases.data as any[]) ?? []}

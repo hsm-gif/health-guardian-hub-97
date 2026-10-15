@@ -31,7 +31,7 @@ import {
   adminDecidePayment,
   getProofSignedUrl,
 } from "@/lib/subscriptions.functions";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, fmt } from "@/lib/i18n";
 import { paymentMethodLabel, statusLabel } from "@/lib/status-labels";
 import { formatDateTime } from "@/lib/format";
 
@@ -72,7 +72,9 @@ function AdminPlansPage() {
   const proofUrlFn = useServerFn(getProofSignedUrl);
 
   const plansQ = useQuery({ queryKey: ["admin-plans"], queryFn: () => listPlansFn() });
-  const [payStatus, setPayStatus] = useState<"pending" | "approved" | "rejected" | "all">("pending");
+  const [payStatus, setPayStatus] = useState<"pending" | "approved" | "rejected" | "all">(
+    "pending",
+  );
   const payQ = useQuery({
     queryKey: ["admin-payments", payStatus],
     queryFn: () => listPayFn({ data: { status: payStatus } }),
@@ -154,15 +156,30 @@ function AdminPlansPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-1 text-sm">
-                  <div>{t("pl_price_line")} {p.price_cents / 100} {p.currency}</div>
-                  <div>{t("pl_tokens_line")} {p.text_tokens_monthly ?? "∞"}</div>
-                  <div>{t("pl_images_line")} {p.image_count_monthly ?? "∞"}</div>
-                  <div>{t("pl_video_line")} {p.video_seconds_monthly ?? "∞"}</div>
-                  <div>{t("pl_shops_line")} {p.max_storefronts ?? "∞"}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {p.allowed_models.length} modèles
+                  <div>
+                    {t("pl_price_line")} {p.price_cents / 100} {p.currency}
                   </div>
-                  <Button size="sm" variant="outline" className="mt-2" onClick={() => setEditing(p as Plan)}>
+                  <div>
+                    {t("pl_tokens_line")} {p.text_tokens_monthly ?? "∞"}
+                  </div>
+                  <div>
+                    {t("pl_images_line")} {p.image_count_monthly ?? "∞"}
+                  </div>
+                  <div>
+                    {t("pl_video_line")} {p.video_seconds_monthly ?? "∞"}
+                  </div>
+                  <div>
+                    {t("pl_shops_line")} {p.max_storefronts ?? "∞"}
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    {fmt(t("plans_models_n"), { n: p.allowed_models.length })}
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="mt-2"
+                    onClick={() => setEditing(p as Plan)}
+                  >
                     {t("sl_edit")}
                   </Button>
                 </CardContent>
@@ -174,7 +191,9 @@ function AdminPlansPage() {
         <TabsContent value="payments" className="space-y-3">
           <div className="flex gap-2">
             <Select value={payStatus} onValueChange={(v) => setPayStatus(v as typeof payStatus)}>
-              <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-48">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="pending">{t("status_pending")}</SelectItem>
                 <SelectItem value="approved">{t("pl_approved")}</SelectItem>
@@ -192,27 +211,47 @@ function AdminPlansPage() {
                       {p.plan_code.toUpperCase()} — {p.amount_cents / 100} {p.currency}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {formatDateTime(p.created_at, lang)} · {paymentMethodLabel(t, p.payment_method)}
+                      {formatDateTime(p.created_at, lang)} ·{" "}
+                      {paymentMethodLabel(t, p.payment_method)}
                     </div>
                     {p.notes && <div className="text-xs mt-1">{p.notes}</div>}
                   </div>
                   <div className="flex gap-2">
                     {p.proof_url && (
-                      <Button size="sm" variant="outline" onClick={() => viewProof(p.proof_url!.replace(/^.*subscription-proofs:/, ""))}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          viewProof(p.proof_url!.replace(/^.*subscription-proofs:/, ""))
+                        }
+                      >
                         {t("pl_view_proof")}
                       </Button>
                     )}
                     {p.status === "pending" ? (
                       <>
-                        <Button size="sm" onClick={() => decide.mutate({ paymentId: p.id, decision: "approved", months: 1 })}>
+                        <Button
+                          size="sm"
+                          onClick={() =>
+                            decide.mutate({ paymentId: p.id, decision: "approved", months: 1 })
+                          }
+                        >
                           {t("pl_approve_month")}
                         </Button>
-                        <Button size="sm" variant="destructive" onClick={() => decide.mutate({ paymentId: p.id, decision: "rejected", months: 1 })}>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() =>
+                            decide.mutate({ paymentId: p.id, decision: "rejected", months: 1 })
+                          }
+                        >
                           {t("common_reject")}
                         </Button>
                       </>
                     ) : (
-                      <Badge variant={p.status === "approved" ? "default" : "destructive"}>{statusLabel(t, p.status)}</Badge>
+                      <Badge variant={p.status === "approved" ? "default" : "destructive"}>
+                        {statusLabel(t, p.status)}
+                      </Badge>
                     )}
                   </div>
                 </CardContent>
@@ -225,12 +264,24 @@ function AdminPlansPage() {
         </TabsContent>
       </Tabs>
 
-      <PlanEditDialog plan={editing} onClose={() => setEditing(null)} onSave={(p) => upsert.mutate(p)} />
+      <PlanEditDialog
+        plan={editing}
+        onClose={() => setEditing(null)}
+        onSave={(p) => upsert.mutate(p)}
+      />
     </div>
   );
 }
 
-function PlanEditDialog({ plan, onClose, onSave }: { plan: Plan | null; onClose: () => void; onSave: (p: Plan) => void }) {
+function PlanEditDialog({
+  plan,
+  onClose,
+  onSave,
+}: {
+  plan: Plan | null;
+  onClose: () => void;
+  onSave: (p: Plan) => void;
+}) {
   const { t } = useI18n();
   const [form, setForm] = useState<Plan | null>(plan);
   useEffect(() => setForm(plan), [plan]);
@@ -242,36 +293,94 @@ function PlanEditDialog({ plan, onClose, onSave }: { plan: Plan | null; onClose:
     <Dialog open={!!plan} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Plan {form.code || "nouveau"}</DialogTitle>
+          <DialogTitle>
+            {t("plans_plan")} {form.code || t("ui_new")}
+          </DialogTitle>
         </DialogHeader>
         <div className="grid grid-cols-2 gap-3">
-          <div><Label>{t("rs_code")}</Label><Input value={form.code} onChange={(e) => upd({ code: e.target.value })} /></div>
-          <div><Label>{t("common_name")}</Label><Input value={form.name} onChange={(e) => upd({ name: e.target.value })} /></div>
-          <div><Label>{t("pl_name_ar")}</Label><Input value={form.name_ar ?? ""} onChange={(e) => upd({ name_ar: e.target.value })} /></div>
-          <div><Label>{t("pl_price_cents")}</Label><Input type="number" value={form.price_cents} onChange={(e) => upd({ price_cents: Number(e.target.value) })} /></div>
-          <div><Label>{t("pl_tokens_month")}</Label>
-            <Input type="number" value={form.text_tokens_monthly ?? ""} onChange={(e) => upd({ text_tokens_monthly: e.target.value === "" ? null : Number(e.target.value) })} />
+          <div>
+            <Label>{t("rs_code")}</Label>
+            <Input value={form.code} onChange={(e) => upd({ code: e.target.value })} />
           </div>
-          <div><Label>{t("pl_images_month")}</Label>
-            <Input type="number" value={form.image_count_monthly ?? ""} onChange={(e) => upd({ image_count_monthly: e.target.value === "" ? null : Number(e.target.value) })} />
+          <div>
+            <Label>{t("common_name")}</Label>
+            <Input value={form.name} onChange={(e) => upd({ name: e.target.value })} />
           </div>
-          <div><Label>{t("pl_video_month")}</Label>
-            <Input type="number" value={form.video_seconds_monthly ?? ""} onChange={(e) => upd({ video_seconds_monthly: e.target.value === "" ? null : Number(e.target.value) })} />
+          <div>
+            <Label>{t("pl_name_ar")}</Label>
+            <Input value={form.name_ar ?? ""} onChange={(e) => upd({ name_ar: e.target.value })} />
           </div>
-          <div><Label>{t("pl_shops_max")}</Label>
-            <Input type="number" value={form.max_storefronts ?? ""} onChange={(e) => upd({ max_storefronts: e.target.value === "" ? null : Number(e.target.value) })} />
+          <div>
+            <Label>{t("pl_price_cents")}</Label>
+            <Input
+              type="number"
+              value={form.price_cents}
+              onChange={(e) => upd({ price_cents: Number(e.target.value) })}
+            />
           </div>
-          <div className="col-span-2"><Label>{t("pl_models")}</Label>
+          <div>
+            <Label>{t("pl_tokens_month")}</Label>
+            <Input
+              type="number"
+              value={form.text_tokens_monthly ?? ""}
+              onChange={(e) =>
+                upd({ text_tokens_monthly: e.target.value === "" ? null : Number(e.target.value) })
+              }
+            />
+          </div>
+          <div>
+            <Label>{t("pl_images_month")}</Label>
+            <Input
+              type="number"
+              value={form.image_count_monthly ?? ""}
+              onChange={(e) =>
+                upd({ image_count_monthly: e.target.value === "" ? null : Number(e.target.value) })
+              }
+            />
+          </div>
+          <div>
+            <Label>{t("pl_video_month")}</Label>
+            <Input
+              type="number"
+              value={form.video_seconds_monthly ?? ""}
+              onChange={(e) =>
+                upd({
+                  video_seconds_monthly: e.target.value === "" ? null : Number(e.target.value),
+                })
+              }
+            />
+          </div>
+          <div>
+            <Label>{t("pl_shops_max")}</Label>
+            <Input
+              type="number"
+              value={form.max_storefronts ?? ""}
+              onChange={(e) =>
+                upd({ max_storefronts: e.target.value === "" ? null : Number(e.target.value) })
+              }
+            />
+          </div>
+          <div className="col-span-2">
+            <Label>{t("pl_models")}</Label>
             <textarea
               className="w-full rounded border p-2 text-sm font-mono"
               rows={4}
               value={form.allowed_models.join("\n")}
-              onChange={(e) => upd({ allowed_models: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean) })}
+              onChange={(e) =>
+                upd({
+                  allowed_models: e.target.value
+                    .split("\n")
+                    .map((s) => s.trim())
+                    .filter(Boolean),
+                })
+              }
             />
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>{t("cancel")}</Button>
+          <Button variant="outline" onClick={onClose}>
+            {t("cancel")}
+          </Button>
           <Button onClick={() => onSave(form)}>{t("save")}</Button>
         </DialogFooter>
       </DialogContent>

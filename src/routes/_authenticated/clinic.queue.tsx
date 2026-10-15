@@ -9,13 +9,29 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import {
-  Loader2, Plus, ExternalLink, Phone, CheckCircle2, SkipForward, Megaphone, Trash2,
+  Loader2,
+  Plus,
+  ExternalLink,
+  Phone,
+  CheckCircle2,
+  SkipForward,
+  Megaphone,
+  Trash2,
 } from "lucide-react";
 import { AdsCarousel } from "@/components/ads/AdsCarousel";
 import { useI18n, fmt } from "@/lib/i18n";
@@ -57,9 +73,7 @@ function QueueManagementPage() {
         .from("clinic_members")
         .select("clinic_id, clinics(id, slug, name)")
         .eq("user_id", user.id);
-      const list = (members ?? [])
-        .map((m: any) => m.clinics)
-        .filter(Boolean) as Clinic[];
+      const list = (members ?? []).map((m: any) => m.clinics).filter(Boolean) as Clinic[];
       setClinics(list);
       if (list[0]) setClinicId(list[0].id);
       setLoading(false);
@@ -84,7 +98,12 @@ function QueueManagementPage() {
       .channel(`queue-mgmt-${clinicId}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "waiting_room_queue", filter: `clinic_id=eq.${clinicId}` },
+        {
+          event: "*",
+          schema: "public",
+          table: "waiting_room_queue",
+          filter: `clinic_id=eq.${clinicId}`,
+        },
         () => reload(),
       )
       .subscribe();
@@ -143,7 +162,7 @@ function QueueManagementPage() {
     return (
       <div className="container mx-auto py-12 text-center">
         <p className="text-muted-foreground">
-          Vous n'êtes membre d'aucune clinique.{" "}
+          {t("queue_no_clinic")}{" "}
           <Link to="/clinic/manage" className="text-primary underline">
             {t("common_create_clinic")}
           </Link>
@@ -177,11 +196,7 @@ function QueueManagementPage() {
           </Select>
           {clinic && (
             <Button asChild variant="outline">
-              <a
-                href={`/display/${clinic.slug}`}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a href={`/display/${clinic.slug}`} target="_blank" rel="noreferrer">
                 <ExternalLink className="h-4 w-4" /> {t("q_display_screen")}
               </a>
             </Button>
@@ -276,7 +291,7 @@ function QueueManagementPage() {
         <Card>
           <CardContent className="p-4">
             <div className="mb-2 text-sm text-muted-foreground">
-              Terminés / passés ({finished.length})
+              {fmt(t("queue_finished_n"), { n: finished.length })}
             </div>
             <div className="flex flex-wrap gap-2">
               {finished.map((q) => (
@@ -294,9 +309,13 @@ function QueueManagementPage() {
           <CardContent className="space-y-2 p-4">
             <div className="text-sm font-semibold">{t("q_ads_preview")}</div>
             <p className="text-xs text-muted-foreground">
-              Diffusé sur l'écran patient ({clinic.name}).
+              {fmt(t("queue_on_display"), { clinic: clinic.name })}
             </p>
-            <AdsCarousel slug={clinic.slug} clinicId={clinic.id} className="aspect-video w-full max-w-xl" />
+            <AdsCarousel
+              slug={clinic.slug}
+              clinicId={clinic.id}
+              className="aspect-video w-full max-w-xl"
+            />
           </CardContent>
         </Card>
       )}

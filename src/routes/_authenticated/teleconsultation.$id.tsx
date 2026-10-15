@@ -19,12 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import {
   Camera,
@@ -76,7 +71,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { PayOnlineButtons } from "@/components/payments/PayOnlineButtons";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, fmt } from "@/lib/i18n";
 import { formatDateTime } from "@/lib/format";
 export const Route = createFileRoute("/_authenticated/teleconsultation/$id")({
   component: TeleconsultationRoom,
@@ -190,9 +185,7 @@ function TeleconsultationRoom() {
           <Button variant="outline" onClick={handleRequestJoin} disabled={joining}>
             {t("tc_ask_to_join")}
           </Button>
-          <Button onClick={() => navigate({ to: "/teleconsultations" })}>
-            {t("back")}
-          </Button>
+          <Button onClick={() => navigate({ to: "/teleconsultations" })}>{t("back")}</Button>
         </div>
       </div>
     );
@@ -203,9 +196,7 @@ function TeleconsultationRoom() {
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
         <h2 className="text-xl font-semibold">{t("tc_waiting_room")}</h2>
-        <p className="text-muted-foreground">
-          {t("tc_doctor_will_admit")}
-        </p>
+        <p className="text-muted-foreground">{t("tc_doctor_will_admit")}</p>
       </div>
     );
   }
@@ -230,33 +221,19 @@ function TeleconsultationRoom() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-sm">
-            <p>
-              {t("tc_consent_intro")}
-            </p>
+            <p>{t("tc_consent_intro")}</p>
             <ul className="list-disc ps-5 space-y-1 text-muted-foreground">
               <li>{t("tc_consent_remote")}</li>
-              <li>
-                {t("tc_consent_recording")}
-              </li>
-              <li>
-                {t("tc_consent_data")}
-              </li>
-              <li>
-                {t("tc_consent_stop")}
-              </li>
+              <li>{t("tc_consent_recording")}</li>
+              <li>{t("tc_consent_data")}</li>
+              <li>{t("tc_consent_stop")}</li>
             </ul>
             <label className="flex items-start gap-2 cursor-pointer pt-2">
-              <Checkbox
-                checked={consentChecked}
-                onCheckedChange={(v) => setConsentChecked(!!v)}
-              />
+              <Checkbox checked={consentChecked} onCheckedChange={(v) => setConsentChecked(!!v)} />
               <span>{t("tc_consent_accept")}</span>
             </label>
             <div className="flex justify-end gap-2 pt-2">
-              <Button
-                variant="outline"
-                onClick={() => navigate({ to: "/teleconsultations" })}
-              >
+              <Button variant="outline" onClick={() => navigate({ to: "/teleconsultations" })}>
                 {t("reject")}
               </Button>
               <Button disabled={!consentChecked} onClick={handleAcceptConsent}>
@@ -278,7 +255,7 @@ function TeleconsultationRoom() {
           Number(detail.teleconsultation.price) > 0 && (
             <div className="w-full max-w-2xl rounded-lg border border-warning/40 bg-warning/10 p-4">
               <p className="mb-3 text-sm font-medium">
-                Paiement demandé : {detail.teleconsultation.price}{" "}
+                {t("tc_payment_due")} {detail.teleconsultation.price}{" "}
                 {detail.teleconsultation.currency ?? "DZD"}
               </p>
               <PayOnlineButtons
@@ -309,9 +286,7 @@ function TeleconsultationRoom() {
       <div className="flex items-center justify-between flex-wrap gap-2">
         <h1 className="text-xl font-semibold flex items-center gap-2">
           {t("tc_single")}
-          <Badge variant="outline">
-            {role === "doctor" ? t("doctor") : t("dash_patient")}
-          </Badge>
+          <Badge variant="outline">{role === "doctor" ? t("doctor") : t("dash_patient")}</Badge>
           {detail?.teleconsultation?.patient_name && (
             <span className="text-sm font-normal text-muted-foreground">
               · {detail.teleconsultation.patient_name}
@@ -478,12 +453,11 @@ function DoctorTools({
       {qualityBadge}
       <SubtitlesOverlay />
 
-
       {pending.length > 0 && (
         <Card className="m-2">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">
-              Salle d'attente ({pending.length})
+              {fmt(t("tc_waiting_room_n"), { n: pending.length })}
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
@@ -501,7 +475,7 @@ function DoctorTools({
                 }}
               >
                 <UserCheck className="h-3 w-3 me-1" />
-                Admettre {p.user_id.slice(0, 6)}
+                {t("tc_admit")} {p.user_id.slice(0, 6)}
               </Button>
             ))}
           </CardContent>
@@ -513,32 +487,16 @@ function DoctorTools({
           <Camera className="h-3 w-3 me-1" />
           {capturing ? "..." : t("tc_capture")}
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => setGalleryOpen(true)}
-        >
+        <Button size="sm" variant="outline" onClick={() => setGalleryOpen(true)}>
           <Images className="h-3 w-3 me-1" /> {t("tc_gallery")}
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => setNotesOpen(true)}
-        >
+        <Button size="sm" variant="outline" onClick={() => setNotesOpen(true)}>
           <StickyNote className="h-3 w-3 me-1" /> {t("notes")}
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => setInviteOpen(true)}
-        >
+        <Button size="sm" variant="outline" onClick={() => setInviteOpen(true)}>
           <UserPlus className="h-3 w-3 me-1" /> {t("common_invite")}
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => setPaymentOpen(true)}
-        >
+        <Button size="sm" variant="outline" onClick={() => setPaymentOpen(true)}>
           <Wallet className="h-3 w-3 me-1" /> {t("common_payment")}
         </Button>
         <RescheduleRequestsButton teleconsultationId={id} />
@@ -551,18 +509,9 @@ function DoctorTools({
         )}
       </div>
 
-      <GuestInvitePanel
-        teleconsultationId={id}
-        open={inviteOpen}
-        onOpenChange={setInviteOpen}
-      />
+      <GuestInvitePanel teleconsultationId={id} open={inviteOpen} onOpenChange={setInviteOpen} />
 
-      <PaymentPanel
-        teleconsultationId={id}
-        open={paymentOpen}
-        onOpenChange={setPaymentOpen}
-      />
-
+      <PaymentPanel teleconsultationId={id} open={paymentOpen} onOpenChange={setPaymentOpen} />
 
       {/* Notes panel */}
       <Dialog open={notesOpen} onOpenChange={setNotesOpen}>
@@ -579,9 +528,7 @@ function DoctorTools({
             placeholder={t("tc_notes_placeholder")}
             className="font-mono text-sm"
           />
-          <p className="text-xs text-muted-foreground">
-            {t("tc_notes_autosave")}
-          </p>
+          <p className="text-xs text-muted-foreground">{t("tc_notes_autosave")}</p>
         </DialogContent>
       </Dialog>
 
@@ -590,13 +537,11 @@ function DoctorTools({
         <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              Photos de la session ({snapshots?.items.length ?? 0})
+              {fmt(t("tc_session_photos_n"), { n: snapshots?.items.length ?? 0 })}
             </DialogTitle>
           </DialogHeader>
           {snapshots?.items.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-8 text-center">
-              {t("tc_no_photos")}
-            </p>
+            <p className="text-sm text-muted-foreground py-8 text-center">{t("tc_no_photos")}</p>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {snapshots?.items.map((s: any) => (
@@ -647,9 +592,9 @@ function GuestInvitePanel({
   const revokeFn = useServerFn(revokeGuestInvite);
 
   const [guestName, setGuestName] = useState("");
-  const [guestRole, setGuestRole] = useState<
-    "family" | "translator" | "second_opinion" | "other"
-  >("family");
+  const [guestRole, setGuestRole] = useState<"family" | "translator" | "second_opinion" | "other">(
+    "family",
+  );
   const [ttlHours, setTtlHours] = useState(2);
   const [creating, setCreating] = useState(false);
 
@@ -703,8 +648,13 @@ function GuestInvitePanel({
     refetch();
   };
 
-  const statusOf = (i: { revoked_at: string | null; used_at: string | null; expires_at: string }) => {
-    if (i.revoked_at) return { label: t("tc_invite_status_revoked"), variant: "destructive" as const };
+  const statusOf = (i: {
+    revoked_at: string | null;
+    used_at: string | null;
+    expires_at: string;
+  }) => {
+    if (i.revoked_at)
+      return { label: t("tc_invite_status_revoked"), variant: "destructive" as const };
     if (new Date(i.expires_at).getTime() < Date.now())
       return { label: t("tc_invite_status_expired"), variant: "secondary" as const };
     if (i.used_at) return { label: t("tc_invite_status_used"), variant: "default" as const };
@@ -748,7 +698,9 @@ function GuestInvitePanel({
                 <SelectContent>
                   <SelectItem value="family">{t("tc_guest_family")}</SelectItem>
                   <SelectItem value="translator">{t("tc_guest_translator")}</SelectItem>
-                  <SelectItem value="second_opinion">{t("tc_guest_second_opinion_peer")}</SelectItem>
+                  <SelectItem value="second_opinion">
+                    {t("tc_guest_second_opinion_peer")}
+                  </SelectItem>
                   <SelectItem value="other">{t("other")}</SelectItem>
                 </SelectContent>
               </Select>
@@ -775,28 +727,21 @@ function GuestInvitePanel({
             {creating && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
             {t("tc_invite_generate")}
           </Button>
-          <p className="text-xs text-muted-foreground">
-            {t("tc_invite_no_account")}
-          </p>
+          <p className="text-xs text-muted-foreground">{t("tc_invite_no_account")}</p>
         </div>
 
         <div className="space-y-2 max-h-72 overflow-y-auto">
           {invites.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-4">
-              {t("tc_invite_none")}
-            </p>
+            <p className="text-sm text-muted-foreground text-center py-4">{t("tc_invite_none")}</p>
           ) : (
             invites.map((i) => {
               const s = statusOf(i);
               return (
-                <div
-                  key={i.id}
-                  className="flex items-center gap-2 rounded-md border p-2 text-sm"
-                >
+                <div key={i.id} className="flex items-center gap-2 rounded-md border p-2 text-sm">
                   <div className="flex-1 min-w-0">
                     <div className="font-medium truncate">{i.guest_name}</div>
                     <div className="text-xs text-muted-foreground">
-                      {roleLabel[i.guest_role] ?? i.guest_role} · expire le{" "}
+                      {roleLabel[i.guest_role] ?? i.guest_role} · {t("tc_expires_on")}{" "}
                       {formatDateTime(i.expires_at, lang)}
                     </div>
                   </div>
@@ -862,7 +807,9 @@ function PaymentPanel({
 
   const [price, setPrice] = useState<string>("");
   const [currency, setCurrency] = useState<string>("DZD");
-  const [provider, setProvider] = useState<"chargily" | "satim_cib" | "edahabia" | "stripe">("chargily");
+  const [provider, setProvider] = useState<"chargily" | "satim_cib" | "edahabia" | "stripe">(
+    "chargily",
+  );
   const [saving, setSaving] = useState(false);
   const [requesting, setRequesting] = useState(false);
 
@@ -921,7 +868,12 @@ function PaymentPanel({
   };
 
   const statusBadge = (s: string | null) => {
-    if (s === "paid") return <Badge className="bg-success text-success-foreground hover:bg-success">{t("tc_pay_paid")}</Badge>;
+    if (s === "paid")
+      return (
+        <Badge className="bg-success text-success-foreground hover:bg-success">
+          {t("tc_pay_paid")}
+        </Badge>
+      );
     if (s === "pending") return <Badge variant="secondary">{t("status_pending")}</Badge>;
     if (s === "failed") return <Badge variant="destructive">{t("tc_pay_failed")}</Badge>;
     return <Badge variant="outline">{t("tc_pay_undefined")}</Badge>;
@@ -997,11 +949,7 @@ function PaymentPanel({
               </Select>
             </div>
             <div className="flex items-end">
-              <Button
-                onClick={requestPay}
-                disabled={requesting || !tc?.price}
-                className="w-full"
-              >
+              <Button onClick={requestPay} disabled={requesting || !tc?.price} className="w-full">
                 {requesting && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
                 {t("tc_pay_request")}
               </Button>
@@ -1076,7 +1024,11 @@ function SubtitlesOverlay() {
       if (parsed?.text && parsed?.name) {
         setCaptions((c) => [
           ...c.slice(-4),
-          { name: String(parsed.name).slice(0, 60), text: String(parsed.text).slice(0, 240), ts: Date.now() },
+          {
+            name: String(parsed.name).slice(0, 60),
+            text: String(parsed.text).slice(0, 240),
+            ts: Date.now(),
+          },
         ]);
       }
     } catch {
@@ -1087,8 +1039,7 @@ function SubtitlesOverlay() {
   // Web Speech API recognition
   useEffect(() => {
     if (!enabled) return;
-    const SR =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
       toast.error(t("tc_subtitles_unsupported"));
       setEnabled(false);
@@ -1105,7 +1056,9 @@ function SubtitlesOverlay() {
       const text = String(last[0]?.transcript ?? "").trim();
       if (!text) return;
       const myName =
-        localParticipant?.name || localParticipant?.identity?.slice(0, 8) || t("common_participant");
+        localParticipant?.name ||
+        localParticipant?.identity?.slice(0, 8) ||
+        t("common_participant");
       const payload = JSON.stringify({ name: myName, text });
       try {
         send?.(new TextEncoder().encode(payload), { reliable: true } as never);
@@ -1157,7 +1110,7 @@ function SubtitlesOverlay() {
         onClick={() => setEnabled((v) => !v)}
       >
         <Captions className="h-3 w-3 me-1" />
-        Sous-titres {enabled ? "ON" : "OFF"}
+        {t("tc_captions")} {enabled ? t("ui_on") : t("ui_off")}
       </Button>
       {captions.length > 0 && (
         <div className="absolute bottom-24 left-1/2 -translate-x-1/2 z-10 w-[min(90%,720px)] space-y-1 pointer-events-none">
@@ -1224,9 +1177,7 @@ function RescheduleRequestsButton({ teleconsultationId }: { teleconsultationId: 
             </DialogTitle>
           </DialogHeader>
           {items.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-6 text-center">
-              {t("tc_resched_none")}
-            </p>
+            <p className="text-sm text-muted-foreground py-6 text-center">{t("tc_resched_none")}</p>
           ) : (
             <div className="space-y-2">
               {items.map((r: any) => (
@@ -1235,14 +1186,8 @@ function RescheduleRequestsButton({ teleconsultationId }: { teleconsultationId: 
                   className="rounded-md border p-3 flex items-start justify-between gap-3"
                 >
                   <div className="text-sm">
-                    <div className="font-medium">
-                      {formatDateTime(r.proposed_at, lang)}
-                    </div>
-                    {r.note && (
-                      <div className="text-xs text-muted-foreground mt-1">
-                        {r.note}
-                      </div>
-                    )}
+                    <div className="font-medium">{formatDateTime(r.proposed_at, lang)}</div>
+                    {r.note && <div className="text-xs text-muted-foreground mt-1">{r.note}</div>}
                     <Badge variant="outline" className="mt-2 text-[10px]">
                       {r.status}
                     </Badge>
@@ -1252,11 +1197,7 @@ function RescheduleRequestsButton({ teleconsultationId }: { teleconsultationId: 
                       <Button size="sm" onClick={() => handle(r.id, true)}>
                         <CheckCircle2 className="h-3 w-3 me-1" /> {t("common_accept")}
                       </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handle(r.id, false)}
-                      >
+                      <Button size="sm" variant="outline" onClick={() => handle(r.id, false)}>
                         <X className="h-3 w-3 me-1" /> {t("reject")}
                       </Button>
                     </div>
