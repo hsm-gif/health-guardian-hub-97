@@ -15,6 +15,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "test:unit": "node tests/unit/run.mjs",
+    "test:rls": "node tests/rls/run.mjs",
     "import:communes": "node scripts/import-communes.mjs",
     "format": "prettier --write ."
   },
