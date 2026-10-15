@@ -24,6 +24,7 @@ import {
   Lock,
   MonitorDown,
   BookOpen,
+  Mail,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
@@ -39,6 +40,12 @@ const TILES = [
     label: "sp_doctors",
     desc: "adm_tile_doctors_desc",
     icon: ShieldCheck,
+  },
+  {
+    to: "/admin/invitations",
+    label: "adm_tile_invitations",
+    desc: "adm_tile_invitations_desc",
+    icon: Mail,
   },
   { to: "/admin/diseases", label: "admin_diseases", desc: "adm_tile_diseases_desc", icon: Pill },
   {

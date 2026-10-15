@@ -41,6 +41,7 @@
 | 20 | `20261015150100_prescription_access.sql` | Ordonnance seule pour la réceptionniste et l'infirmière (vue `staff_prescriptions`) ; pharmacien vérifié : ouverture par code, délivrance, historique (`prescription_dispensations`, `my_dispensations`), tout est tracé | Scanner une ordonnance signée depuis `/pharmacy` avec un compte pharmacien vérifié |
 | 21 | `20261015150200_prescription_print_header.sql` | L'ordonnance imprimée par l'accueil porte l'en-tête du médecin (`prescription_print_header`) | Imprimer depuis `/ordonnances` |
 | 22 | `20261015150300_messaging_start_conversation.sql` | Correctif : démarrer une conversation échouait pour tous (`start_direct_conversation`, `start_clinic_conversation`) ; le refus des messages est respecté | Écrire à un médecin depuis une ordonnance ou depuis la messagerie |
+| 23 | `20261015160000_invitations.sql` | Invitations par e-mail : historique (`invitations`), recherche de compte réservée au serveur (`user_id_by_email`). Prévoir `PUBLIC_SITE_URL` et l'URL `/reset-password` dans les redirections autorisées de Supabase Auth | Inviter un pharmacien depuis `/admin/invitations`, puis une infirmière depuis la gestion de la clinique |
 
 `pg_cron` doit être disponible sur le projet Supabase : c'est le cas par défaut sur Supabase hébergé.
 

@@ -1,1 +1,6 @@
 project_id = "ohwvfbionaxjwwccgslk"
+[auth]
+# Local only: invitation and password links come back to the dev server
+# (e-mails readable in Mailpit, http://127.0.0.1:54324).
+site_url = "http://localhost:8080"
+additional_redirect_urls = ["http://localhost:8080/**"]

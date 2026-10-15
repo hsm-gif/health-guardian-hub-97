@@ -130,6 +130,7 @@ import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminModerationRouteImport } from './routes/_authenticated/admin.moderation'
 import { Route as AuthenticatedAdminLabelTemplatesRouteImport } from './routes/_authenticated/admin.label-templates'
 import { Route as AuthenticatedAdminKpiRouteImport } from './routes/_authenticated/admin.kpi'
+import { Route as AuthenticatedAdminInvitationsRouteImport } from './routes/_authenticated/admin.invitations'
 import { Route as AuthenticatedAdminFhirPartnersRouteImport } from './routes/_authenticated/admin.fhir-partners'
 import { Route as AuthenticatedAdminEpidemiologyRouteImport } from './routes/_authenticated/admin.epidemiology'
 import { Route as AuthenticatedAdminDoctorsRouteImport } from './routes/_authenticated/admin.doctors'
@@ -836,6 +837,12 @@ const AuthenticatedAdminKpiRoute = AuthenticatedAdminKpiRouteImport.update({
   path: '/admin/kpi',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAdminInvitationsRoute =
+  AuthenticatedAdminInvitationsRouteImport.update({
+    id: '/admin/invitations',
+    path: '/admin/invitations',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminFhirPartnersRoute =
   AuthenticatedAdminFhirPartnersRouteImport.update({
     id: '/admin/fhir-partners',
@@ -1197,6 +1204,7 @@ export interface FileRoutesByFullPath {
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/admin/epidemiology': typeof AuthenticatedAdminEpidemiologyRoute
   '/admin/fhir-partners': typeof AuthenticatedAdminFhirPartnersRoute
+  '/admin/invitations': typeof AuthenticatedAdminInvitationsRoute
   '/admin/kpi': typeof AuthenticatedAdminKpiRoute
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/admin/moderation': typeof AuthenticatedAdminModerationRoute
@@ -1368,6 +1376,7 @@ export interface FileRoutesByTo {
   '/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/admin/epidemiology': typeof AuthenticatedAdminEpidemiologyRoute
   '/admin/fhir-partners': typeof AuthenticatedAdminFhirPartnersRoute
+  '/admin/invitations': typeof AuthenticatedAdminInvitationsRoute
   '/admin/kpi': typeof AuthenticatedAdminKpiRoute
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/admin/moderation': typeof AuthenticatedAdminModerationRoute
@@ -1541,6 +1550,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/doctors': typeof AuthenticatedAdminDoctorsRoute
   '/_authenticated/admin/epidemiology': typeof AuthenticatedAdminEpidemiologyRoute
   '/_authenticated/admin/fhir-partners': typeof AuthenticatedAdminFhirPartnersRoute
+  '/_authenticated/admin/invitations': typeof AuthenticatedAdminInvitationsRoute
   '/_authenticated/admin/kpi': typeof AuthenticatedAdminKpiRoute
   '/_authenticated/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
   '/_authenticated/admin/moderation': typeof AuthenticatedAdminModerationRoute
@@ -1715,6 +1725,7 @@ export interface FileRouteTypes {
     | '/admin/doctors'
     | '/admin/epidemiology'
     | '/admin/fhir-partners'
+    | '/admin/invitations'
     | '/admin/kpi'
     | '/admin/label-templates'
     | '/admin/moderation'
@@ -1886,6 +1897,7 @@ export interface FileRouteTypes {
     | '/admin/doctors'
     | '/admin/epidemiology'
     | '/admin/fhir-partners'
+    | '/admin/invitations'
     | '/admin/kpi'
     | '/admin/label-templates'
     | '/admin/moderation'
@@ -2058,6 +2070,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/doctors'
     | '/_authenticated/admin/epidemiology'
     | '/_authenticated/admin/fhir-partners'
+    | '/_authenticated/admin/invitations'
     | '/_authenticated/admin/kpi'
     | '/_authenticated/admin/label-templates'
     | '/_authenticated/admin/moderation'
@@ -3071,6 +3084,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminKpiRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/invitations': {
+      id: '/_authenticated/admin/invitations'
+      path: '/admin/invitations'
+      fullPath: '/admin/invitations'
+      preLoaderRoute: typeof AuthenticatedAdminInvitationsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/fhir-partners': {
       id: '/_authenticated/admin/fhir-partners'
       path: '/admin/fhir-partners'
@@ -3553,6 +3573,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminDoctorsRoute: typeof AuthenticatedAdminDoctorsRoute
   AuthenticatedAdminEpidemiologyRoute: typeof AuthenticatedAdminEpidemiologyRoute
   AuthenticatedAdminFhirPartnersRoute: typeof AuthenticatedAdminFhirPartnersRoute
+  AuthenticatedAdminInvitationsRoute: typeof AuthenticatedAdminInvitationsRoute
   AuthenticatedAdminKpiRoute: typeof AuthenticatedAdminKpiRoute
   AuthenticatedAdminLabelTemplatesRoute: typeof AuthenticatedAdminLabelTemplatesRoute
   AuthenticatedAdminModerationRoute: typeof AuthenticatedAdminModerationRoute
@@ -3653,6 +3674,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminDoctorsRoute: AuthenticatedAdminDoctorsRoute,
   AuthenticatedAdminEpidemiologyRoute: AuthenticatedAdminEpidemiologyRoute,
   AuthenticatedAdminFhirPartnersRoute: AuthenticatedAdminFhirPartnersRoute,
+  AuthenticatedAdminInvitationsRoute: AuthenticatedAdminInvitationsRoute,
   AuthenticatedAdminKpiRoute: AuthenticatedAdminKpiRoute,
   AuthenticatedAdminLabelTemplatesRoute: AuthenticatedAdminLabelTemplatesRoute,
   AuthenticatedAdminModerationRoute: AuthenticatedAdminModerationRoute,

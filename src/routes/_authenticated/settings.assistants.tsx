@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { InviteDialog } from "@/components/common/InviteDialog";
 
 // Doctor: delegate the agenda, availability and queue to a secretary
 // (É5 / 3.6). The secretary never sees the medical record.
@@ -29,6 +30,8 @@ function AssistantsPage() {
   const qc = useQueryClient();
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
+  // No account yet for this address: offer an invitation by e-mail.
+  const [inviteEmail, setInviteEmail] = useState<string | null>(null);
 
   const { data: links, isLoading } = useQuery({
     queryKey: ["my-assistants"],
@@ -51,6 +54,7 @@ function AssistantsPage() {
     setBusy(true);
     const { error } = await supabase.rpc("add_assistant_by_email", { _email: email.trim() });
     setBusy(false);
+    if (error?.message.includes("user_not_found")) return setInviteEmail(email.trim());
     if (error) return toast.error(errorText(error.message));
     toast.success(t("sec_added"));
     setEmail("");
@@ -99,6 +103,17 @@ function AssistantsPage() {
             </Button>
           </form>
           <p className="mt-2 text-xs text-muted-foreground">{t("sec_add_hint")}</p>
+          <InviteDialog
+            key={inviteEmail ?? ""}
+            open={inviteEmail !== null}
+            onOpenChange={(o) => !o && setInviteEmail(null)}
+            roles={["assistant"]}
+            defaultEmail={inviteEmail ?? ""}
+            onInvited={() => {
+              setEmail("");
+              qc.invalidateQueries({ queryKey: ["my-assistants"] });
+            }}
+          />
         </CardContent>
       </Card>
 

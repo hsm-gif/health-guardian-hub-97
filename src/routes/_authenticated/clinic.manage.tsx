@@ -55,6 +55,7 @@ import {
   Tag,
   ArrowUp,
   Sparkles,
+  Mail,
 } from "lucide-react";
 import { AdminBillingCodes } from "./admin.billing-codes";
 import { AdminPricingPage } from "./admin.pricing";
@@ -68,6 +69,7 @@ import { useI18n, fmt } from "@/lib/i18n";
 import { CommuneSelect } from "@/components/common/CommuneSelect";
 import { formatDateTime } from "@/lib/format";
 import { codeLabel } from "@/lib/status-labels";
+import { InviteDialog } from "@/components/common/InviteDialog";
 
 export const Route = createFileRoute("/_authenticated/clinic/manage")({
   component: ClinicManagePage,
@@ -164,6 +166,7 @@ function ClinicManagePage() {
   const [memberOpen, setMemberOpen] = useState(false);
   const [memberEmail, setMemberEmail] = useState("");
   const [memberRole, setMemberRole] = useState<Member["role"]>("manager");
+  const [inviteOpen, setInviteOpen] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -1009,50 +1012,62 @@ function ClinicManagePage() {
                 <h3 className="font-semibold">
                   {t("cm_team")} ({members.length})
                 </h3>
-                <Dialog open={memberOpen} onOpenChange={setMemberOpen}>
-                  <DialogTrigger asChild>
-                    <Button size="sm">
-                      <Plus className="h-4 w-4" /> {t("cm_member")}
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>{t("cm_add_member")}</DialogTitle>
-                    </DialogHeader>
-                    <div className="space-y-3">
-                      <div>
-                        <Label>{t("cm_member_email")}</Label>
-                        <Input
-                          value={memberEmail}
-                          onChange={(e) => setMemberEmail(e.target.value)}
-                          placeholder="membre@exemple.com"
-                        />
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {t("cm_member_must_exist")}
-                        </p>
-                      </div>
-                      <div>
-                        <Label>{t("tc_guest_role")}</Label>
-                        <Select
-                          value={memberRole}
-                          onValueChange={(v) => setMemberRole(v as Member["role"])}
-                        >
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="admin">{t("cm_role_admin")}</SelectItem>
-                            <SelectItem value="manager">{t("cm_role_manager")}</SelectItem>
-                            <SelectItem value="staff">{t("cm_role_staff")}</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <Button onClick={addMember} className="w-full">
-                        {t("common_add")}
+                <div className="flex gap-2">
+                  <Button size="sm" variant="outline" onClick={() => setInviteOpen(true)}>
+                    <Mail className="h-4 w-4" /> {t("inv_invite")}
+                  </Button>
+                  <InviteDialog
+                    open={inviteOpen}
+                    onOpenChange={setInviteOpen}
+                    roles={["nurse", "clinic_staff"]}
+                    clinicId={clinic.id}
+                    onInvited={loadClinic}
+                  />
+                  <Dialog open={memberOpen} onOpenChange={setMemberOpen}>
+                    <DialogTrigger asChild>
+                      <Button size="sm">
+                        <Plus className="h-4 w-4" /> {t("cm_member")}
                       </Button>
-                    </div>
-                  </DialogContent>
-                </Dialog>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>{t("cm_add_member")}</DialogTitle>
+                      </DialogHeader>
+                      <div className="space-y-3">
+                        <div>
+                          <Label>{t("cm_member_email")}</Label>
+                          <Input
+                            value={memberEmail}
+                            onChange={(e) => setMemberEmail(e.target.value)}
+                            placeholder="membre@exemple.com"
+                          />
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {t("cm_member_must_exist")}
+                          </p>
+                        </div>
+                        <div>
+                          <Label>{t("tc_guest_role")}</Label>
+                          <Select
+                            value={memberRole}
+                            onValueChange={(v) => setMemberRole(v as Member["role"])}
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="admin">{t("cm_role_admin")}</SelectItem>
+                              <SelectItem value="manager">{t("cm_role_manager")}</SelectItem>
+                              <SelectItem value="staff">{t("cm_role_staff")}</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <Button onClick={addMember} className="w-full">
+                          {t("common_add")}
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                </div>
               </div>
               <Table>
                 <TableHeader>
