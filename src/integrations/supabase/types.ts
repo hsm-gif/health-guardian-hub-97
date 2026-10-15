@@ -2223,6 +2223,72 @@ export type Database = {
         };
         Relationships: [];
       };
+      document_letterheads: {
+        Row: {
+          id: string;
+          clinic_id: string | null;
+          user_id: string | null;
+          kind: "prescription" | "lab" | "pharmacy";
+          org_name: string | null;
+          subtitle: string | null;
+          logo_url: string | null;
+          logo_position: "start" | "center" | "end";
+          address: string | null;
+          phone: string | null;
+          email: string | null;
+          website: string | null;
+          registration: string | null;
+          header_text: string | null;
+          footer_text: string | null;
+          accent: "ink" | "lapis" | "emerald" | "terracotta";
+          updated_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          clinic_id?: string | null;
+          user_id?: string | null;
+          kind: "prescription" | "lab" | "pharmacy";
+          org_name?: string | null;
+          subtitle?: string | null;
+          logo_url?: string | null;
+          logo_position?: "start" | "center" | "end";
+          address?: string | null;
+          phone?: string | null;
+          email?: string | null;
+          website?: string | null;
+          registration?: string | null;
+          header_text?: string | null;
+          footer_text?: string | null;
+          accent?: "ink" | "lapis" | "emerald" | "terracotta";
+          updated_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          clinic_id?: string | null;
+          user_id?: string | null;
+          kind?: "prescription" | "lab" | "pharmacy";
+          org_name?: string | null;
+          subtitle?: string | null;
+          logo_url?: string | null;
+          logo_position?: "start" | "center" | "end";
+          address?: string | null;
+          phone?: string | null;
+          email?: string | null;
+          website?: string | null;
+          registration?: string | null;
+          header_text?: string | null;
+          footer_text?: string | null;
+          accent?: "ink" | "lapis" | "emerald" | "terracotta";
+          updated_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       doctor_availability: {
         Row: {
           active: boolean;
@@ -4021,6 +4087,51 @@ export type Database = {
           source?: string | null;
           speciality?: string | null;
           wilaya?: string | null;
+        };
+        Relationships: [];
+      };
+      patient_record_links: {
+        Row: {
+          id: string;
+          user_id: string;
+          token_hash: string;
+          pin_hash: string;
+          label: string | null;
+          sections: string[];
+          expires_at: string;
+          revoked_at: string | null;
+          failed_attempts: number;
+          view_count: number;
+          last_viewed_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          token_hash: string;
+          pin_hash: string;
+          label?: string | null;
+          sections: string[];
+          expires_at: string;
+          revoked_at?: string | null;
+          failed_attempts?: number;
+          view_count?: number;
+          last_viewed_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          token_hash?: string;
+          pin_hash?: string;
+          label?: string | null;
+          sections?: string[];
+          expires_at?: string;
+          revoked_at?: string | null;
+          failed_attempts?: number;
+          view_count?: number;
+          last_viewed_at?: string | null;
+          created_at?: string;
         };
         Relationships: [];
       };
@@ -9371,6 +9482,14 @@ export type Database = {
         Returns: string;
       };
       is_lab_staff: { Args: { _user_id: string }; Returns: boolean };
+      can_edit_letterhead: {
+        Args: { _actor: string; _clinic_id: string | null; _user_id: string | null };
+        Returns: boolean;
+      };
+      doctor_letterhead: {
+        Args: { _doctor_id: string };
+        Returns: Database["public"]["Tables"]["document_letterheads"]["Row"][];
+      };
       is_treating_doctor: { Args: { _patient_id: string; _user_id: string }; Returns: boolean };
       mark_social_post_treated: {
         Args: { _post_id: string; _treated?: boolean };

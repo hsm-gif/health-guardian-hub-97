@@ -34,6 +34,7 @@ import { useAuth } from "@/lib/auth";
 import { PatientPicker } from "@/components/patients/PatientPicker";
 import { useI18n, fmt } from "@/lib/i18n";
 import { newInvoiceNumber, printInvoice, type InvoiceLine } from "@/lib/lab-pdf";
+import { useMyLabLetterhead } from "@/hooks/use-letterhead";
 import { formatDate } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/lab/invoices")({
@@ -63,6 +64,8 @@ type Invoice = {
 function LabInvoicesPage() {
   const { lang, t } = useI18n();
   const { user } = useAuth();
+  // Letterhead designed by the laboratory (/lab/documents), if any.
+  const { data: labLetterhead } = useMyLabLetterhead();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [codes, setCodes] = useState<BillingCode[]>([]);
   const [loading, setLoading] = useState(true);
@@ -191,6 +194,7 @@ function LabInvoicesPage() {
       },
       t,
       lang,
+      labLetterhead,
     );
   };
 

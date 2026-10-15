@@ -7,14 +7,10 @@
 
 export type DocLang = "ar" | "fr" | "en" | "ber";
 
-export function escapeHtml(value: unknown): string {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+import { escapeHtml } from "./html-escape";
+import { letterheadCss, letterheadFooter, letterheadHeader, type Letterhead } from "./letterhead";
+
+export { escapeHtml };
 
 const FONTS = `"Cairo", "Noto Sans Arabic", "DM Sans", Tahoma, Arial, sans-serif`;
 
@@ -44,6 +40,7 @@ th { background: #f0f0f0; text-align: start; padding: 2mm; }
 td { padding: 1.5mm 2mm; border-bottom: 0.2mm solid #ddd; }
 .num { text-align: end; white-space: nowrap; }
 h1 { font-size: 16pt; margin: 0 0 2mm; }
+@media screen { body { padding: ${opts.margin ?? "15mm"}; } }
 ${opts.css ?? ""}
 </style>
 </head>
@@ -73,10 +70,37 @@ export type InvoiceDoc = {
   lab_name?: string | null;
 };
 
+/** Keys of the invoice labels (src/i18n/ui.ts). */
+export const INVOICE_LABEL_KEYS = [
+  "doc_invoice_title",
+  "doc_lab_default",
+  "doc_number",
+  "doc_patient",
+  "doc_phone",
+  "doc_col_code",
+  "doc_col_label",
+  "doc_col_qty",
+  "doc_col_unit",
+  "doc_col_total",
+  "doc_subtotal",
+  "doc_tax",
+  "doc_status",
+  "doc_status_paid",
+  "doc_status_cancelled",
+  "doc_status_pending",
+] as const;
+
 /** Translated labels, from t(): doc_invoice_title, doc_col_code… */
 export type Labels = Record<string, string>;
 
-export function invoiceHtml(inv: InvoiceDoc, L: Labels, lang: DocLang, date: string): string {
+/** With the laboratory's letterhead (src/lib/letterhead.ts) when it designed one. */
+export function invoiceHtml(
+  inv: InvoiceDoc,
+  L: Labels,
+  lang: DocLang,
+  date: string,
+  letterhead?: Letterhead | null,
+): string {
   const money = (n: number) =>
     `<span class="ltr">${n.toFixed(2)} ${escapeHtml(inv.currency)}</span>`;
   const rows = inv.items
@@ -96,11 +120,12 @@ export function invoiceHtml(inv: InvoiceDoc, L: Labels, lang: DocLang, date: str
   return buildDocument({
     title: `${L.doc_invoice_title} ${inv.invoice_number}`,
     lang,
-    css: `.head { display: flex; justify-content: space-between; align-items: baseline; margin: 6mm 0 4mm; }
+    css: `${letterhead ? letterheadCss(letterhead) : ""}
+.head { display: flex; justify-content: space-between; align-items: baseline; margin: 6mm 0 4mm; }
 .totals { margin-top: 5mm; margin-inline-start: auto; width: 45%; }
 .totals td { border: 0; } .grand td { font-weight: 700; font-size: 12pt; border-top: 0.3mm solid #999; }`,
-    body: `<h1>${escapeHtml(inv.lab_name || L.doc_lab_default)}</h1>
-<div>${escapeHtml(L.doc_invoice_title)}</div>
+    body: `${letterhead ? letterheadHeader(letterhead) : `<h1>${escapeHtml(inv.lab_name || L.doc_lab_default)}</h1>`}
+<div${letterhead ? ` style="margin-top:4mm;font-weight:700"` : ""}>${escapeHtml(L.doc_invoice_title)}</div>
 <div class="head"><strong>${escapeHtml(L.doc_number)} <span class="ltr">${escapeHtml(inv.invoice_number)}</span></strong><span>${escapeHtml(date)}</span></div>
 <div>${escapeHtml(L.doc_patient)} ${escapeHtml(inv.patient_name)}</div>
 ${inv.patient_phone ? `<div>${escapeHtml(L.doc_phone)} <span class="ltr">${escapeHtml(inv.patient_phone)}</span></div>` : ""}
@@ -113,7 +138,8 @@ ${inv.patient_phone ? `<div>${escapeHtml(L.doc_phone)} <span class="ltr">${escap
 <tr><td>${escapeHtml(L.doc_tax)}</td><td class="num">${money(inv.tax)}</td></tr>
 <tr class="grand"><td>${escapeHtml(L.doc_col_total)}</td><td class="num">${money(inv.total)}</td></tr>
 </table>
-<p><em>${escapeHtml(L.doc_status)} ${escapeHtml(status)}</em></p>`,
+<p><em>${escapeHtml(L.doc_status)} ${escapeHtml(status)}</em></p>
+${letterhead ? letterheadFooter(letterhead) : ""}`,
   });
 }
 
@@ -124,15 +150,18 @@ export function sampleReportHtml(
   rows: [label: string, value: string][],
   notes: { label: string; text: string } | null,
   lang: DocLang,
+  letterhead?: Letterhead | null,
 ): string {
   return buildDocument({
     title,
     lang,
-    css: `dl { display: grid; grid-template-columns: 55mm 1fr; gap: 2mm 4mm; margin-top: 6mm; }
+    css: `${letterhead ? letterheadCss(letterhead) : ""}
+dl { display: grid; grid-template-columns: 55mm 1fr; gap: 2mm 4mm; margin-top: 6mm; }
 dt { font-weight: 700; } dd { margin: 0; } .notes { margin-top: 6mm; white-space: pre-wrap; }`,
-    body: `<h1>${escapeHtml(title)}</h1>
+    body: `${letterhead ? `${letterheadHeader(letterhead)}<h2 style="margin-top:5mm">${escapeHtml(title)}</h2>` : `<h1>${escapeHtml(title)}</h1>`}
 <dl>${rows.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd><bdi>${escapeHtml(v)}</bdi></dd>`).join("")}</dl>
-${notes ? `<div class="notes"><strong>${escapeHtml(notes.label)}</strong><br />${escapeHtml(notes.text)}</div>` : ""}`,
+${notes ? `<div class="notes"><strong>${escapeHtml(notes.label)}</strong><br />${escapeHtml(notes.text)}</div>` : ""}
+${letterhead ? letterheadFooter(letterhead) : ""}`,
   });
 }
 

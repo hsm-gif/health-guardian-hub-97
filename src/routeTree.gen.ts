@@ -43,6 +43,7 @@ import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as JTokenRouteImport } from './routes/j.$token'
 import { Route as GTokenRouteImport } from './routes/g.$token'
+import { Route as DossierTokenRouteImport } from './routes/dossier.$token'
 import { Route as DisplaySlugRouteImport } from './routes/display.$slug'
 import { Route as ClinicSlugRouteImport } from './routes/clinic.$slug'
 import { Route as BookDoctorIdRouteImport } from './routes/book.$doctorId'
@@ -95,16 +96,19 @@ import { Route as AuthenticatedSettingsAvailabilityRouteImport } from './routes/
 import { Route as AuthenticatedSettingsAssistantsRouteImport } from './routes/_authenticated/settings.assistants'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings.account'
 import { Route as AuthenticatedReelsUploadRouteImport } from './routes/_authenticated/reels.upload'
+import { Route as AuthenticatedPharmacyDocumentsRouteImport } from './routes/_authenticated/pharmacy.documents'
 import { Route as AuthenticatedPatientsSharedRouteImport } from './routes/_authenticated/patients_.shared'
 import { Route as AuthenticatedPatientsIdRouteImport } from './routes/_authenticated/patients_.$id'
 import { Route as AuthenticatedPatientVaccinationsRouteImport } from './routes/_authenticated/patient.vaccinations'
 import { Route as AuthenticatedPatientTransactionsRouteImport } from './routes/_authenticated/patient.transactions'
 import { Route as AuthenticatedPatientResultsRouteImport } from './routes/_authenticated/patient.results'
 import { Route as AuthenticatedPatientRequestsRouteImport } from './routes/_authenticated/patient.requests'
+import { Route as AuthenticatedPatientRecordRouteImport } from './routes/_authenticated/patient.record'
 import { Route as AuthenticatedLiveNewRouteImport } from './routes/_authenticated/live.new'
 import { Route as AuthenticatedLiveIdRouteImport } from './routes/_authenticated/live.$id'
 import { Route as AuthenticatedLabSamplesRouteImport } from './routes/_authenticated/lab.samples'
 import { Route as AuthenticatedLabInvoicesRouteImport } from './routes/_authenticated/lab.invoices'
+import { Route as AuthenticatedLabDocumentsRouteImport } from './routes/_authenticated/lab.documents'
 import { Route as AuthenticatedClinicStaffRouteImport } from './routes/_authenticated/clinic.staff'
 import { Route as AuthenticatedClinicRfqRouteImport } from './routes/_authenticated/clinic.rfq'
 import { Route as AuthenticatedClinicResourcesRouteImport } from './routes/_authenticated/clinic.resources'
@@ -113,6 +117,7 @@ import { Route as AuthenticatedClinicMedicalAuditRouteImport } from './routes/_a
 import { Route as AuthenticatedClinicManageRouteImport } from './routes/_authenticated/clinic.manage'
 import { Route as AuthenticatedClinicInventoryLotsRouteImport } from './routes/_authenticated/clinic.inventory-lots'
 import { Route as AuthenticatedClinicInventoryRouteImport } from './routes/_authenticated/clinic.inventory'
+import { Route as AuthenticatedClinicDocumentsRouteImport } from './routes/_authenticated/clinic.documents'
 import { Route as AuthenticatedClinicBackupRouteImport } from './routes/_authenticated/clinic.backup'
 import { Route as AuthenticatedClinicAnalyticsRouteImport } from './routes/_authenticated/clinic.analytics'
 import { Route as AuthenticatedClinicAccountingExportRouteImport } from './routes/_authenticated/clinic.accounting-export'
@@ -353,6 +358,11 @@ const JTokenRoute = JTokenRouteImport.update({
 const GTokenRoute = GTokenRouteImport.update({
   id: '/g/$token',
   path: '/g/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DossierTokenRoute = DossierTokenRouteImport.update({
+  id: '/dossier/$token',
+  path: '/dossier/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DisplaySlugRoute = DisplaySlugRouteImport.update({
@@ -640,6 +650,12 @@ const AuthenticatedReelsUploadRoute =
     path: '/upload',
     getParentRoute: () => AuthenticatedReelsRoute,
   } as any)
+const AuthenticatedPharmacyDocumentsRoute =
+  AuthenticatedPharmacyDocumentsRouteImport.update({
+    id: '/pharmacy/documents',
+    path: '/pharmacy/documents',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedPatientsSharedRoute =
   AuthenticatedPatientsSharedRouteImport.update({
     id: '/patients_/shared',
@@ -675,6 +691,12 @@ const AuthenticatedPatientRequestsRoute =
     path: '/patient/requests',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedPatientRecordRoute =
+  AuthenticatedPatientRecordRouteImport.update({
+    id: '/patient/record',
+    path: '/patient/record',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedLiveNewRoute = AuthenticatedLiveNewRouteImport.update({
   id: '/live/new',
   path: '/live/new',
@@ -694,6 +716,12 @@ const AuthenticatedLabInvoicesRoute =
   AuthenticatedLabInvoicesRouteImport.update({
     id: '/lab/invoices',
     path: '/lab/invoices',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedLabDocumentsRoute =
+  AuthenticatedLabDocumentsRouteImport.update({
+    id: '/lab/documents',
+    path: '/lab/documents',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedClinicStaffRoute =
@@ -741,6 +769,12 @@ const AuthenticatedClinicInventoryRoute =
   AuthenticatedClinicInventoryRouteImport.update({
     id: '/clinic/inventory',
     path: '/clinic/inventory',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedClinicDocumentsRoute =
+  AuthenticatedClinicDocumentsRouteImport.update({
+    id: '/clinic/documents',
+    path: '/clinic/documents',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedClinicBackupRoute =
@@ -1207,6 +1241,7 @@ export interface FileRoutesByFullPath {
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
+  '/dossier/$token': typeof DossierTokenRoute
   '/g/$token': typeof GTokenRoute
   '/j/$token': typeof JTokenRoute
   '/legal/privacy': typeof LegalPrivacyRoute
@@ -1254,6 +1289,7 @@ export interface FileRoutesByFullPath {
   '/clinic/accounting-export': typeof AuthenticatedClinicAccountingExportRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/clinic/backup': typeof AuthenticatedClinicBackupRoute
+  '/clinic/documents': typeof AuthenticatedClinicDocumentsRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/clinic/inventory-lots': typeof AuthenticatedClinicInventoryLotsRoute
   '/clinic/manage': typeof AuthenticatedClinicManageRoute
@@ -1262,16 +1298,19 @@ export interface FileRoutesByFullPath {
   '/clinic/resources': typeof AuthenticatedClinicResourcesRoute
   '/clinic/rfq': typeof AuthenticatedClinicRfqRoute
   '/clinic/staff': typeof AuthenticatedClinicStaffRoute
+  '/lab/documents': typeof AuthenticatedLabDocumentsRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/live/$id': typeof AuthenticatedLiveIdRoute
   '/live/new': typeof AuthenticatedLiveNewRoute
+  '/patient/record': typeof AuthenticatedPatientRecordRoute
   '/patient/requests': typeof AuthenticatedPatientRequestsRoute
   '/patient/results': typeof AuthenticatedPatientResultsRoute
   '/patient/transactions': typeof AuthenticatedPatientTransactionsRoute
   '/patient/vaccinations': typeof AuthenticatedPatientVaccinationsRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
   '/patients/shared': typeof AuthenticatedPatientsSharedRoute
+  '/pharmacy/documents': typeof AuthenticatedPharmacyDocumentsRoute
   '/reels/upload': typeof AuthenticatedReelsUploadRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/assistants': typeof AuthenticatedSettingsAssistantsRoute
@@ -1383,6 +1422,7 @@ export interface FileRoutesByTo {
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
+  '/dossier/$token': typeof DossierTokenRoute
   '/g/$token': typeof GTokenRoute
   '/j/$token': typeof JTokenRoute
   '/legal/privacy': typeof LegalPrivacyRoute
@@ -1430,6 +1470,7 @@ export interface FileRoutesByTo {
   '/clinic/accounting-export': typeof AuthenticatedClinicAccountingExportRoute
   '/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/clinic/backup': typeof AuthenticatedClinicBackupRoute
+  '/clinic/documents': typeof AuthenticatedClinicDocumentsRoute
   '/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/clinic/inventory-lots': typeof AuthenticatedClinicInventoryLotsRoute
   '/clinic/manage': typeof AuthenticatedClinicManageRoute
@@ -1438,16 +1479,19 @@ export interface FileRoutesByTo {
   '/clinic/resources': typeof AuthenticatedClinicResourcesRoute
   '/clinic/rfq': typeof AuthenticatedClinicRfqRoute
   '/clinic/staff': typeof AuthenticatedClinicStaffRoute
+  '/lab/documents': typeof AuthenticatedLabDocumentsRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/live/$id': typeof AuthenticatedLiveIdRoute
   '/live/new': typeof AuthenticatedLiveNewRoute
+  '/patient/record': typeof AuthenticatedPatientRecordRoute
   '/patient/requests': typeof AuthenticatedPatientRequestsRoute
   '/patient/results': typeof AuthenticatedPatientResultsRoute
   '/patient/transactions': typeof AuthenticatedPatientTransactionsRoute
   '/patient/vaccinations': typeof AuthenticatedPatientVaccinationsRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
   '/patients/shared': typeof AuthenticatedPatientsSharedRoute
+  '/pharmacy/documents': typeof AuthenticatedPharmacyDocumentsRoute
   '/reels/upload': typeof AuthenticatedReelsUploadRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/assistants': typeof AuthenticatedSettingsAssistantsRoute
@@ -1561,6 +1605,7 @@ export interface FileRoutesById {
   '/book/$doctorId': typeof BookDoctorIdRoute
   '/clinic/$slug': typeof ClinicSlugRoute
   '/display/$slug': typeof DisplaySlugRoute
+  '/dossier/$token': typeof DossierTokenRoute
   '/g/$token': typeof GTokenRoute
   '/j/$token': typeof JTokenRoute
   '/legal/privacy': typeof LegalPrivacyRoute
@@ -1608,6 +1653,7 @@ export interface FileRoutesById {
   '/_authenticated/clinic/accounting-export': typeof AuthenticatedClinicAccountingExportRoute
   '/_authenticated/clinic/analytics': typeof AuthenticatedClinicAnalyticsRoute
   '/_authenticated/clinic/backup': typeof AuthenticatedClinicBackupRoute
+  '/_authenticated/clinic/documents': typeof AuthenticatedClinicDocumentsRoute
   '/_authenticated/clinic/inventory': typeof AuthenticatedClinicInventoryRoute
   '/_authenticated/clinic/inventory-lots': typeof AuthenticatedClinicInventoryLotsRoute
   '/_authenticated/clinic/manage': typeof AuthenticatedClinicManageRoute
@@ -1616,16 +1662,19 @@ export interface FileRoutesById {
   '/_authenticated/clinic/resources': typeof AuthenticatedClinicResourcesRoute
   '/_authenticated/clinic/rfq': typeof AuthenticatedClinicRfqRoute
   '/_authenticated/clinic/staff': typeof AuthenticatedClinicStaffRoute
+  '/_authenticated/lab/documents': typeof AuthenticatedLabDocumentsRoute
   '/_authenticated/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/_authenticated/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/_authenticated/live/$id': typeof AuthenticatedLiveIdRoute
   '/_authenticated/live/new': typeof AuthenticatedLiveNewRoute
+  '/_authenticated/patient/record': typeof AuthenticatedPatientRecordRoute
   '/_authenticated/patient/requests': typeof AuthenticatedPatientRequestsRoute
   '/_authenticated/patient/results': typeof AuthenticatedPatientResultsRoute
   '/_authenticated/patient/transactions': typeof AuthenticatedPatientTransactionsRoute
   '/_authenticated/patient/vaccinations': typeof AuthenticatedPatientVaccinationsRoute
   '/_authenticated/patients_/$id': typeof AuthenticatedPatientsIdRoute
   '/_authenticated/patients_/shared': typeof AuthenticatedPatientsSharedRoute
+  '/_authenticated/pharmacy/documents': typeof AuthenticatedPharmacyDocumentsRoute
   '/_authenticated/reels/upload': typeof AuthenticatedReelsUploadRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/assistants': typeof AuthenticatedSettingsAssistantsRoute
@@ -1740,6 +1789,7 @@ export interface FileRouteTypes {
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
+    | '/dossier/$token'
     | '/g/$token'
     | '/j/$token'
     | '/legal/privacy'
@@ -1787,6 +1837,7 @@ export interface FileRouteTypes {
     | '/clinic/accounting-export'
     | '/clinic/analytics'
     | '/clinic/backup'
+    | '/clinic/documents'
     | '/clinic/inventory'
     | '/clinic/inventory-lots'
     | '/clinic/manage'
@@ -1795,16 +1846,19 @@ export interface FileRouteTypes {
     | '/clinic/resources'
     | '/clinic/rfq'
     | '/clinic/staff'
+    | '/lab/documents'
     | '/lab/invoices'
     | '/lab/samples'
     | '/live/$id'
     | '/live/new'
+    | '/patient/record'
     | '/patient/requests'
     | '/patient/results'
     | '/patient/transactions'
     | '/patient/vaccinations'
     | '/patients/$id'
     | '/patients/shared'
+    | '/pharmacy/documents'
     | '/reels/upload'
     | '/settings/account'
     | '/settings/assistants'
@@ -1916,6 +1970,7 @@ export interface FileRouteTypes {
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
+    | '/dossier/$token'
     | '/g/$token'
     | '/j/$token'
     | '/legal/privacy'
@@ -1963,6 +2018,7 @@ export interface FileRouteTypes {
     | '/clinic/accounting-export'
     | '/clinic/analytics'
     | '/clinic/backup'
+    | '/clinic/documents'
     | '/clinic/inventory'
     | '/clinic/inventory-lots'
     | '/clinic/manage'
@@ -1971,16 +2027,19 @@ export interface FileRouteTypes {
     | '/clinic/resources'
     | '/clinic/rfq'
     | '/clinic/staff'
+    | '/lab/documents'
     | '/lab/invoices'
     | '/lab/samples'
     | '/live/$id'
     | '/live/new'
+    | '/patient/record'
     | '/patient/requests'
     | '/patient/results'
     | '/patient/transactions'
     | '/patient/vaccinations'
     | '/patients/$id'
     | '/patients/shared'
+    | '/pharmacy/documents'
     | '/reels/upload'
     | '/settings/account'
     | '/settings/assistants'
@@ -2093,6 +2152,7 @@ export interface FileRouteTypes {
     | '/book/$doctorId'
     | '/clinic/$slug'
     | '/display/$slug'
+    | '/dossier/$token'
     | '/g/$token'
     | '/j/$token'
     | '/legal/privacy'
@@ -2140,6 +2200,7 @@ export interface FileRouteTypes {
     | '/_authenticated/clinic/accounting-export'
     | '/_authenticated/clinic/analytics'
     | '/_authenticated/clinic/backup'
+    | '/_authenticated/clinic/documents'
     | '/_authenticated/clinic/inventory'
     | '/_authenticated/clinic/inventory-lots'
     | '/_authenticated/clinic/manage'
@@ -2148,16 +2209,19 @@ export interface FileRouteTypes {
     | '/_authenticated/clinic/resources'
     | '/_authenticated/clinic/rfq'
     | '/_authenticated/clinic/staff'
+    | '/_authenticated/lab/documents'
     | '/_authenticated/lab/invoices'
     | '/_authenticated/lab/samples'
     | '/_authenticated/live/$id'
     | '/_authenticated/live/new'
+    | '/_authenticated/patient/record'
     | '/_authenticated/patient/requests'
     | '/_authenticated/patient/results'
     | '/_authenticated/patient/transactions'
     | '/_authenticated/patient/vaccinations'
     | '/_authenticated/patients_/$id'
     | '/_authenticated/patients_/shared'
+    | '/_authenticated/pharmacy/documents'
     | '/_authenticated/reels/upload'
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/assistants'
@@ -2250,6 +2314,7 @@ export interface RootRouteChildren {
   BookDoctorIdRoute: typeof BookDoctorIdRoute
   ClinicSlugRoute: typeof ClinicSlugRoute
   DisplaySlugRoute: typeof DisplaySlugRoute
+  DossierTokenRoute: typeof DossierTokenRoute
   GTokenRoute: typeof GTokenRoute
   JTokenRoute: typeof JTokenRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
@@ -2525,6 +2590,13 @@ declare module '@tanstack/react-router' {
       path: '/g/$token'
       fullPath: '/g/$token'
       preLoaderRoute: typeof GTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dossier/$token': {
+      id: '/dossier/$token'
+      path: '/dossier/$token'
+      fullPath: '/dossier/$token'
+      preLoaderRoute: typeof DossierTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/display/$slug': {
@@ -2891,6 +2963,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReelsUploadRouteImport
       parentRoute: typeof AuthenticatedReelsRoute
     }
+    '/_authenticated/pharmacy/documents': {
+      id: '/_authenticated/pharmacy/documents'
+      path: '/pharmacy/documents'
+      fullPath: '/pharmacy/documents'
+      preLoaderRoute: typeof AuthenticatedPharmacyDocumentsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/patients_/shared': {
       id: '/_authenticated/patients_/shared'
       path: '/patients/shared'
@@ -2933,6 +3012,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPatientRequestsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/patient/record': {
+      id: '/_authenticated/patient/record'
+      path: '/patient/record'
+      fullPath: '/patient/record'
+      preLoaderRoute: typeof AuthenticatedPatientRecordRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/live/new': {
       id: '/_authenticated/live/new'
       path: '/live/new'
@@ -2959,6 +3045,13 @@ declare module '@tanstack/react-router' {
       path: '/lab/invoices'
       fullPath: '/lab/invoices'
       preLoaderRoute: typeof AuthenticatedLabInvoicesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/lab/documents': {
+      id: '/_authenticated/lab/documents'
+      path: '/lab/documents'
+      fullPath: '/lab/documents'
+      preLoaderRoute: typeof AuthenticatedLabDocumentsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/clinic/staff': {
@@ -3015,6 +3108,13 @@ declare module '@tanstack/react-router' {
       path: '/clinic/inventory'
       fullPath: '/clinic/inventory'
       preLoaderRoute: typeof AuthenticatedClinicInventoryRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/clinic/documents': {
+      id: '/_authenticated/clinic/documents'
+      path: '/clinic/documents'
+      fullPath: '/clinic/documents'
+      preLoaderRoute: typeof AuthenticatedClinicDocumentsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/clinic/backup': {
@@ -3675,6 +3775,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedClinicAccountingExportRoute: typeof AuthenticatedClinicAccountingExportRoute
   AuthenticatedClinicAnalyticsRoute: typeof AuthenticatedClinicAnalyticsRoute
   AuthenticatedClinicBackupRoute: typeof AuthenticatedClinicBackupRoute
+  AuthenticatedClinicDocumentsRoute: typeof AuthenticatedClinicDocumentsRoute
   AuthenticatedClinicInventoryRoute: typeof AuthenticatedClinicInventoryRoute
   AuthenticatedClinicInventoryLotsRoute: typeof AuthenticatedClinicInventoryLotsRoute
   AuthenticatedClinicManageRoute: typeof AuthenticatedClinicManageRoute
@@ -3683,16 +3784,19 @@ interface AuthenticatedRouteChildren {
   AuthenticatedClinicResourcesRoute: typeof AuthenticatedClinicResourcesRoute
   AuthenticatedClinicRfqRoute: typeof AuthenticatedClinicRfqRoute
   AuthenticatedClinicStaffRoute: typeof AuthenticatedClinicStaffRoute
+  AuthenticatedLabDocumentsRoute: typeof AuthenticatedLabDocumentsRoute
   AuthenticatedLabInvoicesRoute: typeof AuthenticatedLabInvoicesRoute
   AuthenticatedLabSamplesRoute: typeof AuthenticatedLabSamplesRoute
   AuthenticatedLiveIdRoute: typeof AuthenticatedLiveIdRoute
   AuthenticatedLiveNewRoute: typeof AuthenticatedLiveNewRoute
+  AuthenticatedPatientRecordRoute: typeof AuthenticatedPatientRecordRoute
   AuthenticatedPatientRequestsRoute: typeof AuthenticatedPatientRequestsRoute
   AuthenticatedPatientResultsRoute: typeof AuthenticatedPatientResultsRoute
   AuthenticatedPatientTransactionsRoute: typeof AuthenticatedPatientTransactionsRoute
   AuthenticatedPatientVaccinationsRoute: typeof AuthenticatedPatientVaccinationsRoute
   AuthenticatedPatientsIdRoute: typeof AuthenticatedPatientsIdRoute
   AuthenticatedPatientsSharedRoute: typeof AuthenticatedPatientsSharedRoute
+  AuthenticatedPharmacyDocumentsRoute: typeof AuthenticatedPharmacyDocumentsRoute
   AuthenticatedSettingsAccountRoute: typeof AuthenticatedSettingsAccountRoute
   AuthenticatedSettingsAssistantsRoute: typeof AuthenticatedSettingsAssistantsRoute
   AuthenticatedSettingsAvailabilityRoute: typeof AuthenticatedSettingsAvailabilityRoute
@@ -3780,6 +3884,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
     AuthenticatedClinicAccountingExportRoute,
   AuthenticatedClinicAnalyticsRoute: AuthenticatedClinicAnalyticsRoute,
   AuthenticatedClinicBackupRoute: AuthenticatedClinicBackupRoute,
+  AuthenticatedClinicDocumentsRoute: AuthenticatedClinicDocumentsRoute,
   AuthenticatedClinicInventoryRoute: AuthenticatedClinicInventoryRoute,
   AuthenticatedClinicInventoryLotsRoute: AuthenticatedClinicInventoryLotsRoute,
   AuthenticatedClinicManageRoute: AuthenticatedClinicManageRoute,
@@ -3788,16 +3893,19 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedClinicResourcesRoute: AuthenticatedClinicResourcesRoute,
   AuthenticatedClinicRfqRoute: AuthenticatedClinicRfqRoute,
   AuthenticatedClinicStaffRoute: AuthenticatedClinicStaffRoute,
+  AuthenticatedLabDocumentsRoute: AuthenticatedLabDocumentsRoute,
   AuthenticatedLabInvoicesRoute: AuthenticatedLabInvoicesRoute,
   AuthenticatedLabSamplesRoute: AuthenticatedLabSamplesRoute,
   AuthenticatedLiveIdRoute: AuthenticatedLiveIdRoute,
   AuthenticatedLiveNewRoute: AuthenticatedLiveNewRoute,
+  AuthenticatedPatientRecordRoute: AuthenticatedPatientRecordRoute,
   AuthenticatedPatientRequestsRoute: AuthenticatedPatientRequestsRoute,
   AuthenticatedPatientResultsRoute: AuthenticatedPatientResultsRoute,
   AuthenticatedPatientTransactionsRoute: AuthenticatedPatientTransactionsRoute,
   AuthenticatedPatientVaccinationsRoute: AuthenticatedPatientVaccinationsRoute,
   AuthenticatedPatientsIdRoute: AuthenticatedPatientsIdRoute,
   AuthenticatedPatientsSharedRoute: AuthenticatedPatientsSharedRoute,
+  AuthenticatedPharmacyDocumentsRoute: AuthenticatedPharmacyDocumentsRoute,
   AuthenticatedSettingsAccountRoute: AuthenticatedSettingsAccountRoute,
   AuthenticatedSettingsAssistantsRoute: AuthenticatedSettingsAssistantsRoute,
   AuthenticatedSettingsAvailabilityRoute:
@@ -3888,6 +3996,7 @@ const rootRouteChildren: RootRouteChildren = {
   BookDoctorIdRoute: BookDoctorIdRoute,
   ClinicSlugRoute: ClinicSlugRoute,
   DisplaySlugRoute: DisplaySlugRoute,
+  DossierTokenRoute: DossierTokenRoute,
   GTokenRoute: GTokenRoute,
   JTokenRoute: JTokenRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,

@@ -11,6 +11,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const require = createRequire(join(ROOT, "package.json"));
 const ts = require("typescript");
 const OUT = mkdtempSync(join(tmpdir(), "medilink-unit-"));
+// Transpiled files, by source path without extension: each module once.
+const transpiled = new Map();
 
 // Relative entries ("./provider") are transpiled too, next to the importer;
 // their own package imports ("libphonenumber-js") are resolved automatically.
@@ -22,14 +24,19 @@ function transpile(relPath, imports, auto = false) {
     const bare = [...js.matchAll(/from "([^".][^"]*)"/g)].map((m) => m[1]);
     imports = [...new Set([...imports, ...bare.filter((b) => !b.startsWith("@/"))])];
   }
+  // Relative imports are followed at any depth (print-document -> letterhead -> html-escape).
+  const relative = [...js.matchAll(/from "(\.{1,2}\/[^"]*)"/g)].map((m) => m[1]);
+  imports = [...new Set([...imports, ...relative])];
   for (const name of imports) {
     const target = name.startsWith(".")
-      ? transpile(posix.join(posix.dirname(relPath), `${name}.ts`), [], true)
+      ? (transpiled.get(posix.join(posix.dirname(relPath), name)) ??
+        transpile(posix.join(posix.dirname(relPath), `${name}.ts`), [], true))
       : require.resolve(name);
     js = js.replaceAll(`from "${name}"`, `from ${JSON.stringify(pathToFileURL(target).href)}`);
   }
   const file = join(OUT, relPath.replace(/[\/]/g, "_") + ".mjs");
   writeFileSync(file, js);
+  transpiled.set(relPath.replace(/\.ts$/, ""), file);
   return file;
 }
 

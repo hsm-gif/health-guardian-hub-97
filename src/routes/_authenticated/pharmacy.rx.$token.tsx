@@ -2,7 +2,15 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlertTriangle, ArrowLeft, CheckCircle2, Loader2, MessageSquare, Pill } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  Loader2,
+  MessageSquare,
+  Pill,
+  Printer,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n, fmt } from "@/lib/i18n";
 import { calcAge, formatDate, formatDateTime } from "@/lib/format";
@@ -12,6 +20,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { dispenseSlipHtml } from "@/lib/branded-documents";
+import { printDocument } from "@/lib/print-document";
+import { usePharmacyLetterhead } from "@/hooks/use-letterhead";
 
 // An ordonnance opened by a verified pharmacist (É5 / 3.5): the signed lines of
 // the consultation, the dispensing, and a direct line to the treating doctor.
@@ -33,6 +44,8 @@ function PharmacyPrescriptionPage() {
   const [selected, setSelected] = useState<string[]>([]);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  // Letterhead designed by the pharmacist (/pharmacy/documents), if any.
+  const { data: letterhead } = usePharmacyLetterhead();
 
   const errorText = (message: string) => {
     const code = Object.keys(ERRORS).find((k) => message.includes(k));
@@ -189,6 +202,31 @@ function PharmacyPrescriptionPage() {
               </li>
             ))}
           </ul>
+
+          {lines.some((l) => l.dispensed_status) && (
+            <Button
+              variant="outline"
+              onClick={() =>
+                printDocument(
+                  dispenseSlipHtml(
+                    {
+                      pharmacy: letterhead,
+                      patient_name: first.patient_name,
+                      doctor_name: first.doctor_name,
+                      lines: lines
+                        .filter((l) => l.dispensed_status)
+                        .map((l) => ({ ...l, status: l.dispensed_status })),
+                      date: new Date(),
+                    },
+                    t,
+                    lang,
+                  ),
+                )
+              }
+            >
+              <Printer className="h-4 w-4" /> {t("lh_print_slip")}
+            </Button>
+          )}
 
           {open.length > 0 && (
             <div className="space-y-2 border-t pt-3">

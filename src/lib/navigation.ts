@@ -231,6 +231,7 @@ const CLINIC_ADMIN_ONLY = [
   "/clinic/accounting-export",
   "/clinic/staff",
   "/clinic/medical-audit",
+  "/clinic/documents",
 ];
 
 const DOCTOR_OR_CLINIC_ADMIN = [
@@ -373,6 +374,7 @@ export function getNavSections(roles: readonly AppRole[]): NavSection[] {
           { to: "/patient", label: "nav_my_space", icon: HeartPulse },
           { to: "/patient", label: "nav_book", icon: CalendarPlus, search: { tab: "book" } },
           { to: "/teleconsultations", label: "nav_teleconsultations", icon: Video },
+          { to: "/patient/record", label: "nav_my_record", icon: FileText },
           { to: "/patient/results", label: "nav_my_results", icon: FlaskConical },
           { to: "/patient/vaccinations", label: "nav_my_vaccinations", icon: Syringe },
           { to: "/patient/requests", label: "nav_my_requests", icon: ClipboardList },
@@ -431,6 +433,7 @@ export function getNavSections(roles: readonly AppRole[]): NavSection[] {
         { to: "/clinic/staff", label: "nav_staff", icon: UserCog },
         { to: "/clinic/inventory", label: "nav_inventory", icon: Package },
         { to: "/clinic/inventory-lots", label: "nav_inventory_lots", icon: Warehouse },
+        { to: "/clinic/documents", label: "nav_print_documents", icon: FileText },
       );
       management.push(
         { to: "/clinic/accounting", label: "nav_accounting", icon: Landmark },
@@ -471,7 +474,10 @@ export function getNavSections(roles: readonly AppRole[]): NavSection[] {
     sections.push({
       id: "pharmacy",
       label: "nav_section_pharmacy",
-      items: [{ to: "/pharmacy", label: "nav_pharmacy", icon: Pill }],
+      items: [
+        { to: "/pharmacy", label: "nav_pharmacy", icon: Pill },
+        { to: "/pharmacy/documents", label: "nav_print_documents", icon: FileText },
+      ],
     });
   }
 
@@ -483,6 +489,7 @@ export function getNavSections(roles: readonly AppRole[]): NavSection[] {
         { to: "/lab", label: "nav_dashboard", icon: LayoutDashboard },
         { to: "/lab/samples", label: "nav_lab_samples", icon: Microscope },
         { to: "/lab/invoices", label: "nav_lab_invoices", icon: Receipt },
+        { to: "/lab/documents", label: "nav_print_documents", icon: FileText },
         { to: "/suppliers", label: "nav_suppliers", icon: Truck },
       ],
     });

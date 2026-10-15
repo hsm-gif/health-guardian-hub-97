@@ -4,7 +4,16 @@
 import QRCode from "qrcode";
 import { formatDate, localeFor } from "./format";
 import type { Lang } from "./i18n";
-import { invoiceHtml, labelHtml, printDocument, type Labels } from "./print-document";
+import type { Letterhead } from "./letterhead";
+import {
+  INVOICE_LABEL_KEYS,
+  invoiceHtml,
+  labelHtml,
+  printDocument,
+  type Labels,
+} from "./print-document";
+
+export { INVOICE_LABEL_KEYS };
 
 export type LabelField = {
   id: string;
@@ -92,28 +101,17 @@ export type InvoiceData = {
 };
 
 /** Keys of the invoice labels, translated by the caller with t(). */
-export const INVOICE_LABEL_KEYS = [
-  "doc_invoice_title",
-  "doc_lab_default",
-  "doc_number",
-  "doc_patient",
-  "doc_phone",
-  "doc_col_code",
-  "doc_col_label",
-  "doc_col_qty",
-  "doc_col_unit",
-  "doc_col_total",
-  "doc_subtotal",
-  "doc_tax",
-  "doc_status",
-  "doc_status_paid",
-  "doc_status_cancelled",
-  "doc_status_pending",
-];
 
-export async function printInvoice(invoice: InvoiceData, t: (key: string) => string, lang: Lang) {
+export async function printInvoice(
+  invoice: InvoiceData,
+  t: (key: string) => string,
+  lang: Lang,
+  letterhead?: Letterhead | null,
+) {
   const labels: Labels = Object.fromEntries(INVOICE_LABEL_KEYS.map((k) => [k, t(k)]));
-  await printDocument(invoiceHtml(invoice, labels, lang, formatDate(invoice.created_at, lang)));
+  await printDocument(
+    invoiceHtml(invoice, labels, lang, formatDate(invoice.created_at, lang), letterhead),
+  );
 }
 
 export function newSampleCode(): string {

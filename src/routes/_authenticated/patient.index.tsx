@@ -45,6 +45,7 @@ import { haversineKm } from "@/lib/distance";
 import { MapPin, ChevronDown, ChevronUp } from "lucide-react";
 import { codeLabel, statusLabel } from "@/lib/status-labels";
 import { printDocument, sampleReportHtml } from "@/lib/print-document";
+import { fetchLabLetterhead } from "@/hooks/use-letterhead";
 import { formatDateTime } from "@/lib/format";
 
 const PORTAL_TABS = [
@@ -221,6 +222,8 @@ function PatientPortalPage() {
         rows,
         s.notes ? { label: t("doc_notes"), text: s.notes } : null,
         lang,
+        // Letterhead designed by the laboratory, if any (/lab/documents).
+        await fetchLabLetterhead(s.clinic_id),
       ),
     );
   };
