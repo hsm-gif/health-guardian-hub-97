@@ -12,14 +12,19 @@ const require = createRequire(join(ROOT, "package.json"));
 const ts = require("typescript");
 const OUT = mkdtempSync(join(tmpdir(), "medilink-unit-"));
 
-// Relative entries ("./provider") are transpiled too, next to the importer.
-function transpile(relPath, imports) {
+// Relative entries ("./provider") are transpiled too, next to the importer;
+// their own package imports ("libphonenumber-js") are resolved automatically.
+function transpile(relPath, imports, auto = false) {
   let js = ts.transpileModule(readFileSync(join(ROOT, relPath), "utf8"), {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   }).outputText;
+  if (auto) {
+    const bare = [...js.matchAll(/from "([^".][^"]*)"/g)].map((m) => m[1]);
+    imports = [...new Set([...imports, ...bare.filter((b) => !b.startsWith("@/"))])];
+  }
   for (const name of imports) {
     const target = name.startsWith(".")
-      ? transpile(posix.join(posix.dirname(relPath), `${name}.ts`), [])
+      ? transpile(posix.join(posix.dirname(relPath), `${name}.ts`), [], true)
       : require.resolve(name);
     js = js.replaceAll(`from "${name}"`, `from ${JSON.stringify(pathToFileURL(target).href)}`);
   }

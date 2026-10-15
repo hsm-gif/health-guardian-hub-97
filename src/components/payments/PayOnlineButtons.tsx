@@ -44,7 +44,7 @@ export function PayOnlineButtons({
         window.location.href = intent.redirect_url;
         return;
       }
-      toast.info(intent.message);
+      toast.info(intent.message_key ? t(intent.message_key) : intent.message);
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
@@ -56,7 +56,11 @@ export function PayOnlineButtons({
     <div className="flex flex-wrap gap-2">
       {(["edahabia", "cib"] as const).map((m) => (
         <Button key={m} onClick={() => start(m)} disabled={busy !== null}>
-          {busy === m ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
+          {busy === m ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <CreditCard className="h-4 w-4" />
+          )}
           {t(m === "edahabia" ? "pay_edahabia" : "pay_cib")}
         </Button>
       ))}

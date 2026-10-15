@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { checkCronAuth } from "@/lib/cron-auth.server";
+import { sendNotification } from "@/lib/notify.server";
 
 // Daily cron — notifies users whose verifications/CPS expire within 30 days
 // and marks already-expired records.
@@ -32,11 +33,12 @@ export const Route = createFileRoute("/api/public/hooks/verifications-expiry")({
             ? new Date(row.last_renewal_notified_at)
             : null;
           if (lastN && now.getTime() - lastN.getTime() < 7 * 86400_000) continue;
-          await supabaseAdmin.from("notifications").insert({
-            user_id: row.user_id,
+          await sendNotification({
+            userId: row.user_id,
             kind: "warning",
-            title: "Recertification annuelle requise",
-            body: `Votre vérification d'identité expire le ${new Date(row.expires_at!).toLocaleDateString("fr-FR")}. Renouvelez-la pour conserver votre badge.`,
+            titleKey: "notif_verif_renewal_title",
+            bodyKey: "notif_verif_renewal_body",
+            params: { date: new Date(row.expires_at!).toISOString().slice(0, 10) },
             link: "/verification",
           });
           await supabaseAdmin
@@ -61,11 +63,11 @@ export const Route = createFileRoute("/api/public/hooks/verifications-expiry")({
             .from("profiles")
             .update({ verification_status: "pending", verified_badge: false })
             .eq("id", row.user_id);
-          await supabaseAdmin.from("notifications").insert({
-            user_id: row.user_id,
+          await sendNotification({
+            userId: row.user_id,
             kind: "warning",
-            title: "Vérification expirée",
-            body: "Votre vérification d'identité annuelle est expirée. Veuillez la refaire.",
+            titleKey: "notif_verif_expired_title",
+            bodyKey: "notif_verif_expired_body",
             link: "/verification",
           });
           expired++;
@@ -84,11 +86,12 @@ export const Route = createFileRoute("/api/public/hooks/verifications-expiry")({
             ? new Date(row.last_renewal_notified_at)
             : null;
           if (lastN && now.getTime() - lastN.getTime() < 7 * 86400_000) continue;
-          await supabaseAdmin.from("notifications").insert({
-            user_id: row.user_id,
+          await sendNotification({
+            userId: row.user_id,
             kind: "warning",
-            title: "CPS à renouveler",
-            body: `Votre carte CPS expire le ${new Date(row.expires_at!).toLocaleDateString("fr-FR")}. Mettez-la à jour pour conserver vos droits de signature.`,
+            titleKey: "notif_cps_renewal_title",
+            bodyKey: "notif_cps_renewal_body",
+            params: { date: new Date(row.expires_at!).toISOString().slice(0, 10) },
             link: "/security",
           });
           await supabaseAdmin
@@ -109,11 +112,11 @@ export const Route = createFileRoute("/api/public/hooks/verifications-expiry")({
             .from("cps_credentials")
             .update({ status: "pending" })
             .eq("id", row.id);
-          await supabaseAdmin.from("notifications").insert({
-            user_id: row.user_id,
+          await sendNotification({
+            userId: row.user_id,
             kind: "warning",
-            title: "CPS expirée",
-            body: "Votre carte CPS annuelle est expirée. Veuillez la renouveler.",
+            titleKey: "notif_cps_expired_title",
+            bodyKey: "notif_cps_expired_body",
             link: "/security",
           });
           expired++;

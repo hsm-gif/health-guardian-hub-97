@@ -17,7 +17,8 @@ export const startCalendarOAuth = createServerFn({ method: "POST" })
     const state = `${context.userId}:${crypto.randomUUID()}`;
     if (data.provider === "google") {
       const clientId = process.env.GOOGLE_CALENDAR_CLIENT_ID;
-      if (!clientId) return { url: `${data.redirectTo}?provider=google&missing=1`, configured: false };
+      if (!clientId)
+        return { url: `${data.redirectTo}?provider=google&missing=1`, configured: false };
       const params = new URLSearchParams({
         client_id: clientId,
         redirect_uri: `${new URL(data.redirectTo).origin}/api/public/calendar/google/callback`,
@@ -27,10 +28,14 @@ export const startCalendarOAuth = createServerFn({ method: "POST" })
         prompt: "consent",
         state,
       });
-      return { url: `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`, configured: true };
+      return {
+        url: `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`,
+        configured: true,
+      };
     }
     const clientId = process.env.MS_GRAPH_CLIENT_ID;
-    if (!clientId) return { url: `${data.redirectTo}?provider=microsoft&missing=1`, configured: false };
+    if (!clientId)
+      return { url: `${data.redirectTo}?provider=microsoft&missing=1`, configured: false };
     const params = new URLSearchParams({
       client_id: clientId,
       redirect_uri: `${new URL(data.redirectTo).origin}/api/public/calendar/microsoft/callback`,
@@ -39,7 +44,10 @@ export const startCalendarOAuth = createServerFn({ method: "POST" })
       response_mode: "query",
       state,
     });
-    return { url: `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?${params.toString()}`, configured: true };
+    return {
+      url: `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?${params.toString()}`,
+      configured: true,
+    };
   });
 
 // Persist tokens received from OAuth callback (called by /api/public/calendar/.../callback).
@@ -58,22 +66,22 @@ export const persistCalendarTokens = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const accessEnc = await encryptSecret(data.accessToken);
     const refreshEnc = data.refreshToken ? await encryptSecret(data.refreshToken) : null;
-    const expiresAt = data.expiresIn ? new Date(Date.now() + data.expiresIn * 1000).toISOString() : null;
-    const { error } = await supabaseAdmin
-      .from("calendar_links")
-      .upsert(
-        {
-          user_id: context.userId,
-          provider: data.provider,
-          account_email: data.accountEmail ?? null,
-          access_token_encrypted: accessEnc,
-          refresh_token_encrypted: refreshEnc,
-          expires_at: expiresAt,
-          calendar_id: data.calendarId ?? "primary",
-          active: true,
-        },
-        { onConflict: "user_id,provider" },
-      );
+    const expiresAt = data.expiresIn
+      ? new Date(Date.now() + data.expiresIn * 1000).toISOString()
+      : null;
+    const { error } = await supabaseAdmin.from("calendar_links").upsert(
+      {
+        user_id: context.userId,
+        provider: data.provider,
+        account_email: data.accountEmail ?? null,
+        access_token_encrypted: accessEnc,
+        refresh_token_encrypted: refreshEnc,
+        expires_at: expiresAt,
+        calendar_id: data.calendarId ?? "primary",
+        active: true,
+      },
+      { onConflict: "user_id,provider" },
+    );
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -108,5 +116,10 @@ export const pushAppointmentToCalendar = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ appointmentId: z.string().uuid() }).parse)
   .handler(async () => {
-    return { ok: true, stub: true, message: "Sync calendrier en attente d'activation OAuth." };
+    return {
+      ok: true,
+      stub: true,
+      message: "Sync calendrier en attente d'activation OAuth.",
+      message_key: "cal_msg_sync_pending",
+    };
   });

@@ -38,6 +38,7 @@ export async function openChargilyCheckout(opts: {
       message: !secretKey
         ? "Chargily est activé mais la clé secrète n'est pas saisie."
         : "URL du site inconnue : configurer PUBLIC_SITE_URL.",
+      message_key: !secretKey ? "pay_msg_chargily_key_missing" : "pay_msg_site_url_missing",
       redirect_url: null as string | null,
     };
   }
@@ -66,6 +67,7 @@ export async function openChargilyCheckout(opts: {
       status: "ready" as const,
       transaction_id: txnId,
       message: "Redirection vers Chargily Pay…",
+      message_key: "pay_msg_redirecting",
       redirect_url: checkout.checkout_url as string | null,
     };
   } catch (e) {

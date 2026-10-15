@@ -3,16 +3,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getSmsProvider } from "@/lib/sms/provider";
 import { sendSms, smsRemindersAllowed } from "@/lib/sms/send";
 import { checkCronAuth } from "@/lib/cron-auth.server";
-
-async function notify(userId: string, title: string, body: string, link: string) {
-  await supabaseAdmin.from("notifications").insert({
-    user_id: userId,
-    kind: "teleconsultation",
-    title,
-    body,
-    link,
-  });
-}
+import { sendNotification } from "@/lib/notify.server";
 
 type TC = {
   id: string;
@@ -84,25 +75,33 @@ export const Route = createFileRoute("/api/public/hooks/teleconsultation-reminde
 
         for (const tc of (r24 ?? []) as TC[]) {
           const when = new Date(tc.scheduled_at!).toLocaleString("fr-FR");
-          const subject = tc.title ?? "Téléconsultation";
           const icsUrl = tc.share_token
             ? `${origin}/api/public/teleconsultations/${tc.id}/ics?token=${tc.share_token}`
             : null;
-          const linkLine = icsUrl ? ` — Ajouter au calendrier: ${icsUrl}` : "";
-
-          await notify(
-            tc.doctor_id,
-            "Rappel : téléconsultation demain",
-            `${subject} avec ${tc.patient_name ?? "patient"} — ${when}${linkLine}`,
-            `/teleconsultation/${tc.id}`,
-          );
+          const params = {
+            subject: tc.title ?? { $t: "notif_subject_tc" },
+            patient: tc.patient_name ?? { $t: "notif_patient_generic" },
+            date: new Date(tc.scheduled_at!).toISOString(),
+            calendar: icsUrl ? { $t: "notif_calendar_line", params: { url: icsUrl } } : "",
+          };
+          const link = `/teleconsultation/${tc.id}`;
+          await sendNotification({
+            userId: tc.doctor_id,
+            kind: "teleconsultation",
+            titleKey: "notif_tc_reminder_title",
+            bodyKey: "notif_tc_reminder_doctor_body",
+            params,
+            link,
+          });
           if (tc.patient_id) {
-            await notify(
-              tc.patient_id,
-              "Rappel : téléconsultation demain",
-              `${subject} — ${when}${linkLine}`,
-              `/teleconsultation/${tc.id}`,
-            );
+            await sendNotification({
+              userId: tc.patient_id,
+              kind: "teleconsultation",
+              titleKey: "notif_tc_reminder_title",
+              bodyKey: "notif_tc_reminder_patient_body",
+              params,
+              link,
+            });
           }
           try {
             await sendSmsToPatient(origin, tc, `Rappel: téléconsultation ${when}.`);
@@ -127,20 +126,28 @@ export const Route = createFileRoute("/api/public/hooks/teleconsultation-reminde
           .lte("scheduled_at", in15mEnd);
 
         for (const tc of (r15 ?? []) as TC[]) {
-          const subject = tc.title ?? "Téléconsultation";
-          await notify(
-            tc.doctor_id,
-            "Téléconsultation imminente",
-            `${subject} avec ${tc.patient_name ?? "patient"} dans ~15 min`,
-            `/teleconsultation/${tc.id}`,
-          );
+          const params = {
+            subject: tc.title ?? { $t: "notif_subject_tc" },
+            patient: tc.patient_name ?? { $t: "notif_patient_generic" },
+          };
+          const link = `/teleconsultation/${tc.id}`;
+          await sendNotification({
+            userId: tc.doctor_id,
+            kind: "teleconsultation",
+            titleKey: "notif_tc_imminent_title",
+            bodyKey: "notif_tc_imminent_doctor_body",
+            params,
+            link,
+          });
           if (tc.patient_id) {
-            await notify(
-              tc.patient_id,
-              "Téléconsultation imminente",
-              `${subject} dans ~15 min — préparez-vous`,
-              `/teleconsultation/${tc.id}`,
-            );
+            await sendNotification({
+              userId: tc.patient_id,
+              kind: "teleconsultation",
+              titleKey: "notif_tc_imminent_title",
+              bodyKey: "notif_tc_imminent_patient_body",
+              params,
+              link,
+            });
           }
           try {
             await sendSmsToPatient(origin, tc, `Votre téléconsultation commence dans ~15 min.`);

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { CLINIC_ROLES, INVITE_ROLES, canInvite, type InviteRole } from "@/lib/invitation-rules";
+import { sendNotification } from "@/lib/notify.server";
 
 // É5 / 3.7 — Invitations by e-mail. A new address receives a Supabase
 // invitation (link to /reset-password to choose a password); an existing
@@ -151,11 +152,11 @@ export const inviteUser = createServerFn({ method: "POST" })
         await supabaseAdmin.from("profiles").update({ full_name: data.fullName }).eq("id", userId);
       }
     } else {
-      await supabaseAdmin.from("notifications").insert({
-        user_id: userId,
+      await sendNotification({
+        userId,
         kind: "invitation",
-        title: "Nouvel accès",
-        body: "Un nouvel accès a été ajouté à votre compte MediLink.",
+        titleKey: "notif_invitation_title",
+        bodyKey: "notif_invitation_body",
         link: "/",
       });
     }

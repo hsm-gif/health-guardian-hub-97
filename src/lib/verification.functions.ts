@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
+import { sendNotification } from "@/lib/notify.server";
 
 const BUCKET = "verification-docs";
 
@@ -354,21 +355,20 @@ export const adminDecision = createServerFn({ method: "POST" })
         .eq("id", v.user_id);
     }
 
-    await supabaseAdmin.from("notifications").insert({
-      user_id: v.user_id,
+    const decision =
+      data.decision === "approve"
+        ? { key: "approved", note: null }
+        : data.decision === "reject"
+          ? { key: "rejected", note: data.rejection_reason }
+          : { key: "more_info", note: data.reviewer_notes };
+    await sendNotification({
+      userId: v.user_id,
       kind: data.decision === "approve" ? "success" : "info",
-      title:
-        data.decision === "approve"
-          ? "Identité vérifiée ✓"
-          : data.decision === "reject"
-            ? "Vérification refusée"
-            : "Complément demandé",
-      body:
-        data.decision === "approve"
-          ? "Votre badge bleu est activé. Vous avez maintenant un accès complet."
-          : data.decision === "reject"
-            ? data.rejection_reason || "Veuillez recommencer la procédure."
-            : data.reviewer_notes || "Veuillez fournir des documents complémentaires.",
+      titleKey: `notif_verif_${decision.key}_title`,
+      // The reviewer's own words when given, otherwise the standard text.
+      ...(decision.note
+        ? { body: decision.note }
+        : { bodyKey: `notif_verif_${decision.key}_body` }),
       link: "/verification",
     });
 

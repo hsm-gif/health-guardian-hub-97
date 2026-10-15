@@ -204,6 +204,7 @@ export const createPaymentIntent = createServerFn({ method: "POST" })
       return {
         status: "unavailable" as const,
         message: "Cette méthode de paiement n'est pas encore activée.",
+        message_key: "pay_msg_unavailable",
         redirect_url: null as string | null,
       };
     }
@@ -249,6 +250,7 @@ export const createPaymentIntent = createServerFn({ method: "POST" })
       message: keyCount
         ? "Intégration passerelle à finaliser après réception des identifiants marchand."
         : "Provider configuré mais identifiants non saisis. La transaction est en attente.",
+      message_key: keyCount ? "pay_msg_gateway_pending" : "pay_msg_credentials_missing",
       redirect_url: null as string | null,
     };
   });

@@ -24,6 +24,7 @@ import { useAuth } from "@/lib/auth";
 import { LANGS, useI18n } from "@/lib/i18n";
 import { useTheme, type ThemePref } from "@/lib/theme";
 import { useUnreadMessages } from "@/hooks/use-unread-messages";
+import { useUnreadNotifications } from "@/hooks/use-notifications";
 import { cn } from "@/lib/utils";
 
 export function LanguageMenu({ compact = false }: { compact?: boolean }) {
@@ -111,11 +112,17 @@ export function MessagesButton({ className }: { className?: string }) {
 }
 
 export function NotificationsButton({ className }: { className?: string }) {
+  const { user } = useAuth();
   const { t } = useI18n();
+  const unread = useUnreadNotifications(user?.id);
   return (
-    <Button asChild variant="ghost" size="sm" className={cn("px-2", className)}>
-      <Link to="/notifications" aria-label={t("nav_notifications")}>
+    <Button asChild variant="ghost" size="sm" className={cn("relative px-2", className)}>
+      <Link
+        to="/notifications"
+        aria-label={unread > 0 ? `${t("nav_notifications")} (${unread})` : t("nav_notifications")}
+      >
         <Bell className="h-5 w-5" />
+        <CountBadge count={unread} />
       </Link>
     </Button>
   );

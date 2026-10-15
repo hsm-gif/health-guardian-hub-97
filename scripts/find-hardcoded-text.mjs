@@ -42,6 +42,17 @@ const VISIBLE_PROPS = new Set([
 
 const unwrap = (n) => (ts.isParenthesizedExpression(n) ? unwrap(n.expression) : n);
 
+/** { message: "…", message_key: "…" }: the text is the French fallback of a key. */
+function hasKeySibling(prop, sf) {
+  const name = prop.name.getText(sf).replace(/["']/g, "");
+  const obj = prop.parent;
+  return (
+    !!obj &&
+    ts.isObjectLiteralExpression(obj) &&
+    obj.properties.some((p) => p.name && p.name.getText(sf).replace(/["']/g, "") === `${name}_key`)
+  );
+}
+
 /**
  * A ternary that picks text: its condition looks at the language, or it sits
  * directly in JSX (not in className, style or a call such as cn()).
@@ -204,11 +215,22 @@ export function findInSource(file, source) {
     } else if (
       ts.isPropertyAssignment(node) &&
       VISIBLE_PROPS.has(node.name.getText(sf).replace(/["']/g, "")) &&
-      ts.isStringLiteralLike(node.initializer)
+      !hasKeySibling(node, sf)
     ) {
-      // { label: "Consultation" } in menus, options, tabs, columns
-      add(node.initializer, node.initializer.text);
-    } else if (ts.isConditionalExpression(node) && isTextBranching(node, sf)) {
+      // { label: "Consultation" } in menus, options, tabs, columns, and
+      // { message: ok ? "…" : "…" } in server responses
+      const init = unwrap(node.initializer);
+      if (ts.isStringLiteralLike(init)) add(init, init.text);
+      else if (ts.isConditionalExpression(init))
+        for (const branch of [init.whenTrue, init.whenFalse]) {
+          const b = unwrap(branch);
+          if (ts.isStringLiteralLike(b)) add(b, b.text);
+        }
+    } else if (
+      ts.isConditionalExpression(node) &&
+      !(ts.isPropertyAssignment(node.parent) && VISIBLE_PROPS.has(node.parent.name.getText(sf))) &&
+      isTextBranching(node, sf)
+    ) {
       // lang === "ar" ? "…" : "…"  and  {ok ? "Oui" : "Non"} in JSX
       for (const branch of [node.whenTrue, node.whenFalse]) {
         const b = unwrap(branch);

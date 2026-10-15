@@ -3,6 +3,7 @@ import { z } from "zod";
 import { AccessToken } from "livekit-server-sdk";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { sendNotification } from "@/lib/notify.server";
 
 function genShareToken() {
   // short URL-safe token (~10 chars)
@@ -11,16 +12,6 @@ function genShareToken() {
     .map((b) => b.toString(36).padStart(2, "0"))
     .join("")
     .slice(0, 10);
-}
-
-async function notify(userId: string, title: string, body: string, link: string) {
-  await supabaseAdmin.from("notifications").insert({
-    user_id: userId,
-    kind: "teleconsultation",
-    title,
-    body,
-    link,
-  });
 }
 
 // Create a teleconsultation (instant or scheduled, with optional patient email)
@@ -42,10 +33,9 @@ export const createTeleconsultation = createServerFn({ method: "POST" })
 
     let patientId: string | null = null;
     if (data.patientEmail) {
-      const { data: uid, error: rpcErr } = await supabaseAdmin.rpc(
-        "find_user_id_by_email",
-        { _email: data.patientEmail },
-      );
+      const { data: uid, error: rpcErr } = await supabaseAdmin.rpc("find_user_id_by_email", {
+        _email: data.patientEmail,
+      });
       if (rpcErr) throw new Error(rpcErr.message);
       if (!uid) {
         throw new Error(
@@ -81,15 +71,17 @@ export const createTeleconsultation = createServerFn({ method: "POST" })
 
     // Notify patient if registered
     if (patientId) {
-      const when = isScheduled
-        ? `Programmée le ${new Date(data.scheduledAt!).toLocaleString("fr-FR")}`
-        : "Le médecin vous invite maintenant";
-      await notify(
-        patientId,
-        "Nouvelle téléconsultation",
-        `${data.title ?? "Téléconsultation"} — ${when}`,
-        `/teleconsultation/${row.id}`,
-      );
+      await sendNotification({
+        userId: patientId,
+        kind: "teleconsultation",
+        titleKey: "notif_tc_new_title",
+        bodyKey: isScheduled ? "notif_tc_new_scheduled_body" : "notif_tc_new_now_body",
+        params: {
+          subject: data.title ?? { $t: "notif_subject_tc" },
+          date: isScheduled ? new Date(data.scheduledAt!).toISOString() : "",
+        },
+        link: `/teleconsultation/${row.id}`,
+      });
     }
 
     return { teleconsultation: row };
@@ -121,12 +113,14 @@ export const rescheduleTeleconsultation = createServerFn({ method: "POST" })
       .single();
     if (error) throw new Error(error.message);
     if (row.patient_id) {
-      await notify(
-        row.patient_id,
-        "Téléconsultation reprogrammée",
-        `Nouveau créneau : ${new Date(data.scheduledAt).toLocaleString("fr-FR")}`,
-        `/teleconsultation/${row.id}`,
-      );
+      await sendNotification({
+        userId: row.patient_id,
+        kind: "teleconsultation",
+        titleKey: "notif_tc_rescheduled_title",
+        bodyKey: "notif_tc_new_slot_body",
+        params: { date: new Date(data.scheduledAt).toISOString() },
+        link: `/teleconsultation/${row.id}`,
+      });
     }
     return { teleconsultation: row };
   });
@@ -145,12 +139,14 @@ export const cancelTeleconsultation = createServerFn({ method: "POST" })
       .single();
     if (error) throw new Error(error.message);
     if (row.patient_id) {
-      await notify(
-        row.patient_id,
-        "Téléconsultation annulée",
-        row.title ?? "Votre téléconsultation a été annulée par le médecin.",
-        `/teleconsultations`,
-      );
+      await sendNotification({
+        userId: row.patient_id,
+        kind: "teleconsultation",
+        titleKey: "notif_tc_cancelled_title",
+        // The session title, typed by the doctor, when there is one.
+        ...(row.title ? { body: row.title } : { bodyKey: "notif_tc_cancelled_body" }),
+        link: `/teleconsultations`,
+      });
     }
     return { ok: true };
   });
@@ -185,28 +181,27 @@ export const requestJoinTeleconsultation = createServerFn({ method: "POST" })
     const isAssignedPatient = tc.patient_id === userId;
     const admitted = isDoctor || (!tc.waiting_room_enabled && isAssignedPatient);
 
-    const { error } = await supabaseAdmin
-      .from("teleconsultation_participants")
-      .upsert(
-        {
-          teleconsultation_id: tc.id,
-          user_id: userId,
-          role: isDoctor ? "doctor" : isAssignedPatient ? "patient" : "guest",
-          admitted,
-          admitted_at: admitted ? new Date().toISOString() : null,
-        },
-        { onConflict: "teleconsultation_id,user_id" },
-      );
+    const { error } = await supabaseAdmin.from("teleconsultation_participants").upsert(
+      {
+        teleconsultation_id: tc.id,
+        user_id: userId,
+        role: isDoctor ? "doctor" : isAssignedPatient ? "patient" : "guest",
+        admitted,
+        admitted_at: admitted ? new Date().toISOString() : null,
+      },
+      { onConflict: "teleconsultation_id,user_id" },
+    );
     if (error) throw new Error(error.message);
 
     // Notify doctor of pending request
     if (!isDoctor && !admitted) {
-      await notify(
-        tc.doctor_id,
-        "Demande de participation",
-        "Un patient attend dans la salle d'attente",
-        `/teleconsultation/${tc.id}`,
-      );
+      await sendNotification({
+        userId: tc.doctor_id,
+        kind: "teleconsultation",
+        titleKey: "notif_tc_join_request_title",
+        bodyKey: "notif_tc_join_request_body",
+        link: `/teleconsultation/${tc.id}`,
+      });
     }
 
     return { admitted };
@@ -244,12 +239,13 @@ export const admitParticipant = createServerFn({ method: "POST" })
       .eq("teleconsultation_id", data.teleconsultationId)
       .eq("user_id", data.userId);
     if (error) throw new Error(error.message);
-    await notify(
-      data.userId,
-      "Vous avez été admis",
-      "Le médecin vous a admis dans la salle.",
-      `/teleconsultation/${data.teleconsultationId}`,
-    );
+    await sendNotification({
+      userId: data.userId,
+      kind: "teleconsultation",
+      titleKey: "notif_tc_admitted_title",
+      bodyKey: "notif_tc_admitted_body",
+      link: `/teleconsultation/${data.teleconsultationId}`,
+    });
     return { ok: true };
   });
 
@@ -293,7 +289,7 @@ export const getTeleconsultationToken = createServerFn({ method: "POST" })
 
     const at = new AccessToken(apiKey, apiSecret, {
       identity: userId,
-      name: isDoctor ? "Médecin" : tc.patient_name ?? "Patient",
+      name: isDoctor ? "Médecin" : (tc.patient_name ?? "Patient"),
       ttl: 60 * 60,
     });
     at.addGrant({
@@ -388,12 +384,10 @@ export const saveSnapshot = createServerFn({ method: "POST" })
     const bytes = Buffer.from(match[2], "base64");
     const path = `${tc.id}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
 
-    const { error: upErr } = await supabaseAdmin.storage
-      .from(SNAPSHOT_BUCKET)
-      .upload(path, bytes, {
-        contentType: `image/${match[1]}`,
-        upsert: false,
-      });
+    const { error: upErr } = await supabaseAdmin.storage.from(SNAPSHOT_BUCKET).upload(path, bytes, {
+      contentType: `image/${match[1]}`,
+      upsert: false,
+    });
     if (upErr) throw new Error(upErr.message);
 
     const { data: row, error: insErr } = await supabaseAdmin
@@ -457,10 +451,7 @@ export const deleteSnapshot = createServerFn({ method: "POST" })
     if (!tc || tc.doctor_id !== userId) throw new Error("Non autorisé");
 
     await supabaseAdmin.storage.from(SNAPSHOT_BUCKET).remove([row.storage_path]);
-    await supabaseAdmin
-      .from("teleconsultation_snapshots")
-      .delete()
-      .eq("id", data.snapshotId);
+    await supabaseAdmin.from("teleconsultation_snapshots").delete().eq("id", data.snapshotId);
     return { ok: true };
   });
 
@@ -533,7 +524,9 @@ export const acceptTeleconsultationConsent = createServerFn({ method: "POST" })
 
 function genGuestToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(18));
-  return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 export const createGuestInvite = createServerFn({ method: "POST" })
@@ -603,7 +596,8 @@ export const revokeGuestInvite = createServerFn({ method: "POST" })
       .select("id,teleconsultation_id,teleconsultations!inner(doctor_id)")
       .eq("id", data.inviteId)
       .maybeSingle();
-    const ownerId = (inv as { teleconsultations?: { doctor_id?: string } } | null)?.teleconsultations?.doctor_id;
+    const ownerId = (inv as { teleconsultations?: { doctor_id?: string } } | null)
+      ?.teleconsultations?.doctor_id;
     if (!inv || ownerId !== userId) throw new Error("Non autorisé");
     await supabaseAdmin
       .from("teleconsultation_guest_invites")
@@ -748,11 +742,12 @@ export const requestTeleconsultationPayment = createServerFn({ method: "POST" })
       .eq("id", tc.id);
 
     if (tc.patient_id) {
-      await supabaseAdmin.from("notifications").insert({
-        user_id: tc.patient_id,
+      await sendNotification({
+        userId: tc.patient_id,
         kind: "teleconsultation",
-        title: "Paiement de téléconsultation demandé",
-        body: `Montant: ${tc.price} ${currency}. Méthode: ${data.providerCode}.`,
+        titleKey: "notif_tc_payment_requested_title",
+        bodyKey: "notif_tc_payment_requested_body",
+        params: { amount: String(tc.price), currency, provider: data.providerCode },
         link: `/teleconsultation/${tc.id}`,
       });
     }
@@ -785,11 +780,11 @@ export const markTeleconsultationPaid = createServerFn({ method: "POST" })
       .eq("status", "pending");
 
     if (tc.patient_id) {
-      await supabaseAdmin.from("notifications").insert({
-        user_id: tc.patient_id,
+      await sendNotification({
+        userId: tc.patient_id,
         kind: "teleconsultation",
-        title: "Paiement confirmé",
-        body: `Le règlement de votre téléconsultation a été enregistré.`,
+        titleKey: "notif_tc_paid_title",
+        bodyKey: "notif_tc_paid_body",
         link: `/teleconsultation/${tc.id}`,
       });
     }
@@ -873,11 +868,15 @@ export const startTeleconsultationFromAppointment = createServerFn({ method: "PO
     if (error) throw new Error(error.message);
 
     if (patientId) {
-      await supabaseAdmin.from("notifications").insert({
-        user_id: patientId,
+      await sendNotification({
+        userId: patientId,
         kind: "teleconsultation",
-        title: "Téléconsultation programmée",
-        body: `${appt.reason ?? "Rendez-vous"} — ${new Date(appt.requested_at).toLocaleString("fr-FR")}`,
+        titleKey: "notif_tc_scheduled_title",
+        bodyKey: "notif_tc_scheduled_body",
+        params: {
+          subject: appt.reason ?? { $t: "notif_subject_appointment" },
+          date: new Date(appt.requested_at).toISOString(),
+        },
         link: `/teleconsultation/${tc.id}`,
       });
     }
@@ -918,12 +917,14 @@ export const requestRescheduleByPatient = createServerFn({ method: "POST" })
       .single();
     if (error) throw new Error(error.message);
 
-    await notify(
-      tc.doctor_id,
-      "Demande de replanification",
-      `Le patient propose : ${new Date(data.proposedAt).toLocaleString("fr-FR")}`,
-      `/teleconsultation/${tc.id}`,
-    );
+    await sendNotification({
+      userId: tc.doctor_id,
+      kind: "teleconsultation",
+      titleKey: "notif_tc_reschedule_request_title",
+      bodyKey: "notif_tc_reschedule_request_body",
+      params: { date: new Date(data.proposedAt).toISOString() },
+      link: `/teleconsultation/${tc.id}`,
+    });
     return { request: row };
   });
 
@@ -988,14 +989,15 @@ export const respondToRescheduleRequest = createServerFn({ method: "POST" })
         .eq("id", tc.id);
     }
 
-    await notify(
-      req.patient_id,
-      data.accept ? "Replanification acceptée" : "Replanification refusée",
-      data.accept
-        ? `Nouveau créneau : ${new Date(req.proposed_at).toLocaleString("fr-FR")}`
-        : "Le médecin a refusé le créneau proposé.",
-      `/teleconsultation/${tc.id}`,
-    );
+    await sendNotification({
+      userId: req.patient_id,
+      kind: "teleconsultation",
+      titleKey: data.accept
+        ? "notif_tc_reschedule_accepted_title"
+        : "notif_tc_reschedule_refused_title",
+      bodyKey: data.accept ? "notif_tc_new_slot_body" : "notif_tc_reschedule_refused_body",
+      params: { date: new Date(req.proposed_at).toISOString() },
+      link: `/teleconsultation/${tc.id}`,
+    });
     return { ok: true };
   });
-

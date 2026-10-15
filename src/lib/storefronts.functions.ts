@@ -5,11 +5,19 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
 import { assertQuota, recordUsage, pickModel } from "@/lib/ai-quota";
+import { sendNotification } from "@/lib/notify.server";
 
 const TEXT_MODEL = "google/gemini-3-flash-preview";
 const IMAGE_MODEL = "google/gemini-3.1-flash-image-preview";
 
-const PAYMENT_METHODS = ["on_site", "bank_transfer", "stripe", "chargily", "satim_cib", "edahabia"] as const;
+const PAYMENT_METHODS = [
+  "on_site",
+  "bank_transfer",
+  "stripe",
+  "chargily",
+  "satim_cib",
+  "edahabia",
+] as const;
 const KINDS = ["product", "service"] as const;
 const STATUSES = ["draft", "published", "archived"] as const;
 
@@ -56,7 +64,10 @@ const StorefrontInputSchema = z.object({
   subtitle: z.string().max(220).nullable().optional(),
   description_md: z.string().max(8000).nullable().optional(),
   benefits: z.array(z.string().max(200)).max(10).default([]),
-  faq: z.array(z.object({ q: z.string().max(220), a: z.string().max(800) })).max(10).default([]),
+  faq: z
+    .array(z.object({ q: z.string().max(220), a: z.string().max(800) }))
+    .max(10)
+    .default([]),
   hero_image_url: z.string().url().nullable().optional(),
   gallery: z.array(z.string().url()).max(12).default([]),
   video_url: z.string().url().nullable().optional(),
@@ -224,7 +235,13 @@ type StorefrontPublic = {
 type StorefrontActiveExperiment = {
   id: string;
   name: string;
-  variants: Array<{ id: string; key: string; is_control: boolean; overrides: Record<string, string | number | boolean | null>; traffic_weight: number }>;
+  variants: Array<{
+    id: string;
+    key: string;
+    is_control: boolean;
+    overrides: Record<string, string | number | boolean | null>;
+    traffic_weight: number;
+  }>;
 };
 type StorefrontOwner = {
   id: string;
@@ -244,60 +261,67 @@ type StorefrontReview = {
 
 export const getStorefrontBySlug = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ slug: z.string().max(80) }).parse(d))
-  .handler(async ({
-    data,
-  }): Promise<{
-    storefront: StorefrontPublic | null;
-    owner: StorefrontOwner | null;
-    reviews: StorefrontReview[];
-    experiment: StorefrontActiveExperiment | null;
-  }> => {
-    const { data: row } = await supabaseAdmin
-      .from("storefronts")
-      .select("*")
-      .eq("slug", data.slug)
-      .eq("status", "published")
-      .maybeSingle();
-    if (!row) return { storefront: null, owner: null, reviews: [], experiment: null };
+  .handler(
+    async ({
+      data,
+    }): Promise<{
+      storefront: StorefrontPublic | null;
+      owner: StorefrontOwner | null;
+      reviews: StorefrontReview[];
+      experiment: StorefrontActiveExperiment | null;
+    }> => {
+      const { data: row } = await supabaseAdmin
+        .from("storefronts")
+        .select("*")
+        .eq("slug", data.slug)
+        .eq("status", "published")
+        .maybeSingle();
+      if (!row) return { storefront: null, owner: null, reviews: [], experiment: null };
 
-    const [{ data: owner }, { data: reviews }] = await Promise.all([
-      supabaseAdmin
-        .from("profiles")
-        .select("id, full_name, avatar_url, city, specialty, verified_badge")
-        .eq("id", row.owner_id)
-        .maybeSingle(),
-      supabaseAdmin
-        .from("storefront_reviews")
-        .select("id, rating, comment, created_at, reviewer_id")
+      const [{ data: owner }, { data: reviews }] = await Promise.all([
+        supabaseAdmin
+          .from("profiles")
+          .select("id, full_name, avatar_url, city, specialty, verified_badge")
+          .eq("id", row.owner_id)
+          .maybeSingle(),
+        supabaseAdmin
+          .from("storefront_reviews")
+          .select("id, rating, comment, created_at, reviewer_id")
+          .eq("storefront_id", row.id)
+          .eq("approved", true)
+          .order("created_at", { ascending: false })
+          .limit(20),
+      ]);
+
+      // Active experiment for client-side variant assignment
+      const { data: expRow } = await supabaseAdmin
+        .from("storefront_experiments")
+        .select(
+          "id, name, variants:storefront_experiment_variants(id, key, is_control, overrides, traffic_weight)",
+        )
         .eq("storefront_id", row.id)
-        .eq("approved", true)
-        .order("created_at", { ascending: false })
-        .limit(20),
-    ]);
+        .eq("status", "running")
+        .order("started_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
 
-    // Active experiment for client-side variant assignment
-    const { data: expRow } = await supabaseAdmin
-      .from("storefront_experiments")
-      .select("id, name, variants:storefront_experiment_variants(id, key, is_control, overrides, traffic_weight)")
-      .eq("storefront_id", row.id)
-      .eq("status", "running")
-      .order("started_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      await supabaseAdmin
+        .from("storefronts")
+        .update({ views_count: ((row as { views_count?: number }).views_count ?? 0) + 1 } as never)
+        .eq("id", row.id)
+        .then(
+          () => undefined,
+          () => undefined,
+        );
 
-    await supabaseAdmin
-      .from("storefronts")
-      .update({ views_count: ((row as { views_count?: number }).views_count ?? 0) + 1 } as never)
-      .eq("id", row.id)
-      .then(() => undefined, () => undefined);
-
-    return {
-      storefront: row as unknown as StorefrontPublic,
-      owner: (owner ?? null) as StorefrontOwner | null,
-      reviews: (reviews ?? []) as StorefrontReview[],
-      experiment: (expRow ?? null) as StorefrontActiveExperiment | null,
-    };
-  });
+      return {
+        storefront: row as unknown as StorefrontPublic,
+        owner: (owner ?? null) as StorefrontOwner | null,
+        reviews: (reviews ?? []) as StorefrontReview[],
+        experiment: (expRow ?? null) as StorefrontActiveExperiment | null,
+      };
+    },
+  );
 
 // ---------- AI: generate copy ----------
 const GenerateCopySchema = z.object({
@@ -320,9 +344,7 @@ export const generateCopy = createServerFn({ method: "POST" })
     const t0 = Date.now();
 
     const langLabel = { fr: "français", ar: "arabe", en: "anglais" }[data.language];
-    const audienceLabel = data.audience.length
-      ? data.audience.join(", ")
-      : "grand public médical";
+    const audienceLabel = data.audience.length ? data.audience.join(", ") : "grand public médical";
 
     const system =
       "Tu rédiges des landing pages pour une plateforme médicale algérienne (DZD). " +
@@ -349,7 +371,10 @@ export const generateCopy = createServerFn({ method: "POST" })
           subtitle: z.string(),
           description_md: z.string(),
           benefits: z.array(z.string()).min(3).max(8),
-          faq: z.array(z.object({ q: z.string(), a: z.string() })).min(2).max(8),
+          faq: z
+            .array(z.object({ q: z.string(), a: z.string() }))
+            .min(2)
+            .max(8),
           cta_label: z.string(),
           seo: z.object({
             meta_title: z.string(),
@@ -413,12 +438,13 @@ export const enhanceProductImage = createServerFn({ method: "POST" })
 
     for (let i = 0; i < data.variants; i++) {
       const promptText =
-        (data.instructions || "Améliore la qualité, nettoie le fond, éclaire le produit pour un usage e-commerce médical professionnel.") +
+        (data.instructions ||
+          "Améliore la qualité, nettoie le fond, éclaire le produit pour un usage e-commerce médical professionnel.") +
         (i === 0
           ? " Hero produit centré, fond neutre clair, haute netteté."
           : i === 1
-          ? " Mise en scène lifestyle clinique (cabinet médical lumineux)."
-          : " Mockup d'ambiance avec accessoires médicaux discrets en arrière-plan.");
+            ? " Mise en scène lifestyle clinique (cabinet médical lumineux)."
+            : " Mockup d'ambiance avec accessoires médicaux discrets en arrière-plan.");
 
       const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
         method: "POST",
@@ -538,18 +564,13 @@ export const createStorefrontOrder = createServerFn({ method: "POST" })
     let discountCents = 0;
     if (data.promo_code) {
       const { loadAndCheckPromo } = await import("./promo.functions");
-      const res = await loadAndCheckPromo(
-        data.promo_code,
-        context.userId,
-        sf.currency as string,
-        [
-          {
-            storefront_id: sf.id,
-            unit_price_cents: unit,
-            quantity: data.quantity,
-          },
-        ],
-      );
+      const res = await loadAndCheckPromo(data.promo_code, context.userId, sf.currency as string, [
+        {
+          storefront_id: sf.id,
+          unit_price_cents: unit,
+          quantity: data.quantity,
+        },
+      ]);
       if (!res.ok) throw new Response(`promo_invalid:${res.reason}`, { status: 400 });
       promoCodeId = res.promo.id;
       promoCode = res.promo.code;
@@ -608,7 +629,12 @@ export const createStorefrontOrder = createServerFn({ method: "POST" })
     }
 
     // decrement stock if product on_site (confirmed immediately)
-    if (sf.kind === "product" && sf.stock !== null && sf.stock !== undefined && status === "confirmed") {
+    if (
+      sf.kind === "product" &&
+      sf.stock !== null &&
+      sf.stock !== undefined &&
+      status === "confirmed"
+    ) {
       await supabaseAdmin
         .from("storefronts")
         .update({ stock: (sf.stock as number) - data.quantity, orders_count: undefined })
@@ -616,13 +642,19 @@ export const createStorefrontOrder = createServerFn({ method: "POST" })
     }
 
     // Notification to the owner
-    await supabaseAdmin.from("notifications").insert({
-      user_id: sf.owner_id,
+    await sendNotification({
+      userId: sf.owner_id,
       kind: "storefront_order",
-      title: "Nouvelle commande",
-      body: `${data.buyer_name} — ${data.quantity} × ${(unit / 100).toLocaleString()} ${sf.currency}`,
+      titleKey: "notif_order_new_title",
+      bodyKey: "notif_order_new_body",
+      params: {
+        buyer: data.buyer_name,
+        qty: data.quantity,
+        price: String(unit / 100),
+        currency: sf.currency,
+      },
       link: `/storefronts/orders`,
-    }).then(() => undefined, () => undefined);
+    });
 
     return { order };
   });
@@ -686,13 +718,14 @@ export const ownerDecideOrder = createServerFn({ method: "POST" })
 
     // notify buyer
     if (order.buyer_id) {
-      await supabaseAdmin.from("notifications").insert({
-        user_id: order.buyer_id,
+      await sendNotification({
+        userId: order.buyer_id,
         kind: "storefront_order_update",
-        title: `Commande ${nextStatus}`,
-        body: data.reason ?? `Mise à jour de votre commande`,
+        titleKey: "notif_order_update_title",
+        ...(data.reason ? { body: data.reason } : { bodyKey: "notif_order_update_body" }),
+        params: { status: { $t: `st_${nextStatus}` } },
         link: "/my-orders",
-      }).then(() => undefined, () => undefined);
+      });
     }
 
     return { order: updated };

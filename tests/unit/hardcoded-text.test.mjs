@@ -36,7 +36,7 @@ check(
   total === 0,
 );
 // Server-side messages stored in French: the debt may only shrink.
-const DEBT_MAX = 12;
+const DEBT_MAX = 0;
 check(`dette serveur ${debt.length} ≤ ${DEBT_MAX}`, debt.length <= DEBT_MAX);
 
 // Keys defined in two places.

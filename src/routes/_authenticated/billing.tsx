@@ -341,7 +341,7 @@ function UpgradeDialog({
           window.location.href = r.redirect_url;
           return "redirect" as const;
         }
-        throw new Error(r.message);
+        throw new Error(r.message_key ? t(r.message_key) : r.message);
       }
       let proofUrl: string | null = null;
       if (method === "bank_transfer" && file) {

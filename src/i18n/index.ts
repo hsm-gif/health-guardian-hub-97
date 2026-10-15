@@ -21,6 +21,7 @@ import { quality } from "./quality";
 import { design } from "./design";
 import { landing } from "./landing";
 import { ui } from "./ui";
+import { notifications } from "./notifications";
 import type { DictModule } from "./types";
 
 export type { DictModule } from "./types";
@@ -47,4 +48,5 @@ export const DICT_MODULES: DictModule[] = [
   design,
   landing,
   ui,
+  notifications,
 ];
