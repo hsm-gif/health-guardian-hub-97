@@ -3,6 +3,7 @@ import QRCode from "qrcode";
 import { Button } from "@/components/ui/button";
 import { Download, QrCode } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { printDocument, qrCardHtml } from "@/lib/print-document";
 
 interface Props {
   url: string;
@@ -16,7 +17,7 @@ interface Props {
  * The PDF contains the QR + visible identity, sized like a business card (85×55 mm).
  */
 export function ProfileQRCode({ url, name, subtitle, size = 160 }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [dataUrl, setDataUrl] = useState<string | null>(null);
 
@@ -30,26 +31,10 @@ export function ProfileQRCode({ url, name, subtitle, size = 160 }: Props) {
     QRCode.toDataURL(url, { width: 600, margin: 1 }).then(setDataUrl);
   }, [url, size]);
 
+  // Printed as HTML so an Arabic name prints correctly; "Save as PDF" in the dialog.
   const downloadPdf = async () => {
     if (!dataUrl) return;
-    const { default: jsPDF } = await import("jspdf");
-    const pdf = new jsPDF({
-      orientation: "landscape",
-      unit: "mm",
-      format: [85, 55],
-    });
-    pdf.setFontSize(11);
-    pdf.text(name, 5, 10);
-    if (subtitle) {
-      pdf.setFontSize(8);
-      pdf.setTextColor(120);
-      pdf.text(subtitle, 5, 16);
-      pdf.setTextColor(0);
-    }
-    pdf.addImage(dataUrl, "PNG", 50, 5, 30, 30);
-    pdf.setFontSize(6);
-    pdf.text(url, 5, 50, { maxWidth: 75 });
-    pdf.save(`${name.replace(/\s+/g, "-")}.pdf`);
+    await printDocument(qrCardHtml(name, subtitle, dataUrl, url, lang));
   };
 
   return (

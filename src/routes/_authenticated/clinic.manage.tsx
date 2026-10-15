@@ -59,7 +59,7 @@ import {
 } from "lucide-react";
 import { LoadingState } from "@/components/common/PageStates";
 
-// Platform tabs, loaded when opened (the label templates pull in jsPDF).
+// Platform tabs, loaded when opened.
 const AdminBillingCodes = lazy(() =>
   import("@/components/admin/BillingCodes").then((m) => ({ default: m.AdminBillingCodes })),
 );

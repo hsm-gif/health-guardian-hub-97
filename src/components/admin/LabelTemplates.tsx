@@ -18,10 +18,10 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n, fmt } from "@/lib/i18n";
-import { generateLabelPdf, downloadBlob, type LabelTemplate } from "@/lib/lab-pdf";
+import { printLabel, type LabelTemplate } from "@/lib/lab-pdf";
 
 export function AdminLabelTemplates() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -108,13 +108,16 @@ export function AdminLabelTemplates() {
   };
 
   const previewPdf = async (tpl: LabelTemplate) => {
-    const blob = await generateLabelPdf(tpl, {
-      sample_code: "SMP-PREVIEW-0001",
-      patient_name: t("lbl_preview_patient"),
-      test_type: t("lbl_preview_test"),
-      collected_at: new Date().toISOString(),
-    });
-    downloadBlob(blob, `${t("lbl_preview_file")}-${tpl.name}.pdf`);
+    await printLabel(
+      tpl,
+      {
+        sample_code: "SMP-PREVIEW-0001",
+        patient_name: t("lbl_preview_patient"),
+        test_type: t("lbl_preview_test"),
+        collected_at: new Date().toISOString(),
+      },
+      lang,
+    );
   };
 
   return (

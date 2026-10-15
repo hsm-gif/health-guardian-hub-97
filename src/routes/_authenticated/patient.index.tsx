@@ -43,7 +43,9 @@ import { ServiceRequestSection } from "@/components/patients/ServiceRequestSecti
 import { ClinicMap } from "@/components/LazyClinicMap";
 import { haversineKm } from "@/lib/distance";
 import { MapPin, ChevronDown, ChevronUp } from "lucide-react";
-import { statusLabel } from "@/lib/status-labels";
+import { codeLabel, statusLabel } from "@/lib/status-labels";
+import { printDocument, sampleReportHtml } from "@/lib/print-document";
+import { formatDateTime } from "@/lib/format";
 
 const PORTAL_TABS = [
   "appointments",
@@ -202,52 +204,25 @@ function PatientPortalPage() {
 
   const [selectedSample, setSelectedSample] = useState<any | null>(null);
 
+  // Printed as HTML (Arabic prints correctly); "Save as PDF" in the dialog.
   const downloadSampleReport = async (s: any) => {
-    const { default: jsPDF } = await import("jspdf");
-    const doc = new jsPDF({ unit: "mm", format: "a4" });
-    const m = 15;
-    let y = m;
-    doc.setFontSize(16);
-    doc.setFont("helvetica", "bold");
-    doc.text("Rapport de Prélèvement / تقرير العينة", m, y);
-    y += 10;
-    doc.setFontSize(11);
-    doc.setFont("helvetica", "normal");
     const rows: [string, string][] = [
       [t("sample_code"), s.sample_code ?? "—"],
       [t("patient_name"), s.patient_name ?? patient?.full_name ?? "—"],
       [t("test_type"), s.test_type ?? "—"],
       [t("tube_color"), s.tube_color ?? "—"],
       [t("urgency"), s.urgency ?? "—"],
-      ["Status", s.status ?? "—"],
-      [
-        t("collected") + " (date)",
-        s.collected_at ? new Date(s.collected_at).toLocaleString("fr-FR") : "—",
-      ],
+      [t("doc_status_label"), codeLabel(t, "st_", s.status)],
+      [t("doc_collected_on"), s.collected_at ? formatDateTime(s.collected_at, lang) : "—"],
     ];
-    for (const [k, v] of rows) {
-      doc.setFont("helvetica", "bold");
-      doc.text(`${k} :`, m, y);
-      doc.setFont("helvetica", "normal");
-      doc.text(String(v), m + 55, y);
-      y += 7;
-    }
-    if (s.notes) {
-      y += 4;
-      doc.setFont("helvetica", "bold");
-      doc.text("Notes :", m, y);
-      y += 6;
-      doc.setFont("helvetica", "normal");
-      const lines = doc.splitTextToSize(s.notes, 180);
-      doc.text(lines, m, y);
-    }
-    const blob = doc.output("blob");
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${s.sample_code || "sample"}.pdf`;
-    a.click();
-    URL.revokeObjectURL(url);
+    await printDocument(
+      sampleReportHtml(
+        t("doc_sample_report"),
+        rows,
+        s.notes ? { label: t("doc_notes"), text: s.notes } : null,
+        lang,
+      ),
+    );
   };
 
   const { data: doctorsData } = useQuery({

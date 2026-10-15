@@ -35,10 +35,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useI18n, fmt } from "@/lib/i18n";
 import {
-  generateLabelPdf,
-  qrDataUrl,
-  downloadBlob,
   newSampleCode,
+  printLabel as printSampleLabel,
+  qrDataUrl,
   type LabelTemplate,
 } from "@/lib/lab-pdf";
 import { codeLabel } from "@/lib/status-labels";
@@ -76,7 +75,7 @@ type PatientLite = {
 };
 
 function LabSamplesPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { user } = useAuth();
   const [samples, setSamples] = useState<Sample[]>([]);
   const [templates, setTemplates] = useState<LabelTemplate[]>([]);
@@ -211,8 +210,7 @@ function LabSamplesPage() {
       toast.error(t("lab_no_label_template"));
       return;
     }
-    const blob = await generateLabelPdf(defaultTemplate, s);
-    downloadBlob(blob, `label-${s.sample_code}.pdf`);
+    await printSampleLabel(defaultTemplate, s, lang);
   };
 
   const showQr = async (s: Sample) => {

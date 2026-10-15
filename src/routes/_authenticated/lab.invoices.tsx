@@ -33,12 +33,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { PatientPicker } from "@/components/patients/PatientPicker";
 import { useI18n, fmt } from "@/lib/i18n";
-import {
-  generateInvoicePdf,
-  downloadBlob,
-  newInvoiceNumber,
-  type InvoiceLine,
-} from "@/lib/lab-pdf";
+import { newInvoiceNumber, printInvoice, type InvoiceLine } from "@/lib/lab-pdf";
 import { formatDate } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/lab/invoices")({
@@ -181,19 +176,22 @@ function LabInvoicesPage() {
       .from("invoice_items")
       .select("*")
       .eq("invoice_id", inv.id);
-    const blob = await generateInvoicePdf({
-      invoice_number: inv.invoice_number,
-      patient_name: inv.patient_name,
-      patient_phone: inv.patient_phone,
-      created_at: inv.created_at,
-      items: (items ?? []) as InvoiceLine[],
-      subtotal: Number(inv.subtotal),
-      tax: Number(inv.tax),
-      total: Number(inv.total),
-      currency: inv.currency,
-      status: inv.status,
-    });
-    downloadBlob(blob, `${inv.invoice_number}.pdf`);
+    await printInvoice(
+      {
+        invoice_number: inv.invoice_number,
+        patient_name: inv.patient_name,
+        patient_phone: inv.patient_phone,
+        created_at: inv.created_at,
+        items: (items ?? []) as InvoiceLine[],
+        subtotal: Number(inv.subtotal),
+        tax: Number(inv.tax),
+        total: Number(inv.total),
+        currency: inv.currency,
+        status: inv.status,
+      },
+      t,
+      lang,
+    );
   };
 
   const recordPayment = async () => {
