@@ -6,6 +6,18 @@
 
 **Avancement** : É1 ✅ · É2 ✅ · É3 ✅ · É4 ✅ (14 oct. 2026 ; communes depuis GeoAlgeria en attendant le CSV officiel, textes 18-07 à valider par le juriste) · **É5 🟡 en cours** : 3.1 annuaire `/medecins`, 3.2 créneaux en temps réel, motifs et liste d'attente, 3.6 rôle secrétaire faits. Restent 3.7 invitations, 3.5 pharmacien, 3.8 modèles de consultation et carnet de vaccination.
 
+## Décisions du porteur du projet (15 oct. 2026)
+
+- **Secret médical** : le dossier n'est visible que du médecin traitant et des médecins avec qui il le partage (lecture seule, révocable, date d'expiration facultative, tracé). L'administrateur plateforme et l'administrateur de clinique n'y ont pas accès. Le laboratoire voit ses analyses et l'identité du patient.
+- **Ordonnances** : la réceptionniste (secrétaire), l'infirmière (rattachée à une clinique) et le pharmacien voient l'ordonnance seule, pour l'imprimer ou délivrer. Le pharmacien la consulte en scannant son code, confirme la délivrance, garde l'historique de ses délivrances et peut écrire au médecin traitant. Ses comptes sont vérifiés par l'administrateur, comme les médecins.
+- **Invitations** : administrateur plateforme → administrateurs de clinique, laboratoires, pharmaciens ; administrateur de clinique → infirmières et personnel ; médecin → secrétaire.
+- **Vaccination** : calendrier vaccinal national pré-chargé, avec rappels ; contenu à faire valider par un médecin avant la production.
+- **PWA hors ligne** : les derniers dossiers consultés restent lisibles hors ligne sur l'appareil du médecin, chiffrés, effacés à la déconnexion.
+- **Journal d'audit** : lisible par l'administrateur plateforme (traces d'accès, jamais le contenu).
+- **Design (É8)** : choix de la piste délégué ; la piste retenue est déployée directement.
+- **Messagerie (É9)** : prototype local (serveur mail sous Docker) dès maintenant, branché plus tard sur le domaine et l'hébergeur.
+- **Mise en production** : pas pour l'instant ; tout reste sur la branche et se teste en local.
+
 ## 1. État d'avancement au 14 octobre 2026
 
 Branche `feat/roadmap-phases-0-2-desktop`, poussée (dernier commit `98a3340`). La PR n'est pas créée, faute de connexion de `gh`. **Aucune migration du 13 octobre n'est appliquée en base** (6 fichiers `supabase/migrations/20261013*.sql`).

@@ -2,6 +2,7 @@
 // Used by the login flow, the authenticated layout guard, the app shell
 // (sidebar + mobile tabs), breadcrumbs and public CTAs.
 import {
+  Share2,
   BadgeCheck,
   BarChart3,
   Bell,
@@ -375,6 +376,7 @@ export function getNavSections(roles: readonly AppRole[]): NavSection[] {
         { to: "/appointments", label: "nav_appointments", icon: CalendarDays },
         { to: "/settings/availability", label: "nav_availability", icon: CalendarClock },
         { to: "/patients", label: "nav_patients", icon: Users },
+        { to: "/patients/shared", label: "nav_shared_records", icon: Share2 },
         { to: "/clinic/queue", label: "nav_queue", icon: ListOrdered },
         { to: "/teleconsultations", label: "nav_teleconsultations", icon: Video },
         { to: "/lab/samples", label: "nav_lab_samples", icon: TestTube },

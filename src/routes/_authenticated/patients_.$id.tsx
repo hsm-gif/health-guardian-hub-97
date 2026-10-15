@@ -1,7 +1,20 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowRight, Edit, Trash2, Phone, MapPin, Droplet, AlertCircle, Stethoscope, Pill, FileJson } from "lucide-react";
+import {
+  ArrowRight,
+  Edit,
+  Trash2,
+  Phone,
+  MapPin,
+  Droplet,
+  AlertCircle,
+  Stethoscope,
+  Pill,
+  FileJson,
+  Share2,
+  Eye,
+} from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { exportPatientFhir } from "@/lib/fhir.functions";
 import { toast } from "sonner";
@@ -10,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, fmt } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { calcAge, formatDate } from "@/lib/format";
 import { PatientFormDialog } from "@/components/patients/PatientFormDialog";
@@ -21,6 +34,7 @@ import { FilesTab } from "@/components/patients/FilesTab";
 import { ScribeTab } from "@/components/patients/ScribeTab";
 import { CodingTab } from "@/components/patients/CodingTab";
 import { DicomTab } from "@/components/patients/DicomTab";
+import { RecordShareDialog } from "@/components/patients/RecordShareDialog";
 
 import { LoadingState } from "@/components/common/PageStates";
 
@@ -42,20 +56,44 @@ function PatientDetail() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [editOpen, setEditOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [tab, setTab] = useState<string>(
-    search.action === "prescription" ? "prescriptions" : search.action === "visit" ? "visits" : "visits"
+    search.action === "prescription"
+      ? "prescriptions"
+      : search.action === "visit"
+        ? "visits"
+        : "visits",
   );
 
   const { data: patient, isLoading } = useQuery({
     queryKey: ["patient", id],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("patients")
-        .select("*")
-        .eq("id", id)
-        .single();
+      const { data, error } = await supabase.from("patients").select("*").eq("id", id).single();
       if (error) throw error;
       return data;
+    },
+  });
+
+  // Secret médical: a record shared by another doctor is read only.
+  const isOwner = !!patient && patient.doctor_id === user?.id;
+  const { data: share } = useQuery({
+    queryKey: ["my-record-share", id],
+    enabled: !!patient && !isOwner,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("patient_record_shares")
+        .select("granted_by, expires_at")
+        .eq("patient_id", id)
+        .eq("shared_with", user!.id)
+        .is("revoked_at", null)
+        .maybeSingle();
+      if (!data) return null;
+      const { data: by } = await supabase
+        .from("public_profiles")
+        .select("full_name")
+        .eq("id", data.granted_by)
+        .maybeSingle();
+      return { ...data, by: by?.full_name ?? "—" };
     },
   });
 
@@ -75,8 +113,19 @@ function PatientDetail() {
 
   return (
     <div className="space-y-4">
+      {!isOwner && (
+        <div className="flex items-center gap-2 rounded-md border border-primary/30 bg-primary/5 p-3 text-sm">
+          <Eye className="h-4 w-4 shrink-0 text-primary" />
+          <span>
+            {fmt(t("shared_banner"), { name: share?.by ?? "—" })}
+            {share?.expires_at && (
+              <> · {fmt(t("share_until"), { date: formatDate(share.expires_at, lang) })}</>
+            )}
+          </span>
+        </div>
+      )}
       <Button asChild variant="ghost" size="sm">
-        <Link to="/patients">
+        <Link to={isOwner ? "/patients" : "/patients/shared"}>
           <ArrowRight className="h-4 w-4" />
           {t("back")}
         </Link>
@@ -92,11 +141,11 @@ function PatientDetail() {
             <div className="mt-1 flex flex-wrap gap-2 text-sm text-muted-foreground">
               {patient.gender && <span>{t(patient.gender as "male" | "female")}</span>}
               {patient.date_of_birth && (
-                <span>· {calcAge(patient.date_of_birth)} {t("age")}</span>
+                <span>
+                  · {calcAge(patient.date_of_birth)} {t("age")}
+                </span>
               )}
-              {patient.date_of_birth && (
-                <span>· {formatDate(patient.date_of_birth, lang)}</span>
-              )}
+              {patient.date_of_birth && <span>· {formatDate(patient.date_of_birth, lang)}</span>}
             </div>
             <div className="mt-2 flex flex-wrap gap-3 text-sm">
               {patient.phone && (
@@ -122,72 +171,109 @@ function PatientDetail() {
               </div>
             )}
           </div>
-          <div className="flex gap-1">
-            <Button variant="ghost" size="icon" onClick={() => setEditOpen(true)}>
-              <Edit className="h-4 w-4" />
+          {isOwner && (
+            <div className="flex gap-1">
+              <Button variant="ghost" size="icon" onClick={() => setEditOpen(true)}>
+                <Edit className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={handleDelete}>
+                <Trash2 className="h-4 w-4 text-destructive" />
+              </Button>
+            </div>
+          )}
+        </div>
+        {isOwner && (
+          <div className="mt-4 flex flex-wrap gap-2 border-t pt-3" data-tour="patient-actions">
+            <Button
+              size="sm"
+              onClick={() => {
+                setTab("visits");
+                navigate({
+                  to: "/patients/$id",
+                  params: { id },
+                  search: { action: "visit" },
+                  replace: true,
+                });
+              }}
+            >
+              <Stethoscope className="h-4 w-4" /> {t("add_visit")}
             </Button>
-            <Button variant="ghost" size="icon" onClick={handleDelete}>
-              <Trash2 className="h-4 w-4 text-destructive" />
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                setTab("prescriptions");
+                navigate({
+                  to: "/patients/$id",
+                  params: { id },
+                  search: { action: "prescription" },
+                  replace: true,
+                });
+              }}
+            >
+              <Pill className="h-4 w-4" /> {t("new_prescription")}
+            </Button>
+            <ExportFhirButton patientId={id} />
+            <Button size="sm" variant="outline" onClick={() => setShareOpen(true)}>
+              <Share2 className="h-4 w-4" /> {t("share_button")}
             </Button>
           </div>
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2 border-t pt-3" data-tour="patient-actions">
-          <Button
-            size="sm"
-            onClick={() => {
-              setTab("visits");
-              navigate({ to: "/patients/$id", params: { id }, search: { action: "visit" }, replace: true });
-            }}
-          >
-            <Stethoscope className="h-4 w-4" /> {t("add_visit")}
-          </Button>
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => {
-              setTab("prescriptions");
-              navigate({ to: "/patients/$id", params: { id }, search: { action: "prescription" }, replace: true });
-            }}
-          >
-            <Pill className="h-4 w-4" /> {t("new_prescription")}
-          </Button>
-          <ExportFhirButton patientId={id} />
-        </div>
+        )}
       </Card>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="grid w-full grid-cols-7" data-tour="patient-tabs">
+        <TabsList
+          className={`grid w-full ${isOwner ? "grid-cols-7" : "grid-cols-5"}`}
+          data-tour="patient-tabs"
+        >
           <TabsTrigger value="visits">{t("visits")}</TabsTrigger>
           <TabsTrigger value="prescriptions">{t("prescriptions")}</TabsTrigger>
-          <TabsTrigger value="coding">{t("record_coding")}</TabsTrigger>
+          {isOwner && <TabsTrigger value="coding">{t("record_coding")}</TabsTrigger>}
           <TabsTrigger value="imaging">{t("rooms_type_imaging")}</TabsTrigger>
-          <TabsTrigger value="scribe">{t("record_scribe")}</TabsTrigger>
+          {isOwner && <TabsTrigger value="scribe">{t("record_scribe")}</TabsTrigger>}
           <TabsTrigger value="history">{t("history")}</TabsTrigger>
           <TabsTrigger value="files">{t("files")}</TabsTrigger>
         </TabsList>
         <TabsContent value="visits">
-          <VisitsTab patientId={patient.id} doctorId={user!.id} autoOpen={search.action === "visit"} />
+          <VisitsTab
+            patientId={patient.id}
+            doctorId={user!.id}
+            autoOpen={isOwner && search.action === "visit"}
+            readOnly={!isOwner}
+          />
         </TabsContent>
         <TabsContent value="prescriptions">
-          <PrescriptionsTab patient={patient} doctorId={user!.id} autoOpen={search.action === "prescription"} />
+          <PrescriptionsTab
+            patient={patient}
+            doctorId={user!.id}
+            autoOpen={isOwner && search.action === "prescription"}
+            readOnly={!isOwner}
+          />
         </TabsContent>
-        <TabsContent value="coding">
-          <CodingTab patientId={patient.id} />
-        </TabsContent>
+        {isOwner && (
+          <TabsContent value="coding">
+            <CodingTab patientId={patient.id} />
+          </TabsContent>
+        )}
         <TabsContent value="imaging">
-          <DicomTab patientId={patient.id} doctorId={user!.id} />
+          <DicomTab patientId={patient.id} doctorId={user!.id} readOnly={!isOwner} />
         </TabsContent>
-        <TabsContent value="scribe">
-          <ScribeTab patientId={patient.id} doctorId={user!.id} />
-        </TabsContent>
+        {isOwner && (
+          <TabsContent value="scribe">
+            <ScribeTab patientId={patient.id} doctorId={user!.id} />
+          </TabsContent>
+        )}
         <TabsContent value="history">
-          <HistoryTab patientId={patient.id} doctorId={user!.id} />
+          <HistoryTab patientId={patient.id} doctorId={user!.id} readOnly={!isOwner} />
         </TabsContent>
         <TabsContent value="files">
-          <FilesTab patientId={patient.id} doctorId={user!.id} />
+          <FilesTab patientId={patient.id} doctorId={user!.id} readOnly={!isOwner} />
         </TabsContent>
       </Tabs>
 
+      {isOwner && (
+        <RecordShareDialog patientId={patient.id} open={shareOpen} onOpenChange={setShareOpen} />
+      )}
       <PatientFormDialog
         open={editOpen}
         onOpenChange={setEditOpen}

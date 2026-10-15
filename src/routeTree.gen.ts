@@ -89,6 +89,7 @@ import { Route as AuthenticatedSettingsAvailabilityRouteImport } from './routes/
 import { Route as AuthenticatedSettingsAssistantsRouteImport } from './routes/_authenticated/settings.assistants'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings.account'
 import { Route as AuthenticatedReelsUploadRouteImport } from './routes/_authenticated/reels.upload'
+import { Route as AuthenticatedPatientsSharedRouteImport } from './routes/_authenticated/patients_.shared'
 import { Route as AuthenticatedPatientsIdRouteImport } from './routes/_authenticated/patients_.$id'
 import { Route as AuthenticatedPatientTransactionsRouteImport } from './routes/_authenticated/patient.transactions'
 import { Route as AuthenticatedPatientResultsRouteImport } from './routes/_authenticated/patient.results'
@@ -596,6 +597,12 @@ const AuthenticatedReelsUploadRoute =
     id: '/upload',
     path: '/upload',
     getParentRoute: () => AuthenticatedReelsRoute,
+  } as any)
+const AuthenticatedPatientsSharedRoute =
+  AuthenticatedPatientsSharedRouteImport.update({
+    id: '/patients_/shared',
+    path: '/patients/shared',
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedPatientsIdRoute = AuthenticatedPatientsIdRouteImport.update({
   id: '/patients_/$id',
@@ -1198,6 +1205,7 @@ export interface FileRoutesByFullPath {
   '/patient/results': typeof AuthenticatedPatientResultsRoute
   '/patient/transactions': typeof AuthenticatedPatientTransactionsRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
+  '/patients/shared': typeof AuthenticatedPatientsSharedRoute
   '/reels/upload': typeof AuthenticatedReelsUploadRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/assistants': typeof AuthenticatedSettingsAssistantsRoute
@@ -1364,6 +1372,7 @@ export interface FileRoutesByTo {
   '/patient/results': typeof AuthenticatedPatientResultsRoute
   '/patient/transactions': typeof AuthenticatedPatientTransactionsRoute
   '/patients/$id': typeof AuthenticatedPatientsIdRoute
+  '/patients/shared': typeof AuthenticatedPatientsSharedRoute
   '/reels/upload': typeof AuthenticatedReelsUploadRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/assistants': typeof AuthenticatedSettingsAssistantsRoute
@@ -1532,6 +1541,7 @@ export interface FileRoutesById {
   '/_authenticated/patient/results': typeof AuthenticatedPatientResultsRoute
   '/_authenticated/patient/transactions': typeof AuthenticatedPatientTransactionsRoute
   '/_authenticated/patients_/$id': typeof AuthenticatedPatientsIdRoute
+  '/_authenticated/patients_/shared': typeof AuthenticatedPatientsSharedRoute
   '/_authenticated/reels/upload': typeof AuthenticatedReelsUploadRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/assistants': typeof AuthenticatedSettingsAssistantsRoute
@@ -1701,6 +1711,7 @@ export interface FileRouteTypes {
     | '/patient/results'
     | '/patient/transactions'
     | '/patients/$id'
+    | '/patients/shared'
     | '/reels/upload'
     | '/settings/account'
     | '/settings/assistants'
@@ -1867,6 +1878,7 @@ export interface FileRouteTypes {
     | '/patient/results'
     | '/patient/transactions'
     | '/patients/$id'
+    | '/patients/shared'
     | '/reels/upload'
     | '/settings/account'
     | '/settings/assistants'
@@ -2034,6 +2046,7 @@ export interface FileRouteTypes {
     | '/_authenticated/patient/results'
     | '/_authenticated/patient/transactions'
     | '/_authenticated/patients_/$id'
+    | '/_authenticated/patients_/shared'
     | '/_authenticated/reels/upload'
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/assistants'
@@ -2718,6 +2731,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/reels/upload'
       preLoaderRoute: typeof AuthenticatedReelsUploadRouteImport
       parentRoute: typeof AuthenticatedReelsRoute
+    }
+    '/_authenticated/patients_/shared': {
+      id: '/_authenticated/patients_/shared'
+      path: '/patients/shared'
+      fullPath: '/patients/shared'
+      preLoaderRoute: typeof AuthenticatedPatientsSharedRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/patients_/$id': {
       id: '/_authenticated/patients_/$id'
@@ -3489,6 +3509,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedPatientResultsRoute: typeof AuthenticatedPatientResultsRoute
   AuthenticatedPatientTransactionsRoute: typeof AuthenticatedPatientTransactionsRoute
   AuthenticatedPatientsIdRoute: typeof AuthenticatedPatientsIdRoute
+  AuthenticatedPatientsSharedRoute: typeof AuthenticatedPatientsSharedRoute
   AuthenticatedSettingsAccountRoute: typeof AuthenticatedSettingsAccountRoute
   AuthenticatedSettingsAssistantsRoute: typeof AuthenticatedSettingsAssistantsRoute
   AuthenticatedSettingsAvailabilityRoute: typeof AuthenticatedSettingsAvailabilityRoute
@@ -3587,6 +3608,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedPatientResultsRoute: AuthenticatedPatientResultsRoute,
   AuthenticatedPatientTransactionsRoute: AuthenticatedPatientTransactionsRoute,
   AuthenticatedPatientsIdRoute: AuthenticatedPatientsIdRoute,
+  AuthenticatedPatientsSharedRoute: AuthenticatedPatientsSharedRoute,
   AuthenticatedSettingsAccountRoute: AuthenticatedSettingsAccountRoute,
   AuthenticatedSettingsAssistantsRoute: AuthenticatedSettingsAssistantsRoute,
   AuthenticatedSettingsAvailabilityRoute:

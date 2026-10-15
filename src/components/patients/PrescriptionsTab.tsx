@@ -25,10 +25,7 @@ import { PrescriptionPrintDialog } from "./PrescriptionPrintDialog";
 import { AiAnalysisPanel } from "./AiAnalysisPanel";
 import { CdsPanel } from "./CdsPanel";
 import { MedicationCombobox } from "@/components/epi/MedicationCombobox";
-import {
-  signPrescription,
-  revokePrescription,
-} from "@/lib/prescriptions.functions";
+import { signPrescription, revokePrescription } from "@/lib/prescriptions.functions";
 
 type Patient = {
   id: string;
@@ -41,10 +38,13 @@ export function PrescriptionsTab({
   patient,
   doctorId,
   autoOpen,
+  readOnly = false,
 }: {
   patient: Patient;
   doctorId: string;
   autoOpen?: boolean;
+  /** Record shared by another doctor: read only. */
+  readOnly?: boolean;
 }) {
   const { t, lang } = useI18n();
   const qc = useQueryClient();
@@ -80,9 +80,7 @@ export function PrescriptionsTab({
   const handleSign = async (presc: any) => {
     try {
       const res = await signFn({ data: { prescriptionId: presc.id } });
-      toast.success(
-        res.already_signed ? t("already_signed") : t("signed"),
-      );
+      toast.success(res.already_signed ? t("already_signed") : t("signed"));
       qc.invalidateQueries({ queryKey: ["prescriptions", patient.id] });
       await openQrFromToken(presc, res.qr_token);
     } catch (e: any) {
@@ -173,7 +171,14 @@ export function PrescriptionsTab({
     }
     toast.success(t("saved"));
     setOpen(false);
-    setForm({ medication: "", medication_id: "", dosage: "", frequency: "", duration: "", notes: "" });
+    setForm({
+      medication: "",
+      medication_id: "",
+      dosage: "",
+      frequency: "",
+      duration: "",
+      notes: "",
+    });
     qc.invalidateQueries({ queryKey: ["prescriptions", patient.id] });
     qc.invalidateQueries({ queryKey: ["visits", patient.id] });
   };
@@ -190,14 +195,14 @@ export function PrescriptionsTab({
 
   return (
     <div className="space-y-3 mt-4">
-      <Button onClick={() => setOpen(true)}>
-        <Plus className="h-4 w-4" /> {t("add_prescription")}
-      </Button>
+      {!readOnly && (
+        <Button onClick={() => setOpen(true)}>
+          <Plus className="h-4 w-4" /> {t("add_prescription")}
+        </Button>
+      )}
 
       {data.length === 0 ? (
-        <p className="text-center text-sm text-muted-foreground py-8">
-          {t("no_prescriptions")}
-        </p>
+        <p className="text-center text-sm text-muted-foreground py-8">{t("no_prescriptions")}</p>
       ) : (
         Object.entries(grouped).map(([visitId, items]) => (
           <Card key={visitId} className="p-4">
@@ -205,11 +210,7 @@ export function PrescriptionsTab({
               <p className="text-sm text-muted-foreground">
                 {formatDate(items[0].visits?.visit_date, lang)}
               </p>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setPrintGroup(items)}
-              >
+              <Button size="sm" variant="outline" onClick={() => setPrintGroup(items)}>
                 <Printer className="h-4 w-4" /> {t("print")}
               </Button>
             </div>
@@ -239,7 +240,7 @@ export function PrescriptionsTab({
                     {p.notes && <p className="text-xs text-muted-foreground">{p.notes}</p>}
                   </div>
                   <div className="flex items-center gap-1">
-                    {!p.signed_at && !p.revoked_at && (
+                    {!readOnly && !p.signed_at && !p.revoked_at && (
                       <Button
                         variant="ghost"
                         size="icon"
@@ -259,23 +260,23 @@ export function PrescriptionsTab({
                         >
                           <QrCode className="h-4 w-4" />
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          title={t("common_revoke")}
-                          onClick={() => setRevokeDialog(p)}
-                        >
-                          <Ban className="h-4 w-4 text-warning-ink" />
-                        </Button>
+                        {!readOnly && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            title={t("common_revoke")}
+                            onClick={() => setRevokeDialog(p)}
+                          >
+                            <Ban className="h-4 w-4 text-warning-ink" />
+                          </Button>
+                        )}
                       </>
                     )}
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleDelete(p.id)}
-                    >
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
+                    {!readOnly && (
+                      <Button variant="ghost" size="icon" onClick={() => handleDelete(p.id)}>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    )}
                   </div>
                 </li>
               ))}
@@ -304,9 +305,7 @@ export function PrescriptionsTab({
                   }
                 />
                 {!form.medication_id && (
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {t("rx_choose_standard")}
-                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">{t("rx_choose_standard")}</p>
                 )}
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -384,16 +383,12 @@ export function PrescriptionsTab({
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>{t("rx_qr_title")}</DialogTitle>
-            <DialogDescription>
-              {t("rx_qr_desc")}
-            </DialogDescription>
+            <DialogDescription>{t("rx_qr_desc")}</DialogDescription>
           </DialogHeader>
           {qrDialog && (
             <div className="flex flex-col items-center gap-3">
               <img src={qrDialog.dataUrl} alt={t("rx_qr_alt")} className="rounded-md border" />
-              <p className="text-xs text-center text-muted-foreground break-all">
-                {qrDialog.url}
-              </p>
+              <p className="text-xs text-center text-muted-foreground break-all">{qrDialog.url}</p>
               <Button
                 variant="outline"
                 size="sm"
@@ -421,9 +416,7 @@ export function PrescriptionsTab({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("rx_revoke_title")}</DialogTitle>
-            <DialogDescription>
-              {t("rx_revoke_desc")}
-            </DialogDescription>
+            <DialogDescription>{t("rx_revoke_desc")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label>{t("rx_reason_required")}</Label>

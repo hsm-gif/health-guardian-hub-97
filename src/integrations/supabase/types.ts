@@ -3943,6 +3943,39 @@ export type Database = {
         }
         Relationships: []
       }
+      patient_record_shares: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          granted_by: string
+          id: string
+          note: string | null
+          patient_id: string
+          revoked_at: string | null
+          shared_with: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          granted_by: string
+          id?: string
+          note?: string | null
+          patient_id: string
+          revoked_at?: string | null
+          shared_with: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          granted_by?: string
+          id?: string
+          note?: string | null
+          patient_id?: string
+          revoked_at?: string | null
+          shared_with?: string
+        }
+        Relationships: []
+      }
       patients: {
         Row: {
           commune_id: number | null
@@ -9071,6 +9104,12 @@ export type Database = {
       }
     }
     Functions: {
+      has_record_share: { Args: { _patient_id: string; _user_id: string }; Returns: boolean }
+      revoke_patient_record_share: { Args: { _share_id: string }; Returns: undefined }
+      share_patient_record: {
+        Args: { _email: string; _expires_at?: string; _note?: string; _patient_id: string }
+        Returns: string
+      }
       is_lab_staff: { Args: { _user_id: string }; Returns: boolean }
       is_treating_doctor: { Args: { _patient_id: string; _user_id: string }; Returns: boolean }
       mark_social_post_treated: { Args: { _post_id: string; _treated?: boolean }; Returns: undefined }

@@ -26,10 +26,13 @@ export function VisitsTab({
   patientId,
   doctorId,
   autoOpen,
+  readOnly = false,
 }: {
   patientId: string;
   doctorId: string;
   autoOpen?: boolean;
+  /** Record shared by another doctor: read only. */
+  readOnly?: boolean;
 }) {
   const { t, lang } = useI18n();
   const { isDoctor } = useAuth();
@@ -174,14 +177,14 @@ export function VisitsTab({
 
   return (
     <div className="space-y-3 mt-4">
-      <Button onClick={() => setOpen(true)}>
-        <Plus className="h-4 w-4" /> {t("add_visit")}
-      </Button>
+      {!readOnly && (
+        <Button onClick={() => setOpen(true)}>
+          <Plus className="h-4 w-4" /> {t("add_visit")}
+        </Button>
+      )}
 
       {data.length === 0 ? (
-        <p className="text-center text-sm text-muted-foreground py-8">
-          {t("no_visits")}
-        </p>
+        <p className="text-center text-sm text-muted-foreground py-8">{t("no_visits")}</p>
       ) : (
         data.map((v: any) => (
           <Card key={v.id} className="p-4">
@@ -190,13 +193,10 @@ export function VisitsTab({
                 <p className="text-sm font-medium text-muted-foreground">
                   {formatDateTime(v.visit_date, lang)}
                 </p>
-                {v.diagnosis && (
-                  <p className="mt-2 font-semibold">{v.diagnosis}</p>
-                )}
+                {v.diagnosis && <p className="mt-2 font-semibold">{v.diagnosis}</p>}
                 {v.symptoms && (
                   <p className="mt-1 text-sm">
-                    <span className="text-muted-foreground">{t("symptoms")}:</span>{" "}
-                    {v.symptoms}
+                    <span className="text-muted-foreground">{t("symptoms")}:</span> {v.symptoms}
                   </p>
                 )}
                 {v.notes && <p className="mt-1 text-sm">{v.notes}</p>}
@@ -218,9 +218,11 @@ export function VisitsTab({
                   </div>
                 )}
               </div>
-              <Button variant="ghost" size="icon" onClick={() => handleDelete(v.id)}>
-                <Trash2 className="h-4 w-4 text-destructive" />
-              </Button>
+              {!readOnly && (
+                <Button variant="ghost" size="icon" onClick={() => handleDelete(v.id)}>
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+              )}
             </div>
           </Card>
         ))
@@ -234,11 +236,7 @@ export function VisitsTab({
           <form onSubmit={handleAdd} className="space-y-3">
             <div>
               <Label>{t("symptoms")}</Label>
-              <Textarea
-                rows={2}
-                value={symptoms}
-                onChange={(e) => setSymptoms(e.target.value)}
-              />
+              <Textarea rows={2} value={symptoms} onChange={(e) => setSymptoms(e.target.value)} />
             </div>
             <div>
               <Label>{t("diagnosis")}</Label>
@@ -260,11 +258,7 @@ export function VisitsTab({
             </div>
             <div>
               <Label>{t("notes")}</Label>
-              <Textarea
-                rows={2}
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-              />
+              <Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
             </div>
 
             {isDoctor && (

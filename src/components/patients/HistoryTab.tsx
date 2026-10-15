@@ -29,9 +29,12 @@ import { formatDate } from "@/lib/format";
 export function HistoryTab({
   patientId,
   doctorId,
+  readOnly = false,
 }: {
   patientId: string;
   doctorId: string;
+  /** Record shared by another doctor: read only. */
+  readOnly?: boolean;
 }) {
   const { t, lang } = useI18n();
   const qc = useQueryClient();
@@ -85,14 +88,14 @@ export function HistoryTab({
 
   return (
     <div className="space-y-3 mt-4">
-      <Button onClick={() => setOpen(true)}>
-        <Plus className="h-4 w-4" /> {t("add_history")}
-      </Button>
+      {!readOnly && (
+        <Button onClick={() => setOpen(true)}>
+          <Plus className="h-4 w-4" /> {t("add_history")}
+        </Button>
+      )}
 
       {data.length === 0 ? (
-        <p className="text-center text-sm text-muted-foreground py-8">
-          {t("no_files")}
-        </p>
+        <p className="text-center text-sm text-muted-foreground py-8">{t("no_files")}</p>
       ) : (
         data.map((h: any) => (
           <Card key={h.id} className="p-4 flex items-start justify-between gap-3">
@@ -107,9 +110,11 @@ export function HistoryTab({
               </div>
               <p className="text-sm">{h.description}</p>
             </div>
-            <Button variant="ghost" size="icon" onClick={() => handleDelete(h.id)}>
-              <Trash2 className="h-4 w-4 text-destructive" />
-            </Button>
+            {!readOnly && (
+              <Button variant="ghost" size="icon" onClick={() => handleDelete(h.id)}>
+                <Trash2 className="h-4 w-4 text-destructive" />
+              </Button>
+            )}
           </Card>
         ))
       )}

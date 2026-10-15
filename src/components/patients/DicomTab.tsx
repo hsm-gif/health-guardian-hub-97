@@ -16,7 +16,16 @@ import {
 } from "@/lib/dicom.functions";
 import { useI18n, fmt } from "@/lib/i18n";
 
-export function DicomTab({ patientId, doctorId }: { patientId: string; doctorId: string }) {
+export function DicomTab({
+  patientId,
+  doctorId,
+  readOnly = false,
+}: {
+  patientId: string;
+  doctorId: string;
+  /** Record shared by another doctor: read only. */
+  readOnly?: boolean;
+}) {
   const { t } = useI18n();
   const fetchStudies = useServerFn(listPatientDicomStudies);
   const { data: studies, refetch } = useQuery({
@@ -27,7 +36,9 @@ export function DicomTab({ patientId, doctorId }: { patientId: string; doctorId:
 
   return (
     <div className="space-y-4 pt-2">
-      <UploadDicom patientId={patientId} doctorId={doctorId} onDone={() => refetch()} />
+      {!readOnly && (
+        <UploadDicom patientId={patientId} doctorId={doctorId} onDone={() => refetch()} />
+      )}
 
       {!studies?.items?.length && (
         <p className="text-muted-foreground text-sm">{t("dicom_none")}</p>
@@ -40,10 +51,15 @@ export function DicomTab({ patientId, doctorId }: { patientId: string; doctorId:
               <div>
                 <p className="font-medium">{s.description || t("dicom_study")}</p>
                 <p className="text-xs text-muted-foreground">
-                  {s.study_date ?? t("dicom_unknown_date")} • {s.modality ?? "?"} • {s.instances_count} instance(s)
+                  {s.study_date ?? t("dicom_unknown_date")} • {s.modality ?? "?"} •{" "}
+                  {s.instances_count} instance(s)
                 </p>
               </div>
-              <Button size="sm" variant="outline" onClick={() => setOpenStudyId(openStudyId === s.id ? null : s.id)}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setOpenStudyId(openStudyId === s.id ? null : s.id)}
+              >
                 {openStudyId === s.id ? t("common_close") : t("common_open")}
               </Button>
             </div>
@@ -79,7 +95,8 @@ function UploadDicom({
     if (!files?.length) return;
     setBusy(true);
     try {
-      const studyUid = meta.studyUid || `study-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const studyUid =
+        meta.studyUid || `study-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       for (const file of Array.from(files)) {
         const seriesUid = `series-${studyUid}-1`;
         const sopUid = `inst-${studyUid}-${file.name.replace(/[^\w.-]/g, "_")}`;
@@ -121,10 +138,26 @@ function UploadDicom({
         <Upload className="h-4 w-4" /> {t("dicom_import")}
       </h3>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-        <Input placeholder={t("description")} value={meta.description} onChange={(e) => setMeta({ ...meta, description: e.target.value })} />
-        <Input placeholder={t("dicom_modality")} value={meta.modality} onChange={(e) => setMeta({ ...meta, modality: e.target.value })} />
-        <Input type="date" value={meta.studyDate} onChange={(e) => setMeta({ ...meta, studyDate: e.target.value })} />
-        <Input placeholder={t("dicom_uid")} value={meta.studyUid} onChange={(e) => setMeta({ ...meta, studyUid: e.target.value })} />
+        <Input
+          placeholder={t("description")}
+          value={meta.description}
+          onChange={(e) => setMeta({ ...meta, description: e.target.value })}
+        />
+        <Input
+          placeholder={t("dicom_modality")}
+          value={meta.modality}
+          onChange={(e) => setMeta({ ...meta, modality: e.target.value })}
+        />
+        <Input
+          type="date"
+          value={meta.studyDate}
+          onChange={(e) => setMeta({ ...meta, studyDate: e.target.value })}
+        />
+        <Input
+          placeholder={t("dicom_uid")}
+          value={meta.studyUid}
+          onChange={(e) => setMeta({ ...meta, studyUid: e.target.value })}
+        />
       </div>
       <Input
         ref={inputRef}
@@ -158,7 +191,8 @@ function StudyInstances({ studyId, patientId }: { studyId: string; patientId: st
   return (
     <div className="mt-4 space-y-2 border-t pt-3">
       <p className="text-xs text-muted-foreground">
-        Le viewer DICOM intégré (Cornerstone.js) sera ajouté dans une itération dédiée. En attendant, vous pouvez télécharger les fichiers .dcm pour visualisation locale.
+        Le viewer DICOM intégré (Cornerstone.js) sera ajouté dans une itération dédiée. En
+        attendant, vous pouvez télécharger les fichiers .dcm pour visualisation locale.
       </p>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
         {data?.items?.map((i: any) => (
@@ -171,7 +205,9 @@ function StudyInstances({ studyId, patientId }: { studyId: string; patientId: st
             <div className="flex-1 min-w-0">
               <p className="text-xs font-mono truncate">{i.sop_instance_uid}</p>
               {i.size_bytes && (
-                <p className="text-[10px] text-muted-foreground">{Math.round(i.size_bytes / 1024)} Ko</p>
+                <p className="text-[10px] text-muted-foreground">
+                  {Math.round(i.size_bytes / 1024)} Ko
+                </p>
               )}
             </div>
             <Download className="h-3 w-3" />

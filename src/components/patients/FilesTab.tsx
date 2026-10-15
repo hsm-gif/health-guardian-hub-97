@@ -13,9 +13,12 @@ const MAX_SIZE = 10 * 1024 * 1024;
 export function FilesTab({
   patientId,
   doctorId,
+  readOnly = false,
 }: {
   patientId: string;
   doctorId: string;
+  /** Record shared by another doctor: read only. */
+  readOnly?: boolean;
 }) {
   const { t, lang } = useI18n();
   const qc = useQueryClient();
@@ -71,9 +74,7 @@ export function FilesTab({
   };
 
   const handleDownload = async (path: string, name: string) => {
-    const { data, error } = await supabase.storage
-      .from("medical-files")
-      .createSignedUrl(path, 60);
+    const { data, error } = await supabase.storage.from("medical-files").createSignedUrl(path, 60);
     if (error || !data) {
       toast.error(t("error"));
       return;
@@ -119,25 +120,21 @@ export function FilesTab({
         className="hidden"
         onChange={(e) => handleUpload(e.target.files)}
       />
-      <Card
-        className="p-6 border-2 border-dashed cursor-pointer hover:border-primary transition"
-        onClick={() => inputRef.current?.click()}
-      >
-        <div className="text-center">
-          <Upload className="mx-auto h-8 w-8 text-muted-foreground" />
-          <p className="mt-2 text-sm">
-            {uploading ? t("loading") : t("drop_files_here")}
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            {t("files_types")}
-          </p>
-        </div>
-      </Card>
+      {!readOnly && (
+        <Card
+          className="p-6 border-2 border-dashed cursor-pointer hover:border-primary transition"
+          onClick={() => inputRef.current?.click()}
+        >
+          <div className="text-center">
+            <Upload className="mx-auto h-8 w-8 text-muted-foreground" />
+            <p className="mt-2 text-sm">{uploading ? t("loading") : t("drop_files_here")}</p>
+            <p className="text-xs text-muted-foreground mt-1">{t("files_types")}</p>
+          </div>
+        </Card>
+      )}
 
       {data.length === 0 ? (
-        <p className="text-center text-sm text-muted-foreground py-4">
-          {t("no_files")}
-        </p>
+        <p className="text-center text-sm text-muted-foreground py-4">{t("no_files")}</p>
       ) : (
         <div className="space-y-2">
           {data.map((f: any) => (
@@ -156,13 +153,15 @@ export function FilesTab({
               >
                 <Download className="h-4 w-4" />
               </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => handleDelete(f.id, f.storage_path)}
-              >
-                <Trash2 className="h-4 w-4 text-destructive" />
-              </Button>
+              {!readOnly && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => handleDelete(f.id, f.storage_path)}
+                >
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+              )}
             </Card>
           ))}
         </div>
