@@ -1,0 +1,152 @@
+#!/usr/bin/env node
+// Builds src/lib/algeria-map.data.ts for the home page map (É10): the
+// national outline and the seat of each of the 69 wilayas, projected once
+// here so the page ships a few kilobytes of SVG path and no map library.
+//
+//   npm i --no-save world-atlas@2.0.2 topojson-client@3.1.0
+//   node scripts/build-algeria-map.mjs
+//
+// Sources
+// - Outline: Natural Earth 4.1 admin-0 countries 1:50m (public domain), via
+//   the world-atlas package (ISC).
+// - Wilaya seats: data/communes/geoalgeria-1.3.0-*.csv (MIT), the commune that
+//   carries the wilaya's name, else the listed override, else the mean of its
+//   communes.
+import { readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const require = createRequire(join(ROOT, "package.json"));
+const { feature } = require("topojson-client");
+const world = require("world-atlas/countries-50m.json");
+
+// Equirectangular projection, horizontally scaled by cos(28°N) (the middle of
+// the country) so shapes keep their proportions.
+export const BOUNDS = { west: -8.8, east: 12.1, south: 18.8, north: 37.3 };
+const K = Math.cos((28 * Math.PI) / 180);
+const WIDTH = 1000;
+const SCALE = WIDTH / ((BOUNDS.east - BOUNDS.west) * K);
+const HEIGHT = Math.round((BOUNDS.north - BOUNDS.south) * SCALE);
+const project = ([lon, lat]) => [(lon - BOUNDS.west) * K * SCALE, (BOUNDS.north - lat) * SCALE];
+
+// Seats whose commune name differs from the wilaya name in the source.
+const SEAT_OVERRIDES = {
+  52: "Beni-Abbes",
+  53: "Ain Salah",
+  54: "Ain Guezzam",
+  57: "El-M'ghaier",
+  62: "Bir-El-Ater",
+};
+
+function csv(path) {
+  const [head, ...rows] = readFileSync(join(ROOT, path), "utf8").trim().split(/\r?\n/);
+  const cols = head.split(",");
+  return rows.map((line) => {
+    const cells = [];
+    let cur = "";
+    let quoted = false;
+    for (const ch of line) {
+      if (ch === '"') quoted = !quoted;
+      else if (ch === "," && !quoted) {
+        cells.push(cur);
+        cur = "";
+      } else cur += ch;
+    }
+    cells.push(cur);
+    return Object.fromEntries(cols.map((c, i) => [c, cells[i]]));
+  });
+}
+
+const norm = (s) =>
+  s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[-'’]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** Douglas–Peucker simplification (tolerance in SVG units). */
+function simplify(points, tol) {
+  if (points.length < 3) return points;
+  const [a, b] = [points[0], points[points.length - 1]];
+  let max = 0;
+  let idx = 0;
+  for (let i = 1; i < points.length - 1; i++) {
+    const [x, y] = points[i];
+    const d =
+      Math.abs((b[1] - a[1]) * x - (b[0] - a[0]) * y + b[0] * a[1] - b[1] * a[0]) /
+      Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (d > max) {
+      max = d;
+      idx = i;
+    }
+  }
+  if (max <= tol) return [a, b];
+  return [
+    ...simplify(points.slice(0, idx + 1), tol).slice(0, -1),
+    ...simplify(points.slice(idx), tol),
+  ];
+}
+
+export function buildOutline() {
+  const dz = feature(world, world.objects.countries).features.find((f) => f.id === "012");
+  if (!dz) throw new Error("Algérie (012) absente de world-atlas");
+  const polys =
+    dz.geometry.type === "Polygon" ? [dz.geometry.coordinates] : dz.geometry.coordinates;
+  return polys
+    .map((poly) =>
+      poly
+        .map((ring) => {
+          // A closed ring starts and ends on the same point: simplify each half.
+          const all = ring.map(project);
+          const mid = Math.floor(all.length / 2);
+          const pts = [
+            ...simplify(all.slice(0, mid + 1), 1.2).slice(0, -1),
+            ...simplify(all.slice(mid), 1.2),
+          ];
+          return "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L") + "Z";
+        })
+        .join(""),
+    )
+    .join("");
+}
+
+export function buildSeats() {
+  const wilayas = csv("data/communes/geoalgeria-1.3.0-wilayas.csv");
+  const communes = csv("data/communes/geoalgeria-1.3.0-communes.csv");
+  return wilayas.map((w) => {
+    const own = communes.filter((c) => c.wilaya_code === w.code);
+    const wanted = norm(SEAT_OVERRIDES[w.code] ?? w.name_fr);
+    const seat = own.find((c) => norm(c.name_fr) === wanted);
+    const lat = seat ? +seat.latitude : own.reduce((s, c) => s + +c.latitude, 0) / own.length;
+    const lng = seat ? +seat.longitude : own.reduce((s, c) => s + +c.longitude, 0) / own.length;
+    const [x, y] = project([lng, lat]);
+    return {
+      code: w.code.padStart(2, "0"),
+      lat: +lat.toFixed(4),
+      lng: +lng.toFixed(4),
+      x: +x.toFixed(1),
+      y: +y.toFixed(1),
+    };
+  });
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const outline = buildOutline();
+  const seats = buildSeats();
+  const out = `// Generated by scripts/build-algeria-map.mjs — do not edit by hand.
+// Outline: Natural Earth 4.1 (public domain) via world-atlas (ISC).
+// Wilaya seats: GeoAlgeria 1.3.0 (MIT), data/communes/.
+export const ALGERIA_VIEWBOX = { width: ${WIDTH}, height: ${HEIGHT} };
+export const ALGERIA_PROJECTION = { ...${JSON.stringify(BOUNDS)}, k: ${K.toFixed(6)}, scale: ${SCALE.toFixed(6)} };
+export const ALGERIA_OUTLINE = ${JSON.stringify(outline)};
+export const WILAYA_SEATS: { code: string; lat: number; lng: number; x: number; y: number }[] = ${JSON.stringify(seats)};
+`;
+  writeFileSync(join(ROOT, "src/lib/algeria-map.data.ts"), out);
+  console.log(
+    `src/lib/algeria-map.data.ts : contour ${outline.length} caractères, ${seats.length} chefs-lieux`,
+  );
+}

@@ -393,3 +393,10 @@ html[dir="rtl"] .font-display {
     print-color-adjust: exact;
   }
 }
+
+/* Home page map (É10): data travelling along the arc; motion-safe only. */
+@keyframes ml-dash {
+  to {
+    stroke-dashoffset: -48;
+  }
+}

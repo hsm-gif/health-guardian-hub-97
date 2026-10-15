@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, MotionConfig } from "framer-motion";
 import { MuqarnasDivider, RubElHizb, ZelligeBackground } from "@/components/brand/andalus";
+import { AlgeriaCareMap } from "@/components/landing/AlgeriaCareMap";
 import {
   Calendar,
   Stethoscope,
@@ -51,6 +52,7 @@ function Index() {
         <PublicHeader />
         <main id="main-content" tabIndex={-1}>
           <Hero />
+          <AlgeriaCareMap />
           <BentoFeatures />
           <StatsStrip />
           <FinalCTA />
