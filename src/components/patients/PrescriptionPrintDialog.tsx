@@ -3,6 +3,7 @@ import QRCode from "qrcode";
 import { Printer, X } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/brand/Logo";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -106,11 +107,15 @@ export function PrescriptionPrintDialog({
             {/* Header */}
             <div className="border-b-2 border-gray-800 pb-3 mb-5">
               <div className="flex items-start justify-between gap-4">
-                <div>
-                  <h1 className="text-xl font-bold">
-                    {profile?.full_name || user?.user_metadata?.full_name || t("doctor")}
-                  </h1>
-                  {profile?.specialty && <p className="text-sm">{profile.specialty}</p>}
+                <div className="flex items-start gap-3">
+                  {/* Monochrome brand mark: prints in black on any printer (É8). */}
+                  <Logo mono className="mt-0.5 h-9 w-9 shrink-0 text-black" />
+                  <div>
+                    <h1 className="text-xl font-bold">
+                      {profile?.full_name || user?.user_metadata?.full_name || t("doctor")}
+                    </h1>
+                    {profile?.specialty && <p className="text-sm">{profile.specialty}</p>}
+                  </div>
                 </div>
                 <div className="text-end text-sm">
                   {profile?.clinic_name && <p className="font-semibold">{profile.clinic_name}</p>}

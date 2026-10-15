@@ -10,15 +10,11 @@ type Props = {
 };
 
 /**
- * Blue verified badge (Twitter / Meta style).
+ * Gold verified badge (É8: muqarnas gold for distinctions). gold-ink keeps
+ * the badge at 5.4:1 against the background, the check mark likewise.
  * Renders nothing when not verified.
  */
-export function VerifiedBadge({
-  verified,
-  size = 16,
-  className,
-  title,
-}: Props) {
+export function VerifiedBadge({ verified, size = 16, className, title }: Props) {
   // Hook before the early return (rules of hooks).
   const { t } = useI18n();
   if (!verified) return null;
@@ -27,10 +23,7 @@ export function VerifiedBadge({
     <span title={label} aria-label={label} className="inline-flex shrink-0">
       <BadgeCheck
         style={{ width: size, height: size }}
-        className={cn(
-          "inline-block shrink-0 fill-info text-white dark:text-background",
-          className,
-        )}
+        className={cn("inline-block shrink-0 fill-gold-ink text-background", className)}
       />
     </span>
   );
