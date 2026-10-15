@@ -1,0 +1,18 @@
+# Local mail server of the É9 prototype (Stalwart: SMTP, IMAP, JMAP).
+# LOCAL ONLY: no relay to the internet, development secrets.
+# npm run mail:start, then npm run mail:setup (docs/MESSAGERIE-PROTOTYPE.md).
+name: medilink-mail
+services:
+  stalwart:
+    # Pinned version; check the tag on hub.docker.com/r/stalwartlabs/stalwart before upgrading.
+    image: stalwartlabs/stalwart:v0.11.8
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8088:8080" # HTTP: JMAP, admin API, web admin
+      - "127.0.0.1:2525:25" # SMTP between local mailboxes
+      - "127.0.0.1:1143:143" # IMAP (tests with a mail client)
+    volumes:
+      - ./config.toml:/opt/stalwart/etc/config.toml:ro
+      - medilink-mail-data:/opt/stalwart/data
+volumes:
+  medilink-mail-data:

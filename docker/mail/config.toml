@@ -1,0 +1,53 @@
+# Stalwart configuration of the É9 prototype — LOCAL DEVELOPMENT ONLY.
+# The secrets below are development values, also in .env.local (MAIL_*);
+# never reuse them on a reachable server (docs/MESSAGERIE-PROTOTYPE.md).
+
+[server]
+hostname = "mail.medilink.local"
+
+[server.listener.http]
+bind = ["[::]:8080"]
+protocol = "http"
+
+[server.listener.smtp]
+bind = ["[::]:25"]
+protocol = "smtp"
+
+[server.listener.imap]
+bind = ["[::]:143"]
+protocol = "imap"
+
+[storage]
+data = "rocksdb"
+fts = "rocksdb"
+blob = "rocksdb"
+lookup = "rocksdb"
+directory = "internal"
+
+[store."rocksdb"]
+type = "rocksdb"
+path = "/opt/stalwart/data"
+compression = "lz4"
+
+[directory."internal"]
+type = "internal"
+store = "rocksdb"
+
+# Administrator of the admin API (domain and mailbox creation by the gateway).
+[authentication.fallback-admin]
+user = "admin"
+secret = "medilink-dev-admin"
+
+# Master user: the gateway opens the mailbox of the signed-in professional as
+# "<address>%master" (the mailbox passwords are random and never stored).
+[authentication.master]
+user = "master"
+secret = "medilink-dev-master"
+
+# Delivery outside the local domain: the gateway refuses external recipients
+# unless MAIL_ALLOW_EXTERNAL=on (no DKIM, SPF or reverse DNS in the prototype).
+
+[tracer."stdout"]
+type = "stdout"
+level = "info"
+enable = true

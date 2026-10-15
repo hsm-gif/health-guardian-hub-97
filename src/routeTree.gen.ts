@@ -165,6 +165,7 @@ import { Route as ApiPublicHooksTeleconsultationRemindersRouteImport } from './r
 import { Route as ApiPublicHooksSmsRemindersRouteImport } from './routes/api/public/hooks/sms-reminders'
 import { Route as ApiPublicHooksInventoryExpiryScanRouteImport } from './routes/api/public/hooks/inventory-expiry-scan'
 import { Route as ApiPublicHl7IngestRouteImport } from './routes/api/public/hl7/ingest'
+import { Route as ApiMailV1SplatRouteImport } from './routes/api/mail/v1/$'
 import { Route as AuthenticatedStorefrontsIdTemplatesRouteImport } from './routes/_authenticated/storefronts_.$id.templates'
 import { Route as AuthenticatedStorefrontsIdMarketingRouteImport } from './routes/_authenticated/storefronts_.$id.marketing'
 import { Route as AuthenticatedStorefrontsIdExperimentsRouteImport } from './routes/_authenticated/storefronts_.$id.experiments'
@@ -1043,6 +1044,11 @@ const ApiPublicHl7IngestRoute = ApiPublicHl7IngestRouteImport.update({
   path: '/api/public/hl7/ingest',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMailV1SplatRoute = ApiMailV1SplatRouteImport.update({
+  id: '/api/mail/v1/$',
+  path: '/api/mail/v1/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedStorefrontsIdTemplatesRoute =
   AuthenticatedStorefrontsIdTemplatesRouteImport.update({
     id: '/storefronts_/$id/templates',
@@ -1348,6 +1354,7 @@ export interface FileRoutesByFullPath {
   '/storefronts/$id/experiments': typeof AuthenticatedStorefrontsIdExperimentsRoute
   '/storefronts/$id/marketing': typeof AuthenticatedStorefrontsIdMarketingRoute
   '/storefronts/$id/templates': typeof AuthenticatedStorefrontsIdTemplatesRoute
+  '/api/mail/v1/$': typeof ApiMailV1SplatRoute
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
   '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
@@ -1528,6 +1535,7 @@ export interface FileRoutesByTo {
   '/storefronts/$id/experiments': typeof AuthenticatedStorefrontsIdExperimentsRoute
   '/storefronts/$id/marketing': typeof AuthenticatedStorefrontsIdMarketingRoute
   '/storefronts/$id/templates': typeof AuthenticatedStorefrontsIdTemplatesRoute
+  '/api/mail/v1/$': typeof ApiMailV1SplatRoute
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
   '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
@@ -1712,6 +1720,7 @@ export interface FileRoutesById {
   '/_authenticated/storefronts_/$id/experiments': typeof AuthenticatedStorefrontsIdExperimentsRoute
   '/_authenticated/storefronts_/$id/marketing': typeof AuthenticatedStorefrontsIdMarketingRoute
   '/_authenticated/storefronts_/$id/templates': typeof AuthenticatedStorefrontsIdTemplatesRoute
+  '/api/mail/v1/$': typeof ApiMailV1SplatRoute
   '/api/public/hl7/ingest': typeof ApiPublicHl7IngestRoute
   '/api/public/hooks/inventory-expiry-scan': typeof ApiPublicHooksInventoryExpiryScanRoute
   '/api/public/hooks/sms-reminders': typeof ApiPublicHooksSmsRemindersRoute
@@ -1896,6 +1905,7 @@ export interface FileRouteTypes {
     | '/storefronts/$id/experiments'
     | '/storefronts/$id/marketing'
     | '/storefronts/$id/templates'
+    | '/api/mail/v1/$'
     | '/api/public/hl7/ingest'
     | '/api/public/hooks/inventory-expiry-scan'
     | '/api/public/hooks/sms-reminders'
@@ -2076,6 +2086,7 @@ export interface FileRouteTypes {
     | '/storefronts/$id/experiments'
     | '/storefronts/$id/marketing'
     | '/storefronts/$id/templates'
+    | '/api/mail/v1/$'
     | '/api/public/hl7/ingest'
     | '/api/public/hooks/inventory-expiry-scan'
     | '/api/public/hooks/sms-reminders'
@@ -2259,6 +2270,7 @@ export interface FileRouteTypes {
     | '/_authenticated/storefronts_/$id/experiments'
     | '/_authenticated/storefronts_/$id/marketing'
     | '/_authenticated/storefronts_/$id/templates'
+    | '/api/mail/v1/$'
     | '/api/public/hl7/ingest'
     | '/api/public/hooks/inventory-expiry-scan'
     | '/api/public/hooks/sms-reminders'
@@ -2328,6 +2340,7 @@ export interface RootRouteChildren {
   WTokenRoute: typeof WTokenRoute
   AideIndexRoute: typeof AideIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  ApiMailV1SplatRoute: typeof ApiMailV1SplatRoute
   ApiPublicHl7IngestRoute: typeof ApiPublicHl7IngestRoute
   ApiPublicHooksInventoryExpiryScanRoute: typeof ApiPublicHooksInventoryExpiryScanRoute
   ApiPublicHooksSmsRemindersRoute: typeof ApiPublicHooksSmsRemindersRoute
@@ -3446,6 +3459,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHl7IngestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mail/v1/$': {
+      id: '/api/mail/v1/$'
+      path: '/api/mail/v1/$'
+      fullPath: '/api/mail/v1/$'
+      preLoaderRoute: typeof ApiMailV1SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/storefronts_/$id/templates': {
       id: '/_authenticated/storefronts_/$id/templates'
       path: '/storefronts/$id/templates'
@@ -4010,6 +4030,7 @@ const rootRouteChildren: RootRouteChildren = {
   WTokenRoute: WTokenRoute,
   AideIndexRoute: AideIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
+  ApiMailV1SplatRoute: ApiMailV1SplatRoute,
   ApiPublicHl7IngestRoute: ApiPublicHl7IngestRoute,
   ApiPublicHooksInventoryExpiryScanRoute:
     ApiPublicHooksInventoryExpiryScanRoute,

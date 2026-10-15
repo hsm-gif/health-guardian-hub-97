@@ -20,7 +20,10 @@
     "test:a11y": "node tests/a11y/audit.mjs",
     "test:e2e": "node tests/e2e/roles.mjs",
     "import:communes": "node scripts/import-communes.mjs",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "mail:start": "docker compose -f docker/mail/compose.yml up -d",
+    "mail:stop": "docker compose -f docker/mail/compose.yml down",
+    "mail:setup": "node scripts/mail-local.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^2.0.47",

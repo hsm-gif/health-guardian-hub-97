@@ -1,0 +1,1141 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MediLink Mail Gateway",
+    "version": "1.0.0",
+    "description": "Contrat mail/v1 entre le portail MediLink et la passerelle de messagerie (PLAN-V2 B.3). Le portail ne connaît que ce contrat, jamais le serveur mail. Authentification : jeton de session MediLink (Bearer), la boîte est celle du compte connecté ; aucun paramètre ne permet d'accéder à une autre boîte."
+  },
+  "servers": [
+    {
+      "url": "/api/mail/v1",
+      "description": "Prototype : passerelle intégrée au portail"
+    }
+  ],
+  "security": [
+    {
+      "medilinkSession": []
+    }
+  ],
+  "paths": {
+    "/account": {
+      "get": {
+        "summary": "Compte de messagerie de l'utilisateur, quota et signature",
+        "operationId": "getAccount",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session MediLink absente ou expirée"
+          },
+          "403": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Serveur mail injoignable"
+          }
+        }
+      },
+      "post": {
+        "summary": "Créer la boîte du professionnel (une seule par compte, 1 Go)",
+        "operationId": "provisionAccount",
+        "responses": {
+          "201": {
+            "description": "Boîte créée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session MediLink absente ou expirée"
+          },
+          "403": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Serveur mail injoignable"
+          }
+        }
+      }
+    },
+    "/account/signature": {
+      "put": {
+        "summary": "Modifier la signature professionnelle",
+        "operationId": "setSignature",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session MediLink absente ou expirée"
+          },
+          "403": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Serveur mail injoignable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["signature"],
+                "properties": {
+                  "signature": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mailboxes": {
+      "get": {
+        "summary": "Dossiers (réception, envoyés, brouillons, corbeille, spam, archives) et compteurs",
+        "operationId": "listMailboxes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Mailbox"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session MediLink absente ou expirée"
+          },
+          "403": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Serveur mail injoignable"
+          }
+        }
+      }
+    },
+    "/threads": {
+      "get": {
+        "summary": "Conversations d'un dossier, avec recherche",
+        "operationId": "listThreads",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session MediLink absente ou expirée"
+          },
+          "403": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Serveur mail injoignable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mailbox",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Texte libre et opérateurs de:, à:, objet:, pj:oui, avant:AAAA-MM-JJ, après:AAAA-MM-JJ, non-lu:oui, suivi:oui (aussi from:, to:, subject:, has:attachment, before:, after:)",
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "position",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 30
+            }
+          }
+        ]
+      }
+    },
+    "/threads/{threadId}": {
+      "get": {
+        "summary": "Messages d'une conversation, du plus ancien au plus récent",
+        "operationId": "getThread",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Thread"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session MediLink absente ou expirée"
+          },
+          "403": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Serveur mail injoignable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "threadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            }
+          }
+        ]
+      }
+    },
+    "/messages/{messageId}": {
+      "get": {
+        "summary": "Un message",
+        "operationId": "getMessage",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session MediLink absente ou expirée"
+          },
+          "403": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Serveur mail injoignable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "messageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            }
+          }
+        ]
+      },
+      "patch": {
+        "summary": "Lu ou non lu, suivi, déplacement (archive, spam, réception)",
+        "operationId": "updateMessage",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session MediLink absente ou expirée"
+          },
+          "403": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Serveur mail injoignable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "messageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageUpdate"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Mettre à la corbeille ; supprimer définitivement depuis la corbeille",
+        "operationId": "deleteMessage",
+        "responses": {
+          "204": {
+            "description": "Supprimé ou mis à la corbeille"
+          },
+          "401": {
+            "description": "Session MediLink absente ou expirée"
+          },
+          "403": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Serveur mail injoignable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "messageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            }
+          }
+        ]
+      }
+    },
+    "/messages": {
+      "post": {
+        "summary": "Envoyer un message (ou l'enregistrer en brouillon)",
+        "operationId": "sendMessage",
+        "responses": {
+          "201": {
+            "description": "Envoyé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["id"],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session MediLink absente ou expirée"
+          },
+          "403": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Serveur mail injoignable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutgoingMessage"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/blobs": {
+      "post": {
+        "summary": "Téléverser une pièce jointe (25 Mo au plus)",
+        "operationId": "uploadBlob",
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadedBlob"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session MediLink absente ou expirée"
+          },
+          "403": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Serveur mail injoignable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/blobs/{blobId}": {
+      "get": {
+        "summary": "Télécharger une pièce jointe",
+        "operationId": "downloadBlob",
+        "responses": {
+          "200": {
+            "description": "Contenu du fichier",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session MediLink absente ou expirée"
+          },
+          "403": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Erreur (clé de traduction mail_err_*)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Serveur mail injoignable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "blobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "medilinkSession": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Jeton d'accès Supabase de la session MediLink (double authentification comprise)"
+      }
+    },
+    "schemas": {
+      "Address": {
+        "type": "object",
+        "required": ["email"],
+        "properties": {
+          "name": {
+            "type": ["string", "null"]
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        }
+      },
+      "MailboxRole": {
+        "type": "string",
+        "enum": ["inbox", "sent", "drafts", "trash", "junk", "archive"]
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Clé mail_err_*"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "Quota": {
+        "type": "object",
+        "required": ["used", "limit"],
+        "properties": {
+          "used": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "Account": {
+        "type": "object",
+        "required": ["address", "displayName", "signature", "quota"],
+        "properties": {
+          "address": {
+            "type": "string",
+            "format": "email"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "quota": {
+            "$ref": "#/components/schemas/Quota"
+          }
+        }
+      },
+      "Mailbox": {
+        "type": "object",
+        "required": ["id", "name", "role", "total", "unread"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MailboxRole"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total": {
+            "type": "integer"
+          },
+          "unread": {
+            "type": "integer"
+          }
+        }
+      },
+      "ThreadSummary": {
+        "type": "object",
+        "required": [
+          "threadId",
+          "emailId",
+          "subject",
+          "from",
+          "preview",
+          "receivedAt",
+          "unread",
+          "flagged",
+          "hasAttachment",
+          "count"
+        ],
+        "properties": {
+          "threadId": {
+            "type": "string"
+          },
+          "emailId": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "from": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Address"
+            }
+          },
+          "preview": {
+            "type": "string"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "unread": {
+            "type": "boolean"
+          },
+          "flagged": {
+            "type": "boolean"
+          },
+          "hasAttachment": {
+            "type": "boolean"
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      },
+      "ThreadPage": {
+        "type": "object",
+        "required": ["items", "total", "position"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ThreadSummary"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "position": {
+            "type": "integer"
+          }
+        }
+      },
+      "Attachment": {
+        "type": "object",
+        "required": ["blobId", "name", "type", "size"],
+        "properties": {
+          "blobId": {
+            "type": "string"
+          },
+          "name": {
+            "type": ["string", "null"]
+          },
+          "type": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer"
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "required": [
+          "id",
+          "threadId",
+          "mailboxIds",
+          "messageId",
+          "from",
+          "to",
+          "cc",
+          "subject",
+          "receivedAt",
+          "html",
+          "text",
+          "attachments",
+          "unread",
+          "flagged"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "threadId": {
+            "type": "string"
+          },
+          "mailboxIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "messageId": {
+            "type": ["string", "null"]
+          },
+          "from": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Address"
+            }
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Address"
+            }
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Address"
+            }
+          },
+          "subject": {
+            "type": "string"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "html": {
+            "type": ["string", "null"],
+            "description": "HTML tel que reçu : le client le nettoie avant affichage"
+          },
+          "text": {
+            "type": ["string", "null"]
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            }
+          },
+          "unread": {
+            "type": "boolean"
+          },
+          "flagged": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Thread": {
+        "type": "object",
+        "required": ["id", "messages"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            }
+          }
+        }
+      },
+      "MessageUpdate": {
+        "type": "object",
+        "properties": {
+          "unread": {
+            "type": "boolean"
+          },
+          "flagged": {
+            "type": "boolean"
+          },
+          "moveTo": {
+            "$ref": "#/components/schemas/MailboxRole"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OutgoingMessage": {
+        "type": "object",
+        "required": ["to", "subject", "text"],
+        "properties": {
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "email"
+            },
+            "maxItems": 50
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "email"
+            },
+            "maxItems": 50
+          },
+          "bcc": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "email"
+            },
+            "maxItems": 50
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 200000
+          },
+          "inReplyTo": {
+            "type": ["string", "null"],
+            "description": "Identifiant du message auquel on répond"
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "required": ["blobId", "name", "type"],
+              "properties": {
+                "blobId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "draft": {
+            "type": "boolean",
+            "description": "Enregistrer en brouillon au lieu d'envoyer"
+          }
+        }
+      },
+      "UploadedBlob": {
+        "type": "object",
+        "required": ["blobId", "name", "type", "size"],
+        "properties": {
+          "blobId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "maximum": 26214400
+          }
+        }
+      }
+    }
+  }
+}

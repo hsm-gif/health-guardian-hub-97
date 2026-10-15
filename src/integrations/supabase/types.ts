@@ -3784,6 +3784,33 @@ export type Database = {
           },
         ];
       };
+      mail_accounts: {
+        Row: {
+          user_id: string;
+          address: string;
+          display_name: string;
+          quota_bytes: number;
+          status: "active" | "read_only" | "suspended";
+          created_at: string;
+        };
+        Insert: {
+          user_id: string;
+          address: string;
+          display_name: string;
+          quota_bytes?: number;
+          status?: "active" | "read_only" | "suspended";
+          created_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          address?: string;
+          display_name?: string;
+          quota_bytes?: number;
+          status?: "active" | "read_only" | "suspended";
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       medical_files: {
         Row: {
           category: string | null;

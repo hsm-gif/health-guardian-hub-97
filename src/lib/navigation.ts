@@ -56,6 +56,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { AppRole } from "@/lib/auth";
+import {
+  currentModuleFlags,
+  enabledModules,
+  moduleForPath,
+  type ModuleFlags,
+} from "../modules/registry";
 
 export type NavItem = {
   to: string;
@@ -263,6 +269,7 @@ export function resolveRedirect(
   pathname: string,
   roles: readonly AppRole[],
   state: AccessState,
+  flags: ModuleFlags = currentModuleFlags(),
 ): string | null {
   const f = roleFlags(roles);
   const pro = isProRole(roles);
@@ -290,6 +297,18 @@ export function resolveRedirect(
     state.verificationStatus !== "verified"
   ) {
     return matchesAny(pathname, DOCTOR_UNVERIFIED_ALLOWED) ? null : "/verification";
+  }
+
+  // Optional modules (src/modules/registry.ts): reachable only when switched
+  // on and allowed for the role; an unverified pharmacist waits like for the rest.
+  const mod = moduleForPath(pathname);
+  if (mod) {
+    const pending =
+      f.isPharmacist &&
+      !f.isDoctor &&
+      state.verificationStatus !== null &&
+      state.verificationStatus !== "verified";
+    return !pending && enabledModules(roles, flags).includes(mod) ? null : home;
   }
 
   // Pharmacist: nothing before an admin verifies the account, like doctors.
@@ -361,7 +380,10 @@ const COMMUNITY: NavSection = {
 
 const BLOG_ITEM: NavItem = { to: "/admin/blog", label: "nav_write_article", icon: BookOpen };
 
-export function getNavSections(roles: readonly AppRole[]): NavSection[] {
+export function getNavSections(
+  roles: readonly AppRole[],
+  flags: ModuleFlags = currentModuleFlags(),
+): NavSection[] {
   const f = roleFlags(roles);
   const sections: NavSection[] = [];
 
@@ -537,6 +559,15 @@ export function getNavSections(roles: readonly AppRole[]): NavSection[] {
       ],
     });
   }
+
+  // Optional modules switched on for these roles (registry, never imported here).
+  const modules = enabledModules(roles, flags);
+  if (modules.length)
+    sections.push({
+      id: "modules",
+      label: "nav_section_modules",
+      items: modules.map((m) => ({ to: m.path, label: m.label, icon: m.icon })),
+    });
 
   // Doctors can publish health articles; platform admins reach the blog via "Plateforme".
   sections.push(
