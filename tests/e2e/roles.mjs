@@ -120,6 +120,9 @@ async function visit(page, href, errors) {
   errors.length = 0;
   await page.goto(`${BASE_URL}${href}`, { waitUntil: "load", timeout: 30000 });
   await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
+  await page
+    .waitForFunction(() => !!document.documentElement.dataset.i18nReady, null, { timeout: 15000 })
+    .catch(() => {});
   const state = await page
     .locator("[data-page-state]")
     .first()

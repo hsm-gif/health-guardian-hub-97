@@ -29,7 +29,11 @@ async function run() {
     const url = `${BASE_URL}${route.path}`;
     try {
       await page.goto(url, { waitUntil: "networkidle", timeout: 30000 });
-      await page.waitForTimeout(400); // let animations settle
+      // Hydrated in Arabic, then let animations settle.
+      await page.waitForFunction(() => document.documentElement.dataset.i18nReady === "ar", null, {
+        timeout: 30000,
+      });
+      await page.waitForTimeout(400);
 
       const dir = await page.evaluate(() => document.documentElement.dir);
       if (dir !== "rtl") {

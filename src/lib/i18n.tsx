@@ -1997,17 +1997,21 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   // React state to the same detected value.
   const [lang, setLangState] = useState<Lang>("ar");
 
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     const detected = detectInitialLang();
     setLangState(detected);
+    setReady(true);
   }, []);
 
   useEffect(() => {
     if (typeof document !== "undefined") {
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      // Hydrated and rendered in the saved language (waited for by browser tests).
+      if (ready) document.documentElement.dataset.i18nReady = lang;
     }
-  }, [lang]);
+  }, [lang, ready]);
 
   const setLang = (l: Lang) => {
     setLangState(l);

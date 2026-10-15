@@ -8,7 +8,9 @@
 
 @theme inline {
   --font-sans: "DM Sans", "Cairo", "Noto Sans Tifinagh", system-ui, sans-serif;
-  --font-display: "Space Grotesk", "DM Sans", system-ui, sans-serif;
+  /* Brand headings only (landing, sections, wordmark); app headings use DM Sans. */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-heading: "DM Sans", "Cairo", system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -48,101 +50,128 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-emerald: var(--emerald);
+  --color-emerald-ink: var(--emerald-ink);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-ink: var(--terracotta-ink);
+  --color-ornament: var(--ornament);
 }
 
 :root {
   --radius: 0.875rem;
 
-  /* Cloud White modern palette */
-  --background: oklch(0.985 0.003 240);            /* #fafbfc */
-  --foreground: oklch(0.21 0.03 265);              /* slate-900 */
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.03 265);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.03 265);
-  --primary: oklch(0.53 0.19 256);                 /* #0067d6, 5.2:1 on background (WCAG AA) */
-  --primary-foreground: oklch(0.99 0 0);
-  --primary-soft: oklch(0.95 0.03 250);
-  --secondary: oklch(0.96 0.005 250);
-  --secondary-foreground: oklch(0.24 0.03 265);
-  --muted: oklch(0.96 0.005 250);
-  --muted-foreground: oklch(0.52 0.02 250);        /* 4.7:1 on soft surfaces (WCAG AA) */
-  --accent: oklch(0.72 0.14 250);                  /* soft sky */
-  --accent-foreground: oklch(0.21 0.03 265);
-  --destructive: oklch(0.56 0.22 27);
-  --destructive-foreground: oklch(0.99 0 0);
-  --success: oklch(0.62 0.15 155);
-  --success-foreground: oklch(0.99 0 0);
-  --warning: oklch(0.78 0.15 75);
-  --warning-foreground: oklch(0.21 0.03 265);
-  --warning-ink: oklch(0.52 0.12 60);
-  --info: oklch(0.62 0.13 230);
-  --info-foreground: oklch(0.99 0 0);
-  --border: oklch(0.93 0.008 245);                 /* #e8ecf1 */
-  --input: oklch(0.94 0.007 245);
-  --ring: oklch(0.53 0.19 256);
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.24 0.03 265);
-  --sidebar-primary: oklch(0.62 0.19 256);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.96 0.005 250);
-  --sidebar-accent-foreground: oklch(0.24 0.03 265);
-  --sidebar-border: oklch(0.93 0.008 245);
-  --sidebar-ring: oklch(0.62 0.19 256);
+  /* Andalousie moderne (É8) — stuc ivoire, encre, lapis de l'Alhambra,
+     émeraude, or des muqarnas, terre cuite de Cordoue. Every text/background
+     pair is checked at WCAG AA by tests/unit/design-tokens.test.mjs. */
+  --background: oklch(0.984 0.007 85);             /* stuc ivoire #fcf9f5 */
+  --foreground: oklch(0.24 0.035 262);             /* encre #161f30 */
+  --card: oklch(0.996 0.003 85);
+  --card-foreground: oklch(0.24 0.035 262);
+  --popover: oklch(0.996 0.003 85);
+  --popover-foreground: oklch(0.24 0.035 262);
+  --primary: oklch(0.46 0.13 262);                 /* lapis #2d54a0, 6.9:1 */
+  --primary-foreground: oklch(0.99 0.003 85);
+  --primary-soft: oklch(0.945 0.025 262);
+  --secondary: oklch(0.955 0.01 85);
+  --secondary-foreground: oklch(0.26 0.035 262);
+  --muted: oklch(0.955 0.01 85);
+  --muted-foreground: oklch(0.5 0.025 262);        /* 5.3:1 on muted */
+  --accent: oklch(0.93 0.04 170);                  /* émeraude pâle (survol) */
+  --accent-foreground: oklch(0.24 0.035 262);
+  --destructive: oklch(0.53 0.2 27);
+  --destructive-foreground: oklch(0.99 0.003 85);
+  --success: oklch(0.5 0.11 160);
+  --success-foreground: oklch(0.99 0.003 85);
+  --warning: oklch(0.8 0.14 80);
+  --warning-foreground: oklch(0.24 0.035 262);
+  --warning-ink: oklch(0.52 0.1 70);
+  --info: oklch(0.5 0.11 235);
+  --info-foreground: oklch(0.99 0.003 85);
+  --border: oklch(0.91 0.012 85);
+  --input: oklch(0.9 0.012 85);
+  --ring: oklch(0.46 0.13 262);
+  --sidebar: oklch(0.99 0.005 85);
+  --sidebar-foreground: oklch(0.26 0.035 262);
+  --sidebar-primary: oklch(0.46 0.13 262);
+  --sidebar-primary-foreground: oklch(0.99 0.003 85);
+  --sidebar-accent: oklch(0.955 0.01 85);
+  --sidebar-accent-foreground: oklch(0.26 0.035 262);
+  --sidebar-border: oklch(0.91 0.012 85);
+  --sidebar-ring: oklch(0.46 0.13 262);
 
+  /* Heritage colours: *-ink for text, plain for ornaments and fills. */
+  --emerald: oklch(0.62 0.12 168);
+  --emerald-ink: oklch(0.5 0.1 168);               /* 5.4:1 */
+  --gold: oklch(0.74 0.12 80);
+  --gold-ink: oklch(0.52 0.1 75);                  /* 5.4:1 */
+  --terracotta: oklch(0.62 0.14 40);
+  --terracotta-ink: oklch(0.52 0.13 40);           /* 5.6:1 */
+  /* Ornaments (zellige, star, arch): a layer, never behind medical data. */
+  --ornament: oklch(0.46 0.13 262);
 
-  /* Modern surface & shadow tokens */
-  --surface-1: oklch(1 0 0);
-  --surface-2: oklch(0.98 0.004 245);
-  --surface-3: oklch(0.96 0.006 245);
-  --gradient-subtle: linear-gradient(180deg, oklch(1 0 0) 0%, oklch(0.97 0.006 245) 100%);
-  --gradient-primary: linear-gradient(135deg, oklch(0.62 0.19 256) 0%, oklch(0.72 0.14 250) 100%);
-  --shadow-xs: 0 1px 2px 0 oklch(0.21 0.03 265 / 0.04);
-  --shadow-sm: 0 1px 2px 0 oklch(0.21 0.03 265 / 0.05), 0 2px 4px -2px oklch(0.21 0.03 265 / 0.04);
-  --shadow-md: 0 4px 8px -2px oklch(0.21 0.03 265 / 0.06), 0 8px 24px -8px oklch(0.21 0.03 265 / 0.08);
-  --shadow-lg: 0 12px 24px -8px oklch(0.21 0.03 265 / 0.10), 0 24px 48px -16px oklch(0.21 0.03 265 / 0.12);
+  --surface-1: oklch(0.996 0.003 85);
+  --surface-2: oklch(0.975 0.008 85);
+  --surface-3: oklch(0.955 0.01 85);
+  --gradient-subtle: linear-gradient(180deg, oklch(0.996 0.003 85) 0%, oklch(0.965 0.01 85) 100%);
+  --gradient-primary: linear-gradient(135deg, oklch(0.42 0.13 262) 0%, oklch(0.46 0.1 200) 100%);
+  --shadow-xs: 0 1px 2px 0 oklch(0.24 0.035 262 / 0.04);
+  --shadow-sm: 0 1px 2px 0 oklch(0.24 0.035 262 / 0.05), 0 2px 4px -2px oklch(0.24 0.035 262 / 0.04);
+  --shadow-md: 0 4px 8px -2px oklch(0.24 0.035 262 / 0.06), 0 8px 24px -8px oklch(0.24 0.035 262 / 0.08);
+  --shadow-lg: 0 12px 24px -8px oklch(0.24 0.035 262 / 0.1), 0 24px 48px -16px oklch(0.24 0.035 262 / 0.12);
 }
 
 .dark {
-  --background: oklch(0.16 0.02 260);
-  --foreground: oklch(0.97 0.005 250);
-  --card: oklch(0.20 0.025 260);
-  --card-foreground: oklch(0.97 0.005 250);
-  --popover: oklch(0.20 0.025 260);
-  --popover-foreground: oklch(0.97 0.005 250);
-  --primary: oklch(0.70 0.17 256);
-  --primary-foreground: oklch(0.16 0.02 260);
-  --primary-soft: oklch(0.28 0.06 255);
-  --secondary: oklch(0.24 0.025 260);
-  --secondary-foreground: oklch(0.97 0.005 250);
-  --muted: oklch(0.24 0.025 260);
-  --muted-foreground: oklch(0.70 0.02 250);
-  --accent: oklch(0.30 0.05 255);
-  --accent-foreground: oklch(0.97 0.005 250);
-  --destructive: oklch(0.65 0.2 27);
-  --destructive-foreground: oklch(0.99 0 0);
-  --success: oklch(0.70 0.15 155);
-  --success-foreground: oklch(0.16 0.02 260);
-  --warning: oklch(0.78 0.17 75);
-  --warning-foreground: oklch(0.16 0.02 260);
-  --warning-ink: oklch(0.84 0.14 80);
-  --info: oklch(0.72 0.12 230);
-  --info-foreground: oklch(0.16 0.02 260);
+  /* « Nuit de Grenade » */
+  --background: oklch(0.17 0.03 262);
+  --foreground: oklch(0.96 0.01 85);
+  --card: oklch(0.21 0.035 262);
+  --card-foreground: oklch(0.96 0.01 85);
+  --popover: oklch(0.21 0.035 262);
+  --popover-foreground: oklch(0.96 0.01 85);
+  --primary: oklch(0.74 0.11 255);
+  --primary-foreground: oklch(0.17 0.03 262);
+  --primary-soft: oklch(0.29 0.06 260);
+  --secondary: oklch(0.25 0.03 262);
+  --secondary-foreground: oklch(0.96 0.01 85);
+  --muted: oklch(0.25 0.03 262);
+  --muted-foreground: oklch(0.74 0.02 85);
+  --accent: oklch(0.32 0.05 170);
+  --accent-foreground: oklch(0.96 0.01 85);
+  --destructive: oklch(0.66 0.19 27);
+  --destructive-foreground: oklch(0.17 0.03 262);
+  --success: oklch(0.74 0.13 160);
+  --success-foreground: oklch(0.17 0.03 262);
+  --warning: oklch(0.8 0.15 80);
+  --warning-foreground: oklch(0.17 0.03 262);
+  --warning-ink: oklch(0.84 0.13 82);
+  --info: oklch(0.74 0.11 235);
+  --info-foreground: oklch(0.17 0.03 262);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.70 0.17 256);
-  --sidebar: oklch(0.18 0.025 260);
-  --sidebar-foreground: oklch(0.97 0.005 250);
-  --sidebar-primary: oklch(0.70 0.17 256);
-  --sidebar-primary-foreground: oklch(0.16 0.02 260);
-  --sidebar-accent: oklch(0.24 0.025 260);
-  --sidebar-accent-foreground: oklch(0.97 0.005 250);
+  --ring: oklch(0.74 0.11 255);
+  --sidebar: oklch(0.19 0.032 262);
+  --sidebar-foreground: oklch(0.96 0.01 85);
+  --sidebar-primary: oklch(0.74 0.11 255);
+  --sidebar-primary-foreground: oklch(0.17 0.03 262);
+  --sidebar-accent: oklch(0.25 0.03 262);
+  --sidebar-accent-foreground: oklch(0.96 0.01 85);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.70 0.17 256);
+  --sidebar-ring: oklch(0.74 0.11 255);
 
-  --surface-1: oklch(0.20 0.025 260);
-  --surface-2: oklch(0.22 0.025 260);
-  --surface-3: oklch(0.24 0.025 260);
+  --emerald: oklch(0.7 0.12 168);
+  --emerald-ink: oklch(0.76 0.11 168);
+  --gold: oklch(0.78 0.12 82);
+  --gold-ink: oklch(0.8 0.11 82);
+  --terracotta: oklch(0.7 0.12 45);
+  --terracotta-ink: oklch(0.74 0.11 45);
+  --ornament: oklch(0.8 0.11 82);
+
+  --surface-1: oklch(0.21 0.035 262);
+  --surface-2: oklch(0.23 0.035 262);
+  --surface-3: oklch(0.25 0.03 262);
+  --gradient-primary: linear-gradient(135deg, oklch(0.4 0.1 262) 0%, oklch(0.4 0.08 200) 100%);
 }
 
 @layer base {
@@ -160,8 +189,8 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    font-family: var(--font-heading);
+    letter-spacing: -0.015em;
   }
 
   /* ============ RTL / Arabic typography ============ */
@@ -278,22 +307,16 @@ html[dir="rtl"] :is(.tracking-tight, .tracking-tighter, .tracking-wide, .trackin
   transform: scaleX(-1);
 }
 
-/* Legacy display utility — now maps to modern display font. */
-.font-kufic {
-  font-family: var(--font-display);
-  letter-spacing: -0.02em;
-}
-html[dir="rtl"] .font-kufic {
-  font-family: "Cairo", system-ui, sans-serif;
-  letter-spacing: 0;
-}
-
+/* Brand display: Fraunces (Latin), modern Kufic Reem Kufi (Arabic). */
+.font-kufic,
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
 }
+html[dir="rtl"] .font-kufic,
 html[dir="rtl"] .font-display {
-  font-family: "Cairo", system-ui, sans-serif;
+  font-family: "Reem Kufi", "Cairo", system-ui, sans-serif;
   letter-spacing: 0;
 }
 

@@ -67,7 +67,11 @@ export function EmptyState({
     <div
       className={cn("flex flex-col items-center justify-center gap-3 py-10 text-center", className)}
     >
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+      {/* Horseshoe-arch niche (É8): empty states are a brand area. */}
+      <div
+        className="flex h-16 w-14 items-center justify-center bg-primary/10 pt-1 text-primary"
+        style={{ borderRadius: "50% 50% 0.6rem 0.6rem / 40% 40% 0.6rem 0.6rem" }}
+      >
         <Icon className="h-6 w-6" aria-hidden="true" />
       </div>
       <p className="font-medium">{title ?? t("state_empty_title")}</p>

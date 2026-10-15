@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, MotionConfig } from "framer-motion";
+import { MuqarnasDivider, RubElHizb, ZelligeBackground } from "@/components/brand/andalus";
 import {
   Calendar,
   Stethoscope,
@@ -62,9 +63,10 @@ function Index() {
 
 function Hero() {
   const { user, roles } = useAuth();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
-    <section className="relative overflow-hidden">
+    <section className="relative isolate overflow-hidden">
+      <ZelligeBackground className="-z-10" opacity={0.045} />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10"
@@ -80,20 +82,28 @@ function Hero() {
           transition={{ duration: 0.4 }}
           className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs"
         >
-          <Sparkles className="h-3.5 w-3.5 text-primary" />
+          <RubElHizb filled className="h-3.5 w-3.5 text-gold-ink" />
           {t("landing_hero_eyebrow")}
         </motion.span>
         <motion.h1
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.05 }}
-          className="mx-auto mt-6 max-w-4xl text-balance text-5xl font-semibold leading-[1.05] tracking-tight md:text-7xl"
+          className="font-display mx-auto mt-6 max-w-4xl text-balance text-5xl font-semibold leading-[1.05] tracking-tight md:text-7xl"
         >
           {t("landing_hero_title_a")}{" "}
-          <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-primary to-emerald-ink bg-clip-text text-transparent">
             {t("landing_hero_title_rigor")}
           </span>{" "}
-          {t("landing_hero_title_b")} {t("landing_hero_title_c")}
+          {t("landing_hero_title_b")}
+          {/* "âme"/"soul": the Arabic sentence is complete without it. */}
+          {lang !== "ar" && (
+            <>
+              {t("landing_hero_title_b").endsWith("'") ? "" : " "}
+              <span className="text-gold-ink">{t("landing_hero_title_soul")}</span>
+            </>
+          )}{" "}
+          {t("landing_hero_title_c")}
         </motion.h1>
         <motion.p
           initial={{ opacity: 0 }}
@@ -172,10 +182,11 @@ function BentoFeatures() {
   return (
     <section className="container mx-auto px-4 py-16 md:py-24">
       <div className="mx-auto max-w-2xl text-center">
+        <MuqarnasDivider className="mx-auto mb-6 max-w-xs" />
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
           {t("landing_features_eyebrow")}
         </p>
-        <h2 className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">
+        <h2 className="font-display mt-3 text-4xl font-semibold tracking-tight md:text-5xl">
           {t("landing_features_title")}
         </h2>
         <p className="mt-4 text-lg text-muted-foreground">{t("landing_features_subtitle")}</p>
@@ -348,8 +359,9 @@ function FinalCTA() {
           className="pointer-events-none absolute inset-0 opacity-90"
           style={{ background: "var(--gradient-primary)" }}
         />
+        <ZelligeBackground className="text-white" opacity={0.08} />
         <div className="relative">
-          <h2 className="mx-auto max-w-2xl text-3xl font-semibold text-white md:text-5xl">
+          <h2 className="font-display mx-auto max-w-2xl text-3xl font-semibold text-white md:text-5xl">
             {t("landing_final_cta_title")}
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-white/85">{t("landing_final_cta_sub")}</p>

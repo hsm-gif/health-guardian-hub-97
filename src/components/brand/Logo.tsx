@@ -2,41 +2,40 @@ import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Modern brand mark — geometric rounded square with an "M" glyph.
- * Uses the primary token so it inherits the current theme.
+ * Brand mark (É8): the "M" inscribed in an eight-pointed star (Rub el-Hizb),
+ * in lapis. `mono` uses currentColor, for printed prescriptions.
  */
 export function Logo({
   className,
   accent,
+  mono = false,
 }: {
   className?: string;
   accent?: string;
+  mono?: boolean;
 }) {
   // Unique per instance: the logo renders several times per page (sidebar, header, drawer).
   const gradientId = `logo-fill-${useId().replace(/:/g, "")}`;
+  const fill = mono ? "currentColor" : `url(#${gradientId})`;
   return (
-    <svg
-      viewBox="0 0 48 48"
-      className={cn("h-8 w-8", className)}
-      aria-hidden="true"
-      fill="none"
-    >
+    <svg viewBox="0 0 48 48" className={cn("h-8 w-8", className)} aria-hidden="true" fill="none">
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor={accent ?? "var(--primary)"} />
-          <stop offset="100%" stopColor="var(--accent)" />
+          <stop offset="100%" stopColor="oklch(0.42 0.1 220)" />
         </linearGradient>
       </defs>
-      <rect x="2" y="2" width="44" height="44" rx="12" fill={`url(#${gradientId})`} />
+      <rect x="8" y="8" width="32" height="32" rx="4" fill={fill} />
+      <rect x="8" y="8" width="32" height="32" rx="4" fill={fill} transform="rotate(45 24 24)" />
       <path
-        d="M13 34 V16 L24 27 L35 16 V34"
-        stroke="white"
-        strokeWidth="3.25"
+        d="M16.5 30.5 V18 L24 25.5 L31.5 18 V30.5"
+        stroke={mono ? "var(--background, white)" : "white"}
+        strokeWidth="2.75"
         strokeLinecap="round"
         strokeLinejoin="round"
         fill="none"
       />
-      <circle cx="35" cy="34" r="2.25" fill="white" />
+      <circle cx="24" cy="10" r="1.7" fill={mono ? "var(--background, white)" : "var(--gold)"} />
     </svg>
   );
 }

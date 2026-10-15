@@ -21,6 +21,7 @@ export const A11Y_ROUTES = [
   "/medecins",
   "/aide",
   "/pharmacist-signup",
+  "/design",
 ];
 const ROUTES = pick("ROUTES", A11Y_ROUTES);
 const LANGS = pick("LANGS", ["ar", "fr", "en"]);
@@ -60,6 +61,10 @@ for (const theme of THEMES) {
     for (const path of ROUTES) {
       try {
         await page.goto(`${BASE_URL}${path}`, { waitUntil: "load", timeout: 30000 });
+        // Hydrated and rendered in the requested language (SSR renders Arabic).
+        await page.waitForFunction((l) => document.documentElement.dataset.i18nReady === l, lang, {
+          timeout: 30000,
+        });
         // Let entrance animations finish (opacity 0 would read as low contrast).
         await page.waitForTimeout(1500);
         await page.addScriptTag({ content: axeSource });

@@ -3,22 +3,25 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#fafbfc" />
+    <meta name="theme-color" content="#fcf9f5" />
     <title>MediLink</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style>
       :root {
         color-scheme: light dark;
-        --bg: #fafbfc;
-        --fg: #0f1424;
-        --muted: #5b6475;
-        --accent: #3b82f6;
+        --bg: #fcf9f5;
+        --fg: #161f30;
+        --muted: #5c6472;
+        --accent: #2d54a0;
+        --on-accent: #fdfcf9;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0f1424;
-          --fg: #eef1f6;
-          --muted: #a3acbd;
+          --bg: #080f1c;
+          --fg: #f5f1ea;
+          --muted: #b1aa9d;
+          --accent: #7aaeef;
+          --on-accent: #080f1c;
         }
       }
       * {
@@ -57,7 +60,7 @@
         border-radius: 10px;
         padding: 10px 20px;
         background: var(--accent);
-        color: #fff;
+        color: var(--on-accent);
         cursor: pointer;
       }
       button:focus-visible {

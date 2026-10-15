@@ -4,6 +4,7 @@ import { ArrowRight, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Wordmark } from "@/components/brand/Logo";
+import { MuqarnasDivider, ZelligeBackground } from "@/components/brand/andalus";
 import { LanguageMenu, SkipToContent, ThemeToggle } from "@/components/layout/HeaderControls";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -150,6 +151,7 @@ export function PublicFooter() {
   const { t } = useI18n();
   return (
     <footer className="border-t border-border bg-background no-print">
+      <MuqarnasDivider className="-mt-px" />
       <div className="container mx-auto grid gap-8 px-4 py-12 md:grid-cols-4">
         <div>
           <Wordmark size="sm" />
@@ -219,18 +221,27 @@ export function PublicLayout({
 /** Minimal chrome for sign-in / sign-up flows: logo, language, theme — no app navigation. */
 export function AuthHeader() {
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/70 bg-background/80 backdrop-blur no-print">
-      <SkipToContent />
-      <div className="container mx-auto flex h-14 items-center justify-between gap-3 px-4">
-        <Link to="/">
-          <Wordmark size="sm" />
-        </Link>
-        <div className="flex items-center gap-1">
-          <LanguageMenu />
-          <ThemeToggle />
+    <>
+      <header className="sticky top-0 z-40 w-full border-b border-border/70 bg-background/80 backdrop-blur no-print">
+        <SkipToContent />
+        <div className="container mx-auto flex h-14 items-center justify-between gap-3 px-4">
+          <Link to="/">
+            <Wordmark size="sm" />
+          </Link>
+          <div className="flex items-center gap-1">
+            <LanguageMenu />
+            <ThemeToggle />
+          </div>
         </div>
+      </header>
+      {/* Brand band above the form, never behind it (design rule, É8). */}
+      <div
+        aria-hidden="true"
+        className="relative h-10 overflow-hidden border-b border-border/70 no-print"
+      >
+        <ZelligeBackground opacity={0.07} size={40} />
       </div>
-    </header>
+    </>
   );
 }
 
