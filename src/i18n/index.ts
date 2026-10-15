@@ -17,6 +17,7 @@ import { booking } from "./booking";
 import { pharmacy } from "./pharmacy";
 import { invitations } from "./invitations";
 import { clinical } from "./clinical";
+import { quality } from "./quality";
 import type { DictModule } from "./types";
 
 export type { DictModule } from "./types";
@@ -39,4 +40,5 @@ export const DICT_MODULES: DictModule[] = [
   pharmacy,
   invitations,
   clinical,
+  quality,
 ];

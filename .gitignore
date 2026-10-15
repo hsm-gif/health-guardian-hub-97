@@ -38,3 +38,7 @@ tests/visual-rtl/screenshots/diff/
 # Supabase CLI local state
 supabase/.temp/
 supabase/.branches/
+
+# Claude Code: local worktrees and personal settings
+.claude/worktrees/
+.claude/settings.local.json

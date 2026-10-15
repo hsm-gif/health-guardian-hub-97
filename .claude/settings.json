@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then npm install --no-audit --no-fund >/dev/null 2>&1 && git checkout -- package-lock.json 2>/dev/null; (cd desktop && ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm install --ignore-scripts --no-audit --no-fund >/dev/null 2>&1 && git checkout -- package-lock.json 2>/dev/null); echo 'Dependances installees (session cloud)'; fi",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -86,6 +86,7 @@ import { Route as AuthenticatedStorefrontsMyOrdersRouteImport } from './routes/_
 import { Route as AuthenticatedSocialGroupsRouteImport } from './routes/_authenticated/social.groups'
 import { Route as AuthenticatedShopManageRouteImport } from './routes/_authenticated/shop.manage'
 import { Route as AuthenticatedSettingsPrescriptionRouteImport } from './routes/_authenticated/settings.prescription'
+import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings.notifications'
 import { Route as AuthenticatedSettingsDataRouteImport } from './routes/_authenticated/settings.data'
 import { Route as AuthenticatedSettingsCalendarRouteImport } from './routes/_authenticated/settings.calendar'
 import { Route as AuthenticatedSettingsAvailabilityRouteImport } from './routes/_authenticated/settings.availability'
@@ -583,6 +584,12 @@ const AuthenticatedSettingsPrescriptionRoute =
   AuthenticatedSettingsPrescriptionRouteImport.update({
     id: '/settings/prescription',
     path: '/settings/prescription',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedSettingsNotificationsRoute =
+  AuthenticatedSettingsNotificationsRouteImport.update({
+    id: '/settings/notifications',
+    path: '/settings/notifications',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedSettingsDataRoute =
@@ -1257,6 +1264,7 @@ export interface FileRoutesByFullPath {
   '/settings/availability': typeof AuthenticatedSettingsAvailabilityRoute
   '/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/settings/data': typeof AuthenticatedSettingsDataRoute
+  '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
   '/social/groups': typeof AuthenticatedSocialGroupsRouteWithChildren
@@ -1430,6 +1438,7 @@ export interface FileRoutesByTo {
   '/settings/availability': typeof AuthenticatedSettingsAvailabilityRoute
   '/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/settings/data': typeof AuthenticatedSettingsDataRoute
+  '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/shop/manage': typeof AuthenticatedShopManageRoute
   '/storefronts/my-orders': typeof AuthenticatedStorefrontsMyOrdersRoute
@@ -1605,6 +1614,7 @@ export interface FileRoutesById {
   '/_authenticated/settings/availability': typeof AuthenticatedSettingsAvailabilityRoute
   '/_authenticated/settings/calendar': typeof AuthenticatedSettingsCalendarRoute
   '/_authenticated/settings/data': typeof AuthenticatedSettingsDataRoute
+  '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/_authenticated/settings/prescription': typeof AuthenticatedSettingsPrescriptionRoute
   '/_authenticated/shop/manage': typeof AuthenticatedShopManageRoute
   '/_authenticated/social/groups': typeof AuthenticatedSocialGroupsRouteWithChildren
@@ -1781,6 +1791,7 @@ export interface FileRouteTypes {
     | '/settings/availability'
     | '/settings/calendar'
     | '/settings/data'
+    | '/settings/notifications'
     | '/settings/prescription'
     | '/shop/manage'
     | '/social/groups'
@@ -1954,6 +1965,7 @@ export interface FileRouteTypes {
     | '/settings/availability'
     | '/settings/calendar'
     | '/settings/data'
+    | '/settings/notifications'
     | '/settings/prescription'
     | '/shop/manage'
     | '/storefronts/my-orders'
@@ -2128,6 +2140,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/availability'
     | '/_authenticated/settings/calendar'
     | '/_authenticated/settings/data'
+    | '/_authenticated/settings/notifications'
     | '/_authenticated/settings/prescription'
     | '/_authenticated/shop/manage'
     | '/_authenticated/social/groups'
@@ -2787,6 +2800,13 @@ declare module '@tanstack/react-router' {
       path: '/settings/prescription'
       fullPath: '/settings/prescription'
       preLoaderRoute: typeof AuthenticatedSettingsPrescriptionRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/settings/notifications': {
+      id: '/_authenticated/settings/notifications'
+      path: '/settings/notifications'
+      fullPath: '/settings/notifications'
+      preLoaderRoute: typeof AuthenticatedSettingsNotificationsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/settings/data': {
@@ -3638,6 +3658,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedSettingsAvailabilityRoute: typeof AuthenticatedSettingsAvailabilityRoute
   AuthenticatedSettingsCalendarRoute: typeof AuthenticatedSettingsCalendarRoute
   AuthenticatedSettingsDataRoute: typeof AuthenticatedSettingsDataRoute
+  AuthenticatedSettingsNotificationsRoute: typeof AuthenticatedSettingsNotificationsRoute
   AuthenticatedSettingsPrescriptionRoute: typeof AuthenticatedSettingsPrescriptionRoute
   AuthenticatedShopManageRoute: typeof AuthenticatedShopManageRoute
   AuthenticatedStorefrontsMyOrdersRoute: typeof AuthenticatedStorefrontsMyOrdersRoute
@@ -3743,6 +3764,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
     AuthenticatedSettingsAvailabilityRoute,
   AuthenticatedSettingsCalendarRoute: AuthenticatedSettingsCalendarRoute,
   AuthenticatedSettingsDataRoute: AuthenticatedSettingsDataRoute,
+  AuthenticatedSettingsNotificationsRoute:
+    AuthenticatedSettingsNotificationsRoute,
   AuthenticatedSettingsPrescriptionRoute:
     AuthenticatedSettingsPrescriptionRoute,
   AuthenticatedShopManageRoute: AuthenticatedShopManageRoute,

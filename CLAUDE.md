@@ -1,0 +1,38 @@
+# MediLink — instructions pour Claude (poste local et sessions cloud)
+
+Plateforme de santé algérienne (TanStack Start, React, Vite, Supabase). Le porteur du projet écrit en français ; répondre en français.
+
+## Où en est le travail
+- Branche de travail : `feat/roadmap-phases-0-2-desktop`. Ne pas travailler sur `main`, ne pas ouvrir de PR sans demande.
+- Plan et avancement : `docs/PLAN-FINALISATION.md` (ligne « Avancement » en tête, section « Décisions du porteur du projet »). Mettre la ligne à jour à chaque étape terminée.
+- Migrations et vérifications de mise en production : `docs/MISE-EN-PRODUCTION.md` (une ligne par migration).
+- Ordre restant : É7 (en cours : ⌘K et préférences de notification faits ; restent PWA hors ligne chiffrée, Playwright par rôle, budget 200 ko par route, accessibilité WCAG AA), puis É8 + É10 (design, traduction intégrale, page d'accueil illustrée avec carte de l'Algérie), puis É9 (messagerie, prototype local).
+
+## Règles à ne jamais enfreindre
+- **Secret médical** : l'administrateur n'a aucun accès aux dossiers ; seuls le médecin traitant et les médecins avec qui il partage le dossier le voient. Pharmacien, infirmière et accueil ne voient que l'ordonnance. Le labo ne voit que ses analyses et l'identité du patient. Toute nouvelle table médicale : RLS + test dans `tests/rls/`.
+- **Pas de production** : ne jamais déployer, ne jamais toucher la base Supabase hébergée, ne jamais lancer de migration ailleurs qu'en local.
+- **Pas de secrets** dans le dépôt : la clé de service va uniquement dans `.env.local` (non suivi), jamais dans `.env`.
+- Contenu médical (calendrier vaccinal, modèles) : sourcé, cité, signalé « à valider par un médecin ».
+
+## Conventions
+- Traductions : modules `src/i18n/*.ts` (fr, ar, en) enregistrés dans `src/i18n/index.ts` ; aucune chaîne en dur. `npm run test:unit` vérifie les clés.
+- Types Supabase : `src/integrations/supabase/types.ts` est édité à la main (Tables, Views, Functions) pour chaque migration.
+- Nouvelle valeur d'enum : migration séparée. `is_clinic_member` : passer le 3e argument `'staff'`.
+- Commits en français, se terminant par `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`, puis `git push`.
+- Fichiers contenant des antislashs : les écrire avec l'outil Write, pas avec un heredoc shell.
+
+## Vérifications avant chaque commit
+```
+npx prettier --write <fichiers modifiés>
+npx vite build                      # si seul src/routeTree.gen.ts change de fins de ligne : git checkout -- src/routeTree.gen.ts
+NODE_OPTIONS=--max-old-space-size=8192 npx tsc --noEmit -p .
+npx eslint --rule 'prettier/prettier: off' <fichiers modifiés>
+npm run test:unit
+cd desktop && npm test              # si desktop/ a changé
+```
+`npm run test:rls` (sécurité de la base) exige Docker et la base locale (`npm run db:start`, `db:migrate`, `db:seed`) : il ne tourne que sur le poste du porteur. **En session cloud**, écrire les tests RLS mais les signaler « à exécuter en local » dans le message de commit et dans le résumé.
+
+## Session cloud
+- Le hook `.claude/settings.json` installe les dépendances au démarrage d'une session distante.
+- Pas de Docker ni de base locale : se limiter au code, aux tests unitaires, au build et au typage.
+- Terminer chaque session par un commit poussé sur la branche, pour reprise sur l'un ou l'autre poste.

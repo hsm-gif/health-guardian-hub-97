@@ -39,6 +39,7 @@ import {
   UserMenu,
 } from "@/components/layout/HeaderControls";
 import { HelpButton } from "@/components/help/HelpButton";
+import { CommandPalette } from "@/components/layout/CommandPalette";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -330,6 +331,7 @@ function TopbarActions({ children }: { children?: ReactNode }) {
   return (
     <div className="ms-auto flex items-center gap-0.5 sm:gap-1">
       {children}
+      <CommandPalette />
       <HelpButton />
       <LanguageMenu />
       <ThemeToggle />
@@ -355,7 +357,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const tabs = getMobileTabs(roles);
 
   if (isPatientOnly(roles)) {
-    return <PatientShell sections={sections} tabs={tabs}>{children}</PatientShell>;
+    return (
+      <PatientShell sections={sections} tabs={tabs}>
+        {children}
+      </PatientShell>
+    );
   }
 
   return (

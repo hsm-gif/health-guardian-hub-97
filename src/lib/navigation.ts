@@ -2,6 +2,7 @@
 // Used by the login flow, the authenticated layout guard, the app shell
 // (sidebar + mobile tabs), breadcrumbs and public CTAs.
 import {
+  BellRing,
   Syringe,
   Share2,
   BadgeCheck,
@@ -158,6 +159,7 @@ const COMMON_ALLOWED = [
   "/security",
   // Loi 18-07: every account can reach its consents, export and deletion.
   "/settings/data",
+  "/settings/notifications",
   "/social",
   "/reels",
   "/live",
@@ -548,6 +550,7 @@ export function getNavSections(roles: readonly AppRole[]): NavSection[] {
     ...(secretaryOnly ? [] : [{ to: "/billing", label: "nav_billing", icon: CreditCard }]),
     { to: "/security", label: "nav_security", icon: KeyRound },
     { to: "/settings/data", label: "md_title", icon: ShieldCheck },
+    { to: "/settings/notifications", label: "np_title", icon: BellRing },
   ];
   if (f.isDoctor || f.isClinicAdmin) {
     account.push(

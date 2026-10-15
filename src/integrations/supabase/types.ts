@@ -3925,6 +3925,24 @@ export type Database = {
         };
         Relationships: [];
       };
+      notification_preferences: {
+        Row: {
+          muted: string[];
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          muted?: string[];
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          muted?: string[];
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       notifications: {
         Row: {
           body: string | null;
@@ -9293,6 +9311,7 @@ export type Database = {
     };
     Functions: {
       start_clinic_conversation: { Args: { _clinic_id: string }; Returns: string };
+      notification_category: { Args: { _kind: string }; Returns: string };
       user_id_by_email: { Args: { _email: string }; Returns: string };
       start_direct_conversation: { Args: { _other_user_id: string }; Returns: string };
       prescription_print_header: {
