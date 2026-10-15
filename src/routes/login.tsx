@@ -38,11 +38,7 @@ function LoginPage() {
     const uid = data.user.id;
     const [{ data: roleRows }, { data: profile }] = await Promise.all([
       supabase.from("user_roles").select("role").eq("user_id", uid),
-      supabase
-        .from("profiles")
-        .select("must_change_password")
-        .eq("id", uid)
-        .maybeSingle(),
+      supabase.from("profiles").select("must_change_password").eq("id", uid).maybeSingle(),
     ]);
     const roles = (roleRows ?? []).map((r) => r.role);
     if (profile?.must_change_password) {
@@ -97,6 +93,11 @@ function LoginPage() {
           <p className="mt-1 text-center text-sm text-muted-foreground">
             <Link to="/supplier-signup" className="text-primary underline">
               {t("ss_title")}
+            </Link>
+          </p>
+          <p className="mt-1 text-center text-sm text-muted-foreground">
+            <Link to="/pharmacist-signup" className="text-primary underline">
+              {t("pharma_signup_title")}
             </Link>
           </p>
         </Card>

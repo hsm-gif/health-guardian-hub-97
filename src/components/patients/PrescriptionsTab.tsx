@@ -124,6 +124,23 @@ export function PrescriptionsTab({
     },
   });
 
+  // Dispensing recorded by pharmacies (prescription_dispensations).
+  const ids = data.map((p: any) => p.id as string);
+  const { data: dispensed = {} } = useQuery({
+    queryKey: ["prescription-dispensations", patient.id, ids.length],
+    enabled: ids.length > 0,
+    queryFn: async () => {
+      const { data: rows } = await supabase
+        .from("prescription_dispensations")
+        .select("prescription_id, status, dispensed_at")
+        .in("prescription_id", ids)
+        .order("dispensed_at", { ascending: true });
+      const last: Record<string, { status: string; dispensed_at: string }> = {};
+      for (const r of rows ?? []) last[r.prescription_id] = r;
+      return last;
+    },
+  });
+
   // Group prescriptions by visit_id
   const grouped = data.reduce<Record<string, any[]>>((acc, p: any) => {
     (acc[p.visit_id] = acc[p.visit_id] || []).push(p);
@@ -231,6 +248,15 @@ export function PrescriptionsTab({
                       {p.revoked_at && (
                         <Badge variant="destructive" className="text-xs">
                           {t("revoked")}
+                        </Badge>
+                      )}
+                      {dispensed[p.id] && (
+                        <Badge variant="secondary" className="text-xs">
+                          {dispensed[p.id].status === "partial"
+                            ? t("rx_partially_dispensed")
+                            : t("rx_dispensed")}
+                          {" · "}
+                          {formatDate(dispensed[p.id].dispensed_at, lang)}
                         </Badge>
                       )}
                     </div>
@@ -377,6 +403,7 @@ export function PrescriptionsTab({
         onOpenChange={(v) => !v && setPrintGroup(null)}
         prescriptions={printGroup ?? []}
         patient={patient}
+        qrToken={printGroup?.find((p: any) => p.signed_at && !p.revoked_at)?.qr_token ?? null}
       />
 
       <Dialog open={!!qrDialog} onOpenChange={(v) => !v && setQrDialog(null)}>

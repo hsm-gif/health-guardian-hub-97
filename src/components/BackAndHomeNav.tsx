@@ -10,6 +10,7 @@ const HIDDEN_PREFIXES = [
   "/login",
   "/signup",
   "/supplier-signup",
+  "/pharmacist-signup",
   "/forgot-password",
   "/reset-password",
   "/mfa-challenge",

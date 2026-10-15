@@ -79,14 +79,8 @@ function SupplierSignupPage() {
       <AuthHeader />
       <main className="container mx-auto px-4 py-12">
         <Card className="mx-auto max-w-2xl p-6">
-          <h1 className="mb-2 text-2xl font-bold">
-            {t("ss_title")}
-          </h1>
-          <p className="mb-6 text-sm text-muted-foreground">
-            {t("ss_subtitle")}
-            pharmaceutiques et recevoir des commandes directement depuis la
-            plateforme.
-          </p>
+          <h1 className="mb-2 text-2xl font-bold">{t("ss_title")}</h1>
+          <p className="mb-6 text-sm text-muted-foreground">{t("ss_subtitle")}</p>
           <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <Label htmlFor="companyName">{t("ss_company")}</Label>
@@ -148,11 +142,7 @@ function SupplierSignupPage() {
             </div>
             <div>
               <Label htmlFor="city">{t("city")}</Label>
-              <Input
-                id="city"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-              />
+              <Input id="city" value={city} onChange={(e) => setCity(e.target.value)} />
             </div>
             <div>
               <Label htmlFor="country">{t("cart_country")}</Label>

@@ -78,6 +78,10 @@ export type RoleFlags = {
   isSupplier: boolean;
   /** Secretary (É5 / 3.6): a doctor's agenda and queue, no medical record. */
   isAssistant: boolean;
+  /** Nurse of a clinic: prescriptions of its doctors, no record (secret médical). */
+  isNurse: boolean;
+  /** Pharmacist (verified): opens an ordonnance by its code, dispenses. */
+  isPharmacist: boolean;
   isPatient: boolean;
 };
 
@@ -89,6 +93,8 @@ export function roleFlags(roles: readonly AppRole[]): RoleFlags {
     isLab: roles.includes("lab_technician"),
     isSupplier: roles.includes("supplier"),
     isAssistant: roles.includes("assistant"),
+    isNurse: roles.includes("nurse"),
+    isPharmacist: roles.includes("pharmacist"),
     isPatient: roles.includes("patient"),
   };
 }
@@ -96,7 +102,14 @@ export function roleFlags(roles: readonly AppRole[]): RoleFlags {
 export function isProRole(roles: readonly AppRole[]): boolean {
   const f = roleFlags(roles);
   return (
-    f.isDoctor || f.isClinicAdmin || f.isLab || f.isSupplier || f.isAssistant || f.isPlatformAdmin
+    f.isDoctor ||
+    f.isClinicAdmin ||
+    f.isLab ||
+    f.isSupplier ||
+    f.isAssistant ||
+    f.isNurse ||
+    f.isPharmacist ||
+    f.isPlatformAdmin
   );
 }
 
@@ -112,6 +125,8 @@ export function getRoleHome(roles: readonly AppRole[]): string {
   if (f.isClinicAdmin || f.isDoctor) return "/dashboard";
   if (f.isLab) return "/lab";
   if (f.isSupplier) return "/shop";
+  if (f.isPharmacist) return "/pharmacy";
+  if (f.isNurse) return "/ordonnances";
   if (f.isAssistant) return "/secretariat";
   if (f.isPatient) return "/patient";
   if (f.isPlatformAdmin) return "/admin";
@@ -182,10 +197,15 @@ const SUPPLIER_ALLOWED = [
 const ASSISTANT_ALLOWED = [
   ...COMMON_ALLOWED,
   "/secretariat",
+  "/ordonnances",
   "/clinic/queue",
   "/settings/availability",
   "/settings/account",
 ];
+
+const NURSE_ALLOWED = [...COMMON_ALLOWED, "/ordonnances", "/clinic/queue", "/settings/account"];
+
+const PHARMACIST_ALLOWED = [...COMMON_ALLOWED, "/pharmacy", "/verification", "/settings/account"];
 
 const DOCTOR_UNVERIFIED_ALLOWED = [
   "/verification",
@@ -268,8 +288,21 @@ export function resolveRedirect(
     return matchesAny(pathname, DOCTOR_UNVERIFIED_ALLOWED) ? null : "/verification";
   }
 
+  // Pharmacist: nothing before an admin verifies the account, like doctors.
+  if (f.isPharmacist && !f.isDoctor && !f.isPlatformAdmin) {
+    if (state.verificationStatus !== null && state.verificationStatus !== "verified") {
+      return matchesAny(pathname, DOCTOR_UNVERIFIED_ALLOWED) ? null : "/verification";
+    }
+    return matchesAny(pathname, PHARMACIST_ALLOWED) ? null : "/pharmacy";
+  }
+
   if (state.primaryRole === "patient") {
     return matchesAny(pathname, PATIENT_ALLOWED) ? null : "/patient";
+  }
+
+  // Nurse: prescriptions of her clinic's doctors and the queue, never the record.
+  if (f.isNurse && !f.isDoctor && !f.isClinicAdmin && !f.isAssistant) {
+    return matchesAny(pathname, NURSE_ALLOWED) ? null : "/ordonnances";
   }
 
   if (f.isLab && !f.isClinicAdmin && !f.isDoctor) {
@@ -412,9 +445,29 @@ export function getNavSections(roles: readonly AppRole[]): NavSection[] {
       label: "nav_section_secretariat",
       items: [
         { to: "/secretariat", label: "nav_secretariat", icon: CalendarDays },
+        { to: "/ordonnances", label: "nav_staff_prescriptions", icon: Pill },
         { to: "/clinic/queue", label: "nav_queue", icon: ListOrdered },
         { to: "/settings/availability", label: "nav_availability", icon: CalendarClock },
       ],
+    });
+  }
+
+  if (f.isNurse && !f.isDoctor) {
+    sections.push({
+      id: "care-staff",
+      label: "nav_section_care",
+      items: [
+        { to: "/ordonnances", label: "nav_staff_prescriptions", icon: Pill },
+        { to: "/clinic/queue", label: "nav_queue", icon: ListOrdered },
+      ],
+    });
+  }
+
+  if (f.isPharmacist) {
+    sections.push({
+      id: "pharmacy",
+      label: "nav_section_pharmacy",
+      items: [{ to: "/pharmacy", label: "nav_pharmacy", icon: Pill }],
     });
   }
 
@@ -481,9 +534,13 @@ export function getNavSections(roles: readonly AppRole[]): NavSection[] {
       : COMMUNITY,
   );
 
-  // A secretary has no subscription of their own.
+  // Secretaries, nurses and pharmacists have no subscription of their own.
   const secretaryOnly =
-    f.isAssistant && !f.isDoctor && !f.isClinicAdmin && !f.isLab && !f.isSupplier;
+    (f.isAssistant || f.isNurse || f.isPharmacist) &&
+    !f.isDoctor &&
+    !f.isClinicAdmin &&
+    !f.isLab &&
+    !f.isSupplier;
   const account: NavItem[] = [
     { to: "/profile", label: "nav_profile", icon: UserCircle2 },
     ...(secretaryOnly ? [] : [{ to: "/billing", label: "nav_billing", icon: CreditCard }]),

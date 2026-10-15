@@ -42,6 +42,8 @@ function pickPrimary(roles: AppRole[]): AppRole | null {
   if (roles.includes("doctor")) return "doctor";
   if (roles.includes("lab_technician")) return "lab_technician";
   if (roles.includes("supplier")) return "supplier";
+  if (roles.includes("pharmacist")) return "pharmacist";
+  if (roles.includes("nurse")) return "nurse";
   if (roles.includes("assistant")) return "assistant";
   if (roles.includes("patient")) return "patient";
   return roles[0] ?? null;

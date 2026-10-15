@@ -9166,6 +9166,20 @@ export type Database = {
       }
     }
     Functions: {
+      start_clinic_conversation: { Args: { _clinic_id: string }; Returns: string }
+      start_direct_conversation: { Args: { _other_user_id: string }; Returns: string }
+      prescription_print_header: {
+        Args: { _doctor_id: string }
+        Returns: {
+          clinic_address: string | null
+          clinic_name: string | null
+          full_name: string | null
+          phone: string | null
+          prescription_footer: string | null
+          prescription_header: string | null
+          specialty: string | null
+        }[]
+      }
       is_verified_pharmacist: { Args: { _user_id: string }; Returns: boolean }
       nurse_sees_doctor: { Args: { _doctor_id: string; _user_id: string }; Returns: boolean }
       pharmacist_dispense: {

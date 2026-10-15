@@ -16,6 +16,7 @@ import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PressRouteImport } from './routes/press'
+import { Route as PharmacistSignupRouteImport } from './routes/pharmacist-signup'
 import { Route as MfaChallengeRouteImport } from './routes/mfa-challenge'
 import { Route as MedecinsRouteImport } from './routes/medecins'
 import { Route as LoginRouteImport } from './routes/login'
@@ -59,6 +60,7 @@ import { Route as AuthenticatedSecretariatRouteImport } from './routes/_authenti
 import { Route as AuthenticatedReelsRouteImport } from './routes/_authenticated/reels'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedPatientsRouteImport } from './routes/_authenticated/patients'
+import { Route as AuthenticatedOrdonnancesRouteImport } from './routes/_authenticated/ordonnances'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedMyOrdersRouteImport } from './routes/_authenticated/my-orders'
 import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
@@ -70,6 +72,7 @@ import { Route as AuthenticatedAuditLogRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authenticated/appointments'
 import { Route as AuthenticatedSocialIndexRouteImport } from './routes/_authenticated/social.index'
 import { Route as AuthenticatedShopIndexRouteImport } from './routes/_authenticated/shop.index'
+import { Route as AuthenticatedPharmacyIndexRouteImport } from './routes/_authenticated/pharmacy.index'
 import { Route as AuthenticatedPatientIndexRouteImport } from './routes/_authenticated/patient.index'
 import { Route as AuthenticatedLiveIndexRouteImport } from './routes/_authenticated/live.index'
 import { Route as AuthenticatedLabIndexRouteImport } from './routes/_authenticated/lab.index'
@@ -159,6 +162,7 @@ import { Route as AuthenticatedStorefrontsIdEventsRouteImport } from './routes/_
 import { Route as AuthenticatedStorefrontsIdEditRouteImport } from './routes/_authenticated/storefronts_.$id.edit'
 import { Route as AuthenticatedStorefrontsIdAnalyticsRouteImport } from './routes/_authenticated/storefronts_.$id.analytics'
 import { Route as AuthenticatedSocialGroupsSlugRouteImport } from './routes/_authenticated/social.groups.$slug'
+import { Route as AuthenticatedPharmacyRxTokenRouteImport } from './routes/_authenticated/pharmacy.rx.$token'
 import { Route as AuthenticatedAdminPaymentsTransactionsRouteImport } from './routes/_authenticated/admin.payments.transactions'
 import { Route as AuthenticatedAdminPaymentsStripeRouteImport } from './routes/_authenticated/admin.payments.stripe'
 import { Route as AuthenticatedAdminPaymentsSatimRouteImport } from './routes/_authenticated/admin.payments.satim'
@@ -210,6 +214,11 @@ const PricingRoute = PricingRouteImport.update({
 const PressRoute = PressRouteImport.update({
   id: '/press',
   path: '/press',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PharmacistSignupRoute = PharmacistSignupRouteImport.update({
+  id: '/pharmacist-signup',
+  path: '/pharmacist-signup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MfaChallengeRoute = MfaChallengeRouteImport.update({
@@ -430,6 +439,12 @@ const AuthenticatedPatientsRoute = AuthenticatedPatientsRouteImport.update({
   path: '/patients',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedOrdonnancesRoute =
+  AuthenticatedOrdonnancesRouteImport.update({
+    id: '/ordonnances',
+    path: '/ordonnances',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedNotificationsRoute =
   AuthenticatedNotificationsRouteImport.update({
     id: '/notifications',
@@ -489,6 +504,12 @@ const AuthenticatedShopIndexRoute = AuthenticatedShopIndexRouteImport.update({
   path: '/shop/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedPharmacyIndexRoute =
+  AuthenticatedPharmacyIndexRouteImport.update({
+    id: '/pharmacy/',
+    path: '/pharmacy/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedPatientIndexRoute =
   AuthenticatedPatientIndexRouteImport.update({
     id: '/patient/',
@@ -997,6 +1018,12 @@ const AuthenticatedSocialGroupsSlugRoute =
     path: '/$slug',
     getParentRoute: () => AuthenticatedSocialGroupsRoute,
   } as any)
+const AuthenticatedPharmacyRxTokenRoute =
+  AuthenticatedPharmacyRxTokenRouteImport.update({
+    id: '/pharmacy/rx/$token',
+    path: '/pharmacy/rx/$token',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminPaymentsTransactionsRoute =
   AuthenticatedAdminPaymentsTransactionsRouteImport.update({
     id: '/transactions',
@@ -1108,6 +1135,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/medecins': typeof MedecinsRoute
   '/mfa-challenge': typeof MfaChallengeRoute
+  '/pharmacist-signup': typeof PharmacistSignupRoute
   '/press': typeof PressRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -1124,6 +1152,7 @@ export interface FileRoutesByFullPath {
   '/messages': typeof AuthenticatedMessagesRoute
   '/my-orders': typeof AuthenticatedMyOrdersRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
+  '/ordonnances': typeof AuthenticatedOrdonnancesRoute
   '/patients': typeof AuthenticatedPatientsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/reels': typeof AuthenticatedReelsRouteWithChildren
@@ -1225,6 +1254,7 @@ export interface FileRoutesByFullPath {
   '/lab/': typeof AuthenticatedLabIndexRoute
   '/live/': typeof AuthenticatedLiveIndexRoute
   '/patient/': typeof AuthenticatedPatientIndexRoute
+  '/pharmacy/': typeof AuthenticatedPharmacyIndexRoute
   '/shop/': typeof AuthenticatedShopIndexRoute
   '/social/': typeof AuthenticatedSocialIndexRoute
   '/admin/blog/comments': typeof AuthenticatedAdminBlogCommentsRoute
@@ -1233,6 +1263,7 @@ export interface FileRoutesByFullPath {
   '/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
   '/admin/payments/stripe': typeof AuthenticatedAdminPaymentsStripeRoute
   '/admin/payments/transactions': typeof AuthenticatedAdminPaymentsTransactionsRoute
+  '/pharmacy/rx/$token': typeof AuthenticatedPharmacyRxTokenRoute
   '/social/groups/$slug': typeof AuthenticatedSocialGroupsSlugRoute
   '/storefronts/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
@@ -1276,6 +1307,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/medecins': typeof MedecinsRoute
   '/mfa-challenge': typeof MfaChallengeRoute
+  '/pharmacist-signup': typeof PharmacistSignupRoute
   '/press': typeof PressRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -1292,6 +1324,7 @@ export interface FileRoutesByTo {
   '/messages': typeof AuthenticatedMessagesRoute
   '/my-orders': typeof AuthenticatedMyOrdersRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
+  '/ordonnances': typeof AuthenticatedOrdonnancesRoute
   '/patients': typeof AuthenticatedPatientsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/reels': typeof AuthenticatedReelsRouteWithChildren
@@ -1391,6 +1424,7 @@ export interface FileRoutesByTo {
   '/lab': typeof AuthenticatedLabIndexRoute
   '/live': typeof AuthenticatedLiveIndexRoute
   '/patient': typeof AuthenticatedPatientIndexRoute
+  '/pharmacy': typeof AuthenticatedPharmacyIndexRoute
   '/shop': typeof AuthenticatedShopIndexRoute
   '/social': typeof AuthenticatedSocialIndexRoute
   '/admin/blog/comments': typeof AuthenticatedAdminBlogCommentsRoute
@@ -1399,6 +1433,7 @@ export interface FileRoutesByTo {
   '/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
   '/admin/payments/stripe': typeof AuthenticatedAdminPaymentsStripeRoute
   '/admin/payments/transactions': typeof AuthenticatedAdminPaymentsTransactionsRoute
+  '/pharmacy/rx/$token': typeof AuthenticatedPharmacyRxTokenRoute
   '/social/groups/$slug': typeof AuthenticatedSocialGroupsSlugRoute
   '/storefronts/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/storefronts/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
@@ -1444,6 +1479,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/medecins': typeof MedecinsRoute
   '/mfa-challenge': typeof MfaChallengeRoute
+  '/pharmacist-signup': typeof PharmacistSignupRoute
   '/press': typeof PressRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -1460,6 +1496,7 @@ export interface FileRoutesById {
   '/_authenticated/messages': typeof AuthenticatedMessagesRoute
   '/_authenticated/my-orders': typeof AuthenticatedMyOrdersRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
+  '/_authenticated/ordonnances': typeof AuthenticatedOrdonnancesRoute
   '/_authenticated/patients': typeof AuthenticatedPatientsRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/reels': typeof AuthenticatedReelsRouteWithChildren
@@ -1561,6 +1598,7 @@ export interface FileRoutesById {
   '/_authenticated/lab/': typeof AuthenticatedLabIndexRoute
   '/_authenticated/live/': typeof AuthenticatedLiveIndexRoute
   '/_authenticated/patient/': typeof AuthenticatedPatientIndexRoute
+  '/_authenticated/pharmacy/': typeof AuthenticatedPharmacyIndexRoute
   '/_authenticated/shop/': typeof AuthenticatedShopIndexRoute
   '/_authenticated/social/': typeof AuthenticatedSocialIndexRoute
   '/_authenticated/admin/blog/comments': typeof AuthenticatedAdminBlogCommentsRoute
@@ -1569,6 +1607,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/payments/satim': typeof AuthenticatedAdminPaymentsSatimRoute
   '/_authenticated/admin/payments/stripe': typeof AuthenticatedAdminPaymentsStripeRoute
   '/_authenticated/admin/payments/transactions': typeof AuthenticatedAdminPaymentsTransactionsRoute
+  '/_authenticated/pharmacy/rx/$token': typeof AuthenticatedPharmacyRxTokenRoute
   '/_authenticated/social/groups/$slug': typeof AuthenticatedSocialGroupsSlugRoute
   '/_authenticated/storefronts_/$id/analytics': typeof AuthenticatedStorefrontsIdAnalyticsRoute
   '/_authenticated/storefronts_/$id/edit': typeof AuthenticatedStorefrontsIdEditRoute
@@ -1614,6 +1653,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/medecins'
     | '/mfa-challenge'
+    | '/pharmacist-signup'
     | '/press'
     | '/pricing'
     | '/reset-password'
@@ -1630,6 +1670,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/my-orders'
     | '/notifications'
+    | '/ordonnances'
     | '/patients'
     | '/profile'
     | '/reels'
@@ -1731,6 +1772,7 @@ export interface FileRouteTypes {
     | '/lab/'
     | '/live/'
     | '/patient/'
+    | '/pharmacy/'
     | '/shop/'
     | '/social/'
     | '/admin/blog/comments'
@@ -1739,6 +1781,7 @@ export interface FileRouteTypes {
     | '/admin/payments/satim'
     | '/admin/payments/stripe'
     | '/admin/payments/transactions'
+    | '/pharmacy/rx/$token'
     | '/social/groups/$slug'
     | '/storefronts/$id/analytics'
     | '/storefronts/$id/edit'
@@ -1782,6 +1825,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/medecins'
     | '/mfa-challenge'
+    | '/pharmacist-signup'
     | '/press'
     | '/pricing'
     | '/reset-password'
@@ -1798,6 +1842,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/my-orders'
     | '/notifications'
+    | '/ordonnances'
     | '/patients'
     | '/profile'
     | '/reels'
@@ -1897,6 +1942,7 @@ export interface FileRouteTypes {
     | '/lab'
     | '/live'
     | '/patient'
+    | '/pharmacy'
     | '/shop'
     | '/social'
     | '/admin/blog/comments'
@@ -1905,6 +1951,7 @@ export interface FileRouteTypes {
     | '/admin/payments/satim'
     | '/admin/payments/stripe'
     | '/admin/payments/transactions'
+    | '/pharmacy/rx/$token'
     | '/social/groups/$slug'
     | '/storefronts/$id/analytics'
     | '/storefronts/$id/edit'
@@ -1949,6 +1996,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/medecins'
     | '/mfa-challenge'
+    | '/pharmacist-signup'
     | '/press'
     | '/pricing'
     | '/reset-password'
@@ -1965,6 +2013,7 @@ export interface FileRouteTypes {
     | '/_authenticated/messages'
     | '/_authenticated/my-orders'
     | '/_authenticated/notifications'
+    | '/_authenticated/ordonnances'
     | '/_authenticated/patients'
     | '/_authenticated/profile'
     | '/_authenticated/reels'
@@ -2066,6 +2115,7 @@ export interface FileRouteTypes {
     | '/_authenticated/lab/'
     | '/_authenticated/live/'
     | '/_authenticated/patient/'
+    | '/_authenticated/pharmacy/'
     | '/_authenticated/shop/'
     | '/_authenticated/social/'
     | '/_authenticated/admin/blog/comments'
@@ -2074,6 +2124,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/payments/satim'
     | '/_authenticated/admin/payments/stripe'
     | '/_authenticated/admin/payments/transactions'
+    | '/_authenticated/pharmacy/rx/$token'
     | '/_authenticated/social/groups/$slug'
     | '/_authenticated/storefronts_/$id/analytics'
     | '/_authenticated/storefronts_/$id/edit'
@@ -2119,6 +2170,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MedecinsRoute: typeof MedecinsRoute
   MfaChallengeRoute: typeof MfaChallengeRoute
+  PharmacistSignupRoute: typeof PharmacistSignupRoute
   PressRoute: typeof PressRoute
   PricingRoute: typeof PricingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -2219,6 +2271,13 @@ declare module '@tanstack/react-router' {
       path: '/press'
       fullPath: '/press'
       preLoaderRoute: typeof PressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pharmacist-signup': {
+      id: '/pharmacist-signup'
+      path: '/pharmacist-signup'
+      fullPath: '/pharmacist-signup'
+      preLoaderRoute: typeof PharmacistSignupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mfa-challenge': {
@@ -2522,6 +2581,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPatientsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/ordonnances': {
+      id: '/_authenticated/ordonnances'
+      path: '/ordonnances'
+      fullPath: '/ordonnances'
+      preLoaderRoute: typeof AuthenticatedOrdonnancesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/notifications': {
       id: '/_authenticated/notifications'
       path: '/notifications'
@@ -2597,6 +2663,13 @@ declare module '@tanstack/react-router' {
       path: '/shop'
       fullPath: '/shop/'
       preLoaderRoute: typeof AuthenticatedShopIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/pharmacy/': {
+      id: '/_authenticated/pharmacy/'
+      path: '/pharmacy'
+      fullPath: '/pharmacy/'
+      preLoaderRoute: typeof AuthenticatedPharmacyIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/patient/': {
@@ -3222,6 +3295,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSocialGroupsSlugRouteImport
       parentRoute: typeof AuthenticatedSocialGroupsRoute
     }
+    '/_authenticated/pharmacy/rx/$token': {
+      id: '/_authenticated/pharmacy/rx/$token'
+      path: '/pharmacy/rx/$token'
+      fullPath: '/pharmacy/rx/$token'
+      preLoaderRoute: typeof AuthenticatedPharmacyRxTokenRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/payments/transactions': {
       id: '/_authenticated/admin/payments/transactions'
       path: '/transactions'
@@ -3448,6 +3528,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
   AuthenticatedMyOrdersRoute: typeof AuthenticatedMyOrdersRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
+  AuthenticatedOrdonnancesRoute: typeof AuthenticatedOrdonnancesRoute
   AuthenticatedPatientsRoute: typeof AuthenticatedPatientsRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedReelsRoute: typeof AuthenticatedReelsRouteWithChildren
@@ -3525,7 +3606,9 @@ interface AuthenticatedRouteChildren {
   AuthenticatedLabIndexRoute: typeof AuthenticatedLabIndexRoute
   AuthenticatedLiveIndexRoute: typeof AuthenticatedLiveIndexRoute
   AuthenticatedPatientIndexRoute: typeof AuthenticatedPatientIndexRoute
+  AuthenticatedPharmacyIndexRoute: typeof AuthenticatedPharmacyIndexRoute
   AuthenticatedShopIndexRoute: typeof AuthenticatedShopIndexRoute
+  AuthenticatedPharmacyRxTokenRoute: typeof AuthenticatedPharmacyRxTokenRoute
   AuthenticatedStorefrontsIdAnalyticsRoute: typeof AuthenticatedStorefrontsIdAnalyticsRoute
   AuthenticatedStorefrontsIdEditRoute: typeof AuthenticatedStorefrontsIdEditRoute
   AuthenticatedStorefrontsIdEventsRoute: typeof AuthenticatedStorefrontsIdEventsRoute
@@ -3544,6 +3627,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,
   AuthenticatedMyOrdersRoute: AuthenticatedMyOrdersRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
+  AuthenticatedOrdonnancesRoute: AuthenticatedOrdonnancesRoute,
   AuthenticatedPatientsRoute: AuthenticatedPatientsRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedReelsRoute: AuthenticatedReelsRouteWithChildren,
@@ -3626,7 +3710,9 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedLabIndexRoute: AuthenticatedLabIndexRoute,
   AuthenticatedLiveIndexRoute: AuthenticatedLiveIndexRoute,
   AuthenticatedPatientIndexRoute: AuthenticatedPatientIndexRoute,
+  AuthenticatedPharmacyIndexRoute: AuthenticatedPharmacyIndexRoute,
   AuthenticatedShopIndexRoute: AuthenticatedShopIndexRoute,
+  AuthenticatedPharmacyRxTokenRoute: AuthenticatedPharmacyRxTokenRoute,
   AuthenticatedStorefrontsIdAnalyticsRoute:
     AuthenticatedStorefrontsIdAnalyticsRoute,
   AuthenticatedStorefrontsIdEditRoute: AuthenticatedStorefrontsIdEditRoute,
@@ -3678,6 +3764,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MedecinsRoute: MedecinsRoute,
   MfaChallengeRoute: MfaChallengeRoute,
+  PharmacistSignupRoute: PharmacistSignupRoute,
   PressRoute: PressRoute,
   PricingRoute: PricingRoute,
   ResetPasswordRoute: ResetPasswordRoute,

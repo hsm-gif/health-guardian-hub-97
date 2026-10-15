@@ -81,7 +81,8 @@ export const shop: DictModule = {
     od_pay_edahabia: "Edahabia (Algérie Poste)",
     od_bank_details: "Coordonnées bancaires",
     od_transfer_proof: "Preuve de virement",
-    od_stripe_pending: "Paiement Stripe à activer par le créateur. Pour l'instant la commande est enregistrée en attente de paiement.",
+    od_stripe_pending:
+      "Paiement Stripe à activer par le créateur. Pour l'instant la commande est enregistrée en attente de paiement.",
     od_confirm_booking: "Confirmer la réservation",
     od_confirm_order: "Valider la commande",
     sv_in_stock: "En stock",
@@ -101,7 +102,8 @@ export const shop: DictModule = {
     rfqp_total: "Total :",
     rfqp_send: "Envoyer le devis",
     ss_title: "Inscription fournisseur pharmaceutique",
-    ss_subtitle: "Créez votre compte fournisseur pour publier vos produits",
+    ss_subtitle:
+      "Créez votre compte fournisseur pour publier vos produits pharmaceutiques et recevoir des commandes directement depuis la plateforme.",
     ss_company: "Nom de la société *",
     ss_category_placeholder: "Médicaments, Matériel médical…",
     sfe_upload_first: "Téléversez une image d'abord",
@@ -114,7 +116,8 @@ export const shop: DictModule = {
     sfe_new: "Nouvelle boutique",
     sfe_edit: "Éditer la boutique",
     sfe_ai_generation: "Génération IA du contenu",
-    sfe_offer_placeholder: "Décrivez votre offre en quelques phrases (ex : consultation de cardiologie à domicile, matériel médical neuf…)",
+    sfe_offer_placeholder:
+      "Décrivez votre offre en quelques phrases (ex : consultation de cardiologie à domicile, matériel médical neuf…)",
     sfe_generate_all: "Générer titre + description + FAQ",
     sfe_main_visual: "Visuel principal",
     sfe_subtitle: "Sous-titre",
@@ -295,7 +298,8 @@ export const shop: DictModule = {
     od_pay_edahabia: "الذهبية (بريد الجزائر)",
     od_bank_details: "المعلومات البنكية",
     od_transfer_proof: "إثبات التحويل",
-    od_stripe_pending: "الدفع عبر Stripe ينتظر تفعيله من صاحب المتجر. حالياً يُسجَّل الطلب في انتظار الدفع.",
+    od_stripe_pending:
+      "الدفع عبر Stripe ينتظر تفعيله من صاحب المتجر. حالياً يُسجَّل الطلب في انتظار الدفع.",
     od_confirm_booking: "تأكيد الحجز",
     od_confirm_order: "تأكيد الطلب",
     sv_in_stock: "متوفر",
@@ -315,7 +319,7 @@ export const shop: DictModule = {
     rfqp_total: "المجموع:",
     rfqp_send: "إرسال العرض",
     ss_title: "تسجيل مورد صيدلاني",
-    ss_subtitle: "أنشئ حساب المورد لنشر منتجاتك",
+    ss_subtitle: "أنشئ حساب المورد لنشر منتجاتك الصيدلانية وتلقي الطلبات مباشرة عبر المنصة.",
     ss_company: "اسم الشركة *",
     ss_category_placeholder: "أدوية، معدات طبية…",
     sfe_upload_first: "ارفع صورة أولاً",
@@ -328,7 +332,8 @@ export const shop: DictModule = {
     sfe_new: "متجر جديد",
     sfe_edit: "تعديل المتجر",
     sfe_ai_generation: "توليد المحتوى بالذكاء الاصطناعي",
-    sfe_offer_placeholder: "صف عرضك في بضع جمل (مثال: استشارة في طب القلب بالمنزل، معدات طبية جديدة…)",
+    sfe_offer_placeholder:
+      "صف عرضك في بضع جمل (مثال: استشارة في طب القلب بالمنزل، معدات طبية جديدة…)",
     sfe_generate_all: "توليد العنوان والوصف والأسئلة الشائعة",
     sfe_main_visual: "الصورة الرئيسية",
     sfe_subtitle: "العنوان الفرعي",
@@ -509,7 +514,8 @@ export const shop: DictModule = {
     od_pay_edahabia: "Edahabia (Algérie Poste)",
     od_bank_details: "Bank details",
     od_transfer_proof: "Transfer proof",
-    od_stripe_pending: "Stripe payment must be enabled by the seller. For now the order is saved awaiting payment.",
+    od_stripe_pending:
+      "Stripe payment must be enabled by the seller. For now the order is saved awaiting payment.",
     od_confirm_booking: "Confirm booking",
     od_confirm_order: "Place order",
     sv_in_stock: "In stock",
@@ -529,7 +535,8 @@ export const shop: DictModule = {
     rfqp_total: "Total:",
     rfqp_send: "Send quote",
     ss_title: "Pharmaceutical supplier sign-up",
-    ss_subtitle: "Create your supplier account to publish your products",
+    ss_subtitle:
+      "Create your supplier account to publish your pharmaceutical products and receive orders directly through the platform.",
     ss_company: "Company name *",
     ss_category_placeholder: "Medicines, medical equipment…",
     sfe_upload_first: "Upload an image first",
@@ -542,7 +549,8 @@ export const shop: DictModule = {
     sfe_new: "New shop",
     sfe_edit: "Edit shop",
     sfe_ai_generation: "AI content generation",
-    sfe_offer_placeholder: "Describe your offer in a few sentences (e.g. home cardiology consultation, new medical equipment…)",
+    sfe_offer_placeholder:
+      "Describe your offer in a few sentences (e.g. home cardiology consultation, new medical equipment…)",
     sfe_generate_all: "Generate title + description + FAQ",
     sfe_main_visual: "Main image",
     sfe_subtitle: "Subtitle",

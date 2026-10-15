@@ -33,6 +33,8 @@ const personas = {
   platform_admin: ["platform_admin"],
   assistant: ["assistant"],
   assistant_patient: ["assistant", "patient"],
+  nurse: ["nurse"],
+  pharmacist: ["pharmacist"],
 };
 
 for (const [name, roles] of Object.entries(personas)) {
@@ -125,6 +127,33 @@ check(
 check(
   "assistant + patient keeps the patient portal",
   nav.resolveRedirect("/patient", ["assistant", "patient"], sec) === null,
+);
+
+// Nurse and pharmacist (secret médical): prescriptions only, never the record.
+for (const [role, home] of [
+  ["nurse", "/ordonnances"],
+  ["pharmacist", "/pharmacy"],
+]) {
+  const st = { ...ok, primaryRole: role };
+  for (const path of ["/patients", "/patients/x", "/appointments", "/lab/samples"]) {
+    check(`${role}: ${path} redirected to ${home}`, nav.resolveRedirect(path, [role], st) === home);
+  }
+}
+check(
+  "pharmacist: unverified account sent to /verification",
+  nav.resolveRedirect("/pharmacy", ["pharmacist"], {
+    ...ok,
+    primaryRole: "pharmacist",
+    verificationStatus: "pending",
+  }) === "/verification",
+);
+check(
+  "pharmacist: MFA required like other professionals",
+  nav.resolveRedirect("/pharmacy", ["pharmacist"], {
+    ...ok,
+    primaryRole: "pharmacist",
+    mfaState: "needs_enrollment",
+  }) === "/security",
 );
 
 done();

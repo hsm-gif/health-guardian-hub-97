@@ -33,6 +33,7 @@ export const submitVerification = createServerFn({ method: "POST" })
       roles.find((r) => r === "clinic_admin") ??
       roles.find((r) => r === "lab_technician") ??
       roles.find((r) => r === "supplier") ??
+      roles.find((r) => r === "pharmacist") ??
       roles.find((r) => r === "patient") ??
       "user";
 
@@ -106,9 +107,7 @@ async function runAiAnalysis(verificationId: string) {
   // Generate signed URLs for the AI to fetch images
   const toSigned = async (path: string | null) => {
     if (!path) return null;
-    const { data } = await supabaseAdmin.storage
-      .from(BUCKET)
-      .createSignedUrl(path, 60 * 5);
+    const { data } = await supabaseAdmin.storage.from(BUCKET).createSignedUrl(path, 60 * 5);
     return data?.signedUrl ?? null;
   };
 
@@ -368,8 +367,8 @@ export const adminDecision = createServerFn({ method: "POST" })
         data.decision === "approve"
           ? "Votre badge bleu est activé. Vous avez maintenant un accès complet."
           : data.decision === "reject"
-            ? (data.rejection_reason || "Veuillez recommencer la procédure.")
-            : (data.reviewer_notes || "Veuillez fournir des documents complémentaires."),
+            ? data.rejection_reason || "Veuillez recommencer la procédure."
+            : data.reviewer_notes || "Veuillez fournir des documents complémentaires.",
       link: "/verification",
     });
 
