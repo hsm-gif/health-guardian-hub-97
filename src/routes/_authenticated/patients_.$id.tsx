@@ -35,15 +35,20 @@ import { ScribeTab } from "@/components/patients/ScribeTab";
 import { CodingTab } from "@/components/patients/CodingTab";
 import { DicomTab } from "@/components/patients/DicomTab";
 import { RecordShareDialog } from "@/components/patients/RecordShareDialog";
+import { VaccinationsTab } from "@/components/patients/VaccinationsTab";
 
 import { LoadingState } from "@/components/common/PageStates";
 
-type SearchParams = { action?: "visit" | "prescription" };
+type SearchParams = { action?: "visit" | "prescription"; tab?: "vaccinations" };
 
 export const Route = createFileRoute("/_authenticated/patients_/$id")({
   validateSearch: (search: Record<string, unknown>): SearchParams => {
     const a = search.action;
-    return { action: a === "visit" || a === "prescription" ? a : undefined };
+    return {
+      action: a === "visit" || a === "prescription" ? a : undefined,
+      // Link of the vaccination reminders.
+      tab: search.tab === "vaccinations" ? "vaccinations" : undefined,
+    };
   },
   component: PatientDetail,
 });
@@ -62,7 +67,7 @@ function PatientDetail() {
       ? "prescriptions"
       : search.action === "visit"
         ? "visits"
-        : "visits",
+        : (search.tab ?? "visits"),
   );
 
   const { data: patient, isLoading } = useQuery({
@@ -223,11 +228,12 @@ function PatientDetail() {
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList
-          className={`grid w-full ${isOwner ? "grid-cols-7" : "grid-cols-5"}`}
+          className={`grid w-full ${isOwner ? "grid-cols-8" : "grid-cols-6"}`}
           data-tour="patient-tabs"
         >
           <TabsTrigger value="visits">{t("visits")}</TabsTrigger>
           <TabsTrigger value="prescriptions">{t("prescriptions")}</TabsTrigger>
+          <TabsTrigger value="vaccinations">{t("vac_tab")}</TabsTrigger>
           {isOwner && <TabsTrigger value="coding">{t("record_coding")}</TabsTrigger>}
           <TabsTrigger value="imaging">{t("rooms_type_imaging")}</TabsTrigger>
           {isOwner && <TabsTrigger value="scribe">{t("record_scribe")}</TabsTrigger>}
@@ -247,6 +253,13 @@ function PatientDetail() {
             patient={patient}
             doctorId={user!.id}
             autoOpen={isOwner && search.action === "prescription"}
+            readOnly={!isOwner}
+          />
+        </TabsContent>
+        <TabsContent value="vaccinations">
+          <VaccinationsTab
+            patientId={patient.id}
+            birthDate={patient.date_of_birth}
             readOnly={!isOwner}
           />
         </TabsContent>

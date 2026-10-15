@@ -42,6 +42,7 @@
 | 21 | `20261015150200_prescription_print_header.sql` | L'ordonnance imprimée par l'accueil porte l'en-tête du médecin (`prescription_print_header`) | Imprimer depuis `/ordonnances` |
 | 22 | `20261015150300_messaging_start_conversation.sql` | Correctif : démarrer une conversation échouait pour tous (`start_direct_conversation`, `start_clinic_conversation`) ; le refus des messages est respecté | Écrire à un médecin depuis une ordonnance ou depuis la messagerie |
 | 23 | `20261015160000_invitations.sql` | Invitations par e-mail : historique (`invitations`), recherche de compte réservée au serveur (`user_id_by_email`). Prévoir `PUBLIC_SITE_URL` et l'URL `/reset-password` dans les redirections autorisées de Supabase Auth | Inviter un pharmacien depuis `/admin/invitations`, puis une infirmière depuis la gestion de la clinique |
+| 24 | `20261015170000_templates_vaccination.sql` | Modèles de consultation personnels (`consultation_templates`) ; carnet de vaccination selon le calendrier national (`vaccine_calendar`, `vaccinations`) ; rappels quotidiens à 7 h (`send_vaccination_reminders`, pg_cron). **Le calendrier doit être relu et validé par un médecin avant la mise en ligne** | Ouvrir l'onglet Vaccination d'un dossier et enregistrer une dose ; vérifier la tâche `vaccination-reminders` dans `cron.job` |
 
 `pg_cron` doit être disponible sur le projet Supabase : c'est le cas par défaut sur Supabase hébergé.
 

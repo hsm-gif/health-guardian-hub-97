@@ -21,6 +21,8 @@ import { formatDateTime } from "@/lib/format";
 import { Lock } from "lucide-react";
 import { DiagnosisCombobox } from "@/components/epi/DiagnosisCombobox";
 import { MedicationCombobox } from "@/components/epi/MedicationCombobox";
+import { ConsultationTemplatePicker } from "@/components/patients/ConsultationTemplatePicker";
+import { applyTemplate } from "@/lib/consultation-templates";
 
 export function VisitsTab({
   patientId,
@@ -234,9 +236,19 @@ export function VisitsTab({
             <DialogTitle>{t("add_visit")}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleAdd} className="space-y-3">
+            {isDoctor && (
+              <ConsultationTemplatePicker
+                current={{ symptoms, notes }}
+                onApply={(tpl) => {
+                  const next = applyTemplate({ symptoms, notes }, tpl);
+                  setSymptoms(next.symptoms);
+                  setNotes(next.notes);
+                }}
+              />
+            )}
             <div>
               <Label>{t("symptoms")}</Label>
-              <Textarea rows={2} value={symptoms} onChange={(e) => setSymptoms(e.target.value)} />
+              <Textarea rows={3} value={symptoms} onChange={(e) => setSymptoms(e.target.value)} />
             </div>
             <div>
               <Label>{t("diagnosis")}</Label>
@@ -258,7 +270,7 @@ export function VisitsTab({
             </div>
             <div>
               <Label>{t("notes")}</Label>
-              <Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
+              <Textarea rows={5} value={notes} onChange={(e) => setNotes(e.target.value)} />
             </div>
 
             {isDoctor && (

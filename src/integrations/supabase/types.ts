@@ -1832,6 +1832,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      consultation_templates: {
+        Row: {
+          created_at: string;
+          doctor_id: string;
+          id: string;
+          name: string;
+          notes: string;
+          symptoms: string;
+        };
+        Insert: {
+          created_at?: string;
+          doctor_id?: string;
+          id?: string;
+          name: string;
+          notes?: string;
+          symptoms?: string;
+        };
+        Update: {
+          created_at?: string;
+          doctor_id?: string;
+          id?: string;
+          name?: string;
+          notes?: string;
+          symptoms?: string;
+        };
+        Relationships: [];
+      };
       conversation_participants: {
         Row: {
           conversation_id: string;
@@ -8326,6 +8353,78 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      vaccinations: {
+        Row: {
+          administered_on: string;
+          calendar_code: string | null;
+          created_at: string;
+          id: string;
+          lot_number: string | null;
+          notes: string | null;
+          patient_id: string;
+          recorded_by: string;
+          vaccine: string;
+        };
+        Insert: {
+          administered_on: string;
+          calendar_code?: string | null;
+          created_at?: string;
+          id?: string;
+          lot_number?: string | null;
+          notes?: string | null;
+          patient_id: string;
+          recorded_by?: string;
+          vaccine: string;
+        };
+        Update: {
+          administered_on?: string;
+          calendar_code?: string | null;
+          created_at?: string;
+          id?: string;
+          lot_number?: string | null;
+          notes?: string | null;
+          patient_id?: string;
+          recorded_by?: string;
+          vaccine?: string;
+        };
+        Relationships: [];
+      };
+      vaccine_calendar: {
+        Row: {
+          age_months: number;
+          code: string;
+          name_ar: string;
+          name_en: string;
+          name_fr: string;
+          repeat_months: number | null;
+          sort: number;
+          source: string;
+          vaccine: string;
+        };
+        Insert: {
+          age_months: number;
+          code: string;
+          name_ar: string;
+          name_en: string;
+          name_fr: string;
+          repeat_months?: number | null;
+          sort: number;
+          source: string;
+          vaccine: string;
+        };
+        Update: {
+          age_months?: number;
+          code?: string;
+          name_ar?: string;
+          name_en?: string;
+          name_fr?: string;
+          repeat_months?: number | null;
+          sort?: number;
+          source?: string;
+          vaccine?: string;
+        };
+        Relationships: [];
       };
       visits: {
         Row: {

@@ -2,6 +2,7 @@
 // Used by the login flow, the authenticated layout guard, the app shell
 // (sidebar + mobile tabs), breadcrumbs and public CTAs.
 import {
+  Syringe,
   Share2,
   BadgeCheck,
   BarChart3,
@@ -371,6 +372,7 @@ export function getNavSections(roles: readonly AppRole[]): NavSection[] {
           { to: "/patient", label: "nav_book", icon: CalendarPlus, search: { tab: "book" } },
           { to: "/teleconsultations", label: "nav_teleconsultations", icon: Video },
           { to: "/patient/results", label: "nav_my_results", icon: FlaskConical },
+          { to: "/patient/vaccinations", label: "nav_my_vaccinations", icon: Syringe },
           { to: "/patient/requests", label: "nav_my_requests", icon: ClipboardList },
         ],
       },
