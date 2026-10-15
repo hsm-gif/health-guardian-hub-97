@@ -67,6 +67,7 @@ import { Route as AuthenticatedOrdonnancesRouteImport } from './routes/_authenti
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedMyOrdersRouteImport } from './routes/_authenticated/my-orders'
 import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
+import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedChangePasswordRouteImport } from './routes/_authenticated/change-password'
 import { Route as AuthenticatedCartRouteImport } from './routes/_authenticated/cart'
@@ -485,6 +486,11 @@ const AuthenticatedMyOrdersRoute = AuthenticatedMyOrdersRouteImport.update({
 const AuthenticatedMessagesRoute = AuthenticatedMessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedMailRoute = AuthenticatedMailRouteImport.update({
+  id: '/mail',
+  path: '/mail',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
@@ -1224,6 +1230,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof AuthenticatedCartRoute
   '/change-password': typeof AuthenticatedChangePasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/mail': typeof AuthenticatedMailRoute
   '/messages': typeof AuthenticatedMessagesRoute
   '/my-orders': typeof AuthenticatedMyOrdersRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
@@ -1407,6 +1414,7 @@ export interface FileRoutesByTo {
   '/cart': typeof AuthenticatedCartRoute
   '/change-password': typeof AuthenticatedChangePasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/mail': typeof AuthenticatedMailRoute
   '/messages': typeof AuthenticatedMessagesRoute
   '/my-orders': typeof AuthenticatedMyOrdersRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
@@ -1590,6 +1598,7 @@ export interface FileRoutesById {
   '/_authenticated/cart': typeof AuthenticatedCartRoute
   '/_authenticated/change-password': typeof AuthenticatedChangePasswordRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/mail': typeof AuthenticatedMailRoute
   '/_authenticated/messages': typeof AuthenticatedMessagesRoute
   '/_authenticated/my-orders': typeof AuthenticatedMyOrdersRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
@@ -1775,6 +1784,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/change-password'
     | '/dashboard'
+    | '/mail'
     | '/messages'
     | '/my-orders'
     | '/notifications'
@@ -1958,6 +1968,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/change-password'
     | '/dashboard'
+    | '/mail'
     | '/messages'
     | '/my-orders'
     | '/notifications'
@@ -2140,6 +2151,7 @@ export interface FileRouteTypes {
     | '/_authenticated/cart'
     | '/_authenticated/change-password'
     | '/_authenticated/dashboard'
+    | '/_authenticated/mail'
     | '/_authenticated/messages'
     | '/_authenticated/my-orders'
     | '/_authenticated/notifications'
@@ -2771,6 +2783,13 @@ declare module '@tanstack/react-router' {
       path: '/messages'
       fullPath: '/messages'
       preLoaderRoute: typeof AuthenticatedMessagesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/mail': {
+      id: '/_authenticated/mail'
+      path: '/mail'
+      fullPath: '/mail'
+      preLoaderRoute: typeof AuthenticatedMailRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/dashboard': {
@@ -3745,6 +3764,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedCartRoute: typeof AuthenticatedCartRoute
   AuthenticatedChangePasswordRoute: typeof AuthenticatedChangePasswordRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedMailRoute: typeof AuthenticatedMailRoute
   AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
   AuthenticatedMyOrdersRoute: typeof AuthenticatedMyOrdersRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
@@ -3851,6 +3871,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedCartRoute: AuthenticatedCartRoute,
   AuthenticatedChangePasswordRoute: AuthenticatedChangePasswordRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedMailRoute: AuthenticatedMailRoute,
   AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,
   AuthenticatedMyOrdersRoute: AuthenticatedMyOrdersRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,

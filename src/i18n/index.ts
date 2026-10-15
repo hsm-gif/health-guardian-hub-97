@@ -25,6 +25,7 @@ import { notifications } from "./notifications";
 import { guide } from "./guide";
 import { sms } from "./sms";
 import { documents } from "./documents";
+import { mail } from "./mail";
 import type { DictModule } from "./types";
 
 export type { DictModule } from "./types";
@@ -55,4 +56,5 @@ export const DICT_MODULES: DictModule[] = [
   guide,
   sms,
   documents,
+  mail,
 ];
