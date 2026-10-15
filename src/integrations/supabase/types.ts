@@ -8567,6 +8567,30 @@ export type Database = {
         };
         Relationships: [];
       };
+      visit_private_notes: {
+        Row: {
+          visit_id: string;
+          doctor_id: string;
+          note: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          visit_id: string;
+          doctor_id: string;
+          note: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          visit_id?: string;
+          doctor_id?: string;
+          note?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       visits: {
         Row: {
           confidential_note: string | null;

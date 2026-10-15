@@ -85,6 +85,21 @@ export function VisitsTab({
     },
   });
 
+  // Confidential notes live in visit_private_notes: the database returns only
+  // the ones the signed-in doctor wrote (migration 20261016140000).
+  const visitIds = (data as { id: string }[]).map((v) => v.id);
+  const { data: privateNotes } = useQuery({
+    queryKey: ["visit-private-notes", patientId, visitIds.join()],
+    enabled: isDoctor && visitIds.length > 0,
+    queryFn: async () => {
+      const { data: rows } = await supabase
+        .from("visit_private_notes")
+        .select("visit_id, note")
+        .in("visit_id", visitIds);
+      return new Map((rows ?? []).map((r) => [r.visit_id, r.note]));
+    },
+  });
+
   const reset = () => {
     setSymptoms("");
     setDiagnosis("");
@@ -202,14 +217,14 @@ export function VisitsTab({
                   </p>
                 )}
                 {v.notes && <p className="mt-1 text-sm">{v.notes}</p>}
-                {v.confidential_note && isDoctor && (
+                {privateNotes?.get(v.id) && isDoctor && (
                   <div className="mt-2 flex items-start gap-2 rounded-md border border-warning/30 bg-warning/10 p-2 text-sm">
                     <Lock className="h-3.5 w-3.5 mt-0.5 shrink-0 text-warning-ink" />
                     <div>
                       <p className="text-xs font-medium text-warning-ink">
                         {t("confidential_note")}
                       </p>
-                      <p className="text-sm">{v.confidential_note}</p>
+                      <p className="text-sm">{privateNotes?.get(v.id)}</p>
                     </div>
                   </div>
                 )}
