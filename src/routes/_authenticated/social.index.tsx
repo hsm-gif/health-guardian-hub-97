@@ -115,8 +115,12 @@ function SocialFeedPage() {
   const [openComments, setOpenComments] = useState<Record<string, boolean>>({});
   const [sponsorPostId, setSponsorPostId] = useState<string | null>(null);
   const [pollOpen, setPollOpen] = useState(false);
-  const canSponsor = roles.some((r) => ["doctor", "clinic_admin", "lab_technician", "supplier"].includes(r));
-  const canPoll = roles.some((r) => ["doctor", "clinic_admin", "lab_technician", "supplier", "platform_admin"].includes(r));
+  const canSponsor = roles.some((r) =>
+    ["doctor", "clinic_admin", "lab_technician", "supplier"].includes(r),
+  );
+  const canPoll = roles.some((r) =>
+    ["doctor", "clinic_admin", "lab_technician", "supplier", "platform_admin"].includes(r),
+  );
 
   const postsQuery = useQuery({
     queryKey: ["social_posts"],
@@ -132,10 +136,7 @@ function SocialFeedPage() {
     },
   });
 
-  const postIds = useMemo(
-    () => (postsQuery.data ?? []).map((p) => p.id),
-    [postsQuery.data],
-  );
+  const postIds = useMemo(() => (postsQuery.data ?? []).map((p) => p.id), [postsQuery.data]);
 
   const reactionsQuery = useQuery({
     queryKey: ["post_reactions", postIds],
@@ -193,8 +194,16 @@ function SocialFeedPage() {
         .select("id, full_name, specialty, verified_badge")
         .in("id", allAuthorIds);
       if (error) throw error;
-      const map: Record<string, { full_name: string | null; specialty: string | null; verified_badge: boolean | null }> = {};
-      for (const p of data ?? []) map[p.id] = { full_name: p.full_name, specialty: p.specialty, verified_badge: p.verified_badge };
+      const map: Record<
+        string,
+        { full_name: string | null; specialty: string | null; verified_badge: boolean | null }
+      > = {};
+      for (const p of data ?? [])
+        map[p.id] = {
+          full_name: p.full_name,
+          specialty: p.specialty,
+          verified_badge: p.verified_badge,
+        };
       return map;
     },
   });
@@ -279,10 +288,8 @@ function SocialFeedPage() {
   const markTreated = useMutation({
     mutationFn: async (postId: string) => {
       if (!user) throw new Error("Not signed in");
-      const { error } = await supabase
-        .from("social_posts")
-        .update({ treated: true, treated_by: user.id, treated_at: new Date().toISOString() })
-        .eq("id", postId);
+      // Only sets the treated marker (a doctor cannot edit someone else's post).
+      const { error } = await supabase.rpc("mark_social_post_treated", { _post_id: postId });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -330,372 +337,366 @@ function SocialFeedPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl gap-6">
       <div className="flex-1 min-w-0 space-y-4">
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link to="/reels">
+              <Activity className="h-4 w-4" /> {t("feed_reels")}
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/live">
+              <Sparkles className="h-4 w-4 text-destructive" /> {t("feed_live")}
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/social/groups">
+              <Users className="h-4 w-4" /> {t("grp_groups")}
+            </Link>
+          </Button>
+        </div>
 
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button asChild variant="outline" size="sm">
-          <Link to="/reels"><Activity className="h-4 w-4" /> {t("feed_reels")}</Link>
-        </Button>
-        <Button asChild variant="outline" size="sm">
-          <Link to="/live"><Sparkles className="h-4 w-4 text-destructive" /> {t("feed_live")}</Link>
-        </Button>
-        <Button asChild variant="outline" size="sm">
-          <Link to="/social/groups"><Users className="h-4 w-4" /> {t("grp_groups")}</Link>
-        </Button>
-      </div>
-
-      <Card>
-        <CardContent className="space-y-3 p-4">
-          <Textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder={
-              t("feed_composer_placeholder")
-            }
-            maxLength={1000}
-            rows={3}
-          />
-
-          {imagePreview && (
-            <div className="relative inline-block">
-              <img
-                src={imagePreview}
-                alt="preview"
-                className="max-h-64 rounded-lg border"
-              />
-              <button
-                type="button"
-                onClick={() => onPickImage(null)}
-                className="absolute right-2 top-2 rounded-full bg-background/90 p-1 shadow"
-                aria-label="remove"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-3">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => onPickImage(e.target.files?.[0] ?? null)}
+        <Card>
+          <CardContent className="space-y-3 p-4">
+            <Textarea
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder={t("feed_composer_placeholder")}
+              maxLength={1000}
+              rows={3}
             />
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <ImagePlus className="h-4 w-4" />
-              {t("grp_image")}
-            </Button>
 
-            {canPoll && (
+            {imagePreview && (
+              <div className="relative inline-block">
+                <img src={imagePreview} alt="preview" className="max-h-64 rounded-lg border" />
+                <button
+                  type="button"
+                  onClick={() => onPickImage(null)}
+                  className="absolute right-2 top-2 rounded-full bg-background/90 p-1 shadow"
+                  aria-label="remove"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => onPickImage(e.target.files?.[0] ?? null)}
+              />
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() => setPollOpen(true)}
+                onClick={() => fileInputRef.current?.click()}
               >
-                <BarChart3 className="h-4 w-4" />
-                {t("feed_poll")}
+                <ImagePlus className="h-4 w-4" />
+                {t("grp_image")}
               </Button>
-            )}
 
-            <Select value={audience} onValueChange={(v) => setAudience(v as Audience)}>
-              <SelectTrigger className="h-8 w-auto gap-1 border-dashed text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="public">
-                  <span className="flex items-center gap-2"><Globe2 className="h-3.5 w-3.5" /> {t("grp_privacy_public")}</span>
-                </SelectItem>
-                <SelectItem value="doctors_only">
-                  <span className="flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5" /> {t("feed_doctors_only")}</span>
-                </SelectItem>
-              </SelectContent>
-            </Select>
-
-            <div className="flex items-center gap-2">
-              <Switch id="anon" checked={anonymous} onCheckedChange={setAnonymous} />
-              <Label htmlFor="anon" className="flex items-center gap-1 text-xs">
-                <EyeOff className="h-3.5 w-3.5" /> {t("feed_anonymous")}
-              </Label>
-            </div>
-
-            <div className="flex items-center gap-1">
-              <span className="text-xs text-muted-foreground">
-                {t("feed_severity")}:
-              </span>
-              {[0, 1, 2, 3].map((s) => (
-                <button
-                  key={s}
-                  onClick={() => setSickSeverity(s)}
-                  className={cn(
-                    "h-6 w-6 rounded-full border text-xs",
-                    sickSeverity === s
-                      ? s === 0
-                        ? "bg-muted"
-                        : s === 1
-                          ? "bg-warning/10"
-                          : s === 2
-                            ? "bg-warning"
-                            : "bg-destructive text-white"
-                      : "bg-background",
-                  )}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-
-            <span className="ms-auto text-xs text-muted-foreground">
-              {content.length}/1000
-            </span>
-            <Button
-              size="sm"
-              onClick={() => createPost.mutate()}
-              disabled={(!content.trim() && !imageFile) || createPost.isPending}
-            >
-              {createPost.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Send className="h-4 w-4" />
+              {canPoll && (
+                <Button type="button" size="sm" variant="outline" onClick={() => setPollOpen(true)}>
+                  <BarChart3 className="h-4 w-4" />
+                  {t("feed_poll")}
+                </Button>
               )}
-              {t("grp_publish")}
-            </Button>
+
+              <Select value={audience} onValueChange={(v) => setAudience(v as Audience)}>
+                <SelectTrigger className="h-8 w-auto gap-1 border-dashed text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="public">
+                    <span className="flex items-center gap-2">
+                      <Globe2 className="h-3.5 w-3.5" /> {t("grp_privacy_public")}
+                    </span>
+                  </SelectItem>
+                  <SelectItem value="doctors_only">
+                    <span className="flex items-center gap-2">
+                      <ShieldCheck className="h-3.5 w-3.5" /> {t("feed_doctors_only")}
+                    </span>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+
+              <div className="flex items-center gap-2">
+                <Switch id="anon" checked={anonymous} onCheckedChange={setAnonymous} />
+                <Label htmlFor="anon" className="flex items-center gap-1 text-xs">
+                  <EyeOff className="h-3.5 w-3.5" /> {t("feed_anonymous")}
+                </Label>
+              </div>
+
+              <div className="flex items-center gap-1">
+                <span className="text-xs text-muted-foreground">{t("feed_severity")}:</span>
+                {[0, 1, 2, 3].map((s) => (
+                  <button
+                    key={s}
+                    onClick={() => setSickSeverity(s)}
+                    className={cn(
+                      "h-6 w-6 rounded-full border text-xs",
+                      sickSeverity === s
+                        ? s === 0
+                          ? "bg-muted"
+                          : s === 1
+                            ? "bg-warning/10"
+                            : s === 2
+                              ? "bg-warning"
+                              : "bg-destructive text-white"
+                        : "bg-background",
+                    )}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+
+              <span className="ms-auto text-xs text-muted-foreground">{content.length}/1000</span>
+              <Button
+                size="sm"
+                onClick={() => createPost.mutate()}
+                disabled={(!content.trim() && !imageFile) || createPost.isPending}
+              >
+                {createPost.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
+                {t("grp_publish")}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Feed */}
+        {postsQuery.isLoading && (
+          <div className="flex justify-center p-8 text-muted-foreground">
+            <Loader2 className="h-5 w-5 animate-spin" />
           </div>
-        </CardContent>
-      </Card>
+        )}
 
-      {/* Feed */}
-      {postsQuery.isLoading && (
-        <div className="flex justify-center p-8 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" />
-        </div>
-      )}
+        {(postsQuery.data ?? []).map((post) => {
+          const profile = profilesQuery.data?.[post.author_id];
+          const displayName = post.is_anonymous
+            ? t("feed_anonymous_patient")
+            : profile?.full_name || t("cm_member");
+          const initials = displayName
+            .split(" ")
+            .map((s) => s[0])
+            .join("")
+            .slice(0, 2)
+            .toUpperCase();
+          const reactions = reactionsByPost[post.id] ?? [];
+          const comments = commentsByPost[post.id] ?? [];
+          const showComments = openComments[post.id];
 
-      {(postsQuery.data ?? []).map((post) => {
-        const profile = profilesQuery.data?.[post.author_id];
-        const displayName = post.is_anonymous
-          ? t("feed_anonymous_patient")
-          : profile?.full_name || t("cm_member");
-        const initials = displayName
-          .split(" ")
-          .map((s) => s[0])
-          .join("")
-          .slice(0, 2)
-          .toUpperCase();
-        const reactions = reactionsByPost[post.id] ?? [];
-        const comments = commentsByPost[post.id] ?? [];
-        const showComments = openComments[post.id];
-
-        return (
-          <Card key={post.id} id={`post-${post.id}`} className={cn("scroll-mt-20", post.treated && "border-success/50")}>
-            <CardContent className="space-y-3 p-4">
-              <div className="flex items-start gap-3">
-                <Avatar className="h-10 w-10">
-                  <AvatarFallback>{initials}</AvatarFallback>
-                </Avatar>
-                <div className="flex-1">
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="inline-flex items-center gap-1 font-semibold">
-                      {displayName}
-                      {!post.is_anonymous && <VerifiedBadge verified={profile?.verified_badge} size={14} />}
-                    </span>
-                    {profile?.specialty && !post.is_anonymous && (
-                      <Badge variant="secondary" className="text-xs">
-                        {profile.specialty}
-                      </Badge>
-                    )}
-                    {post.audience === "doctors_only" && (
-                      <Badge variant="outline" className="gap-1 text-xs">
-                        <ShieldCheck className="h-3 w-3" /> {t("feed_doctors")}
-                      </Badge>
-                    )}
-                    {post.sick_severity > 0 && (
-                      <Badge
-                        className={cn(
-                          "gap-1 text-xs",
-                          post.sick_severity === 1 && "bg-warning",
-                          post.sick_severity === 2 && "bg-warning",
-                          post.sick_severity === 3 && "bg-destructive",
+          return (
+            <Card
+              key={post.id}
+              id={`post-${post.id}`}
+              className={cn("scroll-mt-20", post.treated && "border-success/50")}
+            >
+              <CardContent className="space-y-3 p-4">
+                <div className="flex items-start gap-3">
+                  <Avatar className="h-10 w-10">
+                    <AvatarFallback>{initials}</AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1">
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                      <span className="inline-flex items-center gap-1 font-semibold">
+                        {displayName}
+                        {!post.is_anonymous && (
+                          <VerifiedBadge verified={profile?.verified_badge} size={14} />
                         )}
-                      >
-                        <Thermometer className="h-3 w-3" /> {fmt(t("feed_sick_badge"), { n: post.sick_severity })}
-                      </Badge>
-                    )}
-                    {post.treated && (
-                      <Badge className="gap-1 bg-success text-xs">
-                        <CheckCircle2 className="h-3 w-3" /> {t("feed_react_treated")}
-                      </Badge>
-                    )}
-                    <span className="ms-auto text-xs text-muted-foreground">
-                      {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
-                    </span>
-                  </div>
-                  {post.content && (
-                    <p className="mt-2 whitespace-pre-wrap text-sm">{post.content}</p>
-                  )}
-                  {post.image_url && (
-                    <a
-                      href={post.image_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-2 block"
-                    >
-                      <img
-                        src={post.image_url}
-                        alt="post"
-                        className="max-h-96 w-full rounded-lg border object-cover"
-                        loading="lazy"
-                      />
-                    </a>
-                  )}
-                  {Array.isArray(pollsIndexQuery.data) && pollsIndexQuery.data.includes(post.id) && <PollBlock postId={post.id} />}
-                </div>
-              </div>
-
-              {/* Reaction bar */}
-              <div className="flex flex-wrap items-center gap-1 border-t pt-3">
-                {REACTIONS.map(({ key, icon: Icon, color, label }) => {
-                  const count = reactions.filter((r) => r.reaction === key).length;
-                  const active = reactions.some(
-                    (r) => r.reaction === key && r.user_id === user?.id,
-                  );
-                  return (
-                    <button
-                      key={key}
-                      onClick={() =>
-                        toggleReaction.mutate({ postId: post.id, reaction: key, active })
-                      }
-                      className={cn(
-                        "group flex items-center gap-1 rounded-full px-2 py-1 text-xs transition-colors hover:bg-accent",
-                        active && "bg-accent",
+                      </span>
+                      {profile?.specialty && !post.is_anonymous && (
+                        <Badge variant="secondary" className="text-xs">
+                          {profile.specialty}
+                        </Badge>
                       )}
-                      title={t(label)}
-                    >
-                      <Icon
-                        className={cn(
-                          "h-4 w-4 transition-transform group-hover:scale-110",
-                          active ? color : "text-muted-foreground",
-                        )}
-                      />
-                      {count > 0 && <span className="tabular-nums">{count}</span>}
-                    </button>
-                  );
-                })}
+                      {post.audience === "doctors_only" && (
+                        <Badge variant="outline" className="gap-1 text-xs">
+                          <ShieldCheck className="h-3 w-3" /> {t("feed_doctors")}
+                        </Badge>
+                      )}
+                      {post.sick_severity > 0 && (
+                        <Badge
+                          className={cn(
+                            "gap-1 text-xs",
+                            post.sick_severity === 1 && "bg-warning",
+                            post.sick_severity === 2 && "bg-warning",
+                            post.sick_severity === 3 && "bg-destructive",
+                          )}
+                        >
+                          <Thermometer className="h-3 w-3" />{" "}
+                          {fmt(t("feed_sick_badge"), { n: post.sick_severity })}
+                        </Badge>
+                      )}
+                      {post.treated && (
+                        <Badge className="gap-1 bg-success text-xs">
+                          <CheckCircle2 className="h-3 w-3" /> {t("feed_react_treated")}
+                        </Badge>
+                      )}
+                      <span className="ms-auto text-xs text-muted-foreground">
+                        {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
+                      </span>
+                    </div>
+                    {post.content && (
+                      <p className="mt-2 whitespace-pre-wrap text-sm">{post.content}</p>
+                    )}
+                    {post.image_url && (
+                      <a
+                        href={post.image_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-2 block"
+                      >
+                        <img
+                          src={post.image_url}
+                          alt="post"
+                          className="max-h-96 w-full rounded-lg border object-cover"
+                          loading="lazy"
+                        />
+                      </a>
+                    )}
+                    {Array.isArray(pollsIndexQuery.data) &&
+                      pollsIndexQuery.data.includes(post.id) && <PollBlock postId={post.id} />}
+                  </div>
+                </div>
 
-                <button
-                  onClick={() =>
-                    setOpenComments((o) => ({ ...o, [post.id]: !o[post.id] }))
-                  }
-                  className="flex items-center gap-1 rounded-full px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  {comments.length > 0 && (
-                    <span className="tabular-nums">{comments.length}</span>
-                  )}
-                </button>
-
-                <button
-                  onClick={() => {
-                    const url = `${window.location.origin}/u/${post.author_id}#post-${post.id}`;
-                    if (navigator.share) {
-                      navigator.share({ url, title: t("poll_post") }).catch(() => undefined);
-                    } else {
-                      navigator.clipboard.writeText(url);
-                      toast.success(t("link_copied"));
-                    }
-                  }}
-                  className="flex items-center gap-1 rounded-full px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent"
-                  title={t("share_label")}
-                >
-                  <Share2 className="h-4 w-4" />
-                </button>
-
-                {isDoctor && !post.treated && post.sick_severity > 0 && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="ms-auto h-7 text-xs text-success hover:text-success"
-                    onClick={() => markTreated.mutate(post.id)}
-                  >
-                    <CheckCircle2 className="h-4 w-4" /> {t("feed_mark_treated")}
-                  </Button>
-                )}
-                {canSponsor && user && post.author_id === user.id && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className={cn("h-7 text-xs text-primary", !(isDoctor && !post.treated && post.sick_severity > 0) && "ms-auto")}
-                    onClick={() => setSponsorPostId(post.id)}
-                  >
-                    <Sparkles className="h-4 w-4" /> {t("feed_sponsor")}
-                  </Button>
-                )}
-              </div>
-
-              {/* Comments */}
-              {showComments && (
-                <div className="space-y-3 border-t pt-3">
-                  {comments.map((c) => {
-                    const cp = profilesQuery.data?.[c.author_id];
-                    const cname = cp?.full_name || t("cm_member");
-                    const cinit = cname
-                      .split(" ")
-                      .map((s) => s[0])
-                      .join("")
-                      .slice(0, 2)
-                      .toUpperCase();
+                {/* Reaction bar */}
+                <div className="flex flex-wrap items-center gap-1 border-t pt-3">
+                  {REACTIONS.map(({ key, icon: Icon, color, label }) => {
+                    const count = reactions.filter((r) => r.reaction === key).length;
+                    const active = reactions.some(
+                      (r) => r.reaction === key && r.user_id === user?.id,
+                    );
                     return (
-                      <div key={c.id} className="flex items-start gap-2">
-                        <Avatar className="h-7 w-7">
-                          <AvatarFallback className="text-xs">{cinit}</AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1 rounded-lg bg-muted px-3 py-2">
-                          <div className="flex items-center gap-2 text-xs">
-                            <span className="inline-flex items-center gap-1 font-semibold">
-                              {cname}
-                              <VerifiedBadge verified={cp?.verified_badge} size={12} />
-                            </span>
-                            <span className="text-muted-foreground">
-                              {formatDistanceToNow(new Date(c.created_at), {
-                                addSuffix: true,
-                              })}
-                            </span>
-                          </div>
-                          <p className="mt-0.5 whitespace-pre-wrap text-sm">{c.content}</p>
-                        </div>
-                      </div>
+                      <button
+                        key={key}
+                        onClick={() =>
+                          toggleReaction.mutate({ postId: post.id, reaction: key, active })
+                        }
+                        className={cn(
+                          "group flex items-center gap-1 rounded-full px-2 py-1 text-xs transition-colors hover:bg-accent",
+                          active && "bg-accent",
+                        )}
+                        title={t(label)}
+                      >
+                        <Icon
+                          className={cn(
+                            "h-4 w-4 transition-transform group-hover:scale-110",
+                            active ? color : "text-muted-foreground",
+                          )}
+                        />
+                        {count > 0 && <span className="tabular-nums">{count}</span>}
+                      </button>
                     );
                   })}
-                  <CommentComposer
-                    onSubmit={(text) =>
-                      addComment.mutate(
-                        { postId: post.id, text },
-                        { onSuccess: () => undefined },
-                      )
-                    }
-                    pending={addComment.isPending}
-                    placeholder={
-                      t("feed_write_comment")
-                    }
-                  />
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        );
-      })}
 
-      {!postsQuery.isLoading && (postsQuery.data ?? []).length === 0 && (
-        <p className="py-12 text-center text-sm text-muted-foreground">
-          {t("feed_no_posts")}
-        </p>
-      )}
-      <AdSlot surface="feed" count={1} className="my-4" />
+                  <button
+                    onClick={() => setOpenComments((o) => ({ ...o, [post.id]: !o[post.id] }))}
+                    className="flex items-center gap-1 rounded-full px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    {comments.length > 0 && <span className="tabular-nums">{comments.length}</span>}
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      const url = `${window.location.origin}/u/${post.author_id}#post-${post.id}`;
+                      if (navigator.share) {
+                        navigator.share({ url, title: t("poll_post") }).catch(() => undefined);
+                      } else {
+                        navigator.clipboard.writeText(url);
+                        toast.success(t("link_copied"));
+                      }
+                    }}
+                    className="flex items-center gap-1 rounded-full px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent"
+                    title={t("share_label")}
+                  >
+                    <Share2 className="h-4 w-4" />
+                  </button>
+
+                  {isDoctor && !post.treated && post.sick_severity > 0 && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="ms-auto h-7 text-xs text-success hover:text-success"
+                      onClick={() => markTreated.mutate(post.id)}
+                    >
+                      <CheckCircle2 className="h-4 w-4" /> {t("feed_mark_treated")}
+                    </Button>
+                  )}
+                  {canSponsor && user && post.author_id === user.id && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className={cn(
+                        "h-7 text-xs text-primary",
+                        !(isDoctor && !post.treated && post.sick_severity > 0) && "ms-auto",
+                      )}
+                      onClick={() => setSponsorPostId(post.id)}
+                    >
+                      <Sparkles className="h-4 w-4" /> {t("feed_sponsor")}
+                    </Button>
+                  )}
+                </div>
+
+                {/* Comments */}
+                {showComments && (
+                  <div className="space-y-3 border-t pt-3">
+                    {comments.map((c) => {
+                      const cp = profilesQuery.data?.[c.author_id];
+                      const cname = cp?.full_name || t("cm_member");
+                      const cinit = cname
+                        .split(" ")
+                        .map((s) => s[0])
+                        .join("")
+                        .slice(0, 2)
+                        .toUpperCase();
+                      return (
+                        <div key={c.id} className="flex items-start gap-2">
+                          <Avatar className="h-7 w-7">
+                            <AvatarFallback className="text-xs">{cinit}</AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 rounded-lg bg-muted px-3 py-2">
+                            <div className="flex items-center gap-2 text-xs">
+                              <span className="inline-flex items-center gap-1 font-semibold">
+                                {cname}
+                                <VerifiedBadge verified={cp?.verified_badge} size={12} />
+                              </span>
+                              <span className="text-muted-foreground">
+                                {formatDistanceToNow(new Date(c.created_at), {
+                                  addSuffix: true,
+                                })}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 whitespace-pre-wrap text-sm">{c.content}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    <CommentComposer
+                      onSubmit={(text) =>
+                        addComment.mutate({ postId: post.id, text }, { onSuccess: () => undefined })
+                      }
+                      pending={addComment.isPending}
+                      placeholder={t("feed_write_comment")}
+                    />
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          );
+        })}
+
+        {!postsQuery.isLoading && (postsQuery.data ?? []).length === 0 && (
+          <p className="py-12 text-center text-sm text-muted-foreground">{t("feed_no_posts")}</p>
+        )}
+        <AdSlot surface="feed" count={1} className="my-4" />
       </div>
       <DirectorySidebar />
       <SponsorPostDialog
@@ -774,7 +775,9 @@ function DirectorySidebar() {
                 onClick={() => setTab("doctors")}
                 className={cn(
                   "rounded-md py-1.5 transition-colors",
-                  tab === "doctors" ? "bg-background shadow-sm font-medium" : "text-muted-foreground",
+                  tab === "doctors"
+                    ? "bg-background shadow-sm font-medium"
+                    : "text-muted-foreground",
                 )}
               >
                 <Stethoscope className="me-1 inline h-3.5 w-3.5" />
@@ -784,7 +787,9 @@ function DirectorySidebar() {
                 onClick={() => setTab("providers")}
                 className={cn(
                   "rounded-md py-1.5 transition-colors",
-                  tab === "providers" ? "bg-background shadow-sm font-medium" : "text-muted-foreground",
+                  tab === "providers"
+                    ? "bg-background shadow-sm font-medium"
+                    : "text-muted-foreground",
                 )}
               >
                 <Package className="me-1 inline h-3.5 w-3.5" />
@@ -798,9 +803,7 @@ function DirectorySidebar() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={
-                  tab === "doctors"
-                    ? t("soc_search_specialty")
-                    : t("soc_search_product")
+                  tab === "doctors" ? t("soc_search_specialty") : t("soc_search_product")
                 }
                 className="ps-7 h-8 text-xs"
               />
@@ -837,13 +840,11 @@ function DirectorySidebar() {
                     </Avatar>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1 truncate font-medium">
-                        <span className="truncate">{p.full_name || (t("cm_member"))}</span>
+                        <span className="truncate">{p.full_name || t("cm_member")}</span>
                         <VerifiedBadge verified={p.verified_badge} size={12} />
                       </div>
                       {p.specialty && (
-                        <div className="truncate text-xs text-muted-foreground">
-                          {p.specialty}
-                        </div>
+                        <div className="truncate text-xs text-muted-foreground">{p.specialty}</div>
                       )}
                       {p.region && (
                         <div className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -876,7 +877,6 @@ function DirectorySidebar() {
     </aside>
   );
 }
-
 
 function CommentComposer({
   onSubmit,

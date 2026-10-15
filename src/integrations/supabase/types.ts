@@ -9061,6 +9061,8 @@ export type Database = {
       }
     }
     Functions: {
+      is_treating_doctor: { Args: { _patient_id: string; _user_id: string }; Returns: boolean }
+      mark_social_post_treated: { Args: { _post_id: string; _treated?: boolean }; Returns: undefined }
       add_assistant_by_email: { Args: { _email: string }; Returns: string }
       is_assistant_of: { Args: { _doctor_id: string; _user_id: string }; Returns: boolean }
       my_secretariat_links: {
