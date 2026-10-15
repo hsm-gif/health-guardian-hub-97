@@ -7,10 +7,12 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useLocation,
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
-import { I18nProvider } from "@/lib/i18n";
+import { I18nProvider, useI18n } from "@/lib/i18n";
+import { pageTitle } from "@/lib/page-titles";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { THEME_BOOTSTRAP, ThemeProvider } from "@/lib/theme";
 
@@ -165,6 +167,17 @@ function RootShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Tab title of public pages in the reader's language (src/lib/page-titles.ts).
+function DocumentTitle() {
+  const { t } = useI18n();
+  const { pathname } = useLocation();
+  const title = pageTitle(pathname, t);
+  useEffect(() => {
+    if (title) document.title = title;
+  }, [title]);
+  return null;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => {
@@ -181,6 +194,7 @@ function RootComponent() {
         <I18nProvider>
           <AuthProvider>
             <OfflineBanner />
+            <DocumentTitle />
             <Outlet />
             <Toaster richColors position="top-center" />
           </AuthProvider>

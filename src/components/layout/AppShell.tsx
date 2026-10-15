@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { LifeBuoy, LogOut, Menu, MoreHorizontal } from "lucide-react";
 import {
@@ -53,6 +53,7 @@ import {
   type NavSection,
 } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
+import { appPageTitle } from "@/lib/page-titles";
 
 const APP_VERSION = "1.1.0";
 
@@ -227,6 +228,11 @@ function AppBreadcrumbs({ sections }: { sections: NavSection[] }) {
   const { t } = useI18n();
   const home = getRoleHome(roles);
   const active = findActiveNav(pathname, sections);
+  // Tab title from the menu label, in the reader's language (É10).
+  const activeLabel = active ? t(active.item.label) : null;
+  useEffect(() => {
+    if (activeLabel) document.title = appPageTitle(activeLabel);
+  }, [activeLabel]);
   if (!active || pathname === home) return null;
   const isLeaf = pathname === active.item.to;
 

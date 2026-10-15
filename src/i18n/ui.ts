@@ -4,6 +4,7 @@ import type { DictModule } from "./types";
 
 export const ui: DictModule = {
   fr: {
+    page_title_home: "La santé connectée en Algérie",
     ui_on: "activés",
     ui_off: "désactivés",
     ui_new: "nouveau",
@@ -99,6 +100,7 @@ export const ui: DictModule = {
     billing_codes_n: "{n} code(s)",
   },
   ar: {
+    page_title_home: "الصحة الموصولة في الجزائر",
     ui_on: "مفعّلة",
     ui_off: "معطّلة",
     ui_new: "جديد",
@@ -192,6 +194,7 @@ export const ui: DictModule = {
     billing_codes_n: "{n} رمز",
   },
   en: {
+    page_title_home: "Connected healthcare in Algeria",
     ui_on: "on",
     ui_off: "off",
     ui_new: "new",
