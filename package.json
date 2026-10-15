@@ -5,6 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
+    "dev:local": "node --env-file=.env.local node_modules/vite/bin/vite.js dev",
+    "db:start": "node scripts/db-local.mjs start",
+    "db:migrate": "node scripts/db-local.mjs migrate",
+    "db:stop": "node scripts/db-local.mjs stop",
+    "db:seed": "node scripts/seed-local.mjs",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",

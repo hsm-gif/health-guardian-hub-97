@@ -22,3 +22,20 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+### Test everything locally (local database)
+
+`npm run dev` uses the hosted database. To try the whole platform, including the
+latest migrations, on a local Supabase (needs [Docker Desktop](https://www.docker.com/products/docker-desktop/)):
+
+```sh
+npm run db:start    # local Supabase + all migrations, writes .env.local (not committed)
+npm run db:seed     # one test account per role, password Medilink-Test-2026!
+npm run dev:local   # the app on http://localhost:8080, on the local database
+npm run db:stop     # stop it (the data is kept)
+```
+
+Test accounts: `admin@`, `docteur@`, `docteur2@`, `secretaire@`, `patient@` and `labo@medilink.test`.
+Professionals set up two-factor authentication on first login. E-mails sent by the
+app are visible at http://127.0.0.1:54324, the database at http://127.0.0.1:54323.
+`scripts/db-local.mjs` explains why the migrations are applied by the script.

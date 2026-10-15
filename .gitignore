@@ -34,3 +34,7 @@ dist-ssr
 # RTL visual regression artefacts
 tests/visual-rtl/screenshots/current/
 tests/visual-rtl/screenshots/diff/
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
