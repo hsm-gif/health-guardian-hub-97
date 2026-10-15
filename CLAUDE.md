@@ -6,7 +6,7 @@ Plateforme de santé algérienne (TanStack Start, React, Vite, Supabase). Le por
 - Branche de travail : `feat/roadmap-phases-0-2-desktop`. Ne pas travailler sur `main`, ne pas ouvrir de PR sans demande.
 - Plan et avancement : `docs/PLAN-FINALISATION.md` (ligne « Avancement » en tête, section « Décisions du porteur du projet »). Mettre la ligne à jour à chaque étape terminée.
 - Migrations et vérifications de mise en production : `docs/MISE-EN-PRODUCTION.md` (une ligne par migration).
-- Ordre restant : É7 (en cours : ⌘K et préférences de notification faits ; restent PWA hors ligne chiffrée, Playwright par rôle, budget 200 ko par route, accessibilité WCAG AA), puis É8 + É10 (design, traduction intégrale, page d'accueil illustrée avec carte de l'Algérie), puis É9 (messagerie, prototype local).
+- Ordre restant : É7 terminé côté code (PWA chiffrée, budget `npm run size`, audit `npm run test:a11y`, parcours `npm run test:e2e` **à lancer une première fois en local**), puis É8 + É10 (design, traduction intégrale, page d'accueil illustrée avec carte de l'Algérie ; prévoir le chargement de la seule langue active, ~340 ko bruts de traductions dans l'entrée commune), puis É9 (messagerie, prototype local).
 
 ## Règles à ne jamais enfreindre
 - **Secret médical** : l'administrateur n'a aucun accès aux dossiers ; seuls le médecin traitant et les médecins avec qui il partage le dossier le voient. Pharmacien, infirmière et accueil ne voient que l'ordonnance. Le labo ne voit que ses analyses et l'identité du patient. Toute nouvelle table médicale : RLS + test dans `tests/rls/`.
@@ -30,7 +30,7 @@ npx eslint --rule 'prettier/prettier: off' <fichiers modifiés>
 npm run test:unit
 cd desktop && npm test              # si desktop/ a changé
 ```
-`npm run test:rls` (sécurité de la base) exige Docker et la base locale (`npm run db:start`, `db:migrate`, `db:seed`) : il ne tourne que sur le poste du porteur. **En session cloud**, écrire les tests RLS mais les signaler « à exécuter en local » dans le message de commit et dans le résumé.
+`npm run test:rls` (sécurité de la base) et `npm run test:e2e` (parcours par rôle) exigent Docker et la base locale (`npm run db:start`, `db:migrate`, `db:seed`) : ils ne tournent que sur le poste du porteur. **En session cloud**, écrire les tests RLS mais les signaler « à exécuter en local » dans le message de commit et dans le résumé.
 
 ## Session cloud
 - Le hook `.claude/settings.json` installe les dépendances au démarrage d'une session distante.

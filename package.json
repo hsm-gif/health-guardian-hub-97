@@ -18,6 +18,7 @@
     "test:rls": "node tests/rls/run.mjs",
     "size": "node scripts/bundle-budget.mjs",
     "test:a11y": "node tests/a11y/audit.mjs",
+    "test:e2e": "node tests/e2e/roles.mjs",
     "import:communes": "node scripts/import-communes.mjs",
     "format": "prettier --write ."
   },

@@ -57,7 +57,10 @@ function useRootText() {
 function NotFoundComponent() {
   const txt = useRootText();
   return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-background px-4">
+    <div
+      data-page-state="not-found"
+      className="flex min-h-[70vh] items-center justify-center bg-background px-4"
+    >
       <div className="max-w-md text-center">
         <p className="font-display text-7xl font-bold text-primary">404</p>
         <h1 className="mt-4 text-xl font-semibold">{txt.notFound}</h1>

@@ -91,6 +91,7 @@ export function ErrorState({
   const { t } = useI18n();
   return (
     <div
+      data-page-state="error"
       role="alert"
       className={cn("flex flex-col items-center justify-center gap-3 py-12 text-center", className)}
     >
