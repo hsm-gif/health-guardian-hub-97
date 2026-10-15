@@ -4,7 +4,7 @@
 > Périmètre : le travail de **code** réalisable sans partenaire externe, découpé en étapes. Les démarches externes (contrats, juriste, certificats, données officielles) sont en annexe et relèvent du porteur du projet.
 > Chaque étape se termine par un commit poussé, et la ligne « Avancement » ci-dessous est mise à jour.
 
-**Avancement** : É1 ✅ · É2 ✅ · É3 ✅ · É4 ✅ (14 oct. 2026 ; communes depuis GeoAlgeria en attendant le CSV officiel, textes 18-07 à valider par le juriste) · **É5 🟡 en cours** : 3.1 annuaire `/medecins`, 3.2 créneaux en temps réel, motifs et liste d'attente, 3.6 rôle secrétaire faits. Restent 3.7 invitations, 3.5 pharmacien, 3.8 modèles de consultation et carnet de vaccination.
+**Avancement** : É1 à É4 ✅ (14 oct. 2026) · **É5 🟡** : 3.1 annuaire, 3.2 créneaux et liste d'attente, 3.6 secrétaire, 3.5 pharmacie faits ; secret médical complet (périmètre des labos, plus d'accès des administrateurs, partage de dossier, ordonnances pour l'accueil, l'infirmière et le pharmacien, 35 vérifications d'accès `npm run test:rls`) ; correctif de la messagerie. Restent 3.7 invitations, 3.8 modèles de consultation et carnet de vaccination, puis É6, É7, É8, É9 et É10.
 
 ## Décisions du porteur du projet (15 oct. 2026)
 
