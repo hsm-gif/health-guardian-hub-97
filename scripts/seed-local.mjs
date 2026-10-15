@@ -231,18 +231,78 @@ if (!patient) {
     "consultation",
   );
   must(
+    await db.from("prescriptions").insert({
+      doctor_id: doctor,
+      patient_id: patient.id,
+      visit_id: visit.id,
+      medication: "Azithromycine 500 mg",
+      dosage: "1 cp",
+      frequency: "1 fois par jour",
+      duration: "3 jours",
+    }),
+    "ordonnance",
+  );
+}
+
+// ---------- Nurse (clinic of doctor 1) and verified pharmacist ----------
+const nurse = await user("infirmiere@medilink.test", "Nadia Ferhat", ["nurse"], {
+  phone: "0550000003",
+});
+must(
+  await db
+    .from("clinic_members")
+    .upsert(
+      { clinic_id: clinic.id, user_id: nurse, role: "staff" },
+      { onConflict: "clinic_id,user_id" },
+    ),
+  "infirmière",
+);
+await user("pharmacien@medilink.test", "Pharmacie Centrale d'Alger", ["pharmacist"], {
+  verification_status: "verified",
+  verified_badge: true,
+  clinic_name: "Pharmacie Centrale d'Alger",
+  wilaya_code: "16",
+  country: "DZ",
+});
+
+// A two-line ordonnance, signed, with a known code to scan: RX-DEMO-1.
+const lines = must(
+  await db
+    .from("prescriptions")
+    .select("id, visit_id")
+    .eq("patient_id", patient.id)
+    .order("created_at"),
+  "ordonnance",
+);
+if (lines.length === 1) {
+  must(
+    await db.from("prescriptions").insert({
+      doctor_id: doctor,
+      patient_id: patient.id,
+      visit_id: lines[0].visit_id,
+      medication: "Paracétamol 1 g",
+      dosage: "1 cp",
+      frequency: "3 fois par jour si fièvre",
+      duration: "5 jours",
+    }),
+    "ordonnance",
+  );
+}
+const toSign = must(
+  await db.from("prescriptions").select("id").eq("patient_id", patient.id).order("created_at"),
+  "ordonnance",
+);
+for (const [i, p] of toSign.entries()) {
+  must(
     await db
       .from("prescriptions")
-      .insert({
-        doctor_id: doctor,
-        patient_id: patient.id,
-        visit_id: visit.id,
-        medication: "Azithromycine 500 mg",
-        dosage: "1 cp",
-        frequency: "1 fois par jour",
-        duration: "3 jours",
-      }),
-    "ordonnance",
+      .update({
+        signed_at: new Date().toISOString(),
+        qr_token: `RX-DEMO-${i + 1}`,
+        revoked_at: null,
+      })
+      .eq("id", p.id),
+    "signature",
   );
 }
 
@@ -292,14 +352,12 @@ must(
 );
 must(await db.from("waitlist_entries").delete().eq("doctor_id", doctor), "liste d'attente");
 must(
-  await db
-    .from("waitlist_entries")
-    .insert({
-      doctor_id: doctor,
-      patient_name: "Leila Hamdi",
-      patient_phone: "0661987654",
-      reason: "Disponible n'importe quand",
-    }),
+  await db.from("waitlist_entries").insert({
+    doctor_id: doctor,
+    patient_name: "Leila Hamdi",
+    patient_phone: "0661987654",
+    reason: "Disponible n'importe quand",
+  }),
   "liste d'attente",
 );
 void doctor2;
@@ -314,6 +372,8 @@ Mot de passe de tous les comptes : ${PASSWORD}
   secretaire@medilink.test  secrétaire du Dr Benali
   patient@medilink.test     patient lié au dossier de Yacine Larbi
   labo@medilink.test        technicien de laboratoire
+  infirmiere@medilink.test  infirmière du cabinet Benali (ordonnances à imprimer)
+  pharmacien@medilink.test  pharmacien vérifié ; ordonnance à scanner : code RX-DEMO-1
 
 Les comptes professionnels configurent la double authentification à la première connexion.
 Liste d'attente : annulez le rendez-vous de Nadia Bouzid pour déclencher une offre.

@@ -4589,6 +4589,33 @@ export type Database = {
           },
         ]
       }
+      prescription_dispensations: {
+        Row: {
+          dispensed_at: string
+          id: string
+          note: string | null
+          pharmacist_id: string
+          prescription_id: string
+          status: string
+        }
+        Insert: {
+          dispensed_at?: string
+          id?: string
+          note?: string | null
+          pharmacist_id: string
+          prescription_id: string
+          status: string
+        }
+        Update: {
+          dispensed_at?: string
+          id?: string
+          note?: string | null
+          pharmacist_id?: string
+          prescription_id?: string
+          status?: string
+        }
+        Relationships: []
+      }
       prescription_items: {
         Row: {
           created_at: string
@@ -8938,6 +8965,41 @@ export type Database = {
       }
     }
     Views: {
+      my_dispensations: {
+        Row: {
+          dispensed_at: string | null
+          doctor_name: string | null
+          dosage: string | null
+          id: string | null
+          medication: string | null
+          note: string | null
+          patient_name: string | null
+          qr_token: string | null
+          status: string | null
+        }
+        Relationships: []
+      }
+      staff_prescriptions: {
+        Row: {
+          created_at: string | null
+          doctor_id: string | null
+          doctor_name: string | null
+          dosage: string | null
+          duration: string | null
+          frequency: string | null
+          id: string | null
+          medication: string | null
+          notes: string | null
+          patient_date_of_birth: string | null
+          patient_id: string | null
+          patient_name: string | null
+          qr_token: string | null
+          revoked_at: string | null
+          signed_at: string | null
+          visit_id: string | null
+        }
+        Relationships: []
+      }
       lab_patients: {
         Row: {
           date_of_birth: string | null
@@ -9104,6 +9166,32 @@ export type Database = {
       }
     }
     Functions: {
+      is_verified_pharmacist: { Args: { _user_id: string }; Returns: boolean }
+      nurse_sees_doctor: { Args: { _doctor_id: string; _user_id: string }; Returns: boolean }
+      pharmacist_dispense: {
+        Args: { _note?: string; _prescription_ids: string[]; _status: string; _token: string }
+        Returns: number
+      }
+      pharmacist_open_prescription: {
+        Args: { _token: string }
+        Returns: {
+          dispensed_at: string | null
+          dispensed_status: string | null
+          doctor_id: string
+          doctor_name: string | null
+          dosage: string | null
+          duration: string | null
+          frequency: string | null
+          id: string
+          medication: string
+          notes: string | null
+          patient_date_of_birth: string | null
+          patient_name: string
+          revoked_at: string | null
+          revoked_reason: string | null
+          signed_at: string | null
+        }[]
+      }
       has_record_share: { Args: { _patient_id: string; _user_id: string }; Returns: boolean }
       revoke_patient_record_share: { Args: { _share_id: string }; Returns: undefined }
       share_patient_record: {
@@ -9342,6 +9430,8 @@ export type Database = {
         | "supplier"
         | "platform_admin"
         | "lab_biologist"
+        | "nurse"
+        | "pharmacist"
       blog_reaction_kind: "like" | "love" | "haha" | "wow" | "sad" | "angry"
       clinic_member_role: "super_admin" | "admin" | "manager" | "staff"
       clinic_resource_kind: "room" | "equipment"
@@ -9524,6 +9614,8 @@ export const Constants = {
         "supplier",
         "platform_admin",
         "lab_biologist",
+        "nurse",
+        "pharmacist",
       ],
       blog_reaction_kind: ["like", "love", "haha", "wow", "sad", "angry"],
       clinic_member_role: ["super_admin", "admin", "manager", "staff"],

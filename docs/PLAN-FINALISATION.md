@@ -16,6 +16,7 @@
 - **Journal d'audit** : lisible par l'administrateur plateforme (traces d'accès, jamais le contenu).
 - **Design (É8)** : choix de la piste délégué ; la piste retenue est déployée directement.
 - **Messagerie (É9)** : prototype local (serveur mail sous Docker) dès maintenant, branché plus tard sur le domaine et l'hébergeur.
+- **Contenu et page d'accueil (É10)** : vérification intégrale des trois langues, contenu enrichi, page d'accueil illustrée et animée avec carte de l'Algérie ; liberté d'expertise laissée pour perfectionner la plateforme et son design.
 - **Mise en production** : pas pour l'instant ; tout reste sur la branche et se teste en local.
 
 ## 1. État d'avancement au 14 octobre 2026
@@ -120,6 +121,13 @@ La priorité va à ce qui rend la plateforme lançable, puis à la différenciat
 - **C1** : deux pistes (tokens, typographies, motifs SVG) présentées sur une page interne `/design`, pour un choix.
 - **C2/C3** : tokens de la piste choisie et bibliothèque `src/components/brand/andalus/`, déployés d'abord sur les pages publiques, puis dans l'application et le desktop.
 - **Règle** : aucun ornement derrière des données médicales.
+
+### É10 — Contenu, traduction intégrale et page d'accueil (demande du porteur, 15 oct. 2026)
+- **Traduction vérifiée partout** : toutes les pages et tout le contenu en arabe, français et anglais, y compris les textes en base (guides d'aide, plans, registre, notifications, e-mails, SMS, PDF d'ordonnance et de résultats). Contrôle automatique : aucune clé manquante, aucun texte français en dur, parcours de chaque page dans les trois langues (Playwright), relecture du sens médical.
+- **Contenu enrichi** : textes de présentation par public (patients, médecins, pharmaciens, laboratoires, cliniques), FAQ, pages « Comment ça marche », exemples concrets algériens.
+- **Page d'accueil illustrée et animée** : médecins, patients et pharmaciens chacun derrière son écran, reliés en direct pour une meilleure prise en charge ; **carte de l'Algérie** montrant les distances entre eux (un patient du Sud, un spécialiste à Alger, une pharmacie de proximité) et le trajet évité ; animations sobres qui respectent la préférence « réduire les animations ».
+- **Sources** : illustrations et cartes libres de droits (licence vérifiée et citée), carte de l'Algérie dessinée en SVG à partir de données ouvertes (69 wilayas).
+- Réalisé avec la piste graphique d'É8 (choix délégué).
 
 ### É9 — Messagerie, partie code (après les décisions B0)
 - Registre de modules `src/modules/registry.ts` (menu, routes, permissions, interrupteur).
