@@ -1,0 +1,4 @@
+config.json
+spool/
+node_modules/
+*.log

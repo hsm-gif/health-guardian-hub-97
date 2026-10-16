@@ -17,6 +17,7 @@
     "lint": "eslint .",
     "test:unit": "node tests/unit/run.mjs",
     "test:rls": "node tests/rls/run.mjs",
+    "test:connector": "node --test lab-connector/test/*.test.mjs",
     "size": "node scripts/bundle-budget.mjs",
     "test:a11y": "node tests/a11y/audit.mjs",
     "test:e2e": "node tests/e2e/roles.mjs",

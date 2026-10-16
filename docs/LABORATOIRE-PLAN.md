@@ -2,7 +2,7 @@
 
 > Demande du porteur du projet (16 oct. 2026) : analyser la gestion de laboratoire, la comparer aux logiciels de laboratoire (SIL) modernes, en tirer l'écart, faire un plan et commencer le développement. Exigences explicites : communication avec les différents automates, imprimantes de tickets et d'étiquettes partagées dans le laboratoire, impression des cartes de groupage.
 >
-> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 à L6 : en cours · L7 à L10 : à faire. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
+> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 (connecteur) ✅ · L5 et L6 : en cours · L7 à L10 : à faire. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
 
 ## 1. Ce qui existait au 16 octobre 2026
 
@@ -122,15 +122,21 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
   - journal des messages, actualisé toutes les 15 secondes.
 - Tests : `tests/unit/lab.test.mjs` (56 vérifications sur des messages au format cobas, ORU, QBP) et `tests/rls/lab-catalog.sql`.
 
-### L4 — Connecteur local (en cours)
-- `lab-connector/` est un programme Node sans dépendance, installé sur le poste relié aux automates.
-- Il gère :
-  - la liaison ASTM E1381 en TCP (client ou serveur) et sur port série (via le module `serialport` s'il est installé) ;
-  - HL7 sur MLLP ;
-  - le relais en HTTPS vers MediLink ;
-  - la réponse à l'interrogation hôte ;
-  - l'agent d'impression (voir L5).
-- Tests : `npm run test:connector`. Mode d'emploi : `lab-connector/README.md`.
+### L4 — Connecteur local (fait)
+- `lab-connector/` est un programme Node (version 20 ou plus) sans dépendance, installé sur le poste relié aux automates. Mode d'emploi : `lab-connector/README.md`.
+- **ASTM E1381 / CLSI LIS1-A** (`src/astm-link.js`) :
+  - ENQ/ACK/NAK/EOT, trames numérotées de 1 à 7 puis 0, somme de contrôle ;
+  - enregistrements de plus de 240 caractères découpés (ETB) ;
+  - trame abîmée refusée puis renvoyée, trame répétée reconnue ;
+  - priorité à l'automate en cas d'émission simultanée ;
+  - délais de 15 secondes.
+- **HL7 sur MLLP** (`src/mllp.js`) : messages découpés ou collés dans le flux TCP.
+- **Transports** : serveur TCP (l'automate se connecte), client TCP avec reconnexion, port série RS-232 par le module facultatif `serialport`.
+- **Relais** (`src/relay.js`) : envoi en HTTPS avec la clé de l'automate. Si MediLink est injoignable, les résultats sont gardés sur le disque (`spool/`) et renvoyés dans l'ordre, chaque minute. En HL7, le connecteur accuse réception lui-même, pour que l'automate ne renvoie pas les résultats en boucle.
+- **Interrogation hôte** : la question de l'automate est relayée sans attente sur disque, et la liste de travail lui est renvoyée par la même liaison.
+- **Configuration vérifiée au démarrage**, avec des messages clairs. Journal en lignes JSON. Service Windows (NSSM) ou systemd.
+- **Simulateur d'automate** (`bin/simulate.mjs`) pour essayer sans instrument : résultats ASTM ou HL7, interrogation hôte.
+- Tests : `npm run test:connector` (14 tests : sommes de contrôle, découpage, reprise de trame, MLLP, échange réel en TCP avec interrogation hôte, file hors ligne, impression réseau). Un essai de bout en bout entre le connecteur, le simulateur et un faux serveur a été fait en session.
 
 ### L5 — Imprimantes partagées (en cours)
 - `lab_printers` déclare les imprimantes du laboratoire : étiquettes ZPL, tickets ESC/POS ou navigateur, adresse réseau, poste qui les héberge.

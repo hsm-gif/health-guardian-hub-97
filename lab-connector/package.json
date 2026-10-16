@@ -1,0 +1,20 @@
+{
+  "name": "medilink-lab-connector",
+  "version": "1.0.0",
+  "description": "MediLink — connecteur des automates de laboratoire (ASTM, HL7) et agent d'impression des imprimantes partagées",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "bin": {
+    "medilink-lab-connector": "bin/medilink-lab-connector.mjs"
+  },
+  "scripts": {
+    "start": "node bin/medilink-lab-connector.mjs config.json",
+    "simulate": "node bin/simulate.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "optionalDependencies": {}
+}
