@@ -32,6 +32,7 @@ export type LabelTemplate = {
   width_mm: number;
   height_mm: number;
   fields: LabelField[];
+  is_default?: boolean;
 };
 
 export type SampleData = {

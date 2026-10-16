@@ -540,8 +540,7 @@ function PatientPortalPage() {
           ) : (
             <div className="grid gap-3">
               {labSamples.map((s: any) => {
-                const statusKey = `status_${s.status}` as any;
-                const statusLabel = t(statusKey) === statusKey ? s.status : t(statusKey);
+                const statusLabel = t(`lab_st_${s.status}`);
                 return (
                   <Card key={s.id} className="p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -551,7 +550,7 @@ function PatientPortalPage() {
                           <Badge variant="outline">{s.sample_code}</Badge>
                           <Badge
                             variant={
-                              s.status === "completed"
+                              s.status === "validated"
                                 ? "default"
                                 : s.status === "rejected"
                                   ? "destructive"

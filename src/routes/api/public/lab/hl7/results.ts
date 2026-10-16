@@ -1,15 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { verifyAnalyzerKey } from "@/lib/lab-analyzer-auth.server";
+import { clientIp } from "@/lib/lab/net";
 import { parseHl7, hl7OruSampleCode, hl7OruToLabResults } from "@/lib/fhir-mapping";
 
 export const Route = createFileRoute("/api/public/lab/hl7/results")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const analyzer = await verifyAnalyzerKey(
-          request.headers.get("authorization"),
-        );
+        const ip = clientIp(request.headers.get("x-forwarded-for"));
+        const analyzer = await verifyAnalyzerKey(request.headers.get("authorization"), ip);
         if (!analyzer || analyzer.protocol !== "hl7") {
           return new Response("Unauthorized", { status: 401 });
         }
@@ -19,7 +19,6 @@ export const Route = createFileRoute("/api/public/lab/hl7/results")({
           return new Response("Invalid payload", { status: 400 });
         }
 
-        const ip = request.headers.get("x-forwarded-for") ?? "";
         let parsed;
         let error: string | null = null;
         let matchedSampleId: string | null = null;
@@ -39,6 +38,8 @@ export const Route = createFileRoute("/api/public/lab/hl7/results")({
             .from("lab_samples")
             .select("id,clinic_id")
             .eq("sample_code", sampleCode)
+            // Only the samples of the analyzer's own lab.
+            .eq("clinic_id", analyzer.clinic_id)
             .maybeSingle();
           if (!sample) throw new Error(`Sample ${sampleCode} not found`);
           matchedSampleId = sample.id;
@@ -54,23 +55,21 @@ export const Route = createFileRoute("/api/public/lab/hl7/results")({
 
           const rows = hl7OruToLabResults(msg);
           if (rows.length > 0) {
-            const { error: insErr } = await supabaseAdmin
-              .from("lab_results")
-              .insert(
-                rows.map((r) => ({
-                  sample_id: sample.id,
-                  analyzer_id: analyzer.id,
-                  ...r,
-                  status: "preliminary",
-                })),
-              );
+            const { error: insErr } = await supabaseAdmin.from("lab_results").insert(
+              rows.map((r) => ({
+                sample_id: sample.id,
+                analyzer_id: analyzer.id,
+                ...r,
+                status: "preliminary",
+              })),
+            );
             if (insErr) throw new Error(insErr.message);
             inserted = rows.length;
           }
 
           await supabaseAdmin
             .from("lab_samples")
-            .update({ status: "analyzed", clinic_id: sample.clinic_id ?? analyzer.clinic_id })
+            .update({ status: "analyzed" })
             .eq("id", sample.id);
         } catch (e) {
           error = e instanceof Error ? e.message : "Unknown error";

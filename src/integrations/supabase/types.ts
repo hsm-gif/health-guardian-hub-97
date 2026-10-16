@@ -3279,6 +3279,57 @@ export type Database = {
           },
         ];
       };
+      lab_result_history: {
+        Row: {
+          action: string;
+          analyte: string;
+          changed_at: string;
+          changed_by: string | null;
+          id: string;
+          new_flag: string | null;
+          new_unit: string | null;
+          new_value: string | null;
+          old_flag: string | null;
+          old_unit: string | null;
+          old_value: string | null;
+          reason: string | null;
+          result_id: string;
+          sample_id: string;
+        };
+        Insert: {
+          action: string;
+          analyte: string;
+          changed_at?: string;
+          changed_by?: string | null;
+          id?: string;
+          new_flag?: string | null;
+          new_unit?: string | null;
+          new_value?: string | null;
+          old_flag?: string | null;
+          old_unit?: string | null;
+          old_value?: string | null;
+          reason?: string | null;
+          result_id: string;
+          sample_id: string;
+        };
+        Update: {
+          action?: string;
+          analyte?: string;
+          changed_at?: string;
+          changed_by?: string | null;
+          id?: string;
+          new_flag?: string | null;
+          new_unit?: string | null;
+          new_value?: string | null;
+          old_flag?: string | null;
+          old_unit?: string | null;
+          old_value?: string | null;
+          reason?: string | null;
+          result_id?: string;
+          sample_id?: string;
+        };
+        Relationships: [];
+      };
       lab_results: {
         Row: {
           analyte: string;
@@ -3295,6 +3346,9 @@ export type Database = {
           status: string;
           unit: string | null;
           value: string;
+          correction_reason: string | null;
+          corrected_by: string | null;
+          corrected_at: string | null;
         };
         Insert: {
           analyte: string;
@@ -3311,6 +3365,9 @@ export type Database = {
           status?: string;
           unit?: string | null;
           value: string;
+          correction_reason?: string | null;
+          corrected_by?: string | null;
+          corrected_at?: string | null;
         };
         Update: {
           analyte?: string;
@@ -3327,6 +3384,9 @@ export type Database = {
           status?: string;
           unit?: string | null;
           value?: string;
+          correction_reason?: string | null;
+          corrected_by?: string | null;
+          corrected_at?: string | null;
         };
         Relationships: [
           {
@@ -9533,6 +9593,7 @@ export type Database = {
         Returns: string;
       };
       is_lab_staff: { Args: { _user_id: string }; Returns: boolean };
+      is_lab_staff_of: { Args: { _clinic_id: string; _user_id: string }; Returns: boolean };
       can_edit_letterhead: {
         Args: { _actor: string; _clinic_id: string | null; _user_id: string | null };
         Returns: boolean;

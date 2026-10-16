@@ -28,7 +28,7 @@ export const signSampleResults = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => signSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const { userId, claims } = context;
+    const { userId, claims, supabase } = context;
 
     // Verify lab_biologist role
     const { data: roleRow } = await supabaseAdmin
@@ -37,11 +37,11 @@ export const signSampleResults = createServerFn({ method: "POST" })
       .eq("user_id", userId)
       .eq("role", "lab_biologist")
       .maybeSingle();
-    if (!roleRow) throw new Error("Seuls les biologistes peuvent signer");
+    if (!roleRow) throw new Error("lab_err_biologist_only");
 
     // Re-auth with password
     const email = (claims as { email?: string }).email;
-    if (!email) throw new Error("Email indisponible pour la ré-authentification");
+    if (!email) throw new Error("lab_err_reauth_unavailable");
     const reauth = createClient<Database>(
       process.env.SUPABASE_URL!,
       process.env.SUPABASE_PUBLISHABLE_KEY!,
@@ -51,15 +51,16 @@ export const signSampleResults = createServerFn({ method: "POST" })
       email,
       password: data.password,
     });
-    if (reauthErr) throw new Error("Mot de passe incorrect");
+    if (reauthErr) throw new Error("lab_err_wrong_password");
 
-    // Load sample + results
-    const { data: sample } = await supabaseAdmin
+    // Load the sample with the biologist's own rights: only a sample of their
+    // lab is visible (row-level security), never one of another lab.
+    const { data: sample } = await supabase
       .from("lab_samples")
       .select("id,patient_id,patient_name,test_type,collected_at,clinic_id")
       .eq("id", data.sampleId)
       .maybeSingle();
-    if (!sample) throw new Error("Échantillon introuvable");
+    if (!sample) throw new Error("lab_err_sample_not_found");
 
     const { data: results } = await supabaseAdmin
       .from("lab_results")
@@ -84,18 +85,18 @@ export const signSampleResults = createServerFn({ method: "POST" })
     });
     if (sigErr) throw new Error(sigErr.message);
 
-    // Promote results to "final"
+    // Promote results to "final" (corrections keep their history).
     await supabaseAdmin
       .from("lab_results")
       .update({ status: "final" })
       .eq("sample_id", sample.id)
-      .eq("status", "preliminary");
+      .in("status", ["preliminary", "corrected"]);
 
     // Update sample
     await supabaseAdmin
       .from("lab_samples")
       .update({
-        status: "final",
+        status: "validated",
         validated_by: userId,
         validated_at: signedAt,
       })
@@ -168,7 +169,7 @@ export const revokeSignature = createServerFn({ method: "POST" })
       .eq("sample_id", data.sampleId)
       .is("revoked_at", null)
       .maybeSingle();
-    if (!sig) throw new Error("Aucune signature active");
+    if (!sig) throw new Error("lab_err_no_active_signature");
     const { error } = await supabase
       .from("lab_signatures")
       .update({

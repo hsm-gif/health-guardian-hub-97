@@ -81,7 +81,7 @@ export function LabResultsDialog({
       setResults(r.results as Result[]);
       setSignature(s.signature as Signature);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("error"));
+      toast.error(e instanceof Error ? t(e.message) : t("error"));
     } finally {
       setLoading(false);
     }
@@ -110,7 +110,7 @@ export function LabResultsDialog({
       setPassword("");
       await refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("error"));
+      toast.error(e instanceof Error ? t(e.message) : t("error"));
     } finally {
       setSigning(false);
     }
@@ -128,7 +128,7 @@ export function LabResultsDialog({
       setRevokeOpen(false);
       await refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("error"));
+      toast.error(e instanceof Error ? t(e.message) : t("error"));
     }
   }
 

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import type { ComponentType } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { TestTube, FileText, Truck, Plus, Printer, AlertTriangle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -6,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
-import { codeLabel, statusLabel } from "@/lib/status-labels";
+import { codeLabel } from "@/lib/status-labels";
 
 export const Route = createFileRoute("/_authenticated/lab/")({
   component: LabHome,
@@ -30,12 +31,12 @@ function LabHome() {
           supabase
             .from("lab_samples")
             .select("id", { count: "exact", head: true })
-            .in("status", ["collected", "in_transit", "received"]),
+            .in("status", ["collected", "received", "in_progress", "analyzed"]),
           supabase
             .from("lab_samples")
             .select("id", { count: "exact", head: true })
             .eq("urgency", "urgent")
-            .neq("status", "completed"),
+            .not("status", "in", "(validated,rejected)"),
           supabase
             .from("invoices")
             .select("id", { count: "exact", head: true })
@@ -63,10 +64,30 @@ function LabHome() {
   });
 
   const tiles = [
-    { to: "/lab/samples", label: t("lab_tile_samples"), icon: TestTube, color: "from-primary/15 to-primary/5" },
-    { to: "/lab/samples", label: t("lab_tile_labels"), icon: Printer, color: "from-accent/15 to-accent/5" },
-    { to: "/lab/invoices", label: t("lab_tile_invoices"), icon: FileText, color: "from-secondary/30 to-secondary/10" },
-    { to: "/suppliers", label: t("lab_tile_suppliers"), icon: Truck, color: "from-muted to-muted/40" },
+    {
+      to: "/lab/samples",
+      label: t("lab_tile_samples"),
+      icon: TestTube,
+      color: "from-primary/15 to-primary/5",
+    },
+    {
+      to: "/lab/samples",
+      label: t("lab_tile_labels"),
+      icon: Printer,
+      color: "from-accent/15 to-accent/5",
+    },
+    {
+      to: "/lab/invoices",
+      label: t("lab_tile_invoices"),
+      icon: FileText,
+      color: "from-secondary/30 to-secondary/10",
+    },
+    {
+      to: "/suppliers",
+      label: t("lab_tile_suppliers"),
+      icon: Truck,
+      color: "from-muted to-muted/40",
+    },
   ] as const;
 
   return (
@@ -84,7 +105,12 @@ function LabHome() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi label={t("lab_today")} value={stats?.today ?? 0} icon={Plus} />
         <Kpi label={t("st_in_progress")} value={stats?.pending ?? 0} icon={TestTube} />
-        <Kpi label={t("lab_urgent_plural")} value={stats?.urgent ?? 0} icon={AlertTriangle} accent />
+        <Kpi
+          label={t("lab_urgent_plural")}
+          value={stats?.urgent ?? 0}
+          icon={AlertTriangle}
+          accent
+        />
         <Kpi label={t("lab_unpaid_invoices")} value={stats?.unpaid ?? 0} icon={FileText} />
       </div>
 
@@ -92,7 +118,9 @@ function LabHome() {
         {tiles.map((tile) => (
           <Link key={tile.label} to={tile.to} className="group">
             <Card className="h-full transition hover:-translate-y-0.5 hover:shadow-md">
-              <CardContent className={`flex flex-col gap-3 rounded-lg bg-gradient-to-br ${tile.color} p-5`}>
+              <CardContent
+                className={`flex flex-col gap-3 rounded-lg bg-gradient-to-br ${tile.color} p-5`}
+              >
                 <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-background/80 text-primary">
                   <tile.icon className="h-5 w-5" />
                 </div>
@@ -110,15 +138,19 @@ function LabHome() {
             <p className="text-sm text-muted-foreground">{t("lab_no_recent")}</p>
           ) : (
             <ul className="divide-y">
-              {recent.map((s: any) => (
+              {recent.map((s) => (
                 <li key={s.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                   <div className="min-w-0">
-                    <p className="truncate font-medium">{s.sample_code} — {s.patient_name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{codeLabel(t, "lab_tt_", s.test_type)}</p>
+                    <p className="truncate font-medium">
+                      {s.sample_code} — {s.patient_name}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {codeLabel(t, "lab_tt_", s.test_type)}
+                    </p>
                   </div>
                   <div className="flex items-center gap-2">
                     {s.urgency === "urgent" && <Badge variant="destructive">{t("urgent")}</Badge>}
-                    <Badge variant="secondary">{statusLabel(t, s.status)}</Badge>
+                    <Badge variant="secondary">{t(`lab_st_${s.status}`)}</Badge>
                   </div>
                 </li>
               ))}
@@ -130,11 +162,23 @@ function LabHome() {
   );
 }
 
-function Kpi({ label, value, icon: Icon, accent }: { label: string; value: number; icon: any; accent?: boolean }) {
+function Kpi({
+  label,
+  value,
+  icon: Icon,
+  accent,
+}: {
+  label: string;
+  value: number;
+  icon: ComponentType<{ className?: string }>;
+  accent?: boolean;
+}) {
   return (
     <Card>
       <CardContent className="flex items-center gap-3 p-4">
-        <div className={`rounded-lg p-2 ${accent ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"}`}>
+        <div
+          className={`rounded-lg p-2 ${accent ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"}`}
+        >
           <Icon className="h-5 w-5" />
         </div>
         <div>

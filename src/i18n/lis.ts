@@ -1,0 +1,56 @@
+// lis: the laboratory information system (docs/LABORATOIRE-PLAN.md) — sample statuses,
+// analyzers and their connector, shared printers, blood group cards.
+import type { DictModule } from "./types";
+
+export const lis: DictModule = {
+  fr: {
+    // Sample statuses (L1)
+    lab_st_collected: "Prélevé",
+    lab_st_received: "Reçu au laboratoire",
+    lab_st_in_progress: "En analyse",
+    lab_st_analyzed: "Analysé",
+    lab_st_validated: "Validé",
+    lab_st_rejected: "Non conforme",
+    // Server errors (L1)
+    lab_err_not_allowed: "Action réservée au personnel de ce laboratoire.",
+    lab_err_result_locked: "Résultats signés : révoquez d'abord la signature pour les modifier.",
+    lab_err_reason_required: "Indiquez le motif de la correction.",
+    lab_err_biologist_only: "Seuls les biologistes peuvent signer.",
+    lab_err_reauth_unavailable: "Adresse e-mail indisponible pour confirmer votre identité.",
+    lab_err_wrong_password: "Mot de passe incorrect.",
+    lab_err_sample_not_found: "Échantillon introuvable dans votre laboratoire.",
+    lab_err_no_active_signature: "Aucune signature active.",
+  },
+  ar: {
+    lab_st_collected: "تم السحب",
+    lab_st_received: "استُلم في المخبر",
+    lab_st_in_progress: "قيد التحليل",
+    lab_st_analyzed: "تم التحليل",
+    lab_st_validated: "مُصادق عليه",
+    lab_st_rejected: "غير مطابق",
+    lab_err_not_allowed: "هذا الإجراء مخصص لموظفي هذا المخبر.",
+    lab_err_result_locked: "النتائج موقّعة: ألغِ التوقيع أولاً لتعديلها.",
+    lab_err_reason_required: "اذكر سبب التصحيح.",
+    lab_err_biologist_only: "التوقيع مخصص للبيولوجيين فقط.",
+    lab_err_reauth_unavailable: "البريد الإلكتروني غير متاح لتأكيد هويتك.",
+    lab_err_wrong_password: "كلمة المرور غير صحيحة.",
+    lab_err_sample_not_found: "العينة غير موجودة في مخبرك.",
+    lab_err_no_active_signature: "لا يوجد توقيع ساري.",
+  },
+  en: {
+    lab_st_collected: "Collected",
+    lab_st_received: "Received at the lab",
+    lab_st_in_progress: "In analysis",
+    lab_st_analyzed: "Analyzed",
+    lab_st_validated: "Validated",
+    lab_st_rejected: "Non-compliant",
+    lab_err_not_allowed: "Only the staff of this laboratory can do this.",
+    lab_err_result_locked: "Signed results: revoke the signature first to change them.",
+    lab_err_reason_required: "Give the reason for the correction.",
+    lab_err_biologist_only: "Only biologists can sign.",
+    lab_err_reauth_unavailable: "No e-mail address available to confirm your identity.",
+    lab_err_wrong_password: "Incorrect password.",
+    lab_err_sample_not_found: "Sample not found in your laboratory.",
+    lab_err_no_active_signature: "No active signature.",
+  },
+};

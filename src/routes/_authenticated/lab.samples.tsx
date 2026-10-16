@@ -59,12 +59,9 @@ type Sample = {
   notes: string | null;
 };
 
-const STATUS_VARIANT: Record<string, "default" | "secondary" | "outline" | "destructive"> = {
-  collected: "secondary",
-  processing: "default",
-  completed: "outline",
-  rejected: "destructive",
-};
+// Statuses a technician sets by hand; "validated" only comes from the
+// biologist's signature (migration 20261016160000_lab_security.sql).
+const MANUAL_STATUSES = ["collected", "received", "in_progress", "analyzed", "rejected"] as const;
 
 type PatientLite = {
   id: string;
@@ -127,7 +124,7 @@ function LabSamplesPage() {
   }, []);
 
   const defaultTemplate = useMemo(
-    () => templates.find((t) => (t as any).is_default) ?? templates[0],
+    () => templates.find((tpl) => tpl.is_default) ?? templates[0],
     [templates],
   );
 
@@ -221,7 +218,7 @@ function LabSamplesPage() {
   const updateStatus = async (id: string, status: string) => {
     const { error } = await supabase.from("lab_samples").update({ status }).eq("id", id);
     if (error) {
-      toast.error(error.message);
+      toast.error(t("lab_err_not_allowed"));
       return;
     }
     load();
@@ -272,21 +269,26 @@ function LabSamplesPage() {
                     <TableCell>{codeLabel(t, "lab_tt_", s.test_type)}</TableCell>
                     <TableCell>
                       <Badge variant={s.urgency === "urgent" ? "destructive" : "secondary"}>
-                        {t(s.urgency as any)}
+                        {t(s.urgency)}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Select value={s.status} onValueChange={(v) => updateStatus(s.id, v)}>
-                        <SelectTrigger className="h-8 w-32">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="collected">{t("collected")}</SelectItem>
-                          <SelectItem value="processing">{t("processing")}</SelectItem>
-                          <SelectItem value="completed">{t("completed")}</SelectItem>
-                          <SelectItem value="rejected">{t("rejected")}</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      {s.status === "validated" ? (
+                        <Badge variant="outline">{t("lab_st_validated")}</Badge>
+                      ) : (
+                        <Select value={s.status} onValueChange={(v) => updateStatus(s.id, v)}>
+                          <SelectTrigger className="h-8 w-40">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {MANUAL_STATUSES.map((st) => (
+                              <SelectItem key={st} value={st}>
+                                {t(`lab_st_${st}`)}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
                     </TableCell>
                     <TableCell className="space-x-1 text-end">
                       <Button
