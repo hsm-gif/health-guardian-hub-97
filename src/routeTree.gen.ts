@@ -112,6 +112,7 @@ import { Route as AuthenticatedLabSamplesRouteImport } from './routes/_authentic
 import { Route as AuthenticatedLabPrintersRouteImport } from './routes/_authenticated/lab.printers'
 import { Route as AuthenticatedLabInvoicesRouteImport } from './routes/_authenticated/lab.invoices'
 import { Route as AuthenticatedLabDocumentsRouteImport } from './routes/_authenticated/lab.documents'
+import { Route as AuthenticatedLabBloodGroupsRouteImport } from './routes/_authenticated/lab.blood-groups'
 import { Route as AuthenticatedLabAnalyzersRouteImport } from './routes/_authenticated/lab.analyzers'
 import { Route as AuthenticatedClinicStaffRouteImport } from './routes/_authenticated/clinic.staff'
 import { Route as AuthenticatedClinicRfqRouteImport } from './routes/_authenticated/clinic.rfq'
@@ -749,6 +750,12 @@ const AuthenticatedLabDocumentsRoute =
     path: '/lab/documents',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedLabBloodGroupsRoute =
+  AuthenticatedLabBloodGroupsRouteImport.update({
+    id: '/lab/blood-groups',
+    path: '/lab/blood-groups',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedLabAnalyzersRoute =
   AuthenticatedLabAnalyzersRouteImport.update({
     id: '/lab/analyzers',
@@ -1358,6 +1365,7 @@ export interface FileRoutesByFullPath {
   '/clinic/rfq': typeof AuthenticatedClinicRfqRoute
   '/clinic/staff': typeof AuthenticatedClinicStaffRoute
   '/lab/analyzers': typeof AuthenticatedLabAnalyzersRoute
+  '/lab/blood-groups': typeof AuthenticatedLabBloodGroupsRoute
   '/lab/documents': typeof AuthenticatedLabDocumentsRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/printers': typeof AuthenticatedLabPrintersRoute
@@ -1548,6 +1556,7 @@ export interface FileRoutesByTo {
   '/clinic/rfq': typeof AuthenticatedClinicRfqRoute
   '/clinic/staff': typeof AuthenticatedClinicStaffRoute
   '/lab/analyzers': typeof AuthenticatedLabAnalyzersRoute
+  '/lab/blood-groups': typeof AuthenticatedLabBloodGroupsRoute
   '/lab/documents': typeof AuthenticatedLabDocumentsRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/printers': typeof AuthenticatedLabPrintersRoute
@@ -1740,6 +1749,7 @@ export interface FileRoutesById {
   '/_authenticated/clinic/rfq': typeof AuthenticatedClinicRfqRoute
   '/_authenticated/clinic/staff': typeof AuthenticatedClinicStaffRoute
   '/_authenticated/lab/analyzers': typeof AuthenticatedLabAnalyzersRoute
+  '/_authenticated/lab/blood-groups': typeof AuthenticatedLabBloodGroupsRoute
   '/_authenticated/lab/documents': typeof AuthenticatedLabDocumentsRoute
   '/_authenticated/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/_authenticated/lab/printers': typeof AuthenticatedLabPrintersRoute
@@ -1933,6 +1943,7 @@ export interface FileRouteTypes {
     | '/clinic/rfq'
     | '/clinic/staff'
     | '/lab/analyzers'
+    | '/lab/blood-groups'
     | '/lab/documents'
     | '/lab/invoices'
     | '/lab/printers'
@@ -2123,6 +2134,7 @@ export interface FileRouteTypes {
     | '/clinic/rfq'
     | '/clinic/staff'
     | '/lab/analyzers'
+    | '/lab/blood-groups'
     | '/lab/documents'
     | '/lab/invoices'
     | '/lab/printers'
@@ -2314,6 +2326,7 @@ export interface FileRouteTypes {
     | '/_authenticated/clinic/rfq'
     | '/_authenticated/clinic/staff'
     | '/_authenticated/lab/analyzers'
+    | '/_authenticated/lab/blood-groups'
     | '/_authenticated/lab/documents'
     | '/_authenticated/lab/invoices'
     | '/_authenticated/lab/printers'
@@ -3192,6 +3205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLabDocumentsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/lab/blood-groups': {
+      id: '/_authenticated/lab/blood-groups'
+      path: '/lab/blood-groups'
+      fullPath: '/lab/blood-groups'
+      preLoaderRoute: typeof AuthenticatedLabBloodGroupsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/lab/analyzers': {
       id: '/_authenticated/lab/analyzers'
       path: '/lab/analyzers'
@@ -3966,6 +3986,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedClinicRfqRoute: typeof AuthenticatedClinicRfqRoute
   AuthenticatedClinicStaffRoute: typeof AuthenticatedClinicStaffRoute
   AuthenticatedLabAnalyzersRoute: typeof AuthenticatedLabAnalyzersRoute
+  AuthenticatedLabBloodGroupsRoute: typeof AuthenticatedLabBloodGroupsRoute
   AuthenticatedLabDocumentsRoute: typeof AuthenticatedLabDocumentsRoute
   AuthenticatedLabInvoicesRoute: typeof AuthenticatedLabInvoicesRoute
   AuthenticatedLabPrintersRoute: typeof AuthenticatedLabPrintersRoute
@@ -4079,6 +4100,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedClinicRfqRoute: AuthenticatedClinicRfqRoute,
   AuthenticatedClinicStaffRoute: AuthenticatedClinicStaffRoute,
   AuthenticatedLabAnalyzersRoute: AuthenticatedLabAnalyzersRoute,
+  AuthenticatedLabBloodGroupsRoute: AuthenticatedLabBloodGroupsRoute,
   AuthenticatedLabDocumentsRoute: AuthenticatedLabDocumentsRoute,
   AuthenticatedLabInvoicesRoute: AuthenticatedLabInvoicesRoute,
   AuthenticatedLabPrintersRoute: AuthenticatedLabPrintersRoute,

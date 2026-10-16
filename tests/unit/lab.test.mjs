@@ -10,6 +10,7 @@ const ingest = await loadTs("src/lib/lab/ingest.ts");
 const raster = await loadTs("src/lib/lab/raster.ts");
 const zpl = await loadTs("src/lib/lab/zpl.ts");
 const escpos = await loadTs("src/lib/lab/escpos.ts");
+const bg = await loadTs("src/lib/lab/blood-group.ts");
 
 // ---------- L1: allowed_ip of an analyzer ----------
 check("net: no rule allows every address", net.ipAllowed("203.0.113.9", null));
@@ -490,6 +491,102 @@ check(
 check(
   "escpos: base64 of bytes and of UTF-8 text",
   escpos.toBase64(Uint8Array.from([0, 255])) === "AP8=" && escpos.toBase64("é") === "w6k=",
+);
+
+// ---------- L6: blood group card ----------
+const L = Object.fromEntries(bg.BLOOD_CARD_LABEL_KEYS.map((k) => [k, `[${k}]`]));
+L.bg_rhd_pos = "RhD+";
+L.bg_rhd_neg = "RhD−";
+L.bg_rhd_weak = "D faible";
+const card = {
+  card_number: "BG-2026-1A2B3C4D",
+  status: "definitive",
+  abo: "A",
+  rhd: "pos",
+  rh_c_upper: "pos",
+  rh_c: "pos",
+  rh_e_upper: "neg",
+  rh_e: "pos",
+  kel1: "neg",
+  antibody_screen: "neg",
+  antibody_identity: null,
+  antibody_screen_at: "2026-10-16T08:00:00+01:00",
+  patient_name: "Amina <b>Benali</b>",
+  patient_birth_date: "1985-04-12",
+  patient_sex: "female",
+  issued_at: "2026-10-16T09:00:00+01:00",
+  revoked_at: null,
+};
+check(
+  "bg: short group",
+  bg.groupShort(card) === "A+" &&
+    bg.groupShort({ abo: "O", rhd: "neg" }) === "O−" &&
+    bg.groupShort({ abo: "B", rhd: "weak" }, "D faible") === "B D faible",
+);
+check(
+  "bg: phenotype in C c E e K order, untested antigens left out",
+  bg.phenotypeText(card) === "C+ c+ E− e+ K−" &&
+    bg.phenotypeText({ ...card, rh_c: null, kel1: null }) === "C+ E− e+",
+);
+check(
+  "bg: concordance on ABO, RH1 and phenotype",
+  bg.concordant(card, { ...card, rh_c: null }) &&
+    !bg.concordant(card, { ...card, abo: "B" }) &&
+    !bg.concordant(card, { ...card, kel1: "pos" }),
+);
+const html = bg.bloodCardHtml(card, {
+  labels: L,
+  lang: "fr",
+  labName: "Labo Ibn Sina",
+  biologist: "Dr S. Meziane",
+  qrDataUrl: "data:image/png;base64,AAAA",
+  date: (d) => d.slice(0, 10),
+});
+check("bg: CR80 page size", html.includes("size: 85.6mm 54mm"));
+check(
+  "bg: patient name escaped",
+  html.includes("Amina &lt;b&gt;Benali&lt;/b&gt;") && !html.includes("<b>Benali</b>"),
+);
+check(
+  "bg: definitive card says so and reminds the bedside check",
+  html.includes("[bg_definitive]") && html.includes("[bg_bedside]"),
+);
+const prov = bg.bloodCardHtml(
+  { ...card, status: "provisional", revoked_at: "2026-10-17" },
+  {
+    labels: L,
+    lang: "ar",
+    labName: "L",
+    biologist: "B",
+    qrDataUrl: "javascript:alert(1)",
+    date: (d) => d,
+  },
+);
+check(
+  "bg: provisional card is marked and explained",
+  prov.includes("[bg_provisional]") && prov.includes("[bg_provisional_note]"),
+);
+check("bg: revoked card is struck", prov.includes("[bg_revoked]"));
+check(
+  "bg: only a PNG data URL is accepted for the QR",
+  !prov.includes("javascript:") && prov.includes('dir="rtl"'),
+);
+const a4 = bg.bloodGroupA4Html(
+  card,
+  [
+    {
+      performed_at: "2026-10-10",
+      sample_code: "SMP-1",
+      technique: "automated",
+      abo: "A",
+      rhd: "pos",
+    },
+  ],
+  { labels: L, techniqueLabel: (t) => t, lang: "fr", biologist: "Dr", date: (d) => d },
+);
+check(
+  "bg: A4 lists the determinations",
+  a4.includes("SMP-1") && a4.includes("[bg_determinations]"),
 );
 
 done();

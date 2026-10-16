@@ -2,7 +2,7 @@
 
 > Demande du porteur du projet (16 oct. 2026) : analyser la gestion de laboratoire, la comparer aux logiciels de laboratoire (SIL) modernes, en tirer l'écart, faire un plan et commencer le développement. Exigences explicites : communication avec les différents automates, imprimantes de tickets et d'étiquettes partagées dans le laboratoire, impression des cartes de groupage.
 >
-> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 (connecteur) ✅ · L5 (imprimantes) ✅ · L6 : en cours · L7 à L10 : à faire. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
+> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 (connecteur) ✅ · L5 (imprimantes) ✅ · L6 (carte de groupage) ✅ · L7 à L10 : à faire. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
 
 ## 1. Ce qui existait au 16 octobre 2026
 
@@ -165,14 +165,32 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
   - `lab-connector/test/`.
 - La correction des statuts d'échantillon s'applique aussi à l'application de bureau, qui proposait encore « completed », refusé désormais par la base.
 
-### L6 — Carte de groupage (en cours)
-- `lab_blood_groups` enregistre chaque détermination : ABO, RH1 (D), phénotype RH-KEL1 (C, c, E, e, K), RAI, technique, réactif, deux opérateurs, échantillon.
-- `lab_blood_group_cards` réunit deux déterminations concordantes faites sur deux prélèvements distincts. Le document est alors « définitif » ; sinon, il est imprimé « provisoire ».
-- La carte se fait au format CR80 (85,6 × 54 mm, imprimante de cartes ou découpe) et en A4.
-- **Contenu à valider par un biologiste** : aucune réglementation algérienne n'a été retrouvée en ligne sur le document de groupage.
-  - La règle par défaut (deux déterminations sur deux prélèvements indépendants) suit l'usage transfusionnel, notamment l'arrêté français du 15 mai 2018. Il est cité à titre de référence et ne s'applique pas en Algérie.
-  - La règle est réglable par laboratoire.
-  - Le porteur doit fournir le texte de l'Agence nationale du sang ou du ministère de la Santé.
+### L6 — Carte de groupage (fait)
+- Migration 36.
+  - `lab_blood_group_determinations` enregistre chaque détermination :
+    - ABO, RH1 (D positif, négatif, faible ou partiel), phénotype RH-KEL1 (C, c, E, e, K) ;
+    - RAI avec les anticorps identifiés ;
+    - technique, lot de réactif, prélèvement du patient dans le laboratoire ;
+    - **seconde lecture obligatoire en technique manuelle**.
+  - Le technicien saisit, le biologiste valide ou annule avec un motif.
+  - `issue_blood_group_card` est réservé au biologiste et exige des déterminations validées et concordantes (ABO, RH1, aucun antigène contradictoire). Toute discordance bloque l'émission.
+    - Deux déterminations sur deux prélèvements distincts donnent une carte **définitive**.
+    - Une seule donne une carte **provisoire**, signalée comme telle.
+  - Une carte se révoque avec un motif. Annuler une détermination révoque les cartes qui en dépendent.
+  - Lecture : le personnel du laboratoire, le patient, le médecin traitant et les médecins destinataires d'un partage. Jamais les administrateurs ni un autre laboratoire.
+- Carte au format CR80 (85,6 × 54 mm), pour une imprimante de cartes par le poste d'impression de l'application de bureau, ou par le navigateur :
+  - groupe en gros caractères ;
+  - nom, date de naissance, phénotype, RAI et sa date ;
+  - numéro, date, biologiste, QR du numéro ;
+  - mention « Provisoire » en inversé ;
+  - rappel du contrôle ultime au lit du malade.
+- Version A4 avec l'en-tête du laboratoire et la liste des déterminations.
+- Écran `/lab/blood-groups` (menu « Groupage sanguin »).
+- **À valider par un biologiste.** Aucun texte algérien n'a été trouvé en ligne.
+  - La règle par défaut suit l'usage transfusionnel le plus prudent.
+  - Références consultées : arrêté français du 15 mai 2018 relatif à l'immuno-hématologie érythrocytaire ; communications de l'Ordre des pharmaciens et des agences régionales de santé. Elles sont citées à titre de référence ; selon elles, la double détermination reste exigée en contexte transfusionnel.
+  - Le porteur doit fournir le texte de l'Agence nationale du sang ou du ministère pour confirmer la règle.
+- Tests : `tests/unit/lab.test.mjs` (notation, concordance, carte échappée, QR filtré) et `tests/rls/lab-blood-groups.sql` (6 vérifications, passées sur la base jetable).
 
 ### L7 — Validation (à faire)
 - Validation technique puis biologique.
