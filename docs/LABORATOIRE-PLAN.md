@@ -2,7 +2,7 @@
 
 > Demande du porteur du projet (16 oct. 2026) : analyser la gestion de laboratoire, la comparer aux logiciels de laboratoire (SIL) modernes, en tirer l'écart, faire un plan et commencer le développement. Exigences explicites : communication avec les différents automates, imprimantes de tickets et d'étiquettes partagées dans le laboratoire, impression des cartes de groupage.
 >
-> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 (connecteur) ✅ · L5 (imprimantes) ✅ · L6 (carte de groupage) ✅ · L7 à L10 : à faire. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
+> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 (connecteur) ✅ · L5 (imprimantes) ✅ · L6 (carte de groupage) ✅ · L7 (validation) ✅ · L8 à L10 : en cours. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
 
 ## 1. Ce qui existait au 16 octobre 2026
 
@@ -192,12 +192,25 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
   - Le porteur doit fournir le texte de l'Agence nationale du sang ou du ministère pour confirmer la règle.
 - Tests : `tests/unit/lab.test.mjs` (notation, concordance, carte échappée, QR filtré) et `tests/rls/lab-blood-groups.sql` (6 vérifications, passées sur la base jetable).
 
-### L7 — Validation (à faire)
-- Validation technique puis biologique.
-- Valeurs critiques avec alerte au médecin traitant, et delta check sur le dernier résultat du patient.
-- Auto-validation par règles, avec les drapeaux de l'automate bloquants (CLSI AUTO15).
-- Antériorités et compte rendu cumulatif.
-- Saisie manuelle des résultats.
+### L7 — Validation (fait)
+- Migration 37 :
+  - intervalles de référence et valeurs critiques **par sexe et tranche d'âge** (`lab_test_ranges`) ; la ligne la plus précise s'applique, sinon l'intervalle de l'analyse ;
+  - réglages par analyse : delta check (écart maximal en % sur N jours) et auto-validation ;
+  - colonnes de validation sur `lab_results` : indicateur de l'automate gardé à part, valeur critique, delta, motifs de mise en attente, auto-validation, validation technique (auteur, heure) ;
+  - `technical_validate_results` (personnel du laboratoire) ; une correction annule la validation technique ;
+  - `lab_critical_alerts` et `record_critical_call` : la personne jointe, l'heure et l'auteur de l'appel sont tracés.
+- Évaluation commune aux automates et à la saisie manuelle (`src/lib/lab/validation.ts`, `evaluate.ts`) :
+  - indicateurs L, H, LL, HH selon l'intervalle du patient ;
+  - delta check sur le dernier résultat validé du même patient **dans le même laboratoire** ;
+  - auto-validation inspirée de CLSI AUTO15. Un résultat est retenu pour un humain en cas de saisie manuelle, de résultat non numérique, d'alarme de l'automate, de valeur critique, d'écart, ou de contrôle qualité du jour rejeté (L8).
+- **Valeurs critiques** :
+  - le médecin traitant reçoit aussitôt une notification ; elle est de type `lab_critical`, catégorie « plateforme », qu'il ne peut pas couper ;
+  - le laboratoire voit l'alerte et note son appel.
+- Saisie manuelle des résultats, en tête les analyses demandées encore sans résultat.
+- Antériorités (3 derniers résultats validés du patient) affichées à côté de chaque valeur.
+- **La signature du biologiste exige que tous les résultats soient validés techniquement** : validation technique, puis biologique.
+- **Correctif** : l'empreinte de signature (`canonicalHash`) passait la liste des clés de premier niveau comme filtre à `JSON.stringify`, ce qui retirait tous les champs imbriqués. **Les valeurs des résultats n'étaient pas dans l'empreinte.** Elle est désormais calculée sur un JSON canonique complet (`src/lib/lab/canonical.ts`).
+- Tests : `tests/unit/lab.test.mjs` et `tests/rls/lab-validation.sql` (3 vérifications, passées sur la base jetable).
 
 ### L8 — Contrôle qualité (à faire)
 - Niveaux de contrôle par analyse et par automate, réception des contrôles par les automates.

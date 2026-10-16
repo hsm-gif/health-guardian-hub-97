@@ -11,6 +11,9 @@ const raster = await loadTs("src/lib/lab/raster.ts");
 const zpl = await loadTs("src/lib/lab/zpl.ts");
 const escpos = await loadTs("src/lib/lab/escpos.ts");
 const bg = await loadTs("src/lib/lab/blood-group.ts");
+const val = await loadTs("src/lib/lab/validation.ts");
+const evalm = await loadTs("src/lib/lab/evaluate.ts");
+const canon = await loadTs("src/lib/lab/canonical.ts");
 
 // ---------- L1: allowed_ip of an analyzer ----------
 check("net: no rule allows every address", net.ipAllowed("203.0.113.9", null));
@@ -361,10 +364,9 @@ check(
   db.tables.lab_samples.find((s) => s.id === "s1").status === "analyzed",
 );
 check(
-  "ingest: flag computed against the range",
-  ingest.computeFlag(1.5, 0.7, 1.1) === "H" &&
-    ingest.computeFlag(0.5, 0.7, 1.1) === "L" &&
-    ingest.computeFlag(0.9, 0.7, 1.1) === null,
+  "ingest: results held for validation (autoverification off by default)",
+  out[0].held === 3 &&
+    db.tables.lab_results.every((r) => !r.autoverified && r.technical_validated_at === null),
 );
 
 await ingest.ingestResults(db, analyzer, [{ specimenId: "SMP-1", results: [res("GLU", "6.0")] }]);
@@ -587,6 +589,200 @@ const a4 = bg.bloodGroupA4Html(
 check(
   "bg: A4 lists the determinations",
   a4.includes("SMP-1") && a4.includes("[bg_determinations]"),
+);
+
+// ---------- L7: validation ----------
+const rules = {
+  ref_low: 0.7,
+  ref_high: 1.1,
+  critical_low: 0.4,
+  critical_high: 4,
+  delta_percent: 50,
+  delta_days: 30,
+  autoverify: true,
+};
+const ranges = [
+  {
+    sex: "F",
+    age_min_days: null,
+    age_max_days: null,
+    ref_low: 0.65,
+    ref_high: 1.05,
+    critical_low: null,
+    critical_high: null,
+  },
+  {
+    sex: null,
+    age_min_days: 0,
+    age_max_days: 28,
+    ref_low: 0.4,
+    ref_high: 0.9,
+    critical_low: 0.3,
+    critical_high: 2,
+  },
+];
+check("val: age in days", val.ageInDays("2026-10-01", new Date("2026-10-16T10:00:00Z")) === 15);
+const adultF = val.pickInterval(rules, ranges, "F", 15000);
+check(
+  "val: sex-specific interval, test's critical limits kept",
+  adultF.low === 0.65 && adultF.high === 1.05 && adultF.criticalHigh === 4,
+);
+const newborn = val.pickInterval(rules, ranges, "M", 10);
+check("val: newborn interval by age", newborn.low === 0.4 && newborn.criticalLow === 0.3);
+check(
+  "val: no matching row falls back to the test",
+  val.pickInterval(rules, ranges, "M", 15000).low === 0.7,
+);
+const i0 = val.pickInterval(rules, [], null, null);
+check(
+  "val: flags L, H, LL, HH",
+  val.flagFor(0.6, i0) === "L" &&
+    val.flagFor(1.2, i0) === "H" &&
+    val.flagFor(0.4, i0) === "LL" &&
+    val.flagFor(4.5, i0) === "HH" &&
+    val.flagFor(0.9, i0) === null,
+);
+const now = new Date("2026-10-16T10:00:00Z");
+check(
+  "val: delta over the limit fails",
+  val.deltaCheck(1.8, { value: 1, at: "2026-10-10T08:00:00Z" }, rules, now).failed === true,
+);
+check(
+  "val: small change passes, with its percentage",
+  val.deltaCheck(1.1, { value: 1, at: "2026-10-10T08:00:00Z" }, rules, now).changePercent === 10,
+);
+check(
+  "val: old previous result is ignored",
+  val.deltaCheck(3, { value: 1, at: "2026-01-01T08:00:00Z" }, rules, now).failed === false,
+);
+const okVerdict = val.autoverify({
+  value: "0.95",
+  analyzerFlag: null,
+  computedFlag: null,
+  deltaFailed: false,
+  fromAnalyzer: true,
+  qcRejected: false,
+  rules,
+});
+check("val: clean analyzer result is autoverified", okVerdict.ok);
+const held = val.autoverify({
+  value: "5",
+  analyzerFlag: "A",
+  computedFlag: "HH",
+  deltaFailed: true,
+  fromAnalyzer: true,
+  qcRejected: true,
+  rules,
+});
+check(
+  "val: analyzer flag, critical, delta and rejected QC each hold the result",
+  ["analyzer_flag", "critical", "delta", "qc_rejected"].every((r) => held.reasons.includes(r)),
+);
+check(
+  "val: manual entry is never autoverified",
+  val
+    .autoverify({
+      value: "1",
+      analyzerFlag: null,
+      computedFlag: null,
+      deltaFailed: false,
+      fromAnalyzer: false,
+      qcRejected: false,
+      rules,
+    })
+    .reasons.includes("manual_entry"),
+);
+
+const vdb = fakeDb({
+  lab_tests: [{ id: "t1", clinic_id: "c1", ...rules }],
+  lab_test_ranges: [{ test_id: "t1", ...ranges[0] }],
+  patients: [{ id: "p1", gender: "female", date_of_birth: "1985-04-12" }],
+  lab_samples: [
+    { id: "old", patient_id: "p1", clinic_id: "c1" },
+    { id: "new", patient_id: "p1", clinic_id: "c1" },
+    { id: "elsewhere", patient_id: "p1", clinic_id: "c2" },
+  ],
+  lab_results: [
+    {
+      sample_id: "old",
+      test_id: "t1",
+      value: "1.00",
+      status: "final",
+      observed_at: "2026-10-10T08:00:00Z",
+    },
+    {
+      sample_id: "elsewhere",
+      test_id: "t1",
+      value: "9.00",
+      status: "final",
+      observed_at: "2026-10-15T08:00:00Z",
+    },
+  ],
+  lab_qc_materials: [{ id: "m1", clinic_id: "c1", test_id: "t1" }],
+  lab_qc_results: [
+    { material_id: "m1", clinic_id: "c1", status: "rejected", measured_at: "2026-10-16T07:00:00Z" },
+  ],
+});
+const ctx = await evalm.loadEvalContext(
+  vdb,
+  { id: "new", clinic_id: "c1", patient_id: "p1" },
+  "patients",
+  now,
+);
+check("eval: patient sex and age read", ctx.sex === "F" && ctx.ageDays > 15000);
+check("eval: previous result from the same lab only", ctx.previous.get("t1")?.value === 1);
+check("eval: today's rejected QC known", ctx.qcRejected.has("t1"));
+const e1 = evalm.evaluateResult(
+  { testId: "t1", value: "4.2", analyzerFlag: "H", fromAnalyzer: true },
+  ctx,
+  now,
+);
+check(
+  "eval: critical value flagged HH, analyzer flag kept apart",
+  e1.flag === "HH" && e1.critical && e1.analyzer_flag === "H",
+);
+check(
+  "eval: held with delta and QC reasons",
+  !e1.autoverified &&
+    e1.delta_failed &&
+    e1.hold_reasons.includes("qc_rejected") &&
+    e1.technical_validated_at === null,
+);
+ctx.qcRejected.clear();
+const e2 = evalm.evaluateResult(
+  { testId: "t1", value: "1.02", analyzerFlag: "N", fromAnalyzer: true },
+  ctx,
+  now,
+);
+check(
+  "eval: normal result autoverified and technically validated",
+  e2.autoverified && e2.flag === null && e2.technical_validated_at === now.toISOString(),
+);
+const e3 = evalm.evaluateResult(
+  { testId: null, value: "POS", analyzerFlag: "A", fromAnalyzer: true },
+  ctx,
+  now,
+);
+check("eval: unknown test keeps the analyzer's flag", e3.flag === "A" && !e3.autoverified);
+
+const cdb = labDb();
+cdb.tables.lab_tests[0].critical_high = 0.95;
+const cOut = await ingest.ingestResults(cdb, analyzer, [
+  { specimenId: "SMP-1", results: [res("GLU", "5.5")] },
+]);
+check(
+  "ingest: critical result reported for the alert",
+  cOut[0].critical.length === 1 &&
+    cOut[0].critical[0].flag === "HH" &&
+    cOut[0].critical[0].patientId === "p1",
+);
+
+check(
+  "signature: the hashed text covers nested values, in a stable order",
+  canon.canonicalJson({ b: 1, a: { y: [{ v: "5.5", a: "GLU" }], x: null } }) ===
+    '{"a":{"x":null,"y":[{"a":"GLU","v":"5.5"}]},"b":1}' &&
+    canon.canonicalJson({ results: [{ value: "1" }] }) !==
+      canon.canonicalJson({ results: [{ value: "2" }] }),
 );
 
 done();

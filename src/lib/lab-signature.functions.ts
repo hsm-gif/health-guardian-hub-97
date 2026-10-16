@@ -64,17 +64,20 @@ export const signSampleResults = createServerFn({ method: "POST" })
 
     const { data: results } = await supabaseAdmin
       .from("lab_results")
-      .select("loinc_code,analyte,value,unit,flag")
+      .select("loinc_code,analyte,value,unit,flag,technical_validated_at")
       .eq("sample_id", data.sampleId)
       .neq("status", "cancelled")
       .order("created_at", { ascending: true });
+    // Biological validation comes after the technical one (L7).
+    if (!results?.length) throw new Error("lab_err_nothing_to_sign");
+    if (results.some((r) => !r.technical_validated_at)) throw new Error("lab_err_not_validated");
 
     const signedAt = new Date().toISOString();
     const hash = await canonicalHash({
       sample_id: sample.id,
       biologist_id: userId,
       signed_at: signedAt,
-      results: results ?? [],
+      results: (results ?? []).map(({ technical_validated_at: _v, ...r }) => r),
     });
 
     const { error: sigErr } = await supabaseAdmin.from("lab_signatures").insert({

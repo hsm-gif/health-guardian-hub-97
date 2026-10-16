@@ -19,5 +19,8 @@ export type LabTest = {
   critical_high: number | null;
   price: number;
   turnaround_hours: number | null;
+  delta_percent: number | null;
+  delta_days: number | null;
+  autoverify: boolean;
   active: boolean;
 };

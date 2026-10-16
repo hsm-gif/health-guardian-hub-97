@@ -46,6 +46,7 @@ import {
 import { testName } from "@/lib/lab/names";
 import type { LabTest } from "@/lib/lab/types";
 import { TubeDot } from "@/components/lab/TubeDot";
+import { RangesEditor } from "@/components/lab/RangesEditor";
 
 export const Route = createFileRoute("/_authenticated/lab/tests")({
   component: LabTestsPage,
@@ -69,6 +70,9 @@ type Form = {
   critical_high: string;
   price: string;
   turnaround_hours: string;
+  delta_percent: string;
+  delta_days: string;
+  autoverify: boolean;
   active: boolean;
 };
 
@@ -89,6 +93,9 @@ const EMPTY: Form = {
   critical_high: "",
   price: "0",
   turnaround_hours: "",
+  delta_percent: "",
+  delta_days: "",
+  autoverify: false,
   active: true,
 };
 
@@ -177,6 +184,9 @@ function LabTestsPage() {
       critical_high: num(form.critical_high),
       price: num(form.price) ?? 0,
       turnaround_hours: num(form.turnaround_hours),
+      delta_percent: num(form.delta_percent),
+      delta_days: num(form.delta_days),
+      autoverify: form.autoverify,
       active: form.active,
     };
     setSaving(true);
@@ -212,6 +222,9 @@ function LabTestsPage() {
       critical_high: str(x.critical_high),
       price: str(x.price),
       turnaround_hours: str(x.turnaround_hours),
+      delta_percent: str(x.delta_percent),
+      delta_days: str(x.delta_days),
+      autoverify: x.autoverify,
       active: x.active,
     });
 
@@ -408,6 +421,16 @@ function LabTestsPage() {
               {field("critical_high", "lis_critical_high", { dir: "ltr", inputMode: "decimal" })}
               {field("price", "lis_price", { dir: "ltr", inputMode: "decimal" })}
               {field("turnaround_hours", "lis_turnaround", { type: "number", min: 1 })}
+              {field("delta_percent", "lis_delta_percent", { dir: "ltr", inputMode: "decimal" })}
+              {field("delta_days", "lis_delta_days", { type: "number", min: 1 })}
+              <div className="flex items-center gap-3 pt-6">
+                <Switch
+                  id="lt-autoverify"
+                  checked={form.autoverify}
+                  onCheckedChange={(v) => setForm({ ...form, autoverify: v })}
+                />
+                <Label htmlFor="lt-autoverify">{t("lis_autoverify")}</Label>
+              </div>
               <div className="flex items-center gap-3 pt-6">
                 <Switch
                   id="lt-active"
@@ -417,6 +440,7 @@ function LabTestsPage() {
                 <Label htmlFor="lt-active">{t("lis_active")}</Label>
               </div>
               <p className="text-xs text-muted-foreground sm:col-span-2">{t("lis_ref_hint")}</p>
+              {form.id && <RangesEditor testId={form.id} />}
             </div>
           )}
           <DialogFooter>

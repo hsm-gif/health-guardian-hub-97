@@ -5,6 +5,8 @@
 // in-memory fake in tests/unit/lab.test.mjs). Every lookup is limited to the
 // analyzer's own lab (clinic_id): an analyzer never reaches another lab.
 
+import { evaluateResult, loadEvalContext } from "./evaluate";
+
 /* eslint-disable @typescript-eslint/no-explicit-any -- minimal client shape shared with the unit tests' fake */
 type Db = { from: (table: string) => any };
 
@@ -29,11 +31,26 @@ export type IncomingSpecimen = {
   results: IncomingResult[];
 };
 
+export type CriticalHit = {
+  sampleId: string;
+  clinicId: string;
+  patientId: string | null;
+  resultId: string | null;
+  analyte: string;
+  value: string;
+  unit: string | null;
+  flag: string;
+};
+
 export type SpecimenOutcome = {
   specimenId: string;
   outcome: "stored" | "not_found" | "locked" | "rejected" | "empty";
   stored: number;
   unmapped: string[];
+  /** Results at a critical value, to alert the prescriber (L7). */
+  critical: CriticalHit[];
+  /** Results held for a person to validate, with their reasons. */
+  held: number;
 };
 
 type TestRow = {
@@ -89,6 +106,7 @@ async function findSample(db: Db, analyzer: AnalyzerRef, ids: (string | null | u
         patient_name: string;
         urgency: string;
         collected_at: string | null;
+        clinic_id: string | null;
       };
   }
   return null;
@@ -111,18 +129,6 @@ function numeric(value: string): number | null {
   return Number(s);
 }
 
-/** H or L against the range when the analyzer gave no flag. */
-export function computeFlag(
-  value: number | null,
-  low: number | null,
-  high: number | null,
-): string | null {
-  if (value === null) return null;
-  if (low !== null && value < low) return "L";
-  if (high !== null && value > high) return "H";
-  return null;
-}
-
 /** Stores the results of each specimen; returns what happened to each one. */
 export async function ingestResults(
   db: Db,
@@ -138,6 +144,8 @@ export async function ingestResults(
       outcome: "stored",
       stored: 0,
       unmapped: [],
+      critical: [],
+      held: 0,
     };
     outcomes.push(out);
     const results = sp.results.filter((r) => r.value !== "" && !/^X/i.test(r.status ?? ""));
@@ -159,6 +167,7 @@ export async function ingestResults(
       continue;
     }
 
+    const ctx = await loadEvalContext(db, sample, "patients");
     const rows = results.map((r) => {
       const map = mapByCode.get(r.code.toUpperCase());
       const test =
@@ -187,7 +196,10 @@ export async function ingestResults(
         ref_low: refLow,
         ref_high: refHigh,
         ref_text: (factor !== 1 ? test?.ref_text : (r.refText ?? test?.ref_text)) ?? null,
-        flag: (r.flag && !/^N$/i.test(r.flag) ? r.flag : null) ?? computeFlag(num, refLow, refHigh),
+        ...evaluateResult(
+          { testId: test?.id ?? null, value, analyzerFlag: r.flag, fromAnalyzer: true },
+          ctx,
+        ),
         observed_at: r.observedAt,
         status: "preliminary",
       };
@@ -199,9 +211,35 @@ export async function ingestResults(
       if (row.test_id) await q.eq("test_id", row.test_id).eq("status", "preliminary");
       else await q.eq("analyte", row.analyte).eq("status", "preliminary");
     }
-    const { error } = await db.from("lab_results").insert(rows);
+    const { data: inserted, error } = await db
+      .from("lab_results")
+      .insert(rows)
+      .select("id,analyte,value,unit,flag,critical,autoverified");
     if (error) throw new Error(error.message);
     out.stored = rows.length;
+    for (const r of (inserted ?? []) as {
+      id: string;
+      analyte: string;
+      value: string;
+      unit: string | null;
+      flag: string | null;
+      critical: boolean;
+      autoverified: boolean;
+    }[]) {
+      if (!r.autoverified) out.held++;
+      if (r.critical) {
+        out.critical.push({
+          sampleId: sample.id,
+          clinicId: analyzer.clinic_id,
+          patientId: sample.patient_id,
+          resultId: r.id,
+          analyte: r.analyte,
+          value: r.value,
+          unit: r.unit,
+          flag: r.flag ?? "",
+        });
+      }
+    }
 
     const testIds = [...new Set(rows.map((r) => r.test_id).filter(Boolean))] as string[];
     if (testIds.length) {

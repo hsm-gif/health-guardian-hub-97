@@ -1,6 +1,7 @@
 // Server-only helper for authenticating lab analyzer API keys.
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { ipAllowed } from "./lab/net";
+import { canonicalJson } from "./lab/canonical";
 
 export async function sha256Hex(input: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
@@ -47,10 +48,9 @@ export async function verifyAnalyzerKey(
   };
 }
 
-// Canonical JSON hash for signature payloads.
+// Hash of a signature payload: SHA-256 of its canonical JSON (every level).
 export async function canonicalHash(payload: unknown): Promise<string> {
-  const sorted = JSON.stringify(payload, Object.keys(payload as object).sort());
-  return sha256Hex(sorted);
+  return sha256Hex(canonicalJson(payload));
 }
 
 // 6-digit PIN

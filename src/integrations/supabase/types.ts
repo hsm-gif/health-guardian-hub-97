@@ -3359,6 +3359,9 @@ export type Database = {
           turnaround_hours: number | null;
           unit: string | null;
           updated_at: string;
+          delta_percent: number | null;
+          delta_days: number | null;
+          autoverify: boolean;
         };
         Insert: {
           active?: boolean;
@@ -3382,6 +3385,9 @@ export type Database = {
           turnaround_hours?: number | null;
           unit?: string | null;
           updated_at?: string;
+          delta_percent?: number | null;
+          delta_days?: number | null;
+          autoverify?: boolean;
         };
         Update: {
           active?: boolean;
@@ -3405,6 +3411,9 @@ export type Database = {
           turnaround_hours?: number | null;
           unit?: string | null;
           updated_at?: string;
+          delta_percent?: number | null;
+          delta_days?: number | null;
+          autoverify?: boolean;
         };
         Relationships: [];
       };
@@ -3780,6 +3789,102 @@ export type Database = {
         };
         Relationships: [];
       };
+      lab_test_ranges: {
+        Row: {
+          age_max_days: number | null;
+          age_min_days: number | null;
+          created_at: string;
+          critical_high: number | null;
+          critical_low: number | null;
+          id: string;
+          ref_high: number | null;
+          ref_low: number | null;
+          sex: string | null;
+          test_id: string;
+        };
+        Insert: {
+          age_max_days?: number | null;
+          age_min_days?: number | null;
+          created_at?: string;
+          critical_high?: number | null;
+          critical_low?: number | null;
+          id?: string;
+          ref_high?: number | null;
+          ref_low?: number | null;
+          sex?: string | null;
+          test_id: string;
+        };
+        Update: {
+          age_max_days?: number | null;
+          age_min_days?: number | null;
+          created_at?: string;
+          critical_high?: number | null;
+          critical_low?: number | null;
+          id?: string;
+          ref_high?: number | null;
+          ref_low?: number | null;
+          sex?: string | null;
+          test_id?: string;
+        };
+        Relationships: [];
+      };
+      lab_critical_alerts: {
+        Row: {
+          analyte: string;
+          call_note: string | null;
+          called_at: string | null;
+          called_by: string | null;
+          called_to: string | null;
+          clinic_id: string;
+          created_at: string;
+          doctor_id: string | null;
+          doctor_notified_at: string | null;
+          flag: string;
+          id: string;
+          patient_id: string | null;
+          result_id: string | null;
+          sample_id: string;
+          unit: string | null;
+          value: string;
+        };
+        Insert: {
+          analyte: string;
+          call_note?: string | null;
+          called_at?: string | null;
+          called_by?: string | null;
+          called_to?: string | null;
+          clinic_id: string;
+          created_at?: string;
+          doctor_id?: string | null;
+          doctor_notified_at?: string | null;
+          flag: string;
+          id?: string;
+          patient_id?: string | null;
+          result_id?: string | null;
+          sample_id: string;
+          unit?: string | null;
+          value: string;
+        };
+        Update: {
+          analyte?: string;
+          call_note?: string | null;
+          called_at?: string | null;
+          called_by?: string | null;
+          called_to?: string | null;
+          clinic_id?: string;
+          created_at?: string;
+          doctor_id?: string | null;
+          doctor_notified_at?: string | null;
+          flag?: string;
+          id?: string;
+          patient_id?: string | null;
+          result_id?: string | null;
+          sample_id?: string;
+          unit?: string | null;
+          value?: string;
+        };
+        Relationships: [];
+      };
       lab_results: {
         Row: {
           analyte: string;
@@ -3800,6 +3905,16 @@ export type Database = {
           corrected_by: string | null;
           corrected_at: string | null;
           test_id: string | null;
+          analyzer_flag: string | null;
+          comment: string | null;
+          entered_by: string | null;
+          critical: boolean;
+          delta_failed: boolean;
+          delta_change_percent: number | null;
+          hold_reasons: string[];
+          autoverified: boolean;
+          technical_validated_by: string | null;
+          technical_validated_at: string | null;
         };
         Insert: {
           analyte: string;
@@ -3820,6 +3935,16 @@ export type Database = {
           corrected_by?: string | null;
           corrected_at?: string | null;
           test_id?: string | null;
+          analyzer_flag?: string | null;
+          comment?: string | null;
+          entered_by?: string | null;
+          critical?: boolean;
+          delta_failed?: boolean;
+          delta_change_percent?: number | null;
+          hold_reasons?: string[];
+          autoverified?: boolean;
+          technical_validated_by?: string | null;
+          technical_validated_at?: string | null;
         };
         Update: {
           analyte?: string;
@@ -3840,6 +3965,16 @@ export type Database = {
           corrected_by?: string | null;
           corrected_at?: string | null;
           test_id?: string | null;
+          analyzer_flag?: string | null;
+          comment?: string | null;
+          entered_by?: string | null;
+          critical?: boolean;
+          delta_failed?: boolean;
+          delta_change_percent?: number | null;
+          hold_reasons?: string[];
+          autoverified?: boolean;
+          technical_validated_by?: string | null;
+          technical_validated_at?: string | null;
         };
         Relationships: [
           {
@@ -10049,6 +10184,9 @@ export type Database = {
         Returns: string;
       };
       is_lab_staff: { Args: { _user_id: string }; Returns: boolean };
+      lab_test_in_scope: { Args: { _test_id: string; _user_id: string }; Returns: boolean };
+      record_critical_call: { Args: { _alert_id: string; _called_to: string; _note?: string | null }; Returns: undefined };
+      technical_validate_results: { Args: { _sample_id: string; _result_ids?: string[] | null }; Returns: number };
       lab_sample_matches: { Args: { _clinic_id: string; _patient_id: string; _sample_id: string }; Returns: boolean };
       revoke_blood_group_card: { Args: { _card_id: string; _reason: string }; Returns: undefined };
       issue_blood_group_card: { Args: { _clinic_id: string; _patient_id: string }; Returns: string };

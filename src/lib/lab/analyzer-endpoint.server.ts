@@ -6,6 +6,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { verifyAnalyzerKey, type AnalyzerIdentity } from "@/lib/lab-analyzer-auth.server";
 import { clientIp } from "./net";
+import { raiseCriticalAlerts } from "./critical.server";
 import { buildAstmOrders, parseAstmMessage } from "./astm";
 import { buildAck, buildOml, oruSpecimens, parseHl7Message, queryContainerIds } from "./hl7";
 import {
@@ -58,6 +59,7 @@ async function handleAstm(analyzer: AnalyzerIdentity, raw: string): Promise<Hand
     return { kind: "other", outcomes: [], reply: null, replyKind: null, error: "no_results" };
   }
   const outcomes = await ingestResults(supabaseAdmin, analyzer, specimens);
+  await raiseCriticalAlerts(outcomes.flatMap((o) => o.critical));
   return { kind: "results", outcomes, reply: null, replyKind: null, error: null };
 }
 
@@ -107,6 +109,7 @@ async function handleHl7(analyzer: AnalyzerIdentity, raw: string): Promise<Handl
     results: s.observations,
   }));
   const outcomes = await ingestResults(supabaseAdmin, analyzer, specimens);
+  await raiseCriticalAlerts(outcomes.flatMap((o) => o.critical));
   const failed = outcomes.filter((o) => o.outcome !== "stored");
   const text = failed.map((o) => `${o.specimenId}: ${o.outcome}`).join("; ");
   return {
