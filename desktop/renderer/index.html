@@ -72,6 +72,7 @@
         <div class="sidebar-foot">
           <button type="button" class="ghost" id="open-online" data-i18n="open_online">Plateforme en ligne</button>
           <button type="button" class="ghost" id="help-btn" data-i18n="help">Aide</button>
+          <button type="button" class="ghost" id="print-btn" data-i18n="print_agent">Poste d'impression</button>
           <button type="button" class="ghost" id="lang-btn">العربية</button>
           <button type="button" class="ghost" id="lock-btn" data-i18n="lock">Verrouiller</button>
         </div>
@@ -141,6 +142,20 @@
       <div class="row-end">
         <button type="button" class="ghost" id="help-close" data-i18n="close">Fermer</button>
         <button type="button" class="primary" id="help-online" data-i18n="help_online">Centre d'aide en ligne</button>
+      </div>
+    </dialog>
+
+    <dialog id="print-dialog" aria-labelledby="print-title">
+      <h2 id="print-title" data-i18n="print_agent">Poste d'impression</h2>
+      <p class="muted" data-i18n="print_agent_desc">Cet ordinateur peut imprimer pour tout le laboratoire sur les imprimantes qui y sont installées (cartes de groupage, documents, étiquettes). Créez le poste dans MediLink, menu Laboratoire › Imprimantes, puis collez sa clé ici.</p>
+      <p><span data-i18n="print_agent_state">État :</span> <b id="print-state"></b></p>
+      <p class="muted small" id="print-printers"></p>
+      <label><span data-i18n="print_agent_key">Clé du poste (lpa_…)</span><input id="print-key" autocomplete="off" spellcheck="false" dir="ltr" /></label>
+      <p id="print-error" class="error" role="alert"></p>
+      <div class="row-end">
+        <button type="button" class="ghost" id="print-disable" data-i18n="print_agent_disable">Désactiver</button>
+        <button type="button" class="ghost" id="print-close" data-i18n="close">Fermer</button>
+        <button type="button" class="primary" id="print-save" data-i18n="print_agent_save">Enregistrer la clé</button>
       </div>
     </dialog>
 

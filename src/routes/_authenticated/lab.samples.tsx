@@ -1,6 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { TestTube, QrCode, Printer, Plus, Loader2, UserPlus, FileCheck2 } from "lucide-react";
+import {
+  TestTube,
+  QrCode,
+  Printer,
+  Plus,
+  Loader2,
+  UserPlus,
+  FileCheck2,
+  Receipt,
+  Ticket,
+} from "lucide-react";
 import { LabResultsDialog } from "@/components/lab/LabResultsDialog";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -48,6 +58,8 @@ import { useMyLabs } from "@/hooks/use-my-labs";
 import { LAB_SECTIONS } from "@/lib/lab/catalog-defaults";
 import { testName } from "@/lib/lab/names";
 import type { LabTest } from "@/lib/lab/types";
+import { pickPrinter, printTicket, printTubeLabel, type LabPrinter } from "@/lib/lab/print-jobs";
+import { formatDate, formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/lab/samples")({
   component: LabSamplesPage,
@@ -84,6 +96,7 @@ function LabSamplesPage() {
   const { labs, current: currentLab, setCurrent: setCurrentLab } = useMyLabs();
   const [catalog, setCatalog] = useState<LabTest[]>([]);
   const [selectedTests, setSelectedTests] = useState<string[]>([]);
+  const [printers, setPrinters] = useState<LabPrinter[]>([]);
   const [samples, setSamples] = useState<Sample[]>([]);
   const [templates, setTemplates] = useState<LabelTemplate[]>([]);
   const [patients, setPatients] = useState<PatientLite[]>([]);
@@ -143,6 +156,12 @@ function LabSamplesPage() {
       .eq("active", true)
       .order("code")
       .then(({ data }) => setCatalog((data ?? []) as LabTest[]));
+    supabase
+      .from("lab_printers")
+      .select("*")
+      .eq("clinic_id", currentLab.id)
+      .eq("active", true)
+      .then(({ data }) => setPrinters((data ?? []) as LabPrinter[]));
   }, [currentLab]);
 
   const chosen = catalog.filter((x) => selectedTests.includes(x.id));
@@ -239,12 +258,127 @@ function LabSamplesPage() {
     load();
   };
 
+  // Tests requested for a sample, as catalogue rows.
+  const testsOf = async (s: Sample): Promise<LabTest[]> => {
+    const { data } = await supabase
+      .from("lab_sample_tests")
+      .select("test_id")
+      .eq("sample_id", s.id);
+    const ids = (data ?? []).map((r) => r.test_id);
+    return catalog.filter((x) => ids.includes(x.id));
+  };
+
+  const reportPrint = (
+    res: { queued: boolean; warnings: string[] },
+    printer: LabPrinter | null,
+  ) => {
+    if (res.queued && printer) toast.success(fmt(t("lis_print_sent"), { printer: printer.name }));
+    if (res.warnings.includes("barcode_narrow") || res.warnings.includes("barcode_too_long")) {
+      toast.warning(t("lis_barcode_warning"));
+    }
+  };
+
   const printLabel = async (s: Sample) => {
+    const printer = pickPrinter(printers, "label");
+    if (printer) {
+      try {
+        const tests = await testsOf(s);
+        const p = patients.find((x) => x.id === s.patient_id);
+        const tubes = [...new Set(tests.map((x) => x.tube_type))];
+        const res = await printTubeLabel(
+          printer,
+          {
+            sampleCode: s.sample_code,
+            patientName: s.patient_name,
+            identityLine: [
+              p?.date_of_birth ? formatDate(p.date_of_birth, lang) : "",
+              p?.gender === "male" ? "M" : p?.gender === "female" ? "F" : "",
+            ]
+              .filter(Boolean)
+              .join(" · "),
+            testsLine: tests.map((x) => x.code).join(" "),
+            tubeLine: tubes.map((tb) => t(`lis_tube_short_${tb}`)).join(" + "),
+            urgent: s.urgency === "urgent",
+            urgentText: t("lis_urgent_short"),
+            collectedLine: formatDateTime(s.collected_at, lang),
+          },
+          lang,
+        );
+        reportPrint(res, printer);
+      } catch (e) {
+        toast.error(e instanceof Error ? t(e.message) : t("error"));
+      }
+      return;
+    }
     if (!defaultTemplate) {
       toast.error(t("lab_no_label_template"));
       return;
     }
     await printSampleLabel(defaultTemplate, s, lang);
+  };
+
+  const printReceipt = async (s: Sample) => {
+    const printer = pickPrinter(printers, "ticket");
+    try {
+      const tests = await testsOf(s);
+      const res = await printTicket(
+        printer,
+        "receipt",
+        [
+          { type: "text", text: currentLab?.name ?? "", bold: true, align: "center", size: 30 },
+          { type: "text", text: formatDateTime(new Date(), lang), align: "center", size: 22 },
+          { type: "rule" },
+          { type: "text", text: t("lis_receipt_title"), bold: true, align: "center" },
+          { type: "text", text: s.patient_name, bold: true },
+          { type: "text", text: `${t("sample_code")} : ${s.sample_code}` },
+          ...tests.map((x) => ({
+            type: "text" as const,
+            text: `• ${testName(x, lang)}`,
+            size: 22,
+          })),
+          { type: "rule" },
+          { type: "qr", value: s.sample_code, size: 150 },
+          { type: "text", text: t("lis_receipt_footer"), align: "center", size: 20 },
+        ],
+        lang,
+        s.sample_code,
+      );
+      reportPrint(res, printer);
+    } catch (e) {
+      toast.error(e instanceof Error ? t(e.message) : t("error"));
+    }
+  };
+
+  const printWaitingTicket = async () => {
+    if (!currentLab) return;
+    const printer = pickPrinter(printers, "ticket");
+    const { data: n, error } = await supabase.rpc("next_lab_ticket_number", {
+      _clinic_id: currentLab.id,
+    });
+    if (error || n === null) {
+      toast.error(t("lab_err_not_allowed"));
+      return;
+    }
+    try {
+      const res = await printTicket(
+        printer,
+        "ticket",
+        [
+          { type: "text", text: currentLab.name, bold: true, align: "center", size: 30 },
+          { type: "rule" },
+          { type: "text", text: t("lis_waiting_ticket"), align: "center" },
+          { type: "big", text: String(n) },
+          { type: "text", text: formatDateTime(new Date(), lang), align: "center", size: 22 },
+          { type: "space", size: 8 },
+          { type: "text", text: t("lis_waiting_footer"), align: "center", size: 22 },
+        ],
+        lang,
+        String(n),
+      );
+      reportPrint(res, printer);
+    } catch (e) {
+      toast.error(e instanceof Error ? t(e.message) : t("error"));
+    }
   };
 
   const showQr = async (s: Sample) => {
@@ -270,9 +404,16 @@ function LabSamplesPage() {
           </h1>
           <p className="text-sm text-muted-foreground">{t("lab_samples_title")}</p>
         </div>
-        <Button onClick={() => setOpen(true)}>
-          <Plus className="h-4 w-4" /> {t("new_sample")}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {currentLab && (
+            <Button variant="outline" onClick={printWaitingTicket}>
+              <Ticket className="h-4 w-4" /> {t("lis_waiting_ticket")}
+            </Button>
+          )}
+          <Button onClick={() => setOpen(true)}>
+            <Plus className="h-4 w-4" /> {t("new_sample")}
+          </Button>
+        </div>
       </div>
 
       <LabPicker labs={labs} current={currentLab} onChange={setCurrentLab} />
@@ -341,8 +482,23 @@ function LabSamplesPage() {
                       <Button size="sm" variant="ghost" onClick={() => showQr(s)}>
                         <QrCode className="h-4 w-4" />
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => printLabel(s)}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => printLabel(s)}
+                        aria-label={t("lis_print_label")}
+                        title={t("lis_print_label")}
+                      >
                         <Printer className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => printReceipt(s)}
+                        aria-label={t("lis_print_receipt")}
+                        title={t("lis_print_receipt")}
+                      >
+                        <Receipt className="h-4 w-4" />
                       </Button>
                     </TableCell>
                   </TableRow>

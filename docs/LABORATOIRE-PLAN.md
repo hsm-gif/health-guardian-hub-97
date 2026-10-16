@@ -2,7 +2,7 @@
 
 > Demande du porteur du projet (16 oct. 2026) : analyser la gestion de laboratoire, la comparer aux logiciels de laboratoire (SIL) modernes, en tirer l'écart, faire un plan et commencer le développement. Exigences explicites : communication avec les différents automates, imprimantes de tickets et d'étiquettes partagées dans le laboratoire, impression des cartes de groupage.
 >
-> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 (connecteur) ✅ · L5 et L6 : en cours · L7 à L10 : à faire. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
+> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 (connecteur) ✅ · L5 (imprimantes) ✅ · L6 : en cours · L7 à L10 : à faire. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
 
 ## 1. Ce qui existait au 16 octobre 2026
 
@@ -138,11 +138,32 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
 - **Simulateur d'automate** (`bin/simulate.mjs`) pour essayer sans instrument : résultats ASTM ou HL7, interrogation hôte.
 - Tests : `npm run test:connector` (14 tests : sommes de contrôle, découpage, reprise de trame, MLLP, échange réel en TCP avec interrogation hôte, file hors ligne, impression réseau). Un essai de bout en bout entre le connecteur, le simulateur et un faux serveur a été fait en session.
 
-### L5 — Imprimantes partagées (en cours)
-- `lab_printers` déclare les imprimantes du laboratoire : étiquettes ZPL, tickets ESC/POS ou navigateur, adresse réseau, poste qui les héberge.
-- `lab_print_jobs` est la file partagée. N'importe quel poste du laboratoire envoie un travail, et le connecteur du poste hôte l'imprime sur l'imprimante réseau (port 9100) avant de confirmer.
-- `src/lib/lab/zpl.ts` produit les étiquettes de tube : code-barres Code 128 lisible par les automates, nom, date de naissance, analyses, couleur du tube, urgence. `src/lib/lab/escpos.ts` produit les tickets : ticket d'attente et reçu de prélèvement.
-- Écran `/lab/printers` ; choix de l'imprimante au moment d'imprimer depuis les échantillons. Le navigateur reste disponible en secours.
+### L5 — Imprimantes partagées (fait)
+- Migration 35 :
+  - `lab_print_agents` : postes d'impression, avec une clé `lpa_…` dont l'empreinte n'est jamais lisible ;
+  - `lab_printers` : usage (étiquettes, tickets, cartes, documents), langage (ZPL, ESC/POS, pilote), raccordement (réseau, périphérique, imprimante du poste, navigateur), taille et résolution, imprimante par défaut ;
+  - `lab_print_jobs` : file partagée, prise atomique par le poste (`claim_lab_print_jobs`, une seule fois même à deux postes), annulation et relance, remise en file après 5 minutes sans compte rendu, effacement après 7 jours (les travaux portent l'identité du patient) ;
+  - numéros de tickets d'attente par laboratoire et par jour (`next_lab_ticket_number`).
+- Étiquettes de tubes en ZPL (`src/lib/lab/zpl.ts`) :
+  - code-barres Code 128 natif, avec la barre la plus large que l'étiquette permet ;
+  - **alerte quand la barre est trop fine pour être lue de façon sûre** (sous 0,19 mm : 50 mm à 203 dpi, d'où le conseil d'une étiquette plus large ou de 300 dpi) ;
+  - nom, date de naissance, sexe, analyses, tubes, urgence en inversé, heure du prélèvement ;
+  - caractères `^` et `~` neutralisés.
+- **Arabe** : les polices des imprimantes thermiques ne lient ni n'inversent l'arabe.
+  - Le nom est donc dessiné par le navigateur puis envoyé en image (`^GFA`).
+  - Les tickets ESC/POS sont entièrement dessinés puis envoyés en image raster (`GS v 0`) : arabe, français et anglais s'impriment à l'identique, quelle que soit la page de codes de l'imprimante (`src/lib/lab/raster.ts`, `render-text.ts`, `escpos.ts`).
+- Tickets : ticket d'attente numéroté, reçu de prélèvement (analyses et QR du code). Coupe du papier.
+- Postes d'impression :
+  - le **connecteur** imprime sur les imprimantes réseau (port 9100) ou les périphériques locaux ;
+  - **l'application de bureau** imprime en silence sur les imprimantes à pilote (cartes de groupage, A4) et sur les imprimantes réseau ;
+  - sa clé est chiffrée par le système.
+- Écran `/lab/printers` (menu « Imprimantes ») : imprimantes, postes, file en direct avec annulation et relance, page d'essai. Sur la page des prélèvements : boutons « Imprimer l'étiquette », « Imprimer le reçu », « Ticket d'attente ». Sans imprimante déclarée, l'impression passe par le navigateur, comme avant.
+- Tests :
+  - `tests/unit/lab.test.mjs` : images, ZPL, ESC/POS, injection ;
+  - `tests/rls/lab-printing.sql` : 5 vérifications, passées sur la base jetable ;
+  - `desktop/test/print-agent.test.js` ;
+  - `lab-connector/test/`.
+- La correction des statuts d'échantillon s'applique aussi à l'application de bureau, qui proposait encore « completed », refusé désormais par la base.
 
 ### L6 — Carte de groupage (en cours)
 - `lab_blood_groups` enregistre chaque détermination : ABO, RH1 (D), phénotype RH-KEL1 (C, c, E, e, K), RAI, technique, réactif, deux opérateurs, échantillon.

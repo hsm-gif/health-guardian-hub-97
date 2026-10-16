@@ -7,6 +7,9 @@ const net = await loadTs("src/lib/lab/net.ts");
 const astm = await loadTs("src/lib/lab/astm.ts");
 const hl7 = await loadTs("src/lib/lab/hl7.ts");
 const ingest = await loadTs("src/lib/lab/ingest.ts");
+const raster = await loadTs("src/lib/lab/raster.ts");
+const zpl = await loadTs("src/lib/lab/zpl.ts");
+const escpos = await loadTs("src/lib/lab/escpos.ts");
 
 // ---------- L1: allowed_ip of an analyzer ----------
 check("net: no rule allows every address", net.ipAllowed("203.0.113.9", null));
@@ -390,6 +393,103 @@ check(
   "worklist: sent tests marked",
   db2.tables.lab_sample_tests.find((t) => t.test_id === "t-glu").status === "sent" &&
     db2.tables.lab_sample_tests.find((t) => t.test_id === "t-crea").status === "requested",
+);
+
+// ---------- L5: shared printers (bitmaps, ZPL labels, ESC/POS tickets) ----------
+const bm = raster.emptyBitmap(10, 2);
+raster.setDot(bm, 0, 0);
+raster.setDot(bm, 9, 1);
+check(
+  "raster: rows padded to whole bytes, MSB first",
+  bm.data.length === 4 && bm.data[0] === 0x80 && bm.data[3] === 0x40,
+);
+check("raster: ZPL graphic field", raster.toZplGraphic(bm) === "^GFA,4,4,2,80000040");
+const rgba = new Uint8Array(2 * 1 * 4);
+rgba.set([0, 0, 0, 255, 255, 255, 255, 255]);
+const fromPix = raster.fromRgba(2, 1, rgba);
+check(
+  "raster: dark pixel black, light pixel white",
+  raster.getDot(fromPix, 0, 0) && !raster.getDot(fromPix, 1, 0),
+);
+const tall = raster.emptyBitmap(8, 300);
+const esc = raster.toEscPosRaster(tall);
+check(
+  "raster: ESC/POS image in bands of 255 rows",
+  esc[0] === 0x1d &&
+    esc[1] === 0x76 &&
+    esc[6] === 255 &&
+    esc[8 + 255] === 0x1d &&
+    esc[8 + 255 + 6] === 45,
+);
+const trimmed = raster.trim(bm);
+check("raster: trim keeps the inked area", trimmed.width === 10 && trimmed.height === 2);
+
+const printer50 = { label_width_mm: 50, label_height_mm: 25, dpi: 203 };
+const label = {
+  sampleCode: "SMP-261016-AB12",
+  patientName: "Amina Benali",
+  identityLine: "12/04/1985 · F",
+  testsLine: "GLU CREA",
+  tubeLine: "Sec + Fluorure",
+  urgent: true,
+  urgentText: "URG",
+  collectedLine: "16/10/2026 08:15",
+};
+const z = zpl.tubeLabelZpl(label, printer50);
+check(
+  "zpl: label size in dots (50x25 mm at 203 dpi)",
+  z.zpl.includes("^PW400") && z.zpl.includes("^LL200"),
+);
+check(
+  "zpl: sample code as a Code 128 barcode",
+  /\^BCN,\d+,N,N,N,A\^FH_\^FDSMP-261016-AB12\^FS/.test(z.zpl),
+);
+check(
+  "zpl: UTF-8 and one label",
+  z.zpl.startsWith("^XA\n^CI28") && z.zpl.trimEnd().endsWith("^XZ"),
+);
+check("zpl: urgency printed reversed", z.zpl.includes("^FR") && z.zpl.includes("URG"));
+check(
+  "zpl: narrow bars reported on a 50 mm label at 203 dpi",
+  z.warnings.includes("barcode_narrow") && z.moduleMm < 0.19,
+);
+const z300 = zpl.tubeLabelZpl(label, { label_width_mm: 60, label_height_mm: 30, dpi: 300 });
+check(
+  "zpl: wider label at 300 dpi reads well",
+  z300.warnings.length === 0 && z300.moduleMm >= 0.19,
+);
+check(
+  "zpl: ^ and ~ in a name cannot inject commands",
+  zpl.zplField("A^XZ~JR_") === "^FH_^FDA_5EXZ_7EJR_5F^FS",
+);
+check(
+  "zpl: Latin names use the printer font, Arabic ones a bitmap",
+  zpl.printableWithPrinterFont("Amina Benali-Dupré") &&
+    !zpl.printableWithPrinterFont("أمينة بن علي"),
+);
+const withBitmap = zpl.tubeLabelZpl({ ...label, patientName: "أمينة" }, printer50, bm);
+check(
+  "zpl: Arabic name sent as a graphic field",
+  withBitmap.zpl.includes("^GFA,4,4,2,80000040") && !withBitmap.zpl.includes("أمينة"),
+);
+check("zpl: test label", zpl.testLabelZpl(printer50, "MediLink", "16/10/2026").includes("^GB"));
+
+const ticket = escpos.ticketBytes(bm);
+check(
+  "escpos: reset, image, feed, cut",
+  ticket[0] === 0x1b &&
+    ticket[1] === 0x40 &&
+    ticket.includes(0x76) &&
+    ticket.at(-4) === 0x1d &&
+    ticket.at(-3) === 0x56,
+);
+check(
+  "escpos: paper widths",
+  escpos.ticketWidthDots(58) === 384 && escpos.ticketWidthDots(80) === 576,
+);
+check(
+  "escpos: base64 of bytes and of UTF-8 text",
+  escpos.toBase64(Uint8Array.from([0, 255])) === "AP8=" && escpos.toBase64("é") === "w6k=",
 );
 
 done();

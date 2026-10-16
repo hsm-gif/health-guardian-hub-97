@@ -34,6 +34,10 @@ const T = {
     help_security: "Sécurité : verrouillage après 15 minutes d'inactivité. Un ordinateur perdu se révoque depuis la plateforme (Sécurité › Ordinateurs) : ses données locales sont alors effacées.",
     help_updates: "Mises à jour : vérifiées à chaque démarrage ; un bandeau propose de redémarrer. Vos données locales ne sont jamais touchées.",
     help_online: "Centre d'aide en ligne", help_online_note: "Le centre d'aide en ligne nécessite une connexion Internet.",
+    print_agent: "Poste d'impression", print_agent_desc: "Cet ordinateur peut imprimer pour tout le laboratoire sur les imprimantes qui y sont installées (cartes de groupage, documents, étiquettes). Créez le poste dans MediLink, menu Laboratoire › Imprimantes, puis collez sa clé ici.",
+    print_agent_state: "État :", print_agent_key: "Clé du poste (lpa_…)", print_agent_save: "Enregistrer la clé", print_agent_disable: "Désactiver",
+    print_agent_printers: "Imprimantes installées :", print_st_stopped: "Inactif", print_st_running: "Actif", print_st_key_refused: "Clé refusée", print_st_unreachable: "MediLink injoignable",
+    print_err_INVALID_KEY: "Clé invalide : elle commence par lpa_.", print_err_NO_ENCRYPTION: "Le chiffrement du système n'est pas disponible : la clé ne peut pas être gardée en sécurité.",
     tables: {
       patients: "Patients", appointments: "Rendez-vous", visits: "Consultations", prescriptions: "Ordonnances",
       medical_history: "Antécédents", teleconsultations: "Téléconsultations", invoices: "Factures",
@@ -85,6 +89,10 @@ const T = {
     help_security: "الأمان: قفل بعد 15 دقيقة من عدم النشاط. يمكن إلغاء حاسوب مفقود من المنصة (الأمان › الحواسيب): تُحذف حينها بياناته المحلية.",
     help_updates: "التحديثات: يتم التحقق منها عند كل تشغيل؛ يقترح شريط إعادة التشغيل. لا تُمسّ بياناتك المحلية أبداً.",
     help_online: "مركز المساعدة عبر الإنترنت", help_online_note: "يتطلب مركز المساعدة عبر الإنترنت اتصالاً بالإنترنت.",
+    print_agent: "حاسوب الطباعة", print_agent_desc: "يمكن لهذا الحاسوب أن يطبع لكل المخبر على الطابعات المثبتة عليه (بطاقات الفصيلة الدموية، الوثائق، الملصقات). أنشئ الحاسوب في ميديلينك، قائمة المخبر › الطابعات، ثم الصق مفتاحه هنا.",
+    print_agent_state: "الحالة:", print_agent_key: "مفتاح الحاسوب (lpa_…)", print_agent_save: "حفظ المفتاح", print_agent_disable: "إيقاف",
+    print_agent_printers: "الطابعات المثبتة:", print_st_stopped: "غير نشط", print_st_running: "نشط", print_st_key_refused: "المفتاح مرفوض", print_st_unreachable: "تعذر الاتصال بميديلينك",
+    print_err_INVALID_KEY: "مفتاح غير صالح: يبدأ بـ lpa_.", print_err_NO_ENCRYPTION: "تشفير النظام غير متاح: لا يمكن حفظ المفتاح بأمان.",
     tables: {
       patients: "المرضى", appointments: "المواعيد", visits: "الاستشارات", prescriptions: "الوصفات",
       medical_history: "السوابق", teleconsultations: "الاستشارات عن بعد", invoices: "الفواتير",
@@ -198,8 +206,8 @@ const LABELS = {
   },
 };
 const VALUES = {
-  fr: { male: "Homme", female: "Femme", pending: "En attente", confirmed: "Confirmé", cancelled: "Annulé", completed: "Terminé", paid: "Payé", none: "—", collected: "Prélevé", received: "Reçu", rejected: "Rejeté" },
-  ar: { male: "ذكر", female: "أنثى", pending: "قيد الانتظار", confirmed: "مؤكد", cancelled: "ملغى", completed: "منتهٍ", paid: "مدفوع", none: "—", collected: "مأخوذة", received: "مستلمة", rejected: "مرفوضة" },
+  fr: { male: "Homme", female: "Femme", pending: "En attente", confirmed: "Confirmé", cancelled: "Annulé", completed: "Terminé", paid: "Payé", none: "—", collected: "Prélevé", received: "Reçu", in_progress: "En analyse", analyzed: "Analysé", validated: "Validé", rejected: "Non conforme" },
+  ar: { male: "ذكر", female: "أنثى", pending: "قيد الانتظار", confirmed: "مؤكد", cancelled: "ملغى", completed: "منتهٍ", paid: "مدفوع", none: "—", collected: "مأخوذة", received: "مستلمة", in_progress: "قيد التحليل", analyzed: "تم التحليل", validated: "مُصادق عليها", rejected: "غير مطابقة" },
 };
 const colLabel = (k) => LABELS[lang][k] ?? k.replace(/_/g, " ");
 
@@ -252,7 +260,7 @@ const EDIT_FORMS = {
     { name: "status", type: "select", options: ["pending", "confirmed", "cancelled", "completed"], label: { fr: "Statut", ar: "الحالة" } },
   ],
   lab_samples: [
-    { name: "status", type: "select", options: ["collected", "received", "completed", "rejected"], label: { fr: "Statut", ar: "الحالة" } },
+    { name: "status", type: "select", options: ["collected", "received", "in_progress", "analyzed", "rejected"], label: { fr: "Statut", ar: "الحالة" } },
     { name: "notes", type: "text", label: { fr: "Notes", ar: "ملاحظات" } },
   ],
 };
@@ -671,6 +679,37 @@ $("#help-online").addEventListener("click", () => {
   $("#help-dialog").close();
   api.openOnline({ pathname: `/aide?source=desktop&version=${encodeURIComponent(appVersion)}` });
 });
+// ------------------------------------------------------------------ print agent
+// This computer prints for the whole lab on its own printers (L5).
+async function showPrintStatus(status) {
+  const st = status ?? (await api.printAgentStatus()).data ?? {};
+  $("#print-state").textContent = t(`print_st_${st.state ?? "stopped"}`);
+  $("#print-printers").textContent = st.printers?.length ? `${t("print_agent_printers")} ${st.printers.join(", ")}` : "";
+}
+$("#print-btn").addEventListener("click", async () => {
+  $("#print-error").textContent = "";
+  $("#print-key").value = "";
+  await showPrintStatus();
+  $("#print-dialog").showModal();
+});
+$("#print-close").addEventListener("click", () => $("#print-dialog").close());
+$("#print-save").addEventListener("click", async () => {
+  const res = await api.printAgentConfigure({ key: $("#print-key").value });
+  if (!res.ok) {
+    $("#print-error").textContent = t(`print_err_${res.code}`);
+    return;
+  }
+  $("#print-key").value = "";
+  await showPrintStatus();
+});
+$("#print-disable").addEventListener("click", async () => {
+  await api.printAgentDisable();
+  await showPrintStatus();
+});
+api.on("printAgent:status", (st) => {
+  if ($("#print-dialog").open) $("#print-state").textContent = t(`print_st_${st.state}`);
+});
+
 $("#lang-btn").addEventListener("click", toggleLang);
 $("#lang-btn-auth").addEventListener("click", toggleLang);
 api.on("session:locked", () => boot());

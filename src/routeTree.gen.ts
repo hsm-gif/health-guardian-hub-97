@@ -109,6 +109,7 @@ import { Route as AuthenticatedLiveNewRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedLiveIdRouteImport } from './routes/_authenticated/live.$id'
 import { Route as AuthenticatedLabTestsRouteImport } from './routes/_authenticated/lab.tests'
 import { Route as AuthenticatedLabSamplesRouteImport } from './routes/_authenticated/lab.samples'
+import { Route as AuthenticatedLabPrintersRouteImport } from './routes/_authenticated/lab.printers'
 import { Route as AuthenticatedLabInvoicesRouteImport } from './routes/_authenticated/lab.invoices'
 import { Route as AuthenticatedLabDocumentsRouteImport } from './routes/_authenticated/lab.documents'
 import { Route as AuthenticatedLabAnalyzersRouteImport } from './routes/_authenticated/lab.analyzers'
@@ -189,6 +190,8 @@ import { Route as ApiPublicPaymentsStripeWebhookRouteImport } from './routes/api
 import { Route as ApiPublicPaymentsSatimCallbackRouteImport } from './routes/api/public/payments/satim/callback'
 import { Route as ApiPublicPaymentsEdahabiaCallbackRouteImport } from './routes/api/public/payments/edahabia/callback'
 import { Route as ApiPublicPaymentsChargilyWebhookRouteImport } from './routes/api/public/payments/chargily/webhook'
+import { Route as ApiPublicLabPrintAgentCompleteRouteImport } from './routes/api/public/lab/print-agent/complete'
+import { Route as ApiPublicLabPrintAgentClaimRouteImport } from './routes/api/public/lab/print-agent/claim'
 import { Route as ApiPublicLabHl7ResultsRouteImport } from './routes/api/public/lab/hl7/results'
 import { Route as ApiPublicLabHl7MessageRouteImport } from './routes/api/public/lab/hl7/message'
 import { Route as ApiPublicLabAstmResultsRouteImport } from './routes/api/public/lab/astm/results'
@@ -728,6 +731,12 @@ const AuthenticatedLabSamplesRoute = AuthenticatedLabSamplesRouteImport.update({
   path: '/lab/samples',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedLabPrintersRoute =
+  AuthenticatedLabPrintersRouteImport.update({
+    id: '/lab/printers',
+    path: '/lab/printers',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedLabInvoicesRoute =
   AuthenticatedLabInvoicesRouteImport.update({
     id: '/lab/invoices',
@@ -1190,6 +1199,18 @@ const ApiPublicPaymentsChargilyWebhookRoute =
     path: '/api/public/payments/chargily/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicLabPrintAgentCompleteRoute =
+  ApiPublicLabPrintAgentCompleteRouteImport.update({
+    id: '/api/public/lab/print-agent/complete',
+    path: '/api/public/lab/print-agent/complete',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicLabPrintAgentClaimRoute =
+  ApiPublicLabPrintAgentClaimRouteImport.update({
+    id: '/api/public/lab/print-agent/claim',
+    path: '/api/public/lab/print-agent/claim',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicLabHl7ResultsRoute = ApiPublicLabHl7ResultsRouteImport.update({
   id: '/api/public/lab/hl7/results',
   path: '/api/public/lab/hl7/results',
@@ -1339,6 +1360,7 @@ export interface FileRoutesByFullPath {
   '/lab/analyzers': typeof AuthenticatedLabAnalyzersRoute
   '/lab/documents': typeof AuthenticatedLabDocumentsRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
+  '/lab/printers': typeof AuthenticatedLabPrintersRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/lab/tests': typeof AuthenticatedLabTestsRoute
   '/live/$id': typeof AuthenticatedLiveIdRoute
@@ -1407,6 +1429,8 @@ export interface FileRoutesByFullPath {
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/message': typeof ApiPublicLabHl7MessageRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
+  '/api/public/lab/print-agent/claim': typeof ApiPublicLabPrintAgentClaimRoute
+  '/api/public/lab/print-agent/complete': typeof ApiPublicLabPrintAgentCompleteRoute
   '/api/public/payments/chargily/webhook': typeof ApiPublicPaymentsChargilyWebhookRoute
   '/api/public/payments/edahabia/callback': typeof ApiPublicPaymentsEdahabiaCallbackRoute
   '/api/public/payments/satim/callback': typeof ApiPublicPaymentsSatimCallbackRoute
@@ -1526,6 +1550,7 @@ export interface FileRoutesByTo {
   '/lab/analyzers': typeof AuthenticatedLabAnalyzersRoute
   '/lab/documents': typeof AuthenticatedLabDocumentsRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
+  '/lab/printers': typeof AuthenticatedLabPrintersRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/lab/tests': typeof AuthenticatedLabTestsRoute
   '/live/$id': typeof AuthenticatedLiveIdRoute
@@ -1593,6 +1618,8 @@ export interface FileRoutesByTo {
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/message': typeof ApiPublicLabHl7MessageRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
+  '/api/public/lab/print-agent/claim': typeof ApiPublicLabPrintAgentClaimRoute
+  '/api/public/lab/print-agent/complete': typeof ApiPublicLabPrintAgentCompleteRoute
   '/api/public/payments/chargily/webhook': typeof ApiPublicPaymentsChargilyWebhookRoute
   '/api/public/payments/edahabia/callback': typeof ApiPublicPaymentsEdahabiaCallbackRoute
   '/api/public/payments/satim/callback': typeof ApiPublicPaymentsSatimCallbackRoute
@@ -1715,6 +1742,7 @@ export interface FileRoutesById {
   '/_authenticated/lab/analyzers': typeof AuthenticatedLabAnalyzersRoute
   '/_authenticated/lab/documents': typeof AuthenticatedLabDocumentsRoute
   '/_authenticated/lab/invoices': typeof AuthenticatedLabInvoicesRoute
+  '/_authenticated/lab/printers': typeof AuthenticatedLabPrintersRoute
   '/_authenticated/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/_authenticated/lab/tests': typeof AuthenticatedLabTestsRoute
   '/_authenticated/live/$id': typeof AuthenticatedLiveIdRoute
@@ -1783,6 +1811,8 @@ export interface FileRoutesById {
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
   '/api/public/lab/hl7/message': typeof ApiPublicLabHl7MessageRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
+  '/api/public/lab/print-agent/claim': typeof ApiPublicLabPrintAgentClaimRoute
+  '/api/public/lab/print-agent/complete': typeof ApiPublicLabPrintAgentCompleteRoute
   '/api/public/payments/chargily/webhook': typeof ApiPublicPaymentsChargilyWebhookRoute
   '/api/public/payments/edahabia/callback': typeof ApiPublicPaymentsEdahabiaCallbackRoute
   '/api/public/payments/satim/callback': typeof ApiPublicPaymentsSatimCallbackRoute
@@ -1905,6 +1935,7 @@ export interface FileRouteTypes {
     | '/lab/analyzers'
     | '/lab/documents'
     | '/lab/invoices'
+    | '/lab/printers'
     | '/lab/samples'
     | '/lab/tests'
     | '/live/$id'
@@ -1973,6 +2004,8 @@ export interface FileRouteTypes {
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/message'
     | '/api/public/lab/hl7/results'
+    | '/api/public/lab/print-agent/claim'
+    | '/api/public/lab/print-agent/complete'
     | '/api/public/payments/chargily/webhook'
     | '/api/public/payments/edahabia/callback'
     | '/api/public/payments/satim/callback'
@@ -2092,6 +2125,7 @@ export interface FileRouteTypes {
     | '/lab/analyzers'
     | '/lab/documents'
     | '/lab/invoices'
+    | '/lab/printers'
     | '/lab/samples'
     | '/lab/tests'
     | '/live/$id'
@@ -2159,6 +2193,8 @@ export interface FileRouteTypes {
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/message'
     | '/api/public/lab/hl7/results'
+    | '/api/public/lab/print-agent/claim'
+    | '/api/public/lab/print-agent/complete'
     | '/api/public/payments/chargily/webhook'
     | '/api/public/payments/edahabia/callback'
     | '/api/public/payments/satim/callback'
@@ -2280,6 +2316,7 @@ export interface FileRouteTypes {
     | '/_authenticated/lab/analyzers'
     | '/_authenticated/lab/documents'
     | '/_authenticated/lab/invoices'
+    | '/_authenticated/lab/printers'
     | '/_authenticated/lab/samples'
     | '/_authenticated/lab/tests'
     | '/_authenticated/live/$id'
@@ -2348,6 +2385,8 @@ export interface FileRouteTypes {
     | '/api/public/lab/astm/results'
     | '/api/public/lab/hl7/message'
     | '/api/public/lab/hl7/results'
+    | '/api/public/lab/print-agent/claim'
+    | '/api/public/lab/print-agent/complete'
     | '/api/public/payments/chargily/webhook'
     | '/api/public/payments/edahabia/callback'
     | '/api/public/payments/satim/callback'
@@ -2419,6 +2458,8 @@ export interface RootRouteChildren {
   ApiPublicLabAstmResultsRoute: typeof ApiPublicLabAstmResultsRoute
   ApiPublicLabHl7MessageRoute: typeof ApiPublicLabHl7MessageRoute
   ApiPublicLabHl7ResultsRoute: typeof ApiPublicLabHl7ResultsRoute
+  ApiPublicLabPrintAgentClaimRoute: typeof ApiPublicLabPrintAgentClaimRoute
+  ApiPublicLabPrintAgentCompleteRoute: typeof ApiPublicLabPrintAgentCompleteRoute
   ApiPublicPaymentsChargilyWebhookRoute: typeof ApiPublicPaymentsChargilyWebhookRoute
   ApiPublicPaymentsEdahabiaCallbackRoute: typeof ApiPublicPaymentsEdahabiaCallbackRoute
   ApiPublicPaymentsSatimCallbackRoute: typeof ApiPublicPaymentsSatimCallbackRoute
@@ -3130,6 +3171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLabSamplesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/lab/printers': {
+      id: '/_authenticated/lab/printers'
+      path: '/lab/printers'
+      fullPath: '/lab/printers'
+      preLoaderRoute: typeof AuthenticatedLabPrintersRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/lab/invoices': {
       id: '/_authenticated/lab/invoices'
       path: '/lab/invoices'
@@ -3690,6 +3738,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentsChargilyWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/lab/print-agent/complete': {
+      id: '/api/public/lab/print-agent/complete'
+      path: '/api/public/lab/print-agent/complete'
+      fullPath: '/api/public/lab/print-agent/complete'
+      preLoaderRoute: typeof ApiPublicLabPrintAgentCompleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/lab/print-agent/claim': {
+      id: '/api/public/lab/print-agent/claim'
+      path: '/api/public/lab/print-agent/claim'
+      fullPath: '/api/public/lab/print-agent/claim'
+      preLoaderRoute: typeof ApiPublicLabPrintAgentClaimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/lab/hl7/results': {
       id: '/api/public/lab/hl7/results'
       path: '/api/public/lab/hl7/results'
@@ -3906,6 +3968,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedLabAnalyzersRoute: typeof AuthenticatedLabAnalyzersRoute
   AuthenticatedLabDocumentsRoute: typeof AuthenticatedLabDocumentsRoute
   AuthenticatedLabInvoicesRoute: typeof AuthenticatedLabInvoicesRoute
+  AuthenticatedLabPrintersRoute: typeof AuthenticatedLabPrintersRoute
   AuthenticatedLabSamplesRoute: typeof AuthenticatedLabSamplesRoute
   AuthenticatedLabTestsRoute: typeof AuthenticatedLabTestsRoute
   AuthenticatedLiveIdRoute: typeof AuthenticatedLiveIdRoute
@@ -4018,6 +4081,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedLabAnalyzersRoute: AuthenticatedLabAnalyzersRoute,
   AuthenticatedLabDocumentsRoute: AuthenticatedLabDocumentsRoute,
   AuthenticatedLabInvoicesRoute: AuthenticatedLabInvoicesRoute,
+  AuthenticatedLabPrintersRoute: AuthenticatedLabPrintersRoute,
   AuthenticatedLabSamplesRoute: AuthenticatedLabSamplesRoute,
   AuthenticatedLabTestsRoute: AuthenticatedLabTestsRoute,
   AuthenticatedLiveIdRoute: AuthenticatedLiveIdRoute,
@@ -4155,6 +4219,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicLabAstmResultsRoute: ApiPublicLabAstmResultsRoute,
   ApiPublicLabHl7MessageRoute: ApiPublicLabHl7MessageRoute,
   ApiPublicLabHl7ResultsRoute: ApiPublicLabHl7ResultsRoute,
+  ApiPublicLabPrintAgentClaimRoute: ApiPublicLabPrintAgentClaimRoute,
+  ApiPublicLabPrintAgentCompleteRoute: ApiPublicLabPrintAgentCompleteRoute,
   ApiPublicPaymentsChargilyWebhookRoute: ApiPublicPaymentsChargilyWebhookRoute,
   ApiPublicPaymentsEdahabiaCallbackRoute:
     ApiPublicPaymentsEdahabiaCallbackRoute,

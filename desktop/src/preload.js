@@ -23,8 +23,11 @@ contextBridge.exposeInMainWorld("medilink", {
   updateStatus: call("update:status"),
   checkUpdates: call("update:check"),
   installUpdate: call("update:install"),
+  printAgentStatus: call("printAgent:status"),
+  printAgentConfigure: call("printAgent:configure"),
+  printAgentDisable: call("printAgent:disable"),
   on: (event, cb) => {
-    if (!["session:locked", "sync:done", "update:status"].includes(event)) return () => {};
+    if (!["session:locked", "sync:done", "update:status", "printAgent:status"].includes(event)) return () => {};
     const listener = (_e, data) => cb(data);
     ipcRenderer.on(event, listener);
     return () => ipcRenderer.removeListener(event, listener);

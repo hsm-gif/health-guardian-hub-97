@@ -3462,6 +3462,168 @@ export type Database = {
         };
         Relationships: [];
       };
+      lab_print_agents: {
+        Row: {
+          active: boolean;
+          allowed_ip: string | null;
+          clinic_id: string;
+          created_at: string;
+          created_by: string;
+          id: string;
+          key_hash: string;
+          last_seen_at: string | null;
+          name: string;
+        };
+        Insert: {
+          active?: boolean;
+          allowed_ip?: string | null;
+          clinic_id: string;
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          key_hash: string;
+          last_seen_at?: string | null;
+          name: string;
+        };
+        Update: {
+          active?: boolean;
+          allowed_ip?: string | null;
+          clinic_id?: string;
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          key_hash?: string;
+          last_seen_at?: string | null;
+          name?: string;
+        };
+        Relationships: [];
+      };
+      lab_printers: {
+        Row: {
+          active: boolean;
+          agent_id: string | null;
+          clinic_id: string;
+          connection: string;
+          created_at: string;
+          device: string | null;
+          dpi: number;
+          host: string | null;
+          id: string;
+          is_default: boolean;
+          kind: string;
+          label_height_mm: number;
+          label_width_mm: number;
+          language: string;
+          name: string;
+          port: number;
+          system_name: string | null;
+        };
+        Insert: {
+          active?: boolean;
+          agent_id?: string | null;
+          clinic_id: string;
+          connection: string;
+          created_at?: string;
+          device?: string | null;
+          dpi?: number;
+          host?: string | null;
+          id?: string;
+          is_default?: boolean;
+          kind: string;
+          label_height_mm?: number;
+          label_width_mm?: number;
+          language: string;
+          name: string;
+          port?: number;
+          system_name?: string | null;
+        };
+        Update: {
+          active?: boolean;
+          agent_id?: string | null;
+          clinic_id?: string;
+          connection?: string;
+          created_at?: string;
+          device?: string | null;
+          dpi?: number;
+          host?: string | null;
+          id?: string;
+          is_default?: boolean;
+          kind?: string;
+          label_height_mm?: number;
+          label_width_mm?: number;
+          language?: string;
+          name?: string;
+          port?: number;
+          system_name?: string | null;
+        };
+        Relationships: [];
+      };
+      lab_print_jobs: {
+        Row: {
+          agent_id: string | null;
+          claimed_at: string | null;
+          clinic_id: string;
+          copies: number;
+          created_at: string;
+          created_by: string;
+          done_at: string | null;
+          error: string | null;
+          id: string;
+          kind: string;
+          payload: string;
+          printer_id: string;
+          status: string;
+        };
+        Insert: {
+          agent_id?: string | null;
+          claimed_at?: string | null;
+          clinic_id: string;
+          copies?: number;
+          created_at?: string;
+          created_by?: string;
+          done_at?: string | null;
+          error?: string | null;
+          id?: string;
+          kind: string;
+          payload: string;
+          printer_id: string;
+          status?: string;
+        };
+        Update: {
+          agent_id?: string | null;
+          claimed_at?: string | null;
+          clinic_id?: string;
+          copies?: number;
+          created_at?: string;
+          created_by?: string;
+          done_at?: string | null;
+          error?: string | null;
+          id?: string;
+          kind?: string;
+          payload?: string;
+          printer_id?: string;
+          status?: string;
+        };
+        Relationships: [];
+      };
+      lab_ticket_counters: {
+        Row: {
+          clinic_id: string;
+          day: string;
+          last_number: number;
+        };
+        Insert: {
+          clinic_id: string;
+          day: string;
+          last_number?: number;
+        };
+        Update: {
+          clinic_id?: string;
+          day?: string;
+          last_number?: number;
+        };
+        Relationships: [];
+      };
       lab_results: {
         Row: {
           analyte: string;
@@ -9731,6 +9893,15 @@ export type Database = {
         Returns: string;
       };
       is_lab_staff: { Args: { _user_id: string }; Returns: boolean };
+      maintain_lab_print_jobs: { Args: never; Returns: undefined };
+      lab_printer_accepts_job: { Args: { _clinic_id: string; _printer_id: string }; Returns: boolean };
+      lab_agent_in_clinic: { Args: { _agent_id: string; _clinic_id: string }; Returns: boolean };
+      claim_lab_print_jobs: {
+        Args: { _agent_id: string; _limit?: number };
+        Returns: Database["public"]["Tables"]["lab_print_jobs"]["Row"][];
+      };
+      next_lab_ticket_number: { Args: { _clinic_id: string }; Returns: number };
+      set_lab_print_job_status: { Args: { _job_id: string; _status: string }; Returns: undefined };
       lab_analyzer_test_in_scope: { Args: { _analyzer_id: string; _test_id: string; _user_id: string }; Returns: boolean };
       lab_test_matches_sample: { Args: { _sample_id: string; _test_id: string }; Returns: boolean };
       is_lab_staff_of: { Args: { _clinic_id: string; _user_id: string }; Returns: boolean };

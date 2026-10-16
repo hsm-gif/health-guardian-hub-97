@@ -109,3 +109,13 @@ scripts/release.mjs  génération + publication d'une release sur le serveur de 
 renderer/            interface locale (FR / AR, clair / sombre)
 test/                tests Node (faux Supabase en mémoire + vraie base PGlite)
 ```
+
+## Poste d'impression du laboratoire
+
+L'application peut imprimer pour tout le laboratoire sur les imprimantes installées sur cet ordinateur : imprimante de cartes pour les cartes de groupage, imprimante A4 ou A5, imprimante d'étiquettes par son pilote. Elle peut aussi atteindre les imprimantes réseau ZPL ou ESC/POS.
+
+1. Dans MediLink, menu **Laboratoire › Imprimantes**, onglet « Postes d'impression », créez le poste et copiez sa clé (`lpa_…`).
+2. Déclarez les imprimantes avec le raccordement « Imprimante installée sur le poste ». Le nom est celui de l'imprimante dans Windows ; il est affiché dans la fenêtre du poste.
+3. Dans l'application, ouvrez **Poste d'impression**, puis collez la clé.
+
+La clé est chiffrée par le système d'exploitation (`safeStorage`). Les travaux sont imprimés sans boîte de dialogue, et chaque résultat (imprimé ou échec) est renvoyé à MediLink.
