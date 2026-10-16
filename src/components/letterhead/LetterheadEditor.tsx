@@ -89,6 +89,9 @@ export function LetterheadEditor({
   const { user } = useAuth();
   const qc = useQueryClient();
   const [form, setForm] = useState<Form>(EMPTY);
+  // The preview frame renders once the saved values (or the defaults) are in
+  // the form: a first render with an empty form left a stale preview.
+  const [initialized, setInitialized] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -106,7 +109,9 @@ export function LetterheadEditor({
   });
 
   useEffect(() => {
-    if (!isLoading) setForm(toForm(row, defaults));
+    if (isLoading) return;
+    setForm(toForm(row, defaults));
+    setInitialized(true);
     // defaults change identity on each render of the parent; the saved row drives the form.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [row, isLoading]);
@@ -157,7 +162,7 @@ export function LetterheadEditor({
     qc.invalidateQueries({ queryKey: ["letterhead-for"] });
   };
 
-  if (isLoading) return <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin" />;
+  if (isLoading || !initialized) return <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin" />;
 
   const field = (k: keyof typeof LETTERHEAD_LIMITS, label: string, multiline = false) => (
     <div className="space-y-1.5">
