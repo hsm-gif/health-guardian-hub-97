@@ -849,4 +849,164 @@ check(
     Math.abs(qRow.value - 1.12) < 0.005,
 );
 
+// ---------- L9: microbiology and referrals ----------
+const micro = await loadTs("src/lib/lab/micro.ts");
+const referral = await loadTs("src/lib/lab/referral.ts");
+const bpMic = { s_breakpoint: 8, r_breakpoint: 8 };
+check(
+  "micro: MIC read S <= S, R > R",
+  micro.interpret("mic", 8, bpMic) === "S" && micro.interpret("mic", 16, bpMic) === "R",
+);
+check(
+  "micro: zone read S >= S, I between, R < R",
+  micro.interpret("disk", 20, { s_breakpoint: 20, r_breakpoint: 17 }) === "S" &&
+    micro.interpret("disk", 18, { s_breakpoint: 20, r_breakpoint: 17 }) === "I" &&
+    micro.interpret("disk", 16, { s_breakpoint: 20, r_breakpoint: 17 }) === "R",
+);
+const bps = [
+  {
+    organism_group: "Staphylococcus",
+    antibiotic: "Céfoxitine",
+    method: "disk",
+    s_breakpoint: 20,
+    r_breakpoint: 20,
+  },
+  {
+    organism_group: "Staphylococcus aureus",
+    antibiotic: "Céfoxitine",
+    method: "disk",
+    s_breakpoint: 22,
+    r_breakpoint: 22,
+  },
+];
+check(
+  "micro: the most specific organism group wins, accents and case ignored",
+  micro.findBreakpoint(bps, "Staphylococcus aureus", "cefoxitine", "disk")?.s_breakpoint === 22 &&
+    micro.findBreakpoint(bps, "Staphylococcus epidermidis", "Céfoxitine", "disk")?.s_breakpoint ===
+      20 &&
+    micro.findBreakpoint(bps, "Escherichia coli", "Céfoxitine", "disk") === null &&
+    micro.findBreakpoint(bps, "Staphylococcus aureus", "Céfoxitine", "mic") === null,
+);
+const mdb = fakeDb({
+  lab_micro_reports: [
+    {
+      id: "r1",
+      sample_id: "s1",
+      specimen: "Urine",
+      macroscopy: null,
+      microscopy: null,
+      culture_status: "positive",
+      culture: null,
+      conclusion: "Infection urinaire",
+    },
+  ],
+  lab_micro_isolates: [
+    {
+      id: "i2",
+      report_id: "r1",
+      position: 2,
+      organism: "Enterococcus faecalis",
+      quantity: null,
+      comment: null,
+    },
+    {
+      id: "i1",
+      report_id: "r1",
+      position: 1,
+      organism: "Escherichia coli",
+      quantity: "10^5 UFC/mL",
+      comment: null,
+    },
+  ],
+  lab_micro_susceptibilities: [
+    {
+      isolate_id: "i1",
+      antibiotic: "Ciprofloxacine",
+      method: "disk",
+      measure: "30",
+      interpretation: "S",
+    },
+    {
+      isolate_id: "i1",
+      antibiotic: "Amoxicilline",
+      method: "disk",
+      measure: "6",
+      interpretation: "R",
+    },
+    {
+      isolate_id: "i2",
+      antibiotic: "Amoxicilline",
+      method: "mic",
+      measure: null,
+      interpretation: "S",
+    },
+  ],
+});
+const loaded = await micro.loadMicroReport(mdb, "s1");
+check(
+  "micro: report loaded with isolates in order and antibiograms sorted",
+  loaded.isolates[0].organism === "Escherichia coli" &&
+    loaded.isolates[0].susceptibilities[0].antibiotic === "Amoxicilline" &&
+    loaded.isolates[0].susceptibilities[1].measure === 30,
+);
+const matrix = micro.antibiogramMatrix(loaded.isolates);
+check(
+  "micro: antibiogram matrix, one row per antibiotic, a cell per organism",
+  matrix.length === 2 && matrix[0].cells.join() === "R,S" && matrix[1].cells.join() === "S,",
+);
+const mhtml = micro.microReportHtml(
+  {
+    patient: "<b>X</b>",
+    sampleCode: "S-1",
+    date: "16/10/2026",
+    report: loaded.report,
+    isolates: loaded.isolates,
+    statusLabel: "Positive",
+  },
+  {
+    title: "CR",
+    patient: "P",
+    sample: "E",
+    date: "D",
+    specimen: "N",
+    macroscopy: "M",
+    microscopy: "Mi",
+    culture: "C",
+    culture_status: "CS",
+    conclusion: "Co",
+    isolate: "Germe",
+    quantity: "Q",
+    antibiotic: "A",
+    legend: "L",
+    validate_note: "V",
+  },
+  "ar",
+);
+check(
+  "micro: printed report escaped, right-to-left, resistant cells marked",
+  mhtml.includes('dir="rtl"') &&
+    mhtml.includes("&lt;b&gt;X&lt;/b&gt;") &&
+    mhtml.includes('class="c r">R<') &&
+    mhtml.includes("Infection urinaire"),
+);
+check("micro: no report, null", (await micro.loadMicroReport(mdb, "s2")) === null);
+check(
+  "referral: statuses move forward only",
+  referral.nextStatuses("prepared").join() === "sent,cancelled" &&
+    referral.nextStatuses("sent").join() === "received,cancelled" &&
+    referral.nextStatuses("received").length === 0,
+);
+check(
+  "referral: a test already in an open referral is not offered again",
+  referral
+    .referableTests(
+      ["a", "b", "c"],
+      [
+        { test_ids: ["a"], status: "sent" },
+        { test_ids: ["b"], status: "cancelled" },
+      ],
+    )
+    .join() === "b,c",
+);
+
 done();

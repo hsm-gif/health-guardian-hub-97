@@ -37,7 +37,7 @@ import { LabPicker } from "@/components/lab/LabPicker";
 import { LeveyJennings } from "@/components/lab/LeveyJennings";
 import { useMyLabs } from "@/hooks/use-my-labs";
 import { supabase } from "@/integrations/supabase/client";
-import { useI18n } from "@/lib/i18n";
+import { fmt, useI18n } from "@/lib/i18n";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { recordQcResult } from "@/lib/lab-qc.functions";
 import { stats } from "@/lib/lab/qc";
@@ -359,9 +359,13 @@ function QcPage() {
                   <p className="text-sm text-muted-foreground">{t("qc_no_results")}</p>
                 )}
                 {s && (
-                  <p className="text-xs text-muted-foreground" dir="ltr">
-                    n={Math.min(results.length, 20)} · x̄ {s.mean.toFixed(3)} · s {s.sd.toFixed(3)} ·
-                    CV {s.cv.toFixed(1)} %
+                  <p className="text-xs text-muted-foreground">
+                    {fmt(t("qc_stats"), {
+                      n: Math.min(results.length, 20),
+                      mean: s.mean.toFixed(3),
+                      sd: s.sd.toFixed(3),
+                      cv: s.cv.toFixed(1),
+                    })}
                   </p>
                 )}
                 <div className="flex flex-wrap items-end gap-2">

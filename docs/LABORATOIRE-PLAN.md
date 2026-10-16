@@ -2,7 +2,7 @@
 
 > Demande du porteur du projet (16 oct. 2026) : analyser la gestion de laboratoire, la comparer aux logiciels de laboratoire (SIL) modernes, en tirer l'écart, faire un plan et commencer le développement. Exigences explicites : communication avec les différents automates, imprimantes de tickets et d'étiquettes partagées dans le laboratoire, impression des cartes de groupage.
 >
-> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 (connecteur) ✅ · L5 (imprimantes) ✅ · L6 (carte de groupage) ✅ · L7 (validation) ✅ · L8 (contrôle qualité) ✅ · L9 et L10 : en cours. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
+> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 (connecteur) ✅ · L5 (imprimantes) ✅ · L6 (carte de groupage) ✅ · L7 (validation) ✅ · L8 (contrôle qualité) ✅ · L9 (microbiologie, sous-traitance) ✅ · L10 : en cours. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
 
 ## 1. Ce qui existait au 16 octobre 2026
 
@@ -233,10 +233,23 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
 - Les cibles sont saisies par le laboratoire (fiche du fabricant ou 20 mesures) : à valider par le biologiste.
 - Tests : `tests/unit/lab.test.mjs` (règles, enregistrement, contrôle venu d'un automate) et `tests/rls/lab-qc.sql` (3 vérifications, passées sur la base jetable).
 
-### L9 — Microbiologie et sous-traitance (à faire)
+### L9 — Microbiologie et sous-traitance (fait)
 
-- Examens microbiologiques et antibiogramme (sensible, intermédiaire, résistant).
-- Envoi à un laboratoire sous-traitant et réception de ses résultats.
+- Migration 39 :
+  - `lab_micro_reports` (un par échantillon) : nature du prélèvement, examens macroscopique et microscopique (Gram), culture (en cours, stérile, positive, contaminée), conclusion ;
+  - `lab_micro_isolates` (jusqu'à 9 germes, numération) et `lab_micro_susceptibilities` (antibiotique, CMI ou diamètre, S, I ou R). Le germe et l'antibiogramme prennent l'échantillon de leur parent, quoi qu'envoie le navigateur ;
+  - `lab_micro_breakpoints` : seuils du laboratoire par germe (ou groupe) et antibiotique ;
+  - **tout est verrouillé après la signature**, même pour le rôle de service ; lecture par le médecin traitant et les médecins avec qui le dossier est partagé, jamais par un autre médecin ;
+  - `lab_referrals` : envoi d'analyses à un laboratoire partenaire (préparé, envoyé, résultats reçus, annulé ; dates posées par la base). Seules les analyses du catalogue du laboratoire peuvent être envoyées ;
+  - `lab_results.referral_id` : un résultat saisi pour une analyse envoyée est rattaché à l'envoi.
+- Interprétation (`src/lib/lab/micro.ts`) selon la lecture EUCAST : CMI S ≤ seuil S, R > seuil R ; diamètre S ≥ seuil S, R < seuil R ; I entre les deux. Le groupe de germe le plus précis l'emporte. **Aucun seuil n'est fourni** : ils changent chaque année et dépendent du germe. Le laboratoire les saisit depuis les tables EUCAST ou CA-SFM de l'année, en indiquant la source ; à valider par le biologiste. Sans seuil, S, I ou R se choisit à la main.
+- Écrans :
+  - bouton « Microbiologie » sur chaque échantillon : saisie complète et impression du compte rendu avec l'antibiogramme (une colonne par germe, résistances en gras) ;
+  - page `/lab/microbiology` : paillasse des cultures en cours et seuils ;
+  - page `/lab/referrals` : envoi, bordereau imprimé (sur l'imprimante partagée), réception avec la référence du partenaire.
+- La signature inclut le compte rendu microbiologique dans l'empreinte, et la refuse tant que la culture est « en cours ». Un échantillon de microbiologie seule peut être signé.
+- Le patient retrouve le compte rendu et l'antibiogramme sur son lien de résultats (`/r/<jeton>`). Les résultats d'un partenaire portent « Réalisé par : … », sur ce lien comme dans la fiche du laboratoire.
+- Tests : `tests/unit/lab.test.mjs` (lecture S, I, R, choix du seuil, matrice, compte rendu, statuts des envois) et `tests/rls/lab-micro.sql` (5 vérifications, passées sur la base jetable).
 
 ### L10 — Gestion (à faire)
 
@@ -246,4 +259,4 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
 
 ## 5. Vérifications locales
 
-Voir `docs/MISE-EN-PRODUCTION.md` (migrations 33 et suivantes) et `npm run test:rls`. En session cloud, sans Docker, `npm run db:scratch -- test <fichiers>` rejoue toutes les migrations sur un PostgreSQL jetable et lance les tests RLS autonomes (`lab-security.sql`, `lab-catalog.sql`, `lab-printing.sql`, `lab-blood-groups.sql`, `lab-validation.sql`, `lab-qc.sql`). Le connecteur se teste sans automate grâce au simulateur intégré : `node lab-connector/bin/simulate.mjs`.
+Voir `docs/MISE-EN-PRODUCTION.md` (migrations 33 et suivantes) et `npm run test:rls`. En session cloud, sans Docker, `npm run db:scratch -- test <fichiers>` rejoue toutes les migrations sur un PostgreSQL jetable et lance les tests RLS autonomes (`lab-security.sql`, `lab-catalog.sql`, `lab-printing.sql`, `lab-blood-groups.sql`, `lab-validation.sql`, `lab-qc.sql`, `lab-micro.sql`). Le connecteur se teste sans automate grâce au simulateur intégré : `node lab-connector/bin/simulate.mjs`.

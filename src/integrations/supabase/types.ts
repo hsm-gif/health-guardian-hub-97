@@ -3990,6 +3990,201 @@ export type Database = {
         };
         Relationships: [];
       };
+      lab_micro_reports: {
+        Row: {
+          conclusion: string | null;
+          created_at: string;
+          culture: string | null;
+          culture_status: string;
+          id: string;
+          macroscopy: string | null;
+          microscopy: string | null;
+          sample_id: string;
+          specimen: string | null;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          conclusion?: string | null;
+          created_at?: string;
+          culture?: string | null;
+          culture_status?: string;
+          id?: string;
+          macroscopy?: string | null;
+          microscopy?: string | null;
+          sample_id: string;
+          specimen?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          conclusion?: string | null;
+          created_at?: string;
+          culture?: string | null;
+          culture_status?: string;
+          id?: string;
+          macroscopy?: string | null;
+          microscopy?: string | null;
+          sample_id?: string;
+          specimen?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [];
+      };
+      lab_micro_isolates: {
+        Row: {
+          comment: string | null;
+          created_at: string;
+          id: string;
+          organism: string;
+          position: number;
+          quantity: string | null;
+          report_id: string;
+          sample_id: string;
+        };
+        Insert: {
+          comment?: string | null;
+          created_at?: string;
+          id?: string;
+          organism: string;
+          position?: number;
+          quantity?: string | null;
+          report_id: string;
+          sample_id: string;
+        };
+        Update: {
+          comment?: string | null;
+          created_at?: string;
+          id?: string;
+          organism?: string;
+          position?: number;
+          quantity?: string | null;
+          report_id?: string;
+          sample_id?: string;
+        };
+        Relationships: [];
+      };
+      lab_micro_susceptibilities: {
+        Row: {
+          antibiotic: string;
+          created_at: string;
+          id: string;
+          interpretation: string;
+          isolate_id: string;
+          measure: number | null;
+          method: string;
+          sample_id: string;
+        };
+        Insert: {
+          antibiotic: string;
+          created_at?: string;
+          id?: string;
+          interpretation: string;
+          isolate_id: string;
+          measure?: number | null;
+          method?: string;
+          sample_id: string;
+        };
+        Update: {
+          antibiotic?: string;
+          created_at?: string;
+          id?: string;
+          interpretation?: string;
+          isolate_id?: string;
+          measure?: number | null;
+          method?: string;
+          sample_id?: string;
+        };
+        Relationships: [];
+      };
+      lab_micro_breakpoints: {
+        Row: {
+          antibiotic: string;
+          clinic_id: string;
+          created_at: string;
+          id: string;
+          method: string;
+          organism_group: string;
+          r_breakpoint: number;
+          s_breakpoint: number;
+          source: string | null;
+        };
+        Insert: {
+          antibiotic: string;
+          clinic_id: string;
+          created_at?: string;
+          id?: string;
+          method: string;
+          organism_group: string;
+          r_breakpoint: number;
+          s_breakpoint: number;
+          source?: string | null;
+        };
+        Update: {
+          antibiotic?: string;
+          clinic_id?: string;
+          created_at?: string;
+          id?: string;
+          method?: string;
+          organism_group?: string;
+          r_breakpoint?: number;
+          s_breakpoint?: number;
+          source?: string | null;
+        };
+        Relationships: [];
+      };
+      lab_referrals: {
+        Row: {
+          clinic_id: string;
+          created_at: string;
+          created_by: string | null;
+          external_ref: string | null;
+          id: string;
+          notes: string | null;
+          partner_contact: string | null;
+          partner_name: string;
+          received_at: string | null;
+          sample_id: string;
+          sent_at: string | null;
+          status: string;
+          test_ids: string[];
+          updated_at: string;
+        };
+        Insert: {
+          clinic_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          external_ref?: string | null;
+          id?: string;
+          notes?: string | null;
+          partner_contact?: string | null;
+          partner_name: string;
+          received_at?: string | null;
+          sample_id: string;
+          sent_at?: string | null;
+          status?: string;
+          test_ids: string[];
+          updated_at?: string;
+        };
+        Update: {
+          clinic_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          external_ref?: string | null;
+          id?: string;
+          notes?: string | null;
+          partner_contact?: string | null;
+          partner_name?: string;
+          received_at?: string | null;
+          sample_id?: string;
+          sent_at?: string | null;
+          status?: string;
+          test_ids?: string[];
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       lab_results: {
         Row: {
           analyte: string;
@@ -4020,6 +4215,7 @@ export type Database = {
           autoverified: boolean;
           technical_validated_by: string | null;
           technical_validated_at: string | null;
+          referral_id: string | null;
         };
         Insert: {
           analyte: string;
@@ -4050,6 +4246,7 @@ export type Database = {
           autoverified?: boolean;
           technical_validated_by?: string | null;
           technical_validated_at?: string | null;
+          referral_id?: string | null;
         };
         Update: {
           analyte?: string;
@@ -4080,6 +4277,7 @@ export type Database = {
           autoverified?: boolean;
           technical_validated_by?: string | null;
           technical_validated_at?: string | null;
+          referral_id?: string | null;
         };
         Relationships: [
           {
@@ -10289,6 +10487,8 @@ export type Database = {
         Returns: string;
       };
       is_lab_staff: { Args: { _user_id: string }; Returns: boolean };
+      lab_sample_doctor_reads: { Args: { _sample_id: string; _user_id: string }; Returns: boolean };
+      lab_sample_signed: { Args: { _sample_id: string }; Returns: boolean };
       review_qc_result: { Args: { _id: string; _comment: string }; Returns: undefined };
       lab_test_in_scope: { Args: { _test_id: string; _user_id: string }; Returns: boolean };
       record_critical_call: {

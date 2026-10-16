@@ -10,8 +10,10 @@ import {
   FileCheck2,
   Receipt,
   Ticket,
+  Microscope,
 } from "lucide-react";
 import { LabResultsDialog } from "@/components/lab/LabResultsDialog";
+import { MicroDialog } from "@/components/lab/MicroDialog";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -70,6 +72,7 @@ type Sample = {
   sample_code: string;
   patient_name: string;
   patient_id: string | null;
+  clinic_id: string | null;
   test_type: string;
   tube_color: string | null;
   urgency: string;
@@ -105,6 +108,7 @@ function LabSamplesPage() {
   const [qrFor, setQrFor] = useState<Sample | null>(null);
   const [qrImage, setQrImage] = useState<string>("");
   const [resultsFor, setResultsFor] = useState<Sample | null>(null);
+  const [microFor, setMicroFor] = useState<Sample | null>(null);
   const [newPatientOpen, setNewPatientOpen] = useState(false);
   const [savingPatient, setSavingPatient] = useState(false);
   const [newPatient, setNewPatient] = useState({
@@ -479,6 +483,15 @@ function LabSamplesPage() {
                       >
                         <FileCheck2 className="h-4 w-4" />
                       </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setMicroFor(s)}
+                        aria-label={t("micro_title")}
+                        title={t("micro_title")}
+                      >
+                        <Microscope className="h-4 w-4" />
+                      </Button>
                       <Button size="sm" variant="ghost" onClick={() => showQr(s)}>
                         <QrCode className="h-4 w-4" />
                       </Button>
@@ -745,6 +758,9 @@ function LabSamplesPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {microFor && (
+        <MicroDialog sample={microFor} printers={printers} onClose={() => setMicroFor(null)} />
+      )}
       {resultsFor && (
         <LabResultsDialog
           sampleId={resultsFor.id}

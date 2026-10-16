@@ -9,7 +9,7 @@ import { raiseCriticalAlerts } from "./lab/critical.server";
 // the lab to its own samples and patients' identity only.
 
 const RESULT_COLUMNS =
-  "id,sample_id,analyzer_id,test_id,loinc_code,analyte,value,unit,ref_low,ref_high,ref_text,flag,analyzer_flag,status,observed_at,created_at,comment,critical,delta_failed,delta_change_percent,hold_reasons,autoverified,technical_validated_at,entered_by";
+  "id,sample_id,analyzer_id,test_id,loinc_code,analyte,value,unit,ref_low,ref_high,ref_text,flag,analyzer_flag,status,observed_at,created_at,comment,critical,delta_failed,delta_change_percent,hold_reasons,autoverified,technical_validated_at,entered_by,referral_id";
 
 export const listResultsBySample = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -56,30 +56,37 @@ export const listResultsBySample = createServerFn({ method: "GET" })
         }
       }
     }
-    const [{ data: alerts }, { data: tests }, { data: requested }] = await Promise.all([
-      supabase
-        .from("lab_critical_alerts")
-        .select(
-          "id,analyte,value,unit,flag,doctor_notified_at,called_at,called_to,call_note,created_at",
-        )
-        .eq("sample_id", data.sampleId)
-        .order("created_at", { ascending: true }),
-      sample.clinic_id
-        ? supabase
-            .from("lab_tests")
-            .select("id,code,name_fr,name_ar,name_en,unit")
-            .eq("clinic_id", sample.clinic_id)
-            .eq("active", true)
-            .order("code")
-        : Promise.resolve({ data: [] }),
-      supabase.from("lab_sample_tests").select("test_id").eq("sample_id", data.sampleId),
-    ]);
+    const [{ data: alerts }, { data: tests }, { data: requested }, { data: referrals }] =
+      await Promise.all([
+        supabase
+          .from("lab_critical_alerts")
+          .select(
+            "id,analyte,value,unit,flag,doctor_notified_at,called_at,called_to,call_note,created_at",
+          )
+          .eq("sample_id", data.sampleId)
+          .order("created_at", { ascending: true }),
+        sample.clinic_id
+          ? supabase
+              .from("lab_tests")
+              .select("id,code,name_fr,name_ar,name_en,unit")
+              .eq("clinic_id", sample.clinic_id)
+              .eq("active", true)
+              .order("code")
+          : Promise.resolve({ data: [] }),
+        supabase.from("lab_sample_tests").select("test_id").eq("sample_id", data.sampleId),
+        supabase
+          .from("lab_referrals")
+          .select("id,partner_name,status,test_ids")
+          .eq("sample_id", data.sampleId)
+          .neq("status", "cancelled"),
+      ]);
     return {
       results: rows ?? [],
       history,
       alerts: alerts ?? [],
       tests: tests ?? [],
       requested: (requested ?? []).map((r) => r.test_id),
+      referrals: referrals ?? [],
     };
   });
 
@@ -123,6 +130,14 @@ export const enterResults = createServerFn({ method: "POST" })
         data.entries.map((e) => e.testId),
       );
     const byId = new Map((tests ?? []).map((t) => [t.id, t]));
+    // A result of a test sent to a partner lab is tied to that referral (L9).
+    const { data: referrals } = await supabase
+      .from("lab_referrals")
+      .select("id,test_ids")
+      .eq("sample_id", sample.id)
+      .in("status", ["sent", "received"]);
+    const referralOf = new Map<string, string>();
+    for (const r of referrals ?? []) for (const id of r.test_ids) referralOf.set(id, r.id);
     const now = new Date();
     const rows = data.entries.map((e) => {
       const t = byId.get(e.testId);
@@ -138,6 +153,7 @@ export const enterResults = createServerFn({ method: "POST" })
         ref_high: t.ref_high,
         ref_text: t.ref_text,
         comment: e.comment || null,
+        referral_id: referralOf.get(t.id) ?? null,
         entered_by: userId,
         observed_at: now.toISOString(),
         status: "preliminary",

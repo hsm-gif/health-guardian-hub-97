@@ -59,6 +59,7 @@ type Result = {
   autoverified: boolean;
   technical_validated_at: string | null;
   entered_by: string | null;
+  referral_id: string | null;
 };
 
 type Alert = {
@@ -115,6 +116,9 @@ export function LabResultsDialog({
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [tests, setTests] = useState<CatalogTest[]>([]);
   const [requested, setRequested] = useState<string[]>([]);
+  const [referrals, setReferrals] = useState<
+    { id: string; partner_name: string; status: string; test_ids: string[] }[]
+  >([]);
   const [signature, setSignature] = useState<Signature>(null);
   const [password, setPassword] = useState("");
   const [signing, setSigning] = useState(false);
@@ -143,6 +147,7 @@ export function LabResultsDialog({
       setAlerts(r.alerts as Alert[]);
       setTests(r.tests as CatalogTest[]);
       setRequested(r.requested as string[]);
+      setReferrals(r.referrals);
       setSignature(s.signature as Signature);
     } catch (e) {
       fail(e);
@@ -328,6 +333,15 @@ export function LabResultsDialog({
                           <tr key={r.id} className="border-b align-top last:border-0">
                             <td className="p-2 font-medium">
                               {r.analyte}
+                              {r.referral_id && (
+                                <p className="text-xs font-normal text-muted-foreground">
+                                  {t("ref_performed_by").replace(
+                                    "{lab}",
+                                    referrals.find((x) => x.id === r.referral_id)?.partner_name ??
+                                      "",
+                                  )}
+                                </p>
+                              )}
                               {r.comment && (
                                 <p className="text-xs font-normal text-muted-foreground">
                                   {r.comment}
@@ -439,6 +453,9 @@ export function LabResultsDialog({
                           <SelectItem key={x.id} value={x.id}>
                             {missing.includes(x.id) ? "• " : ""}
                             {x.code} — {testName(x, lang)}
+                            {referrals.some((f) => f.test_ids.includes(x.id))
+                              ? ` (${referrals.find((f) => f.test_ids.includes(x.id))!.partner_name})`
+                              : ""}
                           </SelectItem>
                         ))}
                       </SelectContent>

@@ -12,6 +12,7 @@ import {
   generatePin,
   hashPin,
 } from "./lab-analyzer-auth.server";
+import { loadMicroReport } from "./lab/micro";
 
 const signSchema = z.object({
   sampleId: z.string().uuid(),
@@ -68,9 +69,14 @@ export const signSampleResults = createServerFn({ method: "POST" })
       .eq("sample_id", data.sampleId)
       .neq("status", "cancelled")
       .order("created_at", { ascending: true });
+    // Microbiology report (L9): signed with the results, once the culture is read.
+    const micro = await loadMicroReport(supabaseAdmin, data.sampleId);
+    if (micro && micro.report.culture_status === "pending")
+      throw new Error("lab_err_micro_pending");
     // Biological validation comes after the technical one (L7).
-    if (!results?.length) throw new Error("lab_err_nothing_to_sign");
-    if (results.some((r) => !r.technical_validated_at)) throw new Error("lab_err_not_validated");
+    if (!results?.length && !micro) throw new Error("lab_err_nothing_to_sign");
+    if ((results ?? []).some((r) => !r.technical_validated_at))
+      throw new Error("lab_err_not_validated");
 
     const signedAt = new Date().toISOString();
     const hash = await canonicalHash({
@@ -78,6 +84,7 @@ export const signSampleResults = createServerFn({ method: "POST" })
       biologist_id: userId,
       signed_at: signedAt,
       results: (results ?? []).map(({ technical_validated_at: _v, ...r }) => r),
+      ...(micro ? { micro } : {}),
     });
 
     const { error: sigErr } = await supabaseAdmin.from("lab_signatures").insert({
