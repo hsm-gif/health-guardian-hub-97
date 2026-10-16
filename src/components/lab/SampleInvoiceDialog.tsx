@@ -25,7 +25,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { fmt, useI18n } from "@/lib/i18n";
 import { newInvoiceNumber } from "@/lib/lab-pdf";
-import { invoiceFromTests, PAYERS, type Payer } from "@/lib/lab/billing";
+import {
+  billableActs,
+  invoiceFromTests,
+  PAYERS,
+  type BillableTest,
+  type Payer,
+} from "@/lib/lab/billing";
 import { testName } from "@/lib/lab/names";
 
 type SampleLite = {
@@ -90,30 +96,48 @@ export function SampleInvoiceDialog({
     },
   });
   const { data: tests = [] } = useQuery({
-    queryKey: ["billable-tests", sampleId],
+    queryKey: ["billable-tests", sampleId, lang],
     enabled: !!sampleId,
-    queryFn: async (): Promise<TestLite[]> => {
+    // One act per panel at its price, then each test ordered alone (L11).
+    queryFn: async (): Promise<BillableTest[]> => {
       const { data: req } = await supabase
         .from("lab_sample_tests")
-        .select("test_id")
+        .select("test_id,panel_id")
         .eq("sample_id", sampleId);
-      const ids = (req ?? []).map((r) => r.test_id);
-      if (!ids.length) return [];
-      const { data } = await supabase
-        .from("lab_tests")
-        .select("id,code,name_fr,name_ar,name_en,price")
-        .in("id", ids)
-        .order("code");
-      return (data ?? []) as TestLite[];
+      const rows = req ?? [];
+      if (!rows.length) return [];
+      const panelIds = [...new Set(rows.map((r) => r.panel_id).filter((v): v is string => !!v))];
+      const [{ data: tl }, { data: pl }] = await Promise.all([
+        supabase
+          .from("lab_tests")
+          .select("id,code,name_fr,name_ar,name_en,price")
+          .in(
+            "id",
+            rows.map((r) => r.test_id),
+          ),
+        panelIds.length
+          ? supabase
+              .from("lab_panels")
+              .select("id,code,name_fr,name_ar,name_en,price")
+              .in("id", panelIds)
+          : Promise.resolve({ data: [] as TestLite[] }),
+      ]);
+      const named = (x: TestLite) => ({
+        id: x.id,
+        code: x.code,
+        name: testName(x, lang),
+        price: Number(x.price),
+      });
+      return billableActs(
+        rows,
+        ((tl ?? []) as TestLite[]).map(named),
+        ((pl ?? []) as TestLite[]).map(named),
+      );
     },
   });
 
   const rate = payer === "self" ? 0 : Number(percent.replace(",", "."));
-  const draft = invoiceFromTests(
-    tests.map((x) => ({ code: x.code, name: testName(x, lang), price: Number(x.price) })),
-    payer,
-    Number.isFinite(rate) ? rate : 0,
-  );
+  const draft = invoiceFromTests(tests, payer, Number.isFinite(rate) ? rate : 0);
   const sample = samples.find((s) => s.id === sampleId);
 
   const save = async () => {

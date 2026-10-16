@@ -3380,6 +3380,10 @@ export type Database = {
           delta_percent: number | null;
           delta_days: number | null;
           autoverify: boolean;
+          result_type: string;
+          choices: string[];
+          normal_choices: string[];
+          position: number;
         };
         Insert: {
           active?: boolean;
@@ -3406,6 +3410,10 @@ export type Database = {
           delta_percent?: number | null;
           delta_days?: number | null;
           autoverify?: boolean;
+          result_type?: string;
+          choices?: string[];
+          normal_choices?: string[];
+          position?: number;
         };
         Update: {
           active?: boolean;
@@ -3432,6 +3440,10 @@ export type Database = {
           delta_percent?: number | null;
           delta_days?: number | null;
           autoverify?: boolean;
+          result_type?: string;
+          choices?: string[];
+          normal_choices?: string[];
+          position?: number;
         };
         Relationships: [];
       };
@@ -3442,6 +3454,7 @@ export type Database = {
           sample_id: string;
           status: string;
           test_id: string;
+          panel_id: string | null;
         };
         Insert: {
           created_at?: string;
@@ -3449,6 +3462,7 @@ export type Database = {
           sample_id: string;
           status?: string;
           test_id: string;
+          panel_id?: string | null;
         };
         Update: {
           created_at?: string;
@@ -3456,6 +3470,7 @@ export type Database = {
           sample_id?: string;
           status?: string;
           test_id?: string;
+          panel_id?: string | null;
         };
         Relationships: [];
       };
@@ -4305,6 +4320,66 @@ export type Database = {
           lot_id?: string;
           quantity?: number;
           reason?: string | null;
+        };
+        Relationships: [];
+      };
+      lab_panels: {
+        Row: {
+          active: boolean;
+          clinic_id: string;
+          code: string;
+          created_at: string;
+          id: string;
+          name_ar: string | null;
+          name_en: string | null;
+          name_fr: string;
+          price: number;
+          section: string;
+          updated_at: string;
+        };
+        Insert: {
+          active?: boolean;
+          clinic_id: string;
+          code: string;
+          created_at?: string;
+          id?: string;
+          name_ar?: string | null;
+          name_en?: string | null;
+          name_fr: string;
+          price?: number;
+          section?: string;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          clinic_id?: string;
+          code?: string;
+          created_at?: string;
+          id?: string;
+          name_ar?: string | null;
+          name_en?: string | null;
+          name_fr?: string;
+          price?: number;
+          section?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      lab_panel_tests: {
+        Row: {
+          panel_id: string;
+          position: number;
+          test_id: string;
+        };
+        Insert: {
+          panel_id: string;
+          position?: number;
+          test_id: string;
+        };
+        Update: {
+          panel_id?: string;
+          position?: number;
+          test_id?: string;
         };
         Relationships: [];
       };
@@ -10610,6 +10685,10 @@ export type Database = {
         Returns: string;
       };
       is_lab_staff: { Args: { _user_id: string }; Returns: boolean };
+      lab_panel_test_in_scope: {
+        Args: { _panel_id: string; _test_id: string; _user_id: string };
+        Returns: boolean;
+      };
       lab_sample_doctor_reads: { Args: { _sample_id: string; _user_id: string }; Returns: boolean };
       lab_sample_signed: { Args: { _sample_id: string }; Returns: boolean };
       review_qc_result: { Args: { _id: string; _comment: string }; Returns: undefined };

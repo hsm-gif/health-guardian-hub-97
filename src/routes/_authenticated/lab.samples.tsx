@@ -53,13 +53,13 @@ import {
   type LabelTemplate,
 } from "@/lib/lab-pdf";
 import { codeLabel } from "@/lib/status-labels";
-import { Checkbox } from "@/components/ui/checkbox";
 import { LabPicker } from "@/components/lab/LabPicker";
 import { TubeDot } from "@/components/lab/TubeDot";
+import { TestPicker } from "@/components/lab/TestPicker";
+import { requestedRows, type PanelWithTests, type TestSelection } from "@/lib/lab/catalog-import";
 import { useMyLabs } from "@/hooks/use-my-labs";
-import { LAB_SECTIONS } from "@/lib/lab/catalog-defaults";
 import { testName } from "@/lib/lab/names";
-import type { LabTest } from "@/lib/lab/types";
+import type { LabPanel, LabTest } from "@/lib/lab/types";
 import { pickPrinter, printTicket, printTubeLabel, type LabPrinter } from "@/lib/lab/print-jobs";
 import { formatDate, formatDateTime } from "@/lib/format";
 
@@ -98,7 +98,8 @@ function LabSamplesPage() {
   const { user } = useAuth();
   const { labs, current: currentLab, setCurrent: setCurrentLab } = useMyLabs();
   const [catalog, setCatalog] = useState<LabTest[]>([]);
-  const [selectedTests, setSelectedTests] = useState<string[]>([]);
+  const [selection, setSelection] = useState<TestSelection>({ tests: [], panels: [] });
+  const [panels, setPanels] = useState<PanelWithTests[]>([]);
   const [printers, setPrinters] = useState<LabPrinter[]>([]);
   const [samples, setSamples] = useState<Sample[]>([]);
   const [templates, setTemplates] = useState<LabelTemplate[]>([]);
@@ -160,6 +161,31 @@ function LabSamplesPage() {
       .eq("active", true)
       .order("code")
       .then(({ data }) => setCatalog((data ?? []) as LabTest[]));
+    // Panels (bilans) of the lab with their parameters in report order.
+    void (async () => {
+      const { data: rows } = await supabase
+        .from("lab_panels")
+        .select("*")
+        .eq("clinic_id", currentLab.id)
+        .eq("active", true)
+        .order("code");
+      const ids = (rows ?? []).map((p) => p.id);
+      const { data: links } = ids.length
+        ? await supabase
+            .from("lab_panel_tests")
+            .select("panel_id,test_id,position")
+            .in("panel_id", ids)
+        : { data: [] };
+      setPanels(
+        ((rows ?? []) as LabPanel[]).map((p) => ({
+          ...p,
+          tests: (links ?? [])
+            .filter((l) => l.panel_id === p.id)
+            .sort((a, b) => a.position - b.position)
+            .map((l) => l.test_id),
+        })),
+      );
+    })();
     supabase
       .from("lab_printers")
       .select("*")
@@ -168,7 +194,8 @@ function LabSamplesPage() {
       .then(({ data }) => setPrinters((data ?? []) as LabPrinter[]));
   }, [currentLab]);
 
-  const chosen = catalog.filter((x) => selectedTests.includes(x.id));
+  const requested = requestedRows(selection, panels);
+  const chosen = catalog.filter((x) => requested.some((r) => r.test_id === x.id));
   const tubes = [...new Set(chosen.map((x) => x.tube_type))];
 
   const defaultTemplate = useMemo(
@@ -237,10 +264,10 @@ function LabSamplesPage() {
       })
       .select("id")
       .single();
-    if (!error && created && selectedTests.length) {
+    if (!error && created && requested.length) {
       const { error: testsError } = await supabase
         .from("lab_sample_tests")
-        .insert(selectedTests.map((test_id) => ({ sample_id: created.id, test_id })));
+        .insert(requested.map((r) => ({ sample_id: created.id, ...r })));
       if (testsError) toast.error(t("lis_tests_not_saved"));
     }
     setSaving(false);
@@ -248,7 +275,7 @@ function LabSamplesPage() {
       toast.error(t("lab_err_not_allowed"));
       return;
     }
-    setSelectedTests([]);
+    setSelection({ tests: [], panels: [] });
     toast.success(t("lab_sample_saved"));
     setOpen(false);
     setForm({
@@ -621,35 +648,12 @@ function LabSamplesPage() {
             {catalog.length > 0 && (
               <fieldset className="space-y-2">
                 <legend className="text-sm font-medium">{t("lis_requested_tests")}</legend>
-                <div className="max-h-56 space-y-3 overflow-y-auto rounded-md border p-2">
-                  {LAB_SECTIONS.filter((sec) => catalog.some((x) => x.section === sec)).map(
-                    (sec) => (
-                      <div key={sec}>
-                        <p className="mb-1 text-xs font-semibold text-muted-foreground">
-                          {t(`lis_section_${sec}`)}
-                        </p>
-                        <div className="grid gap-1 sm:grid-cols-2">
-                          {catalog
-                            .filter((x) => x.section === sec)
-                            .map((x) => (
-                              <label key={x.id} className="flex items-center gap-2 text-sm">
-                                <Checkbox
-                                  checked={selectedTests.includes(x.id)}
-                                  onCheckedChange={(v) =>
-                                    setSelectedTests((cur) =>
-                                      v ? [...cur, x.id] : cur.filter((id) => id !== x.id),
-                                    )
-                                  }
-                                />
-                                <TubeDot type={x.tube_type} />
-                                <span>{testName(x, lang)}</span>
-                              </label>
-                            ))}
-                        </div>
-                      </div>
-                    ),
-                  )}
-                </div>
+                <TestPicker
+                  catalog={catalog}
+                  panels={panels}
+                  value={selection}
+                  onChange={setSelection}
+                />
                 {tubes.length > 0 && (
                   <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     {t("lis_tubes_to_draw")}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -6,11 +6,14 @@ import {
   Loader2,
   PhoneCall,
   Plus,
+  ClipboardList,
   RotateCcw,
   ShieldCheck,
   TrendingUp,
 } from "lucide-react";
 import { toast } from "sonner";
+import { LAB_SECTIONS } from "@/lib/lab/catalog-defaults";
+import { catalogOrder } from "@/lib/lab/catalog-import";
 import { useServerFn } from "@tanstack/react-start";
 import {
   Dialog,
@@ -80,6 +83,10 @@ type CatalogTest = {
   name_ar: string | null;
   name_en: string | null;
   unit: string | null;
+  section: string;
+  position: number;
+  result_type: "numeric" | "choice" | "text";
+  choices: string[];
 };
 
 type Signature = {
@@ -128,6 +135,8 @@ export function LabResultsDialog({
     null,
   );
   const [callFor, setCallFor] = useState<Alert | null>(null);
+  // Entry sheet: every requested test still without a result, in report order.
+  const [sheet, setSheet] = useState<Record<string, string> | null>(null);
   const [calledTo, setCalledTo] = useState("");
   const [smsInfo, setSmsInfo] = useState<{ pin: string; token: string; smsQueued: boolean } | null>(
     null,
@@ -168,11 +177,23 @@ export function LabResultsDialog({
   const pending = results.filter((r) => !r.technical_validated_at);
   // Requested tests without a result yet come first in the manual entry.
   const missing = requested.filter((id) => !results.some((r) => r.test_id === id));
+  const order = catalogOrder<CatalogTest>(LAB_SECTIONS);
   const entryTests = [...tests].sort(
-    (a, b) =>
-      Number(missing.includes(b.id)) - Number(missing.includes(a.id)) ||
-      a.code.localeCompare(b.code),
+    (a, b) => Number(missing.includes(b.id)) - Number(missing.includes(a.id)) || order(a, b),
   );
+  const testById = new Map(tests.map((x) => [x.id, x]));
+  const sheetTests = missing
+    .map((id) => testById.get(id))
+    .filter((x): x is CatalogTest => !!x)
+    .sort(order);
+  // Results in the report's order: family, then position in the family.
+  const rank = (r: Result) => {
+    const x = r.test_id ? testById.get(r.test_id) : undefined;
+    return x
+      ? LAB_SECTIONS.indexOf(x.section as (typeof LAB_SECTIONS)[number]) * 100000 + x.position
+      : 1e9;
+  };
+  const orderedResults = [...results].sort((a, b) => rank(a) - rank(b));
 
   async function handleSign() {
     if (!password) {
@@ -233,6 +254,24 @@ export function LabResultsDialog({
       });
       toast.success(res.critical ? t("lis_entry_critical") : t("lis_entry_saved"));
       setEntry(null);
+      await refresh();
+    } catch (e) {
+      fail(e);
+    }
+  }
+
+  async function handleSheet() {
+    const entries = Object.entries(sheet ?? {})
+      .filter(([, v]) => v.trim())
+      .map(([testId, value]) => ({ testId, value: value.trim(), comment: null }));
+    if (!entries.length) {
+      toast.error(t("lis_entry_required"));
+      return;
+    }
+    try {
+      const res = await enterFn({ data: { sampleId, entries } });
+      toast.success(res.critical ? t("lis_entry_critical") : t("lis_entry_saved"));
+      setSheet(null);
       await refresh();
     } catch (e) {
       fail(e);
@@ -327,90 +366,105 @@ export function LabResultsDialog({
                         </td>
                       </tr>
                     ) : (
-                      results.map((r) => {
+                      orderedResults.map((r, i) => {
                         const prev = r.test_id ? (history[r.test_id] ?? []) : [];
+                        const sec = r.test_id ? testById.get(r.test_id)?.section : undefined;
+                        const prevSec = orderedResults[i - 1]?.test_id
+                          ? testById.get(orderedResults[i - 1].test_id!)?.section
+                          : undefined;
                         return (
-                          <tr key={r.id} className="border-b align-top last:border-0">
-                            <td className="p-2 font-medium">
-                              {r.analyte}
-                              {r.referral_id && (
-                                <p className="text-xs font-normal text-muted-foreground">
-                                  {t("ref_performed_by").replace(
-                                    "{lab}",
-                                    referrals.find((x) => x.id === r.referral_id)?.partner_name ??
-                                      "",
-                                  )}
-                                </p>
-                              )}
-                              {r.comment && (
-                                <p className="text-xs font-normal text-muted-foreground">
-                                  {r.comment}
-                                </p>
-                              )}
-                            </td>
-                            <td className="p-2">
-                              <span
-                                dir="ltr"
-                                className={r.critical ? "font-bold text-destructive" : ""}
-                              >
-                                {r.value} {r.unit ?? ""}
-                              </span>{" "}
-                              {r.flag && <Badge variant={flagVariant(r)}>{r.flag}</Badge>}
-                              {r.analyzer_flag && r.analyzer_flag !== r.flag && (
-                                <p className="text-xs text-muted-foreground">
-                                  {t("lis_analyzer_flag")} {r.analyzer_flag}
-                                </p>
-                              )}
-                            </td>
-                            <td className="p-2 text-muted-foreground" dir="ltr">
-                              {r.ref_text ??
-                                (r.ref_low !== null && r.ref_high !== null
-                                  ? `${r.ref_low} – ${r.ref_high}`
-                                  : "—")}
-                            </td>
-                            <td className="p-2 text-xs">
-                              {prev.length === 0
-                                ? "—"
-                                : prev.map((p, i) => (
-                                    <div key={i}>
-                                      <span dir="ltr">{p.value}</span>{" "}
-                                      <span className="text-muted-foreground">
-                                        {formatDate(p.at, lang)}
-                                      </span>
-                                    </div>
-                                  ))}
-                              {r.delta_failed && (
-                                <p className="flex items-center gap-1 text-destructive">
-                                  <TrendingUp className="size-3" /> {t("lis_delta")}
-                                  {r.delta_change_percent !== null
-                                    ? ` ${r.delta_change_percent} %`
-                                    : ""}
-                                </p>
-                              )}
-                            </td>
-                            <td className="p-2 text-xs">
-                              {r.technical_validated_at ? (
-                                <span className="flex items-center gap-1">
-                                  <CheckCircle2 className="size-3 text-success" />
-                                  {r.autoverified ? t("lis_autoverified") : t("lis_tech_validated")}
-                                </span>
-                              ) : (
-                                <>
-                                  <Badge variant="secondary">{t("lis_to_validate")}</Badge>
-                                  {r.hold_reasons
-                                    .filter((h) => h !== "not_enabled")
-                                    .map((h) => (
-                                      <p key={h} className="text-muted-foreground">
-                                        {t(`lis_hold_${h}`)}
-                                      </p>
+                          <Fragment key={r.id}>
+                            {sec && (i === 0 || sec !== prevSec) && (
+                              <tr className="bg-muted/50">
+                                <td colSpan={5} className="p-1.5 text-xs font-semibold uppercase">
+                                  {t(`lis_section_${sec}`)}
+                                </td>
+                              </tr>
+                            )}
+                            <tr className="border-b align-top last:border-0">
+                              <td className="p-2 font-medium">
+                                {r.analyte}
+                                {r.referral_id && (
+                                  <p className="text-xs font-normal text-muted-foreground">
+                                    {t("ref_performed_by").replace(
+                                      "{lab}",
+                                      referrals.find((x) => x.id === r.referral_id)?.partner_name ??
+                                        "",
+                                    )}
+                                  </p>
+                                )}
+                                {r.comment && (
+                                  <p className="text-xs font-normal text-muted-foreground">
+                                    {r.comment}
+                                  </p>
+                                )}
+                              </td>
+                              <td className="p-2">
+                                <span
+                                  dir="ltr"
+                                  className={r.critical ? "font-bold text-destructive" : ""}
+                                >
+                                  {r.value} {r.unit ?? ""}
+                                </span>{" "}
+                                {r.flag && <Badge variant={flagVariant(r)}>{r.flag}</Badge>}
+                                {r.analyzer_flag && r.analyzer_flag !== r.flag && (
+                                  <p className="text-xs text-muted-foreground">
+                                    {t("lis_analyzer_flag")} {r.analyzer_flag}
+                                  </p>
+                                )}
+                              </td>
+                              <td className="p-2 text-muted-foreground" dir="ltr">
+                                {r.ref_text ??
+                                  (r.ref_low !== null && r.ref_high !== null
+                                    ? `${r.ref_low} – ${r.ref_high}`
+                                    : "—")}
+                              </td>
+                              <td className="p-2 text-xs">
+                                {prev.length === 0
+                                  ? "—"
+                                  : prev.map((p, i) => (
+                                      <div key={i}>
+                                        <span dir="ltr">{p.value}</span>{" "}
+                                        <span className="text-muted-foreground">
+                                          {formatDate(p.at, lang)}
+                                        </span>
+                                      </div>
                                     ))}
-                                </>
-                              )}
-                              <p className="mt-1">
-                                <Badge variant="outline">{statusLabel(t, r.status)}</Badge>
-                              </p>
-                            </td>
-                          </tr>
+                                {r.delta_failed && (
+                                  <p className="flex items-center gap-1 text-destructive">
+                                    <TrendingUp className="size-3" /> {t("lis_delta")}
+                                    {r.delta_change_percent !== null
+                                      ? ` ${r.delta_change_percent} %`
+                                      : ""}
+                                  </p>
+                                )}
+                              </td>
+                              <td className="p-2 text-xs">
+                                {r.technical_validated_at ? (
+                                  <span className="flex items-center gap-1">
+                                    <CheckCircle2 className="size-3 text-success" />
+                                    {r.autoverified
+                                      ? t("lis_autoverified")
+                                      : t("lis_tech_validated")}
+                                  </span>
+                                ) : (
+                                  <>
+                                    <Badge variant="secondary">{t("lis_to_validate")}</Badge>
+                                    {r.hold_reasons
+                                      .filter((h) => h !== "not_enabled")
+                                      .map((h) => (
+                                        <p key={h} className="text-muted-foreground">
+                                          {t(`lis_hold_${h}`)}
+                                        </p>
+                                      ))}
+                                  </>
+                                )}
+                                <p className="mt-1">
+                                  <Badge variant="outline">{statusLabel(t, r.status)}</Badge>
+                                </p>
+                              </td>
+                            </tr>
+                          </Fragment>
                         );
                       })
                     )}
@@ -428,12 +482,62 @@ export function LabResultsDialog({
                       <Plus className="size-4" /> {t("lis_manual_entry")}
                     </Button>
                   )}
+                  {sheetTests.length > 0 && (
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        setSheet(Object.fromEntries(sheetTests.map((x) => [x.id, ""])))
+                      }
+                    >
+                      <ClipboardList className="size-4" />{" "}
+                      {t("lis_entry_sheet").replace("{n}", String(sheetTests.length))}
+                    </Button>
+                  )}
                   {pending.length > 0 && (
                     <Button onClick={handleValidate}>
                       <CheckCircle2 className="size-4" />{" "}
                       {t("lis_tech_validate").replace("{n}", String(pending.length))}
                     </Button>
                   )}
+                </div>
+              )}
+
+              {sheet && (
+                <div className="space-y-2 rounded border p-3">
+                  <p className="text-sm font-medium">{t("lis_entry_sheet_title")}</p>
+                  <div className="max-h-96 space-y-2 overflow-y-auto">
+                    {sheetTests.map((x, i) => (
+                      <Fragment key={x.id}>
+                        {(i === 0 || sheetTests[i - 1].section !== x.section) && (
+                          <p className="pt-1 text-xs font-semibold uppercase text-muted-foreground">
+                            {t(`lis_section_${x.section}`)}
+                          </p>
+                        )}
+                        <div className="grid items-center gap-2 sm:grid-cols-[1fr_14rem]">
+                          <Label htmlFor={`sh-${x.id}`}>
+                            {testName(x, lang)}
+                            {x.unit && (
+                              <span className="ms-1 text-xs text-muted-foreground" dir="ltr">
+                                ({x.unit})
+                              </span>
+                            )}
+                          </Label>
+                          <ValueInput
+                            id={`sh-${x.id}`}
+                            test={x}
+                            value={sheet[x.id] ?? ""}
+                            onChange={(v) => setSheet({ ...sheet, [x.id]: v })}
+                          />
+                        </div>
+                      </Fragment>
+                    ))}
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button variant="ghost" onClick={() => setSheet(null)}>
+                      {t("cancel")}
+                    </Button>
+                    <Button onClick={handleSheet}>{t("save")}</Button>
+                  </div>
                 </div>
               )}
 
@@ -463,11 +567,11 @@ export function LabResultsDialog({
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor="me-value">{t("res_value")}</Label>
-                    <Input
+                    <ValueInput
                       id="me-value"
-                      dir="ltr"
+                      test={testById.get(entry.testId)}
                       value={entry.value}
-                      onChange={(e) => setEntry({ ...entry, value: e.target.value })}
+                      onChange={(v) => setEntry({ ...entry, value: v })}
                     />
                   </div>
                   <div className="space-y-1">
@@ -592,5 +696,46 @@ export function LabResultsDialog({
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+/** Value of a parameter: list of answers, free text or a number. */
+function ValueInput({
+  id,
+  test,
+  value,
+  onChange,
+}: {
+  id: string;
+  test: CatalogTest | undefined;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const { t } = useI18n();
+  if (test?.result_type === "choice" && test.choices.length)
+    return (
+      <Select value={value || undefined} onValueChange={onChange}>
+        <SelectTrigger id={id}>
+          <SelectValue placeholder={t("lis_choose_answer")} />
+        </SelectTrigger>
+        <SelectContent>
+          {test.choices.map((c) => (
+            <SelectItem key={c} value={c}>
+              {c}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    );
+  if (test?.result_type === "text")
+    return <Textarea id={id} rows={2} value={value} onChange={(e) => onChange(e.target.value)} />;
+  return (
+    <Input
+      id={id}
+      dir="ltr"
+      inputMode="decimal"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    />
   );
 }

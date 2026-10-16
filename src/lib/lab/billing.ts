@@ -63,3 +63,29 @@ export function invoiceFromTests(
     patient_amount: split.patient,
   };
 }
+
+/**
+ * Billable acts of a sample (L11): each panel ordered once at its own price
+ * (NFS, ionogramme…), then the tests ordered alone at theirs.
+ */
+export function billableActs(
+  requested: { test_id: string; panel_id: string | null }[],
+  tests: { id: string; code: string; name: string; price: number }[],
+  panels: { id: string; code: string; name: string; price: number }[],
+): BillableTest[] {
+  const out: BillableTest[] = [];
+  const seen = new Set<string>();
+  for (const r of requested) {
+    if (r.panel_id) {
+      if (seen.has(r.panel_id)) continue;
+      const p = panels.find((x) => x.id === r.panel_id);
+      if (!p) continue;
+      seen.add(r.panel_id);
+      out.push({ code: p.code, name: p.name, price: Number(p.price) });
+    } else {
+      const t = tests.find((x) => x.id === r.test_id);
+      if (t) out.push({ code: t.code, name: t.name, price: Number(t.price) });
+    }
+  }
+  return out;
+}

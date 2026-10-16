@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -28,6 +28,7 @@ type LabResult = {
   flag: string | null;
   observed_at: string | null;
   performed_by: string | null;
+  section: string | null;
 };
 type Micro = {
   report: MicroReport;
@@ -190,34 +191,41 @@ function ResultsPortal() {
                 </thead>
                 <tbody>
                   {data.results.map((r, i) => (
-                    <tr key={i} className="border-b last:border-0">
-                      <td className="py-2 font-medium">
-                        {r.analyte}
-                        {r.performed_by && (
-                          <p className="text-xs font-normal text-muted-foreground">
-                            {t("ref_performed_by").replace("{lab}", r.performed_by)}
-                          </p>
-                        )}
-                      </td>
-                      <td>
-                        {r.value} {r.unit ?? ""}
-                      </td>
-                      <td className="text-muted-foreground">
-                        {r.ref_text ??
-                          (r.ref_low !== null && r.ref_high !== null
-                            ? `${r.ref_low} – ${r.ref_high}`
-                            : "—")}
-                      </td>
-                      <td>
-                        {r.flag && (
-                          <Badge
-                            variant={r.flag === "H" || r.flag === "L" ? "destructive" : "secondary"}
-                          >
-                            {r.flag}
-                          </Badge>
-                        )}
-                      </td>
-                    </tr>
+                    <Fragment key={i}>
+                      {r.section && (i === 0 || data.results[i - 1].section !== r.section) && (
+                        <tr className="bg-muted/50">
+                          <td colSpan={4} className="px-1 py-1.5 text-xs font-semibold uppercase">
+                            {t(`lis_section_${r.section}`)}
+                          </td>
+                        </tr>
+                      )}
+                      <tr className="border-b last:border-0">
+                        <td className="py-2 font-medium">
+                          {r.analyte}
+                          {r.performed_by && (
+                            <p className="text-xs font-normal text-muted-foreground">
+                              {t("ref_performed_by").replace("{lab}", r.performed_by)}
+                            </p>
+                          )}
+                        </td>
+                        <td>
+                          {r.value} {r.unit ?? ""}
+                        </td>
+                        <td className="text-muted-foreground">
+                          {r.ref_text ??
+                            (r.ref_low !== null && r.ref_high !== null
+                              ? `${r.ref_low} – ${r.ref_high}`
+                              : "—")}
+                        </td>
+                        <td>
+                          {r.flag && (
+                            <Badge variant={r.flag && r.flag !== "N" ? "destructive" : "secondary"}>
+                              {r.flag}
+                            </Badge>
+                          )}
+                        </td>
+                      </tr>
+                    </Fragment>
                   ))}
                   {data.results.length === 0 && !data.micro && (
                     <tr>

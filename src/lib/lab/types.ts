@@ -23,4 +23,20 @@ export type LabTest = {
   delta_days: number | null;
   autoverify: boolean;
   active: boolean;
+  result_type: "numeric" | "choice" | "text";
+  choices: string[];
+  normal_choices: string[];
+  position: number;
+};
+
+export type LabPanel = {
+  id: string;
+  clinic_id: string;
+  code: string;
+  name_fr: string;
+  name_ar: string | null;
+  name_en: string | null;
+  section: string;
+  price: number;
+  active: boolean;
 };

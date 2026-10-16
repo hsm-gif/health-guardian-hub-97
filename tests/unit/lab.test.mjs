@@ -1138,4 +1138,146 @@ check(
     100 && billing.coverageSplit(100, "mutual", 150).payer === 100,
 );
 
+// ---------- L11: full catalogue, families, panels, qualitative answers ----------
+const cat = await loadTs("src/lib/lab/catalog-defaults.ts");
+const imp = await loadTs("src/lib/lab/catalog-import.ts");
+const ev = await loadTs("src/lib/lab/evaluate.ts");
+const codesL11 = cat.CATALOG_DEFAULTS.map((d) => d.code);
+check("catalogue: codes are unique", new Set(codesL11).size === codesL11.length);
+check(
+  "catalogue: every family of the report is used, every row in a known family",
+  cat.LAB_SECTIONS.filter((s) => s !== "other").every((s) =>
+    cat.CATALOG_DEFAULTS.some((d) => d.section === s),
+  ) &&
+    cat.CATALOG_DEFAULTS.every(
+      (d) => cat.LAB_SECTIONS.includes(d.section) && cat.TUBE_TYPES.includes(d.tube_type),
+    ),
+);
+check(
+  "catalogue: LOINC codes well formed, choices consistent",
+  cat.CATALOG_DEFAULTS.every(
+    (d) =>
+      (d.loinc_code === null || /^\d{1,7}-\d$/.test(d.loinc_code)) &&
+      (d.result_type !== "choice" ||
+        (d.choices.length >= 2 && d.normal_choices.every((n) => d.choices.includes(n)))),
+  ),
+);
+check(
+  "catalogue: no reference interval nor price shipped (set by the lab's biologist)",
+  cat.CATALOG_DEFAULTS.every((d) => !("ref_low" in d) && !("price" in d)),
+);
+check(
+  "panels: every parameter exists in the catalogue (NFS, ionogramme, EPS, spermogramme…)",
+  cat.PANEL_DEFAULTS.every(
+    (p) => p.tests.length > 0 && p.tests.every((c) => codesL11.includes(c)),
+  ) &&
+    ["NFS", "IONO", "BLIP", "EPS", "SPERMO", "ECBU", "CHU"].every((c) =>
+      cat.PANEL_DEFAULTS.some((p) => p.code === c),
+    ),
+);
+const catDb = fakeDb({
+  lab_tests: [{ id: "own-glu", clinic_id: "c1", code: "glu", name_fr: "Ma glycémie" }],
+  lab_panels: [],
+  lab_panel_tests: [],
+});
+const small = cat.CATALOG_DEFAULTS.filter((d) => ["GLU", "NA", "K", "CL", "RA"].includes(d.code));
+const iono = cat.PANEL_DEFAULTS.filter((p) => p.code === "IONO");
+const imported = await imp.importCatalog(catDb, "c1", small, iono);
+const again = await imp.importCatalog(catDb, "c1", small, iono);
+check(
+  "import: only missing parameters, the lab's own kept, panel with its parameters in order",
+  imported.tests === 4 &&
+    imported.panels === 1 &&
+    catDb.tables.lab_tests.find((x) => x.id === "own-glu").name_fr === "Ma glycémie" &&
+    catDb.tables.lab_panel_tests.length === 4 &&
+    catDb.tables.lab_panel_tests
+      .map((x) => catDb.tables.lab_tests.find((t) => t.id === x.test_id).code)
+      .join() === "NA,K,CL,RA",
+);
+check(
+  "import: a second import adds nothing",
+  again.tests === 0 && again.panels === 0 && catDb.tables.lab_panels.length === 1,
+);
+check(
+  "import: missing count",
+  imp.missingCount(["GLU", "na"], [], small, iono).tests === 3 &&
+    imp.missingCount([], ["IONO"], small, iono).panels === 0,
+);
+const sorted = [
+  { section: "parasitology", position: 10, code: "B" },
+  { section: "biochemistry", position: 20, code: "A" },
+  { section: "biochemistry", position: 10, code: "C" },
+].sort(imp.catalogOrder(cat.LAB_SECTIONS));
+check("order: family of the report, then position", sorted.map((x) => x.code).join() === "C,A,B");
+const req = imp.requestedRows({ tests: ["k", "x"], panels: ["p1"] }, [
+  { id: "p1", tests: ["na", "k"] },
+]);
+check(
+  "selection: panel parameters carry the panel, single tests do not, no duplicate",
+  JSON.stringify(req) ===
+    JSON.stringify([
+      { test_id: "na", panel_id: "p1" },
+      { test_id: "k", panel_id: "p1" },
+      { test_id: "x", panel_id: null },
+    ]),
+);
+check(
+  "qualitative: an answer other than the normal ones is flagged A",
+  ev.choiceFlag("Positif", ["Négatif"]) === "A" &&
+    ev.choiceFlag("negatif", ["Négatif"]) === null &&
+    ev.choiceFlag("A", []) === null,
+);
+const qctx = {
+  sex: null,
+  ageDays: null,
+  ranges: new Map(),
+  previous: new Map(),
+  qcRejected: new Set(),
+  tests: new Map([
+    [
+      "hbs",
+      {
+        id: "hbs",
+        ref_low: null,
+        ref_high: null,
+        critical_low: null,
+        critical_high: null,
+        delta_percent: null,
+        delta_days: null,
+        autoverify: false,
+        result_type: "choice",
+        normal_choices: ["Négatif"],
+      },
+    ],
+  ]),
+};
+check(
+  "qualitative: evaluation flags a positive HBs antigen",
+  ev.evaluateResult(
+    { testId: "hbs", value: "Positif", analyzerFlag: null, fromAnalyzer: false },
+    qctx,
+  ).flag === "A" &&
+    ev.evaluateResult(
+      { testId: "hbs", value: "Négatif", analyzerFlag: null, fromAnalyzer: false },
+      qctx,
+    ).flag === null,
+);
+const acts = billing.billableActs(
+  [
+    { test_id: "na", panel_id: "p1" },
+    { test_id: "k", panel_id: "p1" },
+    { test_id: "crp", panel_id: null },
+  ],
+  [
+    { id: "na", code: "NA", name: "Sodium", price: 200 },
+    { id: "k", code: "K", name: "Potassium", price: 200 },
+    { id: "crp", code: "CRP", name: "CRP", price: 500 },
+  ],
+  [{ id: "p1", code: "IONO", name: "Ionogramme", price: 600 }],
+);
+check(
+  "billing: a panel is one act at its price, single tests at theirs",
+  acts.map((a) => `${a.code}:${a.price}`).join() === "IONO:600,CRP:500",
+);
+
 done();

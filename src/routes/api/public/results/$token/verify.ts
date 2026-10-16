@@ -3,6 +3,7 @@ import { setCookie } from "@tanstack/react-start/server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { hashPin } from "@/lib/lab-analyzer-auth.server";
 import { loadMicroReport } from "@/lib/lab/micro";
+import { LAB_SECTIONS } from "@/lib/lab/catalog-defaults";
 
 export const Route = createFileRoute("/api/public/results/$token/verify")({
   server: {
@@ -80,7 +81,7 @@ export const Route = createFileRoute("/api/public/results/$token/verify")({
         const { data: results } = await supabaseAdmin
           .from("lab_results")
           .select(
-            "analyte,value,unit,ref_low,ref_high,ref_text,flag,status,observed_at,referral_id",
+            "analyte,value,unit,ref_low,ref_high,ref_text,flag,status,observed_at,referral_id,test_id",
           )
           .eq("sample_id", access.sample_id)
           .eq("status", "final")
@@ -99,14 +100,30 @@ export const Route = createFileRoute("/api/public/results/$token/verify")({
           : { data: [] };
         const partner = new Map((referrals ?? []).map((r) => [r.id, r.partner_name]));
         const micro = await loadMicroReport(supabaseAdmin, access.sample_id);
+        // Family and order of each parameter, as on the lab's report (L11).
+        const testIds = [
+          ...new Set((results ?? []).map((r) => r.test_id).filter((v): v is string => !!v)),
+        ];
+        const { data: tests } = testIds.length
+          ? await supabaseAdmin.from("lab_tests").select("id,section,position").in("id", testIds)
+          : { data: [] };
+        const place = new Map((tests ?? []).map((x) => [x.id, x]));
+        const rank = (id: string | null) => {
+          const x = id ? place.get(id) : undefined;
+          const i = x ? LAB_SECTIONS.indexOf(x.section as (typeof LAB_SECTIONS)[number]) : -1;
+          return (i < 0 ? LAB_SECTIONS.length : i) * 100000 + (x?.position ?? 0);
+        };
 
         return Response.json({
           ok: true,
           sample,
-          results: (results ?? []).map(({ referral_id, ...r }) => ({
-            ...r,
-            performed_by: referral_id ? (partner.get(referral_id) ?? null) : null,
-          })),
+          results: [...(results ?? [])]
+            .sort((a, b) => rank(a.test_id) - rank(b.test_id))
+            .map(({ referral_id, test_id, ...r }) => ({
+              ...r,
+              section: (test_id && place.get(test_id)?.section) || null,
+              performed_by: referral_id ? (partner.get(referral_id) ?? null) : null,
+            })),
           micro: micro
             ? { report: micro.report, isolates: micro.isolates.map(({ id: _id, ...i }) => i) }
             : null,

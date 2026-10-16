@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ListChecks, Loader2, Pencil, Plus, Download } from "lucide-react";
 import { toast } from "sonner";
@@ -34,15 +34,17 @@ import {
 import { LabPicker } from "@/components/lab/LabPicker";
 import { useMyLabs } from "@/hooks/use-my-labs";
 import { supabase } from "@/integrations/supabase/client";
-import { useI18n } from "@/lib/i18n";
+import { fmt, useI18n } from "@/lib/i18n";
 import { formatCurrency } from "@/lib/format";
 import {
-  CATALOG_DEFAULTS,
   LAB_SECTIONS,
   TUBE_TYPES,
   type LabSection,
+  type ResultType,
   type TubeType,
 } from "@/lib/lab/catalog-defaults";
+import { catalogOrder, importCatalog, missingCount } from "@/lib/lab/catalog-import";
+import { PanelsEditor } from "@/components/lab/PanelsEditor";
 import { testName } from "@/lib/lab/names";
 import type { LabTest } from "@/lib/lab/types";
 import { TubeDot } from "@/components/lab/TubeDot";
@@ -74,7 +76,18 @@ type Form = {
   delta_days: string;
   autoverify: boolean;
   active: boolean;
+  result_type: ResultType;
+  choices: string;
+  normal_choices: string;
+  position: string;
 };
+
+// Answers are typed separated by « ; » (Négatif ; Positif).
+const list = (s: string) =>
+  s
+    .split(";")
+    .map((v) => v.trim())
+    .filter(Boolean);
 
 const EMPTY: Form = {
   code: "",
@@ -97,6 +110,10 @@ const EMPTY: Form = {
   delta_days: "",
   autoverify: false,
   active: true,
+  result_type: "numeric",
+  choices: "",
+  normal_choices: "",
+  position: "0",
 };
 
 const num = (s: string) => (s.trim() === "" ? null : Number(s.replace(",", ".")));
@@ -109,6 +126,7 @@ function LabTestsPage() {
   const [form, setForm] = useState<Form | null>(null);
   const [saving, setSaving] = useState(false);
   const [filter, setFilter] = useState("");
+  const [family, setFamily] = useState<LabSection | "all">("all");
 
   const { data: tests = [], isLoading } = useQuery({
     queryKey: ["lab-tests", current?.id],
@@ -127,33 +145,49 @@ function LabTestsPage() {
 
   const shown = useMemo(() => {
     const f = filter.trim().toLowerCase();
-    if (!f) return tests;
-    return tests.filter((x) =>
-      [x.code, x.name_fr, x.name_ar ?? "", x.name_en ?? "", x.loinc_code ?? ""].some((v) =>
-        v.toLowerCase().includes(f),
-      ),
-    );
-  }, [tests, filter]);
+    return tests
+      .filter((x) => family === "all" || x.section === family)
+      .filter(
+        (x) =>
+          !f ||
+          [x.code, x.name_fr, x.name_ar ?? "", x.name_en ?? "", x.loinc_code ?? ""].some((v) =>
+            v.toLowerCase().includes(f),
+          ),
+      )
+      .sort(catalogOrder<LabTest>(LAB_SECTIONS));
+  }, [tests, filter, family]);
 
-  const missingDefaults = CATALOG_DEFAULTS.filter(
-    (d) => !tests.some((x) => x.code.toUpperCase() === d.code),
+  const { data: panelCodes = [] } = useQuery({
+    queryKey: ["lab-panel-codes", current?.id],
+    enabled: !!current,
+    queryFn: async (): Promise<string[]> => {
+      const { data } = await supabase
+        .from("lab_panels")
+        .select("code")
+        .eq("clinic_id", current!.id);
+      return (data ?? []).map((p) => p.code);
+    },
+  });
+  const missing = missingCount(
+    tests.map((x) => x.code),
+    panelCodes,
   );
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["lab-tests", current?.id] });
 
   const importDefaults = async () => {
-    if (!current || !missingDefaults.length) return;
+    if (!current || (!missing.tests && !missing.panels)) return;
     setSaving(true);
-    const { error } = await supabase
-      .from("lab_tests")
-      .insert(missingDefaults.map((d) => ({ ...d, clinic_id: current.id })));
+    const res = await importCatalog(supabase, current.id);
     setSaving(false);
-    if (error) {
+    if (res.error) {
       toast.error(t("lab_err_not_allowed"));
       return;
     }
-    toast.success(t("lis_tests_imported"));
+    toast.success(fmt(t("lis_catalog_imported"), { tests: res.tests, panels: res.panels }));
     refresh();
+    qc.invalidateQueries({ queryKey: ["lab-panel-codes", current.id] });
+    qc.invalidateQueries({ queryKey: ["lab-panels", current.id] });
   };
 
   const save = async () => {
@@ -164,6 +198,15 @@ function LabTestsPage() {
     }
     if (form.loinc_code.trim() && !/^\d{1,7}-\d$/.test(form.loinc_code.trim())) {
       toast.error(t("lis_loinc_invalid"));
+      return;
+    }
+    const choices = list(form.choices);
+    const normal = list(form.normal_choices);
+    if (
+      form.result_type === "choice" &&
+      (choices.length < 2 || normal.some((n) => !choices.includes(n)))
+    ) {
+      toast.error(t("lis_choices_invalid"));
       return;
     }
     const row = {
@@ -188,6 +231,10 @@ function LabTestsPage() {
       delta_days: num(form.delta_days),
       autoverify: form.autoverify,
       active: form.active,
+      result_type: form.result_type,
+      choices: form.result_type === "choice" ? choices : [],
+      normal_choices: form.result_type === "choice" ? normal : [],
+      position: Math.max(0, Math.min(32000, Number(form.position) || 0)),
     };
     setSaving(true);
     const { error } = form.id
@@ -226,6 +273,10 @@ function LabTestsPage() {
       delta_days: str(x.delta_days),
       autoverify: x.autoverify,
       active: x.active,
+      result_type: x.result_type ?? "numeric",
+      choices: (x.choices ?? []).join(" ; "),
+      normal_choices: (x.normal_choices ?? []).join(" ; "),
+      position: String(x.position ?? 0),
     });
 
   const field = (key: keyof Form, label: string, props: Record<string, unknown> = {}) => (
@@ -250,9 +301,10 @@ function LabTestsPage() {
           <p className="text-sm text-muted-foreground">{t("lis_tests_desc")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {current && missingDefaults.length > 0 && (
+          {current && (missing.tests > 0 || missing.panels > 0) && (
             <Button variant="outline" onClick={importDefaults} disabled={saving}>
-              <Download className="size-4" /> {t("lis_tests_import")}
+              <Download className="size-4" />{" "}
+              {fmt(t("lis_catalog_import"), { tests: missing.tests, panels: missing.panels })}
             </Button>
           )}
           {current && (
@@ -279,13 +331,28 @@ function LabTestsPage() {
             <CardTitle className="text-base">
               {t("lis_tests_count").replace("{n}", String(tests.length))}
             </CardTitle>
-            <Input
-              className="max-w-xs"
-              placeholder={t("lis_tests_search")}
-              aria-label={t("lis_tests_search")}
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            />
+            <div className="flex flex-wrap gap-2">
+              <Select value={family} onValueChange={(v) => setFamily(v as LabSection | "all")}>
+                <SelectTrigger className="w-52" aria-label={t("lis_section")}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{t("lis_all_families")}</SelectItem>
+                  {LAB_SECTIONS.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {t(`lis_section_${s}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input
+                className="max-w-xs"
+                placeholder={t("lis_tests_search")}
+                aria-label={t("lis_tests_search")}
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+              />
+            </div>
           </CardHeader>
           <CardContent>
             {isLoading ? (
@@ -309,44 +376,60 @@ function LabTestsPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {shown.map((x) => (
-                      <TableRow key={x.id} className={x.active ? "" : "opacity-60"}>
-                        <TableCell className="font-mono text-xs" dir="ltr">
-                          {x.code}
-                        </TableCell>
-                        <TableCell>
-                          <div>{testName(x, lang)}</div>
-                          {x.loinc_code && (
-                            <div className="text-xs text-muted-foreground" dir="ltr">
-                              LOINC {x.loinc_code}
-                            </div>
-                          )}
-                        </TableCell>
-                        <TableCell>{t(`lis_section_${x.section}`)}</TableCell>
-                        <TableCell>
-                          <span className="inline-flex items-center gap-2">
-                            <TubeDot type={x.tube_type} /> {t(`lis_tube_${x.tube_type}`)}
-                          </span>
-                        </TableCell>
-                        <TableCell dir="ltr" className="text-xs">
-                          {x.ref_low !== null || x.ref_high !== null
-                            ? `${x.ref_low ?? ""} – ${x.ref_high ?? ""} ${x.unit ?? ""}`
-                            : (x.ref_text ?? (
-                                <Badge variant="outline">{t("lis_ref_missing")}</Badge>
-                              ))}
-                        </TableCell>
-                        <TableCell>{formatCurrency(x.price, lang)}</TableCell>
-                        <TableCell className="text-end">
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => edit(x)}
-                            aria-label={t("edit")}
-                          >
-                            <Pencil className="size-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
+                    {shown.map((x, i) => (
+                      <Fragment key={x.id}>
+                        {(i === 0 || shown[i - 1].section !== x.section) && (
+                          <TableRow className="bg-muted/50 hover:bg-muted/50">
+                            <TableCell
+                              colSpan={7}
+                              className="py-1.5 text-xs font-semibold uppercase"
+                            >
+                              {t(`lis_section_${x.section}`)}
+                            </TableCell>
+                          </TableRow>
+                        )}
+                        <TableRow className={x.active ? "" : "opacity-60"}>
+                          <TableCell className="font-mono text-xs" dir="ltr">
+                            {x.code}
+                          </TableCell>
+                          <TableCell>
+                            <div>{testName(x, lang)}</div>
+                            {x.loinc_code && (
+                              <div className="text-xs text-muted-foreground" dir="ltr">
+                                LOINC {x.loinc_code}
+                              </div>
+                            )}
+                          </TableCell>
+                          <TableCell>{t(`lis_section_${x.section}`)}</TableCell>
+                          <TableCell>
+                            <span className="inline-flex items-center gap-2">
+                              <TubeDot type={x.tube_type} /> {t(`lis_tube_${x.tube_type}`)}
+                            </span>
+                          </TableCell>
+                          <TableCell dir="ltr" className="text-xs">
+                            {x.result_type === "choice"
+                              ? x.choices.join(" / ")
+                              : x.result_type === "text"
+                                ? t("lis_rt_text")
+                                : x.ref_low !== null || x.ref_high !== null
+                                  ? `${x.ref_low ?? ""} – ${x.ref_high ?? ""} ${x.unit ?? ""}`
+                                  : (x.ref_text ?? (
+                                      <Badge variant="outline">{t("lis_ref_missing")}</Badge>
+                                    ))}
+                          </TableCell>
+                          <TableCell>{formatCurrency(x.price, lang)}</TableCell>
+                          <TableCell className="text-end">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => edit(x)}
+                              aria-label={t("edit")}
+                            >
+                              <Pencil className="size-4" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      </Fragment>
                     ))}
                   </TableBody>
                 </Table>
@@ -361,6 +444,8 @@ function LabTestsPage() {
           </CardContent>
         </Card>
       )}
+
+      {current && <PanelsEditor clinicId={current.id} tests={tests} />}
 
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
@@ -412,6 +497,34 @@ function LabTestsPage() {
                   </SelectContent>
                 </Select>
               </div>
+              <div className="space-y-1">
+                <Label htmlFor="lt-rtype">{t("lis_result_type")}</Label>
+                <Select
+                  value={form.result_type}
+                  onValueChange={(v) => setForm({ ...form, result_type: v as ResultType })}
+                >
+                  <SelectTrigger id="lt-rtype">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(["numeric", "choice", "text"] as const).map((rt) => (
+                      <SelectItem key={rt} value={rt}>
+                        {t(`lis_rt_${rt}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              {field("position", "lis_position", { type: "number", min: 0 })}
+              {form.result_type === "choice" && (
+                <>
+                  {field("choices", "lis_choices")}
+                  {field("normal_choices", "lis_normal_choices")}
+                  <p className="text-xs text-muted-foreground sm:col-span-2">
+                    {t("lis_choices_hint")}
+                  </p>
+                </>
+              )}
               {field("unit", "lis_unit", { dir: "ltr" })}
               {field("decimals", "lis_decimals", { type: "number", min: 0, max: 6 })}
               {field("ref_low", "lis_ref_low", { dir: "ltr", inputMode: "decimal" })}

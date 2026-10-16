@@ -68,7 +68,7 @@ export const listResultsBySample = createServerFn({ method: "GET" })
         sample.clinic_id
           ? supabase
               .from("lab_tests")
-              .select("id,code,name_fr,name_ar,name_en,unit")
+              .select("id,code,name_fr,name_ar,name_en,unit,section,position,result_type,choices")
               .eq("clinic_id", sample.clinic_id)
               .eq("active", true)
               .order("code")
@@ -96,12 +96,13 @@ const entrySchema = z.object({
     .array(
       z.object({
         testId: z.string().uuid(),
-        value: z.string().trim().min(1).max(200),
+        // Long enough for a smear or a stool examination written in full.
+        value: z.string().trim().min(1).max(2000),
         comment: z.string().trim().max(500).optional().nullable(),
       }),
     )
     .min(1)
-    .max(50),
+    .max(300),
 });
 
 /**

@@ -2,7 +2,7 @@
 
 > Demande du porteur du projet (16 oct. 2026) : analyser la gestion de laboratoire, la comparer aux logiciels de laboratoire (SIL) modernes, en tirer l'écart, faire un plan et commencer le développement. Exigences explicites : communication avec les différents automates, imprimantes de tickets et d'étiquettes partagées dans le laboratoire, impression des cartes de groupage.
 >
-> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 (connecteur) ✅ · L5 (imprimantes) ✅ · L6 (carte de groupage) ✅ · L7 (validation) ✅ · L8 (contrôle qualité) ✅ · L9 (microbiologie, sous-traitance) ✅ · L10 (gestion) ✅ — **plan terminé côté code**. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
+> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 (connecteur) ✅ · L5 (imprimantes) ✅ · L6 (carte de groupage) ✅ · L7 (validation) ✅ · L8 (contrôle qualité) ✅ · L9 (microbiologie, sous-traitance) ✅ · L10 (gestion) ✅ · L11 (catalogue complet par familles) ✅ — **plan terminé côté code**. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
 
 ## 1. Ce qui existait au 16 octobre 2026
 
@@ -54,19 +54,20 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
 
 ## 3. Écart et priorités
 
-| #   | Écart                                                                                             | Priorité                   | Étape |
-| --- | ------------------------------------------------------------------------------------------------- | -------------------------- | ----- |
-| 1   | Failles d'autorisation (automates, ingestion, signature)                                          | Bloquant                   | L1    |
-| 2   | Résultats signés modifiables, pas d'historique                                                    | Bloquant                   | L1    |
-| 3   | Pas de catalogue d'analyses ni de demande à plusieurs analyses                                    | Majeur                     | L2    |
-| 4   | Protocoles automates incomplets et erronés, pas de bidirectionnel                                 | Majeur (demande explicite) | L3    |
-| 5   | Aucune liaison physique avec les automates (série, TCP)                                           | Majeur (demande explicite) | L4    |
-| 6   | Pas d'étiquettes code-barres ni d'imprimantes partagées ou de tickets                             | Majeur (demande explicite) | L5    |
-| 7   | Pas de carte de groupage sanguin                                                                  | Majeur (demande explicite) | L6    |
-| 8   | Validation technique et biologique, valeurs critiques, delta check, auto-validation, antériorités | Majeur                     | L7    |
-| 9   | Contrôle qualité interne (Westgard)                                                               | Majeur (ISO 15189)         | L8    |
-| 10  | Microbiologie, sous-traitance                                                                     | Moyen                      | L9    |
-| 11  | Stocks de réactifs, indicateurs TAT, facturation liée aux analyses                                | Moyen                      | L10   |
+| #   | Écart                                                                                                                                    | Priorité                   | Étape |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | ----- |
+| 1   | Failles d'autorisation (automates, ingestion, signature)                                                                                 | Bloquant                   | L1    |
+| 2   | Résultats signés modifiables, pas d'historique                                                                                           | Bloquant                   | L1    |
+| 3   | Pas de catalogue d'analyses ni de demande à plusieurs analyses                                                                           | Majeur                     | L2    |
+| 4   | Protocoles automates incomplets et erronés, pas de bidirectionnel                                                                        | Majeur (demande explicite) | L3    |
+| 5   | Aucune liaison physique avec les automates (série, TCP)                                                                                  | Majeur (demande explicite) | L4    |
+| 6   | Pas d'étiquettes code-barres ni d'imprimantes partagées ou de tickets                                                                    | Majeur (demande explicite) | L5    |
+| 7   | Pas de carte de groupage sanguin                                                                                                         | Majeur (demande explicite) | L6    |
+| 8   | Validation technique et biologique, valeurs critiques, delta check, auto-validation, antériorités                                        | Majeur                     | L7    |
+| 9   | Contrôle qualité interne (Westgard)                                                                                                      | Majeur (ISO 15189)         | L8    |
+| 10  | Microbiologie, sous-traitance                                                                                                            | Moyen                      | L9    |
+| 11  | Stocks de réactifs, indicateurs TAT, facturation liée aux analyses                                                                       | Moyen                      | L10   |
+| 12  | Catalogue incomplet : familles (parasitologie, mycologie, hémostase, spermiologie…), paramètres détaillés, bilans, réponses qualitatives | Majeur (demande explicite) | L11   |
 
 ## 4. Plan
 
@@ -266,6 +267,29 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
 - Facturation : bouton « Facturer un échantillon » (une ligne par analyse demandée au prix du catalogue), payeur et taux, parts imprimées sur la facture. **Aucun taux n'est supposé** : il dépend de la convention et de la situation de l'assuré (maladie chronique, etc.) ; le laboratoire le saisit pour chaque facture. Le paiement « tiers payant » solde la part de l'organisme ; la facture passe à « payée » quand la somme des paiements couvre le total.
 - Tests : `tests/unit/lab.test.mjs` (stock, alertes, premier périmé premier sorti, indicateurs, parts) et `tests/rls/lab-management.sql` (2 vérifications regroupant 9 contrôles, passées sur la base jetable).
 
+### L11 — Catalogue complet par familles (fait)
+
+Demande du porteur : intégrer tous les paramètres d'analyse, rangés dans les bonnes familles, comme dans les logiciels de laboratoire concurrents.
+
+- Migration 41 :
+  - 20 familles, dans l'ordre du compte rendu : biochimie, hématologie, hémostase, immuno-hématologie, protéines, immunologie, auto-immunité, allergologie, sérologie, hormonologie, marqueurs tumoraux, toxicologie et médicaments, gaz du sang, urines, microbiologie, parasitologie, mycologie, biologie moléculaire, spermiologie, liquides biologiques (plus « autre ») ;
+  - type de résultat par paramètre : numérique, liste de réponses (Négatif / Positif, Absence / Présence, A / B / AB / O, bandelette Négatif à ++++…) avec les réponses normales, ou texte libre (frottis, aspect, conclusion) ; une réponse anormale est signalée A ;
+  - ordre du paramètre dans sa famille ; TP, INR et TCA passent dans l'hémostase ;
+  - bilans (`lab_panels`, `lab_panel_tests`) : demandés en un acte, facturés à leur prix, paramètres dans l'ordre du compte rendu ; un bilan ne regroupe que des analyses de son laboratoire, et un échantillon ne peut être demandé qu'avec un bilan de son laboratoire.
+- Catalogue de départ (`src/lib/lab/catalog-defaults.ts`) : **276 paramètres et 26 bilans**, en français, arabe et anglais :
+  - bilans : NFS (20 paramètres), électrophorèse de l'hémoglobine, bilan d'hémostase, groupage ABO-RH1, ionogramme, bilans rénal, lipidique, hépatique, martial, phosphocalcique et cardiaque, HGPO, électrophorèse des protéines, bilan thyroïdien, bilan hormonal féminin, sérologies hépatite B, syphilis et TORCH, gaz du sang, chimie des urines, ECBU, EPS, examen mycologique, spermogramme, LCR, liquide de ponction ;
+  - analyses fréquentes en Algérie : Widal et Félix, Wright et Rose Bengale (brucellose), hydatidose, leishmaniose, test d'Emmel, électrophorèse de l'hémoglobine, G6PD.
+- **Aucun intervalle de référence ni prix n'est fourni** : ils dépendent de la méthode, du réactif et de l'automate. Le code LOINC n'est donné que lorsqu'il est certain ; les autres restent vides. Le catalogue est à valider par un biologiste.
+- Import en un clic depuis `/lab/tests` : seuls les paramètres et bilans absents sont ajoutés ; ce que le laboratoire a déjà (noms, unités, intervalles, prix) n'est jamais modifié.
+- Écrans :
+  - catalogue rangé par famille, avec un filtre par famille ;
+  - gestion des bilans (paramètres, ordre, prix) ;
+  - nouvel échantillon : recherche, bilans en tête, puis paramètres par famille ;
+  - **feuille de saisie** : toutes les analyses demandées sans résultat, dans l'ordre du compte rendu, avec la liste de réponses ou le texte libre selon le paramètre ;
+  - résultats et compte rendu patient regroupés par famille ;
+  - facture : un bilan est un acte à son prix, les analyses demandées seules à leur prix.
+- Tests : `tests/unit/lab.test.mjs` (codes uniques, familles, LOINC, réponses, bilans, import, ordre, sélection, réponse anormale, facturation par acte) et `tests/rls/lab-panels.sql` (2 vérifications, passées sur la base jetable). L'insertion des 276 paramètres et 26 bilans a été rejouée sur la base jetable : toutes les contraintes passent.
+
 ### Limites connues et suite possible
 
 - Seuils d'antibiogramme, cibles des contrôles et taux de prise en charge : saisis par le laboratoire, aucun n'est fourni.
@@ -274,4 +298,4 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
 
 ## 5. Vérifications locales
 
-Voir `docs/MISE-EN-PRODUCTION.md` (migrations 33 et suivantes) et `npm run test:rls`. En session cloud, sans Docker, `npm run db:scratch -- test <fichiers>` rejoue toutes les migrations sur un PostgreSQL jetable et lance les tests RLS autonomes (`lab-security.sql`, `lab-catalog.sql`, `lab-printing.sql`, `lab-blood-groups.sql`, `lab-validation.sql`, `lab-qc.sql`, `lab-micro.sql`, `lab-management.sql`). Le connecteur se teste sans automate grâce au simulateur intégré : `node lab-connector/bin/simulate.mjs`.
+Voir `docs/MISE-EN-PRODUCTION.md` (migrations 33 et suivantes) et `npm run test:rls`. En session cloud, sans Docker, `npm run db:scratch -- test <fichiers>` rejoue toutes les migrations sur un PostgreSQL jetable et lance les tests RLS autonomes (`lab-security.sql`, `lab-catalog.sql`, `lab-printing.sql`, `lab-blood-groups.sql`, `lab-validation.sql`, `lab-qc.sql`, `lab-micro.sql`, `lab-management.sql`, `lab-panels.sql`). Le connecteur se teste sans automate grâce au simulateur intégré : `node lab-connector/bin/simulate.mjs`.

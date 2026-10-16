@@ -21,7 +21,27 @@ import {
 /* eslint-disable @typescript-eslint/no-explicit-any -- minimal client shape shared with the unit tests' fake */
 type Db = { from: (table: string) => any };
 
-export type EvalTest = TestRules & { id: string };
+export type EvalTest = TestRules & {
+  id: string;
+  /** L11: qualitative parameters (Négatif / Positif…) and their normal answers. */
+  result_type?: string;
+  normal_choices?: string[];
+};
+
+/**
+ * Flag of a qualitative answer: A (abnormal) when it is not one of the
+ * normal answers of the parameter, compared without case or accents.
+ */
+export function choiceFlag(value: string, normal: string[]): string | null {
+  if (!normal.length || !value.trim()) return null;
+  const key = (v: string) =>
+    v
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toLowerCase();
+  return normal.some((n) => key(n) === key(value)) ? null : "A";
+}
 
 export type EvalContext = {
   sex: Sex;
@@ -69,6 +89,8 @@ export async function loadEvalContext(
         delta_percent: t.delta_percent ?? null,
         delta_days: t.delta_days ?? null,
         autoverify: Boolean(t.autoverify),
+        result_type: t.result_type ?? "numeric",
+        normal_choices: t.normal_choices ?? [],
       });
     }
     const ids = [...ctx.tests.keys()];
@@ -198,7 +220,12 @@ export function evaluateResult(
   const hasLimits = [interval.low, interval.high, interval.criticalLow, interval.criticalHigh].some(
     (v) => v !== null,
   );
-  const flag = num !== null && hasLimits ? computed : analyzerFlag;
+  const qualitative = test?.result_type === "choice";
+  const flag = qualitative
+    ? (choiceFlag(input.value, test?.normal_choices ?? []) ?? analyzerFlag)
+    : num !== null && hasLimits
+      ? computed
+      : analyzerFlag;
   const delta = test
     ? deltaCheck(num, ctx.previous.get(test.id) ?? null, test, now)
     : { failed: false, changePercent: null };
