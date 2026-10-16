@@ -3013,6 +3013,12 @@ export type Database = {
           tax: number;
           total: number;
           updated_at: string;
+          payer: string;
+          payer_name: string | null;
+          insured_number: string | null;
+          coverage_percent: number;
+          payer_amount: number;
+          patient_amount: number | null;
         };
         Insert: {
           created_at?: string;
@@ -3030,6 +3036,12 @@ export type Database = {
           tax?: number;
           total?: number;
           updated_at?: string;
+          payer?: string;
+          payer_name?: string | null;
+          insured_number?: string | null;
+          coverage_percent?: number;
+          payer_amount?: number;
+          patient_amount?: number | null;
         };
         Update: {
           created_at?: string;
@@ -3047,6 +3059,12 @@ export type Database = {
           tax?: number;
           total?: number;
           updated_at?: string;
+          payer?: string;
+          payer_name?: string | null;
+          insured_number?: string | null;
+          coverage_percent?: number;
+          payer_amount?: number;
+          patient_amount?: number | null;
         };
         Relationships: [
           {
@@ -4182,6 +4200,111 @@ export type Database = {
           status?: string;
           test_ids?: string[];
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      lab_reagents: {
+        Row: {
+          active: boolean;
+          clinic_id: string;
+          created_at: string;
+          id: string;
+          min_stock: number;
+          name: string;
+          reference: string | null;
+          storage: string | null;
+          supplier: string | null;
+          unit: string;
+        };
+        Insert: {
+          active?: boolean;
+          clinic_id: string;
+          created_at?: string;
+          id?: string;
+          min_stock?: number;
+          name: string;
+          reference?: string | null;
+          storage?: string | null;
+          supplier?: string | null;
+          unit?: string;
+        };
+        Update: {
+          active?: boolean;
+          clinic_id?: string;
+          created_at?: string;
+          id?: string;
+          min_stock?: number;
+          name?: string;
+          reference?: string | null;
+          storage?: string | null;
+          supplier?: string | null;
+          unit?: string;
+        };
+        Relationships: [];
+      };
+      lab_reagent_lots: {
+        Row: {
+          clinic_id: string;
+          created_at: string;
+          expires_on: string | null;
+          id: string;
+          lot: string;
+          opened_on: string | null;
+          quantity: number;
+          reagent_id: string;
+        };
+        Insert: {
+          clinic_id: string;
+          created_at?: string;
+          expires_on?: string | null;
+          id?: string;
+          lot: string;
+          opened_on?: string | null;
+          quantity?: number;
+          reagent_id: string;
+        };
+        Update: {
+          clinic_id?: string;
+          created_at?: string;
+          expires_on?: string | null;
+          id?: string;
+          lot?: string;
+          opened_on?: string | null;
+          quantity?: number;
+          reagent_id?: string;
+        };
+        Relationships: [];
+      };
+      lab_reagent_movements: {
+        Row: {
+          clinic_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          kind: string;
+          lot_id: string;
+          quantity: number;
+          reason: string | null;
+        };
+        Insert: {
+          clinic_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          kind: string;
+          lot_id: string;
+          quantity: number;
+          reason?: string | null;
+        };
+        Update: {
+          clinic_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          kind?: string;
+          lot_id?: string;
+          quantity?: number;
+          reason?: string | null;
         };
         Relationships: [];
       };

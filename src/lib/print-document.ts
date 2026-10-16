@@ -68,6 +68,13 @@ export type InvoiceDoc = {
   currency: string;
   status: string;
   lab_name?: string | null;
+  /** Third-party payer (CNAS, CASNOS, mutual insurance) and the shares. */
+  coverage?: {
+    payer: string;
+    percent: number;
+    payer_amount: number;
+    patient_amount: number;
+  } | null;
 };
 
 /** Keys of the invoice labels (src/i18n/ui.ts). */
@@ -88,6 +95,8 @@ export const INVOICE_LABEL_KEYS = [
   "doc_status_paid",
   "doc_status_cancelled",
   "doc_status_pending",
+  "doc_payer_share",
+  "doc_patient_share",
 ] as const;
 
 /** Translated labels, from t(): doc_invoice_title, doc_col_code… */
@@ -137,6 +146,12 @@ ${inv.patient_phone ? `<div>${escapeHtml(L.doc_phone)} <span class="ltr">${escap
 <tr><td>${escapeHtml(L.doc_subtotal)}</td><td class="num">${money(inv.subtotal)}</td></tr>
 <tr><td>${escapeHtml(L.doc_tax)}</td><td class="num">${money(inv.tax)}</td></tr>
 <tr class="grand"><td>${escapeHtml(L.doc_col_total)}</td><td class="num">${money(inv.total)}</td></tr>
+${
+  inv.coverage
+    ? `<tr><td>${escapeHtml(L.doc_payer_share)} ${escapeHtml(inv.coverage.payer)} (<span class="ltr">${inv.coverage.percent} %</span>)</td><td class="num">${money(inv.coverage.payer_amount)}</td></tr>
+<tr class="grand"><td>${escapeHtml(L.doc_patient_share)}</td><td class="num">${money(inv.coverage.patient_amount)}</td></tr>`
+    : ""
+}
 </table>
 <p><em>${escapeHtml(L.doc_status)} ${escapeHtml(status)}</em></p>
 ${letterhead ? letterheadFooter(letterhead) : ""}`,

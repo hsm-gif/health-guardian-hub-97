@@ -1009,4 +1009,133 @@ check(
     .join() === "b,c",
 );
 
+// ---------- L10: reagents, indicators, billing ----------
+const stock = await loadTs("src/lib/lab/stock.ts");
+const ind = await loadTs("src/lib/lab/indicators.ts");
+const billing = await loadTs("src/lib/lab/billing.ts");
+const rLots = [
+  { id: "l1", reagent_id: "r1", lot: "A", expires_on: "2026-10-10", quantity: 4 },
+  { id: "l2", reagent_id: "r1", lot: "B", expires_on: "2026-11-01", quantity: 2 },
+  { id: "l3", reagent_id: "r1", lot: "C", expires_on: "2027-03-01", quantity: 5 },
+];
+check("stock: expired lots are not available", stock.available(rLots, "2026-10-16") === 7);
+check("stock: first expired, first out", stock.lotToUse(rLots, "2026-10-16")?.id === "l2");
+const sAlerts = stock.stockAlerts(
+  [
+    { id: "r1", name: "Glucose", min_stock: 8, active: true },
+    { id: "r2", name: "Inactif", min_stock: 5, active: false },
+  ],
+  rLots,
+  "2026-10-16",
+);
+check(
+  "stock: low stock, expired lot to discard, lot expiring within 30 days",
+  sAlerts.some((a) => a.kind === "low" && a.available === 7) &&
+    sAlerts.some((a) => a.kind === "expired" && a.lot === "A") &&
+    sAlerts.some((a) => a.kind === "expiring" && a.lot === "B" && a.days === 16) &&
+    !sAlerts.some((a) => a.lot === "C") &&
+    !sAlerts.some((a) => a.reagentId === "r2"),
+);
+check(
+  "indicators: percentile by nearest rank",
+  ind.percentile([5, 1, 3, 2, 4], 50) === 3 && ind.percentile([], 50) === null,
+);
+const hAt = (n) => new Date(Date.parse("2026-10-01T08:00:00Z") + n * 3_600_000).toISOString();
+const indicators = ind.computeIndicators({
+  samples: [
+    {
+      id: "s1",
+      collected_at: hAt(-1),
+      received_at: hAt(0),
+      validated_at: hAt(4),
+      urgency: "normal",
+      status: "validated",
+    },
+    {
+      id: "s2",
+      collected_at: hAt(0),
+      received_at: null,
+      validated_at: hAt(30),
+      urgency: "normal",
+      status: "validated",
+    },
+    {
+      id: "s3",
+      collected_at: hAt(0),
+      received_at: hAt(0),
+      validated_at: hAt(1),
+      urgency: "urgent",
+      status: "validated",
+    },
+    {
+      id: "s4",
+      collected_at: hAt(0),
+      received_at: null,
+      validated_at: null,
+      urgency: "normal",
+      status: "rejected",
+    },
+  ],
+  requested: [
+    { sample_id: "s1", test_id: "t1" },
+    { sample_id: "s2", test_id: "t1" },
+    { sample_id: "s2", test_id: "t2" },
+  ],
+  tests: [
+    { id: "t1", turnaround_hours: 6 },
+    { id: "t2", turnaround_hours: 24 },
+  ],
+  alerts: [
+    { created_at: hAt(0), called_at: new Date(Date.parse(hAt(0)) + 12 * 60_000).toISOString() },
+    { created_at: hAt(1), called_at: null },
+  ],
+  qc: [
+    { status: "accepted" },
+    { status: "rejected" },
+    { status: "warning" },
+    { status: "accepted" },
+  ],
+  results: [{ autoverified: true }, { autoverified: false }],
+});
+check(
+  "indicators: turnaround from reception, median and urgent",
+  indicators.validated === 3 &&
+    indicators.tatMedianH === 4 &&
+    indicators.urgentTatMedianH === 1 &&
+    indicators.tatP90H === 30,
+);
+check(
+  "indicators: within the longest promised turnaround of the requested tests",
+  indicators.withTarget === 2 && indicators.withinTarget === 50,
+);
+check(
+  "indicators: rejected samples, critical calls, QC, autoverification",
+  indicators.rejectedRate === 25 &&
+    indicators.critical === 2 &&
+    indicators.criticalCalledRate === 50 &&
+    indicators.criticalCallMedianMin === 12 &&
+    indicators.qcRejectedRate === 25 &&
+    indicators.autoverifiedRate === 50,
+);
+const bill = billing.invoiceFromTests(
+  [
+    { code: "GLY", name: "Glycémie", price: 300 },
+    { code: "NFS", name: "Hémogramme", price: 800.5 },
+  ],
+  "cnas",
+  80,
+);
+check(
+  "billing: one line per test, CNAS 80 % split",
+  bill.items.length === 2 &&
+    bill.total === 1100.5 &&
+    bill.payer_amount === 880.4 &&
+    bill.patient_amount === 220.1,
+);
+check(
+  "billing: the patient alone pays all, the rate is bounded",
+  billing.invoiceFromTests([{ code: "X", name: "X", price: 100 }], "self", 80).patient_amount ===
+    100 && billing.coverageSplit(100, "mutual", 150).payer === 100,
+);
+
 done();

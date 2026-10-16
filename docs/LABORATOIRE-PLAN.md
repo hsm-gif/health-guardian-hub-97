@@ -2,7 +2,7 @@
 
 > Demande du porteur du projet (16 oct. 2026) : analyser la gestion de laboratoire, la comparer aux logiciels de laboratoire (SIL) modernes, en tirer l'écart, faire un plan et commencer le développement. Exigences explicites : communication avec les différents automates, imprimantes de tickets et d'étiquettes partagées dans le laboratoire, impression des cartes de groupage.
 >
-> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 (connecteur) ✅ · L5 (imprimantes) ✅ · L6 (carte de groupage) ✅ · L7 (validation) ✅ · L8 (contrôle qualité) ✅ · L9 (microbiologie, sous-traitance) ✅ · L10 : en cours. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
+> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 (connecteur) ✅ · L5 (imprimantes) ✅ · L6 (carte de groupage) ✅ · L7 (validation) ✅ · L8 (contrôle qualité) ✅ · L9 (microbiologie, sous-traitance) ✅ · L10 (gestion) ✅ — **plan terminé côté code**. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
 
 ## 1. Ce qui existait au 16 octobre 2026
 
@@ -251,12 +251,27 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
 - Le patient retrouve le compte rendu et l'antibiogramme sur son lien de résultats (`/r/<jeton>`). Les résultats d'un partenaire portent « Réalisé par : … », sur ce lien comme dans la fiche du laboratoire.
 - Tests : `tests/unit/lab.test.mjs` (lecture S, I, R, choix du seuil, matrice, compte rendu, statuts des envois) et `tests/rls/lab-micro.sql` (5 vérifications, passées sur la base jetable).
 
-### L10 — Gestion (à faire)
+### L10 — Gestion (fait)
 
-- Stocks et lots de réactifs, avec péremption.
-- Indicateurs de délai de rendu.
-- Facture générée depuis les analyses demandées, conventions des caisses (CNAS, CASNOS).
+- Migration 40 :
+  - réactifs (`lab_reagents` : référence, fournisseur, unité, stock minimum, conservation), lots (`lab_reagent_lots` : numéro, péremption) et mouvements (`lab_reagent_movements` : entrée, sortie, ajustement d'inventaire, destruction) ;
+  - **le stock d'un lot ne change que par un mouvement**, appliqué par la base : pas de stock négatif, ajustement et destruction motivés, mouvements ni modifiés ni supprimés (journal) ;
+  - factures : payeur (patient, CNAS, CASNOS, mutuelle, autre organisme), n° d'assuré, taux de prise en charge ; **les parts du payeur et du patient sont recalculées par la base** ; un échantillon n'est facturé qu'une fois tant que sa facture n'est pas annulée.
+- Page `/lab/reagents` : stock utilisable (lots non périmés), alertes de stock bas, de lots périmés à détruire et de lots qui périment sous 30 jours, lot à utiliser en premier (premier périmé, premier sorti), historique des mouvements.
+- Page `/lab/indicators` (7, 30 ou 90 jours), calculée à partir des données déjà enregistrées (`src/lib/lab/indicators.ts`) :
+  - délai de rendu médian et 90e centile, de la réception (ou du prélèvement) à la signature, et délai médian des urgences ;
+  - part des échantillons rendus dans le délai promis au catalogue (le plus long des analyses demandées) ;
+  - échantillons non conformes ; valeurs critiques, part appelée et délai médian d'appel ;
+  - contrôles qualité rejetés ; résultats auto-validés.
+- Facturation : bouton « Facturer un échantillon » (une ligne par analyse demandée au prix du catalogue), payeur et taux, parts imprimées sur la facture. **Aucun taux n'est supposé** : il dépend de la convention et de la situation de l'assuré (maladie chronique, etc.) ; le laboratoire le saisit pour chaque facture. Le paiement « tiers payant » solde la part de l'organisme ; la facture passe à « payée » quand la somme des paiements couvre le total.
+- Tests : `tests/unit/lab.test.mjs` (stock, alertes, premier périmé premier sorti, indicateurs, parts) et `tests/rls/lab-management.sql` (2 vérifications regroupant 9 contrôles, passées sur la base jetable).
+
+### Limites connues et suite possible
+
+- Seuils d'antibiogramme, cibles des contrôles et taux de prise en charge : saisis par le laboratoire, aucun n'est fourni.
+- Télétransmission aux caisses (CNAS, CASNOS) : non faite, elle exige une convention et un format officiel.
+- Les liaisons avec de vrais automates restent à valider sur site, avec le simulateur puis l'appareil (`lab-connector/README.md`).
 
 ## 5. Vérifications locales
 
-Voir `docs/MISE-EN-PRODUCTION.md` (migrations 33 et suivantes) et `npm run test:rls`. En session cloud, sans Docker, `npm run db:scratch -- test <fichiers>` rejoue toutes les migrations sur un PostgreSQL jetable et lance les tests RLS autonomes (`lab-security.sql`, `lab-catalog.sql`, `lab-printing.sql`, `lab-blood-groups.sql`, `lab-validation.sql`, `lab-qc.sql`, `lab-micro.sql`). Le connecteur se teste sans automate grâce au simulateur intégré : `node lab-connector/bin/simulate.mjs`.
+Voir `docs/MISE-EN-PRODUCTION.md` (migrations 33 et suivantes) et `npm run test:rls`. En session cloud, sans Docker, `npm run db:scratch -- test <fichiers>` rejoue toutes les migrations sur un PostgreSQL jetable et lance les tests RLS autonomes (`lab-security.sql`, `lab-catalog.sql`, `lab-printing.sql`, `lab-blood-groups.sql`, `lab-validation.sql`, `lab-qc.sql`, `lab-micro.sql`, `lab-management.sql`). Le connecteur se teste sans automate grâce au simulateur intégré : `node lab-connector/bin/simulate.mjs`.

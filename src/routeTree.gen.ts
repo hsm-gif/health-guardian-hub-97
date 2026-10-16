@@ -110,10 +110,12 @@ import { Route as AuthenticatedLiveIdRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedLabTestsRouteImport } from './routes/_authenticated/lab.tests'
 import { Route as AuthenticatedLabSamplesRouteImport } from './routes/_authenticated/lab.samples'
 import { Route as AuthenticatedLabReferralsRouteImport } from './routes/_authenticated/lab.referrals'
+import { Route as AuthenticatedLabReagentsRouteImport } from './routes/_authenticated/lab.reagents'
 import { Route as AuthenticatedLabQcRouteImport } from './routes/_authenticated/lab.qc'
 import { Route as AuthenticatedLabPrintersRouteImport } from './routes/_authenticated/lab.printers'
 import { Route as AuthenticatedLabMicrobiologyRouteImport } from './routes/_authenticated/lab.microbiology'
 import { Route as AuthenticatedLabInvoicesRouteImport } from './routes/_authenticated/lab.invoices'
+import { Route as AuthenticatedLabIndicatorsRouteImport } from './routes/_authenticated/lab.indicators'
 import { Route as AuthenticatedLabDocumentsRouteImport } from './routes/_authenticated/lab.documents'
 import { Route as AuthenticatedLabBloodGroupsRouteImport } from './routes/_authenticated/lab.blood-groups'
 import { Route as AuthenticatedLabAnalyzersRouteImport } from './routes/_authenticated/lab.analyzers'
@@ -741,6 +743,12 @@ const AuthenticatedLabReferralsRoute =
     path: '/lab/referrals',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedLabReagentsRoute =
+  AuthenticatedLabReagentsRouteImport.update({
+    id: '/lab/reagents',
+    path: '/lab/reagents',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedLabQcRoute = AuthenticatedLabQcRouteImport.update({
   id: '/lab/qc',
   path: '/lab/qc',
@@ -762,6 +770,12 @@ const AuthenticatedLabInvoicesRoute =
   AuthenticatedLabInvoicesRouteImport.update({
     id: '/lab/invoices',
     path: '/lab/invoices',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedLabIndicatorsRoute =
+  AuthenticatedLabIndicatorsRouteImport.update({
+    id: '/lab/indicators',
+    path: '/lab/indicators',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedLabDocumentsRoute =
@@ -1387,10 +1401,12 @@ export interface FileRoutesByFullPath {
   '/lab/analyzers': typeof AuthenticatedLabAnalyzersRoute
   '/lab/blood-groups': typeof AuthenticatedLabBloodGroupsRoute
   '/lab/documents': typeof AuthenticatedLabDocumentsRoute
+  '/lab/indicators': typeof AuthenticatedLabIndicatorsRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/microbiology': typeof AuthenticatedLabMicrobiologyRoute
   '/lab/printers': typeof AuthenticatedLabPrintersRoute
   '/lab/qc': typeof AuthenticatedLabQcRoute
+  '/lab/reagents': typeof AuthenticatedLabReagentsRoute
   '/lab/referrals': typeof AuthenticatedLabReferralsRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/lab/tests': typeof AuthenticatedLabTestsRoute
@@ -1581,10 +1597,12 @@ export interface FileRoutesByTo {
   '/lab/analyzers': typeof AuthenticatedLabAnalyzersRoute
   '/lab/blood-groups': typeof AuthenticatedLabBloodGroupsRoute
   '/lab/documents': typeof AuthenticatedLabDocumentsRoute
+  '/lab/indicators': typeof AuthenticatedLabIndicatorsRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/microbiology': typeof AuthenticatedLabMicrobiologyRoute
   '/lab/printers': typeof AuthenticatedLabPrintersRoute
   '/lab/qc': typeof AuthenticatedLabQcRoute
+  '/lab/reagents': typeof AuthenticatedLabReagentsRoute
   '/lab/referrals': typeof AuthenticatedLabReferralsRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/lab/tests': typeof AuthenticatedLabTestsRoute
@@ -1777,10 +1795,12 @@ export interface FileRoutesById {
   '/_authenticated/lab/analyzers': typeof AuthenticatedLabAnalyzersRoute
   '/_authenticated/lab/blood-groups': typeof AuthenticatedLabBloodGroupsRoute
   '/_authenticated/lab/documents': typeof AuthenticatedLabDocumentsRoute
+  '/_authenticated/lab/indicators': typeof AuthenticatedLabIndicatorsRoute
   '/_authenticated/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/_authenticated/lab/microbiology': typeof AuthenticatedLabMicrobiologyRoute
   '/_authenticated/lab/printers': typeof AuthenticatedLabPrintersRoute
   '/_authenticated/lab/qc': typeof AuthenticatedLabQcRoute
+  '/_authenticated/lab/reagents': typeof AuthenticatedLabReagentsRoute
   '/_authenticated/lab/referrals': typeof AuthenticatedLabReferralsRoute
   '/_authenticated/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/_authenticated/lab/tests': typeof AuthenticatedLabTestsRoute
@@ -1974,10 +1994,12 @@ export interface FileRouteTypes {
     | '/lab/analyzers'
     | '/lab/blood-groups'
     | '/lab/documents'
+    | '/lab/indicators'
     | '/lab/invoices'
     | '/lab/microbiology'
     | '/lab/printers'
     | '/lab/qc'
+    | '/lab/reagents'
     | '/lab/referrals'
     | '/lab/samples'
     | '/lab/tests'
@@ -2168,10 +2190,12 @@ export interface FileRouteTypes {
     | '/lab/analyzers'
     | '/lab/blood-groups'
     | '/lab/documents'
+    | '/lab/indicators'
     | '/lab/invoices'
     | '/lab/microbiology'
     | '/lab/printers'
     | '/lab/qc'
+    | '/lab/reagents'
     | '/lab/referrals'
     | '/lab/samples'
     | '/lab/tests'
@@ -2363,10 +2387,12 @@ export interface FileRouteTypes {
     | '/_authenticated/lab/analyzers'
     | '/_authenticated/lab/blood-groups'
     | '/_authenticated/lab/documents'
+    | '/_authenticated/lab/indicators'
     | '/_authenticated/lab/invoices'
     | '/_authenticated/lab/microbiology'
     | '/_authenticated/lab/printers'
     | '/_authenticated/lab/qc'
+    | '/_authenticated/lab/reagents'
     | '/_authenticated/lab/referrals'
     | '/_authenticated/lab/samples'
     | '/_authenticated/lab/tests'
@@ -3229,6 +3255,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLabReferralsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/lab/reagents': {
+      id: '/_authenticated/lab/reagents'
+      path: '/lab/reagents'
+      fullPath: '/lab/reagents'
+      preLoaderRoute: typeof AuthenticatedLabReagentsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/lab/qc': {
       id: '/_authenticated/lab/qc'
       path: '/lab/qc'
@@ -3255,6 +3288,13 @@ declare module '@tanstack/react-router' {
       path: '/lab/invoices'
       fullPath: '/lab/invoices'
       preLoaderRoute: typeof AuthenticatedLabInvoicesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/lab/indicators': {
+      id: '/_authenticated/lab/indicators'
+      path: '/lab/indicators'
+      fullPath: '/lab/indicators'
+      preLoaderRoute: typeof AuthenticatedLabIndicatorsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/lab/documents': {
@@ -4047,10 +4087,12 @@ interface AuthenticatedRouteChildren {
   AuthenticatedLabAnalyzersRoute: typeof AuthenticatedLabAnalyzersRoute
   AuthenticatedLabBloodGroupsRoute: typeof AuthenticatedLabBloodGroupsRoute
   AuthenticatedLabDocumentsRoute: typeof AuthenticatedLabDocumentsRoute
+  AuthenticatedLabIndicatorsRoute: typeof AuthenticatedLabIndicatorsRoute
   AuthenticatedLabInvoicesRoute: typeof AuthenticatedLabInvoicesRoute
   AuthenticatedLabMicrobiologyRoute: typeof AuthenticatedLabMicrobiologyRoute
   AuthenticatedLabPrintersRoute: typeof AuthenticatedLabPrintersRoute
   AuthenticatedLabQcRoute: typeof AuthenticatedLabQcRoute
+  AuthenticatedLabReagentsRoute: typeof AuthenticatedLabReagentsRoute
   AuthenticatedLabReferralsRoute: typeof AuthenticatedLabReferralsRoute
   AuthenticatedLabSamplesRoute: typeof AuthenticatedLabSamplesRoute
   AuthenticatedLabTestsRoute: typeof AuthenticatedLabTestsRoute
@@ -4164,10 +4206,12 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedLabAnalyzersRoute: AuthenticatedLabAnalyzersRoute,
   AuthenticatedLabBloodGroupsRoute: AuthenticatedLabBloodGroupsRoute,
   AuthenticatedLabDocumentsRoute: AuthenticatedLabDocumentsRoute,
+  AuthenticatedLabIndicatorsRoute: AuthenticatedLabIndicatorsRoute,
   AuthenticatedLabInvoicesRoute: AuthenticatedLabInvoicesRoute,
   AuthenticatedLabMicrobiologyRoute: AuthenticatedLabMicrobiologyRoute,
   AuthenticatedLabPrintersRoute: AuthenticatedLabPrintersRoute,
   AuthenticatedLabQcRoute: AuthenticatedLabQcRoute,
+  AuthenticatedLabReagentsRoute: AuthenticatedLabReagentsRoute,
   AuthenticatedLabReferralsRoute: AuthenticatedLabReferralsRoute,
   AuthenticatedLabSamplesRoute: AuthenticatedLabSamplesRoute,
   AuthenticatedLabTestsRoute: AuthenticatedLabTestsRoute,

@@ -99,6 +99,12 @@ export type InvoiceData = {
   currency: string;
   status: string;
   lab_name?: string;
+  coverage?: {
+    payer: string;
+    percent: number;
+    payer_amount: number;
+    patient_amount: number;
+  } | null;
 };
 
 /** Keys of the invoice labels, translated by the caller with t(). */

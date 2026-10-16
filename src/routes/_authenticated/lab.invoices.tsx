@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { FileText, Plus, Loader2, Download, CreditCard, Trash2 } from "lucide-react";
+import { FileText, Plus, Loader2, Download, CreditCard, Trash2, TestTube } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,6 +36,7 @@ import { useI18n, fmt } from "@/lib/i18n";
 import { newInvoiceNumber, printInvoice, type InvoiceLine } from "@/lib/lab-pdf";
 import { useMyLabLetterhead } from "@/hooks/use-letterhead";
 import { formatDate } from "@/lib/format";
+import { SampleInvoiceDialog } from "@/components/lab/SampleInvoiceDialog";
 
 export const Route = createFileRoute("/_authenticated/lab/invoices")({
   component: LabInvoicesPage,
@@ -59,6 +60,11 @@ type Invoice = {
   currency: string;
   status: string;
   created_at: string;
+  sample_id: string | null;
+  payer: string;
+  coverage_percent: number;
+  payer_amount: number;
+  patient_amount: number | null;
 };
 
 function LabInvoicesPage() {
@@ -71,6 +77,7 @@ function LabInvoicesPage() {
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [payOpen, setPayOpen] = useState<Invoice | null>(null);
+  const [sampleOpen, setSampleOpen] = useState(false);
 
   const [form, setForm] = useState<{
     patient_name: string;
@@ -191,6 +198,15 @@ function LabInvoicesPage() {
         total: Number(inv.total),
         currency: inv.currency,
         status: inv.status,
+        coverage:
+          inv.payer !== "self"
+            ? {
+                payer: t(`inv_payer_${inv.payer}`),
+                percent: Number(inv.coverage_percent),
+                payer_amount: Number(inv.payer_amount),
+                patient_amount: Number(inv.patient_amount ?? inv.total),
+              }
+            : null,
       },
       t,
       lang,
@@ -218,7 +234,14 @@ function LabInvoicesPage() {
       toast.error(error.message);
       return;
     }
-    if (amount >= Number(payOpen.total)) {
+    // Paid once all payments (patient share and third-party payer) cover the total.
+    const { data: paid } = await supabase
+      .from("payments")
+      .select("amount")
+      .eq("invoice_id", payOpen.id)
+      .eq("status", "completed");
+    const sum = (paid ?? []).reduce((s, p) => s + Number(p.amount), 0);
+    if (sum >= Number(payOpen.total) - 0.005) {
       await supabase.from("invoices").update({ status: "paid" }).eq("id", payOpen.id);
     }
     toast.success(t("lab_payment_saved"));
@@ -236,9 +259,14 @@ function LabInvoicesPage() {
           </h1>
           <p className="text-sm text-muted-foreground">{t("lab_inv_title")}</p>
         </div>
-        <Button onClick={() => setOpen(true)}>
-          <Plus className="h-4 w-4" /> {t("new_invoice")}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setSampleOpen(true)}>
+            <TestTube className="h-4 w-4" /> {t("inv_from_sample")}
+          </Button>
+          <Button onClick={() => setOpen(true)}>
+            <Plus className="h-4 w-4" /> {t("new_invoice")}
+          </Button>
+        </div>
       </div>
 
       <Card>
@@ -271,6 +299,14 @@ function LabInvoicesPage() {
                     <TableCell>{inv.patient_name}</TableCell>
                     <TableCell>
                       {Number(inv.total).toFixed(2)} {inv.currency}
+                      {inv.payer !== "self" && (
+                        <div className="text-xs text-muted-foreground">
+                          {t(`inv_payer_${inv.payer}`)} {Number(inv.coverage_percent)} % ·{" "}
+                          {fmt(t("inv_patient_share"), {
+                            amount: Number(inv.patient_amount ?? inv.total).toFixed(2),
+                          })}
+                        </div>
+                      )}
                     </TableCell>
                     <TableCell>
                       <Badge
@@ -282,7 +318,7 @@ function LabInvoicesPage() {
                               : "secondary"
                         }
                       >
-                        {t(inv.status as any)}
+                        {t(inv.status)}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-xs">{formatDate(inv.created_at, lang)}</TableCell>
@@ -296,7 +332,15 @@ function LabInvoicesPage() {
                           variant="ghost"
                           onClick={() => {
                             setPayOpen(inv);
-                            setPay({ amount: String(inv.total), method: "cash", reference: "" });
+                            setPay({
+                              amount: String(
+                                inv.payer !== "self"
+                                  ? (inv.patient_amount ?? inv.total)
+                                  : inv.total,
+                              ),
+                              method: "cash",
+                              reference: "",
+                            });
                           }}
                         >
                           <CreditCard className="h-4 w-4" />
@@ -418,6 +462,16 @@ function LabInvoicesPage() {
         </DialogContent>
       </Dialog>
 
+      {sampleOpen && (
+        <SampleInvoiceDialog
+          onClose={() => setSampleOpen(false)}
+          onCreated={() => {
+            setSampleOpen(false);
+            load();
+          }}
+        />
+      )}
+
       <Dialog open={!!payOpen} onOpenChange={(o) => !o && setPayOpen(null)}>
         <DialogContent>
           <DialogHeader>
@@ -445,6 +499,7 @@ function LabInvoicesPage() {
                   <SelectItem value="card">{t("card")}</SelectItem>
                   <SelectItem value="bank_transfer">{t("bank_transfer")}</SelectItem>
                   <SelectItem value="cheque">{t("cheque")}</SelectItem>
+                  <SelectItem value="third_party">{t("inv_third_party")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
