@@ -20,6 +20,7 @@ export type AppRole =
   | "user"
   | "patient"
   | "lab_technician"
+  | "lab_biologist"
   | "supplier"
   | "nurse"
   | "pharmacist";
@@ -56,6 +57,7 @@ function pickPrimary(roles: AppRole[]): AppRole | null {
   if (roles.includes("clinic_admin")) return "clinic_admin";
   if (roles.includes("doctor")) return "doctor";
   if (roles.includes("lab_technician")) return "lab_technician";
+  if (roles.includes("lab_biologist")) return "lab_biologist";
   if (roles.includes("supplier")) return "supplier";
   if (roles.includes("pharmacist")) return "pharmacist";
   if (roles.includes("nurse")) return "nurse";
@@ -151,7 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isPlatformAdmin: roles.includes("platform_admin"),
         isClinicAdmin: roles.includes("clinic_admin"),
         isDoctor: roles.includes("doctor"),
-        isLab: roles.includes("lab_technician"),
+        isLab: roles.includes("lab_technician") || roles.includes("lab_biologist"),
         isSupplier: roles.includes("supplier"),
         isAssistant: roles.includes("assistant"),
         isPatient: roles.includes("patient"),

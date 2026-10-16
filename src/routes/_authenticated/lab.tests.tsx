@@ -1,0 +1,434 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ListChecks, Loader2, Pencil, Plus, Download } from "lucide-react";
+import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { LabPicker } from "@/components/lab/LabPicker";
+import { useMyLabs } from "@/hooks/use-my-labs";
+import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/lib/i18n";
+import { formatCurrency } from "@/lib/format";
+import {
+  CATALOG_DEFAULTS,
+  LAB_SECTIONS,
+  TUBE_TYPES,
+  type LabSection,
+  type TubeType,
+} from "@/lib/lab/catalog-defaults";
+import { testName } from "@/lib/lab/names";
+import type { LabTest } from "@/lib/lab/types";
+import { TubeDot } from "@/components/lab/TubeDot";
+
+export const Route = createFileRoute("/_authenticated/lab/tests")({
+  component: LabTestsPage,
+});
+
+type Form = {
+  id?: string;
+  code: string;
+  name_fr: string;
+  name_ar: string;
+  name_en: string;
+  loinc_code: string;
+  section: LabSection;
+  tube_type: TubeType;
+  unit: string;
+  decimals: string;
+  ref_low: string;
+  ref_high: string;
+  ref_text: string;
+  critical_low: string;
+  critical_high: string;
+  price: string;
+  turnaround_hours: string;
+  active: boolean;
+};
+
+const EMPTY: Form = {
+  code: "",
+  name_fr: "",
+  name_ar: "",
+  name_en: "",
+  loinc_code: "",
+  section: "biochemistry",
+  tube_type: "dry",
+  unit: "",
+  decimals: "2",
+  ref_low: "",
+  ref_high: "",
+  ref_text: "",
+  critical_low: "",
+  critical_high: "",
+  price: "0",
+  turnaround_hours: "",
+  active: true,
+};
+
+const num = (s: string) => (s.trim() === "" ? null : Number(s.replace(",", ".")));
+const str = (n: number | null | undefined) => (n === null || n === undefined ? "" : String(n));
+
+function LabTestsPage() {
+  const { t, lang } = useI18n();
+  const qc = useQueryClient();
+  const { labs, current, setCurrent, isLoading: labsLoading } = useMyLabs();
+  const [form, setForm] = useState<Form | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [filter, setFilter] = useState("");
+
+  const { data: tests = [], isLoading } = useQuery({
+    queryKey: ["lab-tests", current?.id],
+    enabled: !!current,
+    queryFn: async (): Promise<LabTest[]> => {
+      const { data, error } = await supabase
+        .from("lab_tests")
+        .select("*")
+        .eq("clinic_id", current!.id)
+        .order("section")
+        .order("code");
+      if (error) throw error;
+      return (data ?? []) as LabTest[];
+    },
+  });
+
+  const shown = useMemo(() => {
+    const f = filter.trim().toLowerCase();
+    if (!f) return tests;
+    return tests.filter((x) =>
+      [x.code, x.name_fr, x.name_ar ?? "", x.name_en ?? "", x.loinc_code ?? ""].some((v) =>
+        v.toLowerCase().includes(f),
+      ),
+    );
+  }, [tests, filter]);
+
+  const missingDefaults = CATALOG_DEFAULTS.filter(
+    (d) => !tests.some((x) => x.code.toUpperCase() === d.code),
+  );
+
+  const refresh = () => qc.invalidateQueries({ queryKey: ["lab-tests", current?.id] });
+
+  const importDefaults = async () => {
+    if (!current || !missingDefaults.length) return;
+    setSaving(true);
+    const { error } = await supabase
+      .from("lab_tests")
+      .insert(missingDefaults.map((d) => ({ ...d, clinic_id: current.id })));
+    setSaving(false);
+    if (error) {
+      toast.error(t("lab_err_not_allowed"));
+      return;
+    }
+    toast.success(t("lis_tests_imported"));
+    refresh();
+  };
+
+  const save = async () => {
+    if (!current || !form) return;
+    if (!/^[A-Za-z0-9_.-]{1,20}$/.test(form.code.trim()) || !form.name_fr.trim()) {
+      toast.error(t("lis_test_required"));
+      return;
+    }
+    if (form.loinc_code.trim() && !/^\d{1,7}-\d$/.test(form.loinc_code.trim())) {
+      toast.error(t("lis_loinc_invalid"));
+      return;
+    }
+    const row = {
+      clinic_id: current.id,
+      code: form.code.trim().toUpperCase(),
+      name_fr: form.name_fr.trim(),
+      name_ar: form.name_ar.trim() || null,
+      name_en: form.name_en.trim() || null,
+      loinc_code: form.loinc_code.trim() || null,
+      section: form.section,
+      tube_type: form.tube_type,
+      unit: form.unit.trim() || null,
+      decimals: Math.min(6, Math.max(0, Number(form.decimals) || 0)),
+      ref_low: num(form.ref_low),
+      ref_high: num(form.ref_high),
+      ref_text: form.ref_text.trim() || null,
+      critical_low: num(form.critical_low),
+      critical_high: num(form.critical_high),
+      price: num(form.price) ?? 0,
+      turnaround_hours: num(form.turnaround_hours),
+      active: form.active,
+    };
+    setSaving(true);
+    const { error } = form.id
+      ? await supabase.from("lab_tests").update(row).eq("id", form.id)
+      : await supabase.from("lab_tests").insert(row);
+    setSaving(false);
+    if (error) {
+      toast.error(error.code === "23505" ? t("lis_code_taken") : t("lis_test_save_error"));
+      return;
+    }
+    toast.success(t("lis_test_saved"));
+    setForm(null);
+    refresh();
+  };
+
+  const edit = (x: LabTest) =>
+    setForm({
+      id: x.id,
+      code: x.code,
+      name_fr: x.name_fr,
+      name_ar: x.name_ar ?? "",
+      name_en: x.name_en ?? "",
+      loinc_code: x.loinc_code ?? "",
+      section: x.section as LabSection,
+      tube_type: x.tube_type as TubeType,
+      unit: x.unit ?? "",
+      decimals: String(x.decimals),
+      ref_low: str(x.ref_low),
+      ref_high: str(x.ref_high),
+      ref_text: x.ref_text ?? "",
+      critical_low: str(x.critical_low),
+      critical_high: str(x.critical_high),
+      price: str(x.price),
+      turnaround_hours: str(x.turnaround_hours),
+      active: x.active,
+    });
+
+  const field = (key: keyof Form, label: string, props: Record<string, unknown> = {}) => (
+    <div className="space-y-1">
+      <Label htmlFor={`lt-${key}`}>{t(label)}</Label>
+      <Input
+        id={`lt-${key}`}
+        value={form?.[key] as string}
+        onChange={(e) => setForm((f) => (f ? { ...f, [key]: e.target.value } : f))}
+        {...props}
+      />
+    </div>
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="flex items-center gap-2 text-2xl font-bold">
+            <ListChecks className="size-6 text-primary" /> {t("nav_lab_tests")}
+          </h1>
+          <p className="text-sm text-muted-foreground">{t("lis_tests_desc")}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {current && missingDefaults.length > 0 && (
+            <Button variant="outline" onClick={importDefaults} disabled={saving}>
+              <Download className="size-4" /> {t("lis_tests_import")}
+            </Button>
+          )}
+          {current && (
+            <Button onClick={() => setForm({ ...EMPTY })}>
+              <Plus className="size-4" /> {t("lis_test_new")}
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <LabPicker labs={labs} current={current} onChange={setCurrent} />
+
+      {labsLoading ? (
+        <Loader2 className="mx-auto size-6 animate-spin text-muted-foreground" />
+      ) : !current ? (
+        <Card>
+          <CardContent className="py-8 text-center text-sm text-muted-foreground">
+            {t("lis_no_lab")}
+          </CardContent>
+        </Card>
+      ) : (
+        <Card>
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
+            <CardTitle className="text-base">
+              {t("lis_tests_count").replace("{n}", String(tests.length))}
+            </CardTitle>
+            <Input
+              className="max-w-xs"
+              placeholder={t("lis_tests_search")}
+              aria-label={t("lis_tests_search")}
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            />
+          </CardHeader>
+          <CardContent>
+            {isLoading ? (
+              <Loader2 className="mx-auto size-6 animate-spin text-muted-foreground" />
+            ) : tests.length === 0 ? (
+              <p className="py-6 text-center text-sm text-muted-foreground">
+                {t("lis_tests_empty")}
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t("lis_code")}</TableHead>
+                      <TableHead>{t("lis_test_name")}</TableHead>
+                      <TableHead>{t("lis_section")}</TableHead>
+                      <TableHead>{t("lis_tube")}</TableHead>
+                      <TableHead>{t("lis_reference")}</TableHead>
+                      <TableHead>{t("lis_price")}</TableHead>
+                      <TableHead className="text-end">{t("common_actions")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {shown.map((x) => (
+                      <TableRow key={x.id} className={x.active ? "" : "opacity-60"}>
+                        <TableCell className="font-mono text-xs" dir="ltr">
+                          {x.code}
+                        </TableCell>
+                        <TableCell>
+                          <div>{testName(x, lang)}</div>
+                          {x.loinc_code && (
+                            <div className="text-xs text-muted-foreground" dir="ltr">
+                              LOINC {x.loinc_code}
+                            </div>
+                          )}
+                        </TableCell>
+                        <TableCell>{t(`lis_section_${x.section}`)}</TableCell>
+                        <TableCell>
+                          <span className="inline-flex items-center gap-2">
+                            <TubeDot type={x.tube_type} /> {t(`lis_tube_${x.tube_type}`)}
+                          </span>
+                        </TableCell>
+                        <TableCell dir="ltr" className="text-xs">
+                          {x.ref_low !== null || x.ref_high !== null
+                            ? `${x.ref_low ?? ""} – ${x.ref_high ?? ""} ${x.unit ?? ""}`
+                            : (x.ref_text ?? (
+                                <Badge variant="outline">{t("lis_ref_missing")}</Badge>
+                              ))}
+                        </TableCell>
+                        <TableCell>{formatCurrency(x.price, lang)}</TableCell>
+                        <TableCell className="text-end">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => edit(x)}
+                            aria-label={t("edit")}
+                          >
+                            <Pencil className="size-4" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+            <p className="mt-4 text-xs text-muted-foreground">
+              {t("lis_tests_note")}{" "}
+              <Link to="/lab/analyzers" className="underline">
+                {t("nav_lab_analyzers")}
+              </Link>
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{form?.id ? t("lis_test_edit") : t("lis_test_new")}</DialogTitle>
+          </DialogHeader>
+          {form && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {field("code", "lis_code", { dir: "ltr", maxLength: 20 })}
+              {field("loinc_code", "lis_loinc", { dir: "ltr", placeholder: "2345-7" })}
+              {field("name_fr", "lis_name_fr")}
+              {field("name_ar", "lis_name_ar", { dir: "rtl" })}
+              {field("name_en", "lis_name_en", { dir: "ltr" })}
+              <div className="space-y-1">
+                <Label htmlFor="lt-section">{t("lis_section")}</Label>
+                <Select
+                  value={form.section}
+                  onValueChange={(v) => setForm({ ...form, section: v as LabSection })}
+                >
+                  <SelectTrigger id="lt-section">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {LAB_SECTIONS.map((s) => (
+                      <SelectItem key={s} value={s}>
+                        {t(`lis_section_${s}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="lt-tube">{t("lis_tube")}</Label>
+                <Select
+                  value={form.tube_type}
+                  onValueChange={(v) => setForm({ ...form, tube_type: v as TubeType })}
+                >
+                  <SelectTrigger id="lt-tube">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TUBE_TYPES.map((s) => (
+                      <SelectItem key={s} value={s}>
+                        <span className="inline-flex items-center gap-2">
+                          <TubeDot type={s} /> {t(`lis_tube_${s}`)}
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              {field("unit", "lis_unit", { dir: "ltr" })}
+              {field("decimals", "lis_decimals", { type: "number", min: 0, max: 6 })}
+              {field("ref_low", "lis_ref_low", { dir: "ltr", inputMode: "decimal" })}
+              {field("ref_high", "lis_ref_high", { dir: "ltr", inputMode: "decimal" })}
+              {field("ref_text", "lis_ref_text")}
+              {field("critical_low", "lis_critical_low", { dir: "ltr", inputMode: "decimal" })}
+              {field("critical_high", "lis_critical_high", { dir: "ltr", inputMode: "decimal" })}
+              {field("price", "lis_price", { dir: "ltr", inputMode: "decimal" })}
+              {field("turnaround_hours", "lis_turnaround", { type: "number", min: 1 })}
+              <div className="flex items-center gap-3 pt-6">
+                <Switch
+                  id="lt-active"
+                  checked={form.active}
+                  onCheckedChange={(v) => setForm({ ...form, active: v })}
+                />
+                <Label htmlFor="lt-active">{t("lis_active")}</Label>
+              </div>
+              <p className="text-xs text-muted-foreground sm:col-span-2">{t("lis_ref_hint")}</p>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setForm(null)}>
+              {t("cancel")}
+            </Button>
+            <Button onClick={save} disabled={saving}>
+              {saving && <Loader2 className="size-4 animate-spin" />} {t("save")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

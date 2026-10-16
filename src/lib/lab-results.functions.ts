@@ -13,6 +13,8 @@ export const listResultsBySample = createServerFn({ method: "GET" })
         "id,sample_id,analyzer_id,loinc_code,analyte,value,unit,ref_low,ref_high,ref_text,flag,status,observed_at,created_at",
       )
       .eq("sample_id", data.sampleId)
+      // Results superseded by a rerun of the analyzer stay out of the list.
+      .neq("status", "cancelled")
       .order("created_at", { ascending: true });
     if (error) throw new Error(error.message);
     return { results: rows ?? [] };

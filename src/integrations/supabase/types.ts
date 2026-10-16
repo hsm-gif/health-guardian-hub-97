@@ -3142,6 +3142,8 @@ export type Database = {
           protocol: string;
           raw_payload: string;
           status: string;
+          direction: string;
+          kind: string;
         };
         Insert: {
           analyzer_id?: string | null;
@@ -3154,6 +3156,8 @@ export type Database = {
           protocol: string;
           raw_payload: string;
           status?: string;
+          direction?: string;
+          kind?: string;
         };
         Update: {
           analyzer_id?: string | null;
@@ -3166,6 +3170,8 @@ export type Database = {
           protocol?: string;
           raw_payload?: string;
           status?: string;
+          direction?: string;
+          kind?: string;
         };
         Relationships: [
           {
@@ -3330,6 +3336,132 @@ export type Database = {
         };
         Relationships: [];
       };
+      lab_tests: {
+        Row: {
+          active: boolean;
+          clinic_id: string;
+          code: string;
+          created_at: string;
+          critical_high: number | null;
+          critical_low: number | null;
+          decimals: number;
+          id: string;
+          loinc_code: string | null;
+          name_ar: string | null;
+          name_en: string | null;
+          name_fr: string;
+          price: number;
+          ref_high: number | null;
+          ref_low: number | null;
+          ref_text: string | null;
+          section: string;
+          tube_type: string;
+          turnaround_hours: number | null;
+          unit: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          active?: boolean;
+          clinic_id: string;
+          code: string;
+          created_at?: string;
+          critical_high?: number | null;
+          critical_low?: number | null;
+          decimals?: number;
+          id?: string;
+          loinc_code?: string | null;
+          name_ar?: string | null;
+          name_en?: string | null;
+          name_fr: string;
+          price?: number;
+          ref_high?: number | null;
+          ref_low?: number | null;
+          ref_text?: string | null;
+          section?: string;
+          tube_type?: string;
+          turnaround_hours?: number | null;
+          unit?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          clinic_id?: string;
+          code?: string;
+          created_at?: string;
+          critical_high?: number | null;
+          critical_low?: number | null;
+          decimals?: number;
+          id?: string;
+          loinc_code?: string | null;
+          name_ar?: string | null;
+          name_en?: string | null;
+          name_fr?: string;
+          price?: number;
+          ref_high?: number | null;
+          ref_low?: number | null;
+          ref_text?: string | null;
+          section?: string;
+          tube_type?: string;
+          turnaround_hours?: number | null;
+          unit?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      lab_sample_tests: {
+        Row: {
+          created_at: string;
+          id: string;
+          sample_id: string;
+          status: string;
+          test_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          sample_id: string;
+          status?: string;
+          test_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          sample_id?: string;
+          status?: string;
+          test_id?: string;
+        };
+        Relationships: [];
+      };
+      lab_analyzer_tests: {
+        Row: {
+          analyzer_code: string;
+          analyzer_id: string;
+          created_at: string;
+          factor: number;
+          id: string;
+          send_orders: boolean;
+          test_id: string;
+        };
+        Insert: {
+          analyzer_code: string;
+          analyzer_id: string;
+          created_at?: string;
+          factor?: number;
+          id?: string;
+          send_orders?: boolean;
+          test_id: string;
+        };
+        Update: {
+          analyzer_code?: string;
+          analyzer_id?: string;
+          created_at?: string;
+          factor?: number;
+          id?: string;
+          send_orders?: boolean;
+          test_id?: string;
+        };
+        Relationships: [];
+      };
       lab_results: {
         Row: {
           analyte: string;
@@ -3349,6 +3481,7 @@ export type Database = {
           correction_reason: string | null;
           corrected_by: string | null;
           corrected_at: string | null;
+          test_id: string | null;
         };
         Insert: {
           analyte: string;
@@ -3368,6 +3501,7 @@ export type Database = {
           correction_reason?: string | null;
           corrected_by?: string | null;
           corrected_at?: string | null;
+          test_id?: string | null;
         };
         Update: {
           analyte?: string;
@@ -3387,6 +3521,7 @@ export type Database = {
           correction_reason?: string | null;
           corrected_by?: string | null;
           corrected_at?: string | null;
+          test_id?: string | null;
         };
         Relationships: [
           {
@@ -3423,6 +3558,7 @@ export type Database = {
           urgency: string;
           validated_at: string | null;
           validated_by: string | null;
+          received_at: string | null;
         };
         Insert: {
           clinic_id?: string | null;
@@ -3441,6 +3577,7 @@ export type Database = {
           urgency?: string;
           validated_at?: string | null;
           validated_by?: string | null;
+          received_at?: string | null;
         };
         Update: {
           clinic_id?: string | null;
@@ -3459,6 +3596,7 @@ export type Database = {
           urgency?: string;
           validated_at?: string | null;
           validated_by?: string | null;
+          received_at?: string | null;
         };
         Relationships: [];
       };
@@ -9593,6 +9731,8 @@ export type Database = {
         Returns: string;
       };
       is_lab_staff: { Args: { _user_id: string }; Returns: boolean };
+      lab_analyzer_test_in_scope: { Args: { _analyzer_id: string; _test_id: string; _user_id: string }; Returns: boolean };
+      lab_test_matches_sample: { Args: { _sample_id: string; _test_id: string }; Returns: boolean };
       is_lab_staff_of: { Args: { _clinic_id: string; _user_id: string }; Returns: boolean };
       can_edit_letterhead: {
         Args: { _actor: string; _clinic_id: string | null; _user_id: string | null };

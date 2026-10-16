@@ -2,7 +2,7 @@
 
 > Demande du porteur du projet (16 oct. 2026) : analyser la gestion de laboratoire, la comparer aux logiciels de laboratoire (SIL) modernes, en tirer l'écart, faire un plan et commencer le développement. Exigences explicites : communication avec les différents automates, imprimantes de tickets et d'étiquettes partagées dans le laboratoire, impression des cartes de groupage.
 >
-> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 à L6 : en cours · L7 à L10 : à faire. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
+> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 à L6 : en cours · L7 à L10 : à faire. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
 
 ## 1. Ce qui existait au 16 octobre 2026
 
@@ -30,7 +30,7 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
 - **Normes d'échange** :
   - CLSI LIS1-A (ex-ASTM E1381) : liaison bas niveau ENQ/ACK, trames, somme de contrôle ;
   - CLSI LIS2-A2 (ex-ASTM E1394) : enregistrements H, P, O, R, C, Q, L ;
-  - HL7 v2.5.1 : ORU^R01, OML^O21, ORL^O22, ACK, sur MLLP ;
+  - HL7 v2.5.1 : ORU^R01, OML^O33, QBP^Q11, ACK, sur MLLP ;
   - IHE LAW (Laboratory Analytical Workflow) ;
   - LOINC pour les analyses et UCUM pour les unités.
 - **Pré-analytique** : catalogue d'analyses (tube, volume, conservation, délai), demande à plusieurs analyses, regroupement automatique en tubes, étiquette code-barres par tube, suivi du prélèvement à la réception, non-conformités.
@@ -76,30 +76,51 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
 - Un déclencheur interdit toute modification d'un résultat signé. Chaque correction est conservée dans `lab_result_history`, avec l'ancienne valeur, l'auteur et le motif.
 - Les statuts d'échantillon sont harmonisés : `collected` → `received` → `in_progress` → `analyzed` → `validated`, ou `rejected`.
 
-### L2 — Catalogue et demandes (en cours)
-- `lab_tests` est le catalogue du laboratoire : code, libellés en trois langues, code LOINC, unité, type de tube, valeurs de référence, valeurs critiques, prix, délai.
-- `lab_sample_tests` liste les analyses demandées pour chaque échantillon.
-- `lab_analyzer_tests` fait correspondre le code de l'automate au code du catalogue.
+### L2 — Catalogue et demandes (fait)
+- `lab_tests` (migration 34) est le catalogue du laboratoire : code, libellés en trois langues, code LOINC, section, type de tube, unité, décimales, valeurs de référence, valeurs critiques, prix, délai de rendu.
+- Écran `/lab/tests` (menu « Catalogue d'analyses ») :
+  - recherche, ajout, modification ;
+  - import d'un catalogue de base de 35 analyses (`src/lib/lab/catalog-defaults.ts`), avec code LOINC, unité et tube.
+- Le catalogue de base n'a **ni valeurs de référence ni prix**. Les intervalles dépendent de la méthode, des réactifs et de l'automate : ils sont à fixer par le biologiste (« à valider par un biologiste »).
+- `lab_sample_tests` liste les analyses demandées pour chaque échantillon, et seulement celles du catalogue du laboratoire de l'échantillon. À la création d'un prélèvement, le technicien coche les analyses ; les tubes à prélever s'affichent, avec leur couleur de bouchon (ISO 6710).
+- Le médecin traitant, et le médecin avec qui le dossier est partagé, lisent les analyses demandées pour leur patient.
+- Le rôle biologiste (`lab_biologist`), présent en base mais absent de l'application, ouvre désormais l'espace laboratoire.
 
-### L3 — Protocoles automates (en cours)
-- `src/lib/lab/astm.ts` couvre LIS2-A2 :
+### L3 — Protocoles automates (fait)
+- `src/lib/lab/astm.ts` couvre CLSI LIS2-A2 (ex-ASTM E1394) :
   - délimiteurs lus dans l'en-tête H ;
-  - échappements ;
-  - plusieurs patients et demandes par message ;
-  - enregistrements C (commentaires) et Q (interrogation) ;
-  - construction des réponses O pour l'interrogation hôte.
+  - échappements `&F&`, `&S&`, `&R&`, `&E&` ;
+  - plusieurs patients, tubes et résultats par message ;
+  - commentaires C rattachés au résultat ;
+  - interrogation hôte Q ;
+  - heure locale de l'Algérie (UTC+1) ;
+  - construction de la liste de travail (H, P, O avec code d'action N, L ; « L|1|I » quand il n'y a rien à faire).
+- L'ancien analyseur lisait l'identifiant de l'instrument (O.4) à la place du code du tube (O.3), et le code d'analyse à la place de la valeur. Il est supprimé.
 - `src/lib/lab/hl7.ts` couvre HL7 v2.5.1 :
   - séparateurs lus dans MSH ;
-  - échappements ;
-  - ORU^R01 avec plusieurs OBR ;
-  - accusé ACK ;
-  - construction d'OML^O21 (envoi de la liste de travail).
-- Les points d'entrée gèrent plusieurs échantillons et la correspondance des codes, journalisent chaque message et répondent par un accusé structuré.
-- Nouveau point d'entrée `/api/public/lab/worklist` : l'automate (ou le connecteur) demande les analyses d'un tube.
-- Écran `/lab/analyzers` :
-  - déclaration de l'automate, clé affichée une seule fois, adresse IP autorisée ;
-  - correspondance des codes ;
-  - journal des messages.
+  - échappements, y compris hexadécimaux ;
+  - ORU^R01 à plusieurs OBR et SPM, notes NTE ;
+  - fuseau horaire explicite respecté ;
+  - accusé ACK (AA ou AE avec ERR) ;
+  - interrogation QBP^Q11 et envoi OML^O33 (profil IHE LAW).
+- `src/lib/lab/ingest.ts` fait le lien avec la base :
+  - l'échantillon n'est cherché que dans le laboratoire de l'automate ;
+  - correspondance des codes de l'automate, sinon code du catalogue ;
+  - conversion d'unité par facteur ;
+  - indicateur H ou L calculé quand l'automate n'en donne pas ;
+  - une relance remplace le résultat précédent non signé, conservé comme « annulé » ;
+  - analyses demandées passées à « rendu » et échantillon à « analysé » ;
+  - un échantillon signé ou non conforme est refusé ;
+  - pour la liste de travail, seule l'identité du patient est envoyée (nom, date de naissance, sexe).
+- Points d'entrée `/api/public/lab/astm/message` et `/api/public/lab/hl7/message` ; les anciens `…/results` restent compatibles.
+  - Le message reçu et la réponse envoyée sont journalisés.
+  - La réponse JSON porte `reply`, le texte à renvoyer à l'automate : liste de travail ou accusé.
+- Écran `/lab/analyzers` (menu « Automates ») :
+  - déclaration, clé affichée une seule fois avec la configuration du connecteur prête à copier ;
+  - adresse IP autorisée, nouvelle clé ;
+  - correspondance des codes et facteur ;
+  - journal des messages, actualisé toutes les 15 secondes.
+- Tests : `tests/unit/lab.test.mjs` (56 vérifications sur des messages au format cobas, ORU, QBP) et `tests/rls/lab-catalog.sql`.
 
 ### L4 — Connecteur local (en cours)
 - `lab-connector/` est un programme Node sans dépendance, installé sur le poste relié aux automates.

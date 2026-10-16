@@ -66,6 +66,7 @@ export const signSampleResults = createServerFn({ method: "POST" })
       .from("lab_results")
       .select("loinc_code,analyte,value,unit,flag")
       .eq("sample_id", data.sampleId)
+      .neq("status", "cancelled")
       .order("created_at", { ascending: true });
 
     const signedAt = new Date().toISOString();

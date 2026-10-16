@@ -1,7 +1,12 @@
-// Laboratory (docs/LABORATOIRE-PLAN.md): analyzer source addresses.
+// Laboratory (docs/LABORATOIRE-PLAN.md): analyzer source addresses, ASTM and
+// HL7 protocols, results ingestion and worklists for the analyzers.
 import { loadTs, check, done } from "./load-ts.mjs";
+import { fakeDb } from "./fake-db.mjs";
 
 const net = await loadTs("src/lib/lab/net.ts");
+const astm = await loadTs("src/lib/lab/astm.ts");
+const hl7 = await loadTs("src/lib/lab/hl7.ts");
+const ingest = await loadTs("src/lib/lab/ingest.ts");
 
 // ---------- L1: allowed_ip of an analyzer ----------
 check("net: no rule allows every address", net.ipAllowed("203.0.113.9", null));
@@ -17,6 +22,374 @@ check("net: IPv6 prefix other than /128 refused", !net.ipAllowed("2001:db8::1", 
 check(
   "net: client address is the first X-Forwarded-For entry",
   net.clientIp("198.51.100.7, 10.0.0.1") === "198.51.100.7",
+);
+
+// ---------- L3: ASTM (CLSI LIS2-A2) ----------
+const ASTM_RESULTS = [
+  "1H|\\^&|||cobas c311^1.0|||||host|RSUPL^REAL|P|1|20261016083000",
+  "2P|1||PAT001||Benali^Amina||19850412|F",
+  "3O|1|SMP-1|0^1^1|^^^GLU\\^^^CREA|R||20261016080000||||N||||||||||||||F",
+  "4R|1|^^^GLU|5.5|mmol/L|3.9-6.1|N||F||||20261016082500|cobas",
+  "5C|1|I|Hémolyse légère|G",
+  "6R|2|^^^CREA|12,3|mg/L|6 to 12|H||F||||20261016082600|cobas",
+  "7O|2|SMP-2||^^^GLU|S",
+  "0R|1|^^^GLU|4.1|mmol/L||||F",
+  "1L|1|N",
+].join("\r");
+
+const m = astm.parseAstmMessage(ASTM_RESULTS);
+const o1 = m.patients[0]?.orders[0];
+check("astm: sender read from H.5", m.sender === "cobas c311");
+check(
+  "astm: specimen ID is O.3, not the instrument ID",
+  o1?.specimenId === "SMP-1" && o1?.instrumentSpecimenId === "0",
+);
+check("astm: repeated tests of an order", o1?.testCodes.join(",") === "GLU,CREA");
+check(
+  "astm: test code, value and unit",
+  o1?.results[0]?.code === "GLU" &&
+    o1.results[0].value === "5.5" &&
+    o1.results[0].unit === "mmol/L",
+);
+check(
+  "astm: reference range bounds",
+  o1?.results[0]?.refLow === 3.9 && o1.results[0].refHigh === 6.1,
+);
+check(
+  "astm: 'to' range and decimal comma",
+  o1?.results[1]?.refLow === 6 && o1.results[1].refHigh === 12 && o1.results[1].value === "12,3",
+);
+check(
+  "astm: abnormal flag and status",
+  o1?.results[1]?.flag === "H" && o1.results[1].status === "F",
+);
+check(
+  "astm: completion time in local time (UTC+1)",
+  o1?.results[0]?.observedAt === "2026-10-16T08:25:00+01:00",
+);
+check("astm: comment attached to the result", o1?.results[0]?.comments[0] === "Hémolyse légère");
+check(
+  "astm: several orders in one message",
+  m.patients[0]?.orders[1]?.specimenId === "SMP-2" && m.patients[0].orders[1].priority === "stat",
+);
+
+const custom = astm.parseAstmMessage("H!@^&\rP!1\rO!1!S-9!!^^^NA\rR!1!^^^NA!14&F&0!mmol/L\rL!1");
+check(
+  "astm: delimiters read from the header",
+  custom.delimiters.field === "!" && custom.delimiters.repeat === "@",
+);
+check(
+  "astm: escaped field delimiter decoded",
+  custom.patients[0]?.orders[0]?.results[0]?.value === "14!0",
+);
+check(
+  "astm: escape round trip",
+  astm.unescapeAstm(astm.escapeAstm("a|b^c\\d&e"), astm.DEFAULT_DELIMITERS) === "a|b^c\\d&e",
+);
+
+const query = astm.parseAstmMessage(
+  "1H|\\^&|||analyzer\r2Q|1|^SMP-1\\^SMP-2||ALL||||||||O\r3L|1|N",
+);
+check(
+  "astm: host query lists the tubes",
+  query.queries[0]?.specimenIds.join(",") === "SMP-1,SMP-2" && !query.queries[0].all,
+);
+
+const orders = astm.buildAstmOrders(
+  [
+    {
+      specimenId: "SMP-1",
+      patientId: "p1",
+      lastName: "Benali",
+      firstName: "Amina",
+      birthDate: "1985-04-12",
+      sex: "F",
+      priority: "stat",
+      testCodes: ["GLU", "CREA"],
+      collectedAt: "2026-10-16T08:00:00+01:00",
+    },
+  ],
+  { now: new Date("2026-10-16T07:30:00Z") },
+);
+const back = astm.parseAstmMessage(orders);
+check(
+  "astm: worklist header in local time",
+  orders.startsWith("H|\\^&|||MEDILINK") && orders.split("\r")[0].endsWith("|20261016083000"),
+);
+check(
+  "astm: worklist parses back (tube, tests, priority)",
+  back.patients[0]?.orders[0]?.specimenId === "SMP-1" &&
+    back.patients[0].orders[0].testCodes.join(",") === "GLU,CREA" &&
+    back.patients[0].orders[0].priority === "stat",
+);
+check(
+  "astm: worklist patient name in P.6, birth date in P.8",
+  back.patients[0]?.name === "Benali Amina" && orders.split("\r")[1].split("|")[7] === "19850412",
+);
+check(
+  "astm: worklist action code N and report type O",
+  orders.split("\r")[2].split("|")[11] === "N" && orders.split("\r")[2].split("|")[25] === "O",
+);
+check("astm: nothing to send answers 'no information'", astm.buildAstmOrders([]).endsWith("L|1|I"));
+
+// ---------- L3: HL7 v2.5.1 ----------
+const ORU = [
+  "MSH|^~\\&|LIS-ANALYZER|LAB|MEDILINK|LAB|20261016083000||ORU^R01^ORU_R01|MSG0001|P|2.5.1",
+  "PID|1||PAT001||Benali^Amina||19850412|F",
+  "OBR|1|SMP-1|SMP-1|GLU^Glucose",
+  "OBX|1|NM|GLU^Glucose^L||5.5|mmol/L^mmol/L|3.9-6.1|N|||F|||20261016082500",
+  "NTE|1||Contrôle \\T\\ vérifié",
+  "OBR|2||SMP-2|CREA",
+  "OBX|1|NM|CREA^Créatinine||12|mg/L|6-12|H|||F|||20261016082600+0000",
+].join("\r");
+const h = hl7.parseHl7Message(ORU);
+const sp = hl7.oruSpecimens(h);
+check(
+  "hl7: message type and control ID",
+  h.type === "ORU^R01^ORU_R01" && h.controlId === "MSG0001" && h.sendingApp === "LIS-ANALYZER",
+);
+check(
+  "hl7: one specimen per OBR (filler OBR-3)",
+  sp.length === 2 && sp[0].specimenId === "SMP-1" && sp[1].specimenId === "SMP-2",
+);
+check(
+  "hl7: observation code, value, unit, range",
+  sp[0].observations[0].code === "GLU" &&
+    sp[0].observations[0].value === "5.5" &&
+    sp[0].observations[0].unit === "mmol/L" &&
+    sp[0].observations[0].refHigh === 6.1,
+);
+check(
+  "hl7: NTE comment with escaped subcomponent",
+  sp[0].observations[0].comments[0] === "Contrôle & vérifié",
+);
+check(
+  "hl7: explicit time zone kept",
+  sp[1].observations[0].observedAt === "2026-10-16T08:26:00+00:00",
+);
+const ack = hl7.buildAck(h, true, "", new Date("2026-10-16T07:30:00Z"));
+check(
+  "hl7: ACK accepts the message",
+  ack.includes("MSA|AA|MSG0001") && ack.includes("|ACK^R01^ACK|"),
+);
+check(
+  "hl7: ACK error carries ERR",
+  hl7.buildAck(h, false, "SMP-9: not_found").includes("ERR||||E"),
+);
+const qbp = hl7.parseHl7Message(
+  "MSH|^~\\&|ANALYZER|LAB|MEDILINK|LAB|20261016||QBP^Q11^QBP_Q11|Q1|P|2.5.1\rQPD|WOS^Work Order Step^IHELAW|Q1|SMP-1\rRCP|I||R",
+);
+check("hl7: QBP query reads the tube code", hl7.queryContainerIds(qbp).join(",") === "SMP-1");
+const oml = hl7.buildOml(
+  {
+    specimenId: "SMP-1",
+    patientId: "p1",
+    lastName: "Ben|ali",
+    firstName: "Amina",
+    birthDate: "1985-04-12",
+    sex: "F",
+    priority: "routine",
+    tests: [{ code: "GLU", name: "Glucose" }],
+  },
+  { app: "ANALYZER", facility: "LAB" },
+  "W1",
+);
+check(
+  "hl7: OML^O33 with escaped name and one OBR per test",
+  oml.includes("OML^O33^OML_O33") &&
+    oml.includes("Ben\\F\\ali") &&
+    oml.includes("OBR|1|SMP-1-1||GLU^Glucose^L"),
+);
+check("hl7: escape round trip", hl7.unescapeHl7(hl7.escapeHl7("a|b^c~d\\e&f")) === "a|b^c~d\\e&f");
+
+// ---------- L3: ingestion and worklist ----------
+function labDb() {
+  return fakeDb({
+    lab_tests: [
+      {
+        id: "t-glu",
+        clinic_id: "c1",
+        code: "GLU",
+        name_fr: "Glycémie",
+        loinc_code: "2345-7",
+        unit: "g/L",
+        decimals: 2,
+        ref_low: 0.7,
+        ref_high: 1.1,
+        ref_text: null,
+        active: true,
+      },
+      {
+        id: "t-crea",
+        clinic_id: "c1",
+        code: "CREA",
+        name_fr: "Créatinine",
+        loinc_code: "2160-0",
+        unit: "mg/L",
+        decimals: 1,
+        ref_low: 6,
+        ref_high: 12,
+        ref_text: null,
+        active: true,
+      },
+      {
+        id: "t-other",
+        clinic_id: "c2",
+        code: "GLU",
+        name_fr: "Autre labo",
+        unit: "g/L",
+        decimals: 2,
+        active: true,
+      },
+    ],
+    lab_analyzer_tests: [
+      {
+        analyzer_id: "a1",
+        test_id: "t-glu",
+        analyzer_code: "GLU",
+        factor: 0.18,
+        send_orders: true,
+      },
+    ],
+    lab_samples: [
+      {
+        id: "s1",
+        sample_code: "SMP-1",
+        clinic_id: "c1",
+        status: "collected",
+        patient_id: "p1",
+        patient_name: "Amina Benali",
+        urgency: "urgent",
+        collected_at: "2026-10-16T08:00:00+01:00",
+      },
+      {
+        id: "s2",
+        sample_code: "SMP-2",
+        clinic_id: "c2",
+        status: "collected",
+        patient_id: null,
+        patient_name: "Autre",
+        urgency: "normal",
+      },
+      {
+        id: "s3",
+        sample_code: "SMP-3",
+        clinic_id: "c1",
+        status: "analyzed",
+        patient_id: null,
+        patient_name: "Signé",
+        urgency: "normal",
+      },
+    ],
+    lab_signatures: [{ id: "g1", sample_id: "s3", revoked_at: null }],
+    lab_sample_tests: [
+      { id: "st1", sample_id: "s1", test_id: "t-glu", status: "requested" },
+      { id: "st2", sample_id: "s1", test_id: "t-crea", status: "requested" },
+    ],
+    lab_results: [],
+    patients: [
+      { id: "p1", full_name: "Amina Benali", date_of_birth: "1985-04-12", gender: "female" },
+    ],
+  });
+}
+const analyzer = { id: "a1", clinic_id: "c1" };
+const db = labDb();
+const res = (code, value, extra = {}) => ({
+  code,
+  name: null,
+  value,
+  unit: "mmol/L",
+  refLow: null,
+  refHigh: null,
+  refText: null,
+  flag: null,
+  status: "F",
+  observedAt: null,
+  ...extra,
+});
+const out = await ingest.ingestResults(db, analyzer, [
+  {
+    specimenId: "SMP-1",
+    results: [res("GLU", "5.5"), res("CREA", "13", { unit: "mg/L", flag: "H" }), res("XYZ", "1")],
+  },
+  { specimenId: "SMP-2", results: [res("GLU", "5")] },
+  { specimenId: "SMP-3", results: [res("GLU", "5")] },
+  { specimenId: "SMP-4", results: [res("GLU", "", { status: "X" })] },
+]);
+const rows = db.tables.lab_results;
+const glu = rows.find((r) => r.test_id === "t-glu");
+check(
+  "ingest: stored on the analyzer's own lab sample",
+  out[0].outcome === "stored" && out[0].stored === 3,
+);
+check(
+  "ingest: another lab's sample with the same code is never reached",
+  out[1].outcome === "not_found" && !rows.some((r) => r.sample_id === "s2"),
+);
+check("ingest: signed sample refused", out[2].outcome === "locked");
+check("ingest: empty or 'cannot be done' result ignored", out[3].outcome === "empty");
+check(
+  "ingest: analyzer code mapped and unit converted (5.5 mmol/L -> 0.99 g/L)",
+  glu?.value === "0.99" &&
+    glu.unit === "g/L" &&
+    glu.analyte === "Glycémie" &&
+    glu.loinc_code === "2345-7",
+);
+check(
+  "ingest: catalogue range used after conversion, no flag inside it",
+  glu?.ref_low === 0.7 && glu.ref_high === 1.1 && glu.flag === null,
+);
+check(
+  "ingest: test found by catalogue code without mapping",
+  rows.find((r) => r.test_id === "t-crea")?.flag === "H",
+);
+check(
+  "ingest: unknown code kept and reported",
+  out[0].unmapped.join(",") === "XYZ" &&
+    rows.some((r) => r.analyte === "XYZ" && r.test_id === null),
+);
+check(
+  "ingest: requested tests marked resulted",
+  db.tables.lab_sample_tests.every((t) => t.status === "resulted"),
+);
+check(
+  "ingest: sample moves to analyzed",
+  db.tables.lab_samples.find((s) => s.id === "s1").status === "analyzed",
+);
+check(
+  "ingest: flag computed against the range",
+  ingest.computeFlag(1.5, 0.7, 1.1) === "H" &&
+    ingest.computeFlag(0.5, 0.7, 1.1) === "L" &&
+    ingest.computeFlag(0.9, 0.7, 1.1) === null,
+);
+
+await ingest.ingestResults(db, analyzer, [{ specimenId: "SMP-1", results: [res("GLU", "6.0")] }]);
+const gluRows = db.tables.lab_results.filter((r) => r.test_id === "t-glu");
+check(
+  "ingest: a rerun supersedes the previous result",
+  gluRows.length === 2 &&
+    gluRows.filter((r) => r.status === "preliminary").length === 1 &&
+    gluRows.find((r) => r.status === "preliminary").value === "1.08",
+);
+
+const db2 = labDb();
+const wl = await ingest.buildWorklist(db2, analyzer, ["SMP-1", "SMP-2", "SMP-3"]);
+check(
+  "worklist: tests of the tube with this analyzer's codes",
+  wl[0].found && wl[0].tests.map((t) => t.code).join(",") === "GLU",
+);
+check(
+  "worklist: identity only, sex and priority converted",
+  wl[0].lastName === "Benali" &&
+    wl[0].firstName === "Amina" &&
+    wl[0].sex === "F" &&
+    wl[0].priority === "stat",
+);
+check("worklist: another lab's tube and a signed tube get nothing", !wl[1].found && !wl[2].found);
+check(
+  "worklist: sent tests marked",
+  db2.tables.lab_sample_tests.find((t) => t.test_id === "t-glu").status === "sent" &&
+    db2.tables.lab_sample_tests.find((t) => t.test_id === "t-crea").status === "requested",
 );
 
 done();

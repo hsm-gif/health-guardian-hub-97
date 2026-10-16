@@ -156,4 +156,16 @@ check(
   }) === "/security",
 );
 
+// Biologist (laboratoire L2): a lab role of its own, with the lab space.
+check("biologist: home is the lab", nav.getRoleHome(["lab_biologist"]) === "/lab");
+check(
+  "biologist: lab pages open, medical record closed",
+  nav.resolveRedirect("/lab/analyzers", ["lab_biologist"], {
+    ...ok,
+    primaryRole: "lab_biologist",
+  }) === null &&
+    nav.resolveRedirect("/patients", ["lab_biologist"], { ...ok, primaryRole: "lab_biologist" }) ===
+      "/lab",
+);
+
 done();

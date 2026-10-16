@@ -41,6 +41,13 @@ import {
   type LabelTemplate,
 } from "@/lib/lab-pdf";
 import { codeLabel } from "@/lib/status-labels";
+import { Checkbox } from "@/components/ui/checkbox";
+import { LabPicker } from "@/components/lab/LabPicker";
+import { TubeDot } from "@/components/lab/TubeDot";
+import { useMyLabs } from "@/hooks/use-my-labs";
+import { LAB_SECTIONS } from "@/lib/lab/catalog-defaults";
+import { testName } from "@/lib/lab/names";
+import type { LabTest } from "@/lib/lab/types";
 
 export const Route = createFileRoute("/_authenticated/lab/samples")({
   component: LabSamplesPage,
@@ -74,6 +81,9 @@ type PatientLite = {
 function LabSamplesPage() {
   const { t, lang } = useI18n();
   const { user } = useAuth();
+  const { labs, current: currentLab, setCurrent: setCurrentLab } = useMyLabs();
+  const [catalog, setCatalog] = useState<LabTest[]>([]);
+  const [selectedTests, setSelectedTests] = useState<string[]>([]);
   const [samples, setSamples] = useState<Sample[]>([]);
   const [templates, setTemplates] = useState<LabelTemplate[]>([]);
   const [patients, setPatients] = useState<PatientLite[]>([]);
@@ -122,6 +132,21 @@ function LabSamplesPage() {
   useEffect(() => {
     load();
   }, []);
+
+  // Catalogue of the current lab, for the tests requested on a new sample.
+  useEffect(() => {
+    if (!currentLab) return;
+    supabase
+      .from("lab_tests")
+      .select("*")
+      .eq("clinic_id", currentLab.id)
+      .eq("active", true)
+      .order("code")
+      .then(({ data }) => setCatalog((data ?? []) as LabTest[]));
+  }, [currentLab]);
+
+  const chosen = catalog.filter((x) => selectedTests.includes(x.id));
+  const tubes = [...new Set(chosen.map((x) => x.tube_type))];
 
   const defaultTemplate = useMemo(
     () => templates.find((tpl) => tpl.is_default) ?? templates[0],
@@ -174,21 +199,33 @@ function LabSamplesPage() {
       return;
     }
     setSaving(true);
-    const { error } = await supabase.from("lab_samples").insert({
-      sample_code: newSampleCode(),
-      patient_id: form.patient_id,
-      patient_name: form.patient_name,
-      test_type: form.test_type,
-      tube_color: form.tube_color,
-      urgency: form.urgency,
-      notes: form.notes || null,
-      technician_id: user?.id ?? null,
-    });
+    const { data: created, error } = await supabase
+      .from("lab_samples")
+      .insert({
+        sample_code: newSampleCode(),
+        patient_id: form.patient_id,
+        patient_name: form.patient_name,
+        test_type: form.test_type,
+        tube_color: form.tube_color,
+        urgency: form.urgency,
+        notes: form.notes || null,
+        technician_id: user?.id ?? null,
+        clinic_id: currentLab?.id ?? null,
+      })
+      .select("id")
+      .single();
+    if (!error && created && selectedTests.length) {
+      const { error: testsError } = await supabase
+        .from("lab_sample_tests")
+        .insert(selectedTests.map((test_id) => ({ sample_id: created.id, test_id })));
+      if (testsError) toast.error(t("lis_tests_not_saved"));
+    }
     setSaving(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(t("lab_err_not_allowed"));
       return;
     }
+    setSelectedTests([]);
     toast.success(t("lab_sample_saved"));
     setOpen(false);
     setForm({
@@ -237,6 +274,8 @@ function LabSamplesPage() {
           <Plus className="h-4 w-4" /> {t("new_sample")}
         </Button>
       </div>
+
+      <LabPicker labs={labs} current={currentLab} onChange={setCurrentLab} />
 
       <Card>
         <CardHeader>
@@ -410,6 +449,50 @@ function LabSamplesPage() {
                 </SelectContent>
               </Select>
             </div>
+            {catalog.length > 0 && (
+              <fieldset className="space-y-2">
+                <legend className="text-sm font-medium">{t("lis_requested_tests")}</legend>
+                <div className="max-h-56 space-y-3 overflow-y-auto rounded-md border p-2">
+                  {LAB_SECTIONS.filter((sec) => catalog.some((x) => x.section === sec)).map(
+                    (sec) => (
+                      <div key={sec}>
+                        <p className="mb-1 text-xs font-semibold text-muted-foreground">
+                          {t(`lis_section_${sec}`)}
+                        </p>
+                        <div className="grid gap-1 sm:grid-cols-2">
+                          {catalog
+                            .filter((x) => x.section === sec)
+                            .map((x) => (
+                              <label key={x.id} className="flex items-center gap-2 text-sm">
+                                <Checkbox
+                                  checked={selectedTests.includes(x.id)}
+                                  onCheckedChange={(v) =>
+                                    setSelectedTests((cur) =>
+                                      v ? [...cur, x.id] : cur.filter((id) => id !== x.id),
+                                    )
+                                  }
+                                />
+                                <TubeDot type={x.tube_type} />
+                                <span>{testName(x, lang)}</span>
+                              </label>
+                            ))}
+                        </div>
+                      </div>
+                    ),
+                  )}
+                </div>
+                {tubes.length > 0 && (
+                  <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    {t("lis_tubes_to_draw")}
+                    {tubes.map((tb) => (
+                      <span key={tb} className="inline-flex items-center gap-1">
+                        <TubeDot type={tb} /> {t(`lis_tube_${tb}`)}
+                      </span>
+                    ))}
+                  </p>
+                )}
+              </fieldset>
+            )}
             <div>
               <Label>{t("notes")}</Label>
               <Textarea

@@ -107,9 +107,11 @@ import { Route as AuthenticatedPatientRequestsRouteImport } from './routes/_auth
 import { Route as AuthenticatedPatientRecordRouteImport } from './routes/_authenticated/patient.record'
 import { Route as AuthenticatedLiveNewRouteImport } from './routes/_authenticated/live.new'
 import { Route as AuthenticatedLiveIdRouteImport } from './routes/_authenticated/live.$id'
+import { Route as AuthenticatedLabTestsRouteImport } from './routes/_authenticated/lab.tests'
 import { Route as AuthenticatedLabSamplesRouteImport } from './routes/_authenticated/lab.samples'
 import { Route as AuthenticatedLabInvoicesRouteImport } from './routes/_authenticated/lab.invoices'
 import { Route as AuthenticatedLabDocumentsRouteImport } from './routes/_authenticated/lab.documents'
+import { Route as AuthenticatedLabAnalyzersRouteImport } from './routes/_authenticated/lab.analyzers'
 import { Route as AuthenticatedClinicStaffRouteImport } from './routes/_authenticated/clinic.staff'
 import { Route as AuthenticatedClinicRfqRouteImport } from './routes/_authenticated/clinic.rfq'
 import { Route as AuthenticatedClinicResourcesRouteImport } from './routes/_authenticated/clinic.resources'
@@ -188,7 +190,9 @@ import { Route as ApiPublicPaymentsSatimCallbackRouteImport } from './routes/api
 import { Route as ApiPublicPaymentsEdahabiaCallbackRouteImport } from './routes/api/public/payments/edahabia/callback'
 import { Route as ApiPublicPaymentsChargilyWebhookRouteImport } from './routes/api/public/payments/chargily/webhook'
 import { Route as ApiPublicLabHl7ResultsRouteImport } from './routes/api/public/lab/hl7/results'
+import { Route as ApiPublicLabHl7MessageRouteImport } from './routes/api/public/lab/hl7/message'
 import { Route as ApiPublicLabAstmResultsRouteImport } from './routes/api/public/lab/astm/results'
+import { Route as ApiPublicLabAstmMessageRouteImport } from './routes/api/public/lab/astm/message'
 import { Route as ApiPublicFhirPatientIdRouteImport } from './routes/api/public/fhir/Patient.$id'
 import { Route as ApiPublicDesktopDownloadReleaseIdFileRouteImport } from './routes/api/public/desktop/download.$releaseId.$file'
 import { Route as ApiPublicDesktopUpdateChannelPlatformFileRouteImport } from './routes/api/public/desktop/update.$channel.$platform.$file'
@@ -714,6 +718,11 @@ const AuthenticatedLiveIdRoute = AuthenticatedLiveIdRouteImport.update({
   path: '/live/$id',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedLabTestsRoute = AuthenticatedLabTestsRouteImport.update({
+  id: '/lab/tests',
+  path: '/lab/tests',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedLabSamplesRoute = AuthenticatedLabSamplesRouteImport.update({
   id: '/lab/samples',
   path: '/lab/samples',
@@ -729,6 +738,12 @@ const AuthenticatedLabDocumentsRoute =
   AuthenticatedLabDocumentsRouteImport.update({
     id: '/lab/documents',
     path: '/lab/documents',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedLabAnalyzersRoute =
+  AuthenticatedLabAnalyzersRouteImport.update({
+    id: '/lab/analyzers',
+    path: '/lab/analyzers',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedClinicStaffRoute =
@@ -1180,9 +1195,19 @@ const ApiPublicLabHl7ResultsRoute = ApiPublicLabHl7ResultsRouteImport.update({
   path: '/api/public/lab/hl7/results',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLabHl7MessageRoute = ApiPublicLabHl7MessageRouteImport.update({
+  id: '/api/public/lab/hl7/message',
+  path: '/api/public/lab/hl7/message',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicLabAstmResultsRoute = ApiPublicLabAstmResultsRouteImport.update({
   id: '/api/public/lab/astm/results',
   path: '/api/public/lab/astm/results',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLabAstmMessageRoute = ApiPublicLabAstmMessageRouteImport.update({
+  id: '/api/public/lab/astm/message',
+  path: '/api/public/lab/astm/message',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicFhirPatientIdRoute = ApiPublicFhirPatientIdRouteImport.update({
@@ -1311,9 +1336,11 @@ export interface FileRoutesByFullPath {
   '/clinic/resources': typeof AuthenticatedClinicResourcesRoute
   '/clinic/rfq': typeof AuthenticatedClinicRfqRoute
   '/clinic/staff': typeof AuthenticatedClinicStaffRoute
+  '/lab/analyzers': typeof AuthenticatedLabAnalyzersRoute
   '/lab/documents': typeof AuthenticatedLabDocumentsRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
+  '/lab/tests': typeof AuthenticatedLabTestsRoute
   '/live/$id': typeof AuthenticatedLiveIdRoute
   '/live/new': typeof AuthenticatedLiveNewRoute
   '/patient/record': typeof AuthenticatedPatientRecordRoute
@@ -1376,7 +1403,9 @@ export interface FileRoutesByFullPath {
   '/api/public/v1/patients': typeof ApiPublicV1PatientsRoute
   '/social/groups/': typeof AuthenticatedSocialGroupsIndexRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
+  '/api/public/lab/astm/message': typeof ApiPublicLabAstmMessageRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
+  '/api/public/lab/hl7/message': typeof ApiPublicLabHl7MessageRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
   '/api/public/payments/chargily/webhook': typeof ApiPublicPaymentsChargilyWebhookRoute
   '/api/public/payments/edahabia/callback': typeof ApiPublicPaymentsEdahabiaCallbackRoute
@@ -1494,9 +1523,11 @@ export interface FileRoutesByTo {
   '/clinic/resources': typeof AuthenticatedClinicResourcesRoute
   '/clinic/rfq': typeof AuthenticatedClinicRfqRoute
   '/clinic/staff': typeof AuthenticatedClinicStaffRoute
+  '/lab/analyzers': typeof AuthenticatedLabAnalyzersRoute
   '/lab/documents': typeof AuthenticatedLabDocumentsRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
+  '/lab/tests': typeof AuthenticatedLabTestsRoute
   '/live/$id': typeof AuthenticatedLiveIdRoute
   '/live/new': typeof AuthenticatedLiveNewRoute
   '/patient/record': typeof AuthenticatedPatientRecordRoute
@@ -1558,7 +1589,9 @@ export interface FileRoutesByTo {
   '/api/public/v1/patients': typeof ApiPublicV1PatientsRoute
   '/social/groups': typeof AuthenticatedSocialGroupsIndexRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
+  '/api/public/lab/astm/message': typeof ApiPublicLabAstmMessageRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
+  '/api/public/lab/hl7/message': typeof ApiPublicLabHl7MessageRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
   '/api/public/payments/chargily/webhook': typeof ApiPublicPaymentsChargilyWebhookRoute
   '/api/public/payments/edahabia/callback': typeof ApiPublicPaymentsEdahabiaCallbackRoute
@@ -1679,9 +1712,11 @@ export interface FileRoutesById {
   '/_authenticated/clinic/resources': typeof AuthenticatedClinicResourcesRoute
   '/_authenticated/clinic/rfq': typeof AuthenticatedClinicRfqRoute
   '/_authenticated/clinic/staff': typeof AuthenticatedClinicStaffRoute
+  '/_authenticated/lab/analyzers': typeof AuthenticatedLabAnalyzersRoute
   '/_authenticated/lab/documents': typeof AuthenticatedLabDocumentsRoute
   '/_authenticated/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/_authenticated/lab/samples': typeof AuthenticatedLabSamplesRoute
+  '/_authenticated/lab/tests': typeof AuthenticatedLabTestsRoute
   '/_authenticated/live/$id': typeof AuthenticatedLiveIdRoute
   '/_authenticated/live/new': typeof AuthenticatedLiveNewRoute
   '/_authenticated/patient/record': typeof AuthenticatedPatientRecordRoute
@@ -1744,7 +1779,9 @@ export interface FileRoutesById {
   '/api/public/v1/patients': typeof ApiPublicV1PatientsRoute
   '/_authenticated/social/groups/': typeof AuthenticatedSocialGroupsIndexRoute
   '/api/public/fhir/Patient/$id': typeof ApiPublicFhirPatientIdRoute
+  '/api/public/lab/astm/message': typeof ApiPublicLabAstmMessageRoute
   '/api/public/lab/astm/results': typeof ApiPublicLabAstmResultsRoute
+  '/api/public/lab/hl7/message': typeof ApiPublicLabHl7MessageRoute
   '/api/public/lab/hl7/results': typeof ApiPublicLabHl7ResultsRoute
   '/api/public/payments/chargily/webhook': typeof ApiPublicPaymentsChargilyWebhookRoute
   '/api/public/payments/edahabia/callback': typeof ApiPublicPaymentsEdahabiaCallbackRoute
@@ -1865,9 +1902,11 @@ export interface FileRouteTypes {
     | '/clinic/resources'
     | '/clinic/rfq'
     | '/clinic/staff'
+    | '/lab/analyzers'
     | '/lab/documents'
     | '/lab/invoices'
     | '/lab/samples'
+    | '/lab/tests'
     | '/live/$id'
     | '/live/new'
     | '/patient/record'
@@ -1930,7 +1969,9 @@ export interface FileRouteTypes {
     | '/api/public/v1/patients'
     | '/social/groups/'
     | '/api/public/fhir/Patient/$id'
+    | '/api/public/lab/astm/message'
     | '/api/public/lab/astm/results'
+    | '/api/public/lab/hl7/message'
     | '/api/public/lab/hl7/results'
     | '/api/public/payments/chargily/webhook'
     | '/api/public/payments/edahabia/callback'
@@ -2048,9 +2089,11 @@ export interface FileRouteTypes {
     | '/clinic/resources'
     | '/clinic/rfq'
     | '/clinic/staff'
+    | '/lab/analyzers'
     | '/lab/documents'
     | '/lab/invoices'
     | '/lab/samples'
+    | '/lab/tests'
     | '/live/$id'
     | '/live/new'
     | '/patient/record'
@@ -2112,7 +2155,9 @@ export interface FileRouteTypes {
     | '/api/public/v1/patients'
     | '/social/groups'
     | '/api/public/fhir/Patient/$id'
+    | '/api/public/lab/astm/message'
     | '/api/public/lab/astm/results'
+    | '/api/public/lab/hl7/message'
     | '/api/public/lab/hl7/results'
     | '/api/public/payments/chargily/webhook'
     | '/api/public/payments/edahabia/callback'
@@ -2232,9 +2277,11 @@ export interface FileRouteTypes {
     | '/_authenticated/clinic/resources'
     | '/_authenticated/clinic/rfq'
     | '/_authenticated/clinic/staff'
+    | '/_authenticated/lab/analyzers'
     | '/_authenticated/lab/documents'
     | '/_authenticated/lab/invoices'
     | '/_authenticated/lab/samples'
+    | '/_authenticated/lab/tests'
     | '/_authenticated/live/$id'
     | '/_authenticated/live/new'
     | '/_authenticated/patient/record'
@@ -2297,7 +2344,9 @@ export interface FileRouteTypes {
     | '/api/public/v1/patients'
     | '/_authenticated/social/groups/'
     | '/api/public/fhir/Patient/$id'
+    | '/api/public/lab/astm/message'
     | '/api/public/lab/astm/results'
+    | '/api/public/lab/hl7/message'
     | '/api/public/lab/hl7/results'
     | '/api/public/payments/chargily/webhook'
     | '/api/public/payments/edahabia/callback'
@@ -2366,7 +2415,9 @@ export interface RootRouteChildren {
   ApiPublicV1OrdersRoute: typeof ApiPublicV1OrdersRoute
   ApiPublicV1PatientsRoute: typeof ApiPublicV1PatientsRoute
   ApiPublicFhirPatientIdRoute: typeof ApiPublicFhirPatientIdRoute
+  ApiPublicLabAstmMessageRoute: typeof ApiPublicLabAstmMessageRoute
   ApiPublicLabAstmResultsRoute: typeof ApiPublicLabAstmResultsRoute
+  ApiPublicLabHl7MessageRoute: typeof ApiPublicLabHl7MessageRoute
   ApiPublicLabHl7ResultsRoute: typeof ApiPublicLabHl7ResultsRoute
   ApiPublicPaymentsChargilyWebhookRoute: typeof ApiPublicPaymentsChargilyWebhookRoute
   ApiPublicPaymentsEdahabiaCallbackRoute: typeof ApiPublicPaymentsEdahabiaCallbackRoute
@@ -3065,6 +3116,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLiveIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/lab/tests': {
+      id: '/_authenticated/lab/tests'
+      path: '/lab/tests'
+      fullPath: '/lab/tests'
+      preLoaderRoute: typeof AuthenticatedLabTestsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/lab/samples': {
       id: '/_authenticated/lab/samples'
       path: '/lab/samples'
@@ -3084,6 +3142,13 @@ declare module '@tanstack/react-router' {
       path: '/lab/documents'
       fullPath: '/lab/documents'
       preLoaderRoute: typeof AuthenticatedLabDocumentsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/lab/analyzers': {
+      id: '/_authenticated/lab/analyzers'
+      path: '/lab/analyzers'
+      fullPath: '/lab/analyzers'
+      preLoaderRoute: typeof AuthenticatedLabAnalyzersRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/clinic/staff': {
@@ -3632,11 +3697,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLabHl7ResultsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/lab/hl7/message': {
+      id: '/api/public/lab/hl7/message'
+      path: '/api/public/lab/hl7/message'
+      fullPath: '/api/public/lab/hl7/message'
+      preLoaderRoute: typeof ApiPublicLabHl7MessageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/lab/astm/results': {
       id: '/api/public/lab/astm/results'
       path: '/api/public/lab/astm/results'
       fullPath: '/api/public/lab/astm/results'
       preLoaderRoute: typeof ApiPublicLabAstmResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/lab/astm/message': {
+      id: '/api/public/lab/astm/message'
+      path: '/api/public/lab/astm/message'
+      fullPath: '/api/public/lab/astm/message'
+      preLoaderRoute: typeof ApiPublicLabAstmMessageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/fhir/Patient/$id': {
@@ -3824,9 +3903,11 @@ interface AuthenticatedRouteChildren {
   AuthenticatedClinicResourcesRoute: typeof AuthenticatedClinicResourcesRoute
   AuthenticatedClinicRfqRoute: typeof AuthenticatedClinicRfqRoute
   AuthenticatedClinicStaffRoute: typeof AuthenticatedClinicStaffRoute
+  AuthenticatedLabAnalyzersRoute: typeof AuthenticatedLabAnalyzersRoute
   AuthenticatedLabDocumentsRoute: typeof AuthenticatedLabDocumentsRoute
   AuthenticatedLabInvoicesRoute: typeof AuthenticatedLabInvoicesRoute
   AuthenticatedLabSamplesRoute: typeof AuthenticatedLabSamplesRoute
+  AuthenticatedLabTestsRoute: typeof AuthenticatedLabTestsRoute
   AuthenticatedLiveIdRoute: typeof AuthenticatedLiveIdRoute
   AuthenticatedLiveNewRoute: typeof AuthenticatedLiveNewRoute
   AuthenticatedPatientRecordRoute: typeof AuthenticatedPatientRecordRoute
@@ -3934,9 +4015,11 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedClinicResourcesRoute: AuthenticatedClinicResourcesRoute,
   AuthenticatedClinicRfqRoute: AuthenticatedClinicRfqRoute,
   AuthenticatedClinicStaffRoute: AuthenticatedClinicStaffRoute,
+  AuthenticatedLabAnalyzersRoute: AuthenticatedLabAnalyzersRoute,
   AuthenticatedLabDocumentsRoute: AuthenticatedLabDocumentsRoute,
   AuthenticatedLabInvoicesRoute: AuthenticatedLabInvoicesRoute,
   AuthenticatedLabSamplesRoute: AuthenticatedLabSamplesRoute,
+  AuthenticatedLabTestsRoute: AuthenticatedLabTestsRoute,
   AuthenticatedLiveIdRoute: AuthenticatedLiveIdRoute,
   AuthenticatedLiveNewRoute: AuthenticatedLiveNewRoute,
   AuthenticatedPatientRecordRoute: AuthenticatedPatientRecordRoute,
@@ -4068,7 +4151,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicV1OrdersRoute: ApiPublicV1OrdersRoute,
   ApiPublicV1PatientsRoute: ApiPublicV1PatientsRoute,
   ApiPublicFhirPatientIdRoute: ApiPublicFhirPatientIdRoute,
+  ApiPublicLabAstmMessageRoute: ApiPublicLabAstmMessageRoute,
   ApiPublicLabAstmResultsRoute: ApiPublicLabAstmResultsRoute,
+  ApiPublicLabHl7MessageRoute: ApiPublicLabHl7MessageRoute,
   ApiPublicLabHl7ResultsRoute: ApiPublicLabHl7ResultsRoute,
   ApiPublicPaymentsChargilyWebhookRoute: ApiPublicPaymentsChargilyWebhookRoute,
   ApiPublicPaymentsEdahabiaCallbackRoute:
