@@ -3,19 +3,22 @@
 Plateforme de santé algérienne (TanStack Start, React, Vite, Supabase). Le porteur du projet écrit en français ; répondre en français.
 
 ## Où en est le travail
+
 - Branche de travail : `feat/roadmap-phases-0-2-desktop`. Ne pas travailler sur `main`, ne pas ouvrir de PR sans demande.
 - Plan et avancement : `docs/PLAN-FINALISATION.md` (ligne « Avancement » en tête, section « Décisions du porteur du projet »). Mettre la ligne à jour à chaque étape terminée.
 - Migrations et vérifications de mise en production : `docs/MISE-EN-PRODUCTION.md` (une ligne par migration).
-- Ordre restant : É7 terminé côté code (`npm run test:e2e` **à lancer une première fois en local**). É8 terminé : piste « Andalousie moderne » appliquée par les tokens (`src/styles.css`, `src/lib/design-tracks.ts`, page `/design`, motifs `src/components/brand/andalus/`), badge doré, ordonnance, e-mails, frise du patient (`src/components/patients/PatientTimeline.tsx`). É10 terminé : carte de l'Algérie sur l'accueil faite (`src/components/landing/AlgeriaCareMap.tsx`) ; traduction de l'interface faite (`npm run test:unit` refuse tout texte en dur : `node scripts/find-hardcoded-text.mjs` le localise) ; notifications traduites (`sendNotification` de `src/lib/notify.server.ts`, jamais d'insertion directe ; notifications SQL et SMS traduits : SMS dans `src/i18n/sms.ts`, langue `profiles.ui_language`) ; titres d'onglet traduits (`src/lib/page-titles.ts`) ; contenu par public fait (`/comment-ca-marche`, FAQ en trois langues, `src/i18n/guide.ts`) ; langue active seule chargée, faite (paquets `virtual:i18n-pack/<langue>`, entrée commune 283 ko, budget 300 ko) ; documents imprimables en HTML (`src/lib/print-document.ts`, plus de jsPDF : pas de glyphes arabes)) ; dossier du patient (`/patient/record`, partage `/dossier/<lien>`, `src/lib/patient-record.ts`) et en-têtes des documents imprimés (`document_letterheads`, `/clinic/documents`, `/lab/documents`, `/pharmacy/documents`) faits. É9 fait (prototype) : registre `src/modules/registry.ts` (le cœur n'importe jamais un module), contrat `src/modules/mail/contract/mail-v1.openapi.json`, passerelle `src/modules/mail/gateway/`, webmail `/mail` ; module désactivé tant que `VITE_MODULE_MAIL` ≠ `on` ; serveur local `npm run mail:start` puis `npm run mail:setup` (`docs/MESSAGERIE-PROTOTYPE.md`). Laboratoire : plan `docs/LABORATOIRE-PLAN.md` (L1 à L6 faits : sécurité, catalogue `/lab/tests`, protocoles `src/lib/lab/`, automates `/lab/analyzers`, connecteur `lab-connector/` testé par `npm run test:connector`, imprimantes partagées `/lab/printers`, carte de groupage `/lab/blood-groups`, validation L7 (`src/lib/lab/validation.ts`, `evaluate.ts`) ; L8 à L10 en cours ; migrations 33 à 37 et tests RLS `lab-*.sql` à rejouer en local). Plan terminé côté code : restent les vérifications locales (`docs/MISE-EN-PRODUCTION.md`, migrations 26 à 32, `npm run test:rls`, `npm run test:e2e`, premier lancement de Stalwart).
+- Ordre restant : É7 terminé côté code (`npm run test:e2e` **à lancer une première fois en local**). É8 terminé : piste « Andalousie moderne » appliquée par les tokens (`src/styles.css`, `src/lib/design-tracks.ts`, page `/design`, motifs `src/components/brand/andalus/`), badge doré, ordonnance, e-mails, frise du patient (`src/components/patients/PatientTimeline.tsx`). É10 terminé : carte de l'Algérie sur l'accueil faite (`src/components/landing/AlgeriaCareMap.tsx`) ; traduction de l'interface faite (`npm run test:unit` refuse tout texte en dur : `node scripts/find-hardcoded-text.mjs` le localise) ; notifications traduites (`sendNotification` de `src/lib/notify.server.ts`, jamais d'insertion directe ; notifications SQL et SMS traduits : SMS dans `src/i18n/sms.ts`, langue `profiles.ui_language`) ; titres d'onglet traduits (`src/lib/page-titles.ts`) ; contenu par public fait (`/comment-ca-marche`, FAQ en trois langues, `src/i18n/guide.ts`) ; langue active seule chargée, faite (paquets `virtual:i18n-pack/<langue>`, entrée commune 283 ko, budget 300 ko) ; documents imprimables en HTML (`src/lib/print-document.ts`, plus de jsPDF : pas de glyphes arabes)) ; dossier du patient (`/patient/record`, partage `/dossier/<lien>`, `src/lib/patient-record.ts`) et en-têtes des documents imprimés (`document_letterheads`, `/clinic/documents`, `/lab/documents`, `/pharmacy/documents`) faits. É9 fait (prototype) : registre `src/modules/registry.ts` (le cœur n'importe jamais un module), contrat `src/modules/mail/contract/mail-v1.openapi.json`, passerelle `src/modules/mail/gateway/`, webmail `/mail` ; module désactivé tant que `VITE_MODULE_MAIL` ≠ `on` ; serveur local `npm run mail:start` puis `npm run mail:setup` (`docs/MESSAGERIE-PROTOTYPE.md`). Laboratoire : plan `docs/LABORATOIRE-PLAN.md` (L1 à L6 faits : sécurité, catalogue `/lab/tests`, protocoles `src/lib/lab/`, automates `/lab/analyzers`, connecteur `lab-connector/` testé par `npm run test:connector`, imprimantes partagées `/lab/printers`, carte de groupage `/lab/blood-groups`, validation L7 (`src/lib/lab/validation.ts`, `evaluate.ts`), contrôle qualité L8 `/lab/qc` (`src/lib/lab/qc.ts`) ; L9 et L10 en cours ; migrations 33 à 38 et tests RLS `lab-*.sql` à rejouer en local). Plan terminé côté code : restent les vérifications locales (`docs/MISE-EN-PRODUCTION.md`, migrations 26 à 32, `npm run test:rls`, `npm run test:e2e`, premier lancement de Stalwart).
 - Design : ornement en couche légère, uniquement dans les zones de marque, jamais derrière des données médicales ou des formulaires ; toute nouvelle couleur passe par un token et par `tests/unit/design-tokens.test.mjs` (4,5:1). Tests navigateur : attendre `document.documentElement.dataset.i18nReady` (le rendu serveur est en arabe).
 
 ## Règles à ne jamais enfreindre
+
 - **Secret médical** : l'administrateur n'a aucun accès aux dossiers ; seuls le médecin traitant et les médecins avec qui il partage le dossier le voient. Pharmacien, infirmière et accueil ne voient que l'ordonnance. Le labo ne voit que ses analyses et l'identité du patient. Toute nouvelle table médicale : RLS + test dans `tests/rls/`.
 - **Pas de production** : ne jamais déployer, ne jamais toucher la base Supabase hébergée, ne jamais lancer de migration ailleurs qu'en local.
 - **Pas de secrets** dans le dépôt : la clé de service va uniquement dans `.env.local` (non suivi), jamais dans `.env`.
 - Contenu médical (calendrier vaccinal, modèles) : sourcé, cité, signalé « à valider par un médecin ».
 
 ## Conventions
+
 - Traductions : modules `src/i18n/*.ts` (fr, ar, en) enregistrés dans `src/i18n/index.ts` ; aucune chaîne en dur ; une clé n'est définie que dans un module. `npm run test:unit` vérifie les clés. Le navigateur reçoit un paquet par langue (`scripts/vite-i18n-packs.mjs`) : ne pas importer `src/i18n` depuis le code de l'application, passer par `useI18n()`.
 - Types Supabase : `src/integrations/supabase/types.ts` est édité à la main (Tables, Views, Functions) pour chaque migration.
 - Nouvelle valeur d'enum : migration séparée. `is_clinic_member` : passer le 3e argument `'staff'`.
@@ -23,6 +26,7 @@ Plateforme de santé algérienne (TanStack Start, React, Vite, Supabase). Le por
 - Fichiers contenant des antislashs : les écrire avec l'outil Write, pas avec un heredoc shell.
 
 ## Vérifications avant chaque commit
+
 ```
 npx prettier --write <fichiers modifiés>
 npx vite build                      # si seul src/routeTree.gen.ts change de fins de ligne : git checkout -- src/routeTree.gen.ts
@@ -32,9 +36,11 @@ npm run test:unit
 cd desktop && npm test              # si desktop/ a changé
 npm run test:connector              # si lab-connector/ a changé
 ```
+
 `npm run test:rls` (sécurité de la base) et `npm run test:e2e` (parcours par rôle) exigent Docker et la base locale (`npm run db:start`, `db:migrate`, `db:seed`) : ils ne tournent que sur le poste du porteur. **En session cloud**, écrire les tests RLS mais les signaler « à exécuter en local » dans le message de commit et dans le résumé. Les tests RLS autonomes (qui créent leurs comptes, comme `lab-security.sql`) passent aussi sans Docker : `npm run db:scratch -- test <fichiers>` rejoue toutes les migrations sur un PostgreSQL jetable du conteneur.
 
 ## Session cloud
+
 - Le hook `.claude/settings.json` installe les dépendances au démarrage d'une session distante.
 - Pas de Docker ni de base locale : se limiter au code, aux tests unitaires, au build et au typage.
 - Terminer chaque session par un commit poussé sur la branche, pour reprise sur l'un ou l'autre poste.

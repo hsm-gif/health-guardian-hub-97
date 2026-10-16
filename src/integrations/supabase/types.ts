@@ -3885,6 +3885,111 @@ export type Database = {
         };
         Relationships: [];
       };
+      lab_qc_materials: {
+        Row: {
+          active: boolean;
+          analyzer_id: string | null;
+          clinic_id: string;
+          created_at: string;
+          expires_on: string | null;
+          id: string;
+          level: string;
+          lot: string;
+          name: string;
+          qc_code: string | null;
+          target_mean: number;
+          target_sd: number;
+          test_id: string;
+          unit: string | null;
+        };
+        Insert: {
+          active?: boolean;
+          analyzer_id?: string | null;
+          clinic_id: string;
+          created_at?: string;
+          expires_on?: string | null;
+          id?: string;
+          level: string;
+          lot: string;
+          name: string;
+          qc_code?: string | null;
+          target_mean: number;
+          target_sd: number;
+          test_id: string;
+          unit?: string | null;
+        };
+        Update: {
+          active?: boolean;
+          analyzer_id?: string | null;
+          clinic_id?: string;
+          created_at?: string;
+          expires_on?: string | null;
+          id?: string;
+          level?: string;
+          lot?: string;
+          name?: string;
+          qc_code?: string | null;
+          target_mean?: number;
+          target_sd?: number;
+          test_id?: string;
+          unit?: string | null;
+        };
+        Relationships: [];
+      };
+      lab_qc_results: {
+        Row: {
+          analyzer_id: string | null;
+          clinic_id: string;
+          comment: string | null;
+          created_at: string;
+          entered_by: string | null;
+          id: string;
+          material_id: string;
+          measured_at: string;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          rules: string[];
+          source: string;
+          status: string;
+          value: number;
+          z: number;
+        };
+        Insert: {
+          analyzer_id?: string | null;
+          clinic_id: string;
+          comment?: string | null;
+          created_at?: string;
+          entered_by?: string | null;
+          id?: string;
+          material_id: string;
+          measured_at?: string;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          rules?: string[];
+          source: string;
+          status: string;
+          value: number;
+          z: number;
+        };
+        Update: {
+          analyzer_id?: string | null;
+          clinic_id?: string;
+          comment?: string | null;
+          created_at?: string;
+          entered_by?: string | null;
+          id?: string;
+          material_id?: string;
+          measured_at?: string;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          rules?: string[];
+          source?: string;
+          status?: string;
+          value?: number;
+          z?: number;
+        };
+        Relationships: [];
+      };
       lab_results: {
         Row: {
           analyte: string;
@@ -10184,16 +10289,35 @@ export type Database = {
         Returns: string;
       };
       is_lab_staff: { Args: { _user_id: string }; Returns: boolean };
+      review_qc_result: { Args: { _id: string; _comment: string }; Returns: undefined };
       lab_test_in_scope: { Args: { _test_id: string; _user_id: string }; Returns: boolean };
-      record_critical_call: { Args: { _alert_id: string; _called_to: string; _note?: string | null }; Returns: undefined };
-      technical_validate_results: { Args: { _sample_id: string; _result_ids?: string[] | null }; Returns: number };
-      lab_sample_matches: { Args: { _clinic_id: string; _patient_id: string; _sample_id: string }; Returns: boolean };
+      record_critical_call: {
+        Args: { _alert_id: string; _called_to: string; _note?: string | null };
+        Returns: undefined;
+      };
+      technical_validate_results: {
+        Args: { _sample_id: string; _result_ids?: string[] | null };
+        Returns: number;
+      };
+      lab_sample_matches: {
+        Args: { _clinic_id: string; _patient_id: string; _sample_id: string };
+        Returns: boolean;
+      };
       revoke_blood_group_card: { Args: { _card_id: string; _reason: string }; Returns: undefined };
-      issue_blood_group_card: { Args: { _clinic_id: string; _patient_id: string }; Returns: string };
-      cancel_blood_group_determination: { Args: { _id: string; _reason: string }; Returns: undefined };
+      issue_blood_group_card: {
+        Args: { _clinic_id: string; _patient_id: string };
+        Returns: string;
+      };
+      cancel_blood_group_determination: {
+        Args: { _id: string; _reason: string };
+        Returns: undefined;
+      };
       validate_blood_group_determination: { Args: { _id: string }; Returns: undefined };
       maintain_lab_print_jobs: { Args: never; Returns: undefined };
-      lab_printer_accepts_job: { Args: { _clinic_id: string; _printer_id: string }; Returns: boolean };
+      lab_printer_accepts_job: {
+        Args: { _clinic_id: string; _printer_id: string };
+        Returns: boolean;
+      };
       lab_agent_in_clinic: { Args: { _agent_id: string; _clinic_id: string }; Returns: boolean };
       claim_lab_print_jobs: {
         Args: { _agent_id: string; _limit?: number };
@@ -10201,7 +10325,10 @@ export type Database = {
       };
       next_lab_ticket_number: { Args: { _clinic_id: string }; Returns: number };
       set_lab_print_job_status: { Args: { _job_id: string; _status: string }; Returns: undefined };
-      lab_analyzer_test_in_scope: { Args: { _analyzer_id: string; _test_id: string; _user_id: string }; Returns: boolean };
+      lab_analyzer_test_in_scope: {
+        Args: { _analyzer_id: string; _test_id: string; _user_id: string };
+        Returns: boolean;
+      };
       lab_test_matches_sample: { Args: { _sample_id: string; _test_id: string }; Returns: boolean };
       is_lab_staff_of: { Args: { _clinic_id: string; _user_id: string }; Returns: boolean };
       can_edit_letterhead: {

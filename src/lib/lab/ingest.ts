@@ -6,6 +6,7 @@
 // analyzer's own lab (clinic_id): an analyzer never reaches another lab.
 
 import { evaluateResult, loadEvalContext } from "./evaluate";
+import { recordQc, type QcMaterial } from "./qc";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- minimal client shape shared with the unit tests' fake */
 type Db = { from: (table: string) => any };
@@ -44,7 +45,7 @@ export type CriticalHit = {
 
 export type SpecimenOutcome = {
   specimenId: string;
-  outcome: "stored" | "not_found" | "locked" | "rejected" | "empty";
+  outcome: "stored" | "qc" | "not_found" | "locked" | "rejected" | "empty";
   stored: number;
   unmapped: string[];
   /** Results at a critical value, to alert the prescriber (L7). */
@@ -137,6 +138,22 @@ export async function ingestResults(
 ): Promise<SpecimenOutcome[]> {
   const { testById, testByCode, mapByCode } = await lookups(db, analyzer);
   const outcomes: SpecimenOutcome[] = [];
+  // Control materials sent by the analyzer under their own code (L8).
+  const { data: qcRows } = await db
+    .from("lab_qc_materials")
+    .select("*")
+    .eq("clinic_id", analyzer.clinic_id);
+  const qcMaterials = (
+    (qcRows ?? []) as (QcMaterial & {
+      qc_code: string | null;
+      active: boolean;
+      analyzer_id: string | null;
+    })[]
+  ).filter((m) => m.active && m.qc_code && (!m.analyzer_id || m.analyzer_id === analyzer.id));
+  const resolveTest = (code: string) => {
+    const map = mapByCode.get(code.toUpperCase());
+    return (map && testById.get(map.test_id)) || testByCode.get(code.toUpperCase()) || null;
+  };
 
   for (const sp of specimens) {
     const out: SpecimenOutcome = {
@@ -151,6 +168,31 @@ export async function ingestResults(
     const results = sp.results.filter((r) => r.value !== "" && !/^X/i.test(r.status ?? ""));
     if (!results.length) {
       out.outcome = "empty";
+      continue;
+    }
+    const qcFor = qcMaterials.filter(
+      (m) => m.qc_code!.toUpperCase() === sp.specimenId.toUpperCase(),
+    );
+    if (qcFor.length) {
+      out.outcome = "qc";
+      for (const r of results) {
+        const test = resolveTest(r.code);
+        const material = test && qcFor.find((m) => m.test_id === test.id);
+        const map = mapByCode.get(r.code.toUpperCase());
+        const raw = numeric(r.value);
+        if (!material || raw === null) {
+          out.unmapped.push(r.code);
+          continue;
+        }
+        const value =
+          map && map.factor !== 1 ? Number((raw * map.factor).toFixed(test.decimals ?? 2)) : raw;
+        await recordQc(db, material, value, {
+          measuredAt: r.observedAt ?? undefined,
+          source: "analyzer",
+          analyzerId: analyzer.id,
+        });
+        out.stored++;
+      }
       continue;
     }
     const sample = await findSample(db, analyzer, [sp.specimenId, sp.altSpecimenId]);

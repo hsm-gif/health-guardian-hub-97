@@ -14,6 +14,7 @@ const bg = await loadTs("src/lib/lab/blood-group.ts");
 const val = await loadTs("src/lib/lab/validation.ts");
 const evalm = await loadTs("src/lib/lab/evaluate.ts");
 const canon = await loadTs("src/lib/lab/canonical.ts");
+const qc = await loadTs("src/lib/lab/qc.ts");
 
 // ---------- L1: allowed_ip of an analyzer ----------
 check("net: no rule allows every address", net.ipAllowed("203.0.113.9", null));
@@ -783,6 +784,69 @@ check(
     '{"a":{"x":null,"y":[{"a":"GLU","v":"5.5"}]},"b":1}' &&
     canon.canonicalJson({ results: [{ value: "1" }] }) !==
       canon.canonicalJson({ results: [{ value: "2" }] }),
+);
+
+// ---------- L8: internal quality control ----------
+check("qc: z-score", qc.zScore(5.6, 5, 0.2) === 3);
+check("qc: inside 2 SD accepted", qc.westgard(1.5, [0.2]).status === "accepted");
+check(
+  "qc: 1-2s is a warning",
+  qc.westgard(2.4, [0.1]).status === "warning" && qc.westgard(2.4, [0.1]).rules[0] === "1-2s",
+);
+check("qc: 1-3s rejects", qc.westgard(-3.2, []).rules.includes("1-3s"));
+check(
+  "qc: 2-2s rejects two consecutive beyond 2 SD on the same side",
+  qc.westgard(2.3, [2.1]).rules.includes("2-2s") &&
+    !qc.westgard(2.3, [-2.1]).rules.includes("2-2s"),
+);
+check("qc: R-4s rejects a range over 4 SD", qc.westgard(2.2, [-2.1]).rules.includes("R-4s"));
+check(
+  "qc: 4-1s rejects four beyond 1 SD on the same side",
+  qc.westgard(1.2, [1.5, 1.1, 1.3]).rules.includes("4-1s") &&
+    !qc.westgard(1.2, [1.5, 0.5, 1.3]).rules.includes("4-1s"),
+);
+check(
+  "qc: 10x rejects ten on the same side",
+  qc.westgard(0.3, [0.1, 0.5, 0.2, 0.8, 0.4, 0.1, 0.9, 0.2, 0.3]).rules.includes("10x") &&
+    qc.westgard(0.3, [0.1, 0.5, 0.2, -0.8, 0.4, 0.1, 0.9, 0.2, 0.3]).status === "accepted",
+);
+const st = qc.stats([4.8, 5.0, 5.2]);
+check(
+  "qc: mean, SD and CV of a series",
+  Math.abs(st.mean - 5) < 1e-9 && Math.abs(st.sd - 0.2) < 1e-9 && Math.abs(st.cv - 4) < 1e-9,
+);
+
+const qdb = labDb();
+qdb.tables.lab_qc_materials = [
+  {
+    id: "m-glu",
+    clinic_id: "c1",
+    test_id: "t-glu",
+    analyzer_id: null,
+    qc_code: "QC-N1",
+    target_mean: 1.0,
+    target_sd: 0.05,
+    active: true,
+  },
+];
+qdb.tables.lab_qc_results = [{ material_id: "m-glu", z: 2.2, measured_at: "2026-10-16T06:00:00Z" }];
+const qOut = await ingest.ingestResults(qdb, analyzer, [
+  {
+    specimenId: "qc-n1",
+    results: [res("GLU", "6.2", { observedAt: "2026-10-16T07:00:00+01:00" })],
+  },
+]);
+const qRow = qdb.tables.lab_qc_results.find((r) => r.source === "analyzer");
+check(
+  "qc: analyzer control recognised by its code, converted, not stored as a patient result",
+  qOut[0].outcome === "qc" && qOut[0].stored === 1 && qdb.tables.lab_results.length === 0,
+);
+check(
+  "qc: analyzer control judged by Westgard (1.116 g/L, z 2.32 after 2.2: 2-2s)",
+  qRow &&
+    qRow.status === "rejected" &&
+    qRow.rules.includes("2-2s") &&
+    Math.abs(qRow.value - 1.12) < 0.005,
 );
 
 done();

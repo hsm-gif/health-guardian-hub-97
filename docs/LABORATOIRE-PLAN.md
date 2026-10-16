@@ -2,21 +2,22 @@
 
 > Demande du porteur du projet (16 oct. 2026) : analyser la gestion de laboratoire, la comparer aux logiciels de laboratoire (SIL) modernes, en tirer l'écart, faire un plan et commencer le développement. Exigences explicites : communication avec les différents automates, imprimantes de tickets et d'étiquettes partagées dans le laboratoire, impression des cartes de groupage.
 >
-> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 (connecteur) ✅ · L5 (imprimantes) ✅ · L6 (carte de groupage) ✅ · L7 (validation) ✅ · L8 à L10 : en cours. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
+> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 (connecteur) ✅ · L5 (imprimantes) ✅ · L6 (carte de groupage) ✅ · L7 (validation) ✅ · L8 (contrôle qualité) ✅ · L9 et L10 : en cours. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
 
 ## 1. Ce qui existait au 16 octobre 2026
 
-| Domaine | Existant | Limites constatées |
-|---|---|---|
-| Dossier d'échantillon | `lab_samples` : un code, un patient, **une** famille d'analyses en texte libre (« Biochimie »…), une couleur de tube, urgence, statut | Pas de catalogue d'analyses, pas de demande à plusieurs analyses, un seul tube par demande, statuts incohérents entre l'écran (`collected`, `processing`, `completed`, `rejected`) et l'ingestion (`analyzed`, `final`) |
-| Résultats | `lab_results` remplie seulement par les automates ; lecture dans une fenêtre | Pas de saisie manuelle à l'écran ; un résultat signé restait modifiable par l'API ; pas d'historique des corrections |
-| Validation | Signature du biologiste (mot de passe), empreinte SHA-256, lien et code envoyés par SMS au patient | Pas de validation technique distincte, pas de valeurs critiques, pas de contrôle de cohérence (delta check), pas d'antériorités |
-| Automates | Tables `lab_analyzers`, `lab_analyzer_messages` ; points d'entrée HTTP `/api/public/lab/astm/results` et `/api/public/lab/hl7/results` | Aucun écran pour déclarer un automate ; analyseur ASTM décalé d'un champ (le code d'échantillon lu était l'identifiant de l'instrument), délimiteurs figés, une seule demande par message ; HL7 sans caractères d'échappement ; aucune liaison physique (série, TCP, protocole bas niveau E1381, MLLP) ; pas de liste de travail envoyée à l'automate (interrogation hôte) ; pas de correspondance entre les codes de l'automate et le catalogue |
-| Étiquettes | Modèles d'étiquettes (QR) imprimés par le navigateur | Pas de code-barres linéaire lisible par les automates (Code 128), pas d'imprimante thermique (ZPL), pas d'imprimante partagée ni de file d'impression |
-| Facturation | Factures, lignes, paiements ; codes d'actes | Pas de lien automatique entre les analyses demandées et la facture |
-| Groupage sanguin | — | Inexistant |
+| Domaine               | Existant                                                                                                                               | Limites constatées                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Dossier d'échantillon | `lab_samples` : un code, un patient, **une** famille d'analyses en texte libre (« Biochimie »…), une couleur de tube, urgence, statut  | Pas de catalogue d'analyses, pas de demande à plusieurs analyses, un seul tube par demande, statuts incohérents entre l'écran (`collected`, `processing`, `completed`, `rejected`) et l'ingestion (`analyzed`, `final`)                                                                                                                                                                                                                          |
+| Résultats             | `lab_results` remplie seulement par les automates ; lecture dans une fenêtre                                                           | Pas de saisie manuelle à l'écran ; un résultat signé restait modifiable par l'API ; pas d'historique des corrections                                                                                                                                                                                                                                                                                                                             |
+| Validation            | Signature du biologiste (mot de passe), empreinte SHA-256, lien et code envoyés par SMS au patient                                     | Pas de validation technique distincte, pas de valeurs critiques, pas de contrôle de cohérence (delta check), pas d'antériorités                                                                                                                                                                                                                                                                                                                  |
+| Automates             | Tables `lab_analyzers`, `lab_analyzer_messages` ; points d'entrée HTTP `/api/public/lab/astm/results` et `/api/public/lab/hl7/results` | Aucun écran pour déclarer un automate ; analyseur ASTM décalé d'un champ (le code d'échantillon lu était l'identifiant de l'instrument), délimiteurs figés, une seule demande par message ; HL7 sans caractères d'échappement ; aucune liaison physique (série, TCP, protocole bas niveau E1381, MLLP) ; pas de liste de travail envoyée à l'automate (interrogation hôte) ; pas de correspondance entre les codes de l'automate et le catalogue |
+| Étiquettes            | Modèles d'étiquettes (QR) imprimés par le navigateur                                                                                   | Pas de code-barres linéaire lisible par les automates (Code 128), pas d'imprimante thermique (ZPL), pas d'imprimante partagée ni de file d'impression                                                                                                                                                                                                                                                                                            |
+| Facturation           | Factures, lignes, paiements ; codes d'actes                                                                                            | Pas de lien automatique entre les analyses demandées et la facture                                                                                                                                                                                                                                                                                                                                                                               |
+| Groupage sanguin      | —                                                                                                                                      | Inexistant                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 ### Failles de sécurité trouvées pendant l'analyse (corrigées en L1)
+
 1. **Automates** : `upsertAnalyzer` et `rotateAnalyzerKey` écrivaient avec la clé de service sans vérifier l'appelant. Tout compte connecté pouvait déclarer un automate pour n'importe quel laboratoire, ou régénérer la clé d'un automate d'un autre laboratoire et en recevoir les résultats.
 2. **Ingestion** : un automate retrouvait l'échantillon par son seul code, sur toute la plateforme. Un automate du laboratoire A pouvait donc écrire des résultats dans un échantillon du laboratoire B. L'adresse IP autorisée (`allowed_ip`) n'était jamais contrôlée.
 3. **Signature** : un biologiste pouvait signer, et publier au patient, les résultats d'un échantillon d'un autre laboratoire. La vérification du rôle n'était pas suivie d'une vérification du périmètre.
@@ -53,23 +54,24 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
 
 ## 3. Écart et priorités
 
-| # | Écart | Priorité | Étape |
-|---|---|---|---|
-| 1 | Failles d'autorisation (automates, ingestion, signature) | Bloquant | L1 |
-| 2 | Résultats signés modifiables, pas d'historique | Bloquant | L1 |
-| 3 | Pas de catalogue d'analyses ni de demande à plusieurs analyses | Majeur | L2 |
-| 4 | Protocoles automates incomplets et erronés, pas de bidirectionnel | Majeur (demande explicite) | L3 |
-| 5 | Aucune liaison physique avec les automates (série, TCP) | Majeur (demande explicite) | L4 |
-| 6 | Pas d'étiquettes code-barres ni d'imprimantes partagées ou de tickets | Majeur (demande explicite) | L5 |
-| 7 | Pas de carte de groupage sanguin | Majeur (demande explicite) | L6 |
-| 8 | Validation technique et biologique, valeurs critiques, delta check, auto-validation, antériorités | Majeur | L7 |
-| 9 | Contrôle qualité interne (Westgard) | Majeur (ISO 15189) | L8 |
-| 10 | Microbiologie, sous-traitance | Moyen | L9 |
-| 11 | Stocks de réactifs, indicateurs TAT, facturation liée aux analyses | Moyen | L10 |
+| #   | Écart                                                                                             | Priorité                   | Étape |
+| --- | ------------------------------------------------------------------------------------------------- | -------------------------- | ----- |
+| 1   | Failles d'autorisation (automates, ingestion, signature)                                          | Bloquant                   | L1    |
+| 2   | Résultats signés modifiables, pas d'historique                                                    | Bloquant                   | L1    |
+| 3   | Pas de catalogue d'analyses ni de demande à plusieurs analyses                                    | Majeur                     | L2    |
+| 4   | Protocoles automates incomplets et erronés, pas de bidirectionnel                                 | Majeur (demande explicite) | L3    |
+| 5   | Aucune liaison physique avec les automates (série, TCP)                                           | Majeur (demande explicite) | L4    |
+| 6   | Pas d'étiquettes code-barres ni d'imprimantes partagées ou de tickets                             | Majeur (demande explicite) | L5    |
+| 7   | Pas de carte de groupage sanguin                                                                  | Majeur (demande explicite) | L6    |
+| 8   | Validation technique et biologique, valeurs critiques, delta check, auto-validation, antériorités | Majeur                     | L7    |
+| 9   | Contrôle qualité interne (Westgard)                                                               | Majeur (ISO 15189)         | L8    |
+| 10  | Microbiologie, sous-traitance                                                                     | Moyen                      | L9    |
+| 11  | Stocks de réactifs, indicateurs TAT, facturation liée aux analyses                                | Moyen                      | L10   |
 
 ## 4. Plan
 
 ### L1 — Sécurité (fait)
+
 - Les fonctions des automates vérifient que l'appelant est du personnel du laboratoire concerné.
 - L'ingestion ne cherche l'échantillon que dans le laboratoire de l'automate et contrôle l'adresse IP déclarée.
 - La signature vérifie le périmètre avec les droits de l'utilisateur.
@@ -77,6 +79,7 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
 - Les statuts d'échantillon sont harmonisés : `collected` → `received` → `in_progress` → `analyzed` → `validated`, ou `rejected`.
 
 ### L2 — Catalogue et demandes (fait)
+
 - `lab_tests` (migration 34) est le catalogue du laboratoire : code, libellés en trois langues, code LOINC, section, type de tube, unité, décimales, valeurs de référence, valeurs critiques, prix, délai de rendu.
 - Écran `/lab/tests` (menu « Catalogue d'analyses ») :
   - recherche, ajout, modification ;
@@ -87,6 +90,7 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
 - Le rôle biologiste (`lab_biologist`), présent en base mais absent de l'application, ouvre désormais l'espace laboratoire.
 
 ### L3 — Protocoles automates (fait)
+
 - `src/lib/lab/astm.ts` couvre CLSI LIS2-A2 (ex-ASTM E1394) :
   - délimiteurs lus dans l'en-tête H ;
   - échappements `&F&`, `&S&`, `&R&`, `&E&` ;
@@ -123,6 +127,7 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
 - Tests : `tests/unit/lab.test.mjs` (56 vérifications sur des messages au format cobas, ORU, QBP) et `tests/rls/lab-catalog.sql`.
 
 ### L4 — Connecteur local (fait)
+
 - `lab-connector/` est un programme Node (version 20 ou plus) sans dépendance, installé sur le poste relié aux automates. Mode d'emploi : `lab-connector/README.md`.
 - **ASTM E1381 / CLSI LIS1-A** (`src/astm-link.js`) :
   - ENQ/ACK/NAK/EOT, trames numérotées de 1 à 7 puis 0, somme de contrôle ;
@@ -139,6 +144,7 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
 - Tests : `npm run test:connector` (14 tests : sommes de contrôle, découpage, reprise de trame, MLLP, échange réel en TCP avec interrogation hôte, file hors ligne, impression réseau). Un essai de bout en bout entre le connecteur, le simulateur et un faux serveur a été fait en session.
 
 ### L5 — Imprimantes partagées (fait)
+
 - Migration 35 :
   - `lab_print_agents` : postes d'impression, avec une clé `lpa_…` dont l'empreinte n'est jamais lisible ;
   - `lab_printers` : usage (étiquettes, tickets, cartes, documents), langage (ZPL, ESC/POS, pilote), raccordement (réseau, périphérique, imprimante du poste, navigateur), taille et résolution, imprimante par défaut ;
@@ -166,6 +172,7 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
 - La correction des statuts d'échantillon s'applique aussi à l'application de bureau, qui proposait encore « completed », refusé désormais par la base.
 
 ### L6 — Carte de groupage (fait)
+
 - Migration 36.
   - `lab_blood_group_determinations` enregistre chaque détermination :
     - ABO, RH1 (D positif, négatif, faible ou partiel), phénotype RH-KEL1 (C, c, E, e, K) ;
@@ -193,6 +200,7 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
 - Tests : `tests/unit/lab.test.mjs` (notation, concordance, carte échappée, QR filtré) et `tests/rls/lab-blood-groups.sql` (6 vérifications, passées sur la base jetable).
 
 ### L7 — Validation (fait)
+
 - Migration 37 :
   - intervalles de référence et valeurs critiques **par sexe et tranche d'âge** (`lab_test_ranges`) ; la ligne la plus précise s'applique, sinon l'intervalle de l'analyse ;
   - réglages par analyse : delta check (écart maximal en % sur N jours) et auto-validation ;
@@ -212,19 +220,30 @@ Comparaison établie sur les fonctions communes aux SIL du marché (par exemple 
 - **Correctif** : l'empreinte de signature (`canonicalHash`) passait la liste des clés de premier niveau comme filtre à `JSON.stringify`, ce qui retirait tous les champs imbriqués. **Les valeurs des résultats n'étaient pas dans l'empreinte.** Elle est désormais calculée sur un JSON canonique complet (`src/lib/lab/canonical.ts`).
 - Tests : `tests/unit/lab.test.mjs` et `tests/rls/lab-validation.sql` (3 vérifications, passées sur la base jetable).
 
-### L8 — Contrôle qualité (à faire)
-- Niveaux de contrôle par analyse et par automate, réception des contrôles par les automates.
-- Graphique de Levey-Jennings et règles de Westgard (1-2s, 1-3s, 2-2s, R-4s, 4-1s, 10x).
-- Blocage des résultats patients après un contrôle rejeté.
+### L8 — Contrôle qualité (fait)
+
+- Migration 38 :
+  - `lab_qc_materials` : matériau de contrôle par analyse (et automate s'il y a lieu), niveau, lot, moyenne et écart type cibles, péremption, code sous lequel l'automate passe le contrôle ;
+  - `lab_qc_results` : valeur, z-score, verdict et règles déclenchées. **Aucune écriture depuis le navigateur** : le verdict est calculé par le serveur (saisie par `recordQcResult`, ou automate), il ne peut donc pas être falsifié ;
+  - `review_qc_result` : l'action corrective (recalibration, nouveau flacon…) est obligatoire et tracée avec son auteur.
+- Règles de Westgard (`src/lib/lab/qc.ts`) : 1-2s alerte ; 1-3s, 2-2s, R-4s, 4-1s et 10x rejet.
+- Contrôles envoyés par les automates : un identifiant d'échantillon égal au code d'un contrôle est enregistré comme contrôle, jamais comme patient (`ingest.ts`).
+- **Un contrôle rejeté dans les dernières 24 h suspend l'auto-validation de l'analyse** ; les résultats patients restent en attente d’un humain jusqu’au contrôle suivant accepté.
+- Page `/lab/qc` : matériaux, graphique de Levey-Jennings (30 derniers points), saisie, journal et actions correctives.
+- Les cibles sont saisies par le laboratoire (fiche du fabricant ou 20 mesures) : à valider par le biologiste.
+- Tests : `tests/unit/lab.test.mjs` (règles, enregistrement, contrôle venu d'un automate) et `tests/rls/lab-qc.sql` (3 vérifications, passées sur la base jetable).
 
 ### L9 — Microbiologie et sous-traitance (à faire)
+
 - Examens microbiologiques et antibiogramme (sensible, intermédiaire, résistant).
 - Envoi à un laboratoire sous-traitant et réception de ses résultats.
 
 ### L10 — Gestion (à faire)
+
 - Stocks et lots de réactifs, avec péremption.
 - Indicateurs de délai de rendu.
 - Facture générée depuis les analyses demandées, conventions des caisses (CNAS, CASNOS).
 
 ## 5. Vérifications locales
-Voir `docs/MISE-EN-PRODUCTION.md` (migrations 33 et suivantes) et `npm run test:rls`. En session cloud, sans Docker, `npm run db:scratch -- test <fichiers>` rejoue toutes les migrations sur un PostgreSQL jetable et lance les tests RLS autonomes (`lab-security.sql`, `lab-catalog.sql`, `lab-printing.sql`, `lab-blood-groups.sql`). Le connecteur se teste sans automate grâce au simulateur intégré : `node lab-connector/bin/simulate.mjs`.
+
+Voir `docs/MISE-EN-PRODUCTION.md` (migrations 33 et suivantes) et `npm run test:rls`. En session cloud, sans Docker, `npm run db:scratch -- test <fichiers>` rejoue toutes les migrations sur un PostgreSQL jetable et lance les tests RLS autonomes (`lab-security.sql`, `lab-catalog.sql`, `lab-printing.sql`, `lab-blood-groups.sql`, `lab-validation.sql`, `lab-qc.sql`). Le connecteur se teste sans automate grâce au simulateur intégré : `node lab-connector/bin/simulate.mjs`.

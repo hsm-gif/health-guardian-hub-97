@@ -109,6 +109,7 @@ import { Route as AuthenticatedLiveNewRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedLiveIdRouteImport } from './routes/_authenticated/live.$id'
 import { Route as AuthenticatedLabTestsRouteImport } from './routes/_authenticated/lab.tests'
 import { Route as AuthenticatedLabSamplesRouteImport } from './routes/_authenticated/lab.samples'
+import { Route as AuthenticatedLabQcRouteImport } from './routes/_authenticated/lab.qc'
 import { Route as AuthenticatedLabPrintersRouteImport } from './routes/_authenticated/lab.printers'
 import { Route as AuthenticatedLabInvoicesRouteImport } from './routes/_authenticated/lab.invoices'
 import { Route as AuthenticatedLabDocumentsRouteImport } from './routes/_authenticated/lab.documents'
@@ -730,6 +731,11 @@ const AuthenticatedLabTestsRoute = AuthenticatedLabTestsRouteImport.update({
 const AuthenticatedLabSamplesRoute = AuthenticatedLabSamplesRouteImport.update({
   id: '/lab/samples',
   path: '/lab/samples',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedLabQcRoute = AuthenticatedLabQcRouteImport.update({
+  id: '/lab/qc',
+  path: '/lab/qc',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedLabPrintersRoute =
@@ -1369,6 +1375,7 @@ export interface FileRoutesByFullPath {
   '/lab/documents': typeof AuthenticatedLabDocumentsRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/printers': typeof AuthenticatedLabPrintersRoute
+  '/lab/qc': typeof AuthenticatedLabQcRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/lab/tests': typeof AuthenticatedLabTestsRoute
   '/live/$id': typeof AuthenticatedLiveIdRoute
@@ -1560,6 +1567,7 @@ export interface FileRoutesByTo {
   '/lab/documents': typeof AuthenticatedLabDocumentsRoute
   '/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/lab/printers': typeof AuthenticatedLabPrintersRoute
+  '/lab/qc': typeof AuthenticatedLabQcRoute
   '/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/lab/tests': typeof AuthenticatedLabTestsRoute
   '/live/$id': typeof AuthenticatedLiveIdRoute
@@ -1753,6 +1761,7 @@ export interface FileRoutesById {
   '/_authenticated/lab/documents': typeof AuthenticatedLabDocumentsRoute
   '/_authenticated/lab/invoices': typeof AuthenticatedLabInvoicesRoute
   '/_authenticated/lab/printers': typeof AuthenticatedLabPrintersRoute
+  '/_authenticated/lab/qc': typeof AuthenticatedLabQcRoute
   '/_authenticated/lab/samples': typeof AuthenticatedLabSamplesRoute
   '/_authenticated/lab/tests': typeof AuthenticatedLabTestsRoute
   '/_authenticated/live/$id': typeof AuthenticatedLiveIdRoute
@@ -1947,6 +1956,7 @@ export interface FileRouteTypes {
     | '/lab/documents'
     | '/lab/invoices'
     | '/lab/printers'
+    | '/lab/qc'
     | '/lab/samples'
     | '/lab/tests'
     | '/live/$id'
@@ -2138,6 +2148,7 @@ export interface FileRouteTypes {
     | '/lab/documents'
     | '/lab/invoices'
     | '/lab/printers'
+    | '/lab/qc'
     | '/lab/samples'
     | '/lab/tests'
     | '/live/$id'
@@ -2330,6 +2341,7 @@ export interface FileRouteTypes {
     | '/_authenticated/lab/documents'
     | '/_authenticated/lab/invoices'
     | '/_authenticated/lab/printers'
+    | '/_authenticated/lab/qc'
     | '/_authenticated/lab/samples'
     | '/_authenticated/lab/tests'
     | '/_authenticated/live/$id'
@@ -3184,6 +3196,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLabSamplesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/lab/qc': {
+      id: '/_authenticated/lab/qc'
+      path: '/lab/qc'
+      fullPath: '/lab/qc'
+      preLoaderRoute: typeof AuthenticatedLabQcRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/lab/printers': {
       id: '/_authenticated/lab/printers'
       path: '/lab/printers'
@@ -3990,6 +4009,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedLabDocumentsRoute: typeof AuthenticatedLabDocumentsRoute
   AuthenticatedLabInvoicesRoute: typeof AuthenticatedLabInvoicesRoute
   AuthenticatedLabPrintersRoute: typeof AuthenticatedLabPrintersRoute
+  AuthenticatedLabQcRoute: typeof AuthenticatedLabQcRoute
   AuthenticatedLabSamplesRoute: typeof AuthenticatedLabSamplesRoute
   AuthenticatedLabTestsRoute: typeof AuthenticatedLabTestsRoute
   AuthenticatedLiveIdRoute: typeof AuthenticatedLiveIdRoute
@@ -4104,6 +4124,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedLabDocumentsRoute: AuthenticatedLabDocumentsRoute,
   AuthenticatedLabInvoicesRoute: AuthenticatedLabInvoicesRoute,
   AuthenticatedLabPrintersRoute: AuthenticatedLabPrintersRoute,
+  AuthenticatedLabQcRoute: AuthenticatedLabQcRoute,
   AuthenticatedLabSamplesRoute: AuthenticatedLabSamplesRoute,
   AuthenticatedLabTestsRoute: AuthenticatedLabTestsRoute,
   AuthenticatedLiveIdRoute: AuthenticatedLiveIdRoute,
