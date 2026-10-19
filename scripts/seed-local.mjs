@@ -104,8 +104,43 @@ const patientUser = await user("patient@medilink.test", "Yacine Larbi", ["patien
   wilaya_code: "16",
 });
 const lab = await user("labo@medilink.test", "Labo Central", ["lab_technician"]);
+const biologist = await user("biologiste@medilink.test", "Dr Leila Mansouri", ["lab_biologist"]);
 void admin;
-void lab;
+
+// ---------- Laboratory (docs/LABORATOIRE-PLAN.md): one lab, its technician
+// and its biologist. The catalogue is imported from /lab/tests (button
+// « Importer le catalogue de départ »), which is part of the test.
+let labClinic = must(
+  await db.from("clinics").select("id").eq("owner_id", lab).maybeSingle(),
+  "laboratoire",
+);
+if (!labClinic) {
+  labClinic = must(
+    await db
+      .from("clinics")
+      .insert({
+        owner_id: lab,
+        name: "Laboratoire Central d'Alger",
+        slug: "laboratoire-central-alger",
+        city: "Alger",
+        wilaya_code: "16",
+      })
+      .select("id")
+      .single(),
+    "laboratoire",
+  );
+}
+// The owner (technician) is added as super_admin by a trigger; the biologist
+// joins as staff.
+must(
+  await db
+    .from("clinic_members")
+    .upsert(
+      { clinic_id: labClinic.id, user_id: biologist, role: "staff" },
+      { onConflict: "clinic_id,user_id" },
+    ),
+  "biologiste du laboratoire",
+);
 
 // ---------- Doctor 1: clinic, hours, reasons ----------
 let clinic = must(
@@ -371,7 +406,8 @@ Mot de passe de tous les comptes : ${PASSWORD}
   docteur2@medilink.test    médecin, Oran, sans horaires (horaires par défaut)
   secretaire@medilink.test  secrétaire du Dr Benali
   patient@medilink.test     patient lié au dossier de Yacine Larbi
-  labo@medilink.test        technicien de laboratoire
+  labo@medilink.test        technicien du Laboratoire Central d'Alger
+  biologiste@medilink.test  biologiste du même laboratoire (validation, signature)
   infirmiere@medilink.test  infirmière du cabinet Benali (ordonnances à imprimer)
   pharmacien@medilink.test  pharmacien vérifié ; ordonnance à scanner : code RX-DEMO-1
 

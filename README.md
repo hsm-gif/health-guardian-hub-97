@@ -35,7 +35,8 @@ npm run dev:local   # the app on http://localhost:8080, on the local database
 npm run db:stop     # stop it (the data is kept)
 ```
 
-Test accounts: `admin@`, `docteur@`, `docteur2@`, `secretaire@`, `patient@` and `labo@medilink.test`.
+Test accounts: `admin@`, `docteur@`, `docteur2@`, `secretaire@`, `patient@`, `labo@` and `biologiste@medilink.test`.
+Step-by-step local test guide (in French): [docs/TESTER-EN-LOCAL.md](docs/TESTER-EN-LOCAL.md).
 Professionals set up two-factor authentication on first login. E-mails sent by the
 app are visible at http://127.0.0.1:54324, the database at http://127.0.0.1:54323.
 `scripts/db-local.mjs` explains why the migrations are applied by the script.

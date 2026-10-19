@@ -27,6 +27,7 @@ export const ACCOUNTS = [
   "secretaire@medilink.test",
   "patient@medilink.test",
   "labo@medilink.test",
+  "biologiste@medilink.test",
   "infirmiere@medilink.test",
   "pharmacien@medilink.test",
 ];
