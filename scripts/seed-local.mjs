@@ -9,6 +9,7 @@
 // secretary, lab, admin) set up their two-factor authentication on first login.
 import { execSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
+import { loadTs } from "../tests/unit/load-ts.mjs";
 
 const PASSWORD = "Medilink-Test-2026!";
 
@@ -141,6 +142,11 @@ must(
     ),
   "biologiste du laboratoire",
 );
+// Starting catalogue (parameters and panels), as with the /lab/tests import
+// button: only what the lab does not have yet is added.
+const { importCatalog } = await loadTs("src/lib/lab/catalog-import.ts");
+const catalog = await importCatalog(db, labClinic.id);
+if (catalog.error) throw new Error(`catalogue du laboratoire : ${catalog.error}`);
 
 // ---------- Doctor 1: clinic, hours, reasons ----------
 let clinic = must(
@@ -406,7 +412,7 @@ Mot de passe de tous les comptes : ${PASSWORD}
   docteur2@medilink.test    médecin, Oran, sans horaires (horaires par défaut)
   secretaire@medilink.test  secrétaire du Dr Benali
   patient@medilink.test     patient lié au dossier de Yacine Larbi
-  labo@medilink.test        technicien du Laboratoire Central d'Alger
+  labo@medilink.test        technicien du Laboratoire Central d'Alger (catalogue de départ importé)
   biologiste@medilink.test  biologiste du même laboratoire (validation, signature)
   infirmiere@medilink.test  infirmière du cabinet Benali (ordonnances à imprimer)
   pharmacien@medilink.test  pharmacien vérifié ; ordonnance à scanner : code RX-DEMO-1
