@@ -58,6 +58,12 @@ function SecurityPage() {
   const startEnroll = async () => {
     setEnrolling(true);
     setCode("");
+    // An abandoned attempt (page closed before the code was entered) leaves an
+    // unverified factor whose name blocks a new enrolment: remove it first.
+    const { data: existing } = await supabase.auth.mfa.listFactors();
+    for (const f of existing?.all ?? []) {
+      if (f.status === "unverified") await supabase.auth.mfa.unenroll({ factorId: f.id });
+    }
     const { data, error } = await supabase.auth.mfa.enroll({
       factorType: "totp",
       friendlyName: `App ${new Date().toISOString().slice(0, 10)}`,
