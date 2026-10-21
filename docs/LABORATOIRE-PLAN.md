@@ -2,7 +2,7 @@
 
 > Demande du porteur du projet (16 oct. 2026) : analyser la gestion de laboratoire, la comparer aux logiciels de laboratoire (SIL) modernes, en tirer l'écart, faire un plan et commencer le développement. Exigences explicites : communication avec les différents automates, imprimantes de tickets et d'étiquettes partagées dans le laboratoire, impression des cartes de groupage.
 >
-> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 (connecteur) ✅ · L5 (imprimantes) ✅ · L6 (carte de groupage) ✅ · L7 (validation) ✅ · L8 (contrôle qualité) ✅ · L9 (microbiologie, sous-traitance) ✅ · L10 (gestion) ✅ · L11 (catalogue complet par familles) ✅ — **plan terminé côté code**. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
+> **Avancement** : L0 (analyse) ✅ · L1 (sécurité) ✅ · L2 (catalogue) ✅ · L3 (protocoles) ✅ · L4 (connecteur) ✅ · L5 (imprimantes) ✅ · L6 (carte de groupage) ✅ · L7 (validation) ✅ · L8 (contrôle qualité) ✅ · L9 (microbiologie, sous-traitance) ✅ · L10 (gestion) ✅ · L11 (catalogue complet par familles) ✅ · L12 (catalogue enrichi : 533 paramètres, 68 bilans) ✅ — **plan terminé côté code**. Les migrations et tests RLS sont **à exécuter en local** (voir `docs/MISE-EN-PRODUCTION.md`).
 
 ## 1. Ce qui existait au 16 octobre 2026
 
@@ -289,6 +289,37 @@ Demande du porteur : intégrer tous les paramètres d'analyse, rangés dans les 
   - résultats et compte rendu patient regroupés par famille ;
   - facture : un bilan est un acte à son prix, les analyses demandées seules à leur prix.
 - Tests : `tests/unit/lab.test.mjs` (codes uniques, familles, LOINC, réponses, bilans, import, ordre, sélection, réponse anormale, facturation par acte) et `tests/rls/lab-panels.sql` (2 vérifications, passées sur la base jetable). L'insertion des 276 paramètres et 26 bilans a été rejouée sur la base jetable : toutes les contraintes passent.
+
+### L12 — Catalogue enrichi au niveau des logiciels du marché (fait)
+
+Demande du porteur : alimenter la base des paramètres d'une façon structurée, en s'appuyant sur les catalogues des meilleurs logiciels de laboratoire.
+
+- Catalogue de départ porté à **533 paramètres et 68 bilans** (257 paramètres et 42 bilans ajoutés), dans les mêmes 20 familles, en français, arabe et anglais. Aucune migration : les colonnes existantes suffisent.
+- Ajouts par famille :
+  - biochimie : osmolalité, ammoniémie, calcémie corrigée, trou anionique, cystatine C, myoglobine, cholinestérase, ECA, aldolase, 5'-nucléotidase, acides biliaires, récepteur soluble de la transferrine, folates érythrocytaires, vitamines A, B1, B6, C, E, sélénium ;
+  - hématologie : érythroblastes, granulocytes immatures, PDW, plaquettocrite, contenu en hémoglobine des réticulocytes, schizocytes, résistance globulaire, myélogramme ;
+  - hémostase : temps de thrombine, facteurs II à XIII, Willebrand (antigène, activité), antithrombine, protéines C et S, RPCA, anticoagulant lupique, anti-PF4, PDF, complexes solubles ;
+  - immuno-hématologie : Kell, identification des RAI, titrage anti-A/anti-B, épreuve de compatibilité ;
+  - protéines : préalbumine, alpha-1-antitrypsine, bêta-2-microglobuline, céruloplasmine, orosomucoïde, immunofixation, chaînes légères libres et rapport, cryoglobulines, Bence Jones ;
+  - immunologie : CH50, CD4/CD8, IGRA (QuantiFERON) ;
+  - auto-immunité : ENA (SSA, SSB, Sm, RNP, Scl-70, Jo-1, centromère), antiphospholipides, anti-mitochondries, anti-muscle lisse, anti-LKM1, anti-endomysium, anti-gliadine déamidée, TRAK, ANCA MPO et PR3, anti-MBG, anti-facteur intrinsèque, anti-cellules pariétales, anti-GAD ;
+  - allergologie : tryptase, fx5, IgE spécifiques courantes (acariens, chat, chien, graminées, olivier, armoise, Alternaria, œuf, lait, blé, arachide) ;
+  - sérologie : anti-HBe, HBc IgM, delta, hépatites A IgG et E, HTLV, herpès, varicelle, rougeole, oreillons, MNI-test, Mycoplasma, Chlamydia, antigènes urinaires légionelle et pneumocoque, rickettsiose, leptospirose, Lyme, antistreptodornase, SARS-CoV-2 ;
+  - hormonologie : 17-OH-progestérone, androstènedione, SHBG, testostérone libre, inhibine B, IGF-1, aldostérone, rénine et rapport, cortisol libre urinaire, métanéphrines, 5-HIAA, gastrine, 1,25-(OH)2 vitamine D, marqueurs osseux (ostéocalcine, CTX, P1NP), érythropoïétine ;
+  - marqueurs tumoraux : CA 72-4, CYFRA 21-1, NSE, SCC, chromogranine A, HE4 et index ROMA, Pro-GRP, thyroglobuline, calcitonine, S100 ;
+  - toxicologie : immunosuppresseurs, aminosides, vancomycine, théophylline, phénytoïne, méthotrexate, paracétamol, salicylés, plombémie, dépistage urinaire (cannabis, cocaïne, opiacés, amphétamines, MDMA, benzodiazépines, méthadone, buprénorphine, prégabaline) ;
+  - gaz du sang : co-oxymétrie (hémoglobine, HbCO, MetHb), lactates, électrolytes, calcium ionisé, FiO2 ;
+  - urines : diurèse, osmolalité, rapport protéines/créatinine, bilan de lithiase (urate, phosphate, magnésium, oxalate, citrate), chlorurie, amylasurie, iodurie, compte d'Addis, analyse de calcul ;
+  - microbiologie : toxines de C. difficile, rotavirus, adénovirus, test rapide streptocoque A, streptocoque B, Trichomonas, mycoplasmes, cultures (LCR, cathéter, LBA, liquides) ;
+  - parasitologie : avidité toxoplasmique, bilharziose (sérologie, urines), Giardia, Cryptosporidium, microfilaires ;
+  - mycologie : galactomannane, bêta-D-glucane, antigène cryptococcique, sérologies aspergillaire et candidosique, Pneumocystis ;
+  - biologie moléculaire : génotype VHC, charges virales CMV et EBV, HPV, Chlamydia/gonocoque, GeneXpert MTB/RIF, grippe, VRS, facteur V Leiden, facteur II G20210A, MTHFR, HFE, HLA-B27, JAK2, BCR-ABL1 ;
+  - spermiologie : fructose, zinc, test MAR, migration-survie, fragmentation de l'ADN, test post-coïtal ;
+  - liquides : lactates et antigènes solubles du LCR, bandes oligoclonales, pH pleural, ADA, albumine, triglycérides et amylase des liquides, liquide articulaire (aspect, cellules, formule, cristaux).
+- Nouveaux bilans : préopératoire, anémie, thrombophilie, Willebrand, facteurs de coagulation, CIVD, inflammatoire, suivi du diabète, hypertension, nutritionnel, remodelage osseux, surrénalien, SOPK, fertilité féminine et masculine, phéochromocytome, connectivites, antiphospholipides, polyarthrite, hépatopathies auto-immunes, maladie cœliaque, vascularites, pneumallergènes, trophallergènes, prénuptial, prénatal, hépatites virales, IST, fièvres prolongées (zoonoses), myélome, CD4/CD8, marqueurs ovariens et pulmonaires, stupéfiants urinaires, immunosuppresseurs, gaz du sang avec co-oxymétrie, lithiase urinaire, compte d'Addis, liquides pleural, d'ascite et articulaire, mycoses invasives.
+- Mêmes règles qu'en L11 : **aucun intervalle de référence ni prix**, code LOINC seulement lorsqu'il est certain, réponses normales indiquées pour chaque liste (les marqueurs d'immunité IgG, comme la rougeole ou l'hépatite A, ont « Négatif » et « Positif » comme réponses normales). Le catalogue reste **à valider par un biologiste**.
+- Un laboratoire existant récupère les ajouts par le bouton d'import de `/lab/tests` : seuls les paramètres et bilans absents sont créés.
+- Tests : `tests/unit/lab.test.mjs` (codes de bilans uniques, trois langues, bilans clés présents).
 
 ### Limites connues et suite possible
 

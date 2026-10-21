@@ -1175,6 +1175,19 @@ check(
       cat.PANEL_DEFAULTS.some((p) => p.code === c),
     ),
 );
+const panelCodesL12 = cat.PANEL_DEFAULTS.map((p) => p.code);
+check(
+  "catalogue L12: every family has parameters in three languages, panel codes unique",
+  cat.CATALOG_DEFAULTS.length >= 500 &&
+    new Set(panelCodesL12).size === panelCodesL12.length &&
+    cat.CATALOG_DEFAULTS.every((d) => d.name_fr && d.name_ar && d.name_en) &&
+    cat.PANEL_DEFAULTS.every(
+      (p) => p.name_fr && p.name_ar && p.name_en && new Set(p.tests).size === p.tests.length,
+    ) &&
+    ["BPREOP", "BPRENUP", "BPRENAT", "BTHROMB", "BMYEL", "GDSC"].every((c) =>
+      panelCodesL12.includes(c),
+    ),
+);
 const catDb = fakeDb({
   lab_tests: [{ id: "own-glu", clinic_id: "c1", code: "glu", name_fr: "Ma glycémie" }],
   lab_panels: [],
