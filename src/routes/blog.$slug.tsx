@@ -1,19 +1,11 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, type ErrorComponentProps } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import {
-  getPostBySlug,
-  listPublishedPosts,
-  listTrendingPosts,
-} from "@/lib/blog.functions";
+import { getPostBySlug, listPublishedPosts, listTrendingPosts } from "@/lib/blog.functions";
 import { PostInteractions } from "@/components/blog/PostInteractions";
-import {
-  articleJsonLd,
-  breadcrumbJsonLd,
-  jsonLdScript,
-} from "@/lib/seo-jsonld";
+import { articleJsonLd, breadcrumbJsonLd, jsonLdScript } from "@/lib/seo-jsonld";
 import { ArrowLeft, Flame, Stethoscope, Building2, Clock, Eye } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -88,12 +80,14 @@ function BlogNotFound() {
   );
 }
 
-function BlogError({ error }: { error: Error }) {
+function BlogError({ error }: ErrorComponentProps) {
   const { t } = useI18n();
   return (
     <div className="container mx-auto max-w-2xl px-4 py-20 text-center">
       <h1 className="text-2xl font-bold">{t("error")}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {error instanceof Error ? error.message : String(error)}
+      </p>
       <Link to="/blog" className="mt-6 inline-block text-primary underline">
         {t("blog_back")}
       </Link>
@@ -187,13 +181,16 @@ function BlogPostPage() {
       <div className="border-b bg-muted/30">
         <div className="container mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 text-xs">
           <nav className="flex items-center gap-1.5 text-muted-foreground">
-            <Link to="/" className="hover:text-foreground">{t("landing_nav_home")}</Link>
+            <Link to="/" className="hover:text-foreground">
+              {t("landing_nav_home")}
+            </Link>
             <span>›</span>
-            <Link to="/blog" className="hover:text-foreground">{t("landing_nav_blog")}</Link>
+            <Link to="/blog" className="hover:text-foreground">
+              {t("landing_nav_blog")}
+            </Link>
             <span>›</span>
             <span className="line-clamp-1 text-foreground">{post.title}</span>
           </nav>
-          
         </div>
       </div>
 

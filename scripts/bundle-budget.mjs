@@ -24,7 +24,7 @@ export const EXCEPTIONS = {
 export const budgetOf = (route) => EXCEPTIONS[route]?.budget ?? ROUTE_BUDGET;
 
 /**
- * @param {{ routes: Record<string, { children?: string[], preloads?: string[] }>, clientEntry: string }} manifest
+ * @param {{ routes: Record<string, { children?: string[], preloads?: string[] }>, clientEntry?: string }} manifest
  * @param {(file: string) => number} sizeOf gzip size of a preloaded file
  */
 export function routeCosts(manifest, sizeOf) {
@@ -32,7 +32,10 @@ export function routeCosts(manifest, sizeOf) {
   const parent = {};
   for (const [id, r] of Object.entries(routes)) for (const c of r.children ?? []) parent[c] = id;
 
-  const entryFiles = new Set([clientEntry, ...(routes.__root__?.preloads ?? [])]);
+  // Since TanStack Start 1.168.60 the entry is only listed in the root preloads.
+  const entryFiles = new Set(
+    [clientEntry, ...(routes.__root__?.preloads ?? [])].filter((f) => typeof f === "string"),
+  );
   const entry = [...entryFiles].reduce((n, f) => n + sizeOf(f), 0);
 
   const costs = [];
