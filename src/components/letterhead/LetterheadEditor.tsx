@@ -21,6 +21,7 @@ import {
   ACCENTS,
   LETTERHEAD_LIMITS,
   cleanLetterhead,
+  letterheadFromRow,
   type Letterhead,
   type LetterheadAccent,
   type LetterheadKind,
@@ -104,7 +105,7 @@ export function LetterheadEditor({
         "clinicId" in target ? q.eq("clinic_id", target.clinicId) : q.eq("user_id", target.userId);
       const { data, error } = await q.maybeSingle();
       if (error) throw new Error(error.message);
-      return data;
+      return letterheadFromRow(data);
     },
   });
 

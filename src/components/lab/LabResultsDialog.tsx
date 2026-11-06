@@ -283,7 +283,6 @@ export function LabResultsDialog({
     const { error } = await supabase.rpc("record_critical_call", {
       _alert_id: callFor.id,
       _called_to: calledTo.trim(),
-      _note: null,
     });
     if (error) {
       toast.error(t(/lab_err_\w+/.exec(error.message)?.[0] ?? "error"));

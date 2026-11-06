@@ -24,6 +24,25 @@ export type Letterhead = {
   accent?: LetterheadAccent | null;
 };
 
+type LetterheadRow = Omit<Letterhead, "logo_position" | "accent"> & {
+  logo_position?: string | null;
+  accent?: string | null;
+};
+
+/**
+ * A document_letterheads row (text columns in the database) as a Letterhead:
+ * a logo position or an accent the builders do not know is dropped.
+ */
+export function letterheadFromRow(row: LetterheadRow | null | undefined): Letterhead | null {
+  if (!row) return null;
+  const { logo_position, accent, ...rest } = row;
+  return {
+    ...rest,
+    logo_position: (["start", "center", "end"] as const).find((p) => p === logo_position) ?? null,
+    accent: (Object.keys(ACCENTS) as LetterheadAccent[]).find((a) => a === accent) ?? null,
+  };
+}
+
 /** Print-safe colours, each at 4.5:1 or more on white (tests/unit/letterhead.test.mjs). */
 export const ACCENTS: Record<LetterheadAccent, string> = {
   ink: "#1f2328",

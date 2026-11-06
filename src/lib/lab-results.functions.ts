@@ -219,7 +219,7 @@ export const technicalValidate = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: n, error } = await context.supabase.rpc("technical_validate_results", {
       _sample_id: data.sampleId,
-      _result_ids: data.resultIds ?? null,
+      _result_ids: data.resultIds,
     });
     if (error) throw new Error(/lab_err_\w+/.exec(error.message)?.[0] ?? "lab_err_not_allowed");
     return { validated: n ?? 0 };

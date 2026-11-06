@@ -257,7 +257,8 @@ function MessagesPage() {
         .eq("conversation_id", activeId)
         .order("created_at", { ascending: true });
       if (cancel) return;
-      setMsgs((data ?? []) as Msg[]);
+      // attachments is a jsonb column: the shape is the app's own (Attachment[]).
+      setMsgs((data ?? []) as unknown as Msg[]);
       setLoadingMsgs(false);
       await markConversationRead(activeId);
     })();

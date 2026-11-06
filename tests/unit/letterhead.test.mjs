@@ -158,4 +158,21 @@ check(
   used.length > 10 && ["fr", "ar", "en"].every((l) => used.every((k) => packs[l][k])),
 );
 
+// A database row (text columns) becomes a Letterhead: unknown values dropped.
+const fromRow = lh.letterheadFromRow({
+  org_name: "Clinique",
+  logo_position: "center",
+  accent: "lapis",
+});
+check(
+  "row: known position and accent kept",
+  fromRow.logo_position === "center" && fromRow.accent === "lapis",
+);
+const odd = lh.letterheadFromRow({ org_name: "Clinique", logo_position: "left", accent: "pink" });
+check(
+  "row: unknown position and accent dropped",
+  odd.logo_position === null && odd.accent === null && odd.org_name === "Clinique",
+);
+check("row: no row, no letterhead", lh.letterheadFromRow(null) === null);
+
 done();

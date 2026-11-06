@@ -4,7 +4,7 @@
 > Fait suite à [PLAN-FINALISATION.md](PLAN-FINALISATION.md) (terminé côté code) et à [LABORATOIRE-PLAN.md](LABORATOIRE-PLAN.md) (L1 à L12 faits).
 > Chaque phase se termine par un commit poussé ; la ligne « Avancement » ci-dessous est mise à jour.
 
-**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 ⏳ (étapes 0 à 3 et 5 faites) · P3 🔲 · P4 🔲 · P5 🔲 · P6 🔲
+**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 ⏳ (étapes 0 à 3, 5 et 6 faites) · P3 🔲 · P4 🔲 · P5 🔲 · P6 🔲
 
 ## 1. Résumé
 
@@ -200,7 +200,8 @@ Objectif : chaque envoi est vérifié automatiquement, sur les deux postes et da
      - écriture dans le journal d'examen de la vérification d'un autre compte ;
      - (défaut) le patient ne voyait jamais les rappels de ses rendez-vous.
    - Relevé des fonctions serveur qui utilisent la clé de service sans contrôle de l'appelant : celles qui restent sont publiques par nature (blog, aide, créneaux, boutiques, jetons) ou limitées au compte appelant.
-6. **Types Supabase générés** (Q5) : `supabase gen types` depuis la base locale, comparé à `types.ts` dans l'intégration continue ; fin de l'édition à la main.
+6. ✅ **Types Supabase générés** (Q5) : `supabase gen types` depuis la base locale, comparé à `types.ts` dans l'intégration continue ; fin de l'édition à la main.
+   - Fait (7 nov.) : `npm run db:types` (`scripts/db-types.mjs`) régénère le fichier, `-- --check` signale un fichier en retard ; la comparaison dans l'intégration continue arrive avec Supabase sur GitHub (étape 4). Le fichier manuel était proche de la base : 7 écarts, tous des précisions ajoutées à la main, désormais faites dans le code (`letterheadFromRow`, arguments optionnels des fonctions SQL, pièces jointes des messages).
 7. **Réduction des `any`** (Q4) : règle ESLint `no-explicit-any` en erreur pour les nouveaux fichiers ; objectif de moins de 150 `any` en fin de phase, en commençant par les fonctions serveur.
 
 Fin de phase : intégration continue verte sur la branche ; au moins 90 tables couvertes par un test RLS ; `test:e2e` vert.

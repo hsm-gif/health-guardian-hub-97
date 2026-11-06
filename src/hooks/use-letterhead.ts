@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import type { Letterhead, LetterheadKind } from "@/lib/letterhead";
+import { letterheadFromRow, type Letterhead, type LetterheadKind } from "@/lib/letterhead";
 
 export type AdminClinic = {
   id: string;
@@ -65,7 +65,7 @@ async function letterheadOf(kind: LetterheadKind, clinicIds: string[]): Promise<
     .eq("kind", kind)
     .in("clinic_id", clinicIds)
     .limit(1);
-  return data?.[0] ?? null;
+  return letterheadFromRow(data?.[0]);
 }
 
 /** Letterhead of the laboratory the user works in (lab invoices). */
@@ -99,7 +99,7 @@ export function fetchLabLetterhead(clinicId: string | null | undefined) {
 /** Prescription letterhead of the clinic a doctor practises in, if designed. */
 export async function fetchDoctorLetterhead(doctorId: string): Promise<Letterhead | null> {
   const { data } = await supabase.rpc("doctor_letterhead", { _doctor_id: doctorId });
-  return (Array.isArray(data) ? data[0] : data) ?? null;
+  return letterheadFromRow(Array.isArray(data) ? data[0] : data);
 }
 
 /** Letterhead of the pharmacist's pharmacy. */
@@ -116,7 +116,7 @@ export function usePharmacyLetterhead() {
         .eq("kind", "pharmacy")
         .eq("user_id", user.id)
         .maybeSingle();
-      return data;
+      return letterheadFromRow(data);
     },
   });
 }
