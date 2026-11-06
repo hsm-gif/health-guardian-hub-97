@@ -11,6 +11,8 @@ import { useI18n, fmt } from "@/lib/i18n";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { CONSENT_PURPOSES, type ConsentPurpose } from "@/lib/my-data";
 import { exportMyData, getMyDataOverview, setMyConsent } from "@/lib/my-data.functions";
+import { useAuth } from "@/lib/auth";
+import { FhirConsents } from "@/components/patients/FhirConsents";
 
 // "Mes données" — loi 18-07 : consentements, portabilité, suppression.
 export const Route = createFileRoute("/_authenticated/settings/data")({
@@ -22,9 +24,7 @@ const ENFORCED: ReadonlySet<ConsentPurpose> = new Set(["ai_assistance", "sms_rem
 const DELETION_GRACE_DAYS = 30;
 
 function saveJson(json: string, filename: string) {
-  const url = URL.createObjectURL(
-    new Blob([json], { type: "application/json" }),
-  );
+  const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;
@@ -34,6 +34,7 @@ function saveJson(json: string, filename: string) {
 
 function MyDataPage() {
   const { t, lang } = useI18n();
+  const { isPatient } = useAuth();
   const qc = useQueryClient();
   const overviewFn = useServerFn(getMyDataOverview);
   const consentFn = useServerFn(setMyConsent);
@@ -122,6 +123,8 @@ function MyDataPage() {
           )}
         </CardContent>
       </Card>
+
+      {isPatient && <FhirConsents />}
 
       <Card>
         <CardHeader>

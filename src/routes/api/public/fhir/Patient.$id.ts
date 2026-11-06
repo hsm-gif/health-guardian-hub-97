@@ -1,22 +1,37 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { verifyFhirPartnerKey } from "@/lib/fhir-auth.server";
+import { effectiveFhirScopes } from "@/lib/fhir-grants";
 import { buildPatientBundle, patientToFhir } from "@/lib/fhir-mapping";
+
+const fhirJson = (body: unknown, status: number) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/fhir+json" },
+  });
+
+// Same answer for an unknown patient and for a patient who gave no consent:
+// a partner cannot learn whether a record exists.
+const notFound = () =>
+  fhirJson(
+    { resourceType: "OperationOutcome", issue: [{ severity: "error", code: "not-found" }] },
+    404,
+  );
 
 export const Route = createFileRoute("/api/public/fhir/Patient/$id")({
   server: {
     handlers: {
       GET: async ({ params, request }) => {
-        const partner = await verifyFhirPartnerKey(
-          request.headers.get("authorization"),
-        );
+        const partner = await verifyFhirPartnerKey(request.headers.get("authorization"));
         if (!partner || !partner.scopes.includes("Patient.read")) {
-          return new Response(
-            JSON.stringify({
+          return fhirJson(
+            {
               resourceType: "OperationOutcome",
-              issue: [{ severity: "error", code: "security", diagnostics: "Invalid or missing API key" }],
-            }),
-            { status: 401, headers: { "content-type": "application/fhir+json" } },
+              issue: [
+                { severity: "error", code: "security", diagnostics: "Invalid or missing API key" },
+              ],
+            },
+            401,
           );
         }
 
@@ -25,52 +40,48 @@ export const Route = createFileRoute("/api/public/fhir/Patient/$id")({
           .select("*")
           .eq("id", params.id)
           .maybeSingle();
+        if (error || !patient?.user_id) return notFound();
 
-        if (error || !patient) {
-          return new Response(
-            JSON.stringify({
-              resourceType: "OperationOutcome",
-              issue: [{ severity: "error", code: "not-found" }],
-            }),
-            { status: 404, headers: { "content-type": "application/fhir+json" } },
-          );
-        }
+        // Medical secrecy: only on the patient's own, live consent to this partner.
+        const { data: grant } = await supabaseAdmin
+          .from("fhir_patient_grants")
+          .select("scopes,expires_at,revoked_at")
+          .eq("patient_user_id", patient.user_id)
+          .eq("partner_id", partner.id)
+          .maybeSingle();
+        const scopes = effectiveFhirScopes(partner.scopes, grant);
+        if (!scopes) return notFound();
 
-        // If the partner also has Encounter / MedicationRequest scopes, include them
-        const wantsBundle =
-          partner.scopes.includes("Encounter.read") ||
-          partner.scopes.includes("MedicationRequest.read");
+        // Traced for the patient, who reads their own audit entries.
+        await supabaseAdmin.from("audit_log").insert({
+          user_id: patient.user_id,
+          action: "fhir_patient_read",
+          target_table: "patients",
+          target_id: patient.id,
+          payload: { partner_id: partner.id, partner_name: partner.name, scopes },
+        });
 
-        if (!wantsBundle) {
-          return new Response(JSON.stringify(patientToFhir(patient as any)), {
-            status: 200,
-            headers: { "content-type": "application/fhir+json" },
-          });
+        const withVisits = scopes.includes("Encounter.read");
+        const withPrescriptions = scopes.includes("MedicationRequest.read");
+        if (!withVisits && !withPrescriptions) {
+          return fhirJson(patientToFhir(patient), 200);
         }
 
         const [{ data: visits }, { data: prescriptions }] = await Promise.all([
-          supabaseAdmin
-            .from("visits")
-            .select("*")
-            .eq("patient_id", patient.id),
-          supabaseAdmin
-            .from("prescriptions")
-            .select("*")
-            .eq("patient_id", patient.id),
+          withVisits
+            ? supabaseAdmin.from("visits").select("*").eq("patient_id", patient.id)
+            : Promise.resolve({ data: [] }),
+          withPrescriptions
+            ? supabaseAdmin.from("prescriptions").select("*").eq("patient_id", patient.id)
+            : Promise.resolve({ data: [] }),
         ]);
 
         const bundle = buildPatientBundle({
-          patient: patient as any,
-          visits: partner.scopes.includes("Encounter.read") ? ((visits as any) ?? []) : [],
-          prescriptions: partner.scopes.includes("MedicationRequest.read")
-            ? ((prescriptions as any) ?? [])
-            : [],
+          patient,
+          visits: visits ?? [],
+          prescriptions: prescriptions ?? [],
         });
-
-        return new Response(JSON.stringify(bundle), {
-          status: 200,
-          headers: { "content-type": "application/fhir+json" },
-        });
+        return fhirJson(bundle, 200);
       },
     },
   },

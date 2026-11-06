@@ -2561,6 +2561,47 @@ export type Database = {
         };
         Relationships: [];
       };
+      fhir_patient_grants: {
+        Row: {
+          created_at: string;
+          expires_at: string | null;
+          id: string;
+          partner_id: string;
+          patient_user_id: string;
+          revoked_at: string | null;
+          scopes: string[];
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          expires_at?: string | null;
+          id?: string;
+          partner_id: string;
+          patient_user_id: string;
+          revoked_at?: string | null;
+          scopes?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          expires_at?: string | null;
+          id?: string;
+          partner_id?: string;
+          patient_user_id?: string;
+          revoked_at?: string | null;
+          scopes?: string[];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "fhir_patient_grants_partner_id_fkey";
+            columns: ["partner_id"];
+            isOneToOne: false;
+            referencedRelation: "fhir_partners";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       fhir_partners: {
         Row: {
           active: boolean;
@@ -10636,6 +10677,10 @@ export type Database = {
       };
     };
     Functions: {
+      list_fhir_partners_for_consent: {
+        Args: Record<PropertyKey, never>;
+        Returns: { id: string; name: string; scopes: string[] }[];
+      };
       start_clinic_conversation: { Args: { _clinic_id: string }; Returns: string };
       notification_category: { Args: { _kind: string }; Returns: string };
       user_id_by_email: { Args: { _email: string }; Returns: string };
