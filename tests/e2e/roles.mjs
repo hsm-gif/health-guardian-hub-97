@@ -95,10 +95,17 @@ async function sessionFor(email) {
       friendlyName: `e2e-${Date.now()}`,
     });
     if (e1) throw new Error(`${email} enrôlement TOTP : ${e1.message}`);
-    const { error: e2 } = await sb.auth.mfa.challengeAndVerify({
-      factorId: enrolled.id,
-      code: totp(enrolled.totp.secret),
-    });
+    // A code computed at the very end of its 30 s window may be refused:
+    // the second attempt waits for the next window.
+    let e2 = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt) await new Promise((r) => setTimeout(r, 30_000 - (Date.now() % 30_000) + 1000));
+      ({ error: e2 } = await sb.auth.mfa.challengeAndVerify({
+        factorId: enrolled.id,
+        code: totp(enrolled.totp.secret),
+      }));
+      if (!e2) break;
+    }
     if (e2) throw new Error(`${email} vérification TOTP : ${e2.message}`);
   }
   const { data: s } = await sb.auth.getSession();
@@ -159,19 +166,31 @@ const browser = await chromium.launch({
   headless: true,
   executablePath: process.env.CHROMIUM_PATH || undefined,
 });
+// Roles of every test account (read with the local service key, no sign-in,
+// so the filtered-out accounts keep their second factor): the home pages of
+// all roles are checked as forbidden, even when E2E_ACCOUNTS limits the run.
+const { data: listed, error: listErr } = await admin.auth.admin.listUsers({ perPage: 1000 });
+if (listErr) throw new Error(`comptes de test : ${listErr.message}`);
+const rolesOf = async (email) => {
+  const user = listed.users.find((u) => u.email === email);
+  if (!user) throw new Error(`${email} absent (lancer npm run db:seed)`);
+  const { data: rows } = await admin.from("user_roles").select("role").eq("user_id", user.id);
+  return (rows ?? []).map((r) => r.role);
+};
 const homes = new Set();
-const accounts = [];
-for (const email of selected) accounts.push({ email, ...(await sessionFor(email)) });
-for (const a of accounts) homes.add(getRoleHome(a.roles));
+for (const email of ACCOUNTS) homes.add(getRoleHome(await rolesOf(email)));
 
-for (const { email, roles } of accounts) {
-  // A session opened at start-up expires (one hour) before the last accounts
-  // are walked through: each account signs in again just before its turn.
-  const { session } = await sessionFor(email);
+for (const email of selected) {
+  // Signed in just before its turn: a session opened at start-up would expire
+  // (one hour) before the last accounts are walked through.
+  const { roles, session } = await sessionFor(email);
   console.log(`\n# ${email} (${roles.join(", ") || "aucun rôle"})`);
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await context.addInitScript(
     ([key, value]) => {
+      // Also runs in frames: the sandboxed document previews (letterheads,
+      // prescriptions) have no storage, and must not raise an error here.
+      if (window !== window.top) return;
       if (!sessionStorage.getItem("e2e-seeded")) {
         localStorage.setItem(key, value);
         localStorage.setItem("lang", "fr");
