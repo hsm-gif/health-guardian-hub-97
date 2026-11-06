@@ -6,11 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2, Video } from "lucide-react";
-import {
-  LiveKitRoom,
-  VideoConference,
-  RoomAudioRenderer,
-} from "@livekit/components-react";
+import { LiveKitRoom, VideoConference, RoomAudioRenderer } from "@livekit/components-react";
 import "@livekit/components-styles";
 import { joinAsGuest } from "@/lib/teleconsultations.functions";
 import { useI18n, fmt } from "@/lib/i18n";
@@ -35,7 +31,9 @@ function GuestJoin() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [session, setSession] = useState<Session | null>(null);
-  const [meta, setMeta] = useState<{ title: string | null; patientName: string | null } | null>(null);
+  const [meta, setMeta] = useState<{ title: string | null; patientName: string | null } | null>(
+    null,
+  );
 
   // Pre-fetch invite metadata (with auto display name) for the lobby card
   useEffect(() => {
@@ -130,9 +128,7 @@ function GuestJoin() {
             {loading && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
             {t("guest_join_room")}
           </Button>
-          <p className="text-xs text-muted-foreground">
-            {t("guest_note")}
-          </p>
+          <p className="text-xs text-muted-foreground">{t("guest_note")}</p>
         </CardContent>
       </Card>
     </div>

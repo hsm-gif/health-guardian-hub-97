@@ -17,7 +17,12 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
+    <div
+      className={cn(
+        "mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between",
+        className,
+      )}
+    >
       <div className="min-w-0">
         <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
           {Icon && <Icon className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />}

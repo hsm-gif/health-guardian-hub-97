@@ -6,8 +6,7 @@ export async function authenticateApiKey(
   bearer: string | null,
   requiredScope?: string,
 ): Promise<
-  | { keyId: string; ownerId: string; scopes: string[] }
-  | { error: string; status: number }
+  { keyId: string; ownerId: string; scopes: string[] } | { error: string; status: number }
 > {
   if (!bearer) return { error: "Missing bearer token", status: 401 };
   const token = bearer.replace(/^Bearer\s+/i, "").trim();
@@ -20,7 +19,12 @@ export async function authenticateApiKey(
     .maybeSingle();
   if (!key || key.revoked_at) return { error: "Invalid or revoked key", status: 401 };
   const scopes = key.scopes as string[];
-  if (requiredScope && !scopes.includes(requiredScope) && !scopes.includes("write") && !scopes.includes("read")) {
+  if (
+    requiredScope &&
+    !scopes.includes(requiredScope) &&
+    !scopes.includes("write") &&
+    !scopes.includes("read")
+  ) {
     return { error: `Missing scope: ${requiredScope}`, status: 403 };
   }
   const minuteBucket = new Date(Math.floor(Date.now() / 60000) * 60000).toISOString();
@@ -47,6 +51,9 @@ export async function authenticateApiKey(
   if (nextCount > key.rate_limit_per_min) {
     return { error: "Rate limit exceeded", status: 429 };
   }
-  await supabaseAdmin.from("api_keys").update({ last_used_at: new Date().toISOString() }).eq("id", key.id);
+  await supabaseAdmin
+    .from("api_keys")
+    .update({ last_used_at: new Date().toISOString() })
+    .eq("id", key.id);
   return { keyId: key.id, ownerId: key.owner_user_id, scopes };
 }

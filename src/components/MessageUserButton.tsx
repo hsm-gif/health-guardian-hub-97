@@ -3,16 +3,25 @@ import { useNavigate } from "@tanstack/react-router";
 import { MessageSquare, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  openOrCreateDirectConversation,
-  openOrCreateClinicConversation,
-} from "@/lib/messaging";
+import { openOrCreateDirectConversation, openOrCreateClinicConversation } from "@/lib/messaging";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 
 type Props =
-  | { target: "user"; userId: string; label?: string; variant?: "default" | "outline" | "secondary"; size?: "default" | "sm" }
-  | { target: "clinic"; clinicId: string; label?: string; variant?: "default" | "outline" | "secondary"; size?: "default" | "sm" };
+  | {
+      target: "user";
+      userId: string;
+      label?: string;
+      variant?: "default" | "outline" | "secondary";
+      size?: "default" | "sm";
+    }
+  | {
+      target: "clinic";
+      clinicId: string;
+      label?: string;
+      variant?: "default" | "outline" | "secondary";
+      size?: "default" | "sm";
+    };
 
 export function MessageUserButton(props: Props) {
   const { t } = useI18n();
@@ -48,8 +57,17 @@ export function MessageUserButton(props: Props) {
   };
 
   return (
-    <Button onClick={handle} disabled={loading} variant={props.variant ?? "default"} size={props.size ?? "sm"}>
-      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageSquare className="h-4 w-4" />}
+    <Button
+      onClick={handle}
+      disabled={loading}
+      variant={props.variant ?? "default"}
+      size={props.size ?? "sm"}
+    >
+      {loading ? (
+        <Loader2 className="h-4 w-4 animate-spin" />
+      ) : (
+        <MessageSquare className="h-4 w-4" />
+      )}
       {label}
     </Button>
   );

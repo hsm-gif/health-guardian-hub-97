@@ -64,9 +64,7 @@ export const createPostWithPoll = createServerFn({ method: "POST" })
       label,
       option_position: i,
     }));
-    const { error: optErr } = await supabase
-      .from("social_post_poll_options")
-      .insert(optionRows);
+    const { error: optErr } = await supabase.from("social_post_poll_options").insert(optionRows);
     if (optErr) {
       await supabase.from("social_posts").delete().eq("id", post.id);
       throw new Error(optErr.message);
@@ -78,10 +76,12 @@ export const createPostWithPoll = createServerFn({ method: "POST" })
 export const votePoll = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({
-      post_id: z.string().uuid(),
-      option_ids: z.array(z.string().uuid()).min(1).max(4),
-    }).parse(input),
+    z
+      .object({
+        post_id: z.string().uuid(),
+        option_ids: z.array(z.string().uuid()).min(1).max(4),
+      })
+      .parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
@@ -123,20 +123,19 @@ export const getPollResults = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
-    const [{ data: poll }, { data: results, error: rErr }, { data: myVotes }] =
-      await Promise.all([
-        supabase
-          .from("social_post_polls")
-          .select("post_id, question, closes_at, allow_multiple")
-          .eq("post_id", data.post_id)
-          .maybeSingle(),
-        supabase.rpc("get_poll_results", { _post_id: data.post_id }),
-        supabase
-          .from("social_post_poll_votes")
-          .select("option_id")
-          .eq("post_id", data.post_id)
-          .eq("user_id", userId),
-      ]);
+    const [{ data: poll }, { data: results, error: rErr }, { data: myVotes }] = await Promise.all([
+      supabase
+        .from("social_post_polls")
+        .select("post_id, question, closes_at, allow_multiple")
+        .eq("post_id", data.post_id)
+        .maybeSingle(),
+      supabase.rpc("get_poll_results", { _post_id: data.post_id }),
+      supabase
+        .from("social_post_poll_votes")
+        .select("option_id")
+        .eq("post_id", data.post_id)
+        .eq("user_id", userId),
+    ]);
 
     if (!poll) return null;
     if (rErr) throw new Error(rErr.message);

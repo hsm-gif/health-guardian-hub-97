@@ -4,9 +4,11 @@ import type { DictModule } from "./types";
 export const site: DictModule = {
   fr: {
     about_title: "À propos de MediLink",
-    about_intro: "MediLink est une plateforme de santé connectée qui réunit patients, professionnels de santé et laboratoires d'analyses médicales sur un seul outil sécurisé, conçu pour l'Algérie et le monde arabe.",
+    about_intro:
+      "MediLink est une plateforme de santé connectée qui réunit patients, professionnels de santé et laboratoires d'analyses médicales sur un seul outil sécurisé, conçu pour l'Algérie et le monde arabe.",
     about_mission_title: "Notre mission",
-    about_mission: "Rendre la santé plus accessible, plus transparente et plus humaine grâce à des outils numériques modernes — sans jamais compromettre la confidentialité des données médicales.",
+    about_mission:
+      "Rendre la santé plus accessible, plus transparente et plus humaine grâce à des outils numériques modernes — sans jamais compromettre la confidentialité des données médicales.",
     about_values_title: "Nos valeurs",
     about_value_privacy: "Confidentialité des données patient — par conception.",
     about_value_ux: "Ergonomie pour les professionnels en environnement clinique.",
@@ -15,37 +17,50 @@ export const site: DictModule = {
     legal_updated: "Dernière mise à jour : {date}",
     privacy_title: "Politique de confidentialité",
     privacy_s1_title: "1. Données collectées",
-    privacy_s1: "MediLink collecte uniquement les données nécessaires à la prestation des services médicaux : identité, coordonnées, historique médical, résultats d'analyses et informations de facturation.",
+    privacy_s1:
+      "MediLink collecte uniquement les données nécessaires à la prestation des services médicaux : identité, coordonnées, historique médical, résultats d'analyses et informations de facturation.",
     privacy_s2_title: "2. Sécurité",
-    privacy_s2: "Toutes les données sont chiffrées en transit (TLS) et au repos. L'accès est strictement contrôlé par rôle et journalisé.",
+    privacy_s2:
+      "Toutes les données sont chiffrées en transit (TLS) et au repos. L'accès est strictement contrôlé par rôle et journalisé.",
     privacy_s3_title: "3. Partage",
-    privacy_s3: "Vos données médicales ne sont jamais vendues ni partagées avec des tiers à des fins commerciales. Elles ne sont accessibles qu'aux professionnels de santé que vous avez autorisés.",
+    privacy_s3:
+      "Vos données médicales ne sont jamais vendues ni partagées avec des tiers à des fins commerciales. Elles ne sont accessibles qu'aux professionnels de santé que vous avez autorisés.",
     privacy_s4_title: "4. Vos droits",
-    privacy_s4: "Conformément à la loi n° 18-07 du 10 juin 2018 relative à la protection des personnes physiques dans le traitement des données à caractère personnel, vous pouvez à tout moment consulter, rectifier, exporter ou demander la suppression de vos données via votre profil ou par email à",
+    privacy_s4:
+      "Conformément à la loi n° 18-07 du 10 juin 2018 relative à la protection des personnes physiques dans le traitement des données à caractère personnel, vous pouvez à tout moment consulter, rectifier, exporter ou demander la suppression de vos données via votre profil ou par email à",
     terms_title: "Conditions générales d'utilisation",
     terms_s1_title: "1. Objet",
-    terms_s1: "Les présentes conditions encadrent l'utilisation de la plateforme MediLink par les patients, médecins, laboratoires et personnel administratif.",
+    terms_s1:
+      "Les présentes conditions encadrent l'utilisation de la plateforme MediLink par les patients, médecins, laboratoires et personnel administratif.",
     terms_s2_title: "2. Compte utilisateur",
-    terms_s2: "L'utilisateur est responsable de la confidentialité de ses identifiants. Tout accès non autorisé doit être signalé immédiatement.",
+    terms_s2:
+      "L'utilisateur est responsable de la confidentialité de ses identifiants. Tout accès non autorisé doit être signalé immédiatement.",
     terms_s3_title: "3. Usage médical",
-    terms_s3: "MediLink ne se substitue pas à une consultation médicale. En cas d'urgence, appelez immédiatement les secours (Protection civile : 14).",
+    terms_s3:
+      "MediLink ne se substitue pas à une consultation médicale. En cas d'urgence, appelez immédiatement les secours (Protection civile : 14).",
     terms_s4_title: "4. Limitation de responsabilité",
-    terms_s4: "MediLink met tout en œuvre pour la disponibilité du service mais ne peut garantir un fonctionnement sans interruption.",
+    terms_s4:
+      "MediLink met tout en œuvre pour la disponibilité du service mais ne peut garantir un fonctionnement sans interruption.",
     contact_title: "Nous contacter",
-    contact_intro: "Une question, une démo, un partenariat ? Notre équipe vous répond sous 24 heures ouvrées.",
+    contact_intro:
+      "Une question, une démo, un partenariat ? Notre équipe vous répond sous 24 heures ouvrées.",
     contact_address_value: "Alger, Algérie",
     contact_emergency_title: "Urgence médicale",
     contact_emergency: "Pour toute urgence vitale, contactez immédiatement la Protection civile au",
     frozen_title: "Votre période d'essai est terminée",
-    frozen_desc: "Votre essai gratuit de 7 jours est arrivé à échéance. Pour réactiver votre compte et continuer à utiliser MediLink, merci de contacter notre service commercial.",
+    frozen_desc:
+      "Votre essai gratuit de 7 jours est arrivé à échéance. Pour réactiver votre compte et continuer à utiliser MediLink, merci de contacter notre service commercial.",
     frozen_sales_email: "Email commercial",
     frozen_account_ref: "Référence de votre compte :",
     frozen_contact_form: "Formulaire de contact",
-    frozen_data_kept: "Vos données restent conservées en sécurité pendant 30 jours. Aucune information ne sera perdue à la réactivation.",
+    frozen_data_kept:
+      "Vos données restent conservées en sécurité pendant 30 jours. Aucune information ne sera perdue à la réactivation.",
     demo_step1_t: "Créez votre compte",
-    demo_step1: "Inscription en moins de 2 minutes — médecin, clinique, laboratoire ou fournisseur.",
+    demo_step1:
+      "Inscription en moins de 2 minutes — médecin, clinique, laboratoire ou fournisseur.",
     demo_step2_t: "7 jours d'accès complet",
-    demo_step2: "Toutes les fonctionnalités sont débloquées immédiatement. Pas de carte bancaire requise.",
+    demo_step2:
+      "Toutes les fonctionnalités sont débloquées immédiatement. Pas de carte bancaire requise.",
     demo_step3_t: "Gel automatique au 8ᵉ jour",
     demo_step3: "Vos données restent en sécurité. Le compte est mis en pause jusqu'à l'activation.",
     demo_step4_t: "Activation commerciale",
@@ -58,13 +73,15 @@ export const site: DictModule = {
     demo_inc_backup: "Sauvegarde et export complet en 1 clic",
     demo_badge: "Essai gratuit",
     demo_title: "7 jours pour découvrir MediLink",
-    demo_intro: "Toutes les fonctionnalités, sans carte bancaire, sans engagement. Au-delà des 7 jours, votre compte est mis en pause et activé par notre service commercial.",
+    demo_intro:
+      "Toutes les fonctionnalités, sans carte bancaire, sans engagement. Au-delà des 7 jours, votre compte est mis en pause et activé par notre service commercial.",
     demo_start: "Démarrer mon essai",
     demo_talk_sales: "Parler au service commercial",
     demo_step_n: "Étape {n}",
     demo_included: "Ce qui est inclus pendant l'essai",
     demo_after_title: "Que se passe-t-il après 7 jours ?",
-    demo_after: "Votre compte est automatiquement gelé : connexion possible, mais accès en lecture seule jusqu'à activation. Vos données sont conservées en sécurité. Pour réactiver, il suffit de contacter notre service commercial — aucune donnée n'est perdue.",
+    demo_after:
+      "Votre compte est automatiquement gelé : connexion possible, mais accès en lecture seule jusqu'à activation. Vos données sont conservées en sécurité. Pour réactiver, il suffit de contacter notre service commercial — aucune donnée n'est perdue.",
     blog_back: "Retour au blog",
     blog_trending: "Tendance",
     blog_author: "Auteur",
@@ -73,7 +90,8 @@ export const site: DictModule = {
     guest_patient: "patient : {name}",
     guest_display_name: "Votre nom (affiché aux participants)",
     guest_join_room: "Rejoindre la salle",
-    guest_note: "Aucun compte requis. Le médecin vous a invité en tant qu'accompagnant. Le lien expire automatiquement.",
+    guest_note:
+      "Aucun compte requis. Le médecin vous a invité en tant qu'accompagnant. Le lien expire automatiquement.",
     disp_not_found: "Clinique introuvable",
     disp_now_serving: "Numéro en cours",
     disp_please_come: "Veuillez vous présenter",
@@ -122,9 +140,11 @@ export const site: DictModule = {
   },
   ar: {
     about_title: "حول ميديلينك",
-    about_intro: "ميديلينك منصة صحية متصلة تجمع المرضى ومهنيي الصحة ومخابر التحاليل الطبية في أداة واحدة آمنة، صُمّمت للجزائر والعالم العربي.",
+    about_intro:
+      "ميديلينك منصة صحية متصلة تجمع المرضى ومهنيي الصحة ومخابر التحاليل الطبية في أداة واحدة آمنة، صُمّمت للجزائر والعالم العربي.",
     about_mission_title: "مهمتنا",
-    about_mission: "جعل الصحة أيسر وأكثر شفافية وإنسانية بفضل أدوات رقمية حديثة، دون المساس أبداً بسرية المعطيات الطبية.",
+    about_mission:
+      "جعل الصحة أيسر وأكثر شفافية وإنسانية بفضل أدوات رقمية حديثة، دون المساس أبداً بسرية المعطيات الطبية.",
     about_values_title: "قيمنا",
     about_value_privacy: "سرية معطيات المريض منذ التصميم.",
     about_value_ux: "سهولة الاستعمال للمهنيين في بيئة العيادة.",
@@ -133,20 +153,26 @@ export const site: DictModule = {
     legal_updated: "آخر تحديث: {date}",
     privacy_title: "سياسة الخصوصية",
     privacy_s1_title: "1. المعطيات المجمَّعة",
-    privacy_s1: "لا تجمع ميديلينك إلا المعطيات الضرورية لتقديم الخدمات الطبية: الهوية، وسائل الاتصال، السوابق الطبية، نتائج التحاليل ومعلومات الفوترة.",
+    privacy_s1:
+      "لا تجمع ميديلينك إلا المعطيات الضرورية لتقديم الخدمات الطبية: الهوية، وسائل الاتصال، السوابق الطبية، نتائج التحاليل ومعلومات الفوترة.",
     privacy_s2_title: "2. الأمان",
-    privacy_s2: "كل المعطيات مشفّرة أثناء النقل (TLS) وعند التخزين. الوصول مضبوط بدقة حسب الدور ومسجَّل.",
+    privacy_s2:
+      "كل المعطيات مشفّرة أثناء النقل (TLS) وعند التخزين. الوصول مضبوط بدقة حسب الدور ومسجَّل.",
     privacy_s3_title: "3. المشاركة",
-    privacy_s3: "لا تُباع معطياتك الطبية أبداً ولا تُشارَك مع أطراف أخرى لأغراض تجارية. ولا يطّلع عليها إلا مهنيو الصحة الذين أذنت لهم.",
+    privacy_s3:
+      "لا تُباع معطياتك الطبية أبداً ولا تُشارَك مع أطراف أخرى لأغراض تجارية. ولا يطّلع عليها إلا مهنيو الصحة الذين أذنت لهم.",
     privacy_s4_title: "4. حقوقك",
-    privacy_s4: "وفقاً للقانون رقم 18-07 المؤرخ في 10 يونيو 2018 المتعلق بحماية الأشخاص الطبيعيين في مجال معالجة المعطيات ذات الطابع الشخصي، يمكنك في أي وقت الاطلاع على معطياتك أو تصحيحها أو تصديرها أو طلب حذفها من ملفك الشخصي أو عبر البريد الإلكتروني:",
+    privacy_s4:
+      "وفقاً للقانون رقم 18-07 المؤرخ في 10 يونيو 2018 المتعلق بحماية الأشخاص الطبيعيين في مجال معالجة المعطيات ذات الطابع الشخصي، يمكنك في أي وقت الاطلاع على معطياتك أو تصحيحها أو تصديرها أو طلب حذفها من ملفك الشخصي أو عبر البريد الإلكتروني:",
     terms_title: "الشروط العامة للاستخدام",
     terms_s1_title: "1. الموضوع",
-    terms_s1: "تنظّم هذه الشروط استخدام منصة ميديلينك من طرف المرضى والأطباء والمخابر والموظفين الإداريين.",
+    terms_s1:
+      "تنظّم هذه الشروط استخدام منصة ميديلينك من طرف المرضى والأطباء والمخابر والموظفين الإداريين.",
     terms_s2_title: "2. حساب المستخدم",
     terms_s2: "المستخدم مسؤول عن سرية بيانات دخوله. ويجب الإبلاغ فوراً عن أي وصول غير مرخّص به.",
     terms_s3_title: "3. الاستعمال الطبي",
-    terms_s3: "لا تعوّض ميديلينك الاستشارة الطبية. في حالة الاستعجال، اتصل فوراً بالنجدة (الحماية المدنية: 14).",
+    terms_s3:
+      "لا تعوّض ميديلينك الاستشارة الطبية. في حالة الاستعجال، اتصل فوراً بالنجدة (الحماية المدنية: 14).",
     terms_s4_title: "4. حدود المسؤولية",
     terms_s4: "تبذل ميديلينك قصارى جهدها لضمان توفر الخدمة، لكنها لا تضمن اشتغالها دون انقطاع.",
     contact_title: "اتصل بنا",
@@ -155,11 +181,13 @@ export const site: DictModule = {
     contact_emergency_title: "حالة طبية مستعجلة",
     contact_emergency: "في أي حالة استعجالية خطيرة، اتصل فوراً بالحماية المدنية على الرقم",
     frozen_title: "انتهت فترتك التجريبية",
-    frozen_desc: "انتهت فترتك التجريبية المجانية (7 أيام). لإعادة تفعيل حسابك ومواصلة استخدام ميديلينك، يرجى الاتصال بمصلحتنا التجارية.",
+    frozen_desc:
+      "انتهت فترتك التجريبية المجانية (7 أيام). لإعادة تفعيل حسابك ومواصلة استخدام ميديلينك، يرجى الاتصال بمصلحتنا التجارية.",
     frozen_sales_email: "البريد التجاري",
     frozen_account_ref: "مرجع حسابك:",
     frozen_contact_form: "استمارة الاتصال",
-    frozen_data_kept: "تبقى معطياتك محفوظة بأمان لمدة 30 يوماً، ولن تضيع أي معلومة عند إعادة التفعيل.",
+    frozen_data_kept:
+      "تبقى معطياتك محفوظة بأمان لمدة 30 يوماً، ولن تضيع أي معلومة عند إعادة التفعيل.",
     demo_step1_t: "أنشئ حسابك",
     demo_step1: "تسجيل في أقل من دقيقتين: طبيب، عيادة، مخبر أو مورد.",
     demo_step2_t: "7 أيام من الوصول الكامل",
@@ -176,13 +204,15 @@ export const site: DictModule = {
     demo_inc_backup: "نسخ احتياطي وتصدير كامل بنقرة واحدة",
     demo_badge: "تجربة مجانية",
     demo_title: "7 أيام لاكتشاف ميديلينك",
-    demo_intro: "كل الوظائف، دون بطاقة بنكية ودون التزام. بعد 7 أيام، يُعلَّق حسابك ثم تفعّله مصلحتنا التجارية.",
+    demo_intro:
+      "كل الوظائف، دون بطاقة بنكية ودون التزام. بعد 7 أيام، يُعلَّق حسابك ثم تفعّله مصلحتنا التجارية.",
     demo_start: "ابدأ تجربتي",
     demo_talk_sales: "التحدث إلى المصلحة التجارية",
     demo_step_n: "الخطوة {n}",
     demo_included: "ما يشمله العرض التجريبي",
     demo_after_title: "ماذا يحدث بعد 7 أيام؟",
-    demo_after: "يُجمَّد حسابك تلقائياً: يمكنك تسجيل الدخول، لكن بقراءة فقط إلى حين التفعيل. تبقى معطياتك محفوظة بأمان. لإعادة التفعيل يكفي الاتصال بمصلحتنا التجارية، ولن تضيع أي معطيات.",
+    demo_after:
+      "يُجمَّد حسابك تلقائياً: يمكنك تسجيل الدخول، لكن بقراءة فقط إلى حين التفعيل. تبقى معطياتك محفوظة بأمان. لإعادة التفعيل يكفي الاتصال بمصلحتنا التجارية، ولن تضيع أي معطيات.",
     blog_back: "العودة إلى المدونة",
     blog_trending: "رائج",
     blog_author: "الكاتب",
@@ -240,9 +270,11 @@ export const site: DictModule = {
   },
   en: {
     about_title: "About MediLink",
-    about_intro: "MediLink is a connected health platform that brings patients, health professionals and medical laboratories together in one secure tool, designed for Algeria and the Arab world.",
+    about_intro:
+      "MediLink is a connected health platform that brings patients, health professionals and medical laboratories together in one secure tool, designed for Algeria and the Arab world.",
     about_mission_title: "Our mission",
-    about_mission: "Making healthcare more accessible, more transparent and more human with modern digital tools, without ever compromising the confidentiality of medical data.",
+    about_mission:
+      "Making healthcare more accessible, more transparent and more human with modern digital tools, without ever compromising the confidentiality of medical data.",
     about_values_title: "Our values",
     about_value_privacy: "Patient data confidentiality, by design.",
     about_value_ux: "Ease of use for professionals in clinical settings.",
@@ -251,33 +283,44 @@ export const site: DictModule = {
     legal_updated: "Last updated: {date}",
     privacy_title: "Privacy policy",
     privacy_s1_title: "1. Data collected",
-    privacy_s1: "MediLink only collects the data needed to provide medical services: identity, contact details, medical history, test results and billing information.",
+    privacy_s1:
+      "MediLink only collects the data needed to provide medical services: identity, contact details, medical history, test results and billing information.",
     privacy_s2_title: "2. Security",
-    privacy_s2: "All data is encrypted in transit (TLS) and at rest. Access is strictly controlled by role and logged.",
+    privacy_s2:
+      "All data is encrypted in transit (TLS) and at rest. Access is strictly controlled by role and logged.",
     privacy_s3_title: "3. Sharing",
-    privacy_s3: "Your medical data is never sold or shared with third parties for commercial purposes. Only the health professionals you have authorised can access it.",
+    privacy_s3:
+      "Your medical data is never sold or shared with third parties for commercial purposes. Only the health professionals you have authorised can access it.",
     privacy_s4_title: "4. Your rights",
-    privacy_s4: "In accordance with Law No. 18-07 of 10 June 2018 on the protection of individuals in the processing of personal data, you can at any time view, correct, export or request the deletion of your data from your profile or by email at",
+    privacy_s4:
+      "In accordance with Law No. 18-07 of 10 June 2018 on the protection of individuals in the processing of personal data, you can at any time view, correct, export or request the deletion of your data from your profile or by email at",
     terms_title: "Terms of use",
     terms_s1_title: "1. Purpose",
-    terms_s1: "These terms govern the use of the MediLink platform by patients, doctors, laboratories and administrative staff.",
+    terms_s1:
+      "These terms govern the use of the MediLink platform by patients, doctors, laboratories and administrative staff.",
     terms_s2_title: "2. User account",
-    terms_s2: "Users are responsible for keeping their sign-in details confidential. Any unauthorised access must be reported immediately.",
+    terms_s2:
+      "Users are responsible for keeping their sign-in details confidential. Any unauthorised access must be reported immediately.",
     terms_s3_title: "3. Medical use",
-    terms_s3: "MediLink does not replace a medical consultation. In an emergency, call the emergency services immediately (Civil Protection: 14).",
+    terms_s3:
+      "MediLink does not replace a medical consultation. In an emergency, call the emergency services immediately (Civil Protection: 14).",
     terms_s4_title: "4. Limitation of liability",
-    terms_s4: "MediLink does its best to keep the service available but cannot guarantee uninterrupted operation.",
+    terms_s4:
+      "MediLink does its best to keep the service available but cannot guarantee uninterrupted operation.",
     contact_title: "Contact us",
     contact_intro: "A question, a demo, a partnership? Our team replies within 24 business hours.",
     contact_address_value: "Algiers, Algeria",
     contact_emergency_title: "Medical emergency",
-    contact_emergency: "For any life-threatening emergency, call the Civil Protection immediately on",
+    contact_emergency:
+      "For any life-threatening emergency, call the Civil Protection immediately on",
     frozen_title: "Your trial period has ended",
-    frozen_desc: "Your 7-day free trial has ended. To reactivate your account and keep using MediLink, please contact our sales team.",
+    frozen_desc:
+      "Your 7-day free trial has ended. To reactivate your account and keep using MediLink, please contact our sales team.",
     frozen_sales_email: "Sales email",
     frozen_account_ref: "Your account reference:",
     frozen_contact_form: "Contact form",
-    frozen_data_kept: "Your data stays safely stored for 30 days. Nothing will be lost when you reactivate.",
+    frozen_data_kept:
+      "Your data stays safely stored for 30 days. Nothing will be lost when you reactivate.",
     demo_step1_t: "Create your account",
     demo_step1: "Sign up in under 2 minutes: doctor, clinic, laboratory or supplier.",
     demo_step2_t: "7 days of full access",
@@ -294,13 +337,15 @@ export const site: DictModule = {
     demo_inc_backup: "Full backup and export in one click",
     demo_badge: "Free trial",
     demo_title: "7 days to discover MediLink",
-    demo_intro: "Every feature, no bank card, no commitment. After 7 days your account is paused and activated by our sales team.",
+    demo_intro:
+      "Every feature, no bank card, no commitment. After 7 days your account is paused and activated by our sales team.",
     demo_start: "Start my trial",
     demo_talk_sales: "Talk to sales",
     demo_step_n: "Step {n}",
     demo_included: "What the trial includes",
     demo_after_title: "What happens after 7 days?",
-    demo_after: "Your account is frozen automatically: you can sign in, with read-only access until activation. Your data is kept safe. To reactivate, just contact our sales team; no data is lost.",
+    demo_after:
+      "Your account is frozen automatically: you can sign in, with read-only access until activation. Your data is kept safe. To reactivate, just contact our sales team; no data is lost.",
     blog_back: "Back to the blog",
     blog_trending: "Trending",
     blog_author: "Author",
@@ -309,7 +354,8 @@ export const site: DictModule = {
     guest_patient: "patient: {name}",
     guest_display_name: "Your name (shown to participants)",
     guest_join_room: "Join the room",
-    guest_note: "No account needed. The doctor invited you as a companion. The link expires automatically.",
+    guest_note:
+      "No account needed. The doctor invited you as a companion. The link expires automatically.",
     disp_not_found: "Clinic not found",
     disp_now_serving: "Now serving",
     disp_please_come: "Please come forward",

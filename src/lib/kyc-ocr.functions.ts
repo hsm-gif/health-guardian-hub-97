@@ -24,7 +24,9 @@ export const processIdentityDocOcr = createServerFn({ method: "POST" })
     if (error || !verif) throw new Error(error?.message ?? "Vérification introuvable.");
 
     // Build signed URLs for images (verification-docs bucket assumed).
-    const paths = [verif.id_document_front_path, verif.id_document_back_path].filter(Boolean) as string[];
+    const paths = [verif.id_document_front_path, verif.id_document_back_path].filter(
+      Boolean,
+    ) as string[];
     if (paths.length === 0) throw new Error("Aucune image à analyser.");
     const images: string[] = [];
     for (const p of paths) {
@@ -114,7 +116,9 @@ export const matchOrdreMedecins = createServerFn({ method: "POST" })
         status = "matched";
         const last = (extracted.last_name ?? "").toLowerCase();
         const first = (extracted.first_name ?? "").toLowerCase();
-        score = (last && hit.last_name?.toLowerCase() === last ? 0.5 : 0) + (first && hit.first_name?.toLowerCase() === first ? 0.5 : 0);
+        score =
+          (last && hit.last_name?.toLowerCase() === last ? 0.5 : 0) +
+          (first && hit.first_name?.toLowerCase() === first ? 0.5 : 0);
       } else {
         status = "not_found";
       }

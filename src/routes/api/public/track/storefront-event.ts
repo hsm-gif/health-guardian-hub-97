@@ -23,7 +23,9 @@ const BOT_RE = /bot|spider|crawl|preview|facebookexternalhit|slurp|wget|curl|mon
 
 async function sha256Hex(s: string) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 export const Route = createFileRoute("/api/public/track/storefront-event")({
@@ -42,7 +44,8 @@ export const Route = createFileRoute("/api/public/track/storefront-event")({
         const cors = { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" };
         try {
           const ua = request.headers.get("user-agent") ?? "";
-          if (BOT_RE.test(ua)) return new Response(JSON.stringify({ skipped: "bot" }), { headers: cors });
+          if (BOT_RE.test(ua))
+            return new Response(JSON.stringify({ skipped: "bot" }), { headers: cors });
           const body = Schema.parse(await request.json());
           const ip =
             request.headers.get("cf-connecting-ip") ??

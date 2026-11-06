@@ -6,10 +6,19 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import { Loader2, ArrowLeft, Download } from "lucide-react";
 import { listStorefrontEvents } from "@/lib/storefront-events.functions";
@@ -21,11 +30,16 @@ export const Route = createFileRoute("/_authenticated/storefronts_/$id/events")(
 });
 
 type Ev = {
-  id: string; event_type: string; session_id: string;
+  id: string;
+  event_type: string;
+  session_id: string;
   order_id: string | null;
   amount_cents: number | null;
-  utm_source: string | null; utm_medium: string | null; utm_campaign: string | null;
-  variant_id: string | null; referrer: string | null;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  variant_id: string | null;
+  referrer: string | null;
   created_at: string;
 };
 
@@ -59,15 +73,33 @@ function EventsPage() {
   useEffect(load, [type, utm, days]);
 
   const exportCsv = () => {
-    const header = ["created_at", "event_type", "session_id", "amount_cents", "utm_source", "utm_campaign", "variant_id"];
+    const header = [
+      "created_at",
+      "event_type",
+      "session_id",
+      "amount_cents",
+      "utm_source",
+      "utm_campaign",
+      "variant_id",
+    ];
     const rows = events.map((e) => [
-      e.created_at, e.event_type, e.session_id, e.amount_cents ?? "", e.utm_source ?? "", e.utm_campaign ?? "", e.variant_id ?? "",
+      e.created_at,
+      e.event_type,
+      e.session_id,
+      e.amount_cents ?? "",
+      e.utm_source ?? "",
+      e.utm_campaign ?? "",
+      e.variant_id ?? "",
     ]);
-    const csv = [header, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const csv = [header, ...rows]
+      .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url; a.download = `storefront-events-${Date.now()}.csv`; a.click();
+    a.href = url;
+    a.download = `storefront-events-${Date.now()}.csv`;
+    a.click();
     URL.revokeObjectURL(url);
   };
 
@@ -92,10 +124,16 @@ function EventsPage() {
           <div>
             <label className="text-xs text-muted-foreground">{t("type")}</label>
             <Select value={type} onValueChange={setType}>
-              <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-40">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{t("all")}</SelectItem>
-                {TYPES.map((ty) => <SelectItem key={ty} value={ty}>{ty}</SelectItem>)}
+                {TYPES.map((ty) => (
+                  <SelectItem key={ty} value={ty}>
+                    {ty}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -106,7 +144,10 @@ function EventsPage() {
           <div>
             <label className="text-xs text-muted-foreground">{t("se_period")}</label>
             <Input
-              className="w-24" type="number" min={1} max={365}
+              className="w-24"
+              type="number"
+              min={1}
+              max={365}
               value={days}
               onChange={(e) => setDays(Math.max(1, Math.min(365, Number(e.target.value) || 7)))}
             />
@@ -117,7 +158,9 @@ function EventsPage() {
       <Card>
         <CardContent className="p-0">
           {loading ? (
-            <div className="p-8 text-center"><Loader2 className="mx-auto h-6 w-6 animate-spin" /></div>
+            <div className="p-8 text-center">
+              <Loader2 className="mx-auto h-6 w-6 animate-spin" />
+            </div>
           ) : (
             <Table>
               <TableHeader>
@@ -135,12 +178,20 @@ function EventsPage() {
                 {events.map((e) => (
                   <TableRow key={e.id}>
                     <TableCell className="text-xs">{formatDateTime(e.created_at, lang)}</TableCell>
-                    <TableCell><Badge variant="outline" className="text-xs">{e.event_type}</Badge></TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="text-xs">
+                        {e.event_type}
+                      </Badge>
+                    </TableCell>
                     <TableCell className="font-mono text-xs">{e.session_id.slice(0, 8)}…</TableCell>
-                    <TableCell>{e.amount_cents != null ? `${(e.amount_cents / 100).toFixed(2)}` : "—"}</TableCell>
+                    <TableCell>
+                      {e.amount_cents != null ? `${(e.amount_cents / 100).toFixed(2)}` : "—"}
+                    </TableCell>
                     <TableCell className="text-xs">{e.utm_source ?? "—"}</TableCell>
                     <TableCell className="text-xs">{e.utm_campaign ?? "—"}</TableCell>
-                    <TableCell className="font-mono text-xs">{e.variant_id ? e.variant_id.slice(0, 8) + "…" : "—"}</TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {e.variant_id ? e.variant_id.slice(0, 8) + "…" : "—"}
+                    </TableCell>
                   </TableRow>
                 ))}
                 {events.length === 0 && (

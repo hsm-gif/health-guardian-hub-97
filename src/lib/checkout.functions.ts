@@ -72,10 +72,7 @@ export const checkoutCart = createServerFn({ method: "POST" })
     }
 
     // Total subtotal in cents for proportional allocation
-    const grandSubtotalCents = promoLines.reduce(
-      (s, l) => s + l.unit_price_cents * l.quantity,
-      0,
-    );
+    const grandSubtotalCents = promoLines.reduce((s, l) => s + l.unit_price_cents * l.quantity, 0);
 
     const orderIds: string[] = [];
     let remainingDiscount = totalDiscountCents;

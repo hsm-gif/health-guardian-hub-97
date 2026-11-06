@@ -71,8 +71,7 @@ export function PatientFormDialog({
     onSaved();
   };
 
-  const set = <K extends keyof Patient>(k: K, v: Patient[K]) =>
-    setForm((p) => ({ ...p, [k]: v }));
+  const set = <K extends keyof Patient>(k: K, v: Patient[K]) => setForm((p) => ({ ...p, [k]: v }));
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -100,10 +99,7 @@ export function PatientFormDialog({
             </div>
             <div>
               <Label>{t("gender")}</Label>
-              <Select
-                value={form.gender ?? ""}
-                onValueChange={(v) => set("gender", v)}
-              >
+              <Select value={form.gender ?? ""} onValueChange={(v) => set("gender", v)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -117,17 +113,11 @@ export function PatientFormDialog({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label>{t("phone")}</Label>
-              <Input
-                value={form.phone ?? ""}
-                onChange={(e) => set("phone", e.target.value)}
-              />
+              <Input value={form.phone ?? ""} onChange={(e) => set("phone", e.target.value)} />
             </div>
             <div>
               <Label>{t("blood_type")}</Label>
-              <Select
-                value={form.blood_type ?? ""}
-                onValueChange={(v) => set("blood_type", v)}
-              >
+              <Select value={form.blood_type ?? ""} onValueChange={(v) => set("blood_type", v)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -143,10 +133,7 @@ export function PatientFormDialog({
           </div>
           <div>
             <Label>{t("address")}</Label>
-            <Input
-              value={form.address ?? ""}
-              onChange={(e) => set("address", e.target.value)}
-            />
+            <Input value={form.address ?? ""} onChange={(e) => set("address", e.target.value)} />
           </div>
           <div>
             <Label>{t("allergies")}</Label>

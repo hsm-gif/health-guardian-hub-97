@@ -15,11 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ArrowBigUp, ArrowBigDown, Eye, MessageCircle, Stethoscope } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
@@ -76,8 +72,7 @@ export function PostInteractions({
 
   const { data: commentsData } = useQuery({
     queryKey: ["blog", "comments", postId, user?.id ?? null],
-    queryFn: () =>
-      listFn({ data: { post_id: postId, viewer_id: user?.id ?? null } }),
+    queryFn: () => listFn({ data: { post_id: postId, viewer_id: user?.id ?? null } }),
   });
 
   const [score, setScore] = useState(initialScore);
@@ -104,8 +99,7 @@ export function PostInteractions({
   });
 
   const reactMut = useMutation({
-    mutationFn: (v: { comment_id: string; kind: BlogReactionKind }) =>
-      reactFn({ data: v }),
+    mutationFn: (v: { comment_id: string; kind: BlogReactionKind }) => reactFn({ data: v }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["blog", "comments", postId] });
     },
@@ -113,8 +107,7 @@ export function PostInteractions({
   });
 
   const comments = commentsData?.comments ?? [];
-  const childrenOf = (id: string | null) =>
-    comments.filter((c) => c.parent_id === id);
+  const childrenOf = (id: string | null) => comments.filter((c) => c.parent_id === id);
   const roots = childrenOf(null);
 
   return (
@@ -191,9 +184,7 @@ export function PostInteractions({
                 depth={0}
                 canReply={!!user}
                 onReply={(parent_id, b) => addMut.mutate({ body: b, parent_id })}
-                onReact={(comment_id, kind) =>
-                  reactMut.mutate({ comment_id, kind })
-                }
+                onReact={(comment_id, kind) => reactMut.mutate({ comment_id, kind })}
               />
             ))}
           </ul>
@@ -244,11 +235,7 @@ function CommentNode({
         </Link>
         <div className="min-w-0 text-sm">
           <div className="flex items-center gap-1">
-            <Link
-              to="/u/$id"
-              params={{ id: c.author_id }}
-              className="font-medium hover:underline"
-            >
+            <Link to="/u/$id" params={{ id: c.author_id }} className="font-medium hover:underline">
               {c.author_name ?? t("common_user")}
             </Link>
             <VerifiedBadge verified={c.author_verified} size={14} />
@@ -261,9 +248,7 @@ function CommentNode({
               </span>
             )}
           </div>
-          <p className="text-xs text-muted-foreground">
-            {formatDateTime(c.created_at, lang)}
-          </p>
+          <p className="text-xs text-muted-foreground">{formatDateTime(c.created_at, lang)}</p>
         </div>
       </div>
       <p className="mt-2 whitespace-pre-wrap text-sm">{c.body}</p>
@@ -307,7 +292,14 @@ function CommentNode({
             maxLength={2000}
           />
           <div className="flex justify-end gap-2">
-            <Button size="sm" variant="ghost" onClick={() => { setReplying(false); setReply(""); }}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setReplying(false);
+                setReply("");
+              }}
+            >
               {t("cancel")}
             </Button>
             <Button
@@ -355,7 +347,7 @@ function ReactionPicker({
 }) {
   const { t } = useI18n();
   const label = current
-    ? REACTIONS.find((r) => r.kind === current)?.label ?? "react_like"
+    ? (REACTIONS.find((r) => r.kind === current)?.label ?? "react_like")
     : "react_like";
   return (
     <Popover>

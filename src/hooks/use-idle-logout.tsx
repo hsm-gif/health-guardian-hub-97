@@ -47,14 +47,17 @@ export function useIdleLogout({
     setWarning(false);
     setRemainingMs(timeoutMs);
     clearTimers();
-    warnTimerRef.current = setTimeout(() => {
-      setWarning(true);
-      setRemainingMs(warningMs);
-      tickRef.current = setInterval(() => {
-        const left = timeoutMs - (Date.now() - lastActivityRef.current);
-        setRemainingMs(Math.max(0, left));
-      }, 1000);
-    }, Math.max(0, timeoutMs - warningMs));
+    warnTimerRef.current = setTimeout(
+      () => {
+        setWarning(true);
+        setRemainingMs(warningMs);
+        tickRef.current = setInterval(() => {
+          const left = timeoutMs - (Date.now() - lastActivityRef.current);
+          setRemainingMs(Math.max(0, left));
+        }, 1000);
+      },
+      Math.max(0, timeoutMs - warningMs),
+    );
     logoutTimerRef.current = setTimeout(() => {
       clearTimers();
       void onLogoutRef.current();
@@ -73,9 +76,7 @@ export function useIdleLogout({
       // user must explicitly click "stay signed in" to dismiss.
       if (!warning) reset();
     };
-    ACTIVITY_EVENTS.forEach((ev) =>
-      window.addEventListener(ev, handler, { passive: true }),
-    );
+    ACTIVITY_EVENTS.forEach((ev) => window.addEventListener(ev, handler, { passive: true }));
     return () => {
       ACTIVITY_EVENTS.forEach((ev) => window.removeEventListener(ev, handler));
       clearTimers();

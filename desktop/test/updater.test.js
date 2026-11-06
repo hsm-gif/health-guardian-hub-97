@@ -34,8 +34,14 @@ function newUpdater(overrides = {}) {
 }
 
 test("feed URL per channel and platform", () => {
-  assert.equal(feedUrl("https://m.dz", "beta", "win32"), "https://m.dz/api/public/desktop/update/beta/win");
-  assert.equal(feedUrl("https://m.dz", "nope", "darwin"), "https://m.dz/api/public/desktop/update/stable/mac");
+  assert.equal(
+    feedUrl("https://m.dz", "beta", "win32"),
+    "https://m.dz/api/public/desktop/update/beta/win",
+  );
+  assert.equal(
+    feedUrl("https://m.dz", "nope", "darwin"),
+    "https://m.dz/api/public/desktop/update/stable/mac",
+  );
   assert.equal(feedUrl("https://m.dz", "stable", "aix"), null);
 });
 
@@ -50,7 +56,10 @@ test("checks at startup with a generic feed and installs on quit", () => {
   const { updater, autoUpdater } = newUpdater();
   assert.equal(updater.start(), true);
   updater.stop();
-  assert.deepEqual(autoUpdater.feed, { provider: "generic", url: "https://medilink.example/api/public/desktop/update/stable/win" });
+  assert.deepEqual(autoUpdater.feed, {
+    provider: "generic",
+    url: "https://medilink.example/api/public/desktop/update/stable/win",
+  });
   assert.equal(autoUpdater.autoInstallOnAppQuit, true);
   assert.equal(autoUpdater.allowDowngrade, false);
   assert.equal(autoUpdater.checks, 1);
@@ -60,7 +69,11 @@ test("download then ready, with release notes in both languages", () => {
   const { updater, autoUpdater, statuses } = newUpdater();
   updater.start();
   updater.stop();
-  autoUpdater.emit("update-available", { version: "1.1.0", releaseNotes: "Corrections", releaseNotesAr: "إصلاحات" });
+  autoUpdater.emit("update-available", {
+    version: "1.1.0",
+    releaseNotes: "Corrections",
+    releaseNotesAr: "إصلاحات",
+  });
   autoUpdater.emit("download-progress", { percent: 42.4 });
   autoUpdater.emit("update-downloaded", { version: "1.1.0" });
   const last = statuses.at(-1);

@@ -17,9 +17,7 @@ export function ConsentBanner({ mode }: { mode: "required" | "optional" | "disab
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 p-4 backdrop-blur">
       <div className="container mx-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted-foreground">
-          {t("consent_text")}
-        </p>
+        <p className="text-sm text-muted-foreground">{t("consent_text")}</p>
         <div className="flex gap-2">
           <Button
             variant="outline"

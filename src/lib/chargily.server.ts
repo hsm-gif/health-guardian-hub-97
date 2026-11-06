@@ -9,7 +9,9 @@ export type ChargilyMode = "test" | "live";
 export type ChargilyMethod = "edahabia" | "cib";
 
 export function chargilyBaseUrl(mode: ChargilyMode): string {
-  return mode === "live" ? "https://pay.chargily.net/api/v2" : "https://pay.chargily.net/test/api/v2";
+  return mode === "live"
+    ? "https://pay.chargily.net/api/v2"
+    : "https://pay.chargily.net/test/api/v2";
 }
 
 export type ChargilyCheckoutInput = {
@@ -51,7 +53,9 @@ export async function createChargilyCheckout(
       metadata: input.metadata,
     }),
   });
-  const json = (await res.json().catch(() => ({}))) as Partial<ChargilyCheckout> & { message?: string };
+  const json = (await res.json().catch(() => ({}))) as Partial<ChargilyCheckout> & {
+    message?: string;
+  };
   if (!res.ok || !json.id || !json.checkout_url) {
     throw new Error(`Chargily: ${json.message ?? `HTTP ${res.status}`}`);
   }
@@ -59,7 +63,11 @@ export async function createChargilyCheckout(
 }
 
 /** Verifies the `signature` header against the raw request body. */
-export function verifyChargilySignature(rawBody: string, signature: string | null, secretKey: string): boolean {
+export function verifyChargilySignature(
+  rawBody: string,
+  signature: string | null,
+  secretKey: string,
+): boolean {
   if (!signature) return false;
   const expected = Buffer.from(createHmac("sha256", secretKey).update(rawBody).digest("hex"));
   const given = Buffer.from(signature.trim().toLowerCase());
@@ -67,7 +75,9 @@ export function verifyChargilySignature(rawBody: string, signature: string | nul
 }
 
 /** Maps Chargily event types to payment_transactions.status. */
-export function chargilyEventToStatus(type: string | undefined): "captured" | "failed" | "cancelled" | null {
+export function chargilyEventToStatus(
+  type: string | undefined,
+): "captured" | "failed" | "cancelled" | null {
   switch (type) {
     case "checkout.paid":
       return "captured";

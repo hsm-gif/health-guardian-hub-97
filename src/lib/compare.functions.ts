@@ -4,9 +4,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 export const compareProducts = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
-    z
-      .object({ ids: z.array(z.string().uuid()).min(1).max(4) })
-      .parse(d),
+    z.object({ ids: z.array(z.string().uuid()).min(1).max(4) }).parse(d),
   )
   .handler(async ({ data }) => {
     const { data: products, error } = await supabaseAdmin

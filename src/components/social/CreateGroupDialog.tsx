@@ -63,9 +63,7 @@ export function CreateGroupDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("grp_create")}</DialogTitle>
-          <DialogDescription>
-            {t("grp_auto_admin")}
-          </DialogDescription>
+          <DialogDescription>{t("grp_auto_admin")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-1.5">
@@ -117,7 +115,9 @@ export function CreateGroupDialog({
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>{t("cancel")}</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            {t("cancel")}
+          </Button>
           <Button
             onClick={() => mutation.mutate()}
             disabled={name.trim().length < 3 || mutation.isPending}

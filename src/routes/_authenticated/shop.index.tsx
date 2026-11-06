@@ -21,10 +21,7 @@ function ShopHome() {
     queryKey: ["my-supplier-ids", user?.id],
     queryFn: async () => {
       if (!user) return [] as string[];
-      const { data } = await supabase
-        .from("suppliers")
-        .select("id")
-        .eq("owner_id", user.id);
+      const { data } = await supabase.from("suppliers").select("id").eq("owner_id", user.id);
       return (data ?? []).map((s: any) => s.id);
     },
     enabled: !!user,
@@ -53,32 +50,39 @@ function ShopHome() {
       monthStart.setDate(1);
       monthStart.setHours(0, 0, 0, 0);
 
-      const [{ count: ordersToday }, { data: monthOrders }, { count: products }, { count: lowStock }] =
-        await Promise.all([
-          supabase
-            .from("supplier_orders")
-            .select("id", { count: "exact", head: true })
-            .in("supplier_id", supplierIds)
-            .gte("created_at", start.toISOString()),
-          supabase
-            .from("supplier_orders")
-            .select("total")
-            .in("supplier_id", supplierIds)
-            .gte("created_at", monthStart.toISOString())
-            .neq("status", "cancelled"),
-          supabase
-            .from("supplier_products")
-            .select("id", { count: "exact", head: true })
-            .in("supplier_id", supplierIds)
-            .eq("active", true),
-          supabase
-            .from("supplier_products")
-            .select("id", { count: "exact", head: true })
-            .in("supplier_id", supplierIds)
-            .lte("stock", 5),
-        ]);
+      const [
+        { count: ordersToday },
+        { data: monthOrders },
+        { count: products },
+        { count: lowStock },
+      ] = await Promise.all([
+        supabase
+          .from("supplier_orders")
+          .select("id", { count: "exact", head: true })
+          .in("supplier_id", supplierIds)
+          .gte("created_at", start.toISOString()),
+        supabase
+          .from("supplier_orders")
+          .select("total")
+          .in("supplier_id", supplierIds)
+          .gte("created_at", monthStart.toISOString())
+          .neq("status", "cancelled"),
+        supabase
+          .from("supplier_products")
+          .select("id", { count: "exact", head: true })
+          .in("supplier_id", supplierIds)
+          .eq("active", true),
+        supabase
+          .from("supplier_products")
+          .select("id", { count: "exact", head: true })
+          .in("supplier_id", supplierIds)
+          .lte("stock", 5),
+      ]);
 
-      const revenue = (monthOrders ?? []).reduce((s: number, o: any) => s + Number(o.total || 0), 0);
+      const revenue = (monthOrders ?? []).reduce(
+        (s: number, o: any) => s + Number(o.total || 0),
+        0,
+      );
       return {
         ordersToday: ordersToday ?? 0,
         revenue,
@@ -103,9 +107,24 @@ function ShopHome() {
   });
 
   const tiles = [
-    { to: "/suppliers/orders", label: t("sh_new_orders"), icon: ShoppingBag, color: "from-primary/15 to-primary/5" },
-    { to: "/shop/manage", label: t("sh_manage_products"), icon: Package, color: "from-accent/15 to-accent/5" },
-    { to: "/shop/manage", label: t("sh_my_shop"), icon: Store, color: "from-secondary/30 to-secondary/10" },
+    {
+      to: "/suppliers/orders",
+      label: t("sh_new_orders"),
+      icon: ShoppingBag,
+      color: "from-primary/15 to-primary/5",
+    },
+    {
+      to: "/shop/manage",
+      label: t("sh_manage_products"),
+      icon: Package,
+      color: "from-accent/15 to-accent/5",
+    },
+    {
+      to: "/shop/manage",
+      label: t("sh_my_shop"),
+      icon: Store,
+      color: "from-secondary/30 to-secondary/10",
+    },
   ] as const;
 
   return (
@@ -133,7 +152,11 @@ function ShopHome() {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi label={t("sh_orders_today")} value={stats?.ordersToday ?? 0} icon={ShoppingBag} />
-        <Kpi label={t("sh_revenue_month")} value={`${(stats?.revenue ?? 0).toLocaleString()} DZD`} icon={DollarSign} />
+        <Kpi
+          label={t("sh_revenue_month")}
+          value={`${(stats?.revenue ?? 0).toLocaleString()} DZD`}
+          icon={DollarSign}
+        />
         <Kpi label={t("sh_active_products")} value={stats?.products ?? 0} icon={Package} />
         <Kpi label={t("sh_low_stock")} value={stats?.lowStock ?? 0} icon={AlertTriangle} accent />
       </div>
@@ -142,7 +165,9 @@ function ShopHome() {
         {tiles.map((tile) => (
           <Link key={tile.label} to={tile.to} className="group">
             <Card className="h-full transition hover:-translate-y-0.5 hover:shadow-md">
-              <CardContent className={`flex flex-col gap-3 rounded-lg bg-gradient-to-br ${tile.color} p-5`}>
+              <CardContent
+                className={`flex flex-col gap-3 rounded-lg bg-gradient-to-br ${tile.color} p-5`}
+              >
                 <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-background/80 text-primary">
                   <tile.icon className="h-5 w-5" />
                 </div>
@@ -163,13 +188,17 @@ function ShopHome() {
               {recent.map((o: any) => (
                 <li key={o.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                   <div className="min-w-0">
-                    <p className="truncate font-medium">#{o.order_number} — {o.buyer_name}</p>
+                    <p className="truncate font-medium">
+                      #{o.order_number} — {o.buyer_name}
+                    </p>
                     <p className="text-xs text-muted-foreground">
                       {formatDateTime(o.created_at, lang)}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold">{Number(o.total).toLocaleString()} {o.currency}</span>
+                    <span className="font-semibold">
+                      {Number(o.total).toLocaleString()} {o.currency}
+                    </span>
                     <Badge variant="secondary">{statusLabel(t, o.status)}</Badge>
                   </div>
                 </li>
@@ -182,11 +211,23 @@ function ShopHome() {
   );
 }
 
-function Kpi({ label, value, icon: Icon, accent }: { label: string; value: number | string; icon: any; accent?: boolean }) {
+function Kpi({
+  label,
+  value,
+  icon: Icon,
+  accent,
+}: {
+  label: string;
+  value: number | string;
+  icon: any;
+  accent?: boolean;
+}) {
   return (
     <Card>
       <CardContent className="flex items-center gap-3 p-4">
-        <div className={`rounded-lg p-2 ${accent ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"}`}>
+        <div
+          className={`rounded-lg p-2 ${accent ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"}`}
+        >
           <Icon className="h-5 w-5" />
         </div>
         <div className="min-w-0">

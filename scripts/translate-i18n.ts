@@ -30,12 +30,15 @@ function extractDict(name: string): Record<string, string> {
   const body = m[1];
   const dict: Record<string, string> = {};
   // key: "value" with optional trailing comma; handles \" inside strings.
-  const entryRe = /^\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*:\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')\s*,?\s*$/gm;
+  const entryRe =
+    /^\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*:\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')\s*,?\s*$/gm;
   let mm: RegExpExecArray | null;
   while ((mm = entryRe.exec(body)) !== null) {
     const k = mm[1];
     const raw = mm[2];
-    const val = JSON.parse(raw.startsWith("'") ? `"${raw.slice(1, -1).replace(/"/g, '\\"')}"` : raw);
+    const val = JSON.parse(
+      raw.startsWith("'") ? `"${raw.slice(1, -1).replace(/"/g, '\\"')}"` : raw,
+    );
     dict[k] = val;
   }
   return dict;
@@ -64,12 +67,18 @@ const fr = extractDictWithConcat("fr");
 const landingFr = extractDictWithConcat("landingFr");
 const allFr: Record<string, string> = { ...fr, ...landingFr };
 function safeExtract(name: string): Record<string, string> {
-  try { return extractDictWithConcat(name); } catch { return {}; }
+  try {
+    return extractDictWithConcat(name);
+  } catch {
+    return {};
+  }
 }
 const existingEn = { ...safeExtract("en"), ...safeExtract("landingEn") };
 const existingBer = { ...safeExtract("ber"), ...safeExtract("landingBer") };
 
-console.log(`fr=${Object.keys(fr).length} landingFr=${Object.keys(landingFr).length} total=${Object.keys(allFr).length}`);
+console.log(
+  `fr=${Object.keys(fr).length} landingFr=${Object.keys(landingFr).length} total=${Object.keys(allFr).length}`,
+);
 console.log(`existing en=${Object.keys(existingEn).length} ber=${Object.keys(existingBer).length}`);
 
 const systemPrompts: Record<"en" | "ber", string> = {
@@ -92,7 +101,10 @@ RULES:
 Return ONLY the JSON tool call.`,
 };
 
-async function translateBatch(lang: "en" | "ber", entries: [string, string][]): Promise<Record<string, string>> {
+async function translateBatch(
+  lang: "en" | "ber",
+  entries: [string, string][],
+): Promise<Record<string, string>> {
   const userPayload = Object.fromEntries(entries);
   const res = await fetch(API_URL, {
     method: "POST",
@@ -143,7 +155,10 @@ async function translateBatch(lang: "en" | "ber", entries: [string, string][]): 
   return parsed.translations as Record<string, string>;
 }
 
-async function translateAll(lang: "en" | "ber", existing: Record<string, string>): Promise<Record<string, string>> {
+async function translateAll(
+  lang: "en" | "ber",
+  existing: Record<string, string>,
+): Promise<Record<string, string>> {
   const out: Record<string, string> = { ...existing };
   const missing = Object.entries(allFr).filter(([k]) => !out[k] || out[k] === allFr[k]);
   console.log(`[${lang}] need ${missing.length} translations`);
@@ -203,10 +218,7 @@ function serializeDict(name: string, dict: Record<string, string>): string {
     next = next.replace(/const ber\s*:\s*Dict\s*=\s*\{\s*\.\.\.landingBer[\s\S]*?\};\s*\n?/, "");
 
     // Insert block just before  `const dicts:`
-    next = next.replace(
-      /(const dicts:\s*Record<Lang, Dict>)/,
-      `${block}\n\n$1`,
-    );
+    next = next.replace(/(const dicts:\s*Record<Lang, Dict>)/, `${block}\n\n$1`);
 
     // Fix dicts to drop es
     next = next.replace(

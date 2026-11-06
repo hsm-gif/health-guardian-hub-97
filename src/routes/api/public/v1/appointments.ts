@@ -17,7 +17,10 @@ export const Route = createFileRoute("/api/public/v1/appointments")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        const auth = await authenticateApiKey(request.headers.get("authorization"), "appointments:read");
+        const auth = await authenticateApiKey(
+          request.headers.get("authorization"),
+          "appointments:read",
+        );
         if ("error" in auth) return Response.json({ error: auth.error }, { status: auth.status });
         const url = new URL(request.url);
         const limit = Math.min(100, Number(url.searchParams.get("limit") ?? 50));
@@ -31,12 +34,20 @@ export const Route = createFileRoute("/api/public/v1/appointments")({
         return Response.json({ data });
       },
       POST: async ({ request }) => {
-        const auth = await authenticateApiKey(request.headers.get("authorization"), "appointments:write");
+        const auth = await authenticateApiKey(
+          request.headers.get("authorization"),
+          "appointments:write",
+        );
         if ("error" in auth) return Response.json({ error: auth.error }, { status: auth.status });
         let body: unknown;
-        try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
+        try {
+          body = await request.json();
+        } catch {
+          return Response.json({ error: "Invalid JSON" }, { status: 400 });
+        }
         const parsed = createSchema.safeParse(body);
-        if (!parsed.success) return Response.json({ error: parsed.error.format() }, { status: 422 });
+        if (!parsed.success)
+          return Response.json({ error: parsed.error.format() }, { status: 422 });
         const { data, error } = await supabaseAdmin
           .from("appointments")
           .insert({ ...parsed.data, status: "pending" })

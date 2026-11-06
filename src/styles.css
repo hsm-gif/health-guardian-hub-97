@@ -3,7 +3,6 @@
 @import "tw-animate-css";
 @import "leaflet/dist/leaflet.css";
 
-
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -65,20 +64,20 @@
   /* Andalousie moderne (É8) — stuc ivoire, encre, lapis de l'Alhambra,
      émeraude, or des muqarnas, terre cuite de Cordoue. Every text/background
      pair is checked at WCAG AA by tests/unit/design-tokens.test.mjs. */
-  --background: oklch(0.984 0.007 85);             /* stuc ivoire #fcf9f5 */
-  --foreground: oklch(0.24 0.035 262);             /* encre #161f30 */
+  --background: oklch(0.984 0.007 85); /* stuc ivoire #fcf9f5 */
+  --foreground: oklch(0.24 0.035 262); /* encre #161f30 */
   --card: oklch(0.996 0.003 85);
   --card-foreground: oklch(0.24 0.035 262);
   --popover: oklch(0.996 0.003 85);
   --popover-foreground: oklch(0.24 0.035 262);
-  --primary: oklch(0.46 0.13 262);                 /* lapis #2d54a0, 6.9:1 */
+  --primary: oklch(0.46 0.13 262); /* lapis #2d54a0, 6.9:1 */
   --primary-foreground: oklch(0.99 0.003 85);
   --primary-soft: oklch(0.945 0.025 262);
   --secondary: oklch(0.955 0.01 85);
   --secondary-foreground: oklch(0.26 0.035 262);
   --muted: oklch(0.955 0.01 85);
-  --muted-foreground: oklch(0.5 0.025 262);        /* 5.3:1 on muted */
-  --accent: oklch(0.93 0.04 170);                  /* émeraude pâle (survol) */
+  --muted-foreground: oklch(0.5 0.025 262); /* 5.3:1 on muted */
+  --accent: oklch(0.93 0.04 170); /* émeraude pâle (survol) */
   --accent-foreground: oklch(0.24 0.035 262);
   --destructive: oklch(0.53 0.2 27);
   --destructive-foreground: oklch(0.99 0.003 85);
@@ -103,11 +102,11 @@
 
   /* Heritage colours: *-ink for text, plain for ornaments and fills. */
   --emerald: oklch(0.62 0.12 168);
-  --emerald-ink: oklch(0.5 0.1 168);               /* 5.4:1 */
+  --emerald-ink: oklch(0.5 0.1 168); /* 5.4:1 */
   --gold: oklch(0.74 0.12 80);
-  --gold-ink: oklch(0.52 0.1 75);                  /* 5.4:1 */
+  --gold-ink: oklch(0.52 0.1 75); /* 5.4:1 */
   --terracotta: oklch(0.62 0.14 40);
-  --terracotta-ink: oklch(0.52 0.13 40);           /* 5.6:1 */
+  --terracotta-ink: oklch(0.52 0.13 40); /* 5.6:1 */
   /* Ornaments (zellige, star, arch): a layer, never behind medical data. */
   --ornament: oklch(0.46 0.13 262);
 
@@ -117,9 +116,12 @@
   --gradient-subtle: linear-gradient(180deg, oklch(0.996 0.003 85) 0%, oklch(0.965 0.01 85) 100%);
   --gradient-primary: linear-gradient(135deg, oklch(0.42 0.13 262) 0%, oklch(0.46 0.1 200) 100%);
   --shadow-xs: 0 1px 2px 0 oklch(0.24 0.035 262 / 0.04);
-  --shadow-sm: 0 1px 2px 0 oklch(0.24 0.035 262 / 0.05), 0 2px 4px -2px oklch(0.24 0.035 262 / 0.04);
-  --shadow-md: 0 4px 8px -2px oklch(0.24 0.035 262 / 0.06), 0 8px 24px -8px oklch(0.24 0.035 262 / 0.08);
-  --shadow-lg: 0 12px 24px -8px oklch(0.24 0.035 262 / 0.1), 0 24px 48px -16px oklch(0.24 0.035 262 / 0.12);
+  --shadow-sm:
+    0 1px 2px 0 oklch(0.24 0.035 262 / 0.05), 0 2px 4px -2px oklch(0.24 0.035 262 / 0.04);
+  --shadow-md:
+    0 4px 8px -2px oklch(0.24 0.035 262 / 0.06), 0 8px 24px -8px oklch(0.24 0.035 262 / 0.08);
+  --shadow-lg:
+    0 12px 24px -8px oklch(0.24 0.035 262 / 0.1), 0 24px 48px -16px oklch(0.24 0.035 262 / 0.12);
 }
 
 .dark {
@@ -188,7 +190,12 @@
     text-rendering: optimizeLegibility;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-heading);
     letter-spacing: -0.015em;
   }
@@ -252,7 +259,8 @@
 
 /* Final RTL typography overrides live outside Tailwind layers so utility
    classes such as tracking-tight / tracking-[...] cannot split Arabic glyphs. */
-html[dir="rtl"] :is(body, h1, h2, h3, h4, h5, h6, p, li, label, a, button, span, input, textarea, select) {
+html[dir="rtl"]
+  :is(body, h1, h2, h3, h4, h5, h6, p, li, label, a, button, span, input, textarea, select) {
   font-family: "Cairo", system-ui, sans-serif;
   letter-spacing: 0 !important;
   text-transform: none !important;
@@ -266,7 +274,15 @@ html[dir="rtl"] :is(h1, h2, h3, h4, h5, h6, .font-display, .font-kufic) {
   word-spacing: 0.04em;
 }
 
-html[dir="rtl"] :is(.tracking-tight, .tracking-tighter, .tracking-wide, .tracking-wider, .tracking-widest, [class*="tracking-"]) {
+html[dir="rtl"]
+  :is(
+    .tracking-tight,
+    .tracking-tighter,
+    .tracking-wide,
+    .tracking-wider,
+    .tracking-widest,
+    [class*="tracking-"]
+  ) {
   letter-spacing: 0 !important;
 }
 
@@ -280,30 +296,31 @@ html[dir="rtl"] :is(.tracking-tight, .tracking-tighter, .tracking-wide, .trackin
 /* Auto-mirror common directional lucide icons in RTL. Directional arrows
    should always flip in an RTL flow — this is the correct default. Opt out
    on a specific icon with .no-rtl-flip (e.g. data-viz arrows, map compass). */
-[dir="rtl"] :is(
-  .lucide-arrow-right,
-  .lucide-arrow-left,
-  .lucide-arrow-up-right,
-  .lucide-arrow-down-right,
-  .lucide-arrow-up-left,
-  .lucide-arrow-down-left,
-  .lucide-chevron-right,
-  .lucide-chevron-left,
-  .lucide-chevrons-right,
-  .lucide-chevrons-left,
-  .lucide-move-right,
-  .lucide-move-left,
-  .lucide-corner-up-right,
-  .lucide-corner-up-left,
-  .lucide-corner-down-right,
-  .lucide-corner-down-left,
-  .lucide-undo,
-  .lucide-redo,
-  .lucide-log-out,
-  .lucide-log-in,
-  .lucide-panel-left,
-  .lucide-panel-right
-):not(.no-rtl-flip) {
+[dir="rtl"]
+  :is(
+    .lucide-arrow-right,
+    .lucide-arrow-left,
+    .lucide-arrow-up-right,
+    .lucide-arrow-down-right,
+    .lucide-arrow-up-left,
+    .lucide-arrow-down-left,
+    .lucide-chevron-right,
+    .lucide-chevron-left,
+    .lucide-chevrons-right,
+    .lucide-chevrons-left,
+    .lucide-move-right,
+    .lucide-move-left,
+    .lucide-corner-up-right,
+    .lucide-corner-up-left,
+    .lucide-corner-down-right,
+    .lucide-corner-down-left,
+    .lucide-undo,
+    .lucide-redo,
+    .lucide-log-out,
+    .lucide-log-in,
+    .lucide-panel-left,
+    .lucide-panel-right
+  ):not(.no-rtl-flip) {
   transform: scaleX(-1);
 }
 

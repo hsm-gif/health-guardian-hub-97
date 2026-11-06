@@ -63,10 +63,7 @@ export function formatTime(
   }).format(date);
 }
 
-export function formatRelative(
-  d: string | Date | null | undefined,
-  lang: Lang = "fr",
-) {
+export function formatRelative(d: string | Date | null | undefined, lang: Lang = "fr") {
   if (!d) return "";
   const date = typeof d === "string" ? new Date(d) : d;
   if (isNaN(date.getTime())) return "";

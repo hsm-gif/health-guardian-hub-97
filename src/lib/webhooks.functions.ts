@@ -15,7 +15,12 @@ const SUPPORTED_EVENTS = [
 
 function randomSecret(): string {
   const random = crypto.getRandomValues(new Uint8Array(32));
-  return "whsec_" + Array.from(random).map((b) => b.toString(16).padStart(2, "0")).join("");
+  return (
+    "whsec_" +
+    Array.from(random)
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("")
+  );
 }
 
 // ---- CRUD endpoints ----

@@ -104,22 +104,44 @@ class LocalStore {
          device_id = EXCLUDED.device_id, user_id = EXCLUDED.user_id, email = EXCLUDED.email,
          roles = EXCLUDED.roles, full_name = EXCLUDED.full_name, vault_salt = EXCLUDED.vault_salt,
          vault_key = EXCLUDED.vault_key, session_blob = EXCLUDED.session_blob, verified_at = EXCLUDED.verified_at`,
-      [d.device_id, d.user_id, d.email, d.roles, d.full_name ?? null, d.vault_salt, d.vault_key, d.session_blob ?? null, d.verified_at],
+      [
+        d.device_id,
+        d.user_id,
+        d.email,
+        d.roles,
+        d.full_name ?? null,
+        d.vault_salt,
+        d.vault_key,
+        d.session_blob ?? null,
+        d.verified_at,
+      ],
     );
   }
 
   async updateDevice(patch) {
-    const allowed = ["roles", "full_name", "session_blob", "verified_at", "vault_salt", "vault_key"];
+    const allowed = [
+      "roles",
+      "full_name",
+      "session_blob",
+      "verified_at",
+      "vault_salt",
+      "vault_key",
+    ];
     const keys = Object.keys(patch).filter((k) => allowed.includes(k));
     if (!keys.length) return;
     const sets = keys.map((k, i) => `${k} = $${i + 1}`).join(", ");
-    await this.db.query(`UPDATE device SET ${sets} WHERE id = 'this'`, keys.map((k) => patch[k]));
+    await this.db.query(
+      `UPDATE device SET ${sets} WHERE id = 'this'`,
+      keys.map((k) => patch[k]),
+    );
   }
 
   /** Removes every local trace (logout from this device, remote wipe). */
   async wipe() {
     this.lock();
-    await this.db.exec("DELETE FROM records; DELETE FROM outbox; DELETE FROM sync_state; DELETE FROM device;");
+    await this.db.exec(
+      "DELETE FROM records; DELETE FROM outbox; DELETE FROM sync_state; DELETE FROM device;",
+    );
   }
 
   // ---------- records ----------
@@ -129,14 +151,22 @@ class LocalStore {
       await this.db.query(
         `INSERT INTO records (tbl, id, updated_at, payload, synced_at) VALUES ($1, $2, $3, $4, now())
          ON CONFLICT (tbl, id) DO UPDATE SET updated_at = EXCLUDED.updated_at, payload = EXCLUDED.payload, synced_at = now()`,
-        [tbl, String(row.id), row.updated_at ?? row.created_at ?? null, encrypt(key, JSON.stringify(row))],
+        [
+          tbl,
+          String(row.id),
+          row.updated_at ?? row.created_at ?? null,
+          encrypt(key, JSON.stringify(row)),
+        ],
       );
     }
   }
 
   /** Replaces a whole table (full refresh for tables without updated_at), keeping the ids in `keep`. */
   async replaceTable(tbl, rows, keep = new Set()) {
-    await this.db.query("DELETE FROM records WHERE tbl = $1 AND NOT (id = ANY($2::text[]))", [tbl, [...keep]]);
+    await this.db.query("DELETE FROM records WHERE tbl = $1 AND NOT (id = ANY($2::text[]))", [
+      tbl,
+      [...keep],
+    ]);
     await this.upsertRecords(tbl, rows);
   }
 
@@ -151,12 +181,17 @@ class LocalStore {
 
   async getRecord(tbl, id) {
     const key = this.#requireKey();
-    const { rows } = await this.db.query("SELECT payload FROM records WHERE tbl = $1 AND id = $2", [tbl, String(id)]);
+    const { rows } = await this.db.query("SELECT payload FROM records WHERE tbl = $1 AND id = $2", [
+      tbl,
+      String(id),
+    ]);
     return rows[0] ? JSON.parse(decrypt(key, rows[0].payload)) : null;
   }
 
   async counts() {
-    const { rows } = await this.db.query("SELECT tbl, count(*)::int AS n FROM records GROUP BY tbl");
+    const { rows } = await this.db.query(
+      "SELECT tbl, count(*)::int AS n FROM records GROUP BY tbl",
+    );
     return Object.fromEntries(rows.map((r) => [r.tbl, r.n]));
   }
 
@@ -170,7 +205,8 @@ class LocalStore {
     const key = this.#requireKey();
     const id = String(row.id);
     const existing = await this.getRecord(tbl, id);
-    if (op === "update" && !existing) throw Object.assign(new Error("NOT_FOUND"), { code: "NOT_FOUND" });
+    if (op === "update" && !existing)
+      throw Object.assign(new Error("NOT_FOUND"), { code: "NOT_FOUND" });
     const local = op === "update" ? { ...existing, ...row } : row;
     await this.upsertRecords(tbl, [{ ...local, _pending: true }]);
 
@@ -180,10 +216,10 @@ class LocalStore {
     );
     if (open[0]) {
       const merged = { ...JSON.parse(decrypt(key, open[0].payload)), ...row };
-      await this.db.query("UPDATE outbox SET payload = $2, status = 'pending', error = NULL WHERE seq = $1", [
-        open[0].seq,
-        encrypt(key, JSON.stringify(merged)),
-      ]);
+      await this.db.query(
+        "UPDATE outbox SET payload = $2, status = 'pending', error = NULL WHERE seq = $1",
+        [open[0].seq, encrypt(key, JSON.stringify(merged))],
+      );
       return;
     }
     const base = op === "update" ? (existing.updated_at ?? null) : null;
@@ -206,17 +242,19 @@ class LocalStore {
 
   /** Ids of the records of a table with a change not sent yet. */
   async pendingIds(tbl) {
-    const { rows } = await this.db.query("SELECT DISTINCT record_id FROM outbox WHERE tbl = $1", [tbl]);
+    const { rows } = await this.db.query("SELECT DISTINCT record_id FROM outbox WHERE tbl = $1", [
+      tbl,
+    ]);
     return new Set(rows.map((r) => r.record_id));
   }
 
   /** D7: the server row changed since the local edit; keep both for the user. */
   async markConflict(seq, serverRow) {
     const key = this.#requireKey();
-    await this.db.query("UPDATE outbox SET status = 'conflict', error = NULL, server_payload = $2 WHERE seq = $1", [
-      seq,
-      encrypt(key, JSON.stringify(serverRow)),
-    ]);
+    await this.db.query(
+      "UPDATE outbox SET status = 'conflict', error = NULL, server_payload = $2 WHERE seq = $1",
+      [seq, encrypt(key, JSON.stringify(serverRow))],
+    );
   }
 
   /** D7, "keep mine": send the local version on top of the server version seen. */
@@ -237,7 +275,10 @@ class LocalStore {
   }
 
   async markChangeError(seq, message) {
-    await this.db.query("UPDATE outbox SET status = 'error', error = $2 WHERE seq = $1", [seq, String(message).slice(0, 500)]);
+    await this.db.query("UPDATE outbox SET status = 'error', error = $2 WHERE seq = $1", [
+      seq,
+      String(message).slice(0, 500),
+    ]);
   }
 
   // ---------- sync state ----------

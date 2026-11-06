@@ -32,8 +32,7 @@ export function PollBlock({ postId }: { postId: string }) {
   });
 
   const mutation = useMutation({
-    mutationFn: (option_ids: string[]) =>
-      submitVote({ data: { post_id: postId, option_ids } }),
+    mutationFn: (option_ids: string[]) => submitVote({ data: { post_id: postId, option_ids } }),
     onSuccess: () => {
       setSelected([]);
       qc.invalidateQueries({ queryKey: ["poll", postId] });
@@ -59,9 +58,7 @@ export function PollBlock({ postId }: { postId: string }) {
 
   const toggle = (id: string) => {
     if (poll.allow_multiple) {
-      setSelected((prev) =>
-        prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-      );
+      setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
     } else {
       setSelected([id]);
     }
@@ -85,10 +82,7 @@ export function PollBlock({ postId }: { postId: string }) {
             return (
               <div key={opt.option_id} className="relative overflow-hidden rounded-md border">
                 <div
-                  className={cn(
-                    "absolute inset-y-0 left-0",
-                    mine ? "bg-primary/20" : "bg-muted",
-                  )}
+                  className={cn("absolute inset-y-0 left-0", mine ? "bg-primary/20" : "bg-muted")}
                   style={{ width: `${pct}%` }}
                 />
                 <div className="relative flex items-center justify-between px-3 py-1.5 text-sm">
@@ -122,7 +116,10 @@ export function PollBlock({ postId }: { postId: string }) {
 
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>
-          {fmt(t(total > 1 ? "poll_votes_many" : "poll_votes_one"), { n: total })} · {closed ? t("poll_ended") : fmt(t("poll_remaining"), { time: timeLeft(poll.closes_at, t) })}
+          {fmt(t(total > 1 ? "poll_votes_many" : "poll_votes_one"), { n: total })} ·{" "}
+          {closed
+            ? t("poll_ended")
+            : fmt(t("poll_remaining"), { time: timeLeft(poll.closes_at, t) })}
         </span>
         {!showResults && (
           <Button

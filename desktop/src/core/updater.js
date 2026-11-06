@@ -35,7 +35,10 @@ function feedUrl(webUrl, channel, nodePlatform) {
 
 function notesFrom(info) {
   const fr = Array.isArray(info.releaseNotes)
-    ? info.releaseNotes.map((n) => n.note).filter(Boolean).join("\n")
+    ? info.releaseNotes
+        .map((n) => n.note)
+        .filter(Boolean)
+        .join("\n")
     : (info.releaseNotes ?? "");
   return { fr, ar: info.releaseNotesAr ?? "" };
 }
@@ -50,7 +53,14 @@ class DesktopUpdater {
    * @param {string} [deps.platform] process.platform
    * @param {(status: object) => void} [deps.onStatus]
    */
-  constructor({ autoUpdater, currentVersion, webUrl, channel = "stable", platform = process.platform, onStatus = () => {} }) {
+  constructor({
+    autoUpdater,
+    currentVersion,
+    webUrl,
+    channel = "stable",
+    platform = process.platform,
+    onStatus = () => {},
+  }) {
     this.updater = autoUpdater;
     this.currentVersion = currentVersion;
     this.url = feedUrl(webUrl, channel, platform);
@@ -74,20 +84,32 @@ class DesktopUpdater {
     u.allowDowngrade = false;
 
     u.on("checking-for-update", () => this.setStatus({ state: "checking", error: null }));
-    u.on("update-not-available", () => this.setStatus({ state: "up-to-date", checkedAt: new Date().toISOString() }));
+    u.on("update-not-available", () =>
+      this.setStatus({ state: "up-to-date", checkedAt: new Date().toISOString() }),
+    );
     u.on("update-available", (info) =>
       this.setStatus({
         state: "downloading",
         version: info.version,
         percent: 0,
         notes: notesFrom(info),
-        mandatory: Boolean(info.minVersion) && compareVersions(this.currentVersion, info.minVersion) < 0,
+        mandatory:
+          Boolean(info.minVersion) && compareVersions(this.currentVersion, info.minVersion) < 0,
       }),
     );
-    u.on("download-progress", (p) => this.setStatus({ state: "downloading", percent: Math.round(p.percent ?? 0) }));
-    u.on("update-downloaded", (info) => this.setStatus({ state: "ready", version: info.version, percent: 100 }));
+    u.on("download-progress", (p) =>
+      this.setStatus({ state: "downloading", percent: Math.round(p.percent ?? 0) }),
+    );
+    u.on("update-downloaded", (info) =>
+      this.setStatus({ state: "ready", version: info.version, percent: 100 }),
+    );
     // Network or server errors are not shown as failures: the next check retries.
-    u.on("error", (e) => this.setStatus({ state: this.status.state === "ready" ? "ready" : "error", error: e?.message ?? String(e) }));
+    u.on("error", (e) =>
+      this.setStatus({
+        state: this.status.state === "ready" ? "ready" : "error",
+        error: e?.message ?? String(e),
+      }),
+    );
 
     this.check();
     this.timer = setInterval(() => this.check(), CHECK_INTERVAL_MS);
@@ -96,7 +118,8 @@ class DesktopUpdater {
   }
 
   async check() {
-    if (!this.url || ["checking", "downloading", "ready"].includes(this.status.state)) return this.status;
+    if (!this.url || ["checking", "downloading", "ready"].includes(this.status.state))
+      return this.status;
     try {
       await this.updater.checkForUpdates();
     } catch (e) {
@@ -107,7 +130,8 @@ class DesktopUpdater {
 
   /** Restarts into the downloaded version. Caller closes local resources first. */
   install() {
-    if (this.status.state !== "ready") throw Object.assign(new Error("NO_UPDATE_READY"), { code: "NO_UPDATE_READY" });
+    if (this.status.state !== "ready")
+      throw Object.assign(new Error("NO_UPDATE_READY"), { code: "NO_UPDATE_READY" });
     this.updater.quitAndInstall(false, true);
   }
 

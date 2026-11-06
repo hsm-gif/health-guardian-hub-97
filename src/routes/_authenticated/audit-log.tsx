@@ -68,9 +68,7 @@ function AuditLogPage() {
               <Loader2 className="h-4 w-4 animate-spin" /> {t("state_loading")}
             </div>
           ) : entries.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              {t("audit_empty")}
-            </p>
+            <p className="text-muted-foreground text-sm">{t("audit_empty")}</p>
           ) : (
             <div className="space-y-2">
               {entries.map((e) => (
@@ -83,9 +81,7 @@ function AuditLogPage() {
                   </Badge>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm">
-                      {e.target_table && (
-                        <span className="font-medium">{e.target_table}</span>
-                      )}
+                      {e.target_table && <span className="font-medium">{e.target_table}</span>}
                       {e.target_id && (
                         <span className="text-muted-foreground ms-2 font-mono text-xs">
                           #{e.target_id.slice(0, 8)}

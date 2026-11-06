@@ -87,12 +87,16 @@ class DesktopSession {
     if (existing && existing.user_id === user.id) {
       deviceId = existing.device_id;
       try {
-        dataKey = openVault(password, { salt: existing.vault_salt, wrappedKey: existing.vault_key });
+        dataKey = openVault(password, {
+          salt: existing.vault_salt,
+          wrappedKey: existing.vault_key,
+        });
         vault = { salt: existing.vault_salt, wrappedKey: existing.vault_key };
       } catch {
         // Password changed online since last activation: the local vault can't
         // be opened. Re-create it unless unsent offline changes would be lost.
-        if ((await this.store.pendingCount()) > 0) throw new SessionError("LOCAL_PASSWORD_MISMATCH");
+        if ((await this.store.pendingCount()) > 0)
+          throw new SessionError("LOCAL_PASSWORD_MISMATCH");
         await this.store.wipe();
       }
     } else if (existing) {
@@ -217,12 +221,20 @@ class DesktopSession {
   }
 
   async #fetchFullName(supabase, userId) {
-    const { data } = await supabase.from("profiles").select("full_name").eq("id", userId).maybeSingle();
+    const { data } = await supabase
+      .from("profiles")
+      .select("full_name")
+      .eq("id", userId)
+      .maybeSingle();
     return data?.full_name ?? null;
   }
 
   async #registerDevice(supabase, userId, deviceId) {
-    const { data: dev } = await supabase.from("user_devices").select("revoked_at").eq("id", deviceId).maybeSingle();
+    const { data: dev } = await supabase
+      .from("user_devices")
+      .select("revoked_at")
+      .eq("id", deviceId)
+      .maybeSingle();
     if (dev?.revoked_at) throw new SessionError("DEVICE_REVOKED");
     const now = this.now().toISOString();
     const { error } = await supabase.from("user_devices").upsert(
@@ -242,7 +254,9 @@ class DesktopSession {
   #watchTokenRefresh(supabase) {
     supabase.auth.onAuthStateChange(async (event, session) => {
       if (event !== "TOKEN_REFRESHED" || !session || !this.store.unlocked) return;
-      await this.store.updateDevice({ session_blob: encrypt(this.store.key, JSON.stringify(session)) });
+      await this.store.updateDevice({
+        session_blob: encrypt(this.store.key, JSON.stringify(session)),
+      });
     });
   }
 }

@@ -24,9 +24,15 @@ export const Route = createFileRoute("/api/public/payments/edahabia/callback")({
           if (signature && signature.length === expected.length) {
             valid = timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
           }
-        } catch { /* noop */ }
+        } catch {
+          /* noop */
+        }
         let payload: Record<string, unknown> = {};
-        try { payload = JSON.parse(body); } catch { /* noop */ }
+        try {
+          payload = JSON.parse(body);
+        } catch {
+          /* noop */
+        }
         await supabaseAdmin.from("payment_webhooks_log").insert({
           provider_code: "edahabia",
           event_type: (payload.event as string) ?? null,

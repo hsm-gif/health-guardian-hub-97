@@ -25,10 +25,7 @@ function ComparePage() {
   });
 
   const products = data?.products ?? [];
-  const cheapest =
-    products.length > 0
-      ? Math.min(...products.map((p) => Number(p.unit_price)))
-      : 0;
+  const cheapest = products.length > 0 ? Math.min(...products.map((p) => Number(p.unit_price))) : 0;
 
   return (
     <div className="container mx-auto px-4 py-6 space-y-4">
@@ -64,7 +61,11 @@ function ComparePage() {
                     <div className="space-y-2">
                       <div className="aspect-square bg-muted rounded flex items-center justify-center overflow-hidden">
                         {p.images?.[0] ? (
-                          <img src={p.images[0]} alt={p.name} className="h-full w-full object-cover" />
+                          <img
+                            src={p.images[0]}
+                            alt={p.name}
+                            className="h-full w-full object-cover"
+                          />
                         ) : (
                           <Package className="h-10 w-10 text-muted-foreground" />
                         )}

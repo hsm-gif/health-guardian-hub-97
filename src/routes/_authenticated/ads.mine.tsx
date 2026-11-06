@@ -71,24 +71,37 @@ function MySponsoredPage() {
       )}
 
       {rows.map((r) => {
-        const pct = r.impressions_paid ? Math.min(100, Math.round((r.impressions_served / r.impressions_paid) * 100)) : 0;
+        const pct = r.impressions_paid
+          ? Math.min(100, Math.round((r.impressions_served / r.impressions_paid) * 100))
+          : 0;
         return (
           <Card key={r.id}>
             <CardContent className="space-y-3 p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant={
-                  r.status === "active" ? "default" :
-                  r.status === "rejected" ? "destructive" :
-                  "secondary"
-                }>{statusLabel(t, r.status)}</Badge>
+                <Badge
+                  variant={
+                    r.status === "active"
+                      ? "default"
+                      : r.status === "rejected"
+                        ? "destructive"
+                        : "secondary"
+                  }
+                >
+                  {statusLabel(t, r.status)}
+                </Badge>
                 <span className="text-sm text-muted-foreground">
-                  {r.budget_amount.toLocaleString()} {r.currency} · {r.impressions_paid.toLocaleString()} {t("ads_views_planned")}
+                  {r.budget_amount.toLocaleString()} {r.currency} ·{" "}
+                  {r.impressions_paid.toLocaleString()} {t("ads_views_planned")}
                 </span>
               </div>
               <div className="space-y-1">
                 <div className="flex justify-between text-xs">
-                  <span>{r.impressions_served.toLocaleString()} {t("ads_views_served")}</span>
-                  <span>{r.clicks} {t("ads_clicks")}</span>
+                  <span>
+                    {r.impressions_served.toLocaleString()} {t("ads_views_served")}
+                  </span>
+                  <span>
+                    {r.clicks} {t("ads_clicks")}
+                  </span>
                 </div>
                 <Progress value={pct} />
               </div>
@@ -99,7 +112,10 @@ function MySponsoredPage() {
               )}
               {r.starts_at && r.ends_at && (
                 <div className="text-xs text-muted-foreground">
-                  {fmt(t("ads_period"), { from: formatDate(r.starts_at, lang), to: formatDate(r.ends_at, lang) })}
+                  {fmt(t("ads_period"), {
+                    from: formatDate(r.starts_at, lang),
+                    to: formatDate(r.ends_at, lang),
+                  })}
                 </div>
               )}
             </CardContent>

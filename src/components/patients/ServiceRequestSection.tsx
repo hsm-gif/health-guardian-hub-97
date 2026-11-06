@@ -38,11 +38,7 @@ import {
 import { statusLabel } from "@/lib/status-labels";
 
 type ServiceType =
-  | "clinic_visit"
-  | "home_visit"
-  | "sample_collection"
-  | "ambulance_emergency"
-  | "ambulance_regular";
+  "clinic_visit" | "home_visit" | "sample_collection" | "ambulance_emergency" | "ambulance_regular";
 
 const SERVICE_OPTIONS: { value: ServiceType; icon: any }[] = [
   { value: "home_visit", icon: Home },

@@ -38,7 +38,10 @@ function FrozenPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="rounded-lg border bg-muted/30 p-4 space-y-3">
-            <a href={`mailto:${CONTACT.email}`} className="flex items-center gap-3 hover:text-primary">
+            <a
+              href={`mailto:${CONTACT.email}`}
+              className="flex items-center gap-3 hover:text-primary"
+            >
               <Mail className="h-5 w-5 text-primary" />
               <div>
                 <p className="text-xs text-muted-foreground">{t("frozen_sales_email")}</p>

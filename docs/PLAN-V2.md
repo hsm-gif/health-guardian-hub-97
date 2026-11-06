@@ -8,12 +8,12 @@
 
 ## 0. Vue d'ensemble
 
-| Lot | Objectif | Sprints (2 sem.) | Charge (j/h) | Dépendances clés |
-|---|---|---|---|---|
-| **A** Reste à faire | Mettre en production ce qui est livré, puis finir les phases 2 et 3 | S1 → S14 | (déjà chiffré dans la roadmap) | Supabase, contrats Chargily et SMS |
-| **B** Messagerie @medilink.dz | Messagerie professionnelle sécurisée, hébergée en Algérie, intégrée au portail | S3 → S14 | ≈ 230 | Nom de domaine, hébergeur algérien, ANPDP |
-| **C** Design andalou-moderne | Nouvelle identité visuelle fidèle à l'héritage médical andalou, sans perdre en lisibilité ni en vitesse | S2 → S8 | ≈ 120 | Designer, validation de la direction |
-| **D** Mises à jour desktop et tutoriels | Mise à jour automatique au démarrage et centre d'aide relié à la plateforme | S2 → S6 | ≈ 60 | Certificat de signature de code |
+| Lot                                     | Objectif                                                                                                | Sprints (2 sem.) | Charge (j/h)                   | Dépendances clés                          |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------ | ----------------------------------------- |
+| **A** Reste à faire                     | Mettre en production ce qui est livré, puis finir les phases 2 et 3                                     | S1 → S14         | (déjà chiffré dans la roadmap) | Supabase, contrats Chargily et SMS        |
+| **B** Messagerie @medilink.dz           | Messagerie professionnelle sécurisée, hébergée en Algérie, intégrée au portail                          | S3 → S14         | ≈ 230                          | Nom de domaine, hébergeur algérien, ANPDP |
+| **C** Design andalou-moderne            | Nouvelle identité visuelle fidèle à l'héritage médical andalou, sans perdre en lisibilité ni en vitesse | S2 → S8          | ≈ 120                          | Designer, validation de la direction      |
+| **D** Mises à jour desktop et tutoriels | Mise à jour automatique au démarrage et centre d'aide relié à la plateforme                             | S2 → S6          | ≈ 60                           | Certificat de signature de code           |
 
 Calendrier : S1 commence le 19 octobre 2026.
 
@@ -47,14 +47,14 @@ gantt
 
 ### A1 — Mettre en production ce qui est livré (S1–S2)
 
-| # | Action | Responsable |
-|---|---|---|
-| A1.1 | Créer et relire la pull request `feat/roadmap-phases-0-2-desktop`, puis la fusionner dans `main` | Équipe |
-| A1.2 | Appliquer les 6 migrations `supabase/migrations/20261013*.sql` (sécurité, wilayas, Chargily, appareils, tarifs publics, versions desktop) : procédure dans [MISE-EN-PRODUCTION.md](MISE-EN-PRODUCTION.md) | DevOps |
-| A1.3 | Définir `PUBLIC_SITE_URL` et vérifier `PAYMENT_ENCRYPTION_KEY` côté serveur | DevOps |
-| A1.4 | Créer un compte de test par rôle et faire la recette manuelle des espaces connectés (menus, accès, mode sombre, RTL) | QA |
-| A1.5 | Commiter séparément `package-lock.json` (resynchronisé avec `package.json`) — ✅ fait | Dev |
-| A1.6 | Décider du sort de `.env` dans git (contraintes Lovable) | Responsable produit |
+| #    | Action                                                                                                                                                                                                    | Responsable         |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| A1.1 | Créer et relire la pull request `feat/roadmap-phases-0-2-desktop`, puis la fusionner dans `main`                                                                                                          | Équipe              |
+| A1.2 | Appliquer les 6 migrations `supabase/migrations/20261013*.sql` (sécurité, wilayas, Chargily, appareils, tarifs publics, versions desktop) : procédure dans [MISE-EN-PRODUCTION.md](MISE-EN-PRODUCTION.md) | DevOps              |
+| A1.3 | Définir `PUBLIC_SITE_URL` et vérifier `PAYMENT_ENCRYPTION_KEY` côté serveur                                                                                                                               | DevOps              |
+| A1.4 | Créer un compte de test par rôle et faire la recette manuelle des espaces connectés (menus, accès, mode sombre, RTL)                                                                                      | QA                  |
+| A1.5 | Commiter séparément `package-lock.json` (resynchronisé avec `package.json`) — ✅ fait                                                                                                                     | Dev                 |
+| A1.6 | Décider du sort de `.env` dans git (contraintes Lovable)                                                                                                                                                  | Responsable produit |
 
 ### A2 — Fin de la phase 2 (S2–S6)
 
@@ -79,13 +79,13 @@ Côté desktop : saisie hors ligne des résultats labo et des ordonnances (D5), 
 
 Le médecin gère **tout depuis un seul portail** : dossiers, RDV, téléconsultation, et désormais ses **e-mails professionnels** en `prenom.nom@medilink.dz`.
 
-| Exigence | Traduction technique |
-|---|---|
-| Envoi et réception, options avancées « comme Gmail » | Webmail complet (voir B.4) |
-| Sécurité avancée et chiffrement | TLS obligatoire, chiffrement des boîtes au repos, chiffrement de bout en bout entre utilisateurs MediLink, double authentification |
-| Échanges protégés et **stockés en Algérie** (loi 18-07) | Serveurs mail, stockage et sauvegardes dans un datacenter situé en Algérie ; aucun relais ni service tiers hors du pays |
-| Quota initial de **1 Go**, extensible par achat | Quotas par boîte, achat d'espace via Chargily, mise à jour automatique du quota |
-| Mises à jour **sans toucher au cœur** | Module indépendant, relié au cœur par une API versionnée (voir B.3) |
+| Exigence                                                | Traduction technique                                                                                                               |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Envoi et réception, options avancées « comme Gmail »    | Webmail complet (voir B.4)                                                                                                         |
+| Sécurité avancée et chiffrement                         | TLS obligatoire, chiffrement des boîtes au repos, chiffrement de bout en bout entre utilisateurs MediLink, double authentification |
+| Échanges protégés et **stockés en Algérie** (loi 18-07) | Serveurs mail, stockage et sauvegardes dans un datacenter situé en Algérie ; aucun relais ni service tiers hors du pays            |
+| Quota initial de **1 Go**, extensible par achat         | Quotas par boîte, achat d'espace via Chargily, mise à jour automatique du quota                                                    |
+| Mises à jour **sans toucher au cœur**                   | Module indépendant, relié au cœur par une API versionnée (voir B.3)                                                                |
 
 ### B.2 Prérequis (B0, S3–S5) — bloquants
 
@@ -134,15 +134,18 @@ Le médecin gère **tout depuis un seul portail** : dossiers, RDV, téléconsult
    - indicateur d'activation (feature flag).
 
    Le cœur n'importe jamais le module directement.
+
 3. **Déploiements indépendants** :
    - le serveur mail et la passerelle ont leur propre cycle de mise à jour (images conteneur, migrations propres) ;
    - le module UI est versionné à part.
 
    Une mise à jour de la messagerie ne redéploie pas le cœur, et inversement.
+
 4. **Authentification unique** : la passerelle accepte un jeton OIDC court délivré à partir de la session Supabase. Pas de second mot de passe, et la double authentification du portail s'applique.
 5. **Base de données séparée** pour les données mail (comptes, quotas, achats, journaux), sur l'infrastructure algérienne.
 
-**Serveur mail recommandé (à valider par un prototype en B1)** : *Stalwart Mail Server* (open source, Rust). Il couvre en un seul composant :
+**Serveur mail recommandé (à valider par un prototype en B1)** : _Stalwart Mail Server_ (open source, Rust). Il couvre en un seul composant :
+
 - SMTP, IMAP et **JMAP** (l'API moderne utilisée par le webmail) ;
 - quotas par compte ;
 - filtre antispam ;
@@ -153,15 +156,15 @@ Alternative éprouvée : Postfix + Dovecot + Rspamd (plus de composants à opér
 
 ### B.4 Fonctionnalités « type Gmail »
 
-| Catégorie | Fonctionnalités |
-|---|---|
-| Base | Boîte de réception, envoyés, brouillons, corbeille, spam ; conversations groupées ; pièces jointes (jusqu'à 25 Mo) ; éditeur riche ; signature professionnelle (nom, spécialité, n° d'Ordre, cabinet) |
-| Organisation | Libellés, dossiers, étoiles, archivage, filtres et règles automatiques, recherche plein texte avec opérateurs (`de:`, `pj:`, `avant:`) |
-| Productivité | Réponses types (modèles), envoi programmé, annulation d'envoi (10 s), réponse automatique (absence), rappels de relance, raccourcis clavier |
-| Contacts | Carnet d'adresses partagé du cabinet, annuaire MediLink des professionnels vérifiés, autocomplétion |
-| Intégration santé | Joindre un **dossier patient** ou une **ordonnance** depuis le DPI ; partager un dossier entre médecins MediLink ; ouvrir un e-mail patient dans sa fiche ; transformer un e-mail en RDV |
-| Mobilité | Web responsive, IMAP/SMTP pour les clients mail (optionnel, désactivable par la clinique), application desktop (lot D) |
-| Administration (clinique) | Création de boîtes pour le personnel, boîtes partagées (`accueil@…`), délégation, journal d'audit |
+| Catégorie                 | Fonctionnalités                                                                                                                                                                                       |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Base                      | Boîte de réception, envoyés, brouillons, corbeille, spam ; conversations groupées ; pièces jointes (jusqu'à 25 Mo) ; éditeur riche ; signature professionnelle (nom, spécialité, n° d'Ordre, cabinet) |
+| Organisation              | Libellés, dossiers, étoiles, archivage, filtres et règles automatiques, recherche plein texte avec opérateurs (`de:`, `pj:`, `avant:`)                                                                |
+| Productivité              | Réponses types (modèles), envoi programmé, annulation d'envoi (10 s), réponse automatique (absence), rappels de relance, raccourcis clavier                                                           |
+| Contacts                  | Carnet d'adresses partagé du cabinet, annuaire MediLink des professionnels vérifiés, autocomplétion                                                                                                   |
+| Intégration santé         | Joindre un **dossier patient** ou une **ordonnance** depuis le DPI ; partager un dossier entre médecins MediLink ; ouvrir un e-mail patient dans sa fiche ; transformer un e-mail en RDV              |
+| Mobilité                  | Web responsive, IMAP/SMTP pour les clients mail (optionnel, désactivable par la clinique), application desktop (lot D)                                                                                |
+| Administration (clinique) | Création de boîtes pour le personnel, boîtes partagées (`accueil@…`), délégation, journal d'audit                                                                                                     |
 
 ### B.5 Sécurité et chiffrement
 
@@ -183,23 +186,23 @@ Alternative éprouvée : Postfix + Dovecot + Rspamd (plus de composants à opér
 
 ### B.6 Quotas et achat d'espace
 
-| Élément | Règle |
-|---|---|
-| Quota initial | **1 Go** par médecin vérifié (KYC validé) |
-| Packs supplémentaires | Ex. +5 Go, +20 Go, +50 Go, mensuels ou annuels. Prix fixés dans l'admin (table `mail_storage_plans`) |
-| Achat | Depuis le portail, paiement Chargily (Edahabia / CIB) ou BaridiMob ; le quota est appliqué au retour du webhook de paiement |
-| Alertes | E-mail et notification à 80 % et 95 % ; à 100 %, réception suspendue (rebond temporaire 4xx) et envoi bloqué, sans perte de données |
-| Fin d'abonnement | Période de grâce de 30 jours, puis lecture seule ; jamais de suppression silencieuse |
-| Comptage | Messages et pièces jointes ; les dossiers patients partagés par lien ne sont pas comptés (stockés dans le DPI) |
+| Élément               | Règle                                                                                                                               |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Quota initial         | **1 Go** par médecin vérifié (KYC validé)                                                                                           |
+| Packs supplémentaires | Ex. +5 Go, +20 Go, +50 Go, mensuels ou annuels. Prix fixés dans l'admin (table `mail_storage_plans`)                                |
+| Achat                 | Depuis le portail, paiement Chargily (Edahabia / CIB) ou BaridiMob ; le quota est appliqué au retour du webhook de paiement         |
+| Alertes               | E-mail et notification à 80 % et 95 % ; à 100 %, réception suspendue (rebond temporaire 4xx) et envoi bloqué, sans perte de données |
+| Fin d'abonnement      | Période de grâce de 30 jours, puis lecture seule ; jamais de suppression silencieuse                                                |
+| Comptage              | Messages et pièces jointes ; les dossiers patients partagés par lien ne sont pas comptés (stockés dans le DPI)                      |
 
 ### B.7 Découpage (S7–S14)
 
-| Étape | Contenu | j/h |
-|---|---|---|
-| B1 | Infrastructure : serveurs en Algérie, DNS (MX, SPF, DKIM, DMARC, MTA-STS), serveur mail, antispam, sauvegardes, supervision ; prototype de validation | 45 |
-| B2 | Passerelle `mail/v1` (provisioning, OIDC, quotas), registre de modules dans le cœur, module webmail (lecture, envoi, conversations, recherche, libellés, filtres, modèles, pièces jointes, signature) | 110 |
-| B3 | Quotas et achat d'espace (Chargily), chiffrement de bout en bout interne, liens sécurisés externes, intégration au DPI | 45 |
-| B4 | Tests de charge, audit de sécurité (pentest), pilote avec 20 médecins, ouverture progressive | 30 |
+| Étape | Contenu                                                                                                                                                                                               | j/h |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| B1    | Infrastructure : serveurs en Algérie, DNS (MX, SPF, DKIM, DMARC, MTA-STS), serveur mail, antispam, sauvegardes, supervision ; prototype de validation                                                 | 45  |
+| B2    | Passerelle `mail/v1` (provisioning, OIDC, quotas), registre de modules dans le cœur, module webmail (lecture, envoi, conversations, recherche, libellés, filtres, modèles, pièces jointes, signature) | 110 |
+| B3    | Quotas et achat d'espace (Chargily), chiffrement de bout en bout interne, liens sécurisés externes, intégration au DPI                                                                                | 45  |
+| B4    | Tests de charge, audit de sécurité (pentest), pilote avec 20 médecins, ouverture progressive                                                                                                          | 30  |
 
 Critères de sortie : délivrabilité vérifiée vers les grands fournisseurs (score SPF/DKIM/DMARC conforme), pentest sans faille critique, restauration de sauvegarde testée, temps d'ouverture d'une boîte inférieur à 1 s.
 
@@ -210,6 +213,7 @@ Critères de sortie : délivrabilité vérifiée vers les grands fournisseurs (s
 ### C.1 Intention
 
 Raconter que **MediLink prolonge l'excellence médicale andalouse** :
+
 - Al-Zahrawi (Abulcasis), père de la chirurgie, à Cordoue ;
 - Ibn Zuhr (Avenzoar), pionnier de la médecine expérimentale ;
 - Ibn Rushd (Averroès) ;
@@ -219,13 +223,13 @@ Cet héritage se combine avec la **modernité** d'une plateforme connectée.
 
 Les forces à rendre visibles :
 
-| Force de la solution | Expression visuelle |
-|---|---|
+| Force de la solution                                              | Expression visuelle                                                                                                      |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Liaison entre les acteurs (médecins, labos, pharmacies, patients) | Motif de l'**étoile à huit branches** dont les branches relient des pictogrammes d'acteurs ; lignes de connexion animées |
-| Rapidité de communication | Micro-animations courtes (150–250 ms), transitions fluides, indicateurs temps réel |
-| Précision et disponibilité de l'historique médical | Frise chronologique du patient inspirée des frises de stuc ; grilles géométriques rigoureuses |
-| Transmission facile du dossier entre médecins | Composant « transmettre le dossier » mis en avant, avec arc (porte) symbolique |
-| Prise de RDV facile, téléconsultation | Parcours en 3 étapes illustrés ; cartes d'action sous forme d'arcs outrepassés stylisés |
+| Rapidité de communication                                         | Micro-animations courtes (150–250 ms), transitions fluides, indicateurs temps réel                                       |
+| Précision et disponibilité de l'historique médical                | Frise chronologique du patient inspirée des frises de stuc ; grilles géométriques rigoureuses                            |
+| Transmission facile du dossier entre médecins                     | Composant « transmettre le dossier » mis en avant, avec arc (porte) symbolique                                           |
+| Prise de RDV facile, téléconsultation                             | Parcours en 3 étapes illustrés ; cartes d'action sous forme d'arcs outrepassés stylisés                                  |
 
 ### C.2 Leçon du premier essai
 
@@ -240,13 +244,13 @@ Un thème « mauresque » a déjà existé (mai 2026 : dossier `andalusia/`, cou
 
 - **Palette** (à affiner en C1, contrastes vérifiés en clair et en sombre) :
 
-  | Rôle | Inspiration | Usage |
-  |---|---|---|
-  | `primary` | Bleu lapis des zelliges de l'Alhambra | Actions, liens, navigation |
-  | `accent` | Vert émeraude andalou | Succès, santé, validations |
-  | `gold` | Or et laiton des muqarnas | Distinctions (médecin vérifié), éléments premium, sans abus |
-  | `terracotta` | Terre cuite de Cordoue | Alertes douces, mises en avant |
-  | `ivory` / `ink` | Stuc ivoire / encre | Fonds clairs / texte et mode sombre « nuit de Grenade » |
+  | Rôle            | Inspiration                           | Usage                                                       |
+  | --------------- | ------------------------------------- | ----------------------------------------------------------- |
+  | `primary`       | Bleu lapis des zelliges de l'Alhambra | Actions, liens, navigation                                  |
+  | `accent`        | Vert émeraude andalou                 | Succès, santé, validations                                  |
+  | `gold`          | Or et laiton des muqarnas             | Distinctions (médecin vérifié), éléments premium, sans abus |
+  | `terracotta`    | Terre cuite de Cordoue                | Alertes douces, mises en avant                              |
+  | `ivory` / `ink` | Stuc ivoire / encre                   | Fonds clairs / texte et mode sombre « nuit de Grenade »     |
 
 - **Typographie** :
   - arabe : une coufique moderne pour les titres de marque (ex. Reem Kufi ou Alexandria) et une naskh lisible pour le texte (Cairo conservé ou IBM Plex Sans Arabic) ;
@@ -264,12 +268,12 @@ Un thème « mauresque » a déjà existé (mai 2026 : dossier `andalusia/`, cou
 
 ### C.4 Livrables et étapes
 
-| Étape | Contenu | j/h |
-|---|---|---|
-| C1 Direction artistique | Moodboard (Alhambra, Mezquita de Cordoue, manuscrits d'Al-Zahrawi), 2 pistes graphiques, tests auprès de 10 médecins et 10 patients, choix | 15 |
-| C2 Système de design | Tokens (clair et sombre), typographies, bibliothèque de motifs SVG, composants signature, guide d'usage (où l'ornement est interdit), page `/design` interne | 40 |
-| C3 Déploiement | Landing et pages publiques (storytelling de l'héritage andalou et des forces), écrans d'authentification, shell applicatif, tableaux de bord, desktop, e-mails transactionnels, impression d'ordonnance | 55 |
-| C4 Contrôle | Audit d'accessibilité, tests visuels RTL (mise à jour des références), mesure des performances | 10 |
+| Étape                   | Contenu                                                                                                                                                                                                 | j/h |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| C1 Direction artistique | Moodboard (Alhambra, Mezquita de Cordoue, manuscrits d'Al-Zahrawi), 2 pistes graphiques, tests auprès de 10 médecins et 10 patients, choix                                                              | 15  |
+| C2 Système de design    | Tokens (clair et sombre), typographies, bibliothèque de motifs SVG, composants signature, guide d'usage (où l'ornement est interdit), page `/design` interne                                            | 40  |
+| C3 Déploiement          | Landing et pages publiques (storytelling de l'héritage andalou et des forces), écrans d'authentification, shell applicatif, tableaux de bord, desktop, e-mails transactionnels, impression d'ordonnance | 55  |
+| C4 Contrôle             | Audit d'accessibilité, tests visuels RTL (mise à jour des références), mesure des performances                                                                                                          | 10  |
 
 Critères de sortie : contraste AA partout, aucune régression de performance supérieure à 5 %, adhésion d'au moins 70 % lors des tests utilisateurs.
 
@@ -289,14 +293,14 @@ Critères de sortie : contraste AA partout, aucune régression de performance su
 
 **Serveur de mises à jour** (dans la plateforme, sans nouvelle infrastructure) :
 
-| Élément | Détail |
-|---|---|
-| Stockage | Bucket privé `desktop-releases` (Supabase Storage). À migrer vers l'hébergement en Algérie avec le lot B. |
-| Table `desktop_releases` | version, canal, plateforme, fichiers et sommes, notes de version (ar et fr), **déploiement progressif en %**, version minimale exigée, date de publication, statut |
-| Endpoint | `/api/public/desktop/update/{canal}/{plateforme}/latest.yml` : génère le manifeste `electron-updater` à partir de la release active, applique le déploiement progressif (hachage de l'identifiant d'appareil) et la version minimale |
-| Téléchargement | URL signée à durée courte vers le fichier `.exe` / `.blockmap` |
-| Administration | Page `/admin/desktop-releases` : publier (upload), passer de bêta à stable, suspendre une version, consulter les appareils par version (table `user_devices.app_version`) |
-| Publication | Script CI `npm run release` : build, signature, upload et création de la release en statut « bêta » |
+| Élément                  | Détail                                                                                                                                                                                                                               |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Stockage                 | Bucket privé `desktop-releases` (Supabase Storage). À migrer vers l'hébergement en Algérie avec le lot B.                                                                                                                            |
+| Table `desktop_releases` | version, canal, plateforme, fichiers et sommes, notes de version (ar et fr), **déploiement progressif en %**, version minimale exigée, date de publication, statut                                                                   |
+| Endpoint                 | `/api/public/desktop/update/{canal}/{plateforme}/latest.yml` : génère le manifeste `electron-updater` à partir de la release active, applique le déploiement progressif (hachage de l'identifiant d'appareil) et la version minimale |
+| Téléchargement           | URL signée à durée courte vers le fichier `.exe` / `.blockmap`                                                                                                                                                                       |
+| Administration           | Page `/admin/desktop-releases` : publier (upload), passer de bêta à stable, suspendre une version, consulter les appareils par version (table `user_devices.app_version`)                                                            |
+| Publication              | Script CI `npm run release` : build, signature, upload et création de la release en statut « bêta »                                                                                                                                  |
 
 ### D.2 Tutoriels et centre d'aide relié à la plateforme
 
@@ -308,7 +312,7 @@ Critères de sortie : contraste AA partout, aucune régression de performance su
   - pages « Nouveautés » liées aux notes de version.
 - **Contenu administrable** : tables `help_articles` et `help_tours`, éditées depuis `/admin/aide` avec l'éditeur riche existant, avec versions et statut publié ou brouillon.
 - **Tutoriel intégré** :
-  - visites guidées pas à pas (bibliothèque légère type *driver.js*) déclenchées à la première visite d'un espace : agenda, dossier patient, téléconsultation, paiement, messagerie ;
+  - visites guidées pas à pas (bibliothèque légère type _driver.js_) déclenchées à la première visite d'un espace : agenda, dossier patient, téléconsultation, paiement, messagerie ;
   - rejouables depuis le menu « Aide » ;
   - progression mémorisée par utilisateur.
 - **Aide contextuelle** : bouton « ? » dans l'en-tête de chaque page, qui ouvre l'article lié à la route (`help_articles.route`).
@@ -320,6 +324,7 @@ Critères de sortie : contraste AA partout, aucune régression de performance su
 ### D.3 Étapes
 
 > **Avancement (13 octobre 2026)** : **D1 livré**.
+>
 > - Migration `20261013170000_desktop_releases.sql` (table, bucket privé).
 > - Endpoints `/api/public/desktop/update/…` et `/api/public/desktop/download/…`.
 > - Page `/admin/desktop-releases`.
@@ -330,12 +335,13 @@ Critères de sortie : contraste AA partout, aucune régression de performance su
 >
 > **D2 livré (14 octobre 2026)** : centre d'aide `/aide`, administration `/admin/aide`, aide contextuelle « ? », 5 visites guidées, nouveautés, liens et aide hors ligne dans le desktop. Détail dans [PLAN-FINALISATION.md](PLAN-FINALISATION.md) (étape É2).
 
-| Étape | Contenu | j/h |
-|---|---|---|
-| D1 | `electron-updater` dans le desktop, table `desktop_releases`, endpoint de manifeste, page admin de publication, script de release, signature de code | 25 |
-| D2 | Centre d'aide `/aide`, administration du contenu, visites guidées, aide contextuelle, lien desktop, premiers contenus (10 guides, 5 visites) | 35 |
+| Étape | Contenu                                                                                                                                              | j/h |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| D1    | `electron-updater` dans le desktop, table `desktop_releases`, endpoint de manifeste, page admin de publication, script de release, signature de code | 25  |
+| D2    | Centre d'aide `/aide`, administration du contenu, visites guidées, aide contextuelle, lien desktop, premiers contenus (10 guides, 5 visites)         | 35  |
 
 Critères de sortie :
+
 - une mise à jour publiée en bêta atteint 100 % des postes bêta en moins de 24 h ;
 - une version suspendue n'est plus proposée ;
 - chaque espace principal a sa visite guidée en arabe et en français.
@@ -344,22 +350,22 @@ Critères de sortie :
 
 ## E. Décisions à prendre
 
-| # | Décision | Recommandation | Échéance |
-|---|---|---|---|
-| 1 | Hébergeur en Algérie (plateforme + messagerie) | Appel d'offres auprès de 3 hébergeurs agréés ; critères : certification, IP fixes et reverse DNS, port 25, SLA, 2ᵉ site | S3 |
-| 2 | Enregistrement de `medilink.dz` | Vérifier la disponibilité **immédiatement** (délais administratifs) | S1 |
-| 3 | Serveur mail | Prototype Stalwart en B1 ; repli sur Postfix + Dovecot + Rspamd | S7 |
-| 4 | Prix des packs de stockage mail | Grille à fixer avec le modèle économique (coût stockage + sauvegardes + support) | S10 |
-| 5 | Piste graphique andalou-moderne | Choix après les tests utilisateurs de C1 | S4 |
-| 6 | Certificat de signature de code (Authenticode, idéalement EV) | Indispensable pour D1 et pour éviter SmartScreen | S2 |
-| 7 | Budget et équipe | +1 ingénieur système/réseau (lot B), designer à temps plein sur S2–S8 | S1 |
+| #   | Décision                                                      | Recommandation                                                                                                          | Échéance |
+| --- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------- |
+| 1   | Hébergeur en Algérie (plateforme + messagerie)                | Appel d'offres auprès de 3 hébergeurs agréés ; critères : certification, IP fixes et reverse DNS, port 25, SLA, 2ᵉ site | S3       |
+| 2   | Enregistrement de `medilink.dz`                               | Vérifier la disponibilité **immédiatement** (délais administratifs)                                                     | S1       |
+| 3   | Serveur mail                                                  | Prototype Stalwart en B1 ; repli sur Postfix + Dovecot + Rspamd                                                         | S7       |
+| 4   | Prix des packs de stockage mail                               | Grille à fixer avec le modèle économique (coût stockage + sauvegardes + support)                                        | S10      |
+| 5   | Piste graphique andalou-moderne                               | Choix après les tests utilisateurs de C1                                                                                | S4       |
+| 6   | Certificat de signature de code (Authenticode, idéalement EV) | Indispensable pour D1 et pour éviter SmartScreen                                                                        | S2       |
+| 7   | Budget et équipe                                              | +1 ingénieur système/réseau (lot B), designer à temps plein sur S2–S8                                                   | S1       |
 
 ## F. Risques
 
-| Risque | Impact | Mitigation |
-|---|---|---|
-| Délivrabilité faible des e-mails (nouvelles IP, nouveau domaine) | Fort | Préchauffage des IP, DMARC strict, surveillance des listes noires, relais de secours **en Algérie** |
-| Délais administratifs (domaine `.dz`, ANPDP, hébergeur) | Fort | Démarrer B0 dès S1–S3, en parallèle des autres lots |
-| Coût d'exploitation d'un service mail (support, spam, sauvegardes) | Moyen | Automatisation, supervision, quotas payants qui financent le stockage |
-| Rejet d'un design trop chargé (comme le premier essai) | Moyen | Ornement en couche légère, tests utilisateurs avant le déploiement, déploiement progressif |
-| Mise à jour défectueuse diffusée à tous les postes | Fort | Canal bêta, déploiement progressif en %, suspension immédiate d'une version |
+| Risque                                                             | Impact | Mitigation                                                                                          |
+| ------------------------------------------------------------------ | ------ | --------------------------------------------------------------------------------------------------- |
+| Délivrabilité faible des e-mails (nouvelles IP, nouveau domaine)   | Fort   | Préchauffage des IP, DMARC strict, surveillance des listes noires, relais de secours **en Algérie** |
+| Délais administratifs (domaine `.dz`, ANPDP, hébergeur)            | Fort   | Démarrer B0 dès S1–S3, en parallèle des autres lots                                                 |
+| Coût d'exploitation d'un service mail (support, spam, sauvegardes) | Moyen  | Automatisation, supervision, quotas payants qui financent le stockage                               |
+| Rejet d'un design trop chargé (comme le premier essai)             | Moyen  | Ornement en couche légère, tests utilisateurs avant le déploiement, déploiement progressif          |
+| Mise à jour défectueuse diffusée à tous les postes                 | Fort   | Canal bêta, déploiement progressif en %, suspension immédiate d'une version                         |

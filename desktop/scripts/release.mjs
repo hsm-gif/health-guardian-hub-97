@@ -54,16 +54,23 @@ const platform = args.platform;
 
 if (!EXT[platform]) fail(`plateforme inconnue « ${platform} » (win, mac ou linux)`);
 if (!["beta", "draft"].includes(args.status)) fail("--status doit valoir beta ou draft");
-if (!supabaseUrl || !serviceKey) fail("définir MEDILINK_SUPABASE_URL (ou VITE_SUPABASE_URL) et SUPABASE_SERVICE_ROLE_KEY");
+if (!supabaseUrl || !serviceKey)
+  fail("définir MEDILINK_SUPABASE_URL (ou VITE_SUPABASE_URL) et SUPABASE_SERVICE_ROLE_KEY");
 // Unsigned Windows updates trigger SmartScreen and skip the publisher check.
 if (platform === "win" && !args["allow-unsigned"] && !env.CSC_LINK && !env.WIN_CSC_LINK) {
-  fail("certificat de signature absent (CSC_LINK / CSC_KEY_PASSWORD). --allow-unsigned pour une bêta interne.");
+  fail(
+    "certificat de signature absent (CSC_LINK / CSC_KEY_PASSWORD). --allow-unsigned pour une bêta interne.",
+  );
 }
 
 const { version } = JSON.parse(readFileSync(join(desktop, "package.json"), "utf8"));
 
 if (!args["skip-build"]) {
-  const r = spawnSync("npm", ["run", `dist:${platform}`], { cwd: desktop, stdio: "inherit", shell: true });
+  const r = spawnSync("npm", ["run", `dist:${platform}`], {
+    cwd: desktop,
+    stdio: "inherit",
+    shell: true,
+  });
   if (r.status !== 0) fail("la génération de l'installeur a échoué");
 }
 
@@ -87,12 +94,18 @@ const { data: existing } = await supabase
   .eq("version", version)
   .eq("platform", platform)
   .maybeSingle();
-if (existing) fail(`la version ${version} (${platform}) existe déjà : incrémenter "version" dans desktop/package.json`);
+if (existing)
+  fail(
+    `la version ${version} (${platform}) existe déjà : incrémenter "version" dans desktop/package.json`,
+  );
 
 const base = `${platform}/${version}/${fileName}`;
 const bucket = supabase.storage.from("desktop-releases");
 console.log(`Envoi de ${fileName} (${(size / 1024 / 1024).toFixed(1)} Mo)…`);
-const up = await bucket.upload(base, installer, { upsert: true, contentType: "application/octet-stream" });
+const up = await bucket.upload(base, installer, {
+  upsert: true,
+  contentType: "application/octet-stream",
+});
 if (up.error) fail(`envoi de l'installeur : ${up.error.message}`);
 
 let blockmap = null;
@@ -120,4 +133,6 @@ const { error } = await supabase.from("desktop_releases").insert({
 });
 if (error) fail(`enregistrement : ${error.message}`);
 
-console.log(`Version ${version} (${platform}) publiée en ${args.status}. Passage en stable : /admin/desktop-releases`);
+console.log(
+  `Version ${version} (${platform}) publiée en ${args.status}. Passage en stable : /admin/desktop-releases`,
+);

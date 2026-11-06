@@ -29,8 +29,18 @@ function ContactPage() {
         <p className="mt-3 text-muted-foreground">{t("contact_intro")}</p>
 
         <div className="mt-10 grid gap-4 sm:grid-cols-3">
-          <ContactCard icon={Mail} title={t("common_email")} value={CONTACT.email} href={`mailto:${CONTACT.email}`} />
-          <ContactCard icon={Phone} title={t("phone")} value={CONTACT.phoneDisplay} href={CONTACT.phoneHref} />
+          <ContactCard
+            icon={Mail}
+            title={t("common_email")}
+            value={CONTACT.email}
+            href={`mailto:${CONTACT.email}`}
+          />
+          <ContactCard
+            icon={Phone}
+            title={t("phone")}
+            value={CONTACT.phoneDisplay}
+            href={CONTACT.phoneHref}
+          />
           <ContactCard icon={MapPin} title={t("address")} value={t("contact_address_value")} />
         </div>
 

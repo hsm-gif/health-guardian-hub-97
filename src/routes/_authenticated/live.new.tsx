@@ -70,9 +70,7 @@ function NewLive() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="social">{t("cat_social")}</SelectItem>
-              <SelectItem value="medical">
-                {t("live_medical_pro")}
-              </SelectItem>
+              <SelectItem value="medical">{t("live_medical_pro")}</SelectItem>
             </SelectContent>
           </Select>
         </div>

@@ -9,9 +9,7 @@ export const Route = createFileRoute("/api/public/hl7/ingest")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const partner = await verifyFhirPartnerKey(
-          request.headers.get("authorization"),
-        );
+        const partner = await verifyFhirPartnerKey(request.headers.get("authorization"));
         if (!partner || !partner.scopes.includes("HL7.write")) {
           return new Response("Unauthorized", { status: 401 });
         }

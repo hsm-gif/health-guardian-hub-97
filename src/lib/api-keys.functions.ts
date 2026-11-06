@@ -4,7 +4,14 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { sha256Hex } from "./server-crypto.server";
 
-const ALLOWED_SCOPES = ["read", "write", "appointments:read", "appointments:write", "patients:read", "orders:read"] as const;
+const ALLOWED_SCOPES = [
+  "read",
+  "write",
+  "appointments:read",
+  "appointments:write",
+  "patients:read",
+  "orders:read",
+] as const;
 
 // ----- Create -----
 export const createApiKey = createServerFn({ method: "POST" })
@@ -19,7 +26,9 @@ export const createApiKey = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     // Generate token: pk_live_<32 random hex>
     const random = crypto.getRandomValues(new Uint8Array(24));
-    const hex = Array.from(random).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const hex = Array.from(random)
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
     const token = `pk_live_${hex}`;
     const hash = await sha256Hex(token);
     const prefix = token.slice(0, 12); // pk_live_xxxx
@@ -47,7 +56,9 @@ export const listApiKeys = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await supabaseAdmin
       .from("api_keys")
-      .select("id, name, key_prefix, scopes, rate_limit_per_min, last_used_at, revoked_at, created_at")
+      .select(
+        "id, name, key_prefix, scopes, rate_limit_per_min, last_used_at, revoked_at, created_at",
+      )
       .eq("owner_user_id", context.userId)
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
@@ -67,4 +78,3 @@ export const revokeApiKey = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
-

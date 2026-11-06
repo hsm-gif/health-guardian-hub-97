@@ -78,7 +78,9 @@ export const getTopMedications = createServerFn({ method: "POST" })
 export const getSeasonalTrend = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { diseaseId: string; weeks?: number }) =>
-    z.object({ diseaseId: z.string().uuid(), weeks: z.number().int().min(4).max(52).optional() }).parse(d),
+    z
+      .object({ diseaseId: z.string().uuid(), weeks: z.number().int().min(4).max(52).optional() })
+      .parse(d),
   )
   .handler(async ({ data }) => {
     const { data: rows, error } = await supabaseAdmin.rpc("epi_seasonal_trend", {
@@ -173,7 +175,11 @@ export const generateAuthorityReport = createServerFn({ method: "POST" })
     };
     const { error: updErr } = await supabaseAdmin
       .from("epi_alerts")
-      .update({ status: "reported", reported_at: new Date().toISOString(), report_payload: payload })
+      .update({
+        status: "reported",
+        reported_at: new Date().toISOString(),
+        report_payload: payload,
+      })
       .eq("id", data.id);
     if (updErr) throw new Error(updErr.message);
     return payload;

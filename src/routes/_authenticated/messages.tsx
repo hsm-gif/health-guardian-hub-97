@@ -1,11 +1,31 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
-import { Loader2, Send, MessageSquare, Building2, User, PenSquare, Search, Paperclip, Mic, Square, FileText, X } from "lucide-react";
+import {
+  Loader2,
+  Send,
+  MessageSquare,
+  Building2,
+  User,
+  PenSquare,
+  Search,
+  Paperclip,
+  Mic,
+  Square,
+  FileText,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { markConversationRead, sendMessage, openOrCreateDirectConversation, uploadChatAttachment, getSignedAttachmentUrl, type Attachment } from "@/lib/messaging";
+import {
+  markConversationRead,
+  sendMessage,
+  openOrCreateDirectConversation,
+  uploadChatAttachment,
+  getSignedAttachmentUrl,
+  type Attachment,
+} from "@/lib/messaging";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,13 +78,22 @@ function MessagesPage() {
   const [loadingMsgs, setLoadingMsgs] = useState(false);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
-  const [profileMap, setProfileMap] = useState<Record<string, { full_name: string | null; avatar_url: string | null }>>({});
+  const [profileMap, setProfileMap] = useState<
+    Record<string, { full_name: string | null; avatar_url: string | null }>
+  >({});
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // New-message dialog (doctors only)
   const [composeOpen, setComposeOpen] = useState(false);
   const [composeQuery, setComposeQuery] = useState("");
-  const [composeResults, setComposeResults] = useState<Array<{ id: string; full_name: string | null; avatar_url: string | null; specialty: string | null }>>([]);
+  const [composeResults, setComposeResults] = useState<
+    Array<{
+      id: string;
+      full_name: string | null;
+      avatar_url: string | null;
+      specialty: string | null;
+    }>
+  >([]);
   const [composeSearching, setComposeSearching] = useState(false);
   const [composeStarting, setComposeStarting] = useState(false);
 
@@ -85,12 +114,27 @@ function MessagesPage() {
       (parts ?? []).map((p) => [p.conversation_id, p.last_read_at as string | null]),
     );
 
-    const [{ data: rawConvos }, { data: otherParts }, { data: clinics }, { data: lastMsgs }] = await Promise.all([
-      supabase.from("conversations").select("*").in("id", ids).order("last_message_at", { ascending: false }),
-      supabase.from("conversation_participants").select("conversation_id, user_id").in("conversation_id", ids),
-      supabase.from("clinics").select("id, name, logo_url, slug").in("id", ids.length ? ids : [""]),
-      supabase.from("messages").select("conversation_id, body, created_at, sender_id").in("conversation_id", ids).order("created_at", { ascending: false }),
-    ]);
+    const [{ data: rawConvos }, { data: otherParts }, { data: clinics }, { data: lastMsgs }] =
+      await Promise.all([
+        supabase
+          .from("conversations")
+          .select("*")
+          .in("id", ids)
+          .order("last_message_at", { ascending: false }),
+        supabase
+          .from("conversation_participants")
+          .select("conversation_id, user_id")
+          .in("conversation_id", ids),
+        supabase
+          .from("clinics")
+          .select("id, name, logo_url, slug")
+          .in("id", ids.length ? ids : [""]),
+        supabase
+          .from("messages")
+          .select("conversation_id, body, created_at, sender_id")
+          .in("conversation_id", ids)
+          .order("created_at", { ascending: false }),
+      ]);
 
     // For direct convos, find the other user. For clinic convos, find clinic info.
     const otherByConv = new Map<string, string[]>();
@@ -116,9 +160,14 @@ function MessagesPage() {
 
     // Clinic lookup
     const clinicById = new Map<string, { name: string; logo_url: string | null }>();
-    const clinicConvIds = (rawConvos ?? []).filter((c) => c.kind === "clinic" && c.clinic_id).map((c) => c.clinic_id as string);
+    const clinicConvIds = (rawConvos ?? [])
+      .filter((c) => c.kind === "clinic" && c.clinic_id)
+      .map((c) => c.clinic_id as string);
     if (clinicConvIds.length > 0) {
-      const { data: cl } = await supabase.from("clinics").select("id, name, logo_url").in("id", clinicConvIds);
+      const { data: cl } = await supabase
+        .from("clinics")
+        .select("id, name, logo_url")
+        .in("id", clinicConvIds);
       (cl ?? []).forEach((c) => clinicById.set(c.id, { name: c.name, logo_url: c.logo_url }));
     }
 
@@ -183,13 +232,9 @@ function MessagesPage() {
     // Subscribe to all messages to refresh list
     const channel = supabase
       .channel(`messages-list-${user.id}`)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages" },
-        () => {
-          loadConvos();
-        },
-      )
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, () => {
+        loadConvos();
+      })
       .subscribe();
     return () => {
       supabase.removeChannel(channel);
@@ -220,7 +265,12 @@ function MessagesPage() {
       .channel(`messages-${activeId}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${activeId}` },
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: `conversation_id=eq.${activeId}`,
+        },
         (payload) => {
           setMsgs((prev) => [...prev, payload.new as Msg]);
           markConversationRead(activeId);
@@ -394,7 +444,10 @@ function MessagesPage() {
 
       <div className="grid h-[calc(100vh-12rem)] gap-3 md:grid-cols-[320px_1fr]">
         {/* Conversations list */}
-        <Card className={cn("flex flex-col overflow-hidden", activeId && "hidden md:flex")} data-tour="messages-list">
+        <Card
+          className={cn("flex flex-col overflow-hidden", activeId && "hidden md:flex")}
+          data-tour="messages-list"
+        >
           <div className="border-b p-3 text-sm font-semibold">{t("msg_conversations")}</div>
           <div className="flex-1 overflow-y-auto">
             {loadingConvos ? (
@@ -419,7 +472,11 @@ function MessagesPage() {
                       <Avatar className="h-9 w-9">
                         {c.avatarUrl && <AvatarImage src={c.avatarUrl} alt="" />}
                         <AvatarFallback>
-                          {c.kind === "clinic" ? <Building2 className="h-4 w-4" /> : <User className="h-4 w-4" />}
+                          {c.kind === "clinic" ? (
+                            <Building2 className="h-4 w-4" />
+                          ) : (
+                            <User className="h-4 w-4" />
+                          )}
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0 flex-1">
@@ -431,7 +488,9 @@ function MessagesPage() {
                             </span>
                           )}
                         </div>
-                        <p className="truncate text-xs text-muted-foreground">{c.subtitle || "—"}</p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {c.subtitle || "—"}
+                        </p>
                       </div>
                     </button>
                   </li>
@@ -455,7 +514,11 @@ function MessagesPage() {
                 <Avatar className="h-8 w-8">
                   {active.avatarUrl && <AvatarImage src={active.avatarUrl} alt="" />}
                   <AvatarFallback>
-                    {active.kind === "clinic" ? <Building2 className="h-4 w-4" /> : <User className="h-4 w-4" />}
+                    {active.kind === "clinic" ? (
+                      <Building2 className="h-4 w-4" />
+                    ) : (
+                      <User className="h-4 w-4" />
+                    )}
                   </AvatarFallback>
                 </Avatar>
                 <div className="min-w-0">
@@ -480,7 +543,10 @@ function MessagesPage() {
                     const mine = m.sender_id === user?.id;
                     const sender = profileMap[m.sender_id];
                     return (
-                      <div key={m.id} className={cn("flex gap-2", mine ? "justify-end" : "justify-start")}>
+                      <div
+                        key={m.id}
+                        className={cn("flex gap-2", mine ? "justify-end" : "justify-start")}
+                      >
                         {!mine && (
                           <Avatar className="h-7 w-7">
                             {sender?.avatar_url && <AvatarImage src={sender.avatar_url} alt="" />}
@@ -508,7 +574,12 @@ function MessagesPage() {
                             </div>
                           )}
                           {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
-                          <p className={cn("mt-1 text-[10px]", mine ? "opacity-80" : "text-muted-foreground")}>
+                          <p
+                            className={cn(
+                              "mt-1 text-[10px]",
+                              mine ? "opacity-80" : "text-muted-foreground",
+                            )}
+                          >
                             {new Date(m.created_at).toLocaleTimeString([], {
                               hour: "2-digit",
                               minute: "2-digit",
@@ -524,7 +595,10 @@ function MessagesPage() {
               {pending.length > 0 && (
                 <div className="flex flex-wrap gap-2 border-t p-2">
                   {pending.map((a, i) => (
-                    <div key={i} className="flex items-center gap-2 rounded-md border bg-muted px-2 py-1 text-xs">
+                    <div
+                      key={i}
+                      className="flex items-center gap-2 rounded-md border bg-muted px-2 py-1 text-xs"
+                    >
                       {a.kind === "image" ? (
                         <img src={a.url} alt="" className="h-8 w-8 rounded object-cover" />
                       ) : a.kind === "audio" ? (
@@ -569,7 +643,11 @@ function MessagesPage() {
                   onClick={() => fileInputRef.current?.click()}
                   title={t("msg_attach")}
                 >
-                  {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
+                  {uploading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Paperclip className="h-4 w-4" />
+                  )}
                 </Button>
                 <Button
                   type="button"
@@ -592,7 +670,11 @@ function MessagesPage() {
                   size="icon"
                   disabled={sending || (!draft.trim() && pending.length === 0)}
                 >
-                  {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                  {sending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Send className="h-4 w-4" />
+                  )}
                 </Button>
               </form>
             </>
@@ -628,7 +710,9 @@ function MessagesPage() {
                     <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                   </div>
                 ) : composeResults.length === 0 ? (
-                  <p className="p-6 text-center text-sm text-muted-foreground">{t("msg_no_user")}</p>
+                  <p className="p-6 text-center text-sm text-muted-foreground">
+                    {t("msg_no_user")}
+                  </p>
                 ) : (
                   <ul className="divide-y">
                     {composeResults.map((p) => (
@@ -640,12 +724,18 @@ function MessagesPage() {
                         >
                           <Avatar className="h-9 w-9">
                             {p.avatar_url && <AvatarImage src={p.avatar_url} alt="" />}
-                            <AvatarFallback>{(p.full_name ?? "?")[0]?.toUpperCase()}</AvatarFallback>
+                            <AvatarFallback>
+                              {(p.full_name ?? "?")[0]?.toUpperCase()}
+                            </AvatarFallback>
                           </Avatar>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-medium">{p.full_name ?? t("common_user")}</p>
+                            <p className="truncate text-sm font-medium">
+                              {p.full_name ?? t("common_user")}
+                            </p>
                             {p.specialty && (
-                              <p className="truncate text-xs text-muted-foreground">{p.specialty}</p>
+                              <p className="truncate text-xs text-muted-foreground">
+                                {p.specialty}
+                              </p>
                             )}
                           </div>
                         </button>
@@ -654,9 +744,7 @@ function MessagesPage() {
                   </ul>
                 )}
               </div>
-              <p className="text-xs text-muted-foreground">
-                {t("msg_disabled_note")}
-              </p>
+              <p className="text-xs text-muted-foreground">{t("msg_disabled_note")}</p>
             </div>
           </DialogContent>
         </Dialog>
@@ -714,4 +802,3 @@ function AttachmentView({ a, mine }: { a: Attachment; mine: boolean }) {
     </a>
   );
 }
-

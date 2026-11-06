@@ -1,15 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import {
-  Share2,
-  Copy,
-  Facebook,
-  Linkedin,
-  Mail,
-  MessageCircle,
-  Send,
-  Twitter,
-} from "lucide-react";
+import { Share2, Copy, Facebook, Linkedin, Mail, MessageCircle, Send, Twitter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

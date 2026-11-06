@@ -51,9 +51,7 @@ export function patientToFhir(p: PatientRow) {
           ? "female"
           : "unknown",
     birthDate: p.date_of_birth ?? undefined,
-    telecom: p.phone
-      ? [{ system: "phone", value: p.phone, use: "mobile" }]
-      : undefined,
+    telecom: p.phone ? [{ system: "phone", value: p.phone, use: "mobile" }] : undefined,
     address: p.address ? [{ text: p.address }] : undefined,
     extension: [
       p.blood_type && {
@@ -73,13 +71,15 @@ export function visitToEncounter(v: VisitRow) {
     resourceType: "Encounter",
     id: v.id,
     status: "finished",
-    class: { system: "http://terminology.hl7.org/CodeSystem/v3-ActCode", code: "AMB", display: "ambulatory" },
+    class: {
+      system: "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+      code: "AMB",
+      display: "ambulatory",
+    },
     subject: { reference: `Patient/${v.patient_id}` },
     period: { start: v.visit_date },
     reasonCode: v.symptoms ? [{ text: v.symptoms }] : undefined,
-    diagnosis: v.diagnosis
-      ? [{ condition: { display: v.diagnosis } }]
-      : undefined,
+    diagnosis: v.diagnosis ? [{ condition: { display: v.diagnosis } }] : undefined,
     note: v.notes ? [{ text: v.notes }] : undefined,
   };
 }
@@ -127,7 +127,13 @@ export function visitCodeToCondition(c: VisitCodeRow, patientId: string) {
       coding: [{ system: SYSTEM_URLS[c.code_system], code: c.code, display: c.label ?? undefined }],
       text: c.label ?? c.code,
     },
-    category: [{ coding: [{ code: c.kind === "diagnosis_primary" ? "problem-list-item" : "encounter-diagnosis" }] }],
+    category: [
+      {
+        coding: [
+          { code: c.kind === "diagnosis_primary" ? "problem-list-item" : "encounter-diagnosis" },
+        ],
+      },
+    ],
   };
 }
 
@@ -181,11 +187,7 @@ export type Hl7Message = {
 };
 
 export function parseHl7(raw: string): Hl7Message {
-  const lines = raw
-    .replace(/\r\n/g, "\r")
-    .replace(/\n/g, "\r")
-    .split("\r")
-    .filter(Boolean);
+  const lines = raw.replace(/\r\n/g, "\r").replace(/\n/g, "\r").split("\r").filter(Boolean);
   const segments: Record<string, string[][]> = {};
   let messageType = "";
   for (const line of lines) {
@@ -215,9 +217,7 @@ export function hl7AdtToPatient(msg: Hl7Message): {
   const phone = pid[13] ?? "";
   return {
     full_name: [given, family].filter(Boolean).join(" ").trim() || "Inconnu",
-    date_of_birth: dob
-      ? `${dob.slice(0, 4)}-${dob.slice(4, 6)}-${dob.slice(6, 8)}`
-      : null,
+    date_of_birth: dob ? `${dob.slice(0, 4)}-${dob.slice(4, 6)}-${dob.slice(6, 8)}` : null,
     gender: gender === "M" ? "M" : gender === "F" ? "F" : null,
     phone: phone || null,
   };
@@ -236,9 +236,7 @@ export function hl7OruToObservations(msg: Hl7Message): Array<{
     name: (f[3] ?? "").split("^")[1] ?? "",
     value: f[5] ?? "",
     unit: f[6] ?? "",
-    observed_at: f[14]
-      ? `${f[14].slice(0, 4)}-${f[14].slice(4, 6)}-${f[14].slice(6, 8)}`
-      : null,
+    observed_at: f[14] ? `${f[14].slice(0, 4)}-${f[14].slice(4, 6)}-${f[14].slice(6, 8)}` : null,
   }));
 }
 

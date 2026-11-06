@@ -1,9 +1,5 @@
 import { Button } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Share2, Link as LinkIcon, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";

@@ -2,14 +2,33 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
 import {
-  CalendarIcon, Check, X, CheckCheck, Trash2, Copy, Phone, Mail,
-  FileText, FlaskConical, Stethoscope, Pill, ChevronDown, ChevronUp, UserPlus, Unlink, Video,
+  CalendarIcon,
+  Check,
+  X,
+  CheckCheck,
+  Trash2,
+  Copy,
+  Phone,
+  Mail,
+  FileText,
+  FlaskConical,
+  Stethoscope,
+  Pill,
+  ChevronDown,
+  ChevronUp,
+  UserPlus,
+  Unlink,
+  Video,
 } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { startTeleconsultationFromAppointment } from "@/lib/teleconsultations.functions";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -106,7 +125,9 @@ function AppointmentsPage() {
     setLoading(false);
   };
 
-  useEffect(() => { load(); }, [user]);
+  useEffect(() => {
+    load();
+  }, [user]);
 
   // Match each appointment to a patient: explicit patient_id wins, else by phone, then by name
   const matched = useMemo(() => {
@@ -222,15 +243,13 @@ function AppointmentsPage() {
   const now = Date.now();
   const filtered = useMemo(() => {
     const indexed = items.map((a, i) => ({ a, patient: matched[i] }));
-    if (tab === "upcoming") return indexed.filter(({ a }) => new Date(a.requested_at).getTime() >= now);
+    if (tab === "upcoming")
+      return indexed.filter(({ a }) => new Date(a.requested_at).getTime() >= now);
     if (tab === "past") return indexed.filter(({ a }) => new Date(a.requested_at).getTime() < now);
     return indexed;
   }, [items, matched, tab, now]);
 
-  const datesWithAppointments = useMemo(
-    () => items.map((a) => new Date(a.requested_at)),
-    [items],
-  );
+  const datesWithAppointments = useMemo(() => items.map((a) => new Date(a.requested_at)), [items]);
 
   const dayItems = useMemo(() => {
     if (!selectedDate) return [];
@@ -245,7 +264,12 @@ function AppointmentsPage() {
         title={t("appointments")}
         className="mb-0"
         actions={
-          <Button onClick={copyLink} variant="outline" size="sm" data-tour="appointments-booking-link">
+          <Button
+            onClick={copyLink}
+            variant="outline"
+            size="sm"
+            data-tour="appointments-booking-link"
+          >
             <Copy className="me-2 h-4 w-4" />
             {t("copy_booking_link")}
           </Button>
@@ -260,7 +284,8 @@ function AppointmentsPage() {
             onSelect={setSelectedDate}
             modifiers={{ booked: datesWithAppointments }}
             modifiersClassNames={{
-              booked: "relative after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:h-1 after:w-1 after:rounded-full after:bg-primary",
+              booked:
+                "relative after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:h-1 after:w-1 after:rounded-full after:bg-primary",
             }}
             className="p-3 pointer-events-auto"
           />
@@ -276,7 +301,9 @@ function AppointmentsPage() {
                 <ul className="space-y-1 text-sm">
                   {dayItems.map((a) => (
                     <li key={a.id} className="flex justify-between gap-2">
-                      <span>{format(new Date(a.requested_at), "HH:mm")} — {a.patient_name}</span>
+                      <span>
+                        {format(new Date(a.requested_at), "HH:mm")} — {a.patient_name}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -296,7 +323,9 @@ function AppointmentsPage() {
               {loading ? (
                 <LoadingState />
               ) : filtered.length === 0 ? (
-                <Card className="p-8 text-center text-muted-foreground">{t("no_appointments")}</Card>
+                <Card className="p-8 text-center text-muted-foreground">
+                  {t("no_appointments")}
+                </Card>
               ) : (
                 filtered.map(({ a, patient }) => {
                   const isOpen = !!expanded[a.id];
@@ -311,7 +340,9 @@ function AppointmentsPage() {
                               {statusLabel(t, a.status)}
                             </Badge>
                             {!patient && (
-                              <Badge variant="outline" className="text-xs">{t("not_in_records")}</Badge>
+                              <Badge variant="outline" className="text-xs">
+                                {t("not_in_records")}
+                              </Badge>
                             )}
                           </div>
                           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -374,7 +405,8 @@ function AppointmentsPage() {
                                   ) : (
                                     patients.map((p) => (
                                       <SelectItem key={p.id} value={p.id} className="text-xs">
-                                        {p.full_name}{p.phone ? ` · ${p.phone}` : ""}
+                                        {p.full_name}
+                                        {p.phone ? ` · ${p.phone}` : ""}
                                       </SelectItem>
                                     ))
                                   )}
@@ -399,16 +431,28 @@ function AppointmentsPage() {
                           )}
                           {a.status === "pending" && (
                             <>
-                              <Button size="sm" variant="ghost" onClick={() => updateStatus(a.id, "approved")}>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => updateStatus(a.id, "approved")}
+                              >
                                 <Check className="h-4 w-4 text-success" />
                               </Button>
-                              <Button size="sm" variant="ghost" onClick={() => updateStatus(a.id, "rejected")}>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => updateStatus(a.id, "rejected")}
+                              >
                                 <X className="h-4 w-4 text-destructive" />
                               </Button>
                             </>
                           )}
                           {a.status === "approved" && (
-                            <Button size="sm" variant="ghost" onClick={() => updateStatus(a.id, "completed")}>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => updateStatus(a.id, "completed")}
+                            >
                               <CheckCheck className="h-4 w-4 text-info" />
                             </Button>
                           )}
@@ -424,7 +468,11 @@ function AppointmentsPage() {
                           onClick={() => toggle(a, patient.id)}
                           className="w-full border-t bg-muted/30 px-4 py-2 text-xs text-muted-foreground hover:bg-muted/50 flex items-center justify-center gap-1"
                         >
-                          {isOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                          {isOpen ? (
+                            <ChevronUp className="h-3 w-3" />
+                          ) : (
+                            <ChevronDown className="h-3 w-3" />
+                          )}
                           {isOpen ? t("hide_summary") : t("show_summary")}
                         </button>
                       )}
@@ -481,7 +529,9 @@ function AppointmentsPage() {
                                   ))}
                                 </ul>
                               ) : (
-                                <p className="text-muted-foreground italic text-xs">{t("no_history")}</p>
+                                <p className="text-muted-foreground italic text-xs">
+                                  {t("no_history")}
+                                </p>
                               )
                             ) : (
                               <LoadingState className="py-4" />

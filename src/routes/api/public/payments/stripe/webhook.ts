@@ -24,7 +24,11 @@ export const Route = createFileRoute("/api/public/payments/stripe/webhook")({
           secret,
         );
         let payload: Record<string, unknown> = {};
-        try { payload = JSON.parse(body); } catch { /* noop */ }
+        try {
+          payload = JSON.parse(body);
+        } catch {
+          /* noop */
+        }
         await supabaseAdmin.from("payment_webhooks_log").insert({
           provider_code: "stripe",
           event_type: (payload.type as string) ?? null,

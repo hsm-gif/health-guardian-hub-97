@@ -8,7 +8,11 @@ export type AiKind = "text" | "image" | "video";
 
 export class QuotaExceededError extends Error {
   code = "QUOTA_EXCEEDED";
-  constructor(public quota: string, public limit: number, public used: number) {
+  constructor(
+    public quota: string,
+    public limit: number,
+    public used: number,
+  ) {
     super(`Quota dépassé (${quota}): ${used}/${limit}`);
   }
 }
@@ -30,10 +34,20 @@ async function getUserPlan(userId: string): Promise<Plan> {
 
   let code = sub?.plan_code ?? "free";
   // Auto-downgrade if expired and not free
-  if (sub && sub.current_period_end && new Date(sub.current_period_end) < new Date() && code !== "free") {
+  if (
+    sub &&
+    sub.current_period_end &&
+    new Date(sub.current_period_end) < new Date() &&
+    code !== "free"
+  ) {
     await supabaseAdmin
       .from("user_subscriptions")
-      .update({ plan_code: "free", status: "active", current_period_start: new Date().toISOString(), current_period_end: new Date(Date.now() + 30 * 86400000).toISOString() })
+      .update({
+        plan_code: "free",
+        status: "active",
+        current_period_start: new Date().toISOString(),
+        current_period_end: new Date(Date.now() + 30 * 86400000).toISOString(),
+      })
       .eq("user_id", userId);
     code = "free";
   }
@@ -45,7 +59,13 @@ async function getUserPlan(userId: string): Promise<Plan> {
     .maybeSingle();
 
   if (!plan) {
-    return { code: "free", text_tokens_monthly: 20000, image_count_monthly: 10, video_seconds_monthly: 0, allowed_models: [] };
+    return {
+      code: "free",
+      text_tokens_monthly: 20000,
+      image_count_monthly: 10,
+      video_seconds_monthly: 0,
+      allowed_models: [],
+    };
   }
   return plan as Plan;
 }
@@ -83,19 +103,31 @@ export async function assertQuota(
   if (need.tokens && plan.text_tokens_monthly !== null) {
     const after = Number(counter.text_tokens_used ?? 0) + need.tokens;
     if (after > plan.text_tokens_monthly) {
-      throw new QuotaExceededError("text_tokens", plan.text_tokens_monthly, Number(counter.text_tokens_used ?? 0));
+      throw new QuotaExceededError(
+        "text_tokens",
+        plan.text_tokens_monthly,
+        Number(counter.text_tokens_used ?? 0),
+      );
     }
   }
   if (need.images && plan.image_count_monthly !== null) {
     const after = (counter.image_count_used ?? 0) + need.images;
     if (after > plan.image_count_monthly) {
-      throw new QuotaExceededError("image_count", plan.image_count_monthly, counter.image_count_used ?? 0);
+      throw new QuotaExceededError(
+        "image_count",
+        plan.image_count_monthly,
+        counter.image_count_used ?? 0,
+      );
     }
   }
   if (need.videoSec && plan.video_seconds_monthly !== null) {
     const after = (counter.video_seconds_used ?? 0) + need.videoSec;
     if (after > plan.video_seconds_monthly) {
-      throw new QuotaExceededError("video_seconds", plan.video_seconds_monthly, counter.video_seconds_used ?? 0);
+      throw new QuotaExceededError(
+        "video_seconds",
+        plan.video_seconds_monthly,
+        counter.video_seconds_used ?? 0,
+      );
     }
   }
   return plan;

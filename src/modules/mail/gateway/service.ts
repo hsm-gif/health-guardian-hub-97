@@ -92,9 +92,12 @@ export function toMessage(e: JEmail): Message {
     receivedAt: e.receivedAt,
     html: bodyOf(e, e.htmlBody, "text/html"),
     text: bodyOf(e, e.textBody, "text/plain"),
-    attachments: (e.attachments ?? []).map(
-      (a): Attachment => ({ blobId: a.blobId, name: a.name, type: a.type, size: a.size }),
-    ),
+    attachments: (e.attachments ?? []).map((a): Attachment => ({
+      blobId: a.blobId,
+      name: a.name,
+      type: a.type,
+      size: a.size,
+    })),
     unread: !e.keywords?.$seen,
     flagged: !!e.keywords?.$flagged,
   };

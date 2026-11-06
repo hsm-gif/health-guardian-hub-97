@@ -36,8 +36,7 @@ export function AdminDiseasesPage() {
     },
   });
 
-  const refresh = () =>
-    qc.invalidateQueries({ queryKey: ["admin-diseases"] });
+  const refresh = () => qc.invalidateQueries({ queryKey: ["admin-diseases"] });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,19 +81,14 @@ export function AdminDiseasesPage() {
                 <Stethoscope className="h-5 w-5" />
               </div>
               <div>
-                <p className="font-semibold">
-                  {lang === "ar" ? d.name_ar : d.name_fr}
-                </p>
+                <p className="font-semibold">{lang === "ar" ? d.name_ar : d.name_fr}</p>
                 <p className="text-sm text-muted-foreground">
                   {lang === "ar" ? d.name_fr : d.name_ar}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <Switch
-                checked={d.active}
-                onCheckedChange={(v) => toggle(d.id, v)}
-              />
+              <Switch checked={d.active} onCheckedChange={(v) => toggle(d.id, v)} />
               <Button variant="ghost" size="icon" onClick={() => remove(d.id)}>
                 <Trash2 className="h-4 w-4 text-destructive" />
               </Button>
@@ -130,17 +124,11 @@ export function AdminDiseasesPage() {
               <Input
                 type="number"
                 value={form.sort_order}
-                onChange={(e) =>
-                  setForm({ ...form, sort_order: Number(e.target.value) })
-                }
+                onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })}
               />
             </div>
             <DialogFooter>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setOpen(false)}
-              >
+              <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
                 {t("cancel")}
               </Button>
               <Button type="submit">{t("save")}</Button>

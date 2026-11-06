@@ -4,13 +4,7 @@
 // visit is never part of it.
 
 export type TimelineKind =
-  | "visit"
-  | "prescription"
-  | "vaccination"
-  | "history"
-  | "file"
-  | "lab"
-  | "imaging";
+  "visit" | "prescription" | "vaccination" | "history" | "file" | "lab" | "imaging";
 
 export type TimelineEvent = {
   id: string;

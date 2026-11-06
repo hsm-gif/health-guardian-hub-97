@@ -45,7 +45,9 @@ function GroupsDiscoveryPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("social_groups")
-        .select("id, name, slug, description, avatar_url, cover_url, privacy, members_count, created_by")
+        .select(
+          "id, name, slug, description, avatar_url, cover_url, privacy, members_count, created_by",
+        )
         .order("members_count", { ascending: false })
         .limit(80);
       if (error) throw error;
@@ -93,9 +95,7 @@ function GroupsDiscoveryPage() {
           <h1 className="text-2xl font-semibold flex items-center gap-2">
             <Users className="h-6 w-6 text-primary" /> {t("grp_groups")}
           </h1>
-          <p className="text-sm text-muted-foreground">
-            {t("grp_discover_desc")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("grp_discover_desc")}</p>
         </div>
         <Button onClick={() => setOpen(true)}>
           <Plus className="h-4 w-4" /> {t("grp_create")}
@@ -122,7 +122,9 @@ function GroupsDiscoveryPage() {
         <section className="space-y-3">
           <h2 className="text-sm font-semibold text-muted-foreground">{t("grp_mine")}</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {mine.map((g) => <GroupCard key={g.id} group={g} joined />)}
+            {mine.map((g) => (
+              <GroupCard key={g.id} group={g} joined />
+            ))}
           </div>
         </section>
       )}
@@ -132,10 +134,14 @@ function GroupsDiscoveryPage() {
           {mine.length > 0 ? t("grp_discover_more") : t("grp_all")}
         </h2>
         {others.length === 0 && !groupsQuery.isLoading ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">{t("grp_none_to_discover")}</p>
+          <p className="py-8 text-center text-sm text-muted-foreground">
+            {t("grp_none_to_discover")}
+          </p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {others.map((g) => <GroupCard key={g.id} group={g} joined={false} />)}
+            {others.map((g) => (
+              <GroupCard key={g.id} group={g} joined={false} />
+            ))}
           </div>
         )}
       </section>
@@ -149,7 +155,12 @@ function GroupCard({ group, joined }: { group: Group; joined: boolean }) {
   const { t } = useI18n();
   const meta = PRIVACY_META[group.privacy];
   const Icon = meta.icon;
-  const initials = group.name.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
+  const initials = group.name
+    .split(" ")
+    .map((s) => s[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
   return (
     <Link to="/social/groups/$slug" params={{ slug: group.slug }}>
       <Card className="h-full overflow-hidden transition-shadow hover:shadow-md">
@@ -167,10 +178,17 @@ function GroupCard({ group, joined }: { group: Group; joined: boolean }) {
             <div className="min-w-0 flex-1">
               <div className="truncate font-semibold">{group.name}</div>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Icon className="h-3 w-3" /> {t(meta.label)} · {fmt(t(group.members_count > 1 ? "grp_member_many" : "grp_member_one"), { n: group.members_count })}
+                <Icon className="h-3 w-3" /> {t(meta.label)} ·{" "}
+                {fmt(t(group.members_count > 1 ? "grp_member_many" : "grp_member_one"), {
+                  n: group.members_count,
+                })}
               </div>
             </div>
-            {joined && <Badge variant="secondary" className="text-[10px]">{t("cm_member")}</Badge>}
+            {joined && (
+              <Badge variant="secondary" className="text-[10px]">
+                {t("cm_member")}
+              </Badge>
+            )}
           </div>
           {group.description && (
             <p className="line-clamp-2 text-sm text-muted-foreground">{group.description}</p>

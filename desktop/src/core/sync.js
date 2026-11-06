@@ -150,7 +150,11 @@ async function push(supabase, store) {
       res = await q.select().maybeSingle();
       if (!res.error && !res.data) {
         // Nothing updated: changed on the server meanwhile, or not allowed.
-        const { data: server } = await supabase.from(change.tbl).select("*").eq("id", row.id).maybeSingle();
+        const { data: server } = await supabase
+          .from(change.tbl)
+          .select("*")
+          .eq("id", row.id)
+          .maybeSingle();
         if (server && sameInstant(server.updated_at, change.base_updated_at) === false) {
           await store.markConflict(change.seq, server);
           report.conflicts++;
@@ -184,7 +188,9 @@ function sameInstant(a, b) {
  * (on the next push), "theirs" keeps the server version and drops the change.
  */
 async function resolveConflict(store, seq, choice) {
-  const change = (await store.pendingChanges()).find((c) => c.seq === seq && c.status === "conflict");
+  const change = (await store.pendingChanges()).find(
+    (c) => c.seq === seq && c.status === "conflict",
+  );
   if (!change) throw Object.assign(new Error("NO_CONFLICT"), { code: "NO_CONFLICT" });
   if (choice === "theirs") {
     await store.markChangeDone(seq);

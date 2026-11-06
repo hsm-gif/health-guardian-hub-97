@@ -20,39 +20,74 @@
         <div id="update-notes" class="muted small"></div>
       </div>
       <div class="row-end">
-        <button type="button" class="link" id="update-news" data-i18n="update_news">Nouveautés</button>
-        <button type="button" class="ghost" id="update-later" data-i18n="update_later">Plus tard</button>
-        <button type="button" class="primary" id="update-install" data-i18n="update_restart">Redémarrer maintenant</button>
+        <button type="button" class="link" id="update-news" data-i18n="update_news">
+          Nouveautés
+        </button>
+        <button type="button" class="ghost" id="update-later" data-i18n="update_later">
+          Plus tard
+        </button>
+        <button type="button" class="primary" id="update-install" data-i18n="update_restart">
+          Redémarrer maintenant
+        </button>
       </div>
     </div>
 
     <!-- ============ Activation / unlock ============ -->
     <main id="auth" class="auth" hidden>
       <div class="auth-card">
-        <div class="brand"><img src="logo.svg" alt="" width="40" height="40" /><span>Medi<b>Link</b></span></div>
+        <div class="brand">
+          <img src="logo.svg" alt="" width="40" height="40" /><span>Medi<b>Link</b></span>
+        </div>
         <p class="badge" id="net-badge"></p>
 
         <form id="activate-form" hidden>
           <h1 data-i18n="activate_title">Activer cet ordinateur</h1>
-          <p class="muted" data-i18n="activate_desc">Connectez-vous une première fois avec votre compte MediLink. Une connexion Internet est nécessaire pour cette vérification.</p>
-          <label><span data-i18n="email">E-mail</span><input name="email" type="email" autocomplete="username" required /></label>
-          <label><span data-i18n="password">Mot de passe</span><input name="password" type="password" autocomplete="current-password" required /></label>
-          <button type="submit" class="primary" data-i18n="activate_btn">Vérifier et activer</button>
+          <p class="muted" data-i18n="activate_desc">
+            Connectez-vous une première fois avec votre compte MediLink. Une connexion Internet est
+            nécessaire pour cette vérification.
+          </p>
+          <label
+            ><span data-i18n="email">E-mail</span
+            ><input name="email" type="email" autocomplete="username" required
+          /></label>
+          <label
+            ><span data-i18n="password">Mot de passe</span
+            ><input name="password" type="password" autocomplete="current-password" required
+          /></label>
+          <button type="submit" class="primary" data-i18n="activate_btn">
+            Vérifier et activer
+          </button>
         </form>
 
         <form id="mfa-form" hidden>
           <h1 data-i18n="mfa_title">Double authentification</h1>
-          <p class="muted" data-i18n="mfa_desc">Saisissez le code à 6 chiffres de votre application d'authentification.</p>
-          <label><span data-i18n="mfa_code">Code</span><input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required /></label>
+          <p class="muted" data-i18n="mfa_desc">
+            Saisissez le code à 6 chiffres de votre application d'authentification.
+          </p>
+          <label
+            ><span data-i18n="mfa_code">Code</span
+            ><input
+              name="code"
+              inputmode="numeric"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              autocomplete="one-time-code"
+              required
+          /></label>
           <button type="submit" class="primary" data-i18n="mfa_btn">Valider</button>
         </form>
 
         <form id="unlock-form" hidden>
           <h1 data-i18n="unlock_title">Déverrouiller</h1>
           <p class="muted"><span data-i18n="unlock_desc">Compte</span> <b id="unlock-email"></b></p>
-          <label><span data-i18n="password">Mot de passe</span><input name="password" type="password" autocomplete="current-password" required /></label>
+          <label
+            ><span data-i18n="password">Mot de passe</span
+            ><input name="password" type="password" autocomplete="current-password" required
+          /></label>
           <button type="submit" class="primary" data-i18n="unlock_btn">Ouvrir mon espace</button>
-          <button type="button" class="link" id="forget-btn" data-i18n="other_account">Utiliser un autre compte sur cet ordinateur</button>
+          <button type="button" class="link" id="forget-btn" data-i18n="other_account">
+            Utiliser un autre compte sur cet ordinateur
+          </button>
         </form>
 
         <p id="auth-error" class="error" role="alert"></p>
@@ -67,12 +102,18 @@
     <!-- ============ Local workspace ============ -->
     <div id="app" class="app" hidden>
       <aside class="sidebar">
-        <div class="brand small"><img src="logo.svg" alt="" width="28" height="28" /><span>Medi<b>Link</b></span></div>
+        <div class="brand small">
+          <img src="logo.svg" alt="" width="28" height="28" /><span>Medi<b>Link</b></span>
+        </div>
         <nav id="nav" aria-label="Menu"></nav>
         <div class="sidebar-foot">
-          <button type="button" class="ghost" id="open-online" data-i18n="open_online">Plateforme en ligne</button>
+          <button type="button" class="ghost" id="open-online" data-i18n="open_online">
+            Plateforme en ligne
+          </button>
           <button type="button" class="ghost" id="help-btn" data-i18n="help">Aide</button>
-          <button type="button" class="ghost" id="print-btn" data-i18n="print_agent">Poste d'impression</button>
+          <button type="button" class="ghost" id="print-btn" data-i18n="print_agent">
+            Poste d'impression
+          </button>
           <button type="button" class="ghost" id="lang-btn">العربية</button>
           <button type="button" class="ghost" id="lock-btn" data-i18n="lock">Verrouiller</button>
         </div>
@@ -93,17 +134,31 @@
         <section id="content" tabindex="-1">
           <div class="toolbar">
             <h1 id="table-title"></h1>
-            <input id="search" type="search" data-i18n-placeholder="search" placeholder="Rechercher…" />
-            <button type="button" class="primary" id="new-btn" hidden data-i18n="new">Nouveau</button>
+            <input
+              id="search"
+              type="search"
+              data-i18n-placeholder="search"
+              placeholder="Rechercher…"
+            />
+            <button type="button" class="primary" id="new-btn" hidden data-i18n="new">
+              Nouveau
+            </button>
           </div>
           <div id="table-wrap" class="table-wrap"></div>
-          <div id="empty" class="empty" hidden data-i18n="empty">Aucune donnée locale. Synchronisez lorsque vous êtes connecté.</div>
+          <div id="empty" class="empty" hidden data-i18n="empty">
+            Aucune donnée locale. Synchronisez lorsque vous êtes connecté.
+          </div>
         </section>
       </div>
       <aside id="detail" class="detail" hidden>
-        <div class="detail-head"><h2 data-i18n="detail">Détail</h2><button type="button" class="ghost" id="detail-close" aria-label="Fermer">✕</button></div>
+        <div class="detail-head">
+          <h2 data-i18n="detail">Détail</h2>
+          <button type="button" class="ghost" id="detail-close" aria-label="Fermer">✕</button>
+        </div>
         <dl id="detail-body"></dl>
-        <button type="button" class="primary" id="detail-edit" hidden data-i18n="edit">Modifier</button>
+        <button type="button" class="primary" id="detail-edit" hidden data-i18n="edit">
+          Modifier
+        </button>
       </aside>
     </div>
 
@@ -111,8 +166,12 @@
       <form id="create-form" method="dialog">
         <h2 id="create-title"></h2>
         <div id="create-fields"></div>
-        <p class="muted small" id="unsigned-note" hidden data-i18n="unsigned_note">Ordonnance non signée.</p>
-        <p class="muted small" data-i18n="offline_note">Enregistré localement, envoyé automatiquement dès que la connexion revient.</p>
+        <p class="muted small" id="unsigned-note" hidden data-i18n="unsigned_note">
+          Ordonnance non signée.
+        </p>
+        <p class="muted small" data-i18n="offline_note">
+          Enregistré localement, envoyé automatiquement dès que la connexion revient.
+        </p>
         <div class="row-end">
           <button type="button" class="ghost" id="create-cancel" data-i18n="cancel">Annuler</button>
           <button type="submit" class="primary" data-i18n="save">Enregistrer</button>
@@ -122,7 +181,9 @@
 
     <dialog id="conflict-dialog" aria-labelledby="conflict-title">
       <h2 id="conflict-title" data-i18n="conflicts_title">Modifications en conflit</h2>
-      <p class="muted small" data-i18n="conflicts_desc">Choisissez la version à garder pour chaque fiche.</p>
+      <p class="muted small" data-i18n="conflicts_desc">
+        Choisissez la version à garder pour chaque fiche.
+      </p>
       <div id="conflict-list"></div>
       <div class="row-end">
         <button type="button" class="ghost" id="conflict-close" data-i18n="close">Fermer</button>
@@ -133,29 +194,46 @@
       <h2 id="help-title" data-i18n="help_title">Aide de MediLink Desktop</h2>
       <ul class="help-list">
         <li data-i18n="help_activate">Activation : la première connexion se fait en ligne.</li>
-        <li data-i18n="help_unlock">Déverrouillage : votre mot de passe ouvre l'application, même sans Internet.</li>
+        <li data-i18n="help_unlock">
+          Déverrouillage : votre mot de passe ouvre l'application, même sans Internet.
+        </li>
         <li data-i18n="help_sync">Synchronisation : automatique au retour du réseau.</li>
         <li data-i18n="help_security">Sécurité : verrouillage après 15 minutes d'inactivité.</li>
         <li data-i18n="help_updates">Mises à jour : vérifiées à chaque démarrage.</li>
       </ul>
-      <p class="muted small" data-i18n="help_online_note">Le centre d'aide en ligne nécessite une connexion Internet.</p>
+      <p class="muted small" data-i18n="help_online_note">
+        Le centre d'aide en ligne nécessite une connexion Internet.
+      </p>
       <div class="row-end">
         <button type="button" class="ghost" id="help-close" data-i18n="close">Fermer</button>
-        <button type="button" class="primary" id="help-online" data-i18n="help_online">Centre d'aide en ligne</button>
+        <button type="button" class="primary" id="help-online" data-i18n="help_online">
+          Centre d'aide en ligne
+        </button>
       </div>
     </dialog>
 
     <dialog id="print-dialog" aria-labelledby="print-title">
       <h2 id="print-title" data-i18n="print_agent">Poste d'impression</h2>
-      <p class="muted" data-i18n="print_agent_desc">Cet ordinateur peut imprimer pour tout le laboratoire sur les imprimantes qui y sont installées (cartes de groupage, documents, étiquettes). Créez le poste dans MediLink, menu Laboratoire › Imprimantes, puis collez sa clé ici.</p>
+      <p class="muted" data-i18n="print_agent_desc">
+        Cet ordinateur peut imprimer pour tout le laboratoire sur les imprimantes qui y sont
+        installées (cartes de groupage, documents, étiquettes). Créez le poste dans MediLink, menu
+        Laboratoire › Imprimantes, puis collez sa clé ici.
+      </p>
       <p><span data-i18n="print_agent_state">État :</span> <b id="print-state"></b></p>
       <p class="muted small" id="print-printers"></p>
-      <label><span data-i18n="print_agent_key">Clé du poste (lpa_…)</span><input id="print-key" autocomplete="off" spellcheck="false" dir="ltr" /></label>
+      <label
+        ><span data-i18n="print_agent_key">Clé du poste (lpa_…)</span
+        ><input id="print-key" autocomplete="off" spellcheck="false" dir="ltr"
+      /></label>
       <p id="print-error" class="error" role="alert"></p>
       <div class="row-end">
-        <button type="button" class="ghost" id="print-disable" data-i18n="print_agent_disable">Désactiver</button>
+        <button type="button" class="ghost" id="print-disable" data-i18n="print_agent_disable">
+          Désactiver
+        </button>
         <button type="button" class="ghost" id="print-close" data-i18n="close">Fermer</button>
-        <button type="button" class="primary" id="print-save" data-i18n="print_agent_save">Enregistrer la clé</button>
+        <button type="button" class="primary" id="print-save" data-i18n="print_agent_save">
+          Enregistrer la clé
+        </button>
       </div>
     </dialog>
 

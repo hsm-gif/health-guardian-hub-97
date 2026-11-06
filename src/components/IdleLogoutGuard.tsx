@@ -38,9 +38,7 @@ export function IdleLogoutGuard() {
     <AlertDialog open={warning}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>
-            {t("idle_warning_title")}
-          </AlertDialogTitle>
+          <AlertDialogTitle>{t("idle_warning_title")}</AlertDialogTitle>
           <AlertDialogDescription>
             {t("idle_warning_body").replace("{seconds}", String(seconds))}
           </AlertDialogDescription>
@@ -54,9 +52,7 @@ export function IdleLogoutGuard() {
           >
             {t("logout")}
           </AlertDialogCancel>
-          <AlertDialogAction onClick={stayActive}>
-            {t("idle_stay_signed_in")}
-          </AlertDialogAction>
+          <AlertDialogAction onClick={stayActive}>{t("idle_stay_signed_in")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

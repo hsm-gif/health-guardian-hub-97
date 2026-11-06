@@ -1,13 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  Check,
-  Clock,
-  Mail,
-  ShieldCheck,
-  Sparkles,
-  Lock,
-} from "lucide-react";
+import { ArrowRight, Check, Clock, Mail, ShieldCheck, Sparkles, Lock } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -82,7 +74,9 @@ function DemoPage() {
                       <Icon className="h-5 w-5" />
                     </span>
                     <div>
-                      <p className="text-xs text-muted-foreground mb-1">{fmt(t("demo_step_n"), { n: i + 1 })}</p>
+                      <p className="text-xs text-muted-foreground mb-1">
+                        {fmt(t("demo_step_n"), { n: i + 1 })}
+                      </p>
                       <h3 className="font-semibold mb-1">{t(s.title)}</h3>
                       <p className="text-sm text-muted-foreground">{t(s.text)}</p>
                     </div>

@@ -51,10 +51,7 @@ export const exportPatientFhir = createServerFn({ method: "POST" })
 // ---- FHIR partner management (platform admin) ----
 
 async function sha256Hex(input: string): Promise<string> {
-  const buf = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(input),
-  );
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
   return Array.from(new Uint8Array(buf))
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
@@ -105,9 +102,7 @@ export const createFhirPartner = createServerFn({ method: "POST" })
 
 export const setFhirPartnerActive = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
-    z.object({ id: z.string().uuid(), active: z.boolean() }).parse,
-  )
+  .inputValidator(z.object({ id: z.string().uuid(), active: z.boolean() }).parse)
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { error } = await supabase
@@ -117,4 +112,3 @@ export const setFhirPartnerActive = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
-

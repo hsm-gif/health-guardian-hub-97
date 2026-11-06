@@ -74,7 +74,8 @@ export function ReelPlayer({
   const onShare = async () => {
     const url = `${window.location.origin}/reels?v=${item.id}`;
     try {
-      if (navigator.share) await navigator.share({ url, title: item.caption ?? t("reel_default_title") });
+      if (navigator.share)
+        await navigator.share({ url, title: item.caption ?? t("reel_default_title") });
       else await navigator.clipboard.writeText(url);
     } catch {
       /* ignore */
@@ -138,7 +139,10 @@ export function ReelPlayer({
           </Link>
           {item.caption && <p className="mt-1 text-sm opacity-95">{item.caption}</p>}
           <p className="mt-1 text-xs opacity-70">
-            {fmt(t("reel_views"), { n: item.views_count })} · {item.source_type === "live_replay" ? t("reel_live_replay") : codeLabel(t, "cat_", item.category)}
+            {fmt(t("reel_views"), { n: item.views_count })} ·{" "}
+            {item.source_type === "live_replay"
+              ? t("reel_live_replay")
+              : codeLabel(t, "cat_", item.category)}
           </p>
         </div>
         <div className="flex flex-col items-center gap-4 pb-1">

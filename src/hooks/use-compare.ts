@@ -32,23 +32,20 @@ export function useCompare() {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  const toggle = useCallback(
-    (id: string) => {
-      const current = read();
-      if (current.includes(id)) {
-        const next = current.filter((x) => x !== id);
-        write(next);
-        setIds(next);
-        return { added: false, full: false };
-      }
-      if (current.length >= MAX) return { added: false, full: true };
-      const next = [...current, id];
+  const toggle = useCallback((id: string) => {
+    const current = read();
+    if (current.includes(id)) {
+      const next = current.filter((x) => x !== id);
       write(next);
       setIds(next);
-      return { added: true, full: false };
-    },
-    [],
-  );
+      return { added: false, full: false };
+    }
+    if (current.length >= MAX) return { added: false, full: true };
+    const next = [...current, id];
+    write(next);
+    setIds(next);
+    return { added: true, full: false };
+  }, []);
 
   const clear = useCallback(() => {
     write([]);

@@ -107,10 +107,7 @@ function SuppliersCatalog() {
     setSubmitting(true);
     try {
       for (const [supplierId, items] of cartBySupplier) {
-        const subtotal = items.reduce(
-          (sum, i) => sum + Number(i.product.unit_price) * i.qty,
-          0,
-        );
+        const subtotal = items.reduce((sum, i) => sum + Number(i.product.unit_price) * i.qty, 0);
         const orderNumber = `PO-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
         const { data: order, error } = await supabase
           .from("purchase_orders")
@@ -194,9 +191,7 @@ function SuppliersCatalog() {
           {loading ? (
             <Loader2 className="mx-auto h-6 w-6 animate-spin" />
           ) : filtered.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">
-              {t("no_products")}
-            </p>
+            <p className="py-8 text-center text-sm text-muted-foreground">{t("no_products")}</p>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               {filtered.map((p) => (

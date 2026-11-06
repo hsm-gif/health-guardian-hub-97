@@ -24,10 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useAuth } from "@/lib/auth";
-import {
-  adminListAiSettings,
-  adminUpsertAiSetting,
-} from "@/lib/subscriptions.functions";
+import { adminListAiSettings, adminUpsertAiSetting } from "@/lib/subscriptions.functions";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/admin/ai-settings")({
@@ -78,9 +75,7 @@ function AiSettingsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">{t("adm_tile_ai")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t("ai_settings_desc")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("ai_settings_desc")}</p>
         </div>
         <Button
           onClick={() =>
@@ -114,14 +109,36 @@ function AiSettingsPage() {
               <p className="text-xs text-muted-foreground font-mono">{s.model_code}</p>
             </CardHeader>
             <CardContent className="space-y-1 text-sm">
-              <div>{t("ai_provider_line")} {s.provider}</div>
+              <div>
+                {t("ai_provider_line")} {s.provider}
+              </div>
               {s.kind === "text" && (
-                <div>{t("ai_cost_line")} {s.input_cost_per_1k_cents}¢ in / {s.output_cost_per_1k_cents}¢ out / 1k</div>
+                <div>
+                  {t("ai_cost_line")} {s.input_cost_per_1k_cents}¢ in / {s.output_cost_per_1k_cents}
+                  ¢ out / 1k
+                </div>
               )}
-              {s.kind === "image" && <div>{t("ai_cost_line")} {s.image_cost_cents}¢ / image</div>}
-              {s.kind === "video" && <div>{t("ai_cost_line")} {s.video_cost_per_sec_cents}¢ / s</div>}
-              {s.default_for_plan && <div>{t("ai_default_for")} <Badge>{s.default_for_plan}</Badge></div>}
-              <Button size="sm" variant="outline" className="mt-2" onClick={() => setEditing(s as Setting)}>
+              {s.kind === "image" && (
+                <div>
+                  {t("ai_cost_line")} {s.image_cost_cents}¢ / image
+                </div>
+              )}
+              {s.kind === "video" && (
+                <div>
+                  {t("ai_cost_line")} {s.video_cost_per_sec_cents}¢ / s
+                </div>
+              )}
+              {s.default_for_plan && (
+                <div>
+                  {t("ai_default_for")} <Badge>{s.default_for_plan}</Badge>
+                </div>
+              )}
+              <Button
+                size="sm"
+                variant="outline"
+                className="mt-2"
+                onClick={() => setEditing(s as Setting)}
+              >
                 {t("sl_edit")}
               </Button>
             </CardContent>
@@ -129,12 +146,24 @@ function AiSettingsPage() {
         ))}
       </div>
 
-      <SettingDialog setting={editing} onClose={() => setEditing(null)} onSave={(s) => upsert.mutate(s)} />
+      <SettingDialog
+        setting={editing}
+        onClose={() => setEditing(null)}
+        onSave={(s) => upsert.mutate(s)}
+      />
     </div>
   );
 }
 
-function SettingDialog({ setting, onClose, onSave }: { setting: Setting | null; onClose: () => void; onSave: (s: Setting) => void }) {
+function SettingDialog({
+  setting,
+  onClose,
+  onSave,
+}: {
+  setting: Setting | null;
+  onClose: () => void;
+  onSave: (s: Setting) => void;
+}) {
   const { t } = useI18n();
   const [form, setForm] = useState<Setting | null>(setting);
   useEffect(() => setForm(setting), [setting]);
@@ -144,14 +173,34 @@ function SettingDialog({ setting, onClose, onSave }: { setting: Setting | null; 
   return (
     <Dialog open={!!setting} onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
-        <DialogHeader><DialogTitle>{t("ai_model")}</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle>{t("ai_model")}</DialogTitle>
+        </DialogHeader>
         <div className="grid grid-cols-2 gap-3">
-          <div><Label>{t("ai_provider")}</Label><Input value={form.provider} onChange={(e) => upd({ provider: e.target.value })} /></div>
-          <div><Label>{t("ai_model_code")}</Label><Input value={form.model_code} onChange={(e) => upd({ model_code: e.target.value })} /></div>
-          <div><Label>{t("ai_display_name")}</Label><Input value={form.display_name ?? ""} onChange={(e) => upd({ display_name: e.target.value })} /></div>
-          <div><Label>{t("type")}</Label>
-            <Select value={form.kind} onValueChange={(v) => upd({ kind: v as "text" | "image" | "video" })}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+          <div>
+            <Label>{t("ai_provider")}</Label>
+            <Input value={form.provider} onChange={(e) => upd({ provider: e.target.value })} />
+          </div>
+          <div>
+            <Label>{t("ai_model_code")}</Label>
+            <Input value={form.model_code} onChange={(e) => upd({ model_code: e.target.value })} />
+          </div>
+          <div>
+            <Label>{t("ai_display_name")}</Label>
+            <Input
+              value={form.display_name ?? ""}
+              onChange={(e) => upd({ display_name: e.target.value })}
+            />
+          </div>
+          <div>
+            <Label>{t("type")}</Label>
+            <Select
+              value={form.kind}
+              onValueChange={(v) => upd({ kind: v as "text" | "image" | "video" })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="text">{t("ai_text")}</SelectItem>
                 <SelectItem value="image">{t("grp_image")}</SelectItem>
@@ -159,13 +208,49 @@ function SettingDialog({ setting, onClose, onSave }: { setting: Setting | null; 
               </SelectContent>
             </Select>
           </div>
-          <div><Label>{t("ai_cost_in")}</Label><Input type="number" step="0.01" value={form.input_cost_per_1k_cents} onChange={(e) => upd({ input_cost_per_1k_cents: Number(e.target.value) })} /></div>
-          <div><Label>{t("ai_cost_out")}</Label><Input type="number" step="0.01" value={form.output_cost_per_1k_cents} onChange={(e) => upd({ output_cost_per_1k_cents: Number(e.target.value) })} /></div>
-          <div><Label>{t("ai_cost_image")}</Label><Input type="number" value={form.image_cost_cents} onChange={(e) => upd({ image_cost_cents: Number(e.target.value) })} /></div>
-          <div><Label>{t("ai_cost_video")}</Label><Input type="number" value={form.video_cost_per_sec_cents} onChange={(e) => upd({ video_cost_per_sec_cents: Number(e.target.value) })} /></div>
-          <div><Label>{t("ai_default_plan")}</Label>
-            <Select value={form.default_for_plan ?? "none"} onValueChange={(v) => upd({ default_for_plan: v === "none" ? null : v })}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+          <div>
+            <Label>{t("ai_cost_in")}</Label>
+            <Input
+              type="number"
+              step="0.01"
+              value={form.input_cost_per_1k_cents}
+              onChange={(e) => upd({ input_cost_per_1k_cents: Number(e.target.value) })}
+            />
+          </div>
+          <div>
+            <Label>{t("ai_cost_out")}</Label>
+            <Input
+              type="number"
+              step="0.01"
+              value={form.output_cost_per_1k_cents}
+              onChange={(e) => upd({ output_cost_per_1k_cents: Number(e.target.value) })}
+            />
+          </div>
+          <div>
+            <Label>{t("ai_cost_image")}</Label>
+            <Input
+              type="number"
+              value={form.image_cost_cents}
+              onChange={(e) => upd({ image_cost_cents: Number(e.target.value) })}
+            />
+          </div>
+          <div>
+            <Label>{t("ai_cost_video")}</Label>
+            <Input
+              type="number"
+              value={form.video_cost_per_sec_cents}
+              onChange={(e) => upd({ video_cost_per_sec_cents: Number(e.target.value) })}
+            />
+          </div>
+          <div>
+            <Label>{t("ai_default_plan")}</Label>
+            <Select
+              value={form.default_for_plan ?? "none"}
+              onValueChange={(v) => upd({ default_for_plan: v === "none" ? null : v })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">{t("ai_none")}</SelectItem>
                 <SelectItem value="free">Free</SelectItem>
@@ -180,7 +265,9 @@ function SettingDialog({ setting, onClose, onSave }: { setting: Setting | null; 
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>{t("cancel")}</Button>
+          <Button variant="outline" onClick={onClose}>
+            {t("cancel")}
+          </Button>
           <Button onClick={() => onSave(form)}>{t("save")}</Button>
         </DialogFooter>
       </DialogContent>

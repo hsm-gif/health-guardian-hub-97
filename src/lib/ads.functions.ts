@@ -636,18 +636,16 @@ export const clearAdInterests = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { userId } = context;
-    await supabaseAdmin
-      .from("user_interest_profile")
-      .upsert(
-        {
-          user_id: userId,
-          interests: {},
-          last_searches: [],
-          last_viewed_posts: [],
-          top_specialties: [],
-        },
-        { onConflict: "user_id" },
-      );
+    await supabaseAdmin.from("user_interest_profile").upsert(
+      {
+        user_id: userId,
+        interests: {},
+        last_searches: [],
+        last_viewed_posts: [],
+        top_specialties: [],
+      },
+      { onConflict: "user_id" },
+    );
     return { ok: true };
   });
 

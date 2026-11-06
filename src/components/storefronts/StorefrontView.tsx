@@ -71,21 +71,19 @@ export function StorefrontView({
       ? (storefront.compare_at_cents / 100).toLocaleString()
       : null;
   const avg =
-    reviews.length > 0
-      ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
-      : null;
+    reviews.length > 0 ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : null;
 
   const template = storefront.template;
   const heroClass =
     template === "bold"
       ? "bg-gradient-to-br from-primary/20 via-background to-accent/10"
       : template === "clinical"
-      ? "bg-info/10 "
-      : template === "pharma"
-      ? "bg-success/10 "
-      : template === "minimal"
-      ? "bg-background"
-      : "bg-muted/30";
+        ? "bg-info/10 "
+        : template === "pharma"
+          ? "bg-success/10 "
+          : template === "minimal"
+            ? "bg-background"
+            : "bg-muted/30";
 
   return (
     <div className="min-h-screen bg-background">
@@ -115,9 +113,7 @@ export function StorefrontView({
                 {price} {storefront.currency}
               </div>
               {compare && (
-                <div className="text-lg text-muted-foreground line-through">
-                  {compare}
-                </div>
+                <div className="text-lg text-muted-foreground line-through">{compare}</div>
               )}
             </div>
 
@@ -178,9 +174,7 @@ export function StorefrontView({
                 <div className="text-sm">
                   <div className="font-medium flex items-center gap-1">
                     {owner.full_name}
-                    {owner.verified_badge && (
-                      <ShieldCheck className="h-3 w-3 text-primary" />
-                    )}
+                    {owner.verified_badge && <ShieldCheck className="h-3 w-3 text-primary" />}
                   </div>
                   <div className="text-xs text-muted-foreground">
                     {owner.specialty} {owner.city && `· ${owner.city}`}

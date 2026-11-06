@@ -22,7 +22,10 @@ export const getAccountingSettings = createServerFn({ method: "GET" })
   .inputValidator(z.object({ clinicId: z.string().uuid() }).parse)
   .handler(async ({ data, context }) => {
     const { data: row, error } = await context.supabase
-      .from("accounting_settings").select("*").eq("clinic_id", data.clinicId).maybeSingle();
+      .from("accounting_settings")
+      .select("*")
+      .eq("clinic_id", data.clinicId)
+      .maybeSingle();
     if (error) throw new Error(error.message);
     return { settings: row };
   });
@@ -50,7 +53,8 @@ export const upsertAccountingSettings = createServerFn({ method: "POST" })
     const { data: row, error } = await context.supabase
       .from("accounting_settings")
       .upsert({ clinic_id: clinicId, ...rest }, { onConflict: "clinic_id" })
-      .select().single();
+      .select()
+      .single();
     if (error) throw new Error(error.message);
     return { settings: row };
   });
@@ -65,10 +69,18 @@ type Entry = {
   ref: string;
 };
 
-async function buildEntries(supabase: any, clinicId: string, from: string, to: string, s: Settings) {
+async function buildEntries(
+  supabase: any,
+  clinicId: string,
+  from: string,
+  to: string,
+  s: Settings,
+) {
   // Find doctor ids associated with this clinic
   const { data: cd } = await supabase
-    .from("clinic_doctors").select("doctor_id").eq("clinic_id", clinicId);
+    .from("clinic_doctors")
+    .select("doctor_id")
+    .eq("clinic_id", clinicId);
   const doctorIds = (cd ?? []).map((r: any) => r.doctor_id);
   if (!doctorIds.length) return [];
 
@@ -94,19 +106,63 @@ async function buildEntries(supabase: any, clinicId: string, from: string, to: s
     const ref = a.id.slice(0, 8).toUpperCase();
     const label = `CONS ${ref} ${a.patient_name ?? ""}`.trim();
     // Sale
-    entries.push({ date, journal: s.journal_code_sales, account: s.account_customer, label, debit: total, credit: 0, ref });
-    entries.push({ date, journal: s.journal_code_sales, account: s.account_sales, label, debit: 0, credit: ht, ref });
-    if (tax > 0) entries.push({ date, journal: s.journal_code_sales, account: s.account_vat, label, debit: 0, credit: tax, ref });
+    entries.push({
+      date,
+      journal: s.journal_code_sales,
+      account: s.account_customer,
+      label,
+      debit: total,
+      credit: 0,
+      ref,
+    });
+    entries.push({
+      date,
+      journal: s.journal_code_sales,
+      account: s.account_sales,
+      label,
+      debit: 0,
+      credit: ht,
+      ref,
+    });
+    if (tax > 0)
+      entries.push({
+        date,
+        journal: s.journal_code_sales,
+        account: s.account_vat,
+        label,
+        debit: 0,
+        credit: tax,
+        ref,
+      });
     // Payment (assume cash settled same day for completed consultations)
-    entries.push({ date, journal: s.journal_code_cash, account: s.account_cash, label: `REGL ${ref}`, debit: total, credit: 0, ref });
-    entries.push({ date, journal: s.journal_code_cash, account: s.account_customer, label: `REGL ${ref}`, debit: 0, credit: total, ref });
+    entries.push({
+      date,
+      journal: s.journal_code_cash,
+      account: s.account_cash,
+      label: `REGL ${ref}`,
+      debit: total,
+      credit: 0,
+      ref,
+    });
+    entries.push({
+      date,
+      journal: s.journal_code_cash,
+      account: s.account_customer,
+      label: `REGL ${ref}`,
+      debit: 0,
+      credit: total,
+      ref,
+    });
   }
   return entries;
 }
 
 async function loadSettings(supabase: any, clinicId: string): Promise<Settings> {
   const { data: row } = await supabase
-    .from("accounting_settings").select("*").eq("clinic_id", clinicId).maybeSingle();
+    .from("accounting_settings")
+    .select("*")
+    .eq("clinic_id", clinicId)
+    .maybeSingle();
   return { ...DEFAULTS, ...(row || {}) } as Settings;
 }
 
@@ -136,51 +192,106 @@ function pad(s: string, n: number, c = " ", right = true) {
   const v = (s ?? "").slice(0, n);
   return right ? v.padEnd(n, c) : v.padStart(n, c);
 }
-function num2(n: number) { return n.toFixed(2).replace(".", ","); }
+function num2(n: number) {
+  return n.toFixed(2).replace(".", ",");
+}
 
-function generate(format: "csv_generic" | "sage_pnm" | "ciel_ximport" | "fec" | "json", entries: Entry[], s: Settings) {
+function generate(
+  format: "csv_generic" | "sage_pnm" | "ciel_ximport" | "fec" | "json",
+  entries: Entry[],
+  s: Settings,
+) {
   if (format === "csv_generic") {
     const header = "Date;Journal;Compte;Libelle;Debit;Credit;Reference";
     const lines = entries.map((e) =>
-      [e.date, e.journal, e.account, `"${e.label.replace(/"/g, '""')}"`, num2(e.debit), num2(e.credit), e.ref].join(";"),
+      [
+        e.date,
+        e.journal,
+        e.account,
+        `"${e.label.replace(/"/g, '""')}"`,
+        num2(e.debit),
+        num2(e.credit),
+        e.ref,
+      ].join(";"),
     );
     return [header, ...lines].join("\r\n");
   }
   if (format === "fec") {
     // Norme FEC simplifiée: tab delimited
-    const header = ["JournalCode","JournalLib","EcritureNum","EcritureDate","CompteNum","CompteLib","CompAuxNum","CompAuxLib","PieceRef","PieceDate","EcritureLib","Debit","Credit","EcritureLet","DateLet","ValidDate","Montantdevise","Idevise"].join("\t");
-    const lines = entries.map((e, i) => [
-      e.journal, e.journal === s.journal_code_sales ? "Ventes" : "Caisse",
-      String(i + 1), e.date.replace(/-/g, ""), e.account, "",
-      "", "", e.ref, e.date.replace(/-/g, ""),
-      e.label, num2(e.debit), num2(e.credit), "", "", e.date.replace(/-/g, ""), "", s.currency
-    ].join("\t"));
+    const header = [
+      "JournalCode",
+      "JournalLib",
+      "EcritureNum",
+      "EcritureDate",
+      "CompteNum",
+      "CompteLib",
+      "CompAuxNum",
+      "CompAuxLib",
+      "PieceRef",
+      "PieceDate",
+      "EcritureLib",
+      "Debit",
+      "Credit",
+      "EcritureLet",
+      "DateLet",
+      "ValidDate",
+      "Montantdevise",
+      "Idevise",
+    ].join("\t");
+    const lines = entries.map((e, i) =>
+      [
+        e.journal,
+        e.journal === s.journal_code_sales ? "Ventes" : "Caisse",
+        String(i + 1),
+        e.date.replace(/-/g, ""),
+        e.account,
+        "",
+        "",
+        "",
+        e.ref,
+        e.date.replace(/-/g, ""),
+        e.label,
+        num2(e.debit),
+        num2(e.credit),
+        "",
+        "",
+        e.date.replace(/-/g, ""),
+        "",
+        s.currency,
+      ].join("\t"),
+    );
     return [header, ...lines].join("\r\n");
   }
   if (format === "ciel_ximport") {
     // CIEL XIMPORT tab-delimited simplifié
-    const lines = entries.map((e) => [
-      e.journal,
-      fmtDateFR(e.date),
-      e.account,
-      e.label.slice(0, 30),
-      e.debit > 0 ? num2(e.debit) : "",
-      e.credit > 0 ? num2(e.credit) : "",
-      e.ref,
-    ].join("\t"));
+    const lines = entries.map((e) =>
+      [
+        e.journal,
+        fmtDateFR(e.date),
+        e.account,
+        e.label.slice(0, 30),
+        e.debit > 0 ? num2(e.debit) : "",
+        e.credit > 0 ? num2(e.credit) : "",
+        e.ref,
+      ].join("\t"),
+    );
     return lines.join("\r\n");
   }
   if (format === "sage_pnm") {
     // Sage PNM positionnel simplifié
-    return entries.map((e) => [
-      pad(e.journal, 2),
-      pad(fmtDateFR(e.date), 8, " ", false),
-      pad(e.account, 8),
-      pad(e.label, 30),
-      pad(e.debit > 0 ? num2(e.debit) : "", 13, " ", false),
-      pad(e.credit > 0 ? num2(e.credit) : "", 13, " ", false),
-      pad(e.ref, 10),
-    ].join("")).join("\r\n");
+    return entries
+      .map((e) =>
+        [
+          pad(e.journal, 2),
+          pad(fmtDateFR(e.date), 8, " ", false),
+          pad(e.account, 8),
+          pad(e.label, 30),
+          pad(e.debit > 0 ? num2(e.debit) : "", 13, " ", false),
+          pad(e.credit > 0 ? num2(e.credit) : "", 13, " ", false),
+          pad(e.ref, 10),
+        ].join(""),
+      )
+      .join("\r\n");
   }
   // json
   return JSON.stringify({ currency: s.currency, entries }, null, 2);
@@ -216,7 +327,8 @@ export const runExport = createServerFn({ method: "POST" })
         total_amount: total,
         exported_by: context.userId,
       })
-      .select().single();
+      .select()
+      .single();
     if (error) throw new Error(error.message);
     return { export: row, content, fileName };
   });
@@ -227,7 +339,9 @@ export const listExports = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase
       .from("accounting_exports")
-      .select("id, period_start, period_end, format, file_name, rows_count, total_amount, exported_at, status")
+      .select(
+        "id, period_start, period_end, format, file_name, rows_count, total_amount, exported_at, status",
+      )
       .eq("clinic_id", data.clinicId)
       .order("exported_at", { ascending: false })
       .limit(100);

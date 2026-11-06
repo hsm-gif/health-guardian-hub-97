@@ -76,10 +76,17 @@ export const listTrendingPosts = createServerFn({ method: "GET" })
     return { posts: (rows ?? []) as BlogPostSummary[] };
   });
 
-async function loadAuthorCard(authorId: string | null, clinicId: string | null): Promise<AuthorCard | null> {
+async function loadAuthorCard(
+  authorId: string | null,
+  clinicId: string | null,
+): Promise<AuthorCard | null> {
   if (!authorId) return null;
   const [{ data: profile }, { data: roles }, clinic] = await Promise.all([
-    supabaseAdmin.from("profiles").select("id,full_name,avatar_url").eq("id", authorId).maybeSingle(),
+    supabaseAdmin
+      .from("profiles")
+      .select("id,full_name,avatar_url")
+      .eq("id", authorId)
+      .maybeSingle(),
     supabaseAdmin.from("user_roles").select("role").eq("user_id", authorId),
     clinicId
       ? supabaseAdmin.from("clinics").select("id,slug,name").eq("id", clinicId).maybeSingle()
@@ -160,7 +167,11 @@ export const getPostById = createServerFn({ method: "POST" })
 
 const UpsertSchema = z.object({
   id: z.string().uuid().optional(),
-  slug: z.string().min(1).max(120).regex(/^[a-z0-9-]+$/),
+  slug: z
+    .string()
+    .min(1)
+    .max(120)
+    .regex(/^[a-z0-9-]+$/),
   title: z.string().min(1).max(200),
   excerpt: z.string().max(500).nullable().optional(),
   cover_url: z.string().url().nullable().optional(),
@@ -189,7 +200,10 @@ export const upsertPost = createServerFn({ method: "POST" })
       throw new Error("Réservé aux médecins, fournisseurs et administrateurs.");
     }
     const safeHtml = sanitizeHtml(data.content_md);
-    const wordCount = safeHtml.replace(/<[^>]+>/g, " ").trim().split(/\s+/).length;
+    const wordCount = safeHtml
+      .replace(/<[^>]+>/g, " ")
+      .trim()
+      .split(/\s+/).length;
     const authorRole = isAdmin ? "platform_admin" : isDoctor ? "doctor" : "supplier";
     const payload: Record<string, unknown> = {
       ...data,
@@ -197,12 +211,20 @@ export const upsertPost = createServerFn({ method: "POST" })
       author_id: userId,
       author_role: authorRole,
       published_at: data.status === "published" ? new Date().toISOString() : null,
-      reading_minutes:
-        data.reading_minutes ?? Math.max(1, Math.round(wordCount / 200)),
+      reading_minutes: data.reading_minutes ?? Math.max(1, Math.round(wordCount / 200)),
     };
     const { data: row, error } = data.id
-      ? await supabase.from("blog_posts").update(payload as any).eq("id", data.id).select("id").single()
-      : await supabase.from("blog_posts").insert(payload as any).select("id").single();
+      ? await supabase
+          .from("blog_posts")
+          .update(payload as any)
+          .eq("id", data.id)
+          .select("id")
+          .single()
+      : await supabase
+          .from("blog_posts")
+          .insert(payload as any)
+          .select("id")
+          .single();
     if (error) throw new Error(error.message);
     return { id: row.id };
   });
@@ -324,7 +346,12 @@ export type BlogComment = {
 };
 
 const EMPTY_REACTIONS: Record<BlogReactionKind, number> = {
-  like: 0, love: 0, haha: 0, wow: 0, sad: 0, angry: 0,
+  like: 0,
+  love: 0,
+  haha: 0,
+  wow: 0,
+  sad: 0,
+  angry: 0,
 };
 
 /** Public threaded comments for a post (approved only). */
@@ -349,10 +376,7 @@ export const listComments = createServerFn({ method: "GET" })
             .in("id", authorIds)
         : Promise.resolve({ data: [] as any[] } as any),
       authorIds.length
-        ? supabaseAdmin
-            .from("user_roles")
-            .select("user_id,role")
-            .in("user_id", authorIds)
+        ? supabaseAdmin.from("user_roles").select("user_id,role").in("user_id", authorIds)
         : Promise.resolve({ data: [] as any[] } as any),
       commentIds.length
         ? supabaseAdmin
@@ -441,7 +465,9 @@ export const addComment = createServerFn({ method: "POST" })
     if (recent && recent[0]) {
       const ageMs = Date.now() - new Date(recent[0].created_at).getTime();
       if (ageMs < 10000) {
-        throw new Error("Veuillez patienter quelques secondes avant de poster un autre commentaire.");
+        throw new Error(
+          "Veuillez patienter quelques secondes avant de poster un autre commentaire.",
+        );
       }
     }
     const { data: row, error } = await supabase
@@ -476,7 +502,9 @@ export const moderateComment = createServerFn({ method: "POST" })
 /** Moderation queue: comments on posts the user authored, or all if platform_admin. */
 export const listModerationComments = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { status?: "pending" | "approved" | "hidden" } | undefined) => input ?? {})
+  .inputValidator(
+    (input: { status?: "pending" | "approved" | "hidden" } | undefined) => input ?? {},
+  )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const status = data.status ?? "pending";

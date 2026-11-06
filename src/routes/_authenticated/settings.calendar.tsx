@@ -6,7 +6,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Calendar, Trash2 } from "lucide-react";
-import { listMyCalendarLinks, startCalendarOAuth, disconnectCalendar } from "@/lib/calendar-sync.functions";
+import {
+  listMyCalendarLinks,
+  startCalendarOAuth,
+  disconnectCalendar,
+} from "@/lib/calendar-sync.functions";
 import { useI18n, fmt } from "@/lib/i18n";
 import { formatDateTime } from "@/lib/format";
 
@@ -24,10 +28,16 @@ function CalendarSettings() {
 
   const load = async () => {
     setLoading(true);
-    try { setRows(await fetchList({})); } catch (e: any) { toast.error(e.message); }
+    try {
+      setRows(await fetchList({}));
+    } catch (e: any) {
+      toast.error(e.message);
+    }
     setLoading(false);
   };
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+  }, []);
 
   const connect = async (provider: "google" | "microsoft") => {
     try {
@@ -37,40 +47,69 @@ function CalendarSettings() {
         return;
       }
       window.location.href = r.url;
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) {
+      toast.error(e.message);
+    }
   };
 
   return (
     <div className="container mx-auto max-w-3xl py-8 px-4 space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold flex items-center gap-2"><Calendar className="h-7 w-7 text-primary" /> {t("cal_title")}</h1>
-        <Button asChild variant="outline"><Link to="/dashboard">{t("back")}</Link></Button>
+        <h1 className="text-3xl font-bold flex items-center gap-2">
+          <Calendar className="h-7 w-7 text-primary" /> {t("cal_title")}
+        </h1>
+        <Button asChild variant="outline">
+          <Link to="/dashboard">{t("back")}</Link>
+        </Button>
       </div>
 
       <Card>
-        <CardHeader><CardTitle>{t("cal_connect")}</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>{t("cal_connect")}</CardTitle>
+        </CardHeader>
         <CardContent className="flex gap-2">
           <Button onClick={() => connect("google")}>{t("cal_google")}</Button>
-          <Button onClick={() => connect("microsoft")} variant="outline">{t("cal_outlook")}</Button>
+          <Button onClick={() => connect("microsoft")} variant="outline">
+            {t("cal_outlook")}
+          </Button>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>{t("cal_connected")}</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>{t("cal_connected")}</CardTitle>
+        </CardHeader>
         <CardContent>
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : rows.length === 0 ? (
+          {loading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : rows.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("cal_none")}</p>
           ) : (
             <div className="space-y-2">
               {rows.map((r) => (
                 <div key={r.id} className="flex items-center justify-between border rounded-md p-3">
                   <div className="space-y-1">
-                    <p className="font-medium capitalize">{r.provider} <Badge variant="secondary" className="ms-2">{r.account_email ?? t("cal_linked")}</Badge></p>
+                    <p className="font-medium capitalize">
+                      {r.provider}{" "}
+                      <Badge variant="secondary" className="ms-2">
+                        {r.account_email ?? t("cal_linked")}
+                      </Badge>
+                    </p>
                     <p className="text-xs text-muted-foreground">
-                      {r.last_synced_at ? fmt(t("cal_synced_on"), { date: formatDateTime(r.last_synced_at, lang) }) : t("cal_never_synced")}
+                      {r.last_synced_at
+                        ? fmt(t("cal_synced_on"), { date: formatDateTime(r.last_synced_at, lang) })
+                        : t("cal_never_synced")}
                     </p>
                   </div>
-                  <Button size="sm" variant="ghost" onClick={async () => { await disconnect({ data: { id: r.id } }); toast.success(t("cal_disconnected")); load(); }}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={async () => {
+                      await disconnect({ data: { id: r.id } });
+                      toast.success(t("cal_disconnected"));
+                      load();
+                    }}
+                  >
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>

@@ -22,15 +22,7 @@
 // (préopératoire, prénuptial, prénatal, thrombophilie, myélome, SOPK…).
 
 export type TubeType =
-  | "dry"
-  | "edta"
-  | "heparin"
-  | "citrate"
-  | "fluoride"
-  | "urine"
-  | "stool"
-  | "swab"
-  | "other";
+  "dry" | "edta" | "heparin" | "citrate" | "fluoride" | "urine" | "stool" | "swab" | "other";
 
 export type LabSection =
   | "biochemistry"

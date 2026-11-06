@@ -12,8 +12,22 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
-  MapPin, Stethoscope, Award, Wrench, Package, Languages, Globe, Phone,
-  Building2, CalendarDays, Loader2, ArrowLeft, QrCode, UserPlus, Download, Copy,
+  MapPin,
+  Stethoscope,
+  Award,
+  Wrench,
+  Package,
+  Languages,
+  Globe,
+  Phone,
+  Building2,
+  CalendarDays,
+  Loader2,
+  ArrowLeft,
+  QrCode,
+  UserPlus,
+  Download,
+  Copy,
 } from "lucide-react";
 import { ShareProfileButton } from "@/components/ShareProfileButton";
 import { MessageUserButton } from "@/components/MessageUserButton";
@@ -70,7 +84,8 @@ function PublicProfilePage() {
   const [qrOpen, setQrOpen] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
 
-  const profileUrl = typeof window !== "undefined" ? `${window.location.origin}/u/${id}` : `/u/${id}`;
+  const profileUrl =
+    typeof window !== "undefined" ? `${window.location.origin}/u/${id}` : `/u/${id}`;
 
   const profileQuery = useQuery({
     queryKey: ["public_profile", id],
@@ -116,7 +131,7 @@ function PublicProfilePage() {
   useEffect(() => {
     const p = profileQuery.data;
     if (!p) return;
-    const name = p.full_name || (t("cm_member"));
+    const name = p.full_name || t("cm_member");
     const sub = p.specialty || (p.specialties?.[0] ?? "");
     document.title = `${name}${sub ? " — " + sub : ""} | MediLink`;
     setMeta("description", p.bio ?? `${name} on MediLink`);
@@ -141,9 +156,7 @@ function PublicProfilePage() {
       ...(p.specialty ? { medicalSpecialty: p.specialty } : {}),
       ...(p.languages?.length ? { knowsLanguage: p.languages } : {}),
       ...(p.website ? { sameAs: [p.website] } : {}),
-      ...(p.phone
-        ? { telephone: [p.phone_country_code, p.phone].filter(Boolean).join(" ") }
-        : {}),
+      ...(p.phone ? { telephone: [p.phone_country_code, p.phone].filter(Boolean).join(" ") } : {}),
       ...(p.clinic_name || p.city || p.country
         ? {
             address: {
@@ -184,7 +197,9 @@ function PublicProfilePage() {
       try {
         await navigator.share({ title: "MediLink", url: profileUrl });
         return;
-      } catch { /* fallthrough */ }
+      } catch {
+        /* fallthrough */
+      }
     }
     await navigator.clipboard.writeText(profileUrl);
     toast.success(t("link_copied"));
@@ -208,7 +223,9 @@ function PublicProfilePage() {
       p.bio ? `NOTE:${p.bio.replace(/\n/g, "\\n")}` : "",
       `URL;TYPE=MediLink:${profileUrl}`,
       "END:VCARD",
-    ].filter(Boolean).join("\n");
+    ]
+      .filter(Boolean)
+      .join("\n");
     const blob = new Blob([vcard], { type: "text/vcard" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -227,24 +244,37 @@ function PublicProfilePage() {
   }
   const p = profileQuery.data;
   if (!p) {
-    return (
-      <p className="py-12 text-center text-muted-foreground">
-        {t("pub_not_found")}
-      </p>
-    );
+    return <p className="py-12 text-center text-muted-foreground">{t("pub_not_found")}</p>;
   }
 
   const roles = rolesQuery.data ?? [];
   const isDoctor = roles.includes("doctor") || roles.includes("clinic_admin");
   const isLab = roles.includes("lab_technician");
   const isPatient = roles.includes("patient");
-  const initials = (p.full_name || "U").split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
+  const initials = (p.full_name || "U")
+    .split(" ")
+    .map((s) => s[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
   const locationLabel = [p.city, p.country].filter(Boolean).join(", ") || p.region || "";
   const phoneDisplay = [p.phone_country_code, p.phone].filter(Boolean).join(" ");
 
   const roleLabel = (r: string) => {
     if (ar) {
-      return ({ doctor: "طبيب", clinic_admin: "مدير عيادة", patient: "مريض", lab_technician: "مخبر", admin: "مشرف", moderator: "مشرف محتوى", user: "عضو" } as Record<string, string>)[r] ?? r;
+      return (
+        (
+          {
+            doctor: "طبيب",
+            clinic_admin: "مدير عيادة",
+            patient: "مريض",
+            lab_technician: "مخبر",
+            admin: "مشرف",
+            moderator: "مشرف محتوى",
+            user: "عضو",
+          } as Record<string, string>
+        )[r] ?? r
+      );
     }
     return r;
   };
@@ -254,7 +284,10 @@ function PublicProfilePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-3 sm:p-6">
       {user ? (
-        <Link to="/social" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <Link
+          to="/social"
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        >
           <ArrowLeft className="h-4 w-4" />
           {t("back")}
         </Link>
@@ -275,16 +308,19 @@ function PublicProfilePage() {
             </Avatar>
             <div className="flex-1">
               <h1 className="flex items-center gap-2 text-2xl font-bold">
-                {p.full_name || (t("cm_member"))}
+                {p.full_name || t("cm_member")}
                 <VerifiedBadge verified={p.verified_badge} size={20} />
               </h1>
               <div className="mt-1 flex flex-wrap gap-1">
                 {roles.map((r) => (
-                  <Badge key={r} variant="secondary" className="text-xs">{roleLabel(r)}</Badge>
+                  <Badge key={r} variant="secondary" className="text-xs">
+                    {roleLabel(r)}
+                  </Badge>
                 ))}
                 {p.specialty && (
                   <Badge className="bg-primary/15 text-primary hover:bg-primary/20 text-xs">
-                    <Stethoscope className="me-1 h-3 w-3" />{p.specialty}
+                    <Stethoscope className="me-1 h-3 w-3" />
+                    {p.specialty}
                   </Badge>
                 )}
                 {p.years_experience != null && (
@@ -301,16 +337,27 @@ function PublicProfilePage() {
 
           <div className="grid grid-cols-1 gap-2 text-sm text-muted-foreground sm:grid-cols-2">
             {locationLabel && (
-              <span className="flex items-center gap-2"><MapPin className="h-4 w-4" /> {locationLabel}</span>
+              <span className="flex items-center gap-2">
+                <MapPin className="h-4 w-4" /> {locationLabel}
+              </span>
             )}
             {p.clinic_name && (
-              <span className="flex items-center gap-2"><Building2 className="h-4 w-4" /> {p.clinic_name}</span>
+              <span className="flex items-center gap-2">
+                <Building2 className="h-4 w-4" /> {p.clinic_name}
+              </span>
             )}
             {phoneDisplay && user && (
-              <span className="flex items-center gap-2"><Phone className="h-4 w-4" /> {phoneDisplay}</span>
+              <span className="flex items-center gap-2">
+                <Phone className="h-4 w-4" /> {phoneDisplay}
+              </span>
             )}
             {p.website && (
-              <a href={p.website} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-foreground">
+              <a
+                href={p.website}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 hover:text-foreground"
+              >
                 <Globe className="h-4 w-4" /> {p.website.replace(/^https?:\/\//, "")}
               </a>
             )}
@@ -320,7 +367,9 @@ function PublicProfilePage() {
           <div className="flex flex-wrap gap-2 pt-2">
             {isDoctor && user && (
               <Button asChild size="sm">
-                <Link to="/book/$doctorId" params={{ doctorId: p.id }}>{t("pub_book")}</Link>
+                <Link to="/book/$doctorId" params={{ doctorId: p.id }}>
+                  {t("pub_book")}
+                </Link>
               </Button>
             )}
             {user && !isOwner && (
@@ -330,7 +379,12 @@ function PublicProfilePage() {
               </Button>
             )}
             {user && !isOwner && (
-              <MessageUserButton target="user" userId={p.id} variant="outline" label={t("pub_message")} />
+              <MessageUserButton
+                target="user"
+                userId={p.id}
+                variant="outline"
+                label={t("pub_message")}
+              />
             )}
             <ShareProfileButton
               url={profileUrl}
@@ -339,13 +393,19 @@ function PublicProfilePage() {
               label={t("share_label")}
             />
             <Button size="sm" variant="outline" onClick={openQr}>
-              <QrCode className="h-4 w-4" />{t("rx_qr_alt")}
+              <QrCode className="h-4 w-4" />
+              {t("rx_qr_alt")}
             </Button>
-            <Button size="sm" variant="ghost" onClick={async () => {
-              await navigator.clipboard.writeText(profileUrl);
-              toast.success(t("link_copied"));
-            }}>
-              <Copy className="h-4 w-4" />{t("tc_copy_link")}
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={async () => {
+                await navigator.clipboard.writeText(profileUrl);
+                toast.success(t("link_copied"));
+              }}
+            >
+              <Copy className="h-4 w-4" />
+              {t("tc_copy_link")}
             </Button>
           </div>
         </CardContent>
@@ -357,9 +417,7 @@ function PublicProfilePage() {
           <CardContent className="flex flex-col items-start gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-sm">
               <p className="font-semibold">{t("pub_signup_to_contact")}</p>
-              <p className="text-muted-foreground">
-                {t("pub_signup_desc")}
-              </p>
+              <p className="text-muted-foreground">{t("pub_signup_desc")}</p>
             </div>
             <div className="flex gap-2">
               <Button size="sm" onClick={() => navigate({ to: "/signup" })}>
@@ -376,24 +434,69 @@ function PublicProfilePage() {
       {/* Doctor sections */}
       {isDoctor && (
         <>
-          <ListSection icon={Stethoscope} title={t("prof_specialties_treated")} items={p.specialties} emptyText={t("pub_not_specified")} />
-          <ListSection icon={Wrench} title={t("prof_equipment")} items={p.equipment} emptyText={t("pub_not_specified")} />
-          <ListSection icon={Award} title={t("prof_certifications_accreditations")} items={p.certifications} emptyText={t("pub_not_specified")} />
-          <ListSection icon={Stethoscope} title={t("prof_services_offered")} items={p.services} emptyText="—" />
+          <ListSection
+            icon={Stethoscope}
+            title={t("prof_specialties_treated")}
+            items={p.specialties}
+            emptyText={t("pub_not_specified")}
+          />
+          <ListSection
+            icon={Wrench}
+            title={t("prof_equipment")}
+            items={p.equipment}
+            emptyText={t("pub_not_specified")}
+          />
+          <ListSection
+            icon={Award}
+            title={t("prof_certifications_accreditations")}
+            items={p.certifications}
+            emptyText={t("pub_not_specified")}
+          />
+          <ListSection
+            icon={Stethoscope}
+            title={t("prof_services_offered")}
+            items={p.services}
+            emptyText="—"
+          />
         </>
       )}
       {isPatient && !isDoctor && (
-        <ListSection icon={Stethoscope} title={t("prof_conditions_monitored")} items={p.specialties} emptyText="—" />
+        <ListSection
+          icon={Stethoscope}
+          title={t("prof_conditions_monitored")}
+          items={p.specialties}
+          emptyText="—"
+        />
       )}
       {(isLab || roles.includes("supplier")) && (
         <>
-          <ListSection icon={Package} title={t("prof_products_supplies")} items={p.products} emptyText="—" />
-          <ListSection icon={Stethoscope} title={t("prof_sales_specialties")} items={p.specialties} emptyText="—" />
-          <ListSection icon={Award} title={t("prof_certifications_accreditations")} items={p.certifications} emptyText="—" />
+          <ListSection
+            icon={Package}
+            title={t("prof_products_supplies")}
+            items={p.products}
+            emptyText="—"
+          />
+          <ListSection
+            icon={Stethoscope}
+            title={t("prof_sales_specialties")}
+            items={p.specialties}
+            emptyText="—"
+          />
+          <ListSection
+            icon={Award}
+            title={t("prof_certifications_accreditations")}
+            items={p.certifications}
+            emptyText="—"
+          />
         </>
       )}
       {(p.languages?.length ?? 0) > 0 && (
-        <ListSection icon={Languages} title={t("prof_languages")} items={p.languages} emptyText="—" />
+        <ListSection
+          icon={Languages}
+          title={t("prof_languages")}
+          items={p.languages}
+          emptyText="—"
+        />
       )}
 
       <UserPosts userId={id} ar={ar} />
@@ -419,7 +522,8 @@ function PublicProfilePage() {
                   a.click();
                 }}
               >
-                <Download className="h-4 w-4" />{t("prof_download_png")}
+                <Download className="h-4 w-4" />
+                {t("prof_download_png")}
               </Button>
             </div>
           )}
@@ -452,7 +556,10 @@ function setJsonLd(id: string, data: Record<string, unknown>) {
 }
 
 function ListSection({
-  icon: Icon, title, items, emptyText,
+  icon: Icon,
+  title,
+  items,
+  emptyText,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   title: string;
@@ -463,12 +570,15 @@ function ListSection({
     <Card>
       <CardContent className="space-y-2 p-4">
         <div className="flex items-center gap-2 text-sm font-semibold">
-          <Icon className="h-4 w-4 text-primary" />{title}
+          <Icon className="h-4 w-4 text-primary" />
+          {title}
         </div>
         {items && items.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
             {items.map((it) => (
-              <Badge key={it} variant="outline" className="text-xs">{it}</Badge>
+              <Badge key={it} variant="outline" className="text-xs">
+                {it}
+              </Badge>
             ))}
           </div>
         ) : (

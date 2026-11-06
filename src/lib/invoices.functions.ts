@@ -98,7 +98,9 @@ export const listInvoices = createServerFn({ method: "GET" })
 export const markInvoicePaid = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
-    z.object({ id: z.string().uuid(), payment_transaction_id: z.string().uuid().optional() }).parse(d),
+    z
+      .object({ id: z.string().uuid(), payment_transaction_id: z.string().uuid().optional() })
+      .parse(d),
   )
   .handler(async ({ data, context }) => {
     const { data: ok } = await supabaseAdmin.rpc("has_role", {

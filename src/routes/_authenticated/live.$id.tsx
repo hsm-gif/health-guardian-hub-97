@@ -6,12 +6,7 @@ import { LiveKitRoom, VideoConference } from "@livekit/components-react";
 import "@livekit/components-styles";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import {
-  endLiveStream,
-  getLiveStream,
-  joinLiveStream,
-  sendLiveChat,
-} from "@/lib/live.functions";
+import { endLiveStream, getLiveStream, joinLiveStream, sendLiveChat } from "@/lib/live.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -86,14 +81,24 @@ function LiveRoom() {
       .channel(`live:${id}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "live_chat_messages", filter: `stream_id=eq.${id}` },
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "live_chat_messages",
+          filter: `stream_id=eq.${id}`,
+        },
         (payload) => {
           setChat((prev) => [...prev.slice(-200), payload.new as ChatMsg]);
         },
       )
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "live_gifts_sent", filter: `stream_id=eq.${id}` },
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "live_gifts_sent",
+          filter: `stream_id=eq.${id}`,
+        },
         (payload) => {
           const g = payload.new as GiftEvt;
           setGifts((prev) => [...prev.slice(-30), g]);
@@ -199,9 +204,7 @@ function LiveRoom() {
         <div className="flex-1 space-y-2 overflow-y-auto p-3 text-sm">
           {chat.map((m) => (
             <div key={m.id} className="flex gap-2">
-              <span className="font-semibold text-primary">
-                @{m.user_id.slice(0, 6)}
-              </span>
+              <span className="font-semibold text-primary">@{m.user_id.slice(0, 6)}</span>
               <span className="break-words">{m.content}</span>
             </div>
           ))}

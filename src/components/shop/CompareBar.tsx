@@ -11,7 +11,9 @@ export function CompareBar() {
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-background border rounded-full shadow-lg px-3 py-2 flex items-center gap-2">
       <GitCompare className="h-4 w-4 text-primary" />
-      <span className="text-sm font-medium">{ids.length} produit{ids.length > 1 ? "s" : ""}</span>
+      <span className="text-sm font-medium">
+        {ids.length} produit{ids.length > 1 ? "s" : ""}
+      </span>
       <Button asChild size="sm">
         <Link to="/compare">{t("nav_compare")}</Link>
       </Button>

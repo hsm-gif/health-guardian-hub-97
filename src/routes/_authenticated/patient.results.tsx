@@ -72,13 +72,15 @@ function PatientResultsPage() {
   return (
     <div className="container mx-auto max-w-3xl p-4 space-y-4">
       <div className="flex items-center gap-2">
-        <Button asChild variant="ghost" size="icon"><Link to="/patient"><ChevronLeft className="h-5 w-5" /></Link></Button>
+        <Button asChild variant="ghost" size="icon">
+          <Link to="/patient">
+            <ChevronLeft className="h-5 w-5" />
+          </Link>
+        </Button>
         <h1 className="text-xl font-semibold">{t("pt_results_title")}</h1>
       </div>
 
-      {empty && (
-        <p className="text-center text-muted-foreground py-16">{t("pt_no_results")}</p>
-      )}
+      {empty && <p className="text-center text-muted-foreground py-16">{t("pt_no_results")}</p>}
 
       {samples.length > 0 && (
         <section className="space-y-2">
@@ -87,12 +89,16 @@ function PatientResultsPage() {
             <Card key={s.id} className="p-3 flex items-center gap-3">
               <FlaskConical className="h-5 w-5 text-primary shrink-0" />
               <div className="flex-1 min-w-0">
-                <div className="font-medium truncate">{s.barcode || s.test_name || t("pt_sample_fallback")}</div>
+                <div className="font-medium truncate">
+                  {s.barcode || s.test_name || t("pt_sample_fallback")}
+                </div>
                 <div className="text-xs text-muted-foreground">
                   {s.collected_at ? formatDate(s.collected_at) : "—"}
                 </div>
               </div>
-              <Badge variant={s.status === "validated" ? "default" : "secondary"}>{statusLabel(t, s.status)}</Badge>
+              <Badge variant={s.status === "validated" ? "default" : "secondary"}>
+                {statusLabel(t, s.status)}
+              </Badge>
             </Card>
           ))}
         </section>

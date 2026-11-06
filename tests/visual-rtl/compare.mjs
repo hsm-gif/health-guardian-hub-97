@@ -13,7 +13,12 @@ const THRESHOLD = 0.1; // per-pixel color sensitivity
 const MAX_DIFF_RATIO = 0.005; // 0.5% of pixels may change per page
 
 async function exists(p) {
-  try { await access(p); return true; } catch { return false; }
+  try {
+    await access(p);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 async function loadPng(p) {
@@ -44,11 +49,15 @@ async function main() {
       continue;
     }
     const diff = new PNG({ width: a.width, height: a.height });
-    const changed = pixelmatch(a.data, b.data, diff.data, a.width, a.height, { threshold: THRESHOLD });
+    const changed = pixelmatch(a.data, b.data, diff.data, a.width, a.height, {
+      threshold: THRESHOLD,
+    });
     const ratio = changed / (a.width * a.height);
     if (ratio > MAX_DIFF_RATIO) {
       await writeFile(join(DIFF, file), PNG.sync.write(diff));
-      regressions.push(`${file}: ${(ratio * 100).toFixed(3)}% pixels changed (> ${(MAX_DIFF_RATIO * 100).toFixed(2)}%)`);
+      regressions.push(
+        `${file}: ${(ratio * 100).toFixed(3)}% pixels changed (> ${(MAX_DIFF_RATIO * 100).toFixed(2)}%)`,
+      );
     } else {
       console.log(`ok  ${file}  (${(ratio * 100).toFixed(4)}%)`);
     }

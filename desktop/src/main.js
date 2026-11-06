@@ -9,7 +9,16 @@ const fs = require("node:fs/promises");
 const { createClient } = require("@supabase/supabase-js");
 const { LocalStore } = require("./core/store");
 const { DesktopSession } = require("./core/session");
-const { pull, push, datasetsFor, writableTables, editableTables, writeRule, canWrite, resolveConflict } = require("./core/sync");
+const {
+  pull,
+  push,
+  datasetsFor,
+  writableTables,
+  editableTables,
+  writeRule,
+  canWrite,
+  resolveConflict,
+} = require("./core/sync");
 const { DesktopUpdater } = require("./core/updater");
 const { DesktopPrintAgent, isAgentKey } = require("./core/print-agent");
 const config = require("../config.json");
@@ -125,13 +134,25 @@ async function readPrintKey() {
 
 /** Silent print of an HTML document on a named printer of this computer. */
 async function printHtmlSilently(html, { deviceName, widthMm, heightMm }) {
-  const win = new BrowserWindow({ show: false, webPreferences: { sandbox: true, javascript: false } });
+  const win = new BrowserWindow({
+    show: false,
+    webPreferences: { sandbox: true, javascript: false },
+  });
   try {
     await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
-    const size = widthMm && heightMm ? { pageSize: { width: Math.round(widthMm * 1000), height: Math.round(heightMm * 1000) } } : {};
+    const size =
+      widthMm && heightMm
+        ? { pageSize: { width: Math.round(widthMm * 1000), height: Math.round(heightMm * 1000) } }
+        : {};
     await new Promise((resolve, reject) =>
       win.webContents.print(
-        { silent: true, deviceName, printBackground: true, margins: { marginType: "none" }, ...size },
+        {
+          silent: true,
+          deviceName,
+          printBackground: true,
+          margins: { marginType: "none" },
+          ...size,
+        },
         (ok, reason) => (ok ? resolve() : reject(new Error(reason || "print failed"))),
       ),
     );
@@ -198,7 +219,8 @@ function registerIpc() {
     const res = await session.unlock(password);
     let connection = "offline";
     if (isOnline()) connection = await session.resumeOnline().catch(() => "offline");
-    if (connection === "revoked") throw Object.assign(new Error("DEVICE_REVOKED"), { code: "DEVICE_REVOKED" });
+    if (connection === "revoked")
+      throw Object.assign(new Error("DEVICE_REVOKED"), { code: "DEVICE_REVOKED" });
     return { ...res, connection };
   });
 
@@ -214,7 +236,16 @@ function registerIpc() {
     editable: session.profile ? editableTables(session.profile.roles) : [],
     counts: store.unlocked ? await store.counts() : {},
     syncStates: await store.allSyncStates(),
-    pending: store.unlocked ? (await store.pendingChanges()).map(({ seq, tbl, op, status, error, created_at }) => ({ seq, tbl, op, status, error, created_at })) : [],
+    pending: store.unlocked
+      ? (await store.pendingChanges()).map(({ seq, tbl, op, status, error, created_at }) => ({
+          seq,
+          tbl,
+          op,
+          status,
+          error,
+          created_at,
+        }))
+      : [],
   }));
 
   handle("data:list", async ({ tbl }) => {
@@ -238,7 +269,10 @@ function registerIpc() {
   handle("data:update", async ({ tbl, id, patch }) => {
     if (!canWrite(session.profile?.roles ?? [], tbl, "update")) throw new Error("FORBIDDEN_TABLE");
     const clean = Object.fromEntries(
-      Object.entries(patch ?? {}).filter(([k]) => !["id", "doctor_id", "user_id", "created_at", "updated_at", "_pending"].includes(k)),
+      Object.entries(patch ?? {}).filter(
+        ([k]) =>
+          !["id", "doctor_id", "user_id", "created_at", "updated_at", "_pending"].includes(k),
+      ),
     );
     await store.queueChange(tbl, "update", { ...clean, id });
     if (session.online && isOnline()) await push(session.supabase, store).catch(() => {});
@@ -249,19 +283,31 @@ function registerIpc() {
   handle("sync:conflicts", async () =>
     (await store.pendingChanges())
       .filter((c) => c.status === "conflict")
-      .map(({ seq, tbl, record_id, row, server, created_at }) => ({ seq, tbl, record_id, mine: row, theirs: server, created_at })),
+      .map(({ seq, tbl, record_id, row, server, created_at }) => ({
+        seq,
+        tbl,
+        record_id,
+        mine: row,
+        theirs: server,
+        created_at,
+      })),
   );
   handle("sync:resolve", async ({ seq, choice }) => {
     await resolveConflict(store, seq, choice);
-    if (choice === "mine" && session.online && isOnline()) await push(session.supabase, store).catch(() => {});
+    if (choice === "mine" && session.online && isOnline())
+      await push(session.supabase, store).catch(() => {});
   });
 
   handle("sync:now", syncNow);
 
-  handle("update:status", async () => updater?.status ?? { state: "disabled", currentVersion: app.getVersion() });
+  handle(
+    "update:status",
+    async () => updater?.status ?? { state: "disabled", currentVersion: app.getVersion() },
+  );
   handle("update:check", async () => updater?.check());
   handle("update:install", async () => {
-    if (updater?.status.state !== "ready") throw Object.assign(new Error("NO_UPDATE_READY"), { code: "NO_UPDATE_READY" });
+    if (updater?.status.state !== "ready")
+      throw Object.assign(new Error("NO_UPDATE_READY"), { code: "NO_UPDATE_READY" });
     // Close the local database cleanly before the installer replaces the app.
     await store.close();
     updater.install();
@@ -275,7 +321,8 @@ function registerIpc() {
   }));
   handle("printAgent:configure", async ({ key }) => {
     if (!isAgentKey(key)) throw Object.assign(new Error("INVALID_KEY"), { code: "INVALID_KEY" });
-    if (!safeStorage.isEncryptionAvailable()) throw Object.assign(new Error("NO_ENCRYPTION"), { code: "NO_ENCRYPTION" });
+    if (!safeStorage.isEncryptionAvailable())
+      throw Object.assign(new Error("NO_ENCRYPTION"), { code: "NO_ENCRYPTION" });
     await fs.writeFile(printKeyFile(), safeStorage.encryptString(key.trim()), { mode: 0o600 });
     await startPrintAgent();
     return true;
@@ -295,7 +342,11 @@ app.whenReady().then(async () => {
   session = new DesktopSession({
     store,
     createSupabase,
-    deviceInfo: { name: os.hostname(), platform: `${process.platform}-${process.arch}`, appVersion: app.getVersion() },
+    deviceInfo: {
+      name: os.hostname(),
+      platform: `${process.platform}-${process.arch}`,
+      appVersion: app.getVersion(),
+    },
   });
   registerIpc();
   createWindow();
@@ -315,13 +366,16 @@ app.whenReady().then(async () => {
   }
 
   // Background sync every 5 minutes while unlocked and online.
-  setInterval(() => {
-    if (store.unlocked && session.online && isOnline()) {
-      syncNow()
-        .then((r) => mainWindow?.webContents.send("sync:done", r))
-        .catch(() => {});
-    }
-  }, 5 * 60 * 1000);
+  setInterval(
+    () => {
+      if (store.unlocked && session.online && isOnline()) {
+        syncNow()
+          .then((r) => mainWindow?.webContents.send("sync:done", r))
+          .catch(() => {});
+      }
+    },
+    5 * 60 * 1000,
+  );
 });
 
 app.on("window-all-closed", async () => {

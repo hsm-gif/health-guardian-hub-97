@@ -29,8 +29,6 @@ export function PaymentsOverview() {
     enabled: isPlatformAdmin,
   });
 
-  if (authLoading || !isPlatformAdmin) return null;
-
   const mut = useMutation({
     mutationFn: update,
     onSuccess: () => {
@@ -39,6 +37,10 @@ export function PaymentsOverview() {
     },
     onError: (e: Error) => toast.error(e.message),
   });
+
+  // After every hook: returning earlier changed the hook count once the
+  // session was loaded, and React stopped rendering the page.
+  if (authLoading || !isPlatformAdmin) return null;
 
   if (isLoading) return <div>{t("state_loading")}</div>;
 

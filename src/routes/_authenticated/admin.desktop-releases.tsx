@@ -127,17 +127,17 @@ function DesktopReleasesPage() {
     if (
       status === "suspended" &&
       !confirm(
-        fmt(t("dr_confirm_suspend"), { version: r.version, platform: t(PLATFORM_LABEL[r.platform]) }),
+        fmt(t("dr_confirm_suspend"), {
+          version: r.version,
+          platform: t(PLATFORM_LABEL[r.platform]),
+        }),
       )
     )
       return;
     update.mutate({ id: r.id, status });
   };
   const editRollout = (r: DesktopRelease) => {
-    const v = prompt(
-      t("dr_rollout_prompt"),
-      String(r.rollout_percent),
-    );
+    const v = prompt(t("dr_rollout_prompt"), String(r.rollout_percent));
     const n = Number(v);
     if (v !== null && Number.isInteger(n) && n >= 1 && n <= 100)
       update.mutate({ id: r.id, rolloutPercent: n });
@@ -162,11 +162,7 @@ function DesktopReleasesPage() {
       ) : q.isError ? (
         <ErrorState onRetry={() => q.refetch()} />
       ) : releases.length === 0 ? (
-        <EmptyState
-          icon={MonitorDown}
-          title={t("dr_none")}
-          description={t("dr_none_desc")}
-        />
+        <EmptyState icon={MonitorDown} title={t("dr_none")} description={t("dr_none_desc")} />
       ) : (
         <Card className="overflow-x-auto">
           <Table>
@@ -204,9 +200,7 @@ function DesktopReleasesPage() {
                   </TableCell>
                   <TableCell>{r.min_version ? <bdi>{`< ${r.min_version}`}</bdi> : "—"}</TableCell>
                   <TableCell>{devices[r.version] ?? 0}</TableCell>
-                  <TableCell>
-                    {r.published_at ? formatDate(r.published_at, lang) : "—"}
-                  </TableCell>
+                  <TableCell>{r.published_at ? formatDate(r.published_at, lang) : "—"}</TableCell>
                   <TableCell className="space-x-1 whitespace-nowrap text-end rtl:space-x-reverse">
                     {canTransition(r.status, "beta") && r.status !== "suspended" && (
                       <Button size="sm" variant="outline" onClick={() => setStatus(r, "beta")}>
@@ -238,8 +232,7 @@ function DesktopReleasesPage() {
             </TableBody>
           </Table>
           <p className="border-t p-3 text-xs text-muted-foreground">
-            {fmt(t("dr_devices_summary"), { n: totalDevices })}
-            {" "}
+            {fmt(t("dr_devices_summary"), { n: totalDevices })}{" "}
             {Object.entries(devices)
               .filter(([v]) => !releases.some((r) => r.version === v))
               .map(([v, n]) => `${v} (${n})`)
@@ -293,9 +286,10 @@ function NewReleaseDialog({
 
   const latestVersion = releases
     .filter((r) => r.platform === platform)
-    .reduce<
-      string | null
-    >((best, r) => (!best || compareVersions(r.version, best) > 0 ? r.version : best), null);
+    .reduce<string | null>(
+      (best, r) => (!best || compareVersions(r.version, best) > 0 ? r.version : best),
+      null,
+    );
   const versionError =
     version && !isValidVersion(version)
       ? t("dr_format_expected")
@@ -439,9 +433,7 @@ function NewReleaseDialog({
               />
               {minVersionError && <p className="text-xs text-destructive">{minVersionError}</p>}
               {minVersion && !minVersionError && (
-                <p className="text-xs text-muted-foreground">
-                  {t("dr_mandatory_note")}
-                </p>
+                <p className="text-xs text-muted-foreground">{t("dr_mandatory_note")}</p>
               )}
             </div>
           </div>

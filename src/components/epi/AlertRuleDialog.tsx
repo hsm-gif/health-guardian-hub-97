@@ -139,9 +139,7 @@ export function AlertRuleDialog({
           <div className="flex items-center justify-between rounded-md border p-3">
             <div>
               <p className="text-sm font-medium">{t("epi_notify_authority")}</p>
-              <p className="text-xs text-muted-foreground">
-                {t("epi_report_note")}
-              </p>
+              <p className="text-xs text-muted-foreground">{t("epi_report_note")}</p>
             </div>
             <Switch
               checked={form.notify_authority}

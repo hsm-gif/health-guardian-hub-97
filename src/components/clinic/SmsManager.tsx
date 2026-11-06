@@ -168,7 +168,7 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
         .eq("status", "ready")
         .limit(100);
       const patientIds = [...new Set((data ?? []).map((s: any) => s.patient_id).filter(Boolean))];
-      let phoneMap = new Map<string, string>();
+      const phoneMap = new Map<string, string>();
       if (patientIds.length) {
         const { data: pts } = await supabase
           .from("patients")

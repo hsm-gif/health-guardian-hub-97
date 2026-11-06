@@ -64,21 +64,15 @@ function JoinByToken() {
             <CardTitle>{t("tc_join_title")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              {t("tc_join_must_login")}
-            </p>
+            <p className="text-sm text-muted-foreground">{t("tc_join_must_login")}</p>
             <div className="flex gap-2">
               <Button asChild className="flex-1">
-                <a
-                  href={`/login?redirect=${encodeURIComponent(`/teleconsultation/${tcId}`)}`}
-                >
+                <a href={`/login?redirect=${encodeURIComponent(`/teleconsultation/${tcId}`)}`}>
                   {t("sign_in")}
                 </a>
               </Button>
               <Button asChild variant="outline" className="flex-1">
-                <a
-                  href={`/signup?redirect=${encodeURIComponent(`/teleconsultation/${tcId}`)}`}
-                >
+                <a href={`/signup?redirect=${encodeURIComponent(`/teleconsultation/${tcId}`)}`}>
                   {t("sign_up")}
                 </a>
               </Button>

@@ -21,14 +21,25 @@ function SupplierRFQPortal() {
   const { token } = Route.useParams();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any | null>(null);
-  const [prices, setPrices] = useState<Record<string, { unit_price: number; lead_time_days: number }>>({});
-  const [meta, setMeta] = useState({ currency: "DZD", valid_until: "", delivery_days: 7, notes: "" });
+  const [prices, setPrices] = useState<
+    Record<string, { unit_price: number; lead_time_days: number }>
+  >({});
+  const [meta, setMeta] = useState({
+    currency: "DZD",
+    valid_until: "",
+    delivery_days: 7,
+    notes: "",
+  });
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     (async () => {
       const res = await fetch(`/api/public/rfq/${token}`);
-      if (!res.ok) { toast.error(t("rfqp_invalid")); setLoading(false); return; }
+      if (!res.ok) {
+        toast.error(t("rfqp_invalid"));
+        setLoading(false);
+        return;
+      }
       const json = await res.json();
       setData(json);
       setMeta((m) => ({ ...m, currency: json.rfq.currency }));
@@ -43,33 +54,66 @@ function SupplierRFQPortal() {
 
   const submit = async () => {
     if (!data) return;
-    const items = data.items.map((i: any) => ({
-      rfq_item_id: i.id,
-      unit_price: prices[i.id]?.unit_price ?? 0,
-      line_total: (prices[i.id]?.unit_price ?? 0) * Number(i.quantity),
-      lead_time_days: prices[i.id]?.lead_time_days ?? null,
-    })).filter((i: any) => i.unit_price > 0);
-    if (!items.length) { toast.error(t("rfqp_price_required")); return; }
+    const items = data.items
+      .map((i: any) => ({
+        rfq_item_id: i.id,
+        unit_price: prices[i.id]?.unit_price ?? 0,
+        line_total: (prices[i.id]?.unit_price ?? 0) * Number(i.quantity),
+        lead_time_days: prices[i.id]?.lead_time_days ?? null,
+      }))
+      .filter((i: any) => i.unit_price > 0);
+    if (!items.length) {
+      toast.error(t("rfqp_price_required"));
+      return;
+    }
     const res = await fetch(`/api/public/rfq/${token}`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ total, currency: meta.currency, valid_until: meta.valid_until || null, delivery_days: meta.delivery_days, notes: meta.notes || null, items }),
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        total,
+        currency: meta.currency,
+        valid_until: meta.valid_until || null,
+        delivery_days: meta.delivery_days,
+        notes: meta.notes || null,
+        items,
+      }),
     });
-    if (!res.ok) { toast.error(await res.text()); return; }
+    if (!res.ok) {
+      toast.error(await res.text());
+      return;
+    }
     setSubmitted(true);
     toast.success(t("rfqp_sent"));
   };
 
-  if (loading) return <div className="flex h-screen items-center justify-center"><Loader2 className="h-6 w-6 animate-spin"/></div>;
+  if (loading)
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin" />
+      </div>
+    );
   if (!data) return <div className="p-8 text-center">{t("rfqp_closed")}</div>;
-  if (submitted) return <div className="max-w-lg mx-auto mt-20 text-center"><h1 className="text-2xl font-bold">{t("rfqp_thanks")}</h1><p className="text-muted-foreground">{t("rfqp_transmitted")}</p></div>;
+  if (submitted)
+    return (
+      <div className="max-w-lg mx-auto mt-20 text-center">
+        <h1 className="text-2xl font-bold">{t("rfqp_thanks")}</h1>
+        <p className="text-muted-foreground">{t("rfqp_transmitted")}</p>
+      </div>
+    );
 
   return (
     <div className="max-w-3xl mx-auto p-6 space-y-4">
       <Card>
         <CardHeader>
           <CardTitle>{data.rfq.title}</CardTitle>
-          <p className="text-sm text-muted-foreground">{data.rfq.rfq_number} · {t("rfqp_for")} {data.supplier?.name}</p>
-          {data.rfq.deadline && <p className="text-sm">{t("rfqp_deadline")} <strong>{formatDateTime(data.rfq.deadline, lang)}</strong></p>}
+          <p className="text-sm text-muted-foreground">
+            {data.rfq.rfq_number} · {t("rfqp_for")} {data.supplier?.name}
+          </p>
+          {data.rfq.deadline && (
+            <p className="text-sm">
+              {t("rfqp_deadline")} <strong>{formatDateTime(data.rfq.deadline, lang)}</strong>
+            </p>
+          )}
         </CardHeader>
         <CardContent className="space-y-3">
           {data.rfq.notes && <p className="text-sm whitespace-pre-wrap">{data.rfq.notes}</p>}
@@ -80,14 +124,43 @@ function SupplierRFQPortal() {
                   <div className="font-medium">{it.name}</div>
                   <div className="text-xs text-muted-foreground">{it.sku ?? ""}</div>
                 </div>
-                <div className="col-span-2 text-sm">{it.quantity} {it.unit}</div>
+                <div className="col-span-2 text-sm">
+                  {it.quantity} {it.unit}
+                </div>
                 <div className="col-span-3">
                   <Label className="text-xs">{t("unit_price")}</Label>
-                  <Input type="number" min={0} step="0.01" value={prices[it.id]?.unit_price ?? ""} onChange={(e) => setPrices({ ...prices, [it.id]: { unit_price: Number(e.target.value), lead_time_days: prices[it.id]?.lead_time_days ?? 0 } })}/>
+                  <Input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={prices[it.id]?.unit_price ?? ""}
+                    onChange={(e) =>
+                      setPrices({
+                        ...prices,
+                        [it.id]: {
+                          unit_price: Number(e.target.value),
+                          lead_time_days: prices[it.id]?.lead_time_days ?? 0,
+                        },
+                      })
+                    }
+                  />
                 </div>
                 <div className="col-span-2">
                   <Label className="text-xs">{t("rfqp_lead_days")}</Label>
-                  <Input type="number" min={0} value={prices[it.id]?.lead_time_days ?? ""} onChange={(e) => setPrices({ ...prices, [it.id]: { unit_price: prices[it.id]?.unit_price ?? 0, lead_time_days: Number(e.target.value) } })}/>
+                  <Input
+                    type="number"
+                    min={0}
+                    value={prices[it.id]?.lead_time_days ?? ""}
+                    onChange={(e) =>
+                      setPrices({
+                        ...prices,
+                        [it.id]: {
+                          unit_price: prices[it.id]?.unit_price ?? 0,
+                          lead_time_days: Number(e.target.value),
+                        },
+                      })
+                    }
+                  />
                 </div>
               </div>
             ))}
@@ -102,13 +175,39 @@ function SupplierRFQPortal() {
                 allowFreeText={false}
               />
             </div>
-            <div><Label>{t("cps_valid_until")}</Label><Input type="date" value={meta.valid_until} onChange={(e) => setMeta({ ...meta, valid_until: e.target.value })}/></div>
-            <div><Label>{t("rfqp_global_lead")}</Label><Input type="number" min={0} value={meta.delivery_days} onChange={(e) => setMeta({ ...meta, delivery_days: Number(e.target.value) })}/></div>
+            <div>
+              <Label>{t("cps_valid_until")}</Label>
+              <Input
+                type="date"
+                value={meta.valid_until}
+                onChange={(e) => setMeta({ ...meta, valid_until: e.target.value })}
+              />
+            </div>
+            <div>
+              <Label>{t("rfqp_global_lead")}</Label>
+              <Input
+                type="number"
+                min={0}
+                value={meta.delivery_days}
+                onChange={(e) => setMeta({ ...meta, delivery_days: Number(e.target.value) })}
+              />
+            </div>
           </div>
-          <div><Label>{t("notes")}</Label><Textarea value={meta.notes} onChange={(e) => setMeta({ ...meta, notes: e.target.value })}/></div>
+          <div>
+            <Label>{t("notes")}</Label>
+            <Textarea
+              value={meta.notes}
+              onChange={(e) => setMeta({ ...meta, notes: e.target.value })}
+            />
+          </div>
           <div className="flex items-center justify-between pt-2">
-            <div className="text-lg font-bold">{t("rfqp_total")} {total.toFixed(2)} {meta.currency}</div>
-            <Button onClick={submit}><Send className="h-4 w-4 me-1"/>{t("rfqp_send")}</Button>
+            <div className="text-lg font-bold">
+              {t("rfqp_total")} {total.toFixed(2)} {meta.currency}
+            </div>
+            <Button onClick={submit}>
+              <Send className="h-4 w-4 me-1" />
+              {t("rfqp_send")}
+            </Button>
           </div>
         </CardContent>
       </Card>

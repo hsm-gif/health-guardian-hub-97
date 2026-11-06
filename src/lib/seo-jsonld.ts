@@ -71,9 +71,7 @@ export function medicalClinicJsonLd(c: {
           },
         }
       : {}),
-    ...(c.openingHours && c.openingHours.length
-      ? { openingHours: c.openingHours }
-      : {}),
+    ...(c.openingHours && c.openingHours.length ? { openingHours: c.openingHours } : {}),
   };
 }
 
@@ -111,9 +109,7 @@ export function articleJsonLd(a: {
     ...(a.image ? { image: a.image } : {}),
     ...(a.datePublished ? { datePublished: a.datePublished } : {}),
     ...(a.dateModified ? { dateModified: a.dateModified } : {}),
-    ...(a.authorName
-      ? { author: { "@type": "Person", name: a.authorName } }
-      : {}),
+    ...(a.authorName ? { author: { "@type": "Person", name: a.authorName } } : {}),
   };
 }
 
@@ -129,9 +125,7 @@ export function faqJsonLd(items: Array<{ q: string; a: string }>): JsonLd {
   };
 }
 
-export function breadcrumbJsonLd(
-  items: Array<{ name: string; url: string }>,
-): JsonLd {
+export function breadcrumbJsonLd(items: Array<{ name: string; url: string }>): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",

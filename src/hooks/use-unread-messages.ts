@@ -16,7 +16,10 @@ export function useUnreadMessages(userId: string | undefined): number {
         .from("conversation_participants")
         .select("conversation_id, last_read_at")
         .eq("user_id", userId);
-      const parts = (partsRaw ?? []) as Array<{ conversation_id: string; last_read_at: string | null }>;
+      const parts = (partsRaw ?? []) as Array<{
+        conversation_id: string;
+        last_read_at: string | null;
+      }>;
       const ids = parts.map((p) => p.conversation_id);
       if (ids.length === 0) {
         if (!cancelled) setUnread(0);
@@ -31,7 +34,11 @@ export function useUnreadMessages(userId: string | undefined): number {
         .in("conversation_id", ids)
         .order("created_at", { ascending: false })
         .limit(200);
-      const recent = (recentRaw ?? []) as Array<{ conversation_id: string; sender_id: string; created_at: string }>;
+      const recent = (recentRaw ?? []) as Array<{
+        conversation_id: string;
+        sender_id: string;
+        created_at: string;
+      }>;
       let count = 0;
       recent.forEach((m) => {
         if (m.sender_id === userId) return;
@@ -43,7 +50,9 @@ export function useUnreadMessages(userId: string | undefined): number {
     refresh();
     const ch = supabase
       .channel(`header-unread-${userId}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, () => refresh())
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, () =>
+        refresh(),
+      )
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "conversation_participants" },

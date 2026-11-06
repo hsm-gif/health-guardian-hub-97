@@ -10,7 +10,13 @@ type Props = {
 
 declare global {
   interface Window {
-    fbq?: ((...args: unknown[]) => void) & { callMethod?: unknown; queue?: unknown[]; loaded?: boolean; version?: string; push?: unknown };
+    fbq?: ((...args: unknown[]) => void) & {
+      callMethod?: unknown;
+      queue?: unknown[];
+      loaded?: boolean;
+      version?: string;
+      push?: unknown;
+    };
     _fbq?: unknown;
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
@@ -30,7 +36,7 @@ function loadMeta(pixelId: string) {
     version: string;
   };
   const n = function (...args: unknown[]) {
-    if (n.callMethod) n.callMethod.apply(n, args);
+    if (n.callMethod) n.callMethod(...args);
     else n.queue.push(args);
   } as FbqStub;
   window.fbq = n as unknown as Window["fbq"];

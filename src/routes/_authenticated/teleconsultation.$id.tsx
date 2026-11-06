@@ -794,8 +794,7 @@ function PaymentPanel({
   });
 
   const tc = detail?.teleconsultation as
-    | { price: number | null; currency: string | null; payment_status: string | null }
-    | undefined;
+    { price: number | null; currency: string | null; payment_status: string | null } | undefined;
   const transactions = (txData?.transactions ?? []) as Array<{
     id: string;
     provider_code: string;

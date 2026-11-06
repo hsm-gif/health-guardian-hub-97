@@ -23,14 +23,21 @@ if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(base)) {
   console.error(`Refus : ${base} n'est pas un serveur local.`);
   process.exit(1);
 }
-const auth = "Basic " + Buffer.from(`${env.MAIL_ADMIN_USER || "admin"}:${env.MAIL_ADMIN_SECRET || "medilink-dev-admin"}`).toString("base64");
+const auth =
+  "Basic " +
+  Buffer.from(
+    `${env.MAIL_ADMIN_USER || "admin"}:${env.MAIL_ADMIN_SECRET || "medilink-dev-admin"}`,
+  ).toString("base64");
 
 const res = await fetch(`${base}/api/principal`, {
   method: "POST",
   headers: { Authorization: auth, "Content-Type": "application/json" },
   body: JSON.stringify({ type: "domain", name: domain, description: "MediLink (prototype local)" }),
 }).catch((e) => {
-  console.error(`Serveur mail injoignable (${base}) : lancez d'abord npm run mail:start.`, e.message);
+  console.error(
+    `Serveur mail injoignable (${base}) : lancez d'abord npm run mail:start.`,
+    e.message,
+  );
   process.exit(1);
 });
 const out = await res.json().catch(() => ({}));
@@ -40,4 +47,6 @@ else {
   console.error("Échec :", res.status, JSON.stringify(out));
   process.exit(1);
 }
-console.log("Prêt. Dans .env.local : VITE_MODULE_MAIL=on et les variables MAIL_* (docs/MESSAGERIE-PROTOTYPE.md).");
+console.log(
+  "Prêt. Dans .env.local : VITE_MODULE_MAIL=on et les variables MAIL_* (docs/MESSAGERIE-PROTOTYPE.md).",
+);

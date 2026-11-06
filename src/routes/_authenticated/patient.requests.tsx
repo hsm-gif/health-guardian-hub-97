@@ -71,15 +71,28 @@ function PatientRequestsPage() {
   return (
     <div className="container mx-auto max-w-3xl p-4 space-y-4">
       <div className="flex items-center gap-2">
-        <Button asChild variant="ghost" size="icon"><Link to="/patient"><ChevronLeft className="h-5 w-5" /></Link></Button>
+        <Button asChild variant="ghost" size="icon">
+          <Link to="/patient">
+            <ChevronLeft className="h-5 w-5" />
+          </Link>
+        </Button>
         <h1 className="text-xl font-semibold">{t("pt_requests_title")}</h1>
       </div>
 
       <Tabs defaultValue="requests">
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="requests"><ClipboardList className="h-4 w-4 me-1" />{t("pt_requests_tab")}</TabsTrigger>
-          <TabsTrigger value="bookings"><CalendarDays className="h-4 w-4 me-1" />{t("pt_bookings_tab")}</TabsTrigger>
-          <TabsTrigger value="quotes"><FileText className="h-4 w-4 me-1" />{t("pt_quotes_tab")}</TabsTrigger>
+          <TabsTrigger value="requests">
+            <ClipboardList className="h-4 w-4 me-1" />
+            {t("pt_requests_tab")}
+          </TabsTrigger>
+          <TabsTrigger value="bookings">
+            <CalendarDays className="h-4 w-4 me-1" />
+            {t("pt_bookings_tab")}
+          </TabsTrigger>
+          <TabsTrigger value="quotes">
+            <FileText className="h-4 w-4 me-1" />
+            {t("pt_quotes_tab")}
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="requests" className="mt-4 space-y-2">
@@ -107,7 +120,9 @@ function PatientRequestsPage() {
               <Card key={a.id} className="p-3">
                 <div className="flex items-center justify-between gap-2">
                   <div className="font-medium">{a.reason || t("pt_consultation_fallback")}</div>
-                  <Badge variant={a.status === "confirmed" ? "default" : "secondary"}>{statusLabel(t, a.status)}</Badge>
+                  <Badge variant={a.status === "confirmed" ? "default" : "secondary"}>
+                    {statusLabel(t, a.status)}
+                  </Badge>
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">
                   {a.requested_at ? formatDate(a.requested_at) : "—"}

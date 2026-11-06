@@ -29,9 +29,7 @@ function MedicalAuditPage() {
     <div className="container mx-auto py-8 space-y-6">
       <div>
         <h1 className="text-3xl font-bold">{t("ma_title")}</h1>
-        <p className="text-muted-foreground mt-1">
-          {t("ma_subtitle")}
-        </p>
+        <p className="text-muted-foreground mt-1">{t("ma_subtitle")}</p>
       </div>
 
       <Card>

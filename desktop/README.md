@@ -13,22 +13,23 @@ Application de bureau MediLink : base de données locale **chiffrée**, utilisat
    - Sans aucune connexion pendant plus de 30 jours, une vérification en ligne est exigée.
 3. **Données hors ligne selon le rôle** :
 
-   | Rôle | Données hors ligne |
-   |---|---|
+   | Rôle               | Données hors ligne                                                                                 |
+   | ------------------ | -------------------------------------------------------------------------------------------------- |
    | Médecin / clinique | Patients, rendez-vous, consultations, ordonnances, antécédents, téléconsultations, factures, stock |
-   | Laboratoire | Échantillons, résultats |
-   | Fournisseur | Produits, commandes |
-   | Patient | Rendez-vous, ordonnances, résultats, notifications |
+   | Laboratoire        | Échantillons, résultats                                                                            |
+   | Fournisseur        | Produits, commandes                                                                                |
+   | Patient            | Rendez-vous, ordonnances, résultats, notifications                                                 |
 
    Saisie hors ligne, envoyée au retour du réseau :
    - **médecin** : nouveaux patients, rendez-vous, consultations et ordonnances (non signées : la signature et le QR code se font en ligne) ; modification des patients et des rendez-vous ;
    - **laboratoire** : saisie des résultats, mise à jour du statut des échantillons.
 
    **Conflits** : une modification hors ligne garde la version du serveur sur laquelle elle a été faite (`updated_at`). Si la fiche a été modifiée en ligne entre-temps, rien n'est écrasé : un bandeau « conflit(s) à résoudre » montre les deux versions côte à côte, et l'utilisateur garde la sienne ou celle du serveur. Plusieurs modifications d'une même fiche hors ligne sont regroupées en un seul envoi.
+
 4. **Sécurité** :
    - données chiffrées en AES-256-GCM sur le disque ;
    - verrouillage automatique après 15 minutes d'inactivité ;
-   - révocation à distance depuis la plateforme web (*Sécurité › Ordinateurs*), qui efface la base locale à la reconnexion suivante.
+   - révocation à distance depuis la plateforme web (_Sécurité › Ordinateurs_), qui efface la base locale à la reconnexion suivante.
 
 ## Aide
 
@@ -59,13 +60,14 @@ Le bloc `build.publish` de `package.json` sert uniquement à faire écrire `app-
      SUPABASE_SERVICE_ROLE_KEY=... CSC_LINK=cert.pfx CSC_KEY_PASSWORD=...        npm run release -- --notes-fr "Corrections" --notes-ar "إصلاحات"
      ```
      Le script génère l'installeur, l'envoie dans le bucket privé `desktop-releases` et crée la release en **bêta**. Il refuse un build Windows non signé, sauf avec `--allow-unsigned` (bêta interne).
-   - **Interface** : *Administration › MediLink Desktop › Publier une version*, puis envoi de l'installeur et de son `.blockmap`. L'empreinte SHA-512 est calculée dans le navigateur.
+   - **Interface** : _Administration › MediLink Desktop › Publier une version_, puis envoi de l'installeur et de son `.blockmap`. L'empreinte SHA-512 est calculée dans le navigateur.
 3. Tester sur les postes bêta, puis cliquer sur **Passer en stable** dans `/admin/desktop-releases`. Le **déploiement progressif** (pourcentage de postes) se règle sur la même page.
 4. En cas de problème, cliquer sur **Suspendre**. La version n'est plus proposée au bout d'une minute environ.
    - Les postes qui ne l'ont pas encore installée ne la reçoivent plus.
    - Ceux qui l'ont déjà installée la gardent : il n'y a pas de retour en arrière automatique. Il faut publier une version corrective plus récente, en la marquant obligatoire si besoin.
 
 Prérequis côté plateforme :
+
 - appliquer la migration `supabase/migrations/20261013170000_desktop_releases.sql` ;
 - autoriser des fichiers d'au moins 200 Mo dans les réglages Storage du projet Supabase ;
 - définir `PUBLIC_SITE_URL`, qui sert à construire les URL de téléchargement.
@@ -92,6 +94,7 @@ npm run dist:linux   # AppImage
 ```
 
 Avant toute diffusion publique :
+
 - signer l'installeur (certificat Authenticode), sinon Windows SmartScreen affiche un avertissement ;
 - appliquer la migration `supabase/migrations/20261013150000_user_devices.sql`.
 

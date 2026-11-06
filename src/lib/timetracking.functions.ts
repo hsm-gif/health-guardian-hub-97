@@ -127,7 +127,9 @@ export const listClinicEntries = createServerFn({ method: "GET" })
     let byId = new Map<string, { full_name: string | null }>();
     if (ids.length) {
       const { data: profs } = await context.supabase
-        .from("profiles").select("id, full_name").in("id", ids);
+        .from("profiles")
+        .select("id, full_name")
+        .in("id", ids);
       byId = new Map((profs ?? []).map((p: any) => [p.id, p]));
     }
     return {
@@ -172,7 +174,9 @@ export const monthlyHoursReport = createServerFn({ method: "GET" })
     let byId = new Map<string, { full_name: string | null }>();
     if (ids.length) {
       const { data: profs } = await context.supabase
-        .from("profiles").select("id, full_name").in("id", ids);
+        .from("profiles")
+        .select("id, full_name")
+        .in("id", ids);
       byId = new Map((profs ?? []).map((p: any) => [p.id, p]));
     }
     return {
@@ -208,7 +212,8 @@ export const submitLeave = createServerFn({ method: "POST" })
         ends_at: data.endsAt,
         reason: data.reason ?? null,
       })
-      .select().single();
+      .select()
+      .single();
     if (error) throw new Error(error.message);
     return { leave: row };
   });
@@ -257,7 +262,9 @@ export const listLeaves = createServerFn({ method: "GET" })
     let byId = new Map<string, { full_name: string | null }>();
     if (ids.length) {
       const { data: profs } = await context.supabase
-        .from("profiles").select("id, full_name").in("id", ids);
+        .from("profiles")
+        .select("id, full_name")
+        .in("id", ids);
       byId = new Map((profs ?? []).map((p: any) => [p.id, p]));
     }
     return {

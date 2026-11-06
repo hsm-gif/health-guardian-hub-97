@@ -44,12 +44,19 @@ export const upsertResource = createServerFn({ method: "POST" })
     };
     if (data.id) {
       const { data: row, error } = await supabase
-        .from("clinic_resources").update(payload).eq("id", data.id).select().single();
+        .from("clinic_resources")
+        .update(payload)
+        .eq("id", data.id)
+        .select()
+        .single();
       if (error) throw new Error(error.message);
       return { resource: row };
     }
     const { data: row, error } = await supabase
-      .from("clinic_resources").insert(payload).select().single();
+      .from("clinic_resources")
+      .insert(payload)
+      .select()
+      .single();
     if (error) throw new Error(error.message);
     return { resource: row };
   });
@@ -59,7 +66,9 @@ export const archiveResource = createServerFn({ method: "POST" })
   .inputValidator(z.object({ id: z.string().uuid() }).parse)
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
-      .from("clinic_resources").update({ active: false }).eq("id", data.id);
+      .from("clinic_resources")
+      .update({ active: false })
+      .eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -129,8 +138,7 @@ export const deleteBooking = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ id: z.string().uuid() }).parse)
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase
-      .from("resource_bookings").delete().eq("id", data.id);
+    const { error } = await context.supabase.from("resource_bookings").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
   });

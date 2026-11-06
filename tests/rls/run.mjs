@@ -10,17 +10,37 @@ const DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(DIR, "..", "..");
 if (process.platform === "win32") {
   const bin = "C:\\Program Files\\Docker\\Docker\\resources\\bin";
-  if (existsSync(bin) && !(process.env.PATH ?? "").includes(bin)) process.env.PATH = `${bin};${process.env.PATH}`;
+  if (existsSync(bin) && !(process.env.PATH ?? "").includes(bin))
+    process.env.PATH = `${bin};${process.env.PATH}`;
 }
-const projectId = readFileSync(join(ROOT, "supabase/config.toml"), "utf8").match(/project_id\s*=\s*"([^"]+)"/)[1];
+const projectId = readFileSync(join(ROOT, "supabase/config.toml"), "utf8").match(
+  /project_id\s*=\s*"([^"]+)"/,
+)[1];
 const DB = `supabase_db_${projectId}`;
 
 let failed = false;
-for (const file of readdirSync(DIR).filter((f) => f.endsWith(".sql")).sort()) {
+for (const file of readdirSync(DIR)
+  .filter((f) => f.endsWith(".sql"))
+  .sort()) {
   console.log(`\n# ${file}`);
   const r = spawnSync(
     "docker",
-    ["exec", "-i", "-e", "PGPASSWORD=postgres", DB, "psql", "-h", "127.0.0.1", "-U", "supabase_admin", "-d", "postgres", "-X", "-q"],
+    [
+      "exec",
+      "-i",
+      "-e",
+      "PGPASSWORD=postgres",
+      DB,
+      "psql",
+      "-h",
+      "127.0.0.1",
+      "-U",
+      "supabase_admin",
+      "-d",
+      "postgres",
+      "-X",
+      "-q",
+    ],
     { input: readFileSync(join(DIR, file), "utf8"), encoding: "utf8" },
   );
   if (r.error || /No such container|is not running/.test(r.stderr ?? "")) {

@@ -4,7 +4,18 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, ExternalLink, Edit3, Trash2, Loader2, BarChart3, Palette, FlaskConical, Activity, Megaphone } from "lucide-react";
+import {
+  Plus,
+  ExternalLink,
+  Edit3,
+  Trash2,
+  Loader2,
+  BarChart3,
+  Palette,
+  FlaskConical,
+  Activity,
+  Megaphone,
+} from "lucide-react";
 import { listMyStorefronts, deleteStorefront } from "@/lib/storefronts.functions";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
@@ -44,9 +55,7 @@ function MyStorefrontsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">{t("nav_storefronts")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t("sl_subtitle")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("sl_subtitle")}</p>
         </div>
         <Button asChild>
           <Link to="/storefronts/new">

@@ -10,7 +10,8 @@ function createBackend() {
     users: new Map(), // email -> { id, email, password, roles, totp?: { id, code } }
     tables: new Map(), // name -> Map(id -> row)
     /** RLS-like visibility: (tbl, row, userId) => boolean */
-    canSee: (tbl, row, userId) => row.user_id === userId || row.doctor_id === userId || tbl === "user_roles",
+    canSee: (tbl, row, userId) =>
+      row.user_id === userId || row.doctor_id === userId || tbl === "user_roles",
     table(name) {
       if (!this.tables.has(name)) this.tables.set(name, new Map());
       return this.tables.get(name);
@@ -32,9 +33,13 @@ function createClientFactory(backend) {
     const auth = {
       async signInWithPassword({ email, password }) {
         const u = backend.users.get(email);
-        if (!u || u.password !== password) return { data: { user: null }, error: { message: "Invalid login credentials" } };
+        if (!u || u.password !== password)
+          return { data: { user: null }, error: { message: "Invalid login credentials" } };
         current = { user: u, session: sessionFor(u), aal: "aal1" };
-        return { data: { user: { id: u.id, email: u.email }, session: current.session }, error: null };
+        return {
+          data: { user: { id: u.id, email: u.email }, session: current.session },
+          error: null,
+        };
       },
       async signOut() {
         current = null;
@@ -45,7 +50,8 @@ function createClientFactory(backend) {
       },
       async setSession({ refresh_token }) {
         const u = [...backend.users.values()].find((x) => `rt-${x.id}` === refresh_token);
-        if (!u || u.revokedSessions) return { data: { session: null }, error: { message: "invalid refresh token" } };
+        if (!u || u.revokedSessions)
+          return { data: { session: null }, error: { message: "invalid refresh token" } };
         current = { user: u, session: sessionFor(u), aal: "aal2" };
         return { data: { session: current.session }, error: null };
       },
@@ -60,7 +66,8 @@ function createClientFactory(backend) {
         },
         async challengeAndVerify({ factorId, code }) {
           const u = current?.user;
-          if (!u?.totp || u.totp.id !== factorId || u.totp.code !== code) return { error: { message: "Invalid TOTP code" } };
+          if (!u?.totp || u.totp.id !== factorId || u.totp.code !== code)
+            return { error: { message: "Invalid TOTP code" } };
           current.aal = "aal2";
           return { data: {}, error: null };
         },
@@ -73,17 +80,48 @@ function createClientFactory(backend) {
       let single = null;
       let limit = Infinity;
       const builder = {
-        select() { return builder; },
+        select() {
+          return builder;
+        },
         // Timestamps compare as instants, like Postgres timestamptz.
-        eq(col, val) { filters.push((r) => (col.endsWith("_at") && r[col] && val ? Date.parse(r[col]) === Date.parse(val) : r[col] === val)); return builder; },
-        gt(col, val) { filters.push((r) => r[col] != null && r[col] > val); return builder; },
-        order() { return builder; },
-        limit(n) { limit = n; return builder; },
-        maybeSingle() { single = "maybe"; return builder; },
-        single() { single = "one"; return builder; },
-        upsert(row) { op = { kind: "upsert", row }; return builder; },
-        update(patch) { op = { kind: "update", patch }; return builder; },
-        then(resolve, reject) { return run().then(resolve, reject); },
+        eq(col, val) {
+          filters.push((r) =>
+            col.endsWith("_at") && r[col] && val
+              ? Date.parse(r[col]) === Date.parse(val)
+              : r[col] === val,
+          );
+          return builder;
+        },
+        gt(col, val) {
+          filters.push((r) => r[col] != null && r[col] > val);
+          return builder;
+        },
+        order() {
+          return builder;
+        },
+        limit(n) {
+          limit = n;
+          return builder;
+        },
+        maybeSingle() {
+          single = "maybe";
+          return builder;
+        },
+        single() {
+          single = "one";
+          return builder;
+        },
+        upsert(row) {
+          op = { kind: "upsert", row };
+          return builder;
+        },
+        update(patch) {
+          op = { kind: "update", patch };
+          return builder;
+        },
+        then(resolve, reject) {
+          return run().then(resolve, reject);
+        },
       };
 
       async function run() {
@@ -96,22 +134,29 @@ function createClientFactory(backend) {
         }
         if (op.kind === "upsert") {
           const row = { ...op.row };
-          if (row.user_id && row.user_id !== uid) return { data: null, error: { message: "RLS violation" } };
-          if (row.doctor_id && row.doctor_id !== uid) return { data: null, error: { message: "RLS violation" } };
+          if (row.user_id && row.user_id !== uid)
+            return { data: null, error: { message: "RLS violation" } };
+          if (row.doctor_id && row.doctor_id !== uid)
+            return { data: null, error: { message: "RLS violation" } };
           const prev = t.get(row.id);
           if (prev?.revoked_at) return { data: null, error: { message: "RLS violation" } };
           const saved = { ...prev, ...row, updated_at: new Date().toISOString() };
           t.set(row.id, saved);
           return { data: single ? saved : [saved], error: null };
         }
-        let rows = [...t.values()].filter((r) => backend.canSee(tbl, r, uid)).filter((r) => filters.every((f) => f(r)));
+        let rows = [...t.values()]
+          .filter((r) => backend.canSee(tbl, r, uid))
+          .filter((r) => filters.every((f) => f(r)));
         if (op.kind === "update") {
           rows = rows.filter((r) => !(tbl === "user_devices" && r.revoked_at));
           rows.forEach((r) => Object.assign(r, op.patch, { updated_at: new Date().toISOString() }));
         }
         rows = rows.slice(0, limit);
         if (single === "maybe") return { data: rows[0] ?? null, error: null };
-        if (single === "one") return rows[0] ? { data: rows[0], error: null } : { data: null, error: { message: "no rows" } };
+        if (single === "one")
+          return rows[0]
+            ? { data: rows[0], error: null }
+            : { data: null, error: { message: "no rows" } };
         return { data: rows, error: null };
       }
       return builder;

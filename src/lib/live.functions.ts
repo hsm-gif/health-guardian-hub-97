@@ -6,11 +6,9 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
 function publicClient() {
-  return createClient<Database>(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_PUBLISHABLE_KEY!,
-    { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
-  );
+  return createClient<Database>(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+  });
 }
 
 function requireLiveKitEnv() {
@@ -120,8 +118,7 @@ export const joinLiveStream = createServerFn({ method: "POST" })
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!stream) throw new Error("Live introuvable");
-    if (stream.visibility !== "public")
-      throw new Error("Live non accessible");
+    if (stream.visibility !== "public") throw new Error("Live non accessible");
     if (stream.status !== "live") throw new Error("Ce live n'est pas actif");
 
     const { apiKey, apiSecret, wsUrl } = requireLiveKitEnv();
@@ -170,13 +167,11 @@ export const sendLiveChat = createServerFn({ method: "POST" })
       .parse(i),
   )
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase
-      .from("live_chat_messages")
-      .insert({
-        stream_id: data.stream_id,
-        user_id: context.userId,
-        content: data.content,
-      });
+    const { error } = await context.supabase.from("live_chat_messages").insert({
+      stream_id: data.stream_id,
+      user_id: context.userId,
+      content: data.content,
+    });
     if (error) throw new Error(error.message);
     return { ok: true };
   });

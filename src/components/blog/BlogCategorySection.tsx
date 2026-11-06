@@ -1,13 +1,7 @@
 import type { BlogPostSummary } from "@/lib/blog.functions";
 import { BlogCard } from "./BlogCard";
 
-export function BlogCategorySection({
-  title,
-  posts,
-}: {
-  title: string;
-  posts: BlogPostSummary[];
-}) {
+export function BlogCategorySection({ title, posts }: { title: string; posts: BlogPostSummary[] }) {
   if (posts.length < 2) return null;
   const [hero, ...rest] = posts;
   return (

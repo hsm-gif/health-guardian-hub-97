@@ -31,8 +31,7 @@ export const addToWishlist = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => AddSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    if (data.item_type === "product" && !data.product_id)
-      throw new Error("product_id requis");
+    if (data.item_type === "product" && !data.product_id) throw new Error("product_id requis");
     if (data.item_type === "storefront" && !data.storefront_id)
       throw new Error("storefront_id requis");
 

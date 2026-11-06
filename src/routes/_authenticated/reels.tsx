@@ -24,8 +24,7 @@ function ReelsPage() {
   const q = useInfiniteQuery({
     queryKey: ["reels-feed", category],
     initialPageParam: null as string | null,
-    queryFn: ({ pageParam }) =>
-      fetchFeed({ data: { cursor: pageParam, category, limit: 8 } }),
+    queryFn: ({ pageParam }) => fetchFeed({ data: { cursor: pageParam, category, limit: 8 } }),
     getNextPageParam: (last) => last.nextCursor,
   });
 

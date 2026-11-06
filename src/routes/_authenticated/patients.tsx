@@ -92,9 +92,7 @@ function PatientsPage() {
                     {p.gender ? t(p.gender as "male" | "female") : ""}
                     {p.date_of_birth && ` · ${calcAge(p.date_of_birth)} ${t("age")}`}
                   </p>
-                  {p.phone && (
-                    <p className="text-xs text-muted-foreground mt-1">{p.phone}</p>
-                  )}
+                  {p.phone && <p className="text-xs text-muted-foreground mt-1">{p.phone}</p>}
                 </div>
               </Link>
               <div className="mt-3 flex flex-wrap gap-2 border-t pt-3">
@@ -109,7 +107,11 @@ function PatientsPage() {
                   </Link>
                 </Button>
                 <Button asChild size="sm" variant="ghost">
-                  <Link to="/patients/$id" params={{ id: p.id }} search={{ action: "prescription" }}>
+                  <Link
+                    to="/patients/$id"
+                    params={{ id: p.id }}
+                    search={{ action: "prescription" }}
+                  >
                     <Pill className="h-4 w-4" />
                   </Link>
                 </Button>

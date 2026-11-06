@@ -94,10 +94,7 @@ export function AdminPricingPage() {
                   <span className="text-xs text-muted-foreground">
                     {r.active ? t("active") : t("inactive")}
                   </span>
-                  <Switch
-                    checked={r.active}
-                    onCheckedChange={(v) => update(st, { active: v })}
-                  />
+                  <Switch checked={r.active} onCheckedChange={(v) => update(st, { active: v })} />
                 </div>
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -106,9 +103,7 @@ export function AdminPricingPage() {
                   <Input
                     type="number"
                     value={r.base_fee}
-                    onChange={(e) =>
-                      update(st, { base_fee: Number(e.target.value) })
-                    }
+                    onChange={(e) => update(st, { base_fee: Number(e.target.value) })}
                   />
                 </div>
                 <div>
@@ -116,9 +111,7 @@ export function AdminPricingPage() {
                   <Input
                     type="number"
                     value={r.fee_per_km}
-                    onChange={(e) =>
-                      update(st, { fee_per_km: Number(e.target.value) })
-                    }
+                    onChange={(e) => update(st, { fee_per_km: Number(e.target.value) })}
                   />
                 </div>
                 <div>
@@ -126,9 +119,7 @@ export function AdminPricingPage() {
                   <Input
                     type="number"
                     value={r.fee_per_minute}
-                    onChange={(e) =>
-                      update(st, { fee_per_minute: Number(e.target.value) })
-                    }
+                    onChange={(e) => update(st, { fee_per_minute: Number(e.target.value) })}
                   />
                 </div>
                 <div>
@@ -152,11 +143,7 @@ export function AdminPricingPage() {
                   />
                 </div>
               </div>
-              <Button
-                size="sm"
-                onClick={() => save(st)}
-                disabled={saving === st}
-              >
+              <Button size="sm" onClick={() => save(st)} disabled={saving === st}>
                 <Save className="h-4 w-4" /> {t("save")}
               </Button>
             </Card>

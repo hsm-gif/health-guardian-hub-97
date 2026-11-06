@@ -50,7 +50,11 @@ export function DoctorReviews({ doctorId, ar = false }: Props) {
           .from("public_profiles" as never)
           .select("id, full_name, avatar_url")
           .in("id", ids);
-        const map = new Map(((profs ?? []) as { id: string; full_name: string | null; avatar_url: string | null }[]).map((p) => [p.id, p]));
+        const map = new Map(
+          (
+            (profs ?? []) as { id: string; full_name: string | null; avatar_url: string | null }[]
+          ).map((p) => [p.id, p]),
+        );
         rows.forEach((r) => (r.reviewer = map.get(r.reviewer_id) ?? null));
       }
       return rows;
@@ -128,9 +132,7 @@ export function DoctorReviews({ doctorId, ar = false }: Props) {
 
         {user && !isOwner && !myReview && (
           <div className="space-y-2 rounded-md border p-3">
-            <p className="text-xs font-medium text-muted-foreground">
-              {t("rev_leave")}
-            </p>
+            <p className="text-xs font-medium text-muted-foreground">{t("rev_leave")}</p>
             <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map((n) => (
                 <button
@@ -171,7 +173,11 @@ export function DoctorReviews({ doctorId, ar = false }: Props) {
           <ul className="space-y-3">
             {reviewsQ.data.map((r) => {
               const initials = (r.reviewer?.full_name || "U")
-                .split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
+                .split(" ")
+                .map((s) => s[0])
+                .join("")
+                .slice(0, 2)
+                .toUpperCase();
               const canDelete = user?.id === r.reviewer_id || isOwner;
               return (
                 <li key={r.id} className="flex gap-3 border-b pb-3 last:border-0">
@@ -183,7 +189,7 @@ export function DoctorReviews({ doctorId, ar = false }: Props) {
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium">
-                          {r.reviewer?.full_name || (t("common_user"))}
+                          {r.reviewer?.full_name || t("common_user")}
                         </span>
                         <Stars value={r.rating} size={12} />
                       </div>
@@ -192,7 +198,12 @@ export function DoctorReviews({ doctorId, ar = false }: Props) {
                           {new Date(r.created_at).toLocaleDateString()}
                         </span>
                         {canDelete && (
-                          <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => remove(r.id)}>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-6 w-6"
+                            onClick={() => remove(r.id)}
+                          >
                             <Trash2 className="h-3 w-3" />
                           </Button>
                         )}
@@ -205,9 +216,7 @@ export function DoctorReviews({ doctorId, ar = false }: Props) {
             })}
           </ul>
         ) : (
-          <p className="text-xs text-muted-foreground">
-            {t("rev_none")}
-          </p>
+          <p className="text-xs text-muted-foreground">{t("rev_none")}</p>
         )}
       </CardContent>
     </Card>
@@ -221,7 +230,9 @@ function Stars({ value, size = 16 }: { value: number; size?: number }) {
         <Star
           key={n}
           style={{ width: size, height: size }}
-          className={n <= Math.round(value) ? "fill-warning text-warning-ink" : "text-muted-foreground"}
+          className={
+            n <= Math.round(value) ? "fill-warning text-warning-ink" : "text-muted-foreground"
+          }
         />
       ))}
     </div>

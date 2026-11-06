@@ -42,7 +42,12 @@ export function DemographicBarChart({ rows }: { rows: any[] }) {
         <Legend wrapperStyle={{ fontSize: 12 }} />
         <Bar dataKey="male" fill="hsl(var(--primary))" name="Hommes" radius={[4, 4, 0, 0]} />
         <Bar dataKey="female" fill="hsl(var(--accent))" name="Femmes" radius={[4, 4, 0, 0]} />
-        <Bar dataKey="unknown" fill="hsl(var(--muted-foreground))" name="N/A" radius={[4, 4, 0, 0]} />
+        <Bar
+          dataKey="unknown"
+          fill="hsl(var(--muted-foreground))"
+          name="N/A"
+          radius={[4, 4, 0, 0]}
+        />
       </BarChart>
     </ResponsiveContainer>
   );

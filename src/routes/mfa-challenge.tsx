@@ -80,9 +80,7 @@ function MfaChallengePage() {
             <ShieldCheck className="h-6 w-6 text-primary" />
             {t("mfa_title")}
           </CardTitle>
-          <CardDescription>
-            {t("mfa_desc")}
-          </CardDescription>
+          <CardDescription>{t("mfa_desc")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {loading ? (
@@ -100,11 +98,7 @@ function MfaChallengePage() {
                 autoFocus
                 className="font-mono tracking-widest text-center text-2xl"
               />
-              <Button
-                onClick={verify}
-                disabled={code.length !== 6 || verifying}
-                className="w-full"
-              >
+              <Button onClick={verify} disabled={code.length !== 6 || verifying} className="w-full">
                 {verifying && <Loader2 className="h-4 w-4 me-2 animate-spin" />}
                 {t("mfa_verify")}
               </Button>

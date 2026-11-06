@@ -8,18 +8,35 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import { Plus, Loader2, Trash2 } from "lucide-react";
 import {
-  listPromoCodes, upsertPromoCode, togglePromoCode, deletePromoCode,
+  listPromoCodes,
+  upsertPromoCode,
+  togglePromoCode,
+  deletePromoCode,
 } from "@/lib/promo.functions";
 import { useI18n } from "@/lib/i18n";
 
@@ -28,12 +45,21 @@ export const Route = createFileRoute("/_authenticated/admin/promo-codes")({
 });
 
 type Promo = {
-  id: string; code: string; description: string | null;
-  discount_type: "percent" | "fixed"; discount_value: number; currency: string | null;
-  min_subtotal_cents: number; max_discount_cents: number | null;
-  valid_from: string | null; valid_until: string | null;
-  usage_limit_total: number | null; usage_limit_per_user: number; times_used: number;
-  scope: "global" | "supplier" | "storefront" | "product"; active: boolean;
+  id: string;
+  code: string;
+  description: string | null;
+  discount_type: "percent" | "fixed";
+  discount_value: number;
+  currency: string | null;
+  min_subtotal_cents: number;
+  max_discount_cents: number | null;
+  valid_from: string | null;
+  valid_until: string | null;
+  usage_limit_total: number | null;
+  usage_limit_per_user: number;
+  times_used: number;
+  scope: "global" | "supplier" | "storefront" | "product";
+  active: boolean;
 };
 
 const blank = {
@@ -96,7 +122,9 @@ function PromoCodesAdmin() {
         <h1 className="text-2xl font-bold">{t("promo_title")}</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button size="sm"><Plus className="h-4 w-4" /> {t("st_new")}</Button>
+            <Button size="sm">
+              <Plus className="h-4 w-4" /> {t("st_new")}
+            </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
@@ -105,20 +133,30 @@ function PromoCodesAdmin() {
             <div className="space-y-3">
               <div>
                 <Label>{t("promo_code_upper")}</Label>
-                <Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} />
+                <Input
+                  value={form.code}
+                  onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
+                />
               </div>
               <div>
                 <Label>{t("description")}</Label>
-                <Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+                <Input
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <Label>{t("type")}</Label>
                   <Select
                     value={form.discount_type}
-                    onValueChange={(v) => setForm({ ...form, discount_type: v as "percent" | "fixed" })}
+                    onValueChange={(v) =>
+                      setForm({ ...form, discount_type: v as "percent" | "fixed" })
+                    }
                   >
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="percent">{t("promo_percent")}</SelectItem>
                       <SelectItem value="fixed">{t("promo_fixed")}</SelectItem>
@@ -130,7 +168,9 @@ function PromoCodesAdmin() {
                   <Input
                     type="number"
                     value={form.discount_value}
-                    onChange={(e) => setForm({ ...form, discount_value: Number(e.target.value) || 0 })}
+                    onChange={(e) =>
+                      setForm({ ...form, discount_value: Number(e.target.value) || 0 })
+                    }
                   />
                 </div>
               </div>
@@ -140,7 +180,9 @@ function PromoCodesAdmin() {
                   <Input
                     type="number"
                     value={form.min_subtotal_cents}
-                    onChange={(e) => setForm({ ...form, min_subtotal_cents: Number(e.target.value) || 0 })}
+                    onChange={(e) =>
+                      setForm({ ...form, min_subtotal_cents: Number(e.target.value) || 0 })
+                    }
                   />
                 </div>
                 <div>
@@ -148,13 +190,21 @@ function PromoCodesAdmin() {
                   <Input
                     type="number"
                     value={form.usage_limit_total ?? ""}
-                    onChange={(e) => setForm({ ...form, usage_limit_total: e.target.value ? Number(e.target.value) : null })}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        usage_limit_total: e.target.value ? Number(e.target.value) : null,
+                      })
+                    }
                   />
                 </div>
               </div>
               <div className="flex items-center justify-between">
                 <Label>{t("active")}</Label>
-                <Switch checked={form.active} onCheckedChange={(v) => setForm({ ...form, active: v })} />
+                <Switch
+                  checked={form.active}
+                  onCheckedChange={(v) => setForm({ ...form, active: v })}
+                />
               </div>
             </div>
             <DialogFooter>
@@ -167,7 +217,9 @@ function PromoCodesAdmin() {
       <Card>
         <CardContent className="p-0">
           {loading ? (
-            <div className="p-8 text-center"><Loader2 className="mx-auto h-6 w-6 animate-spin" /></div>
+            <div className="p-8 text-center">
+              <Loader2 className="mx-auto h-6 w-6 animate-spin" />
+            </div>
           ) : (
             <Table>
               <TableHeader>
@@ -189,8 +241,15 @@ function PromoCodesAdmin() {
                         ? `${p.discount_value}%`
                         : `${(p.discount_value / 100).toFixed(2)} ${p.currency ?? ""}`}
                     </TableCell>
-                    <TableCell><Badge variant="outline" className="text-xs">{p.scope}</Badge></TableCell>
-                    <TableCell>{p.times_used}{p.usage_limit_total ? ` / ${p.usage_limit_total}` : ""}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="text-xs">
+                        {p.scope}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {p.times_used}
+                      {p.usage_limit_total ? ` / ${p.usage_limit_total}` : ""}
+                    </TableCell>
                     <TableCell>
                       <Switch
                         checked={p.active}
@@ -202,7 +261,8 @@ function PromoCodesAdmin() {
                     </TableCell>
                     <TableCell>
                       <Button
-                        size="sm" variant="ghost"
+                        size="sm"
+                        variant="ghost"
                         onClick={async () => {
                           if (!confirm(t("sm_confirm_delete"))) return;
                           await del({ data: { id: p.id } });

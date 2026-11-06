@@ -5,11 +5,9 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
 function publicClient() {
-  return createClient<Database>(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_PUBLISHABLE_KEY!,
-    { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
-  );
+  return createClient<Database>(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+  });
 }
 
 export const listReelsFeed = createServerFn({ method: "GET" })
@@ -59,9 +57,7 @@ export const createShortVideo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => uploadSchema.parse(i))
   .handler(async ({ data, context }) => {
-    const { data: url } = context.supabase.storage
-      .from("reels")
-      .getPublicUrl(data.storage_path);
+    const { data: url } = context.supabase.storage.from("reels").getPublicUrl(data.storage_path);
     const { data: row, error } = await context.supabase
       .from("short_videos")
       .insert({

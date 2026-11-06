@@ -46,7 +46,6 @@ const UNTRANSLATED_ROUTES = new Set([
   "legal-terms",
 ]);
 
-
 // Certaines chaînes anglaises SEO ("MediLink") ou tokens (email, PDF) restent
 // autorisés. On ignore aussi les scripts/style et les éléments cachés.
 function visibleText(root) {
@@ -104,7 +103,6 @@ async function main() {
     } else {
       console.log(`ok  ${route.name}`);
     }
-
   }
 
   await browser.close();

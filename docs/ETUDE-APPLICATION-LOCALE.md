@@ -12,23 +12,23 @@ Permettre à chaque type d'utilisateur (médecin, admin de clinique, laboratoire
 
 ## 2. Pourquoi c'est pertinent en Algérie
 
-| Constat terrain | Apport du mode local |
-|---|---|
-| Connexion Internet instable selon les wilayas (zones rurales, Sud, coupures) | Le cabinet continue de consulter dossiers, agenda et ordonnances sans réseau |
-| Cabinets et laboratoires habitués aux logiciels installés localement | Adoption facilitée : on retrouve une « application sur le bureau » |
-| Exigence de maîtrise des données de santé (loi 18-07) | Les données consultées restent chiffrées sur le poste ; transfert limité au strict nécessaire |
-| Postes partagés (secrétariat, salle de soins) | Déverrouillage par mot de passe local, verrouillage automatique, effacement à distance |
+| Constat terrain                                                              | Apport du mode local                                                                          |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Connexion Internet instable selon les wilayas (zones rurales, Sud, coupures) | Le cabinet continue de consulter dossiers, agenda et ordonnances sans réseau                  |
+| Cabinets et laboratoires habitués aux logiciels installés localement         | Adoption facilitée : on retrouve une « application sur le bureau »                            |
+| Exigence de maîtrise des données de santé (loi 18-07)                        | Les données consultées restent chiffrées sur le poste ; transfert limité au strict nécessaire |
+| Postes partagés (secrétariat, salle de soins)                                | Déverrouillage par mot de passe local, verrouillage automatique, effacement à distance        |
 
 ## 3. Options étudiées
 
-| Critère | A. PWA (service worker) | **B. Electron + base locale (retenu)** | C. Tauri (Rust) + SQLite |
-|---|---|---|---|
-| Installeur `.exe` / `.dmg` | ✗ (installation via le navigateur) | ✅ electron-builder (NSIS, DMG, AppImage) | ✅ |
-| Base de données locale robuste | IndexedDB (limitée, purgeable par le navigateur) | ✅ PGlite (PostgreSQL embarqué, même dialecte que Supabase) | ✅ SQLite |
-| Chiffrement des données au repos | Difficile | ✅ AES-256-GCM + coffre Windows DPAPI / Keychain (`safeStorage`) | ✅ |
-| Réutilisation de la stack (TypeScript, Node, supabase-js) | ✅ | ✅ | Partielle (Rust côté natif) |
-| Compilation native sur le poste de build | Non | **Non** (PGlite est en WebAssembly) | Oui (toolchain Rust) |
-| Taille de l'installeur | ~0 | ~90 Mo | ~10 Mo |
+| Critère                                                   | A. PWA (service worker)                          | **B. Electron + base locale (retenu)**                           | C. Tauri (Rust) + SQLite    |
+| --------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------- | --------------------------- |
+| Installeur `.exe` / `.dmg`                                | ✗ (installation via le navigateur)               | ✅ electron-builder (NSIS, DMG, AppImage)                        | ✅                          |
+| Base de données locale robuste                            | IndexedDB (limitée, purgeable par le navigateur) | ✅ PGlite (PostgreSQL embarqué, même dialecte que Supabase)      | ✅ SQLite                   |
+| Chiffrement des données au repos                          | Difficile                                        | ✅ AES-256-GCM + coffre Windows DPAPI / Keychain (`safeStorage`) | ✅                          |
+| Réutilisation de la stack (TypeScript, Node, supabase-js) | ✅                                               | ✅                                                               | Partielle (Rust côté natif) |
+| Compilation native sur le poste de build                  | Non                                              | **Non** (PGlite est en WebAssembly)                              | Oui (toolchain Rust)        |
+| Taille de l'installeur                                    | ~0                                               | ~90 Mo                                                           | ~10 Mo                      |
 
 **Décision : option B.** C'est la plus rapide à industrialiser avec l'équipe et la stack actuelles, sans dépendance native à compiler. La PWA (phase 5 de la roadmap) reste complémentaire pour le mobile. Tauri pourra être réévalué si la taille de l'installeur devient un frein.
 
@@ -67,13 +67,13 @@ Permettre à chaque type d'utilisateur (médecin, admin de clinique, laboratoire
 
 ### 4.2 Données disponibles hors ligne, par rôle
 
-| Rôle | Tables synchronisées (lecture) | Écriture hors ligne |
-|---|---|---|
+| Rôle                    | Tables synchronisées (lecture)                                                                                                                         | Écriture hors ligne                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
 | Médecin, admin clinique | `patients`, `appointments`, `visits`, `prescriptions`, `medical_history`, `teleconsultations`, `invoices` (+ `clinic_inventory` pour l'admin clinique) | Nouveau patient, nouveau rendez-vous |
-| Laboratoire | `lab_samples`, `lab_results` | — (v2 : saisie de résultats) |
-| Fournisseur | `supplier_products`, `supplier_orders` | — |
-| Patient | `appointments`, `prescriptions`, `lab_results`, `notifications` | — |
-| Admin plateforme | Pas de données hors ligne : l'administration reste en ligne | — |
+| Laboratoire             | `lab_samples`, `lab_results`                                                                                                                           | — (v2 : saisie de résultats)         |
+| Fournisseur             | `supplier_products`, `supplier_orders`                                                                                                                 | —                                    |
+| Patient                 | `appointments`, `prescriptions`, `lab_results`, `notifications`                                                                                        | —                                    |
+| Admin plateforme        | Pas de données hors ligne : l'administration reste en ligne                                                                                            | —                                    |
 
 Le périmètre de chaque table est celui que les **règles d'accès Supabase (RLS)** accordent déjà à l'utilisateur. Le poste ne reçoit jamais plus que ce que le web afficherait.
 
@@ -119,23 +119,23 @@ Le périmètre de chaque table est celui que les **règles d'accès Supabase (RL
 
 ## 6. Installeur
 
-| Plateforme | Format | Commande |
-|---|---|---|
-| Windows 10/11 | `MediLink-Setup-<version>.exe` (NSIS : choix du dossier, raccourcis bureau et menu Démarrer, désinstalleur) | `npm run dist:win` |
-| macOS | `.dmg` | `npm run dist:mac` (à lancer sur un Mac) |
-| Linux | `.AppImage` | `npm run dist:linux` |
+| Plateforme    | Format                                                                                                      | Commande                                 |
+| ------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Windows 10/11 | `MediLink-Setup-<version>.exe` (NSIS : choix du dossier, raccourcis bureau et menu Démarrer, désinstalleur) | `npm run dist:win`                       |
+| macOS         | `.dmg`                                                                                                      | `npm run dist:mac` (à lancer sur un Mac) |
+| Linux         | `.AppImage`                                                                                                 | `npm run dist:linux`                     |
 
 La désinstallation conserve la base locale par défaut. Elle peut être effacée depuis l'application (« Effacer les données locales »).
 
 ## 7. Plan de réalisation
 
-| Étape | Contenu | État |
-|---|---|---|
-| D1 | Squelette Electron, coffre chiffré, base PGlite, activation et déverrouillage hors ligne, synchronisation en lecture par rôle, écran local | ✅ Livré (`desktop/`) |
-| D2 | Outbox : création de patients et de rendez-vous hors ligne, envoi au retour du réseau | ✅ Livré |
-| D3 | Table `user_devices` (enregistrement, révocation, effacement à distance) | ✅ Migration livrée |
-| D4 | Installeur Windows NSIS | ✅ Configuré et généré |
-| D5 | Saisie de résultats labo hors ligne, ordonnances hors ligne (avec QR de vérification généré au retour en ligne) | 🔲 |
-| D6 | Mises à jour automatiques (electron-updater), signature de code | 🔲 |
-| D7 | Détection et résolution de conflits, journal d'audit local | 🔲 |
-| D8 | Page « Mes appareils » dans la plateforme web | 🔲 |
+| Étape | Contenu                                                                                                                                    | État                   |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
+| D1    | Squelette Electron, coffre chiffré, base PGlite, activation et déverrouillage hors ligne, synchronisation en lecture par rôle, écran local | ✅ Livré (`desktop/`)  |
+| D2    | Outbox : création de patients et de rendez-vous hors ligne, envoi au retour du réseau                                                      | ✅ Livré               |
+| D3    | Table `user_devices` (enregistrement, révocation, effacement à distance)                                                                   | ✅ Migration livrée    |
+| D4    | Installeur Windows NSIS                                                                                                                    | ✅ Configuré et généré |
+| D5    | Saisie de résultats labo hors ligne, ordonnances hors ligne (avec QR de vérification généré au retour en ligne)                            | 🔲                     |
+| D6    | Mises à jour automatiques (electron-updater), signature de code                                                                            | 🔲                     |
+| D7    | Détection et résolution de conflits, journal d'audit local                                                                                 | 🔲                     |
+| D8    | Page « Mes appareils » dans la plateforme web                                                                                              | 🔲                     |

@@ -150,9 +150,7 @@ function PurchaseOrdersList() {
                       {t("expected_at")}: {o.expected_at}
                     </div>
                   )}
-                  {o.notes && (
-                    <div className="mt-1 text-xs text-muted-foreground">{o.notes}</div>
-                  )}
+                  {o.notes && <div className="mt-1 text-xs text-muted-foreground">{o.notes}</div>}
                 </CardContent>
               </Card>
             );

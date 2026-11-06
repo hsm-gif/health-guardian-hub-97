@@ -9,10 +9,18 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { CheckCircle2, Clock, Phone, Plus, Stethoscope, Loader2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -110,7 +118,15 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
     // The assignee is notified by the trg_clinic_tasks_notify_assignee DB trigger.
     toast.success(t("task_created"));
     setOpen(false);
-    setForm({ title: "", description: "", type: "phone_call", priority: "normal", assigned_to: "", due_at: "", recurrence: "none" });
+    setForm({
+      title: "",
+      description: "",
+      type: "phone_call",
+      priority: "normal",
+      assigned_to: "",
+      due_at: "",
+      recurrence: "none",
+    });
     load();
   }
 
@@ -140,41 +156,60 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-semibold">{t("task_title")}</h3>
-          <p className="text-xs text-muted-foreground">
-            {t("task_subtitle")}
-          </p>
+          <p className="text-xs text-muted-foreground">{t("task_subtitle")}</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button size="sm"><Plus className="h-4 w-4" /> {t("task_new")}</Button>
+            <Button size="sm">
+              <Plus className="h-4 w-4" /> {t("task_new")}
+            </Button>
           </DialogTrigger>
           <DialogContent className="max-w-lg">
-            <DialogHeader><DialogTitle>{t("task_create")}</DialogTitle></DialogHeader>
+            <DialogHeader>
+              <DialogTitle>{t("task_create")}</DialogTitle>
+            </DialogHeader>
             <div className="space-y-3">
               <div>
                 <Label>{t("admin_help_title_field")}</Label>
-                <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder={t("task_title_placeholder")} />
+                <Input
+                  value={form.title}
+                  onChange={(e) => setForm({ ...form, title: e.target.value })}
+                  placeholder={t("task_title_placeholder")}
+                />
               </div>
               <div>
                 <Label>{t("description")}</Label>
-                <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} />
+                <Textarea
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  rows={2}
+                />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label>{t("type")}</Label>
                   <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
                       {Object.entries(TYPE_LABEL).map(([k, v]) => (
-                        <SelectItem key={k} value={k}>{t(v.fr)}</SelectItem>
+                        <SelectItem key={k} value={k}>
+                          {t(v.fr)}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
                   <Label>{t("task_priority")}</Label>
-                  <Select value={form.priority} onValueChange={(v) => setForm({ ...form, priority: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                  <Select
+                    value={form.priority}
+                    onValueChange={(v) => setForm({ ...form, priority: v })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="low">{t("task_prio_low")}</SelectItem>
                       <SelectItem value="normal">{t("task_prio_normal")}</SelectItem>
@@ -186,13 +221,19 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
               </div>
               <div>
                 <Label>{t("task_assign_to")}</Label>
-                <Select value={form.assigned_to || "_none"} onValueChange={(v) => setForm({ ...form, assigned_to: v === "_none" ? "" : v })}>
-                  <SelectTrigger><SelectValue placeholder={t("task_unassigned")} /></SelectTrigger>
+                <Select
+                  value={form.assigned_to || "_none"}
+                  onValueChange={(v) => setForm({ ...form, assigned_to: v === "_none" ? "" : v })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder={t("task_unassigned")} />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="_none">{t("task_unassigned")}</SelectItem>
                     {members.map((m) => (
                       <SelectItem key={m.user_id} value={m.user_id}>
-                        {m.profile?.full_name || "—"} <span className="text-xs text-muted-foreground">({m.role})</span>
+                        {m.profile?.full_name || "—"}{" "}
+                        <span className="text-xs text-muted-foreground">({m.role})</span>
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -201,12 +242,21 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label>{t("task_due")}</Label>
-                  <Input type="datetime-local" value={form.due_at} onChange={(e) => setForm({ ...form, due_at: e.target.value })} />
+                  <Input
+                    type="datetime-local"
+                    value={form.due_at}
+                    onChange={(e) => setForm({ ...form, due_at: e.target.value })}
+                  />
                 </div>
                 <div>
                   <Label>{t("task_recurrence")}</Label>
-                  <Select value={form.recurrence} onValueChange={(v) => setForm({ ...form, recurrence: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                  <Select
+                    value={form.recurrence}
+                    onValueChange={(v) => setForm({ ...form, recurrence: v })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">{t("common_none_f")}</SelectItem>
                       <SelectItem value="daily">{t("task_rec_daily")}</SelectItem>
@@ -216,14 +266,18 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
                   </Select>
                 </div>
               </div>
-              <Button onClick={createTask} className="w-full">{t("rfq_create")}</Button>
+              <Button onClick={createTask} className="w-full">
+                {t("rfq_create")}
+              </Button>
             </div>
           </DialogContent>
         </Dialog>
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin" /></div>
+        <div className="flex justify-center py-10">
+          <Loader2 className="h-5 w-5 animate-spin" />
+        </div>
       ) : (
         <div className="grid gap-3 md:grid-cols-3">
           {columns.map((col) => {
@@ -236,7 +290,9 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
                 </div>
                 <div className="space-y-2 min-h-[80px]">
                   {colTasks.length === 0 && (
-                    <div className="rounded-lg border border-dashed p-4 text-center text-xs text-muted-foreground">{t("common_none_f")}</div>
+                    <div className="rounded-lg border border-dashed p-4 text-center text-xs text-muted-foreground">
+                      {t("common_none_f")}
+                    </div>
                   )}
                   {colTasks.map((task) => {
                     const Icon = TYPE_LABEL[task.type]?.icon || Clock;
@@ -248,18 +304,57 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
                               <Icon className="h-3.5 w-3.5 text-primary" />
                               <span className="text-sm font-medium">{task.title}</span>
                             </div>
-                            <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${PRIORITY_COLOR[task.priority]}`}>{codeLabel(t, "task_prio_", task.priority)}</span>
+                            <span
+                              className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${PRIORITY_COLOR[task.priority]}`}
+                            >
+                              {codeLabel(t, "task_prio_", task.priority)}
+                            </span>
                           </div>
-                          {task.description && <p className="text-xs text-muted-foreground line-clamp-2">{task.description}</p>}
+                          {task.description && (
+                            <p className="text-xs text-muted-foreground line-clamp-2">
+                              {task.description}
+                            </p>
+                          )}
                           <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
                             <span>👤 {memberName(task.assigned_to)}</span>
                             {task.due_at && <span>📅 {formatDateTime(task.due_at, lang)}</span>}
-                            {task.recurrence !== "none" && <Badge variant="outline" className="text-[10px]">{codeLabel(t, "task_rec_", task.recurrence)}</Badge>}
+                            {task.recurrence !== "none" && (
+                              <Badge variant="outline" className="text-[10px]">
+                                {codeLabel(t, "task_rec_", task.recurrence)}
+                              </Badge>
+                            )}
                           </div>
                           <div className="flex gap-1 pt-1">
-                            {col.key !== "pending" && <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => updateStatus(task.id, "pending")}>{t("task_move_todo")}</Button>}
-                            {col.key !== "in_progress" && <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => updateStatus(task.id, "in_progress")}>{t("st_in_progress")}</Button>}
-                            {col.key !== "done" && <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => updateStatus(task.id, "done")}>{t("task_move_done")}</Button>}
+                            {col.key !== "pending" && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 text-xs"
+                                onClick={() => updateStatus(task.id, "pending")}
+                              >
+                                {t("task_move_todo")}
+                              </Button>
+                            )}
+                            {col.key !== "in_progress" && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 text-xs"
+                                onClick={() => updateStatus(task.id, "in_progress")}
+                              >
+                                {t("st_in_progress")}
+                              </Button>
+                            )}
+                            {col.key !== "done" && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 text-xs"
+                                onClick={() => updateStatus(task.id, "done")}
+                              >
+                                {t("task_move_done")}
+                              </Button>
+                            )}
                           </div>
                         </CardContent>
                       </Card>

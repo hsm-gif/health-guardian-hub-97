@@ -4,11 +4,7 @@ import { pickAdsFor, recordImpression, recordClick } from "@/lib/ads.functions";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Info } from "lucide-react";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useI18n, fmt } from "@/lib/i18n";
 
 type Ad = Awaited<ReturnType<typeof pickAdsFor>>["ads"][number];
@@ -89,7 +85,14 @@ function AdCard({ ad, onClick }: { ad: Ad; onClick: () => void }) {
         <img src={ad.media_url} alt={ad.title} className="h-40 w-full object-cover" />
       )}
       {ad.media_type === "video" && ad.media_url && (
-        <video src={ad.media_url} className="h-40 w-full object-cover" muted autoPlay loop playsInline />
+        <video
+          src={ad.media_url}
+          className="h-40 w-full object-cover"
+          muted
+          autoPlay
+          loop
+          playsInline
+        />
       )}
       <div className="p-3">
         <div className="flex items-center justify-between gap-2">

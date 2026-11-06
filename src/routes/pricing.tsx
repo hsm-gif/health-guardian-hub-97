@@ -93,7 +93,9 @@ function PricingPage() {
   });
   const plans = (data ?? []) as Plan[];
   const ar = lang === "ar";
-  const proCta = user ? { to: "/billing", label: t("pricing_choose") } : { to: "/demo", label: t("pricing_try") };
+  const proCta = user
+    ? { to: "/billing", label: t("pricing_choose") }
+    : { to: "/demo", label: t("pricing_try") };
 
   return (
     <div className="bg-background">
@@ -117,7 +119,11 @@ function PricingPage() {
               price={t("pricing_free")}
               desc={t("pricing_patient_desc")}
               features={[t("pricing_patient_f1"), t("pricing_patient_f2"), t("pricing_patient_f3")]}
-              cta={user ? { to: "/patient", label: t("nav_my_space") } : { to: "/signup", label: t("signup") }}
+              cta={
+                user
+                  ? { to: "/patient", label: t("nav_my_space") }
+                  : { to: "/signup", label: t("signup") }
+              }
             />
             {plans.map((p, i) => (
               <PlanCard
@@ -126,7 +132,7 @@ function PricingPage() {
                 price={
                   p.price_cents === 0
                     ? t("pricing_free")
-                    : `${fmtNumber(p.price_cents / 100, lang)} ${p.currency === "DZD" ? (t("pricing_currency")) : p.currency}`
+                    : `${fmtNumber(p.price_cents / 100, lang)} ${p.currency === "DZD" ? t("pricing_currency") : p.currency}`
                 }
                 suffix={p.price_cents === 0 ? undefined : t("pricing_per_month")}
                 desc={(ar ? p.description_ar : p.description) ?? ""}

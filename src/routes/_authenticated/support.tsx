@@ -19,20 +19,32 @@ function SupportPage() {
   const list = useServerFn(listMyTickets);
   const create = useServerFn(createTicket);
   const { data, refetch } = useQuery({ queryKey: ["my-tickets"], queryFn: () => list() });
-  const [subject, setSubject] = useState(""); const [body, setBody] = useState("");
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
 
   const submit = async () => {
     if (!subject.trim() || !body.trim()) return;
     await create({ data: { subject, body, category: "general", priority: "normal" } });
-    setSubject(""); setBody(""); refetch();
+    setSubject("");
+    setBody("");
+    refetch();
   };
 
   return (
     <div className="container mx-auto py-6 space-y-4 max-w-3xl">
       <h1 className="text-2xl font-semibold">{t("support_title")}</h1>
       <Card className="p-4 space-y-3">
-        <Input placeholder={t("support_subject")} value={subject} onChange={(e) => setSubject(e.target.value)} />
-        <Textarea placeholder={t("support_body_placeholder")} value={body} onChange={(e) => setBody(e.target.value)} rows={4} />
+        <Input
+          placeholder={t("support_subject")}
+          value={subject}
+          onChange={(e) => setSubject(e.target.value)}
+        />
+        <Textarea
+          placeholder={t("support_body_placeholder")}
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          rows={4}
+        />
         <Button onClick={submit}>{t("support_create")}</Button>
       </Card>
       <div className="space-y-2">
@@ -40,9 +52,13 @@ function SupportPage() {
           <Card key={tk.id} className="p-3 flex justify-between">
             <div>
               <div className="font-medium">{tk.subject}</div>
-              <div className="text-xs text-muted-foreground">{statusLabel(t, tk.status)} · {tk.priority}</div>
+              <div className="text-xs text-muted-foreground">
+                {statusLabel(t, tk.status)} · {tk.priority}
+              </div>
             </div>
-            <div className="text-xs text-muted-foreground">{formatDateTime(tk.updated_at, lang)}</div>
+            <div className="text-xs text-muted-foreground">
+              {formatDateTime(tk.updated_at, lang)}
+            </div>
           </Card>
         ))}
       </div>

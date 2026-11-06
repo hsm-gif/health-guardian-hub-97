@@ -85,9 +85,7 @@ export function formatRegionPrice(amount: number, region: RegionCode): string {
     : `${v} ${r.currency.symbol}`;
 }
 
-export function detectRegionFromLang(
-  lang: string,
-): RegionCode {
+export function detectRegionFromLang(lang: string): RegionCode {
   if (lang === "ar" || lang === "ary") return "DZ";
   if (lang === "zgh") return "MA";
   if (lang === "es") return "ES";

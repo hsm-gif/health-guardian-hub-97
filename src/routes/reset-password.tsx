@@ -57,10 +57,7 @@ function ResetPasswordPage() {
       const { data: sess } = await supabase.auth.getSession();
       const uid = sess.session?.user.id;
       if (uid) {
-        await supabase
-          .from("profiles")
-          .update({ must_change_password: false })
-          .eq("id", uid);
+        await supabase.from("profiles").update({ must_change_password: false }).eq("id", uid);
       }
     }
     setLoading(false);
@@ -79,9 +76,7 @@ function ResetPasswordPage() {
         <Card className="mx-auto max-w-md p-6">
           <h1 className="mb-6 text-2xl font-bold">{t("set_new_password")}</h1>
           {!ready ? (
-            <p className="text-sm text-muted-foreground">
-              {t("invalid_or_expired_link")}
-            </p>
+            <p className="text-sm text-muted-foreground">{t("invalid_or_expired_link")}</p>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>

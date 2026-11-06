@@ -63,7 +63,12 @@ export function ClinicAffiliatedDoctors({ clinicId }: { clinicId: string }) {
         <ul className="grid gap-3 sm:grid-cols-2">
           {rows.map((r) => {
             const name = r.doctor?.full_name || "—";
-            const initials = name.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
+            const initials = name
+              .split(" ")
+              .map((s) => s[0])
+              .join("")
+              .slice(0, 2)
+              .toUpperCase();
             const spec = r.specialty || r.doctor?.specialty;
             return (
               <li key={r.id}>
@@ -83,7 +88,11 @@ export function ClinicAffiliatedDoctors({ clinicId }: { clinicId: string }) {
                     </div>
                     {spec && <p className="truncate text-xs text-muted-foreground">{spec}</p>}
                   </div>
-                  {r.is_owner && <Badge variant="secondary" className="text-[10px]">{t("cm_role_super_admin")}</Badge>}
+                  {r.is_owner && (
+                    <Badge variant="secondary" className="text-[10px]">
+                      {t("cm_role_super_admin")}
+                    </Badge>
+                  )}
                 </Link>
               </li>
             );

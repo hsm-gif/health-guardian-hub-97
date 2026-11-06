@@ -29,15 +29,41 @@ function setup({ roles = ["doctor"], totp = true } = {}) {
     roles,
     totp: totp ? { id: "f1", code: "123456" } : undefined,
   });
-  backend.table("patients").set("p1", { id: "p1", doctor_id: "u-doc", full_name: "Amina B.", updated_at: "2026-10-01T10:00:00Z" });
-  backend.table("patients").set("p2", { id: "p2", doctor_id: "other", full_name: "Hidden", updated_at: "2026-10-01T10:00:00Z" });
-  backend.table("appointments").set("a1", { id: "a1", doctor_id: "u-doc", patient_name: "Amina B.", updated_at: "2026-10-02T09:00:00Z" });
+  backend
+    .table("patients")
+    .set("p1", {
+      id: "p1",
+      doctor_id: "u-doc",
+      full_name: "Amina B.",
+      updated_at: "2026-10-01T10:00:00Z",
+    });
+  backend
+    .table("patients")
+    .set("p2", {
+      id: "p2",
+      doctor_id: "other",
+      full_name: "Hidden",
+      updated_at: "2026-10-01T10:00:00Z",
+    });
+  backend
+    .table("appointments")
+    .set("a1", {
+      id: "a1",
+      doctor_id: "u-doc",
+      patient_name: "Amina B.",
+      updated_at: "2026-10-02T09:00:00Z",
+    });
   return { backend, createSupabase: createClientFactory(backend) };
 }
 
 async function newSession(env, now) {
   const store = await new LocalStore(undefined).open(); // in-memory PGlite
-  const session = new DesktopSession({ store, createSupabase: env.createSupabase, deviceInfo: DEVICE, now });
+  const session = new DesktopSession({
+    store,
+    createSupabase: env.createSupabase,
+    deviceInfo: DEVICE,
+    now,
+  });
   return { store, session };
 }
 
@@ -63,7 +89,9 @@ test("store: medical content is encrypted at rest", async () => {
   const store = await new LocalStore(undefined).open();
   const { dataKey } = createVault("pw");
   store.unlock(dataKey);
-  await store.upsertRecords("patients", [{ id: "p1", full_name: "Karim Benali", allergies: "pénicilline" }]);
+  await store.upsertRecords("patients", [
+    { id: "p1", full_name: "Karim Benali", allergies: "pénicilline" },
+  ]);
   const raw = await store.db.query("SELECT payload FROM records");
   assert.ok(!raw.rows[0].payload.includes("Benali"));
   assert.equal((await store.listRecords("patients"))[0].full_name, "Karim Benali");
@@ -93,7 +121,9 @@ test("session: professional activation requires the TOTP code", async () => {
 test("session: professional without 2FA enrolled is refused", async () => {
   const env = setup({ totp: false });
   const { store, session } = await newSession(env);
-  await assert.rejects(session.activate("dr@medilink.dz", "S3cret!pass"), { code: "MFA_ENROLLMENT_REQUIRED" });
+  await assert.rejects(session.activate("dr@medilink.dz", "S3cret!pass"), {
+    code: "MFA_ENROLLMENT_REQUIRED",
+  });
   await store.close();
 });
 
@@ -137,11 +167,19 @@ test("sync: datasets and offline-writable tables follow the roles", () => {
   assert.ok(datasetsFor(["doctor"]).some((d) => d.tbl === "patients"));
   assert.ok(!datasetsFor(["doctor"]).some((d) => d.tbl === "clinic_inventory"));
   assert.ok(datasetsFor(["clinic_admin"]).some((d) => d.tbl === "clinic_inventory"));
-  assert.deepEqual(datasetsFor(["lab_technician"]).map((d) => d.tbl), ["lab_samples", "lab_results"]);
+  assert.deepEqual(
+    datasetsFor(["lab_technician"]).map((d) => d.tbl),
+    ["lab_samples", "lab_results"],
+  );
   assert.ok(!datasetsFor(["doctor", "patient"]).some((d) => d.tbl === "notifications"));
   assert.deepEqual(datasetsFor(["platform_admin"]), []);
   assert.deepEqual(writableTables(["patient"]), []);
-  assert.deepEqual(writableTables(["doctor"]), ["patients", "appointments", "visits", "prescriptions"]);
+  assert.deepEqual(writableTables(["doctor"]), [
+    "patients",
+    "appointments",
+    "visits",
+    "prescriptions",
+  ]);
 });
 
 test("sync (D5): offline writes per role, updates only where conflicts can be detected", () => {
@@ -154,9 +192,12 @@ test("sync (D5): offline writes per role, updates only where conflicts can be de
   // Every offline update targets a table synchronised with updated_at.
   for (const [role, tables] of Object.entries(OFFLINE_WRITABLE)) {
     for (const [tbl, rule] of Object.entries(tables)) {
-      const ds = Object.values(DATASETS).flat().find((d) => d.tbl === tbl);
+      const ds = Object.values(DATASETS)
+        .flat()
+        .find((d) => d.tbl === tbl);
       assert.ok(ds, `${role}/${tbl} is not synchronised`);
-      if (rule.ops.includes("update")) assert.ok(ds.incremental, `${role}/${tbl}: update without updated_at`);
+      if (rule.ops.includes("update"))
+        assert.ok(ds.incremental, `${role}/${tbl}: update without updated_at`);
     }
   }
 });
@@ -188,7 +229,9 @@ test("sync (D5): offline edits are merged and sent once", async () => {
   assert.equal(server.phone, "0550 00 00 01");
   assert.equal(server.allergies, "Pénicilline");
   assert.ok(!(await store.getRecord("patients", "p1"))._pending);
-  await assert.rejects(store.queueChange("patients", "update", { id: "nope", phone: "1" }), { code: "NOT_FOUND" });
+  await assert.rejects(store.queueChange("patients", "update", { id: "nope", phone: "1" }), {
+    code: "NOT_FOUND",
+  });
   await store.close();
 });
 
@@ -219,7 +262,10 @@ test("sync (D7): a newer server version is never overwritten silently", async ()
 test("sync (D7): keeping the server version drops the local change", async () => {
   const { env, store, session } = await doctorSession();
   await store.queueChange("appointments", "update", { id: "a1", status: "cancelled" });
-  Object.assign(env.backend.table("appointments").get("a1"), { status: "confirmed", updated_at: "2026-10-06T08:00:00Z" });
+  Object.assign(env.backend.table("appointments").get("a1"), {
+    status: "confirmed",
+    updated_at: "2026-10-06T08:00:00Z",
+  });
   await push(session.supabase, store);
   const [conflict] = await store.pendingChanges();
   await assert.rejects(resolveConflict(store, conflict.seq, "maybe"), { code: "BAD_CHOICE" });
@@ -235,13 +281,28 @@ test("sync (D7): keeping the server version drops the local change", async () =>
 
 test("sync (D5): a lab result entered offline reaches the server", async () => {
   const env = setup({ roles: ["lab_technician"] });
-  env.backend.canSee = (tbl, row, uid) => tbl === "user_roles" || row.technician_id === uid || tbl === "lab_results";
-  env.backend.table("lab_samples").set("s1", { id: "s1", technician_id: "u-doc", sample_code: "S-1", status: "collected", updated_at: "2026-10-01T08:00:00Z" });
+  env.backend.canSee = (tbl, row, uid) =>
+    tbl === "user_roles" || row.technician_id === uid || tbl === "lab_results";
+  env.backend
+    .table("lab_samples")
+    .set("s1", {
+      id: "s1",
+      technician_id: "u-doc",
+      sample_code: "S-1",
+      status: "collected",
+      updated_at: "2026-10-01T08:00:00Z",
+    });
   const { store, session } = await newSession(env);
   await session.activate("dr@medilink.dz", "S3cret!pass");
   await session.verifyMfa("123456");
   await pull(session.supabase, store, ["lab_technician"]);
-  await store.queueChange("lab_results", "insert", { id: "r1", sample_id: "s1", analyte: "Glucose", value: "1.05", unit: "g/L" });
+  await store.queueChange("lab_results", "insert", {
+    id: "r1",
+    sample_id: "s1",
+    analyte: "Glucose",
+    value: "1.05",
+    unit: "g/L",
+  });
   await store.queueChange("lab_samples", "update", { id: "s1", status: "analyzed" });
   assert.deepEqual(await push(session.supabase, store), { sent: 2, failed: 0, conflicts: 0 });
   assert.equal(env.backend.table("lab_results").get("r1").value, "1.05");
@@ -258,10 +319,17 @@ test("sync: pull keeps only the user's rows, push sends offline changes once", a
   const report = await pull(session.supabase, store, ["doctor"]);
   assert.ok(report.find((r) => r.tbl === "patients").ok);
   const patients = await store.listRecords("patients");
-  assert.deepEqual(patients.map((p) => p.id), ["p1"]); // p2 belongs to another doctor
+  assert.deepEqual(
+    patients.map((p) => p.id),
+    ["p1"],
+  ); // p2 belongs to another doctor
 
   // Offline creation, then push
-  await store.queueChange("patients", "insert", { id: "p-new", doctor_id: "u-doc", full_name: "Nouveau patient" });
+  await store.queueChange("patients", "insert", {
+    id: "p-new",
+    doctor_id: "u-doc",
+    full_name: "Nouveau patient",
+  });
   assert.equal((await store.pendingChanges()).length, 1);
   assert.ok((await store.listRecords("patients")).find((p) => p.id === "p-new")._pending);
   assert.deepEqual(await push(session.supabase, store), { sent: 1, failed: 0, conflicts: 0 });
@@ -270,7 +338,11 @@ test("sync: pull keeps only the user's rows, push sends offline changes once", a
   assert.ok(!(await store.listRecords("patients")).find((p) => p.id === "p-new")._pending);
 
   // A change the server refuses stays in the outbox, flagged as an error
-  await store.queueChange("patients", "insert", { id: "p-bad", doctor_id: "someone-else", full_name: "X" });
+  await store.queueChange("patients", "insert", {
+    id: "p-bad",
+    doctor_id: "someone-else",
+    full_name: "X",
+  });
   assert.deepEqual(await push(session.supabase, store), { sent: 0, failed: 1, conflicts: 0 });
   const [failed] = await store.pendingChanges();
   assert.equal(failed.status, "error");

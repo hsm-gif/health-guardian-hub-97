@@ -73,7 +73,11 @@ export const STATUS_CODES = [
 export type StatusCode = (typeof STATUS_CODES)[number];
 
 const KNOWN = new Set<string>(STATUS_CODES);
-const ALIASES: Record<string, StatusCode> = { canceled: "cancelled", success: "succeeded", error: "failed" };
+const ALIASES: Record<string, StatusCode> = {
+  canceled: "cancelled",
+  success: "succeeded",
+  error: "failed",
+};
 
 /** i18n key for a status code, or null when the code is not known. */
 export function statusKey(code: string | null | undefined): string | null {
@@ -88,16 +92,31 @@ export function statusLabel(t: (key: string) => string, code: string | null | un
   return key ? t(key) : (code ?? "—");
 }
 
-export const PAYMENT_METHODS = ["on_site", "bank_transfer", "chargily", "stripe", "satim_cib", "edahabia", "baridimob"] as const;
+export const PAYMENT_METHODS = [
+  "on_site",
+  "bank_transfer",
+  "chargily",
+  "stripe",
+  "satim_cib",
+  "edahabia",
+  "baridimob",
+] as const;
 
 /** Translated label of a payment method code (pm_<code> keys). */
-export function paymentMethodLabel(t: (key: string) => string, code: string | null | undefined): string {
+export function paymentMethodLabel(
+  t: (key: string) => string,
+  code: string | null | undefined,
+): string {
   if (!code) return "—";
   return (PAYMENT_METHODS as readonly string[]).includes(code) ? t(`pm_${code}`) : code;
 }
 
 /** Translated label of any stored code through `<prefix><code>` keys, or the code itself. */
-export function codeLabel(t: (key: string) => string, prefix: string, code: string | null | undefined): string {
+export function codeLabel(
+  t: (key: string) => string,
+  prefix: string,
+  code: string | null | undefined,
+): string {
   if (!code) return "—";
   const key = `${prefix}${code}`;
   const label = t(key);

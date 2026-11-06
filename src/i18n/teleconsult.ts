@@ -59,8 +59,10 @@ export const teleconsult: DictModule = {
     tc_consent_title: "Consentement de téléconsultation",
     tc_consent_intro: "En rejoignant cette téléconsultation, vous reconnaissez :",
     tc_consent_remote: "Avoir été informé(e) du caractère médical à distance de la consultation.",
-    tc_consent_recording: "Que la session peut être enregistrée par le médecin uniquement à des fins médicales, avec une bannière affichée le cas échéant.",
-    tc_consent_data: "Que vos données sont traitées conformément à la loi 18-07 sur la protection des données personnelles et conservées dans votre dossier médical.",
+    tc_consent_recording:
+      "Que la session peut être enregistrée par le médecin uniquement à des fins médicales, avec une bannière affichée le cas échéant.",
+    tc_consent_data:
+      "Que vos données sont traitées conformément à la loi 18-07 sur la protection des données personnelles et conservées dans votre dossier médical.",
     tc_consent_stop: "Pouvoir interrompre la consultation à tout moment.",
     tc_consent_accept: "J'accepte les conditions ci-dessus et je donne mon consentement.",
     tc_check_devices: "Vérifiez votre caméra et micro",
@@ -119,7 +121,8 @@ export const teleconsult: DictModule = {
     tc_resched_none: "Aucune demande pour le moment.",
     tc_join_invalid: "Lien invalide",
     tc_join_title: "Rejoindre la téléconsultation",
-    tc_join_must_login: "Vous devez être inscrit et connecté à la plateforme pour rejoindre cette téléconsultation.",
+    tc_join_must_login:
+      "Vous devez être inscrit et connecté à la plateforme pour rejoindre cette téléconsultation.",
   },
   ar: {
     tc_err_patient_name: "اسم المريض مطلوب",
@@ -178,8 +181,10 @@ export const teleconsult: DictModule = {
     tc_consent_title: "الموافقة على الاستشارة عن بعد",
     tc_consent_intro: "بانضمامك إلى هذه الاستشارة عن بعد، فإنك تقرّ بما يلي:",
     tc_consent_remote: "أنك أُعلمت بأن هذه الاستشارة الطبية تتم عن بعد.",
-    tc_consent_recording: "أن الطبيب قد يسجّل الجلسة لأغراض طبية فقط، مع عرض لافتة تُعلم بذلك عند التسجيل.",
-    tc_consent_data: "أن بياناتك تُعالَج وفقاً للقانون 18-07 المتعلق بحماية المعطيات ذات الطابع الشخصي وتُحفظ في ملفك الطبي.",
+    tc_consent_recording:
+      "أن الطبيب قد يسجّل الجلسة لأغراض طبية فقط، مع عرض لافتة تُعلم بذلك عند التسجيل.",
+    tc_consent_data:
+      "أن بياناتك تُعالَج وفقاً للقانون 18-07 المتعلق بحماية المعطيات ذات الطابع الشخصي وتُحفظ في ملفك الطبي.",
     tc_consent_stop: "أنه يمكنك إيقاف الاستشارة في أي وقت.",
     tc_consent_accept: "أقبل الشروط أعلاه وأمنح موافقتي.",
     tc_check_devices: "تحقق من الكاميرا والميكروفون",
@@ -296,9 +301,12 @@ export const teleconsult: DictModule = {
     tc_doctor_will_admit: "The doctor will let you into the consultation.",
     tc_consent_title: "Teleconsultation consent",
     tc_consent_intro: "By joining this teleconsultation, you acknowledge:",
-    tc_consent_remote: "That you have been informed this medical consultation takes place remotely.",
-    tc_consent_recording: "That the doctor may record the session for medical purposes only, with a banner shown while recording.",
-    tc_consent_data: "That your data is processed in accordance with Law 18-07 on personal data protection and kept in your medical record.",
+    tc_consent_remote:
+      "That you have been informed this medical consultation takes place remotely.",
+    tc_consent_recording:
+      "That the doctor may record the session for medical purposes only, with a banner shown while recording.",
+    tc_consent_data:
+      "That your data is processed in accordance with Law 18-07 on personal data protection and kept in your medical record.",
     tc_consent_stop: "That you can stop the consultation at any time.",
     tc_consent_accept: "I accept the terms above and give my consent.",
     tc_check_devices: "Check your camera and microphone",

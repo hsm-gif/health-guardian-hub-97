@@ -7,7 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import {
   searchMedicalCodes,
@@ -52,7 +58,11 @@ export function CodingTab({ patientId }: { patientId: string }) {
   );
 }
 
-function VisitCodeBlock({ visit }: { visit: { id: string; visit_date: string; diagnosis: string | null } }) {
+function VisitCodeBlock({
+  visit,
+}: {
+  visit: { id: string; visit_date: string; diagnosis: string | null };
+}) {
   const { t, lang } = useI18n();
   const fetchCodes = useServerFn(listVisitCodes);
   const removeFn = useServerFn(removeVisitCode);
@@ -76,7 +86,9 @@ function VisitCodeBlock({ visit }: { visit: { id: string; visit_date: string; di
         {data?.items?.length ? (
           data.items.map((c: any) => (
             <Badge key={c.id} variant="secondary" className="gap-2">
-              <span className="text-xs font-mono">{c.code_system.toUpperCase()} {c.code}</span>
+              <span className="text-xs font-mono">
+                {c.code_system.toUpperCase()} {c.code}
+              </span>
               <span className="text-xs">{c.label ?? t(KIND_LABELS[c.kind] ?? c.kind)}</span>
               <button
                 onClick={async () => {
@@ -102,7 +114,9 @@ function AddCodeButton({ visitId }: { visitId: string }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [system, setSystem] = useState<"icd10" | "ccam">("icd10");
-  const [kind, setKind] = useState<"diagnosis_primary" | "diagnosis_secondary" | "procedure">("diagnosis_primary");
+  const [kind, setKind] = useState<"diagnosis_primary" | "diagnosis_secondary" | "procedure">(
+    "diagnosis_primary",
+  );
   const [query, setQuery] = useState("");
   const searchFn = useServerFn(searchMedicalCodes);
   const addFn = useServerFn(addVisitCode);
@@ -146,7 +160,9 @@ function AddCodeButton({ visitId }: { visitId: string }) {
     <div className="w-full md:w-[480px] space-y-2 border rounded-md p-3 bg-muted/30">
       <div className="flex gap-2">
         <Select value={system} onValueChange={(v: any) => setSystem(v)}>
-          <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-32">
+            <SelectValue />
+          </SelectTrigger>
           <SelectContent>
             <SelectItem value="icd10">{t("coding_icd10")}</SelectItem>
             <SelectItem value="ccam">CCAM</SelectItem>
@@ -154,14 +170,18 @@ function AddCodeButton({ visitId }: { visitId: string }) {
         </Select>
         {system === "icd10" && (
           <Select value={kind} onValueChange={(v: any) => setKind(v)}>
-            <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-44">
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="diagnosis_primary">{t("coding_primary")}</SelectItem>
               <SelectItem value="diagnosis_secondary">{t("coding_secondary")}</SelectItem>
             </SelectContent>
           </Select>
         )}
-        <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>×</Button>
+        <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>
+          ×
+        </Button>
       </div>
       <div className="relative">
         <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />

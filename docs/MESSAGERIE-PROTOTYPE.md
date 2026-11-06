@@ -4,14 +4,14 @@ Prototype du lot B (`docs/PLAN-V2.md`, B.3 et B.4) : une boîte `prénom.nom@<do
 
 ## Architecture
 
-| Élément | Fichier | Rôle |
-|---|---|---|
-| Registre de modules | `src/modules/registry.ts` | Entrée de menu, routes, rôles et interrupteur de chaque module. La navigation et le garde d'accès lisent le registre ; le cœur n'importe jamais le module (vérifié par `tests/unit/mail-gateway.test.mjs`). |
-| Contrat `mail/v1` | `src/modules/mail/contract/mail-v1.openapi.json`, `types.ts` | 12 opérations : compte, signature, dossiers, conversations et recherche, messages, envoi et brouillons, pièces jointes. Aucune opération ne prend un identifiant de boîte : c'est toujours celle du compte connecté. |
-| Passerelle | `src/modules/mail/gateway/` | Implémente le contrat sur JMAP (RFC 8620/8621). Elle est montée dans le portail sur `/api/mail/v1` pour le prototype ; en production, elle sera un service séparé, et le portail ne changera pas. |
-| Webmail | `src/modules/mail/ui/`, page `/mail` | Chargé à la demande. |
-| Annuaire des boîtes | migration `20261016150000_mail_accounts.sql` | Associe un compte MediLink à son adresse et à son quota. Chaque compte ne lit que sa ligne ; la passerelle seule écrit. |
-| Serveur mail | `docker/mail/` | Stalwart (SMTP, IMAP, JMAP), données dans un volume Docker. |
+| Élément             | Fichier                                                      | Rôle                                                                                                                                                                                                                 |
+| ------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Registre de modules | `src/modules/registry.ts`                                    | Entrée de menu, routes, rôles et interrupteur de chaque module. La navigation et le garde d'accès lisent le registre ; le cœur n'importe jamais le module (vérifié par `tests/unit/mail-gateway.test.mjs`).          |
+| Contrat `mail/v1`   | `src/modules/mail/contract/mail-v1.openapi.json`, `types.ts` | 12 opérations : compte, signature, dossiers, conversations et recherche, messages, envoi et brouillons, pièces jointes. Aucune opération ne prend un identifiant de boîte : c'est toujours celle du compte connecté. |
+| Passerelle          | `src/modules/mail/gateway/`                                  | Implémente le contrat sur JMAP (RFC 8620/8621). Elle est montée dans le portail sur `/api/mail/v1` pour le prototype ; en production, elle sera un service séparé, et le portail ne changera pas.                    |
+| Webmail             | `src/modules/mail/ui/`, page `/mail`                         | Chargé à la demande.                                                                                                                                                                                                 |
+| Annuaire des boîtes | migration `20261016150000_mail_accounts.sql`                 | Associe un compte MediLink à son adresse et à son quota. Chaque compte ne lit que sa ligne ; la passerelle seule écrit.                                                                                              |
+| Serveur mail        | `docker/mail/`                                               | Stalwart (SMTP, IMAP, JMAP), données dans un volume Docker.                                                                                                                                                          |
 
 ## Sécurité
 
@@ -52,6 +52,7 @@ Il faut Docker sur le poste.
    ```
 
    Ces secrets de développement sont aussi écrits dans `docker/mail/config.toml`. Ne jamais les réutiliser sur un serveur joignable.
+
 4. Lancer `npm run dev` et se connecter avec `docteur@medilink.test`. L'entrée « Messagerie pro » apparaît dans « Modules ». Cliquer sur « Créer ma boîte », puis faire de même avec `labo@medilink.test` et s'écrire de l'un à l'autre.
 5. `npm run mail:stop` arrête le serveur. Les messages restent dans le volume `medilink-mail-data`.
 

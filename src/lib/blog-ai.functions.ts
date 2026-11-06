@@ -12,11 +12,7 @@ async function assertCanAuthor(userId: string) {
     .select("role")
     .eq("user_id", userId);
   const r = (roles ?? []).map((x) => x.role);
-  if (
-    !r.includes("doctor") &&
-    !r.includes("supplier") &&
-    !r.includes("platform_admin")
-  ) {
+  if (!r.includes("doctor") && !r.includes("supplier") && !r.includes("platform_admin")) {
     throw new Error("Réservé aux médecins, fournisseurs et administrateurs.");
   }
 }
@@ -66,8 +62,7 @@ export const generateBlogArticle = createServerFn({ method: "POST" })
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY manquant côté serveur.");
 
-    const wordsTarget =
-      data.length === "short" ? 400 : data.length === "long" ? 1200 : 750;
+    const wordsTarget = data.length === "short" ? 400 : data.length === "long" ? 1200 : 750;
     // ~1.3 tokens / mot — réserve large pour la sortie
     const estimateTokens = Math.round(wordsTarget * 1.6) + 400;
 
@@ -171,7 +166,8 @@ export const generateBlogImage = createServerFn({ method: "POST" })
     if (!res.ok) {
       const txt = await res.text().catch(() => "");
       if (res.status === 429) throw new Error("Trop de requêtes IA, réessayez dans un instant.");
-      if (res.status === 402) throw new Error("Crédits IA épuisés. Ajoutez des crédits ou changez d'abonnement.");
+      if (res.status === 402)
+        throw new Error("Crédits IA épuisés. Ajoutez des crédits ou changez d'abonnement.");
       throw new Error(`Génération image échouée (${res.status}): ${txt.slice(0, 200)}`);
     }
 

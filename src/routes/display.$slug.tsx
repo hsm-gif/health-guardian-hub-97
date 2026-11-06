@@ -14,7 +14,7 @@ type Clinic = { id: string; name: string; logo_url: string | null };
 type Queue = {
   id: string;
   ticket_number: number;
-  
+
   status: string;
   called_at: string | null;
 };
@@ -31,8 +31,6 @@ function WaitingRoomDisplay() {
     const t = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(t);
   }, []);
-
-
 
   useEffect(() => {
     let channel: ReturnType<typeof supabase.channel> | null = null;
@@ -101,7 +99,11 @@ function WaitingRoomDisplay() {
               {now.toLocaleTimeString(localeFor(lang), { hour: "2-digit", minute: "2-digit" })}
             </div>
             <div className="text-sm text-muted-foreground">
-              {now.toLocaleDateString(localeFor(lang), { weekday: "long", day: "numeric", month: "long" })}
+              {now.toLocaleDateString(localeFor(lang), {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+              })}
             </div>
           </div>
         </div>
@@ -117,9 +119,7 @@ function WaitingRoomDisplay() {
         <div className="mt-6">
           <div className="mb-2 text-lg font-semibold">{t("disp_next")}</div>
           <div className="flex flex-wrap gap-3">
-            {upcoming.length === 0 && (
-              <div className="text-muted-foreground">{t("disp_none")}</div>
-            )}
+            {upcoming.length === 0 && <div className="text-muted-foreground">{t("disp_none")}</div>}
             {upcoming.map((q) => (
               <div
                 key={q.id}
@@ -136,7 +136,6 @@ function WaitingRoomDisplay() {
         <div className="mb-3 text-sm uppercase text-muted-foreground">{t("disp_ads")}</div>
         <AdsCarousel slug={slug} clinicId={clinic.id} className="flex-1 min-h-[60vh]" />
       </div>
-
     </div>
   );
 }

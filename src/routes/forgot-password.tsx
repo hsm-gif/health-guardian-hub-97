@@ -46,14 +46,10 @@ function ForgotPasswordPage() {
       <main className="container mx-auto px-4 py-12">
         <Card className="mx-auto max-w-md p-6">
           <h1 className="mb-2 text-2xl font-bold">{t("forgot_password")}</h1>
-          <p className="mb-6 text-sm text-muted-foreground">
-            {t("forgot_password_hint")}
-          </p>
+          <p className="mb-6 text-sm text-muted-foreground">{t("forgot_password_hint")}</p>
           {sent ? (
             <div className="space-y-4">
-              <p className="rounded-md bg-muted p-4 text-sm">
-                {t("reset_email_sent")}
-              </p>
+              <p className="rounded-md bg-muted p-4 text-sm">{t("reset_email_sent")}</p>
               <Link to="/login" className="text-primary underline">
                 {t("back")}
               </Link>

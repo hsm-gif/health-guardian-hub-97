@@ -6,7 +6,10 @@ export const Route = createFileRoute("/api/public/v1/patients")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        const auth = await authenticateApiKey(request.headers.get("authorization"), "patients:read");
+        const auth = await authenticateApiKey(
+          request.headers.get("authorization"),
+          "patients:read",
+        );
         if ("error" in auth) return Response.json({ error: auth.error }, { status: auth.status });
         const url = new URL(request.url);
         const limit = Math.min(100, Number(url.searchParams.get("limit") ?? 50));

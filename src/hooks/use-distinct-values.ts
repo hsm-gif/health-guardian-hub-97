@@ -14,7 +14,10 @@ export function useDistinctValues(
   return useQuery({
     queryKey: ["distinct", table, column, scope?.column ?? null, scope?.value ?? null],
     queryFn: async () => {
-      let q = supabase.from(table as any).select(column).limit(2000);
+      let q = supabase
+        .from(table as any)
+        .select(column)
+        .limit(2000);
       if (scope?.value) q = q.eq(scope.column, scope.value);
       const { data, error } = await q;
       if (error) throw error;

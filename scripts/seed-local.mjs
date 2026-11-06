@@ -350,7 +350,7 @@ for (const [i, p] of toSign.entries()) {
 // The n-th next working day (Friday is the weekend), at a UTC hour (Algiers = UTC+1).
 const at = (n, hourUtc) => {
   const d = new Date();
-  for (let found = 0; found < n; ) {
+  for (let found = 0; found < n;) {
     d.setUTCDate(d.getUTCDate() + 1);
     if (d.getUTCDay() !== 5) found++;
   }

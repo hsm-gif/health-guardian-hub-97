@@ -115,17 +115,11 @@ function ClinicBackupPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground space-y-2">
-          <p>
-            {t("bk_rls_note")}
-          </p>
-          <p>
-            {t("bk_audit_note")}
-          </p>
+          <p>{t("bk_rls_note")}</p>
+          <p>{t("bk_audit_note")}</p>
           <p className="flex items-start gap-2 text-warning-ink">
             <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
-            <span>
-              {t("bk_sensitive_note")}
-            </span>
+            <span>{t("bk_sensitive_note")}</span>
           </p>
         </CardContent>
       </Card>
