@@ -3,13 +3,20 @@
 -- (migrations 20261015110000_lab_patient_scoping.sql and
 -- 20261015130000_medical_secrecy.sql). Runs on the LOCAL
 -- database with the seeded accounts (npm run db:seed), inside a transaction
--- that is rolled back: nothing is left behind. Run with: npm run test:rls
+-- that is rolled back: nothing is left behind. The lab technician is created
+-- by the test, and the counts of the patient and the doctor only look at the
+-- sample of the test: samples made while trying the app do not change the
+-- result. Run with: npm run test:rls
 \set ON_ERROR_STOP 1
 BEGIN;
 
+-- A lab technician of the test, without any sample yet.
+INSERT INTO auth.users (id, email) VALUES ('b0000000-0000-4000-8000-0000000000b1', 'tech-scoping@lab.test');
+INSERT INTO public.user_roles (user_id, role) VALUES ('b0000000-0000-4000-8000-0000000000b1', 'lab_technician');
+
 -- Accounts and the patient record of patient@ (owned by docteur@).
 SELECT
-  set_config('t.lab', (SELECT id::text FROM auth.users WHERE email = 'labo@medilink.test'), true),
+  set_config('t.lab', 'b0000000-0000-4000-8000-0000000000b1', true),
   set_config('t.doc', (SELECT id::text FROM auth.users WHERE email = 'docteur@medilink.test'), true),
   set_config('t.doc2', (SELECT id::text FROM auth.users WHERE email = 'docteur2@medilink.test'), true),
   set_config('t.sec', (SELECT id::text FROM auth.users WHERE email = 'secretaire@medilink.test'), true),
@@ -80,7 +87,8 @@ RESET ROLE;
 SELECT set_config('request.jwt.claims', json_build_object('sub', current_setting('t.pat'), 'role', 'authenticated')::text, true);
 SET LOCAL ROLE authenticated;
 DO $$ BEGIN
-  IF (SELECT count(*) FROM public.lab_samples) <> 1 OR (SELECT count(*) FROM public.invoices) <> 1 THEN
+  IF (SELECT count(*) FROM public.lab_samples WHERE sample_code = 'SMP-RLS-TEST') <> 1
+     OR (SELECT count(*) FROM public.invoices WHERE invoice_number = 'INV-RLS-TEST') <> 1 THEN
     RAISE EXCEPTION 'FAIL patient: does not see its own sample and invoice';
   END IF;
   BEGIN
@@ -96,7 +104,8 @@ RESET ROLE;
 SELECT set_config('request.jwt.claims', json_build_object('sub', current_setting('t.doc'), 'role', 'authenticated')::text, true);
 SET LOCAL ROLE authenticated;
 DO $$ BEGIN
-  IF (SELECT count(*) FROM public.lab_results) <> 1 THEN
+  IF (SELECT count(*) FROM public.lab_results r JOIN public.lab_samples s ON s.id = r.sample_id
+      WHERE s.sample_code = 'SMP-RLS-TEST') <> 1 THEN
     RAISE EXCEPTION 'FAIL doctor: does not see the result of their patient';
   END IF;
   RAISE NOTICE 'PASS doctor: sees the lab result of their own patient';
