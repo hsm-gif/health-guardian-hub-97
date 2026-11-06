@@ -22,7 +22,7 @@ function ShopHome() {
     queryFn: async () => {
       if (!user) return [] as string[];
       const { data } = await supabase.from("suppliers").select("id").eq("owner_id", user.id);
-      return (data ?? []).map((s: any) => s.id);
+      return (data ?? []).map((s) => s.id);
     },
     enabled: !!user,
   });
@@ -185,7 +185,7 @@ function ShopHome() {
             <p className="text-sm text-muted-foreground">{t("sh_no_orders")}</p>
           ) : (
             <ul className="divide-y">
-              {recent.map((o: any) => (
+              {recent.map((o) => (
                 <li key={o.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                   <div className="min-w-0">
                     <p className="truncate font-medium">

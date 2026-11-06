@@ -66,7 +66,7 @@ function AdminWebhooks() {
     }
     setBusy(true);
     try {
-      await createFn({ data: { url, events: events as any } });
+      await createFn({ data: { url, events: events } });
       setUrl("");
       setEvents([]);
       toast.success(t("whk_created"));

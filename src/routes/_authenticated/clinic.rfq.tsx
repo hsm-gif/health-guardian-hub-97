@@ -97,7 +97,7 @@ function RFQPage() {
         .from("clinic_members")
         .select("clinic_id, clinics(id, name)")
         .eq("user_id", user.id);
-      const list = (data ?? []).map((m: any) => m.clinics).filter(Boolean);
+      const list = (data ?? []).map((m) => m.clinics).filter(Boolean);
       setClinics(list);
       if (list[0]) setClinicId(list[0].id);
       const sup = await fnSuppliers();
@@ -532,7 +532,7 @@ function RFQDetail({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {sortedQuotes.map((q: any) => (
+            {sortedQuotes.map((q) => (
               <TableRow key={q.id} className={q.id === bestId ? "bg-primary/5" : ""}>
                 <TableCell>
                   {q.suppliers?.name}{" "}

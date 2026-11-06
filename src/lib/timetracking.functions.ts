@@ -130,7 +130,7 @@ export const listClinicEntries = createServerFn({ method: "GET" })
         .from("profiles")
         .select("id, full_name")
         .in("id", ids);
-      byId = new Map((profs ?? []).map((p: any) => [p.id, p]));
+      byId = new Map((profs ?? []).map((p) => [p.id, p]));
     }
     return {
       entries: (rows ?? []).map((r) => ({
@@ -177,7 +177,7 @@ export const monthlyHoursReport = createServerFn({ method: "GET" })
         .from("profiles")
         .select("id, full_name")
         .in("id", ids);
-      byId = new Map((profs ?? []).map((p: any) => [p.id, p]));
+      byId = new Map((profs ?? []).map((p) => [p.id, p]));
     }
     return {
       rows: Array.from(agg.entries()).map(([uid, v]) => ({
@@ -265,7 +265,7 @@ export const listLeaves = createServerFn({ method: "GET" })
         .from("profiles")
         .select("id, full_name")
         .in("id", ids);
-      byId = new Map((profs ?? []).map((p: any) => [p.id, p]));
+      byId = new Map((profs ?? []).map((p) => [p.id, p]));
     }
     return {
       leaves: (rows ?? []).map((r) => ({

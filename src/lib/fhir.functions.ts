@@ -40,10 +40,10 @@ export const exportPatientFhir = createServerFn({ method: "POST" })
 
     return {
       bundle: buildPatientBundle({
-        patient: patient as any,
-        visits: (visits as any) ?? [],
-        prescriptions: (prescriptions as any) ?? [],
-        visitCodes: (visitCodes as any) ?? [],
+        patient: patient,
+        visits: visits ?? [],
+        prescriptions: prescriptions ?? [],
+        visitCodes: visitCodes ?? [],
       }),
     };
   });

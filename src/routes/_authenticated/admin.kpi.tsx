@@ -13,7 +13,7 @@ function KpiPage() {
   const fetchKpi = useServerFn(getKpiSeries);
   const { data } = useQuery({ queryKey: ["kpi"], queryFn: () => fetchKpi() });
   const rows = data ?? [];
-  const last = rows[rows.length - 1] as any;
+  const last = rows[rows.length - 1];
   return (
     <div className="container mx-auto py-6 space-y-4">
       <h1 className="text-2xl font-semibold">{t("adm_tile_kpi")}</h1>

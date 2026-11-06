@@ -29,7 +29,7 @@ function ModerationPage() {
   return (
     <div className="container mx-auto py-6 space-y-4 max-w-4xl">
       <h1 className="text-2xl font-semibold">{t("mod_title")}</h1>
-      {(data ?? []).map((r: any) => (
+      {(data ?? []).map((r) => (
         <Card key={r.id} className="p-3 flex justify-between items-center">
           <div>
             <div className="text-sm font-medium">{r.reason}</div>

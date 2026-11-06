@@ -19,7 +19,7 @@ function AdsAnalyticsPage() {
     (async () => {
       const { data } = await supabase.from("ad_events").select("event_type").limit(1000);
       const agg = new Map<string, number>();
-      (data ?? []).forEach((r: any) => agg.set(r.event_type, (agg.get(r.event_type) ?? 0) + 1));
+      (data ?? []).forEach((r) => agg.set(r.event_type, (agg.get(r.event_type) ?? 0) + 1));
       setRows(Array.from(agg.entries()).map(([event_type, count]) => ({ event_type, count })));
       setLoading(false);
     })();

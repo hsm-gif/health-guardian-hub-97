@@ -69,8 +69,8 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
   async function load() {
     setLoading(true);
     const [{ data: r }, { data: b }] = await Promise.all([
-      (supabase as any).from("clinic_rooms").select("*").eq("clinic_id", clinicId).order("name"),
-      (supabase as any)
+      supabase.from("clinic_rooms").select("*").eq("clinic_id", clinicId).order("name"),
+      supabase
         .from("room_bookings")
         .select("*")
         .eq("clinic_id", clinicId)
@@ -84,7 +84,7 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
 
   async function createRoom() {
     if (!roomForm.name.trim()) return;
-    const { error } = await (supabase as any).from("clinic_rooms").insert({
+    const { error } = await supabase.from("clinic_rooms").insert({
       clinic_id: clinicId,
       ...roomForm,
     });
@@ -97,14 +97,14 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
 
   async function deleteRoom(id: string) {
     if (!confirm(t("rooms_confirm_delete"))) return;
-    const { error } = await (supabase as any).from("clinic_rooms").delete().eq("id", id);
+    const { error } = await supabase.from("clinic_rooms").delete().eq("id", id);
     if (error) return toast.error(error.message);
     load();
   }
 
   async function createBooking() {
     if (!user || !bookingForm.room_id || !bookingForm.starts_at || !bookingForm.ends_at) return;
-    const { error } = await (supabase as any).from("room_bookings").insert({
+    const { error } = await supabase.from("room_bookings").insert({
       clinic_id: clinicId,
       room_id: bookingForm.room_id,
       doctor_id: user.id,
@@ -122,7 +122,7 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
   }
 
   async function deleteBooking(id: string) {
-    const { error } = await (supabase as any).from("room_bookings").delete().eq("id", id);
+    const { error } = await supabase.from("room_bookings").delete().eq("id", id);
     if (error) return toast.error(error.message);
     load();
   }

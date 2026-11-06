@@ -65,7 +65,7 @@ function Dashboard() {
             .eq("acknowledged", false),
         ]);
       const queueWaiting = (queueRows ?? []).filter(
-        (q: any) => q.status === "waiting" || q.status === "called",
+        (q) => q.status === "waiting" || q.status === "called",
       ).length;
       return {
         todayAppt: todayAppt ?? 0,
@@ -114,10 +114,7 @@ function Dashboard() {
   ];
 
   const displayName =
-    profile?.full_name ||
-    (user?.user_metadata as any)?.full_name ||
-    user?.email ||
-    t("dash_practitioner");
+    profile?.full_name || user?.user_metadata?.full_name || user?.email || t("dash_practitioner");
   const roleLabels: Record<string, string> = {
     platform_admin: t("role_platform_admin"),
     clinic_admin: t("role_clinic_admin"),
@@ -239,7 +236,7 @@ function Dashboard() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
-                      {todayAppointments.map((a: any) => (
+                      {todayAppointments.map((a) => (
                         <tr key={a.id} className="hover:bg-secondary/60">
                           <td className="py-2.5 pr-3 font-mono text-xs">
                             {new Date(a.requested_at).toLocaleTimeString("fr-FR", {

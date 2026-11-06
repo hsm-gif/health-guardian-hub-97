@@ -222,7 +222,7 @@ export function CpsCardSection() {
                 <details className="text-xs">
                   <summary className="cursor-pointer text-muted-foreground">
                     {fmt(t("cps_ocr_result"), {
-                      pct: Math.round(((card.ocr_extracted as any).confidence ?? 0) * 100),
+                      pct: Math.round((card.ocr_extracted.confidence ?? 0) * 100),
                     })}
                   </summary>
                   <pre className="mt-1 bg-background p-2 rounded overflow-x-auto">

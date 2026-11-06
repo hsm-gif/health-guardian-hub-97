@@ -51,12 +51,12 @@ function MyOrdersPage() {
         ? await supabase.from("supplier_order_items").select("*").in("order_id", orderIds)
         : { data: [] as any[] };
       const map = new Map<string, any[]>();
-      (its || []).forEach((it: any) => {
+      (its || []).forEach((it) => {
         const arr = map.get(it.order_id) || [];
         arr.push(it);
         map.set(it.order_id, arr);
       });
-      setOrders((o || []).map((x: any) => ({ ...x, items: map.get(x.id) || [] })));
+      setOrders((o || []).map((x) => ({ ...x, items: map.get(x.id) || [] })));
       setLoading(false);
     })();
   }, [user]);

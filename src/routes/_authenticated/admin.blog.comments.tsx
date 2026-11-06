@@ -92,7 +92,7 @@ function BlogCommentsModeration() {
         </Card>
       ) : (
         <div className="space-y-3">
-          {comments.map((c: any) => (
+          {comments.map((c) => (
             <Card key={c.id}>
               <CardContent className="space-y-3 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">

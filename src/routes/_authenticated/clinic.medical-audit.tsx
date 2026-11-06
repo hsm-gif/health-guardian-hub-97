@@ -42,7 +42,7 @@ function MedicalAuditPage() {
             <p className="text-muted-foreground">{t("ma_empty")}</p>
           )}
           <div className="space-y-2">
-            {data?.items?.map((row: any) => (
+            {data?.items?.map((row) => (
               <div key={row.id} className="flex items-start justify-between border-b py-2 text-sm">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">

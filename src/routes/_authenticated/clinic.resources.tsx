@@ -64,7 +64,7 @@ function ResourcesPage() {
       await upsert({
         data: {
           clinicId,
-          kind: form.kind as any,
+          kind: form.kind,
           name: form.name,
           code: form.code || null,
           capacity: form.capacity,
@@ -149,7 +149,7 @@ function ResourcesPage() {
             <CardContent>
               {isLoading && <p className="text-muted-foreground">{t("state_loading")}</p>}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {(data?.resources ?? []).map((r: any) => (
+                {(data?.resources ?? []).map((r) => (
                   <div
                     key={r.id}
                     className="border rounded-lg p-3 flex items-center justify-between"

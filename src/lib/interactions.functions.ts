@@ -43,7 +43,7 @@ export const checkPrescriptionInteractions = createServerFn({ method: "POST" })
       .neq("id", rx.id);
 
     const target = norm(rx.medication);
-    const others = (actives ?? []).map((r: any) => norm(r.medication)).filter(Boolean);
+    const others = (actives ?? []).map((r) => norm(r.medication)).filter(Boolean);
     if (!others.length) return { alerts: [] };
 
     const { data: rules } = await supabase

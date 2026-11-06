@@ -84,7 +84,7 @@ function VisitCodeBlock({
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {data?.items?.length ? (
-          data.items.map((c: any) => (
+          data.items.map((c) => (
             <Badge key={c.id} variant="secondary" className="gap-2">
               <span className="text-xs font-mono">
                 {c.code_system.toUpperCase()} {c.code}
@@ -194,7 +194,7 @@ function AddCodeButton({ visitId }: { visitId: string }) {
         />
       </div>
       <div className="max-h-64 overflow-y-auto space-y-1">
-        {results?.items?.map((r: any) => (
+        {results?.items?.map((r) => (
           <button
             key={r.id}
             onClick={() => handleAdd(r)}

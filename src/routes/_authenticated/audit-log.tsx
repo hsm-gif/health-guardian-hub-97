@@ -31,11 +31,11 @@ function AuditLogPage() {
     (async () => {
       setLoading(true);
       const { data, error } = await supabase
-        .from("audit_log" as any)
+        .from("audit_log")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(200);
-      if (!error && data) setEntries(data as any);
+      if (!error && data) setEntries(data);
       setLoading(false);
     })();
   }, []);

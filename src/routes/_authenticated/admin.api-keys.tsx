@@ -60,7 +60,7 @@ function AdminApiKeys() {
     }
     setBusy(true);
     try {
-      const r = await createFn({ data: { name: name.trim(), scopes: scopes as any } });
+      const r = await createFn({ data: { name: name.trim(), scopes: scopes } });
       setNewToken(r.token);
       setName("");
       setScopes(["read"]);

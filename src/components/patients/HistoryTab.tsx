@@ -97,7 +97,7 @@ export function HistoryTab({
       {data.length === 0 ? (
         <p className="text-center text-sm text-muted-foreground py-8">{t("no_files")}</p>
       ) : (
-        data.map((h: any) => (
+        data.map((h) => (
           <Card key={h.id} className="p-4 flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">

@@ -45,7 +45,7 @@ function SecurityPage() {
     if (error) {
       toast.error(error.message);
     } else {
-      const all = [...(data?.totp ?? []), ...((data as any)?.phone ?? [])] as Factor[];
+      const all = [...(data?.totp ?? []), ...(data?.phone ?? [])] as Factor[];
       setFactors(all);
     }
     setLoading(false);

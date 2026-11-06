@@ -74,7 +74,7 @@ export function AdminDiseasesPage() {
       </div>
 
       <div className="grid gap-3">
-        {data.map((d: any) => (
+        {data.map((d) => (
           <Card key={d.id} className="flex items-center justify-between p-4">
             <div className="flex items-center gap-3">
               <div className="rounded-lg bg-primary-soft p-2 text-primary">

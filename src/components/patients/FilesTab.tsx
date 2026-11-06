@@ -137,7 +137,7 @@ export function FilesTab({
         <p className="text-center text-sm text-muted-foreground py-4">{t("no_files")}</p>
       ) : (
         <div className="space-y-2">
-          {data.map((f: any) => (
+          {data.map((f) => (
             <Card key={f.id} className="p-3 flex items-center gap-3">
               <div className="text-primary">{fileIcon(f.mime_type)}</div>
               <div className="flex-1 min-w-0">

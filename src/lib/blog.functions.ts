@@ -90,7 +90,7 @@ async function loadAuthorCard(
     supabaseAdmin.from("user_roles").select("role").eq("user_id", authorId),
     clinicId
       ? supabaseAdmin.from("clinics").select("id,slug,name").eq("id", clinicId).maybeSingle()
-      : Promise.resolve({ data: null } as any),
+      : Promise.resolve({ data: null }),
   ]);
   if (!profile) return null;
   const isDoctor = (roles ?? []).some((r) => r.role === "doctor");
@@ -389,7 +389,7 @@ export const listComments = createServerFn({ method: "GET" })
     const doctorSet = new Set(
       ((rolesRes.data ?? []) as any[])
         .filter((r: any) => r.role === "doctor")
-        .map((r: any) => r.user_id),
+        .map((r) => r.user_id),
     );
     const reactionMap = new Map<string, Record<BlogReactionKind, number>>();
     const myReactionMap = new Map<string, BlogReactionKind>();

@@ -56,7 +56,7 @@ function AdminSmsPage() {
 
   async function load() {
     setLoading(true);
-    const { data } = await (supabase as any)
+    const { data } = await supabase
       .from("clinic_sms_settings")
       .select("*")
       .order("requested_at", { ascending: false });
@@ -64,7 +64,7 @@ function AdminSmsPage() {
     const ids = [...new Set(list.map((r) => r.clinic_id))];
     if (ids.length) {
       const { data: cs } = await supabase.from("clinics").select("id,name,slug").in("id", ids);
-      const map = new Map((cs ?? []).map((c: any) => [c.id, c]));
+      const map = new Map((cs ?? []).map((c) => [c.id, c]));
       list.forEach((r) => {
         r.clinic = map.get(r.clinic_id) || null;
       });

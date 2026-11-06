@@ -207,7 +207,7 @@ export function VisitsTab({
       {data.length === 0 ? (
         <p className="text-center text-sm text-muted-foreground py-8">{t("no_visits")}</p>
       ) : (
-        data.map((v: any) => (
+        data.map((v) => (
           <Card key={v.id} className="p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1 min-w-0">

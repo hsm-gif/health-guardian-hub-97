@@ -68,7 +68,7 @@ function PatientTransactionsPage() {
         <p className="text-center text-muted-foreground py-16">{t("pt_no_transactions")}</p>
       ) : (
         <div className="space-y-2">
-          {invoices.map((inv: any) => (
+          {invoices.map((inv) => (
             <Card key={inv.id} className="p-3 flex items-center gap-3">
               <CreditCard className="h-5 w-5 text-primary shrink-0" />
               <div className="flex-1 min-w-0">

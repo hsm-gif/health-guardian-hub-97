@@ -366,9 +366,7 @@ function DoctorTools({
     refetchInterval: 4000,
     enabled: role === "doctor",
   });
-  const pending = (participants?.items ?? []).filter(
-    (p: any) => !p.admitted && p.role !== "doctor",
-  );
+  const pending = (participants?.items ?? []).filter((p) => !p.admitted && p.role !== "doctor");
 
   const { data: snapshots, refetch: refetchSnapshots } = useQuery({
     queryKey: ["tc-snapshots", id],
@@ -461,7 +459,7 @@ function DoctorTools({
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
-            {pending.map((p: any) => (
+            {pending.map((p) => (
               <Button
                 key={p.id}
                 size="sm"
@@ -544,7 +542,7 @@ function DoctorTools({
             <p className="text-sm text-muted-foreground py-8 text-center">{t("tc_no_photos")}</p>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-              {snapshots?.items.map((s: any) => (
+              {snapshots?.items.map((s) => (
                 <div key={s.id} className="relative group">
                   {s.url && (
                     <img
@@ -1141,7 +1139,7 @@ function RescheduleRequestsButton({ teleconsultationId }: { teleconsultationId: 
     refetchInterval: 10000,
   });
   const items = data?.items ?? [];
-  const pending = items.filter((r: any) => r.status === "pending");
+  const pending = items.filter((r) => r.status === "pending");
 
   const handle = async (id: string, accept: boolean) => {
     try {
@@ -1179,7 +1177,7 @@ function RescheduleRequestsButton({ teleconsultationId }: { teleconsultationId: 
             <p className="text-sm text-muted-foreground py-6 text-center">{t("tc_resched_none")}</p>
           ) : (
             <div className="space-y-2">
-              {items.map((r: any) => (
+              {items.map((r) => (
                 <div
                   key={r.id}
                   className="rounded-md border p-3 flex items-start justify-between gap-3"

@@ -63,7 +63,7 @@ function MfaChallengePage() {
       toast.error(error.message);
       return;
     }
-    await supabase.rpc("log_audit_event" as any, {
+    await supabase.rpc("log_audit_event", {
       _action: "MFA_CHALLENGE_PASSED",
       _target_table: "auth.mfa_factors",
       _target_id: factorId,

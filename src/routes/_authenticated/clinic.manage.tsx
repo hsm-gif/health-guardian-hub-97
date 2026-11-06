@@ -206,7 +206,7 @@ function ClinicManagePage() {
           .from("profiles")
           .select("id, full_name, avatar_url")
           .in("id", ids);
-        const byId = new Map((profs || []).map((p: any) => [p.id, p]));
+        const byId = new Map((profs || []).map((p) => [p.id, p]));
         setMembers(memberRows.map((m) => ({ ...m, profile: byId.get(m.user_id) || null })));
       } else {
         setMembers([]);
@@ -278,12 +278,12 @@ function ClinicManagePage() {
     if (!clinic || !val.trim()) return;
     const arr = [...(clinic[field] || [])];
     if (!arr.includes(val.trim())) arr.push(val.trim());
-    saveClinic({ [field]: arr } as any);
+    saveClinic({ [field]: arr });
   }
 
   function removeTag(field: "specialties" | "equipment", val: string) {
     if (!clinic) return;
-    saveClinic({ [field]: clinic[field].filter((v) => v !== val) } as any);
+    saveClinic({ [field]: clinic[field].filter((v) => v !== val) });
   }
 
   async function saveService() {

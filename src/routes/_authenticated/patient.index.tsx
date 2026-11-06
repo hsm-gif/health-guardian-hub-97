@@ -438,7 +438,7 @@ function PatientPortalPage() {
             <Field label={t("full_name")} value={patient.full_name} />
             <Field label={t("phone")} value={patient.phone ?? "—"} />
             <Field label={t("date_of_birth")} value={patient.date_of_birth ?? "—"} />
-            <Field label={t("gender")} value={patient.gender ? t(patient.gender as any) : "—"} />
+            <Field label={t("gender")} value={patient.gender ? t(patient.gender) : "—"} />
             <Field label={t("blood_type")} value={patient.blood_type ?? "—"} />
             <Field label={t("allergies")} value={patient.allergies ?? "—"} />
             <Field label={t("address")} value={patient.address ?? "—"} className="sm:col-span-2" />
@@ -482,11 +482,11 @@ function PatientPortalPage() {
             <Card className="p-6 text-center text-muted-foreground">{t("no_appointments")}</Card>
           ) : (
             <div className="grid gap-3">
-              {appointments.map((a: any) => (
+              {appointments.map((a) => (
                 <AppointmentCard
                   key={a.id}
                   appointment={a}
-                  doctor={doctors.find((d: any) => d.id === a.doctor_id)}
+                  doctor={doctors.find((d) => d.id === a.doctor_id)}
                   onCancel={() => cancelAppt(a.id)}
                   t={t}
                   lang={lang}
@@ -501,7 +501,7 @@ function PatientPortalPage() {
             <Card className="p-6 text-center text-muted-foreground">{t("no_visits")}</Card>
           ) : (
             <div className="grid gap-3">
-              {visits.map((v: any) => (
+              {visits.map((v) => (
                 <Card key={v.id} className="p-4">
                   <p className="text-sm text-muted-foreground">{formatDate(v.visit_date, lang)}</p>
                   {v.diagnosis && (
@@ -526,7 +526,7 @@ function PatientPortalPage() {
             <Card className="p-6 text-center text-muted-foreground">{t("no_prescriptions")}</Card>
           ) : (
             <div className="grid gap-3">
-              {prescriptions.map((p: any) => (
+              {prescriptions.map((p) => (
                 <Card key={p.id} className="p-4">
                   <p className="font-semibold">{p.medication}</p>
                   <p className="text-sm text-muted-foreground">
@@ -552,7 +552,7 @@ function PatientPortalPage() {
             <Card className="p-6 text-center text-muted-foreground">{t("no_lab_samples")}</Card>
           ) : (
             <div className="grid gap-3">
-              {labSamples.map((s: any) => {
+              {labSamples.map((s) => {
                 const statusLabel = t(`lab_st_${s.status}`);
                 return (
                   <Card key={s.id} className="p-4">
@@ -605,10 +605,7 @@ function PatientPortalPage() {
                   <Field label={t("sample_code")} value={selectedSample.sample_code} />
                   <Field label={t("test_type")} value={selectedSample.test_type} />
                   <Field label={t("tube_color")} value={selectedSample.tube_color ?? "—"} />
-                  <Field
-                    label={t("urgency")}
-                    value={t((selectedSample.urgency ?? "normal") as any)}
-                  />
+                  <Field label={t("urgency")} value={t(selectedSample.urgency ?? "normal")} />
                   <Field label={t("dash_status")} value={statusLabel(t, selectedSample.status)} />
                   <Field
                     label={t("collected")}
@@ -636,7 +633,7 @@ function PatientPortalPage() {
             <Card className="p-6 text-center text-muted-foreground">{t("no_files")}</Card>
           ) : (
             <div className="grid gap-3">
-              {files.map((f: any) => (
+              {files.map((f) => (
                 <Card key={f.id} className="flex items-center justify-between p-4">
                   <div>
                     <p className="font-medium">{f.file_name}</p>
@@ -744,7 +741,7 @@ function BookSection(props: {
               <SelectValue placeholder={t("choose_disease")} />
             </SelectTrigger>
             <SelectContent>
-              {diseases.map((d: any) => (
+              {diseases.map((d) => (
                 <SelectItem key={d.id} value={d.id}>
                   {lang === "ar" ? d.name_ar : d.name_fr}
                 </SelectItem>
@@ -844,7 +841,7 @@ function AppointmentCard({
           </p>
           <p className="text-sm text-muted-foreground">
             {statusLabel(t, appointment.status)}
-            {appointment.service_type && ` · ${t(`service_${appointment.service_type}` as any)}`}
+            {appointment.service_type && ` · ${t(`service_${appointment.service_type}`)}`}
           </p>
           {doctor?.full_name && <p className="text-sm">{doctor.full_name}</p>}
           {appointment.reason && <p className="text-sm">{appointment.reason}</p>}

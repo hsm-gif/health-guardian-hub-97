@@ -124,7 +124,7 @@ function StaffPage() {
       await fSubmit({
         data: {
           clinicId,
-          kind: leaveForm.kind as any,
+          kind: leaveForm.kind,
           startsAt: leaveForm.startsAt,
           endsAt: leaveForm.endsAt,
           reason: leaveForm.reason || null,
@@ -176,7 +176,7 @@ function StaffPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-1 text-sm">
-                {(mine.data?.entries ?? []).map((e: any) => (
+                {(mine.data?.entries ?? []).map((e) => (
                   <div key={e.id} className="flex justify-between border-b py-1">
                     <span>
                       {fmt(e.clock_in)} → {fmt(e.clock_out)}
@@ -198,7 +198,7 @@ function StaffPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-1 text-sm">
-                {(clinicEntries.data?.entries ?? []).map((e: any) => (
+                {(clinicEntries.data?.entries ?? []).map((e) => (
                   <div key={e.id} className="flex justify-between border-b py-1">
                     <span className="font-medium">{e.user_name}</span>
                     <span>
@@ -229,7 +229,7 @@ function StaffPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {(report.data?.rows ?? []).map((r: any) => (
+                  {(report.data?.rows ?? []).map((r) => (
                     <tr key={r.user_id} className="border-b">
                       <td className="py-1">{r.user_name}</td>
                       <td className="text-end">{r.hours_worked}h</td>
@@ -300,7 +300,7 @@ function StaffPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-2 text-sm">
-                {(leaves.data?.leaves ?? []).map((l: any) => (
+                {(leaves.data?.leaves ?? []).map((l) => (
                   <div key={l.id} className="flex justify-between items-center border-b py-2">
                     <div>
                       <div className="font-medium">

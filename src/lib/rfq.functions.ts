@@ -27,8 +27,8 @@ export const createRFQ = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { data: numRow } = await supabase.rpc("generate_rfq_number" as any);
-    const rfq_number = (numRow as any) ?? `RFQ-${Date.now()}`;
+    const { data: numRow } = await supabase.rpc("generate_rfq_number");
+    const rfq_number = numRow ?? `RFQ-${Date.now()}`;
 
     const { data: rfq, error } = await supabase
       .from("rfq_requests")
@@ -89,7 +89,7 @@ export const getRFQ = createServerFn({ method: "POST" })
         .in(
           "quote_id",
           (await supabase.from("rfq_quotes").select("id").eq("rfq_id", data.id)).data?.map(
-            (q: any) => q.id,
+            (q) => q.id,
           ) ?? [],
         ),
     ]);

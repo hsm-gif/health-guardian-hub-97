@@ -32,7 +32,7 @@ export const Route = createFileRoute("/api/public/rfq/$token")({
           .eq("access_token", token)
           .maybeSingle();
         if (!inv) return new Response("Not found", { status: 404 });
-        const rfq = (inv as any).rfq_requests;
+        const rfq = inv.rfq_requests;
         if (!rfq || rfq.status === "cancelled" || rfq.status === "closed") {
           return new Response("RFQ closed", { status: 410 });
         }
@@ -40,11 +40,11 @@ export const Route = createFileRoute("/api/public/rfq/$token")({
           .from("rfq_items")
           .select("*")
           .eq("rfq_id", rfq.id);
-        if (!(inv as any).viewed_at) {
+        if (!inv.viewed_at) {
           await supabaseAdmin
             .from("rfq_invitations")
             .update({ viewed_at: new Date().toISOString(), status: "viewed" })
-            .eq("id", (inv as any).id);
+            .eq("id", inv.id);
         }
         return Response.json({
           rfq: {
@@ -55,7 +55,7 @@ export const Route = createFileRoute("/api/public/rfq/$token")({
             currency: rfq.currency,
             notes: rfq.notes,
           },
-          supplier: (inv as any).suppliers,
+          supplier: inv.suppliers,
           items: items ?? [],
         });
       },
@@ -68,16 +68,15 @@ export const Route = createFileRoute("/api/public/rfq/$token")({
           .eq("access_token", token)
           .maybeSingle();
         if (!inv) return new Response("Not found", { status: 404 });
-        if ((inv as any).status === "submitted")
-          return new Response("Already submitted", { status: 409 });
+        if (inv.status === "submitted") return new Response("Already submitted", { status: 409 });
 
         const { data: quote, error } = await supabaseAdmin
           .from("rfq_quotes")
           .upsert(
             {
-              rfq_id: (inv as any).rfq_id,
-              supplier_id: (inv as any).supplier_id,
-              invitation_id: (inv as any).id,
+              rfq_id: inv.rfq_id,
+              supplier_id: inv.supplier_id,
+              invitation_id: inv.id,
               total: body.total,
               currency: body.currency,
               valid_until: body.valid_until ?? null,
@@ -91,13 +90,10 @@ export const Route = createFileRoute("/api/public/rfq/$token")({
           .single();
         if (error) return new Response(error.message, { status: 400 });
 
-        await supabaseAdmin
-          .from("rfq_quote_items")
-          .delete()
-          .eq("quote_id", (quote as any).id);
+        await supabaseAdmin.from("rfq_quote_items").delete().eq("quote_id", quote.id);
         await supabaseAdmin.from("rfq_quote_items").insert(
           body.items.map((i) => ({
-            quote_id: (quote as any).id,
+            quote_id: quote.id,
             ...i,
           })),
         );
@@ -107,8 +103,8 @@ export const Route = createFileRoute("/api/public/rfq/$token")({
             status: "submitted",
             responded_at: new Date().toISOString(),
           })
-          .eq("id", (inv as any).id);
-        return Response.json({ ok: true, quote_id: (quote as any).id });
+          .eq("id", inv.id);
+        return Response.json({ ok: true, quote_id: quote.id });
       },
     },
   },

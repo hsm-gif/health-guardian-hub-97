@@ -47,7 +47,7 @@ export function AdminPricingPage() {
   useEffect(() => {
     const map: Record<string, Rule> = {};
     for (const st of SERVICE_TYPES) {
-      const existing = data.find((r: any) => r.service_type === st);
+      const existing = data.find((r) => r.service_type === st);
       map[st] = existing ?? {
         service_type: st,
         base_fee: 0,
@@ -89,7 +89,7 @@ export function AdminPricingPage() {
           return (
             <Card key={st} className="p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="font-semibold">{t(`service_${st}` as any)}</h3>
+                <h3 className="font-semibold">{t(`service_${st}`)}</h3>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-muted-foreground">
                     {r.active ? t("active") : t("inactive")}

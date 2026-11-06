@@ -99,7 +99,7 @@ function PatientRequestsPage() {
           {requests.length === 0 ? (
             <p className="text-center text-muted-foreground py-16">{t("pt_no_requests")}</p>
           ) : (
-            requests.map((r: any) => (
+            requests.map((r) => (
               <Card key={r.id} className="p-3">
                 <div className="flex items-center justify-between gap-2">
                   <div className="font-medium">{r.service_type || t("pt_request_fallback")}</div>
@@ -116,7 +116,7 @@ function PatientRequestsPage() {
           {appointments.length === 0 ? (
             <p className="text-center text-muted-foreground py-16">{t("pt_no_bookings")}</p>
           ) : (
-            appointments.map((a: any) => (
+            appointments.map((a) => (
               <Card key={a.id} className="p-3">
                 <div className="flex items-center justify-between gap-2">
                   <div className="font-medium">{a.reason || t("pt_consultation_fallback")}</div>

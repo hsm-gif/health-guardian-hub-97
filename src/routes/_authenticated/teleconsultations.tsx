@@ -206,12 +206,12 @@ function TeleconsultationsPage() {
     const items = data?.items ?? [];
     const now = Date.now();
     const upcoming = items.filter(
-      (t: any) =>
+      (t) =>
         t.status === "scheduled" &&
         (!t.scheduled_at || new Date(t.scheduled_at).getTime() > now - 15 * 60 * 1000),
     );
-    const live = items.filter((t: any) => t.status === "live" || t.status === "pending");
-    const past = items.filter((t: any) => t.status === "ended" || t.status === "cancelled");
+    const live = items.filter((t) => t.status === "live" || t.status === "pending");
+    const past = items.filter((t) => t.status === "ended" || t.status === "cancelled");
     return { upcoming, live, past };
   }, [data]);
 

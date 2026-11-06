@@ -52,5 +52,5 @@ const SANITIZE_OPTS = {
 };
 
 export function sanitizeHtml(input: string): string {
-  return String(DOMPurify.sanitize(input, SANITIZE_OPTS as any));
+  return String(DOMPurify.sanitize(input, SANITIZE_OPTS));
 }

@@ -162,7 +162,7 @@ function EpidemiologyPage() {
             variant="outline"
             size="sm"
             onClick={async () => {
-              const r = await scan({ data: undefined as any });
+              const r = await scan({ data: undefined });
               toast.success(fmt(t("epi_scan_done"), { n: r.newAlerts }));
               qc.invalidateQueries({ queryKey: ["epi", "alerts"] });
               qc.invalidateQueries({ queryKey: ["epi", "kpis"] });
@@ -187,7 +187,7 @@ function EpidemiologyPage() {
                 {openAlerts.length === 0 ? (
                   <div className="p-4 text-sm text-muted-foreground">{t("epi_no_alerts")}</div>
                 ) : (
-                  openAlerts.map((a: any) => (
+                  openAlerts.map((a) => (
                     <div key={a.id} className="border-b p-3 last:border-0">
                       <p className="text-sm font-medium">{a.disease?.name_fr}</p>
                       <p className="text-xs text-muted-foreground">

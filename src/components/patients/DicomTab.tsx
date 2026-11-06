@@ -45,7 +45,7 @@ export function DicomTab({
       )}
 
       <div className="space-y-3">
-        {studies?.items?.map((s: any) => (
+        {studies?.items?.map((s) => (
           <Card key={s.id} className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -193,7 +193,7 @@ function StudyInstances({ studyId, patientId }: { studyId: string; patientId: st
     <div className="mt-4 space-y-2 border-t pt-3">
       <p className="text-xs text-muted-foreground">{t("dicom_viewer_soon")}</p>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-        {data?.items?.map((i: any) => (
+        {data?.items?.map((i) => (
           <button
             key={i.id}
             onClick={() => open(i.storage_path)}

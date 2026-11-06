@@ -48,7 +48,7 @@ function SupportPage() {
         <Button onClick={submit}>{t("support_create")}</Button>
       </Card>
       <div className="space-y-2">
-        {(data ?? []).map((tk: any) => (
+        {(data ?? []).map((tk) => (
           <Card key={tk.id} className="p-3 flex justify-between">
             <div>
               <div className="font-medium">{tk.subject}</div>

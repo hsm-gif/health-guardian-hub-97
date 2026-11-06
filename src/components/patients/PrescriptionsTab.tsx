@@ -125,7 +125,7 @@ export function PrescriptionsTab({
   });
 
   // Dispensing recorded by pharmacies (prescription_dispensations).
-  const ids = data.map((p: any) => p.id as string);
+  const ids = data.map((p) => p.id as string);
   const { data: dispensed = {} } = useQuery({
     queryKey: ["prescription-dispensations", patient.id, ids.length],
     enabled: ids.length > 0,
@@ -232,7 +232,7 @@ export function PrescriptionsTab({
               </Button>
             </div>
             <ul className="space-y-2">
-              {items.map((p: any) => (
+              {items.map((p) => (
                 <li
                   key={p.id}
                   className="flex items-start justify-between gap-2 border-s-4 border-primary ps-3 py-1"
@@ -403,7 +403,7 @@ export function PrescriptionsTab({
         onOpenChange={(v) => !v && setPrintGroup(null)}
         prescriptions={printGroup ?? []}
         patient={patient}
-        qrToken={printGroup?.find((p: any) => p.signed_at && !p.revoked_at)?.qr_token ?? null}
+        qrToken={printGroup?.find((p) => p.signed_at && !p.revoked_at)?.qr_token ?? null}
       />
 
       <Dialog open={!!qrDialog} onOpenChange={(v) => !v && setQrDialog(null)}>

@@ -41,7 +41,7 @@ function SsoPage() {
         <Button onClick={add}>{t("common_add")}</Button>
       </Card>
       <div className="space-y-2">
-        {(data ?? []).map((l: any) => (
+        {(data ?? []).map((l) => (
           <Card key={l.id} className="p-3 flex justify-between">
             <div>
               <div className="font-medium">{l.domain}</div>

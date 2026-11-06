@@ -151,7 +151,7 @@ function FhirPartnersPage() {
         </Card>
       ) : (
         <div className="grid gap-3">
-          {data?.items.map((p: any) => (
+          {data?.items.map((p) => (
             <Card key={p.id}>
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center justify-between text-base">

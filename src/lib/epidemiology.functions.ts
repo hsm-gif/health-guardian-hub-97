@@ -45,7 +45,7 @@ export const getEpiKpis = createServerFn({ method: "POST" })
         .eq("status", "open"),
     ]);
 
-    const topMed = (top.data?.[0] as any) ?? null;
+    const topMed = top.data?.[0] ?? null;
     return {
       totalDiagnoses: current ?? 0,
       previousDiagnoses: previous ?? 0,
@@ -179,7 +179,7 @@ export const generateAuthorityReport = createServerFn({ method: "POST" })
     const payload = {
       report_id: alert.id,
       generated_at: new Date().toISOString(),
-      disease: (alert as any).disease,
+      disease: alert.disease,
       detected_at: alert.detected_at,
       case_count: alert.case_count,
       baseline: alert.baseline,

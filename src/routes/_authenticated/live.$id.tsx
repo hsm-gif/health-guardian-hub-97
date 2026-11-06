@@ -68,7 +68,7 @@ function LiveRoom() {
           setToken(r.token);
           setWsUrl(r.wsUrl);
         },
-        onError: (e: any) => toast.error(e.message ?? t("live_join_failed")),
+        onError: (e) => toast.error(e.message ?? t("live_join_failed")),
       },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps

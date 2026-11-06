@@ -188,7 +188,7 @@ export function ServiceRequestSection({
               }`}
             >
               <Icon className="h-6 w-6" />
-              <span>{t(`service_${value}` as any)}</span>
+              <span>{t(`service_${value}`)}</span>
             </button>
           ))}
         </div>
@@ -229,7 +229,7 @@ export function ServiceRequestSection({
                   <SelectValue placeholder={t("choose_disease")} />
                 </SelectTrigger>
                 <SelectContent>
-                  {diseases.map((d: any) => (
+                  {diseases.map((d) => (
                     <SelectItem key={d.id} value={d.id}>
                       {lang === "ar" ? d.name_ar : d.name_fr}
                     </SelectItem>
@@ -329,10 +329,10 @@ export function ServiceRequestSection({
         {requests.length === 0 ? (
           <Card className="p-6 text-center text-muted-foreground">{t("no_service_requests")}</Card>
         ) : (
-          requests.map((r: any) => (
+          requests.map((r) => (
             <Card key={r.id} className="flex items-center justify-between p-4">
               <div>
-                <p className="font-medium">{t(`service_${r.service_type}` as any)}</p>
+                <p className="font-medium">{t(`service_${r.service_type}`)}</p>
                 <p className="text-xs text-muted-foreground">
                   {formatDate(r.created_at, lang)}{" "}
                   {r.created_at && `· ${format(new Date(r.created_at), "HH:mm")}`}

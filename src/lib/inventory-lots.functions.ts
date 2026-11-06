@@ -118,15 +118,15 @@ export const adjustLot = createServerFn({ method: "POST" })
       .eq("id", data.lot_id)
       .single();
     if (!lot) throw new Error("Lot introuvable");
-    const delta = data.new_quantity - Number((lot as any).quantity);
+    const delta = data.new_quantity - Number(lot.quantity);
     await supabase
       .from("inventory_lots")
       .update({ quantity: data.new_quantity })
       .eq("id", data.lot_id);
     await supabase.from("inventory_movements").insert({
-      inventory_id: (lot as any).inventory_id,
+      inventory_id: lot.inventory_id,
       lot_id: data.lot_id,
-      clinic_id: (lot as any).clinic_id,
+      clinic_id: lot.clinic_id,
       movement_type: "adjust",
       quantity: delta,
       reason: data.reason ?? "Ajustement",
@@ -186,7 +186,7 @@ export const listMovements = createServerFn({ method: "POST" })
 export const scanExpiry = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data, error } = await context.supabase.rpc("scan_inventory_expiry" as any);
+    const { data, error } = await context.supabase.rpc("scan_inventory_expiry");
     if (error) throw new Error(error.message);
     return { generated: data ?? 0 };
   });

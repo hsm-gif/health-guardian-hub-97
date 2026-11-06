@@ -275,7 +275,7 @@ function AccountingPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-2 text-sm">
-                  {(exports.data?.exports ?? []).map((x: any) => (
+                  {(exports.data?.exports ?? []).map((x) => (
                     <div key={x.id} className="flex justify-between items-center border-b py-2">
                       <div>
                         <div className="font-medium">{x.file_name}</div>

@@ -85,12 +85,12 @@ function PatientResultsPage() {
       {samples.length > 0 && (
         <section className="space-y-2">
           <h2 className="text-sm font-medium text-muted-foreground">{t("pt_analyses")}</h2>
-          {samples.map((s: any) => (
+          {samples.map((s) => (
             <Card key={s.id} className="p-3 flex items-center gap-3">
               <FlaskConical className="h-5 w-5 text-primary shrink-0" />
               <div className="flex-1 min-w-0">
                 <div className="font-medium truncate">
-                  {s.barcode || s.test_name || t("pt_sample_fallback")}
+                  {s.test_type || s.sample_code || t("pt_sample_fallback")}
                 </div>
                 <div className="text-xs text-muted-foreground">
                   {s.collected_at ? formatDate(s.collected_at) : "—"}
@@ -107,7 +107,7 @@ function PatientResultsPage() {
       {files.length > 0 && (
         <section className="space-y-2">
           <h2 className="text-sm font-medium text-muted-foreground">{t("common_documents")}</h2>
-          {files.map((f: any) => (
+          {files.map((f) => (
             <Card key={f.id} className="p-3 flex items-center gap-3">
               <FileText className="h-5 w-5 text-primary shrink-0" />
               <div className="flex-1 min-w-0">

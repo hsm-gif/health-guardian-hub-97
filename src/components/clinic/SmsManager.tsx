@@ -88,12 +88,8 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
   async function load() {
     setLoading(true);
     const [{ data: s }, { data: t }] = await Promise.all([
-      (supabase as any)
-        .from("clinic_sms_settings")
-        .select("*")
-        .eq("clinic_id", clinicId)
-        .maybeSingle(),
-      (supabase as any).from("sms_templates").select("*").eq("clinic_id", clinicId),
+      supabase.from("clinic_sms_settings").select("*").eq("clinic_id", clinicId).maybeSingle(),
+      supabase.from("sms_templates").select("*").eq("clinic_id", clinicId),
     ]);
     setSettings(s as Settings | null);
     setTemplates((t as Template[]) ?? []);
@@ -102,7 +98,7 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
 
   async function requestActivation() {
     if (!user) return;
-    const { error } = await (supabase as any).from("clinic_sms_settings").insert({
+    const { error } = await supabase.from("clinic_sms_settings").insert({
       clinic_id: clinicId,
       status: "pending",
       billing_mode: reqForm.billing_mode,
@@ -119,13 +115,10 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
   async function saveTemplate(kind: string, body: string) {
     const existing = templates.find((t) => t.kind === kind);
     if (existing) {
-      const { error } = await (supabase as any)
-        .from("sms_templates")
-        .update({ body })
-        .eq("id", existing.id);
+      const { error } = await supabase.from("sms_templates").update({ body }).eq("id", existing.id);
       if (error) return toast.error(error.message);
     } else {
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from("sms_templates")
         .insert({ clinic_id: clinicId, kind, body, active: true });
       if (error) return toast.error(error.message);
@@ -152,8 +145,8 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
         .lte("requested_at", new Date(Date.now() + 7 * 86400000).toISOString())
         .order("requested_at");
       recs = (data ?? [])
-        .filter((a: any) => a.patient_phone)
-        .map((a: any) => ({
+        .filter((a) => a.patient_phone)
+        .map((a) => ({
           id: a.id,
           name: a.patient_name,
           phone: a.patient_phone,
@@ -167,7 +160,9 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
         .select("id, patient_name, patient_id, status")
         .eq("status", "ready")
         .limit(100);
-      const patientIds = [...new Set((data ?? []).map((s: any) => s.patient_id).filter(Boolean))];
+      const patientIds = [
+        ...new Set((data ?? []).map((s) => s.patient_id).filter((id): id is string => Boolean(id))),
+      ];
       const phoneMap = new Map<string, string>();
       if (patientIds.length) {
         const { data: pts } = await supabase
@@ -179,7 +174,7 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
         });
       }
       recs = (data ?? [])
-        .map((s: any) => ({
+        .map((s) => ({
           id: s.id,
           name: s.patient_name,
           phone: s.patient_id ? phoneMap.get(s.patient_id) || "" : "",
@@ -230,13 +225,13 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
         currency: settings.currency,
         created_by: user.id,
       }));
-    const { error } = await (supabase as any).from("sms_messages").insert(rows);
+    const { error } = await supabase.from("sms_messages").insert(rows);
     if (error) {
       setSending(false);
       return toast.error(error.message);
     }
     // increment used_this_month (best-effort; admin can reconcile)
-    await (supabase as any)
+    await supabase
       .from("clinic_sms_settings")
       .update({ used_this_month: settings.used_this_month + rows.length })
       .eq("id", settings.id);

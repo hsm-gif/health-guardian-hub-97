@@ -84,7 +84,7 @@ function LotsPage() {
         .from("clinic_members")
         .select("clinic_id, clinics(id, name)")
         .eq("user_id", user.id);
-      const list = (data ?? []).map((m: any) => m.clinics).filter(Boolean);
+      const list = (data ?? []).map((m) => m.clinics).filter(Boolean);
       setClinics(list);
       if (list[0]) setClinicId(list[0].id);
     })();

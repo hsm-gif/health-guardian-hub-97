@@ -73,7 +73,7 @@ function QueueManagementPage() {
         .from("clinic_members")
         .select("clinic_id, clinics(id, slug, name)")
         .eq("user_id", user.id);
-      const list = (members ?? []).map((m: any) => m.clinics).filter(Boolean) as Clinic[];
+      const list = (members ?? []).map((m) => m.clinics).filter(Boolean) as Clinic[];
       setClinics(list);
       if (list[0]) setClinicId(list[0].id);
       setLoading(false);

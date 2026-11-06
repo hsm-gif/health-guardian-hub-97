@@ -287,7 +287,7 @@ function BookPage() {
                     }`}
                   >
                     <Icon className="h-5 w-5" />
-                    <span>{t(`service_${value}` as any)}</span>
+                    <span>{t(`service_${value}`)}</span>
                   </button>
                 ))}
               </div>

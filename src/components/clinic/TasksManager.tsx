@@ -86,7 +86,7 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
 
   async function load() {
     setLoading(true);
-    const { data } = await (supabase as any)
+    const { data } = await supabase
       .from("clinic_tasks")
       .select("*")
       .eq("clinic_id", clinicId)
@@ -109,11 +109,7 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
       due_at: form.due_at ? new Date(form.due_at).toISOString() : null,
       recurrence: form.recurrence,
     };
-    const { error, data } = await (supabase as any)
-      .from("clinic_tasks")
-      .insert(payload)
-      .select()
-      .single();
+    const { error, data } = await supabase.from("clinic_tasks").insert(payload).select().single();
     if (error) return toast.error(error.message);
     // The assignee is notified by the trg_clinic_tasks_notify_assignee DB trigger.
     toast.success(t("task_created"));
@@ -131,7 +127,7 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
   }
 
   async function updateStatus(id: string, status: Task["status"]) {
-    const { error } = await (supabase as any)
+    const { error } = await supabase
       .from("clinic_tasks")
       .update({
         status,

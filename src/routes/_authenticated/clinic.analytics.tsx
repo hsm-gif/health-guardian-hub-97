@@ -162,7 +162,7 @@ function ClinicAnalyticsPage() {
         .eq("user_id", user.id);
       const map = new Map<string, Clinic>();
       (owned || []).forEach((c) => map.set(c.id, c));
-      (memberOf || []).forEach((m: any) => {
+      (memberOf || []).forEach((m) => {
         if (m.clinics) map.set(m.clinics.id, m.clinics);
       });
       const list = Array.from(map.values());
