@@ -4,7 +4,7 @@
 > Fait suite à [PLAN-FINALISATION.md](PLAN-FINALISATION.md) (terminé côté code) et à [LABORATOIRE-PLAN.md](LABORATOIRE-PLAN.md) (L1 à L12 faits).
 > Chaque phase se termine par un commit poussé ; la ligne « Avancement » ci-dessous est mise à jour.
 
-**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 ⏳ (étapes 0 et 1 faites) · P3 🔲 · P4 🔲 · P5 🔲 · P6 🔲
+**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 ⏳ (étapes 0 à 2 faites) · P3 🔲 · P4 🔲 · P5 🔲 · P6 🔲
 
 ## 1. Résumé
 
@@ -172,7 +172,8 @@ Objectif : chaque envoi est vérifié automatiquement, sur les deux postes et da
    - **Résultat** : médecin, secrétaire, patient, biologiste, infirmière et pharmacien passent sans échec (le dernier défaut du pharmacien, dû au script, vérifié page par page après correction). admin@ et labo@ non parcourus : leur double authentification est configurée sur le téléphone du porteur du projet.
 1. ✅ **Erreurs des fonctions serveur** (Q7) : remplacer les `throw new Response(...)` restants par des `Error` à clé de message traduite, avec un test qui interdit ce motif.
    - Fait (6 nov.) : 44 occurrences dans 10 fichiers (middleware d'authentification, boutiques, publicité, vérification, médecins) ; clés `err_*` dans `src/i18n/common.ts` ; les pages traduisent avec `errorText(e, t)` (`src/lib/i18n.tsx`). `tests/unit/security.test.mjs` refuse le motif et vérifie que chaque clé `err_*` levée est traduite en trois langues (il a relevé `err_too_many_items`, oubliée en P1).
-2. **Fins de ligne** (Q2) : fichier `.gitattributes` (`* text=auto eol=lf`) puis renormalisation ; les 9 tests Windows repassent et `routeTree.gen.ts` cesse d'apparaître modifié.
+2. ✅ **Fins de ligne** (Q2) : fichier `.gitattributes` (`* text=auto eol=lf`) puis renormalisation ; les 9 tests Windows repassent et `routeTree.gen.ts` cesse d'apparaître modifié.
+   - Fait (6 nov.) : l'index était déjà en LF, seules les copies de travail Windows changent ; `npm run test:unit` passe en entier sous Windows. `routeTree.gen.ts` régénéré une fois (ordre de tri de TanStack Router 1.170) : un build ne le modifie plus.
 3. **Intégration continue GitHub Actions** (Q1) :
    - à chaque envoi : `prettier --check`, `tsc`, `eslint`, `test:unit`, `vite build`, budget du paquet, `test:connector`, tests du desktop ;
    - tests RLS sur un PostgreSQL jetable (`npm run db:scratch -- test`) pour les tests autonomes ;
