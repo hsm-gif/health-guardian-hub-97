@@ -40,6 +40,7 @@ import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import { listDoctorsPublic, linkMyPatientRecords } from "@/lib/patient-account.functions";
 import { ServiceRequestSection } from "@/components/patients/ServiceRequestSection";
+import { PhoneVerificationCard } from "@/components/patients/PhoneVerificationCard";
 import { ClinicMap } from "@/components/LazyClinicMap";
 import { haversineKm } from "@/lib/distance";
 import { MapPin, ChevronDown, ChevronUp } from "lucide-react";
@@ -96,12 +97,16 @@ function PatientPortalPage() {
   const listDoctors = useServerFn(listDoctorsPublic);
   const linkRecords = useServerFn(linkMyPatientRecords);
 
-  // Auto-link any patient records / appointments created by the doctor
-  // after the patient signed up (matched by phone).
-  useEffect(() => {
+  // Records and appointments created by a doctor are linked to the account
+  // by phone, once that phone is verified by SMS code (P1 / S10).
+  const [phoneState, setPhoneState] = useState<{ verified: boolean; hasPhone: boolean } | null>(
+    null,
+  );
+  const refreshLinks = () => {
     if (!user) return;
     linkRecords()
       .then((res) => {
+        setPhoneState({ verified: res.phoneVerified, hasPhone: res.hasPhone });
         if ((res?.linkedPatients ?? 0) + (res?.linkedAppointments ?? 0) > 0) {
           qc.invalidateQueries({ queryKey: ["patient-self"] });
           qc.invalidateQueries({ queryKey: ["patient-appointments"] });
@@ -113,8 +118,14 @@ function PatientPortalPage() {
       .catch(() => {
         /* non-blocking */
       });
+  };
+  useEffect(() => {
+    refreshLinks();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
+  const phoneCard = phoneState && !phoneState.verified && (
+    <PhoneVerificationCard hasPhone={phoneState.hasPhone} onVerified={refreshLinks} />
+  );
 
   // Patient record (linked by phone)
   const { data: patient } = useQuery({
@@ -324,6 +335,7 @@ function PatientPortalPage() {
             {t("welcome")}, {user?.user_metadata?.full_name || user?.email}
           </p>
         </div>
+        {phoneCard}
         <Card className="p-6">
           <p className="mb-4 text-sm">{t("no_linked_record")}</p>
           <BookSection
@@ -382,6 +394,7 @@ function PatientPortalPage() {
           {t("welcome")}, {patient.full_name}
         </p>
       </div>
+      {phoneCard}
 
       <Tabs
         value={tab ?? "appointments"}

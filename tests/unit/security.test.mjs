@@ -309,4 +309,27 @@ check(
     '["Patient.read","Encounter.read"]',
 );
 
+// ---------- P1 / S10: records linked only to a number verified by SMS code ----------
+const pv = await loadTs("src/lib/phone-verification.ts");
+const codes = Array.from({ length: 50 }, () => pv.newPhoneCode());
+check(
+  "phone: codes are 6 digits and vary",
+  codes.every((c) => /^\d{6}$/.test(c)) && new Set(codes).size > 40,
+);
+const h1 = await pv.hashPhoneCode("u1", "+213661998877", "123456");
+check(
+  "phone: hash bound to account, number and code",
+  h1 === (await pv.hashPhoneCode("u1", "+213661998877", "123456")) &&
+    h1 !== (await pv.hashPhoneCode("u2", "+213661998877", "123456")) &&
+    h1 !== (await pv.hashPhoneCode("u1", "+213661998878", "123456")) &&
+    h1 !== (await pv.hashPhoneCode("u1", "+213661998877", "123457")),
+);
+const variants = pv.phoneVariants("+213661998877", " 0661 99 88 77 ");
+check(
+  "phone: exact spellings of the same number only",
+  ["+213661998877", "213661998877", "0661998877", "00213661998877", "0661 99 88 77"].every((v) =>
+    variants.includes(v),
+  ) && variants.every((v) => v.replace(/\D/g, "").endsWith("661998877")),
+);
+
 done();

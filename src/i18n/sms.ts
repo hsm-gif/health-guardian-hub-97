@@ -16,6 +16,8 @@ export const sms: DictModule = {
       "Rappel : votre téléconsultation est dans 2 heures ({date}). Rejoignez-la depuis votre espace.",
     sms_waitlist_offer: "Un créneau s'est libéré : {date}. Réservez-le dans les 30 minutes : {url}",
     sms_lab_results: "Vos résultats sont disponibles : {url} - code : {pin} (valable 30 jours).",
+    sms_phone_code:
+      "MediLink : votre code de vérification est {code}. Il expire dans {minutes} minutes. Ne le communiquez à personne.",
   },
   ar: {
     sms_tc_reminder: "تذكير: استشارة عن بُعد يوم {date}.",
@@ -27,6 +29,8 @@ export const sms: DictModule = {
     sms_appt_2h_visio: "تذكير: استشارتك عن بُعد بعد ساعتين ({date}). انضم إليها من فضائك.",
     sms_waitlist_offer: "شغر موعد: {date}. احجزه خلال 30 دقيقة: {url}",
     sms_lab_results: "نتائجك متاحة: {url} - الرمز: {pin} (صالح 30 يومًا).",
+    sms_phone_code:
+      "MediLink: رمز التحقق الخاص بك هو {code}. ينتهي بعد {minutes} دقائق. لا تشاركه مع أحد.",
   },
   en: {
     sms_tc_reminder: "Reminder: teleconsultation on {date}.",
@@ -39,5 +43,7 @@ export const sms: DictModule = {
       "Reminder: your teleconsultation is in 2 hours ({date}). Join it from your space.",
     sms_waitlist_offer: "A slot opened up: {date}. Book it within 30 minutes: {url}",
     sms_lab_results: "Your results are available: {url} - code: {pin} (valid 30 days).",
+    sms_phone_code:
+      "MediLink: your verification code is {code}. It expires in {minutes} minutes. Do not share it.",
   },
 };

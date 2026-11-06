@@ -6303,6 +6303,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      phone_verification_codes: {
+        Row: {
+          attempts: number;
+          code_hash: string;
+          created_at: string;
+          expires_at: string;
+          phone: string;
+          user_id: string;
+        };
+        Insert: {
+          attempts?: number;
+          code_hash: string;
+          created_at?: string;
+          expires_at: string;
+          phone: string;
+          user_id: string;
+        };
+        Update: {
+          attempts?: number;
+          code_hash?: string;
+          created_at?: string;
+          expires_at?: string;
+          phone?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      rate_limits: {
+        Row: { bucket: string; hits: number; window_start: string };
+        Insert: { bucket: string; hits?: number; window_start: string };
+        Update: { bucket?: string; hits?: number; window_start?: string };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           commune_id: number | null;
@@ -6328,6 +6361,8 @@ export type Database = {
           must_change_password: boolean;
           phone: string | null;
           phone_country_code: string | null;
+          phone_verified: string | null;
+          phone_verified_at: string | null;
           prescription_footer: string | null;
           prescription_header: string | null;
           products: string[];
@@ -6369,6 +6404,8 @@ export type Database = {
           must_change_password?: boolean;
           phone?: string | null;
           phone_country_code?: string | null;
+          phone_verified?: string | null;
+          phone_verified_at?: string | null;
           prescription_footer?: string | null;
           prescription_header?: string | null;
           products?: string[];
@@ -6410,6 +6447,8 @@ export type Database = {
           must_change_password?: boolean;
           phone?: string | null;
           phone_country_code?: string | null;
+          phone_verified?: string | null;
+          phone_verified_at?: string | null;
           prescription_footer?: string | null;
           prescription_header?: string | null;
           products?: string[];
@@ -10677,6 +10716,10 @@ export type Database = {
       };
     };
     Functions: {
+      hit_rate_limit: {
+        Args: { _bucket: string; _max: number; _window_seconds: number };
+        Returns: boolean;
+      };
       list_fhir_partners_for_consent: {
         Args: Record<PropertyKey, never>;
         Returns: { id: string; name: string; scopes: string[] }[];
@@ -10917,10 +10960,6 @@ export type Database = {
         Returns: boolean;
       };
       is_patient_owner: { Args: { _patient_id: string }; Returns: boolean };
-      link_patient_records_by_phone: {
-        Args: { _phone: string; _user_id: string };
-        Returns: number;
-      };
       log_audit_event: {
         Args: {
           _action: string;
