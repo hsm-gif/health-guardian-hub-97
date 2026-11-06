@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, KeyRound, Copy, Trash2 } from "lucide-react";
 import { createApiKey, listApiKeys, revokeApiKey } from "@/lib/api-keys.functions";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/admin/api-keys")({
   component: AdminApiKeys,
@@ -41,8 +41,8 @@ function AdminApiKeys() {
     try {
       const r = await fetchList({});
       setRows(r.keys);
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
     setLoading(false);
   };
@@ -65,8 +65,8 @@ function AdminApiKeys() {
       setName("");
       setScopes(["read"]);
       await load();
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
     setBusy(false);
   };

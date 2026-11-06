@@ -25,7 +25,7 @@ import {
   applyScribeToVisit,
   getClinicalAiStatus,
 } from "@/lib/scribe.functions";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, errorText } from "@/lib/i18n";
 import { aiErrorMessage } from "@/lib/ai-errors";
 
 type Session = {
@@ -168,8 +168,8 @@ export function ScribeTab({ patientId, doctorId }: { patientId: string; doctorId
       toast.success(t("scribe_applied"));
       qc.invalidateQueries({ queryKey: ["scribe-sessions", patientId] });
       qc.invalidateQueries({ queryKey: ["visits", patientId] });
-    } catch (e: any) {
-      toast.error(e.message ?? t("error"));
+    } catch (e) {
+      toast.error(errorText(e, t, "error"));
     }
   };
 

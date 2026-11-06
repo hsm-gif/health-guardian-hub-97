@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader2, IdCard, Upload, ScanText } from "lucide-react";
 import { getMyCpsCard, registerCpsCard, ocrCpsDocument } from "@/lib/cps.functions";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 
 export function CpsCardSection() {
@@ -52,8 +52,8 @@ export function CpsCardSection() {
           document_path: data.document_path ?? "",
         });
       }
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
     setLoading(false);
   };
@@ -77,8 +77,8 @@ export function CpsCardSection() {
       if (error) throw error;
       setForm((f) => ({ ...f, document_path: path }));
       toast.success(t("cps_scan_uploaded"));
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
     setUploading(false);
   };
@@ -98,8 +98,8 @@ export function CpsCardSection() {
         valid_to: ocr.extracted_valid_to ?? f.valid_to,
       }));
       toast.success(fmt(t("cps_ocr_done"), { pct: Math.round((ocr.confidence ?? 0) * 100) }));
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
     setOcring(false);
   };
@@ -110,8 +110,8 @@ export function CpsCardSection() {
       await submitCard({ data: form });
       toast.success(t("cps_saved"));
       await load();
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
     setSaving(false);
   };

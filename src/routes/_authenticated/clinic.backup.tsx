@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { exportClinicData } from "@/lib/clinic-backup.functions";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, errorText } from "@/lib/i18n";
 import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/clinic/backup")({
@@ -49,8 +49,8 @@ function ClinicBackupPage() {
       URL.revokeObjectURL(url);
       setLastExport({ at: payload.exported_at, counts: payload.counts });
       toast.success(t("bk_downloaded"));
-    } catch (e: any) {
-      toast.error(e?.message ?? t("bk_export_failed"));
+    } catch (e) {
+      toast.error(errorText(e, t, "bk_export_failed"));
     } finally {
       setLoading(false);
     }

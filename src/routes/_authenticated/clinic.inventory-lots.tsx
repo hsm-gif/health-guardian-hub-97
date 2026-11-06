@@ -42,7 +42,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, Minus, RefreshCcw, Scan, AlertTriangle } from "lucide-react";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 import { codeLabel } from "@/lib/status-labels";
 import { formatDate, formatDateTime } from "@/lib/format";
 
@@ -131,8 +131,8 @@ function LotsPage() {
       setOpenAdd(false);
       setAddForm({ lot_number: "", expiry_date: "", quantity: 1, unit_cost: 0, notes: "" });
       reload();
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
   };
 
@@ -150,8 +150,8 @@ function LotsPage() {
       toast.success(t("lot_out_saved"));
       setOpenOut(false);
       reload();
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
   };
 

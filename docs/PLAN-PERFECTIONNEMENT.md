@@ -4,7 +4,7 @@
 > Fait suite à [PLAN-FINALISATION.md](PLAN-FINALISATION.md) (terminé côté code) et à [LABORATOIRE-PLAN.md](LABORATOIRE-PLAN.md) (L1 à L12 faits).
 > Chaque phase se termine par un commit poussé ; la ligne « Avancement » ci-dessous est mise à jour.
 
-**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 ⏳ (étapes 0 à 3, 5 et 6 faites) · P3 🔲 · P4 🔲 · P5 🔲 · P6 🔲
+**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 ⏳ (tout fait sauf l'étape 4 : tests navigateur dans l'intégration continue, traitée avec le point GitHub en fin de plan) · P3 🔲 · P4 🔲 · P5 🔲 · P6 🔲
 
 ## 1. Résumé
 
@@ -202,7 +202,9 @@ Objectif : chaque envoi est vérifié automatiquement, sur les deux postes et da
    - Relevé des fonctions serveur qui utilisent la clé de service sans contrôle de l'appelant : celles qui restent sont publiques par nature (blog, aide, créneaux, boutiques, jetons) ou limitées au compte appelant.
 6. ✅ **Types Supabase générés** (Q5) : `supabase gen types` depuis la base locale, comparé à `types.ts` dans l'intégration continue ; fin de l'édition à la main.
    - Fait (7 nov.) : `npm run db:types` (`scripts/db-types.mjs`) régénère le fichier, `-- --check` signale un fichier en retard ; la comparaison dans l'intégration continue arrive avec Supabase sur GitHub (étape 4). Le fichier manuel était proche de la base : 7 écarts, tous des précisions ajoutées à la main, désormais faites dans le code (`letterheadFromRow`, arguments optionnels des fonctions SQL, pièces jointes des messages).
-7. **Réduction des `any`** (Q4) : règle ESLint `no-explicit-any` en erreur pour les nouveaux fichiers ; objectif de moins de 150 `any` en fin de phase, en commençant par les fonctions serveur.
+7. ✅ **Réduction des `any`** (Q4) : règle ESLint `no-explicit-any` en erreur pour les nouveaux fichiers ; objectif de moins de 150 `any` en fin de phase, en commençant par les fonctions serveur.
+   - Fait (7 nov.) : **336 → 147** `any` (48 fichiers). Retraits vérifiés par `tsc` (types Supabase générés) ; `catch (e: any)` remplacés par `errorText(e, t)`, qui traduit aussi les clés d'erreur. La règle est en erreur partout sauf dans les fichiers de `eslint.legacy-any.js` ; l'intégration continue l'applique.
+   - Deux défauts révélés : le patient ne voyait jamais le type de ses analyses (`patient.results`, colonnes inexistantes) ; identifiants nuls dans l'envoi de SMS.
 
 Fin de phase : intégration continue verte sur la branche ; au moins 90 tables couvertes par un test RLS ; `test:e2e` vert.
 

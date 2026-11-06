@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { GiftPicker } from "@/components/live/GiftPicker";
 import { toast } from "sonner";
 import { Gift, Send } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, errorText } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/live/$id")({
   component: LiveRoom,
@@ -123,8 +123,8 @@ function LiveRoom() {
     setMsg("");
     try {
       await sendChat.mutateAsync({ data: { stream_id: id, content: text } });
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
   };
 

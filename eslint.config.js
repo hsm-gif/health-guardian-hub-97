@@ -4,6 +4,7 @@ import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
+import { LEGACY_ANY_FILES } from "./eslint.legacy-any.js";
 
 export default tseslint.config(
   { ignores: ["dist", ".output", ".vinxi", "desktop"] },
@@ -36,5 +37,7 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
+  // Older files still holding an explicit any (P2 / Q4); new code is typed.
+  { files: LEGACY_ANY_FILES, rules: { "@typescript-eslint/no-explicit-any": "off" } },
   eslintPluginPrettier,
 );

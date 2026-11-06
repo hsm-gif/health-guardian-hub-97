@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, errorText } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/reels/upload")({
   component: UploadReel,
@@ -79,8 +79,8 @@ function UploadReel() {
       });
       toast.success(t("reel_published"));
       nav({ to: "/reels", search: { v: res.id } as never });
-    } catch (e: any) {
-      toast.error(e.message ?? t("reel_upload_error"));
+    } catch (e) {
+      toast.error(errorText(e, t, "reel_upload_error"));
     } finally {
       setUploading(false);
     }

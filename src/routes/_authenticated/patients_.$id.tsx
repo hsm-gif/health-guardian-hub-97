@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { calcAge, formatDate } from "@/lib/format";
 import { PatientFormDialog } from "@/components/patients/PatientFormDialog";
@@ -321,8 +321,8 @@ function ExportFhirButton({ patientId }: { patientId: string }) {
       a.click();
       URL.revokeObjectURL(url);
       toast.success(t("fhir_downloaded"));
-    } catch (e: any) {
-      toast.error(e.message ?? t("error"));
+    } catch (e) {
+      toast.error(errorText(e, t, "error"));
     } finally {
       setLoading(false);
     }

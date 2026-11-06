@@ -59,7 +59,7 @@ import {
   BarChart,
   Bar,
 } from "recharts";
-import { useI18n, fmt as fmtText } from "@/lib/i18n";
+import { useI18n, fmt as fmtText, errorText } from "@/lib/i18n";
 import { codeLabel } from "@/lib/status-labels";
 
 export const Route = createFileRoute("/_authenticated/clinic/analytics")({
@@ -203,8 +203,8 @@ function ClinicAnalyticsPage() {
       setRevenues(rRes.data as Revenue[]);
       setExpenses(eRes.data as Expense[]);
       setPatientsCount(pRes.count ?? 0);
-    } catch (e: any) {
-      toast.error(e.message || t("ca_load_error"));
+    } catch (e) {
+      toast.error(errorText(e, t, "ca_load_error"));
     } finally {
       setLoading(false);
     }

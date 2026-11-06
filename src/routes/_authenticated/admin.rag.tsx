@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/admin/rag")({ component: RagPage });
 
@@ -43,8 +43,8 @@ function RagPage() {
       });
       toast.success(t("rag_ingested"));
       setChunk("");
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
   };
 

@@ -148,7 +148,9 @@ async function translateBatch(
     const t = await res.text();
     throw new Error(`AI ${res.status}: ${t.slice(0, 500)}`);
   }
-  const j = (await res.json()) as any;
+  const j = (await res.json()) as {
+    choices?: { message?: { tool_calls?: { function?: { arguments?: string } }[] } }[];
+  };
   const args = j.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
   if (!args) throw new Error("No tool call returned: " + JSON.stringify(j).slice(0, 500));
   const parsed = JSON.parse(args);

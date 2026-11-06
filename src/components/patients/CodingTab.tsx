@@ -21,7 +21,7 @@ import {
   addVisitCode,
   removeVisitCode,
 } from "@/lib/medical-codes.functions";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 
 const KIND_LABELS: Record<string, string> = {
@@ -143,8 +143,8 @@ function AddCodeButton({ visitId }: { visitId: string }) {
       qc.invalidateQueries({ queryKey: ["visit-codes", visitId] });
       setOpen(false);
       setQuery("");
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
   };
 

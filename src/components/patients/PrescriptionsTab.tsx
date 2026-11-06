@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, errorText } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import { PrescriptionPrintDialog } from "./PrescriptionPrintDialog";
 import { AiAnalysisPanel } from "./AiAnalysisPanel";
@@ -83,8 +83,8 @@ export function PrescriptionsTab({
       toast.success(res.already_signed ? t("already_signed") : t("signed"));
       qc.invalidateQueries({ queryKey: ["prescriptions", patient.id] });
       await openQrFromToken(presc, res.qr_token);
-    } catch (e: any) {
-      toast.error(e?.message ?? t("error"));
+    } catch (e) {
+      toast.error(errorText(e, t, "error"));
     }
   };
 
@@ -106,8 +106,8 @@ export function PrescriptionsTab({
       setRevokeDialog(null);
       setRevokeReason("");
       qc.invalidateQueries({ queryKey: ["prescriptions", patient.id] });
-    } catch (e: any) {
-      toast.error(e?.message ?? t("error"));
+    } catch (e) {
+      toast.error(errorText(e, t, "error"));
     }
   };
 

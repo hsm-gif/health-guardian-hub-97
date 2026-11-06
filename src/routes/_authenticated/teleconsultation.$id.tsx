@@ -71,7 +71,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { PayOnlineButtons } from "@/components/payments/PayOnlineButtons";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 import { formatDateTime } from "@/lib/format";
 export const Route = createFileRoute("/_authenticated/teleconsultation/$id")({
   component: TeleconsultationRoom,
@@ -145,8 +145,8 @@ function TeleconsultationRoom() {
         setWaiting(true);
         toast.info(t("tc_waiting_admission"));
       }
-    } catch (e: any) {
-      toast.error(e.message ?? t("error"));
+    } catch (e) {
+      toast.error(errorText(e, t, "error"));
     } finally {
       setJoining(false);
     }
@@ -156,8 +156,8 @@ function TeleconsultationRoom() {
     try {
       await acceptConsent({ data: { teleconsultationId: id } });
       setConsentDone(true);
-    } catch (e: any) {
-      toast.error(e.message ?? t("error"));
+    } catch (e) {
+      toast.error(errorText(e, t, "error"));
     }
   };
 
@@ -172,8 +172,8 @@ function TeleconsultationRoom() {
       await endFn({ data: { teleconsultationId: id } });
       toast.success(t("tc_ended_toast"));
       navigate({ to: "/teleconsultations" });
-    } catch (e: any) {
-      toast.error(e.message ?? t("error"));
+    } catch (e) {
+      toast.error(errorText(e, t, "error"));
     }
   };
 
@@ -422,8 +422,8 @@ function DoctorTools({
       await saveFn({ data: { teleconsultationId: id, dataUrl } });
       toast.success(t("tc_photo_captured"));
       if (galleryOpen) refetchSnapshots();
-    } catch (e: any) {
-      toast.error(e.message ?? t("tc_capture_error"));
+    } catch (e) {
+      toast.error(errorText(e, t, "tc_capture_error"));
     } finally {
       setCapturing(false);
     }
@@ -1146,8 +1146,8 @@ function RescheduleRequestsButton({ teleconsultationId }: { teleconsultationId: 
       await respondFn({ data: { requestId: id, accept } });
       toast.success(accept ? t("tc_slot_accepted") : t("tc_request_refused"));
       refetch();
-    } catch (e: any) {
-      toast.error(e.message ?? t("error"));
+    } catch (e) {
+      toast.error(errorText(e, t, "error"));
     }
   };
 

@@ -45,7 +45,7 @@ import {
 import { Plus, Send, Trash2, Award, X, Copy } from "lucide-react";
 import { SmartCombobox } from "@/components/common/SmartCombobox";
 import { CURRENCY_OPTIONS, UNIT_DEFAULTS, useDistinctValues } from "@/hooks/use-distinct-values";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, errorText } from "@/lib/i18n";
 import { statusLabel } from "@/lib/status-labels";
 import { formatDateTime } from "@/lib/format";
 
@@ -144,8 +144,8 @@ function RFQPage() {
         supplier_ids: [],
       });
       reload();
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
   };
 

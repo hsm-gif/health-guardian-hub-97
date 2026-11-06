@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, IdCard } from "lucide-react";
 import { listPendingCpsCards, verifyCpsCard } from "@/lib/cps.functions";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 import { statusLabel } from "@/lib/status-labels";
 
 export const Route = createFileRoute("/_authenticated/admin/cps")({
@@ -29,8 +29,8 @@ function AdminCpsPage() {
     try {
       const data = await fetchList({});
       setRows(data);
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
     setLoading(false);
   };
@@ -45,8 +45,8 @@ function AdminCpsPage() {
       await verify({ data: { id, status, notes: notes[id] } });
       toast.success(t("cps_updated"));
       await load();
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
     setBusy(null);
   };

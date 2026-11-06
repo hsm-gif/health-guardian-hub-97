@@ -4,7 +4,7 @@ import { Coins } from "lucide-react";
 import { toast } from "sonner";
 import { claimDailyCoins, getMyCoins } from "@/lib/live.functions";
 import { Button } from "@/components/ui/button";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, errorText } from "@/lib/i18n";
 
 export function CoinBalance() {
   const { t } = useI18n();
@@ -21,8 +21,8 @@ export function CoinBalance() {
       if (res.claimed) toast.success(`+${res.bonus} coins !`);
       else toast.info(t("coins_claimed"));
       qc.invalidateQueries({ queryKey: ["my-coins"] });
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
   };
 

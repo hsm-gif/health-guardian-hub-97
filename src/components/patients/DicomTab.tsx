@@ -14,7 +14,7 @@ import {
   listStudyInstances,
   getDicomSignedUrl,
 } from "@/lib/dicom.functions";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 
 export function DicomTab({
   patientId,
@@ -124,8 +124,8 @@ function UploadDicom({
       toast.success(fmt(t("dicom_imported"), { n: files.length }));
       setMeta({ ...meta, studyUid: "" });
       onDone();
-    } catch (e: any) {
-      toast.error(e.message ?? t("dicom_upload_error"));
+    } catch (e) {
+      toast.error(errorText(e, t, "dicom_upload_error"));
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -184,8 +184,8 @@ function StudyInstances({ studyId, patientId }: { studyId: string; patientId: st
     try {
       const { url } = await getUrl({ data: { storagePath: path } });
       window.open(url, "_blank");
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
   };
 

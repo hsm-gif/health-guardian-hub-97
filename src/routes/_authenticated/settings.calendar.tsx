@@ -11,7 +11,7 @@ import {
   startCalendarOAuth,
   disconnectCalendar,
 } from "@/lib/calendar-sync.functions";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/settings/calendar")({
@@ -30,8 +30,8 @@ function CalendarSettings() {
     setLoading(true);
     try {
       setRows(await fetchList({}));
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
     setLoading(false);
   };
@@ -47,8 +47,8 @@ function CalendarSettings() {
         return;
       }
       window.location.href = r.url;
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
   };
 

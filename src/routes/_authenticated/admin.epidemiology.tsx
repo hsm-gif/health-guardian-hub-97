@@ -52,7 +52,7 @@ import {
   listStandardDiseases,
   runAnomalyScan,
 } from "@/lib/epidemiology.functions";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 import { codeLabel } from "@/lib/status-labels";
 
 export const Route = createFileRoute("/_authenticated/admin/epidemiology")({
@@ -251,8 +251,8 @@ function EpidemiologyPage() {
                     URL.revokeObjectURL(url);
                     toast.success(t("epi_report_done"));
                     qc.invalidateQueries({ queryKey: ["epi", "alerts"] });
-                  } catch (e: any) {
-                    toast.error(e.message);
+                  } catch (e) {
+                    toast.error(errorText(e, t));
                   }
                 }}
               >

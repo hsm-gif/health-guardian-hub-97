@@ -28,7 +28,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, errorText } from "@/lib/i18n";
 import { codeLabel, statusLabel } from "@/lib/status-labels";
 
 export const Route = createFileRoute("/_authenticated/clinic/staff")({
@@ -105,8 +105,8 @@ function StaffPage() {
       await cIn({ data: { clinicId, note: null } });
       qc.invalidateQueries();
       toast.success(t("staff_clocked_in"));
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
   }
   async function doClockOut() {
@@ -114,8 +114,8 @@ function StaffPage() {
       await cOut({ data: { breakMinutes: 0, note: null } });
       qc.invalidateQueries();
       toast.success(t("staff_clocked_out"));
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
   }
   async function doLeave() {
@@ -133,8 +133,8 @@ function StaffPage() {
       setLeaveForm({ kind: "vacation", startsAt: "", endsAt: "", reason: "" });
       qc.invalidateQueries({ queryKey: ["tt-leaves"] });
       toast.success(t("staff_request_sent"));
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
   }
 

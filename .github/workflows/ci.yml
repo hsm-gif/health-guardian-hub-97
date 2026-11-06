@@ -48,10 +48,9 @@ jobs:
         run: npx tsc --noEmit -p . 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
         env:
           NODE_OPTIONS: --max-old-space-size=8192
-      # `any` is left out until P2 / Q4 (337 occurrences still to type).
+      # Explicit any: an error except in the older files of eslint.legacy-any.js.
       - name: Lint (ESLint)
-        run: |
-          npx eslint . --quiet --rule '@typescript-eslint/no-explicit-any: off' 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
+        run: npx eslint . --quiet 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
       - name: Tests unitaires
         run: npm run test:unit 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
       - name: Build

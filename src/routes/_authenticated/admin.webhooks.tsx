@@ -14,7 +14,7 @@ import {
   deleteWebhookEndpoint,
   testWebhookEndpoint,
 } from "@/lib/webhooks.functions";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/admin/webhooks")({
   component: AdminWebhooks,
@@ -47,8 +47,8 @@ function AdminWebhooks() {
     try {
       const r = await fetchList({});
       setRows(r.endpoints);
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
     setLoading(false);
   };
@@ -71,8 +71,8 @@ function AdminWebhooks() {
       setEvents([]);
       toast.success(t("whk_created"));
       load();
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
     setBusy(false);
   };

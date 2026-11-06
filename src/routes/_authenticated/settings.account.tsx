@@ -31,7 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useAuth } from "@/lib/auth";
-import { useI18n, LANGS, fmt } from "@/lib/i18n";
+import { useI18n, LANGS, fmt, errorText } from "@/lib/i18n";
 import { requestAccountDeletion } from "@/lib/patient-account.functions";
 
 export const Route = createFileRoute("/_authenticated/settings/account")({
@@ -66,8 +66,8 @@ function SettingsAccountPage() {
       toast.success(t("settings_deleted"));
       await signOut();
       navigate({ to: "/" });
-    } catch (e: any) {
-      toast.error(e?.message ?? t("settings_delete_failed"));
+    } catch (e) {
+      toast.error(errorText(e, t, "settings_delete_failed"));
     } finally {
       setSubmitting(false);
     }

@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, errorText } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/live/new")({
   component: NewLive,
@@ -41,8 +41,8 @@ function NewLive() {
       });
       toast.success(t("live_created"));
       nav({ to: "/live/$id", params: { id: res.id } });
-    } catch (e: any) {
-      toast.error(e.message ?? t("live_create_failed"));
+    } catch (e) {
+      toast.error(errorText(e, t, "live_create_failed"));
     }
   };
 

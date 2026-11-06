@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, errorText } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/clinic/resources")({
   component: ResourcesPage,
@@ -75,8 +75,8 @@ function ResourcesPage() {
       setForm({ kind: "room", name: "", code: "", capacity: 1, color: "#3b82f6" });
       qc.invalidateQueries({ queryKey: ["clinic-resources"] });
       toast.success(t("rs_added"));
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
   }
 

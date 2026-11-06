@@ -22,7 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { upsertAlertRule } from "@/lib/epidemiology.functions";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, errorText } from "@/lib/i18n";
 
 export function AlertRuleDialog({
   trigger,
@@ -63,8 +63,8 @@ export function AlertRuleDialog({
       toast.success(t("epi_rule_saved"));
       setOpen(false);
       qc.invalidateQueries({ queryKey: ["epi", "rules"] });
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error(errorText(err, t));
     }
   };
 

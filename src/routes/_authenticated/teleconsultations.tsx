@@ -44,7 +44,7 @@ import {
 } from "@/lib/teleconsultations.functions";
 import { useAuth } from "@/lib/auth";
 import { PatientPicker } from "@/components/patients/PatientPicker";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/teleconsultations")({
@@ -149,8 +149,8 @@ function TeleconsultationsPage() {
         navigator.clipboard.writeText(url);
         toast.success(t("tc_link_copied_clipboard"));
       }
-    } catch (e: any) {
-      toast.error(e.message ?? t("error"));
+    } catch (e) {
+      toast.error(errorText(e, t, "error"));
     } finally {
       setCreating(false);
     }
@@ -170,8 +170,8 @@ function TeleconsultationsPage() {
       await cancelFn({ data: { teleconsultationId: id } });
       toast.success(t("cancelled"));
       await refetch();
-    } catch (e: any) {
-      toast.error(e.message ?? t("error"));
+    } catch (e) {
+      toast.error(errorText(e, t, "error"));
     }
   };
 
@@ -197,8 +197,8 @@ function TeleconsultationsPage() {
       setReschedId(null);
       setReschedNote("");
       await refetch();
-    } catch (e: any) {
-      toast.error(e.message ?? t("error"));
+    } catch (e) {
+      toast.error(errorText(e, t, "error"));
     }
   };
 

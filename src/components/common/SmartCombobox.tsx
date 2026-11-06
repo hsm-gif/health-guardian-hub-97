@@ -13,7 +13,7 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 
 export type SmartOption = {
   value: string;
@@ -107,8 +107,8 @@ export function SmartCombobox({
       onChange(v);
       setOpen(false);
       setSearch("");
-    } catch (e: any) {
-      toast.error(e?.message || t("combo_add_failed"));
+    } catch (e) {
+      toast.error(errorText(e, t, "combo_add_failed"));
     } finally {
       setCreating(false);
     }

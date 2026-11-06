@@ -19,7 +19,7 @@ import {
 import { toast } from "sonner";
 import { Copy, Plus, Power } from "lucide-react";
 import { listFhirPartners, createFhirPartner, setFhirPartnerActive } from "@/lib/fhir.functions";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, errorText } from "@/lib/i18n";
 import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/fhir-partners")({
@@ -54,8 +54,8 @@ function FhirPartnersPage() {
       setName("");
       setScopes(["Patient.read"]);
       refetch();
-    } catch (e: any) {
-      toast.error(e.message ?? t("error"));
+    } catch (e) {
+      toast.error(errorText(e, t, "error"));
     }
   };
 

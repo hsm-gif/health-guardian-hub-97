@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/clinic/accounting")({
   component: AccountingPage,
@@ -116,8 +116,8 @@ function AccountingPage() {
         },
       });
       toast.success(t("acc_settings_saved"));
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
   }
   async function doExport() {
@@ -127,8 +127,8 @@ function AccountingPage() {
       download(r.fileName, r.content);
       qc.invalidateQueries({ queryKey: ["acct-exports"] });
       toast.success(t("acc_export_done"));
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(errorText(e, t));
     }
   }
 
