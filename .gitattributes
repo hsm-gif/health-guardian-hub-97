@@ -1,0 +1,22 @@
+# Same line endings on every machine (docs/PLAN-PERFECTIONNEMENT.md, P2 / Q2):
+# without this file, Windows checkouts (core.autocrlf=true) got CRLF, which
+# broke the tests comparing generated files (styles.css, e-mail templates) and
+# made src/routeTree.gen.ts look modified after every build.
+* text=auto eol=lf
+
+# Windows launchers keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.pdf binary
+*.zip binary
