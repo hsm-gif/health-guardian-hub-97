@@ -1,0 +1,227 @@
+# MediLink — Analyse de la solution et plan de perfectionnement
+
+> Version 1.0 — 6 novembre 2026. Branche `feat/roadmap-phases-0-2-desktop`, commit `014d4fb`.
+> Fait suite à [PLAN-FINALISATION.md](PLAN-FINALISATION.md) (terminé côté code) et à [LABORATOIRE-PLAN.md](LABORATOIRE-PLAN.md) (L1 à L12 faits).
+> Chaque phase se termine par un commit poussé ; la ligne « Avancement » ci-dessous est mise à jour.
+
+**Avancement** : P1 🔲 · P2 🔲 · P3 🔲 · P4 🔲 · P5 🔲 · P6 🔲
+
+## 1. Résumé
+
+MediLink est une plateforme très complète pour son stade : patients, médecins, cliniques, laboratoires, pharmacies, fournisseurs, téléconsultation, application de bureau, trois langues, secret médical appliqué en base. Le plan de finalisation est terminé côté code.
+
+L'analyse fait ressortir **quatre faiblesses à traiter avant toute mise en production** :
+
+1. **Sécurité** : une faille critique connue dans le cadre applicatif (TanStack Start), un accès FHIR qui contourne le secret médical, et des points d'entrée publics sans limite de débit.
+2. **Absence d'intégration continue** : rien ne vérifie automatiquement le code à chaque envoi ; les tests navigateur n'ont jamais tourné.
+3. **Dépendance à Lovable** : l'IA passe par la passerelle de Lovable, et des liens pointent encore vers `lovable.app`.
+4. **Profondeur médicale** : les ordonnances sont en texte libre, sans référentiel national du médicament ; les référentiels (médicaments, interactions, codes) sont embryonnaires.
+
+Viennent ensuite la maintenabilité (fichiers de plus de 1 000 lignes, 517 `any`), l'exploitation (supervision, sauvegardes, hébergement conforme à la loi 18-07) et un risque produit : les modules réseau social, publicité et boutiques, qui alourdissent la plateforme et posent une question déontologique.
+
+Le plan propose **six phases** (P1 à P6), soit environ **15 à 22 sessions de travail**, plus les démarches du porteur du projet.
+
+## 2. Méthode et mesures
+
+Analyse faite le 6 novembre 2026 sur le poste local, base Supabase locale démarrée.
+
+| Mesure                                     | Valeur                                                                    |
+| ------------------------------------------ | ------------------------------------------------------------------------- |
+| Code TypeScript (`src/`)                   | ~133 000 lignes                                                           |
+| Routes / composants / bibliothèques        | 197 / 158 / 158 fichiers                                                  |
+| Fonctions serveur                          | 320, dont 73 fichiers utilisant la clé de service (`supabaseAdmin`)       |
+| Migrations                                 | 135                                                                       |
+| Tables                                     | 221, **toutes avec RLS activée**                                          |
+| Tables couvertes par un test RLS           | **52 / 221**                                                              |
+| Tests RLS (`npm run test:rls`)             | **91 contrôles sur 92 passent** (voir 3.1, point S6)                      |
+| Tests unitaires (`npm run test:unit`)      | passent, sauf 9 échecs dus aux fins de ligne Windows (voir 3.2, point Q2) |
+| Tests navigateur (`npm run test:e2e`)      | **jamais exécutés** (navigateur Playwright non installé)                  |
+| Intégration continue                       | **aucune** (pas de dossier `.github/`)                                    |
+| Vulnérabilités (dépendances de production) | **23 : 6 critiques, 10 élevées, 5 moyennes, 2 faibles**                   |
+| `any` dans `src/`                          | 517                                                                       |
+| Requêtes `select("*")`                     | 196 (103 appels `.limit`/`.range` dans tout le code)                      |
+| Références à Lovable                       | 39 fichiers (passerelle IA, `lovable.app`, paquets `@lovable.dev`)        |
+| Référentiels médicaux en base              | 25 médicaments, 20 règles d'interaction, 41 codes                         |
+| Paquet initial du navigateur               | 283 ko (budget 300 ko) ✅                                                 |
+
+## 3. Points faibles
+
+Gravité : 🔴 critique (bloque la production) · 🟠 majeur · 🟡 moyen · ⚪ mineur.
+
+### 3.1 Sécurité
+
+| #   | Gravité | Constat                                                                                                                                                                                                                                                                                                                                                                                             | Où                                                                                         |
+| --- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| S1  | 🔴      | **Faille XSS critique dans TanStack Start**, exploitable sans être connecté, dans les réponses des fonctions serveur (avis GHSA-qx66-fv34-fjm8). 23 vulnérabilités au total ; toutes ont un correctif par `npm audit fix`.                                                                                                                                                                          | `package.json`                                                                             |
+| S2  | 🔴      | **L'accès FHIR contourne le secret médical** : un partenaire muni d'une clé `Patient.read` lit le dossier de **n'importe quel patient** (identité, consultations, ordonnances) par son identifiant, sans consentement du patient ni lien avec le médecin traitant. Contraire à la règle « seul le médecin traitant et ceux avec qui il partage ».                                                   | `src/routes/api/public/fhir/Patient.$id.ts`                                                |
+| S3  | 🟠      | **Inscription des pharmaciens** : compte créé avec `email_confirm: true` sans vérifier l'adresse, et sans limite de débit ni captcha (création de comptes en masse possible).                                                                                                                                                                                                                       | `src/lib/pharmacist-account.functions.ts` (même modèle à vérifier pour `supplier-account`) |
+| S4  | 🟠      | **Traduction automatique publique** : `translateText` appelle une IA payante sans authentification ni limite (abus et coûts).                                                                                                                                                                                                                                                                       | `src/lib/auto-translate.functions.ts`                                                      |
+| S5  | 🟠      | **Aucune limite de débit générale** sur les points d'entrée publics (inscription, vérification de résultats par jeton, appels d'offres, suivi des boutiques). Seules les clés d'API en ont une.                                                                                                                                                                                                     | `src/routes/api/public/*`, fonctions serveur publiques                                     |
+| S6  | 🟡      | **169 tables sans test RLS**, dont des tables médicales ou sensibles : `teleconsultations` (et participants, invités, captures), `appointments`, `diagnoses`, `prescription_items`, `medical_files`, `dicom_studies`, `dicom_instances`, `scribe_sessions`, `lab_result_access`, `identity_verifications`, `cps_credentials`, `payment_provider_secrets`, `api_keys`, `audit_log`, `user_consents`. | `tests/rls/`                                                                               |
+| S7  | 🟡      | **Test RLS fragile** : `lab-scoping.sql` suppose une base sans échantillon et échoue dès qu'un essai en a créé un (ce n'est pas une fuite). Les tests dépendent de l'état de la base.                                                                                                                                                                                                               | `tests/rls/lab-scoping.sql`                                                                |
+| S8  | ⚪      | Deux migrations anciennes déclarent des fonctions `SECURITY DEFINER` sans `SET search_path` (à vérifier, puis corriger par une nouvelle migration si les fonctions existent encore).                                                                                                                                                                                                                | `supabase/migrations/20260511072121_*.sql`, `20260711230433_*.sql`                         |
+
+### 3.2 Qualité et outillage
+
+| #   | Gravité | Constat                                                                                                                                                                                                                                |
+| --- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | 🔴      | **Aucune intégration continue** : formatage, typage, lint, tests et build ne sont lancés qu'à la main, sur un seul poste.                                                                                                              |
+| Q2  | 🟡      | **9 tests unitaires échouent sous Windows** (thème `styles.css`, modèles d'e-mails) car Git convertit les fins de ligne (`core.autocrlf=true`) ; même cause pour `src/routeTree.gen.ts` qui apparaît modifié. Pas de `.gitattributes`. |
+| Q3  | 🟠      | **Tests navigateur jamais exécutés** : le navigateur de Playwright n'est pas installé ; les parcours par rôle (É7) ne sont pas vérifiés.                                                                                               |
+| Q4  | 🟡      | **517 `any`** et 36 désactivations d'ESLint : le typage ne protège pas les zones les plus manipulées (fonctions serveur, réponses Supabase).                                                                                           |
+| Q5  | 🟡      | **Types Supabase édités à la main** (`src/integrations/supabase/types.ts`) : risque d'écart avec la base réelle, qui ne se voit qu'à l'exécution.                                                                                      |
+| Q6  | ⚪      | 20 `console.*` dans le code de l'application ; pas de journalisation structurée.                                                                                                                                                       |
+
+### 3.3 Architecture et maintenabilité
+
+| #   | Gravité | Constat                                                                                                                                                                                                                                                                                                                                |
+| --- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A1  | 🟠      | **Dépendance à Lovable** : la passerelle IA `ai.gateway.lovable.dev` (10 appels), 8 liens `lovable.app`, les paquets `@lovable.dev/cloud-auth-js` et `@lovable.dev/vite-tanstack-config`, un `bun.lock`. Une coupure ou un changement de tarif chez Lovable arrête l'IA (scribe, ordonnance assistée, traduction, aide à la décision). |
+| A2  | 🟡      | **Fichiers trop longs** : `teleconsultation.$id.tsx` et `clinic.manage.tsx` (1 213 lignes), `social.groups.$slug.tsx` (1 181), `admin.ads.tsx` (1 045), `teleconsultations.functions.ts` (1 003), et 15 autres au-delà de 670 lignes. Ils sont difficiles à relire et à tester.                                                        |
+| A3  | 🟡      | **Requêtes non paginées** : 196 `select("*")` pour 103 limites dans tout le code. Les listes (patients, échantillons, messages, journaux) ralentiront avec le volume réel.                                                                                                                                                             |
+| A4  | 🟡      | **135 migrations**, dont les premières aux noms générés par Lovable et une qui exige des droits de propriétaire (`realtime.messages`, contournée par `db-local.mjs`). Pas de migration de référence (« baseline ») pour une base neuve.                                                                                                |
+| A5  | ⚪      | Seulement 3 composants de reprise d'erreur (`errorComponent`) pour 197 routes : une erreur dans une page affiche l'écran générique.                                                                                                                                                                                                    |
+
+### 3.4 Exploitation et conformité
+
+| #   | Gravité | Constat                                                                                                                                                                                                                                                                        |
+| --- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| E1  | 🟠      | **Aucune supervision** : pas de suivi des erreurs ni d'alerte ; une panne en production ne serait connue que par les utilisateurs.                                                                                                                                             |
+| E2  | 🟠      | **Sauvegardes et restauration non documentées** pour des données de santé.                                                                                                                                                                                                     |
+| E3  | 🟠      | **Hébergement et loi 18-07** : la base Supabase hébergée et l'hébergement Cloudflare sont hors d'Algérie ; le transfert de données de santé à l'étranger est encadré par la loi 18-07 et l'ANPDP. Point à trancher avec le juriste avant le lancement (démarche n° 5 et n° 8). |
+| E4  | 🟡      | **Pas d'environnement de préproduction** entre le poste local et la production.                                                                                                                                                                                                |
+
+### 3.5 Profondeur médicale
+
+| #   | Gravité | Constat                                                                                                                                                                                    |
+| --- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| M1  | 🟠      | **Ordonnance en texte libre** : `prescriptions.medication` est une chaîne, sans lien avec un référentiel (DCI, forme, dosage). Le référentiel `standard_medications` contient 25 produits. |
+| M2  | 🟠      | **Interactions médicamenteuses** comparées sur le nom saisi, à partir de 20 règles : fiabilité insuffisante pour une aide à la prescription.                                               |
+| M3  | 🟡      | **Codage des diagnostics** : la CIM-10 est présente dans certains écrans (`CodingTab`, `DiagnosisCombobox`) mais avec 41 codes en base ; le codage n'est pas systématique.                 |
+| M4  | 🟡      | **Intervalles de référence du laboratoire** : aucun n'est fourni (choix assumé) ; il manque un outil pour que le biologiste les saisisse en masse (import de tableau) par sexe et âge.     |
+| M5  | ⚪      | **Contenu « à valider par un médecin »** (calendrier vaccinal, modèles, catalogue du laboratoire) : la validation n'est pas tracée (qui, quand, quelle version).                           |
+
+### 3.6 Produit
+
+| #   | Gravité | Constat                                                                                                                                                                                                                                                                                                                                                                |
+| --- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1  | 🟠      | **Périmètre très large** : réseau social, groupes, vidéos courtes, direct avec cadeaux, publicité, boutiques et expériences A/B (25 routes et environ 60 tables). Ces modules alourdissent la sécurité, la modération et la maintenance, et la publicité faite par des médecins pose une question déontologique (code de déontologie médicale) à soumettre au juriste. |
+| R2  | ⚪      | Certificat de signature du desktop absent : Windows affiche un avertissement à l'installation (démarche n° 6).                                                                                                                                                                                                                                                         |
+
+### 3.7 Points forts à préserver
+
+- Secret médical appliqué **en base** (RLS sur les 221 tables), avec tests sur les parcours clés (partage de dossier, note confidentielle, ordonnances, laboratoire).
+- Traduction complète en trois langues, avec contrôle automatique des textes en dur.
+- Laboratoire au niveau des logiciels du marché (L1 à L12) : automates (ASTM, HL7), contrôle qualité Westgard, microbiologie, 533 paramètres.
+- Budget du paquet initial respecté (283 ko sur 300) ; un seul paquet de langue chargé.
+- Documentation de pilotage tenue à jour (plans, mise en production, tests en local).
+
+## 4. Plan de perfectionnement
+
+L'ordre suit la règle : **sécuriser, outiller, rendre autonome, approfondir, alléger, recentrer**. P1 et P2 sont des préalables à toute mise en production.
+
+### P1 — Sécurité urgente (1 à 2 sessions) 🔴
+
+Objectif : plus aucune faille connue ni contournement du secret médical.
+
+1. **Dépendances** (S1) : `npm audit fix` ; vérifier TanStack Start à une version corrigée (≥ 1.168.60 pour `react-start`, ≥ 1.169.39 pour `start-server-core`) ; build, typage, tests ; `npm audit --omit=dev` sans critique ni élevée.
+2. **FHIR** (S2) : un partenaire ne lit un patient que si celui-ci lui a donné son consentement, ou si le partenaire est rattaché à la clinique du médecin traitant.
+   - nouvelle table de consentement `fhir_patient_grants` (patient, partenaire, portée, expiration, retrait) avec RLS ;
+   - contrôle dans `Patient.$id.ts` avant toute lecture ; journal d'accès dans `audit_log` ;
+   - écran patient « Applications autorisées » (accorder, retirer) ;
+   - test RLS `tests/rls/fhir-grants.sql`.
+3. **Inscriptions publiques** (S3) : pharmaciens et fournisseurs
+   - vérification de l'adresse e-mail (lien de confirmation) au lieu de `email_confirm: true` ;
+   - limite de débit par adresse IP et par adresse e-mail ;
+   - refus si l'adresse existe déjà, sans révéler son existence.
+4. **Limite de débit commune** (S4, S5) : une fonction `rateLimit(clé, fenêtre, plafond)` adossée à une table `rate_limits` (ou au cache de Cloudflare). Appliquée à `translateText` (qui exige en plus d'être connecté), aux inscriptions, à la vérification de résultats par jeton, aux appels d'offres et au suivi des boutiques. Tests unitaires.
+5. **Fonctions `SECURITY DEFINER`** (S8) : vérifier les deux migrations ; corriger par une migration qui fixe `search_path` si les fonctions existent encore.
+6. **Test `lab-scoping.sql` autonome** (S7) : il crée son laboratoire, ses comptes et son patient, comme `lab-security.sql`.
+
+Fin de phase : `npm audit --omit=dev` sans critique ni élevée ; `npm run test:rls` à 100 % ; ligne dans `docs/MISE-EN-PRODUCTION.md` pour chaque migration.
+
+### P2 — Fondations qualité (2 à 3 sessions) 🔴
+
+Objectif : chaque envoi est vérifié automatiquement, sur les deux postes et dans le cloud.
+
+1. **Fins de ligne** (Q2) : fichier `.gitattributes` (`* text=auto eol=lf`) puis renormalisation ; les 9 tests Windows repassent et `routeTree.gen.ts` cesse d'apparaître modifié.
+2. **Intégration continue GitHub Actions** (Q1) :
+   - à chaque envoi : `prettier --check`, `tsc`, `eslint`, `test:unit`, `vite build`, budget du paquet, `test:connector`, tests du desktop ;
+   - tests RLS sur un PostgreSQL jetable (`npm run db:scratch -- test`) pour les tests autonomes ;
+   - aucune clé dans l'intégration continue : uniquement la base jetable.
+3. **Tests navigateur** (Q3) : `npx playwright install chromium`, premier passage de `npm run test:e2e`, corrections, puis exécution dans l'intégration continue avec Supabase local (service Docker).
+4. **Couverture RLS** (S6), par ordre de priorité :
+   - lot 1 : téléconsultation (4 tables), `appointments`, `diagnoses`, `prescription_items`, `medical_files`, DICOM, `scribe_sessions` ;
+   - lot 2 : `identity_verifications`, `cps_credentials`, `payment_provider_secrets`, `api_keys`, `audit_log`, `user_consents`, `lab_result_access` ;
+   - lot 3 : paiements, abonnements, commandes des boutiques, messages de support ;
+   - tous autonomes (comptes créés par le test), pour tourner dans l'intégration continue.
+5. **Types Supabase générés** (Q5) : `supabase gen types` depuis la base locale, comparé à `types.ts` dans l'intégration continue ; fin de l'édition à la main.
+6. **Réduction des `any`** (Q4) : règle ESLint `no-explicit-any` en erreur pour les nouveaux fichiers ; objectif de moins de 150 `any` en fin de phase, en commençant par les fonctions serveur.
+
+Fin de phase : intégration continue verte sur la branche ; au moins 90 tables couvertes par un test RLS ; `test:e2e` vert.
+
+### P3 — Autonomie et préparation à l'exploitation (2 à 3 sessions) 🟠
+
+Objectif : la plateforme ne dépend plus de Lovable et peut être exploitée sereinement.
+
+1. **Fournisseur d'IA interchangeable** (A1) : une interface `AiProvider` (texte, vision, transcription) dans `src/lib/ai/`, configurée par variable d'environnement ; les 10 appels à `ai.gateway.lovable.dev` passent par elle. Fournisseurs prévus : Claude (Anthropic), un modèle compatible OpenAI, et un fournisseur « désactivé » par défaut en local. Tests avec un faux fournisseur.
+2. **Nettoyage Lovable** (A1) : remplacer les liens `lovable.app` par `PUBLIC_SITE_URL` ; retirer `@lovable.dev/cloud-auth-js` si inutilisé ; remplacer `@lovable.dev/vite-tanstack-config` par une configuration Vite explicite ; supprimer `bun.lock` (une seule source : `package-lock.json`).
+3. **Supervision** (E1) : suivi des erreurs côté navigateur et serveur (Sentry ou équivalent auto-hébergé, sans donnée médicale dans les rapports : filtrage des champs) ; page `/admin/sante` (état de la base, des tâches planifiées, du connecteur laboratoire) ; composants de reprise d'erreur par espace (A5).
+4. **Sauvegardes** (E2) : procédure écrite et script `npm run db:backup` / `db:restore` (local), politique de rétention, exercice de restauration ; section dans `MISE-EN-PRODUCTION.md`.
+5. **Migration de référence** (A4) : instantané du schéma (« baseline ») pour les bases neuves, en gardant l'historique pour la base existante ; suppression du contournement `realtime.messages`.
+6. **Préproduction** (E4) : environnement séparé (projet Supabase et déploiement distincts), données fictives uniquement ; procédure de promotion. À mettre en place après la décision d'hébergement (E3).
+
+Fin de phase : aucune référence à Lovable dans `src/` ; IA activable et désactivable par variable ; restauration testée.
+
+### P4 — Profondeur médicale (3 à 5 sessions) 🟠
+
+Objectif : des ordonnances et des diagnostics structurés, fiables et sourcés.
+
+1. **Référentiel du médicament** (M1) : table `medications` alimentée par import de la **nomenclature nationale des produits pharmaceutiques** (ministère de l'Industrie pharmaceutique, fichier officiel fourni par le porteur) : DCI, nom commercial, forme, dosage, classe ATC, remboursement. Pas de saisie à la main.
+2. **Ordonnance structurée** (M1) : `prescription_items` relié au référentiel (DCI, posologie, durée), texte libre conservé en secours ; impression et QR inchangés ; reprise des ordonnances existantes en lecture seule.
+3. **Interactions et contre-indications** (M2) : règles par DCI, à partir d'une source citée (thesaurus de l'ANSM ou base équivalente, licence vérifiée) ; alertes graduées (contre-indication, précaution, à prendre en compte) ; signalement « à valider par un médecin ».
+4. **CIM-10** (M3) : import de la CIM-10 de l'OMS (version française et arabe si disponible, licence vérifiée) ; diagnostic codé proposé dans chaque consultation ; statistiques épidémiologiques fondées sur ce code.
+5. **Laboratoire** (M4) : import d'intervalles de référence par le biologiste (tableau : paramètre, sexe, âge, bornes, valeurs critiques) avec contrôle et aperçu ; modèle de fichier téléchargeable.
+6. **Traçabilité des validations** (M5) : table `content_validations` (contenu, version, validé par, date) ; badge « validé par Dr X le … » ou « à valider » sur le calendrier vaccinal, les modèles et le catalogue.
+
+Fin de phase : ordonnance rédigée à partir du référentiel, avec alertes d'interaction ; diagnostic codé dans la consultation ; tests unitaires et RLS des nouvelles tables.
+
+### P5 — Maintenabilité et performance (2 à 3 sessions) 🟡
+
+Objectif : un code plus simple à faire évoluer, et rapide avec des volumes réels.
+
+1. **Découpage des gros fichiers** (A2) : les 5 fichiers de plus de 1 000 lignes en sous-composants et crochets (`hooks`) testables, sans changement de comportement ; seuil d'alerte de 600 lignes dans l'intégration continue.
+2. **Pagination** (A3) : pagination par curseur ou par page sur les listes (patients, échantillons, résultats, messages, journaux, commandes) ; colonnes explicites au lieu de `select("*")` sur les tables volumineuses.
+3. **Index** : relevé des requêtes lentes sur une base chargée de données fictives (100 000 patients, 1 million de résultats) ; index manquants par migration.
+4. **Budget par route** : mesure de chaque route au build (objectif 200 ko), découpage des espaces administration et laboratoire.
+5. **Journalisation** (Q6) : remplacement des `console.*` par un journal structuré sans donnée médicale.
+
+Fin de phase : aucun fichier de plus de 800 lignes ; listes paginées ; temps de réponse mesuré sur la base chargée.
+
+### P6 — Recentrage produit et conformité (1 à 2 sessions de code, plus décisions) 🟡
+
+Objectif : un périmètre maîtrisé et conforme.
+
+1. **Modules optionnels** (R1) : réseau social, vidéos courtes, direct, publicité et boutiques passent dans le registre de modules (`src/modules/registry.ts`, comme la messagerie), **désactivés par défaut** et activables par l'administrateur. Le cœur médical ne les importe jamais.
+2. **Revue juridique** (R1, E3) : publicité par des médecins, téléconsultation, hébergement et transfert des données (loi 18-07), registre des traitements, mentions et consentements. Le code applique ensuite les décisions.
+3. **Accessibilité** : audit WCAG AA (`npm run test:a11y`) sur les parcours patient, médecin, laboratoire et pharmacie, avec corrections.
+4. **Desktop** (R2) : signature du code dès réception du certificat.
+
+Fin de phase : modules non médicaux désactivables sans erreur ; décisions juridiques reportées dans les « Décisions du porteur du projet ».
+
+## 5. Décisions attendues du porteur du projet
+
+| #   | Décision                                                                                                        | Débloque    |
+| --- | --------------------------------------------------------------------------------------------------------------- | ----------- |
+| D1  | FHIR : accès sur consentement du patient seul, ou aussi pour les partenaires rattachés à la clinique du médecin | P1.2        |
+| D2  | Fournisseur d'IA retenu (Claude, autre) et budget mensuel                                                       | P3.1        |
+| D3  | Outil de supervision : service en ligne (Sentry) ou auto-hébergé                                                | P3.3        |
+| D4  | Hébergement : en Algérie, ou à l'étranger avec autorisation de l'ANPDP (avis du juriste)                        | P3.6, E3    |
+| D5  | Source de la nomenclature nationale des médicaments et du thésaurus des interactions                            | P4.1 à P4.3 |
+| D6  | Sort des modules social, vidéos, direct, publicité et boutiques : garder actifs, désactiver par défaut, retirer | P6.1        |
+
+## 6. Annexe — Tables sans test RLS (169)
+
+Lot 1 et lot 2 (priorité) : voir P2.4. Liste complète au 6 novembre 2026, obtenue en comparant les `CREATE TABLE` des migrations aux noms cités dans `tests/rls/` :
+
+accounting_exports, accounting_settings, ad_clicks, ad_events, ad_impressions, ad_orders, ad_packages, admin_actions, ai_prescription_checks, ai_usage_counters, ai_usage_logs, api_key_usage, api_keys, appointment_reminders, appointments, audit_log, billing_codes, blog_comment_reactions, blog_comments, blog_posts, blog_views, blog_votes, booked_slots, calendar_links, cart_items, clinic_api_tokens, clinic_doctors, clinic_expenses, clinic_inventory, clinic_resources, clinic_revenues, clinic_rooms, clinic_services, clinic_sms_settings, clinic_tasks, communes, consent_events, consultation_reasons, conversation_participants, corpus_sources, cps_credentials, desktop_releases, diagnoses, dicom_instances, dicom_studies, diseases, doctor_assistants, doctor_availability, doctor_reviews, doctor_time_off, drug_interaction_rules, epi_alert_rules, epi_alerts, faq_entries, fhir_partners, follows, gift_catalog, help_articles, help_tour_progress, identity_verifications, inventory_alerts, inventory_lots, inventory_movements, invitations, kpi_daily, lab_analyzer_messages, lab_micro_breakpoints, lab_result_access, lab_ticket_counters, label_templates, live_chat_messages, live_gifts_sent, live_streams, live_viewers, medical_codes, medical_corpus_chunks, medical_files, message_attachments, moderation_decisions, ordre_medecins_directory, payment_provider_secrets, payment_providers, payment_transactions, payment_webhooks_log, payments, platform_ads, platform_ai_settings, platform_invoices, post_reactions, post_reports, prescription_alerts, prescription_items, pricing_rules, processing_register, product_variants, promo_codes, promo_redemptions, purchase_order_items, purchase_orders, resource_bookings, rfq_invitations, rfq_items, rfq_quote_items, rfq_quotes, rfq_requests, room_bookings, scribe_sessions, service_requests, short_video_comments, short_video_likes, short_video_views, short_videos, sms_messages, sms_templates, social_group_invites, social_group_join_requests, social_group_members, social_group_posts, social_groups, social_post_poll_options, social_post_poll_votes, social_post_polls, sponsored_posts, staff_leave_requests, staff_shifts, staff_time_entries, standard_diseases, standard_medications, storefront_ai_logs, storefront_events, storefront_experiment_variants, storefront_experiments, storefront_orders, storefront_reviews, storefront_templates, storefronts, subscription_payments, subscription_plans, supplier_order_items, supplier_orders, supplier_products, supplier_storefronts, suppliers, support_tickets, teleconsultation_guest_invites, teleconsultation_participants, teleconsultation_reschedule_requests, teleconsultation_snapshots, teleconsultations, tenant_sso_links, ticket_messages, translation_cache, user_coins, user_consents, user_devices, user_e2e_keys, user_interest_profile, user_subscriptions, verification_audit_log, visit_codes, waiting_room_playlist_items, waiting_room_playlists, waiting_room_queue, waitlist_entries, waitlist_offers, webhook_deliveries, webhook_endpoints, wilayas, wishlist_items.
