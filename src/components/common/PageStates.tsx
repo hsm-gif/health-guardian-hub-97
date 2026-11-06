@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { AlertTriangle, Inbox, Loader2, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useOptionalI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /** Spinner for full-screen gates; skeleton rows for in-page loading. */
@@ -18,15 +18,13 @@ export function LoadingState({
   label?: string;
   className?: string;
 }) {
-  const { t } = useI18n();
+  // Also the router's default pending screen, which may render above the
+  // providers: no translation there, only the spinner.
+  const i18n = useOptionalI18n();
+  const text = label ?? i18n?.t("state_loading");
   if (rows > 0) {
     return (
-      <div
-        className={cn("space-y-3", className)}
-        role="status"
-        aria-busy="true"
-        aria-label={label ?? t("state_loading")}
-      >
+      <div className={cn("space-y-3", className)} role="status" aria-busy="true" aria-label={text}>
         {Array.from({ length: rows }).map((_, i) => (
           <Skeleton key={i} className="h-16 w-full rounded-lg" />
         ))}
@@ -37,6 +35,7 @@ export function LoadingState({
     <div
       role="status"
       aria-live="polite"
+      aria-busy="true"
       className={cn(
         "flex items-center justify-center gap-2 text-sm text-muted-foreground",
         fullScreen ? "min-h-screen" : "py-16",
@@ -44,7 +43,7 @@ export function LoadingState({
       )}
     >
       <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden="true" />
-      <span>{label ?? t("state_loading")}</span>
+      {text && <span>{text}</span>}
     </div>
   );
 }

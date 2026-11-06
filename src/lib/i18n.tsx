@@ -116,3 +116,8 @@ export function useI18n() {
   if (!ctx) throw new Error("useI18n must be used within I18nProvider");
   return ctx;
 }
+
+/** For screens the router may render above the providers (root pending state): null there. */
+export function useOptionalI18n() {
+  return useContext(I18nContext);
+}
