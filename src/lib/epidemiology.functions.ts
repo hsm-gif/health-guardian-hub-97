@@ -2,6 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { assertPlatformAdmin } from "@/lib/authz.server";
+
+// Epidemiology (/admin/epidemiology): aggregates of every diagnosis, alert
+// rules and reports to the authorities, for the platform admin only. The
+// reference lists (diseases, medications) stay open to signed-in accounts.
 
 const rangeSchema = z.object({
   from: z.string(),
@@ -11,7 +16,8 @@ const rangeSchema = z.object({
 export const getEpiKpis = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { from: string; to: string }) => rangeSchema.parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertPlatformAdmin(context.userId);
     const from = new Date(data.from);
     const to = new Date(data.to);
     const periodMs = to.getTime() - from.getTime();
@@ -53,7 +59,8 @@ export const getEpiKpis = createServerFn({ method: "POST" })
 export const getDemographicBreakdown = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { from: string; to: string }) => rangeSchema.parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertPlatformAdmin(context.userId);
     const { data: rows, error } = await supabaseAdmin.rpc("epi_diagnoses_by_demographic", {
       _from: data.from,
       _to: data.to,
@@ -65,7 +72,8 @@ export const getDemographicBreakdown = createServerFn({ method: "POST" })
 export const getTopMedications = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { from: string; to: string }) => rangeSchema.parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertPlatformAdmin(context.userId);
     const { data: rows, error } = await supabaseAdmin.rpc("epi_top_medications", {
       _from: data.from,
       _to: data.to,
@@ -82,7 +90,8 @@ export const getSeasonalTrend = createServerFn({ method: "POST" })
       .object({ diseaseId: z.string().uuid(), weeks: z.number().int().min(4).max(52).optional() })
       .parse(d),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertPlatformAdmin(context.userId);
     const { data: rows, error } = await supabaseAdmin.rpc("epi_seasonal_trend", {
       _disease_id: data.diseaseId,
       _weeks: data.weeks ?? 12,
@@ -96,7 +105,8 @@ export const getTreatmentFailures = createServerFn({ method: "POST" })
   .inputValidator((d: { windowDays?: number }) =>
     z.object({ windowDays: z.number().int().min(1).max(90).optional() }).parse(d),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertPlatformAdmin(context.userId);
     const { data: rows, error } = await supabaseAdmin.rpc("epi_treatment_failure", {
       _window_days: data.windowDays ?? 14,
     });
@@ -130,7 +140,8 @@ export const listStandardMedications = createServerFn({ method: "GET" })
 
 export const listAlerts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async () => {
+  .handler(async ({ context }) => {
+    await assertPlatformAdmin(context.userId);
     const { data, error } = await supabaseAdmin
       .from("epi_alerts")
       .select("*, disease:standard_diseases(name_fr, icd10_code)")
@@ -143,7 +154,8 @@ export const listAlerts = createServerFn({ method: "GET" })
 export const acknowledgeAlert = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertPlatformAdmin(context.userId);
     const { error } = await supabaseAdmin
       .from("epi_alerts")
       .update({ status: "acknowledged" })
@@ -155,7 +167,8 @@ export const acknowledgeAlert = createServerFn({ method: "POST" })
 export const generateAuthorityReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertPlatformAdmin(context.userId);
     const { data: alert, error } = await supabaseAdmin
       .from("epi_alerts")
       .select("*, disease:standard_diseases(name_fr, icd10_code, is_notifiable)")
@@ -187,7 +200,8 @@ export const generateAuthorityReport = createServerFn({ method: "POST" })
 
 export const listAlertRules = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async () => {
+  .handler(async ({ context }) => {
+    await assertPlatformAdmin(context.userId);
     const { data, error } = await supabaseAdmin
       .from("epi_alert_rules")
       .select("*, disease:standard_diseases(name_fr, icd10_code)")
@@ -211,6 +225,7 @@ export const upsertAlertRule = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => ruleSchema.parse(d))
   .handler(async ({ data, context }) => {
+    await assertPlatformAdmin(context.userId);
     const row = { ...data, created_by: context.userId };
     const { error } = await supabaseAdmin.from("epi_alert_rules").upsert(row);
     if (error) throw new Error(error.message);
@@ -220,7 +235,8 @@ export const upsertAlertRule = createServerFn({ method: "POST" })
 export const deleteAlertRule = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertPlatformAdmin(context.userId);
     const { error } = await supabaseAdmin.from("epi_alert_rules").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -228,7 +244,8 @@ export const deleteAlertRule = createServerFn({ method: "POST" })
 
 export const runAnomalyScan = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async () => {
+  .handler(async ({ context }) => {
+    await assertPlatformAdmin(context.userId);
     const { data, error } = await supabaseAdmin.rpc("epi_detect_anomalies");
     if (error) throw new Error(error.message);
     return { newAlerts: (data as unknown as number) ?? 0 };

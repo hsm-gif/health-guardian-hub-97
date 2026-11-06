@@ -4,7 +4,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { assertPlatformAdmin } from "@/lib/authz.server";
 
+// Admin tools: they read and write the identity documents of any account
+// with the service key, so only the platform admin may call them.
 const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const VISION_MODEL = "google/gemini-2.5-flash";
 
@@ -12,7 +15,8 @@ const VISION_MODEL = "google/gemini-2.5-flash";
 export const processIdentityDocOcr = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ verificationId: z.string().uuid() }).parse)
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertPlatformAdmin(context.userId);
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY manquante.");
 
@@ -96,7 +100,8 @@ Réponds STRICTEMENT en JSON avec ce schéma:
 export const matchOrdreMedecins = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ verificationId: z.string().uuid() }).parse)
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertPlatformAdmin(context.userId);
     const { data: verif } = await supabaseAdmin
       .from("identity_verifications")
       .select("ocr_extracted")
