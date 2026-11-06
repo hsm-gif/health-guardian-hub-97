@@ -5,6 +5,10 @@
 \set ON_ERROR_STOP 1
 BEGIN;
 
+-- On an empty base the first account created becomes platform admin (bootstrap
+-- trigger), and an admin may edit these columns: create that account first.
+INSERT INTO auth.users (id, email) VALUES ('f0000000-0000-4000-8000-0000000000ff', 'bootstrap-admin@guard.test');
+
 INSERT INTO auth.users (id, email) VALUES ('d0000000-0000-4000-8000-0000000000a1', 'phone@verif.test');
 INSERT INTO public.profiles (id, full_name, phone) VALUES ('d0000000-0000-4000-8000-0000000000a1', 'Essai', '0661998877')
 ON CONFLICT (id) DO UPDATE SET phone = '0661998877', phone_verified = NULL, phone_verified_at = NULL;

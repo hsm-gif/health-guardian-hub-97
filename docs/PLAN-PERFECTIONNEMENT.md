@@ -4,7 +4,7 @@
 > Fait suite à [PLAN-FINALISATION.md](PLAN-FINALISATION.md) (terminé côté code) et à [LABORATOIRE-PLAN.md](LABORATOIRE-PLAN.md) (L1 à L12 faits).
 > Chaque phase se termine par un commit poussé ; la ligne « Avancement » ci-dessous est mise à jour.
 
-**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 ⏳ (étapes 0 à 2 faites) · P3 🔲 · P4 🔲 · P5 🔲 · P6 🔲
+**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 ⏳ (étapes 0 à 3 faites) · P3 🔲 · P4 🔲 · P5 🔲 · P6 🔲
 
 ## 1. Résumé
 
@@ -155,7 +155,7 @@ Fin de phase : `npm audit --omit=dev` sans critique ni élevée ; `npm run test:
 | S10    | ✅ Rattachement au seul numéro vérifié par code SMS (migrations 44 et 45) ; parcours vérifié dans un navigateur.                                                                                                                                                                               |
 | S3     | ✅ Inscriptions publiques confirmées par e-mail, limitées, adresse existante non révélée ; parcours vérifié avec Mailpit. Réglage « Confirm email » à activer sur le projet hébergé.                                                                                                           |
 | S4, S5 | ✅ Limite de débit commune (codes SMS, inscriptions, traduction) ; traduction réservée aux comptes connectés.                                                                                                                                                                                  |
-| S7     | ✅ `lab-scoping.sql` indépendant de l'état de la base.                                                                                                                                                                                                                                         |
+| S7     | ✅ `lab-scoping.sql` ne dépend plus des échantillons déjà présents (son technicien et ses données sont créés par le test). Il s'appuie encore sur les comptes de démonstration (`db:seed`) : il tourne en local, pas dans l'intégration continue.                                              |
 | S8     | ✅ Rien à faire : aucune fonction `SECURITY DEFINER` sans `search_path` en base.                                                                                                                                                                                                               |
 
 Avant la mise en production de P1 : passerelle SMS (décision D7), réglage « Confirm email », audit des rattachements faits avant la migration 45, et prévenir les partenaires FHIR (voir `MISE-EN-PRODUCTION.md`, lignes 42 à 45).
@@ -174,10 +174,14 @@ Objectif : chaque envoi est vérifié automatiquement, sur les deux postes et da
    - Fait (6 nov.) : 44 occurrences dans 10 fichiers (middleware d'authentification, boutiques, publicité, vérification, médecins) ; clés `err_*` dans `src/i18n/common.ts` ; les pages traduisent avec `errorText(e, t)` (`src/lib/i18n.tsx`). `tests/unit/security.test.mjs` refuse le motif et vérifie que chaque clé `err_*` levée est traduite en trois langues (il a relevé `err_too_many_items`, oubliée en P1).
 2. ✅ **Fins de ligne** (Q2) : fichier `.gitattributes` (`* text=auto eol=lf`) puis renormalisation ; les 9 tests Windows repassent et `routeTree.gen.ts` cesse d'apparaître modifié.
    - Fait (6 nov.) : l'index était déjà en LF, seules les copies de travail Windows changent ; `npm run test:unit` passe en entier sous Windows. `routeTree.gen.ts` régénéré une fois (ordre de tri de TanStack Router 1.170) : un build ne le modifie plus.
-3. **Intégration continue GitHub Actions** (Q1) :
+3. ✅ **Intégration continue GitHub Actions** (Q1) :
    - à chaque envoi : `prettier --check`, `tsc`, `eslint`, `test:unit`, `vite build`, budget du paquet, `test:connector`, tests du desktop ;
    - tests RLS sur un PostgreSQL jetable (`npm run db:scratch -- test`) pour les tests autonomes ;
    - aucune clé dans l'intégration continue : uniquement la base jetable.
+   - Fait (6 nov.) : `.github/workflows/ci.yml`, trois tâches. **Application** : Prettier, `tsc`, ESLint (hors `no-explicit-any`, Q4), `test:unit`, build, arbre des routes à jour, budget du paquet (signalé sans bloquer jusqu'à P5 / Q9). **Connecteur et desktop**. **Sécurité de la base** : `node scripts/db-scratch.mjs test --self-contained` rejoue les 140 migrations sur PostgreSQL 16 et lance les 12 tests RLS autonomes (vérifié dans un conteneur PostgreSQL 16 et 17).
+   - Préalables : formatage Prettier de tout le dépôt (174 fichiers, commit listé dans `.git-blame-ignore-revs`) ; 3 erreurs de lint corrigées, dont un vrai bogue (la page des paiements de l'administrateur cessait de s'afficher une fois la session chargée : hook appelé après un retour anticipé).
+   - `profile-privileged.sql` et `phone-verification.sql` échouaient sur une base vide : le premier compte créé y devient administrateur de la plateforme (déclencheur d'amorçage), qui peut modifier ces colonnes. Ils créent désormais ce compte d'abord.
+   - Les 10 autres tests RLS s'appuient sur les comptes de démonstration : `npm run test:rls` en local. Les rendre autonomes fait partie de l'étape 5.
 4. **Tests navigateur** (Q3) : `npx playwright install chromium`, premier passage de `npm run test:e2e`, corrections, puis exécution dans l'intégration continue avec Supabase local (service Docker).
 5. **Couverture RLS** (S6), par ordre de priorité :
    - lot 1 : téléconsultation (4 tables), `appointments`, `diagnoses`, `prescription_items`, `medical_files`, DICOM, `scribe_sessions` ;

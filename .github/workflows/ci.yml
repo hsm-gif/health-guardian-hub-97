@@ -1,0 +1,95 @@
+# Continuous integration (docs/PLAN-PERFECTIONNEMENT.md, P2 / Q1): the checks
+# of CLAUDE.md ("Vérifications avant chaque commit") on every push and pull
+# request. No secret is used: the RLS tests run on a throwaway PostgreSQL
+# (scripts/db-scratch.mjs), never on a Supabase project.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Application (format, types, lint, tests, build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Formatage (Prettier)
+        run: npx prettier --check .
+      - name: Typage (tsc)
+        run: npx tsc --noEmit -p .
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+      # `any` is left out until P2 / Q4 (337 occurrences still to type).
+      - name: Lint (ESLint)
+        run: |
+          npx eslint . --rule '@typescript-eslint/no-explicit-any: off'
+      - name: Tests unitaires
+        run: npm run test:unit
+      - name: Build
+        run: npx vite build
+      - name: Arbre des routes à jour
+        run: git diff --exit-code -- src/routeTree.gen.ts
+      # Shared entry over budget (304 KB for 300) since before P2: reported,
+      # not blocking, until P5 / Q9 brings it back under budget.
+      - name: Budget du paquet
+        run: npm run size
+        continue-on-error: true
+
+  connector-desktop:
+    name: Connecteur du laboratoire et desktop
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Connecteur (lab-connector)
+        run: npm run test:connector
+      - name: Desktop
+        working-directory: desktop
+        env:
+          # The tests exercise desktop/src without starting Electron.
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+        run: |
+          npm ci
+          npm test
+
+  rls:
+    name: Sécurité de la base (tests RLS autonomes)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: PostgreSQL 16
+        run: |
+          if [ ! -d /usr/lib/postgresql/16/bin ]; then
+            sudo apt-get update -q
+            sudo apt-get install -y -q postgresql-16
+          fi
+          sudo systemctl stop postgresql || true
+      # Replays every migration on an empty PostgreSQL, then runs the
+      # tests/rls files that create their own accounts. The others need the
+      # seeded local Supabase (npm run test:rls, on the project owner's machine).
+      - name: Migrations et tests RLS
+        run: node scripts/db-scratch.mjs test --self-contained

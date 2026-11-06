@@ -7,6 +7,7 @@
 //
 //   node scripts/db-scratch.mjs start                     create and start the cluster
 //   node scripts/db-scratch.mjs test lab-security.sql …   replay migrations, run tests/rls files
+//   node scripts/db-scratch.mjs test --self-contained     every self-contained test (CI)
 //   node scripts/db-scratch.mjs stop
 //
 // The full suite (npm run test:rls) still needs the seeded local Supabase:
@@ -114,9 +115,19 @@ try {
   if (cmd === "start") start();
   else if (cmd === "stop") pgCtl(["pg_ctl", "-D", `${DIR}/data`, "stop"]);
   else if (cmd === "test") {
+    // --self-contained: every tests/rls file whose header says it creates its
+    // own accounts ("Self-contained"); the others need npm run db:seed.
+    const files =
+      rest[0] === "--self-contained"
+        ? readdirSync(join(ROOT, "tests/rls"))
+            .filter((f) => f.endsWith(".sql"))
+            .filter((f) => /self-contained/i.test(readFileSync(join(ROOT, "tests/rls", f), "utf8")))
+            .sort()
+        : rest;
+    if (!files.length) throw new Error("Aucun fichier de test.");
     start();
     migrate();
-    if (!test(rest)) process.exit(1);
+    if (!test(files)) process.exit(1);
   } else {
     console.log("Usage : node scripts/db-scratch.mjs start | test <fichiers tests/rls> | stop");
     process.exit(1);

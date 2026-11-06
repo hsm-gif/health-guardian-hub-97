@@ -1,0 +1,5 @@
+# Purely mechanical commits, ignored by git blame
+# (git config blame.ignoreRevsFile .git-blame-ignore-revs).
+
+# Prettier on the whole repository (P2 / Q1).
+90f67d0f4d693ccdf291b17d145703f4c36b5696

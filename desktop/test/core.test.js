@@ -29,30 +29,24 @@ function setup({ roles = ["doctor"], totp = true } = {}) {
     roles,
     totp: totp ? { id: "f1", code: "123456" } : undefined,
   });
-  backend
-    .table("patients")
-    .set("p1", {
-      id: "p1",
-      doctor_id: "u-doc",
-      full_name: "Amina B.",
-      updated_at: "2026-10-01T10:00:00Z",
-    });
-  backend
-    .table("patients")
-    .set("p2", {
-      id: "p2",
-      doctor_id: "other",
-      full_name: "Hidden",
-      updated_at: "2026-10-01T10:00:00Z",
-    });
-  backend
-    .table("appointments")
-    .set("a1", {
-      id: "a1",
-      doctor_id: "u-doc",
-      patient_name: "Amina B.",
-      updated_at: "2026-10-02T09:00:00Z",
-    });
+  backend.table("patients").set("p1", {
+    id: "p1",
+    doctor_id: "u-doc",
+    full_name: "Amina B.",
+    updated_at: "2026-10-01T10:00:00Z",
+  });
+  backend.table("patients").set("p2", {
+    id: "p2",
+    doctor_id: "other",
+    full_name: "Hidden",
+    updated_at: "2026-10-01T10:00:00Z",
+  });
+  backend.table("appointments").set("a1", {
+    id: "a1",
+    doctor_id: "u-doc",
+    patient_name: "Amina B.",
+    updated_at: "2026-10-02T09:00:00Z",
+  });
   return { backend, createSupabase: createClientFactory(backend) };
 }
 
@@ -283,15 +277,13 @@ test("sync (D5): a lab result entered offline reaches the server", async () => {
   const env = setup({ roles: ["lab_technician"] });
   env.backend.canSee = (tbl, row, uid) =>
     tbl === "user_roles" || row.technician_id === uid || tbl === "lab_results";
-  env.backend
-    .table("lab_samples")
-    .set("s1", {
-      id: "s1",
-      technician_id: "u-doc",
-      sample_code: "S-1",
-      status: "collected",
-      updated_at: "2026-10-01T08:00:00Z",
-    });
+  env.backend.table("lab_samples").set("s1", {
+    id: "s1",
+    technician_id: "u-doc",
+    sample_code: "S-1",
+    status: "collected",
+    updated_at: "2026-10-01T08:00:00Z",
+  });
   const { store, session } = await newSession(env);
   await session.activate("dr@medilink.dz", "S3cret!pass");
   await session.verifyMfa("123456");
