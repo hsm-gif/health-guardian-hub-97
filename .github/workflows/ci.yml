@@ -56,6 +56,9 @@ jobs:
         run: npm run test:unit 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
       - name: Build
         run: npx vite build 2>&1 | tail -40 | tee -a "$RUNNER_TEMP/ci.log"
+        env:
+          # The default heap (about 2 GB on the runner) runs out during the build.
+          NODE_OPTIONS: --max-old-space-size=6144
       - name: Arbre des routes à jour
         run: git diff --exit-code --stat -- src/routeTree.gen.ts 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
       # Shared entry over budget (304 KB for 300) since before P2: reported,
