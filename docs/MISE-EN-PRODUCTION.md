@@ -85,6 +85,7 @@
 
 - **Storage** : relever la taille maximale des fichiers à au moins **200 Mo** (_Settings › Storage_), sinon l'envoi d'un installeur desktop échoue.
 - **Authentification** : vérifier que l'URL du site et les URL de redirection contiennent `PUBLIC_SITE_URL`.
+- **Confirmation de l'e-mail** (P1 sécurité, S3) : activer _Authentication › Providers › Email › Confirm email_. Les inscriptions publiques (patient, pharmacien, fournisseur) créent un compte non confirmé et envoient l'e-mail de confirmation ; sans ce réglage, la connexion reste possible avant confirmation. Vérifier : s'inscrire, la connexion est refusée (« Email not confirmed ») jusqu'au clic sur le lien.
 
 ## 5. Configuration dans l'application
 

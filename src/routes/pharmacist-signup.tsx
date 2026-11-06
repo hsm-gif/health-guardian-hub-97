@@ -9,7 +9,6 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { AuthHeader } from "@/components/layout/PublicLayout";
 import { WilayaSelect } from "@/components/common/WilayaSelect";
-import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { signupPharmacist } from "@/lib/pharmacist-account.functions";
 
@@ -54,15 +53,13 @@ function PharmacistSignupPage() {
           address: form.address.trim() || null,
         },
       });
-      const { error } = await supabase.auth.signInWithPassword({
-        email: form.email.trim(),
-        password: form.password,
-      });
-      toast.success(t("pharma_signup_done"));
-      navigate({ to: error ? "/login" : "/verification" });
+      // The address is confirmed by e-mail before the first sign-in (P1 / S3);
+      // the documents are sent from /verification once signed in.
+      toast.success(t("signup_check_email"), { duration: 10_000 });
+      navigate({ to: "/login" });
     } catch (err) {
-      const msg = err instanceof Response ? await err.text() : String(err);
-      toast.error(msg || t("error"));
+      const msg = err instanceof Error ? err.message : String(err);
+      toast.error(msg ? t(msg) : t("error"));
     } finally {
       setLoading(false);
     }

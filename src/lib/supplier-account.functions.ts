@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { createSelfSignupUser } from "@/lib/signup.server";
 
 const SignupSchema = z.object({
   email: z.string().trim().email().max(255),
@@ -35,22 +36,14 @@ function slugify(s: string) {
 export const signupSupplier = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => SignupSchema.parse(d))
   .handler(async ({ data }) => {
-    const { data: created, error } =
-      await supabaseAdmin.auth.admin.createUser({
-        email: data.email,
-        password: data.password,
-        email_confirm: true,
-        user_metadata: {
-          full_name: data.contactName,
-          phone: data.phone,
-          role_intent: "supplier",
-          company_name: data.companyName,
-        },
-      });
-    if (error || !created.user) {
-      throw new Response(error?.message ?? "Signup failed", { status: 400 });
-    }
-    const uid = created.user.id;
+    const uid = await createSelfSignupUser(data.email, data.password, {
+      full_name: data.contactName,
+      phone: data.phone,
+      role_intent: "supplier",
+      company_name: data.companyName,
+    });
+    // Address already in use: same answer as a new account (not revealed).
+    if (!uid) return { ok: true };
 
     await supabaseAdmin.from("profiles").upsert({
       id: uid,
@@ -61,9 +54,7 @@ export const signupSupplier = createServerFn({ method: "POST" })
 
     // Clear any auto-assigned roles, assign supplier only
     await supabaseAdmin.from("user_roles").delete().eq("user_id", uid);
-    await supabaseAdmin
-      .from("user_roles")
-      .insert({ user_id: uid, role: "supplier" });
+    await supabaseAdmin.from("user_roles").insert({ user_id: uid, role: "supplier" });
 
     // Create supplier record owned by this user
     const { data: supplier, error: supErr } = await supabaseAdmin
@@ -84,9 +75,7 @@ export const signupSupplier = createServerFn({ method: "POST" })
       .select("id")
       .single();
     if (supErr || !supplier) {
-      throw new Response(supErr?.message ?? "Supplier create failed", {
-        status: 400,
-      });
+      throw new Error(supErr?.message ?? "signup_err_failed");
     }
 
     // Create unique storefront slug

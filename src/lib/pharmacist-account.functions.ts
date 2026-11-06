@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { createSelfSignupUser } from "@/lib/signup.server";
 
 const SignupSchema = z.object({
   email: z.string().trim().email().max(255),
@@ -26,22 +27,15 @@ const SignupSchema = z.object({
 export const signupPharmacist = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => SignupSchema.parse(d))
   .handler(async ({ data }) => {
-    const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
-      email: data.email,
-      password: data.password,
-      email_confirm: true,
-      user_metadata: {
-        full_name: data.contactName,
-        phone: data.phone,
-        role_intent: "pharmacist",
-        pharmacy_name: data.pharmacyName,
-        license_number: data.licenseNumber,
-      },
+    const uid = await createSelfSignupUser(data.email, data.password, {
+      full_name: data.contactName,
+      phone: data.phone,
+      role_intent: "pharmacist",
+      pharmacy_name: data.pharmacyName,
+      license_number: data.licenseNumber,
     });
-    if (error || !created.user) {
-      throw new Response(error?.message ?? "Signup failed", { status: 400 });
-    }
-    const uid = created.user.id;
+    // Address already in use: same answer as a new account (not revealed).
+    if (!uid) return { ok: true };
 
     await supabaseAdmin.from("profiles").upsert({
       id: uid,

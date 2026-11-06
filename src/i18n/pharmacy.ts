@@ -44,8 +44,10 @@ export const pharmacy: DictModule = {
       "Après l'inscription, envoyez votre agrément depuis la page Vérification : l'accès aux ordonnances est ouvert dès que l'administration a validé votre dossier.",
     pharma_name: "Nom de la pharmacie",
     pharma_license: "N° d'agrément / d'inscription à l'Ordre",
-    pharma_signup_done: "Compte créé : envoyez maintenant vos justificatifs.",
     pharma_open_in_space: "Ouvrir dans l'espace pharmacie",
+    signup_check_email:
+      "Compte créé. Ouvrez l'e-mail de confirmation que nous venons d'envoyer pour activer votre compte, puis connectez-vous. Si vous ne le recevez pas, cette adresse est peut-être déjà utilisée : essayez « Mot de passe oublié ».",
+    signup_err_failed: "L'inscription n'a pas abouti. Vérifiez les informations et réessayez.",
   },
   ar: {
     nav_staff_prescriptions: "الوصفات",
@@ -85,8 +87,10 @@ export const pharmacy: DictModule = {
       "بعد التسجيل، أرسل اعتمادك من صفحة التحقق: يُفتح الوصول إلى الوصفات بمجرد مصادقة الإدارة على ملفك.",
     pharma_name: "اسم الصيدلية",
     pharma_license: "رقم الاعتماد / التسجيل في الهيئة",
-    pharma_signup_done: "تم إنشاء الحساب: أرسل الآن وثائقك.",
     pharma_open_in_space: "الفتح في فضاء الصيدلية",
+    signup_check_email:
+      "تم إنشاء الحساب. افتح رسالة التأكيد التي أرسلناها لتفعيل حسابك، ثم سجّل الدخول. إذا لم تصلك، فقد يكون هذا العنوان مستعملا من قبل: جرّب «نسيت كلمة المرور».",
+    signup_err_failed: "لم يكتمل التسجيل. تحقق من المعلومات وأعد المحاولة.",
   },
   en: {
     nav_staff_prescriptions: "Prescriptions",
@@ -129,7 +133,9 @@ export const pharmacy: DictModule = {
       "After signing up, send your licence from the Verification page: access to prescriptions opens as soon as the administration approves your file.",
     pharma_name: "Pharmacy name",
     pharma_license: "Licence / Order registration no.",
-    pharma_signup_done: "Account created: now send your documents.",
     pharma_open_in_space: "Open in the pharmacy space",
+    signup_check_email:
+      'Account created. Open the confirmation e-mail we just sent to activate your account, then sign in. If it does not arrive, this address may already be in use: try "Forgot password".',
+    signup_err_failed: "Sign-up did not go through. Check the details and try again.",
   },
 };

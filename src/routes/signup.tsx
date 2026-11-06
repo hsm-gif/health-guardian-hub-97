@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { AuthHeader } from "@/components/layout/PublicLayout";
-import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { signupPatient } from "@/lib/patient-account.functions";
 
@@ -42,21 +41,12 @@ function SignupPage() {
           phone: phone.trim(),
         },
       });
-      // Auto sign in
-      const { error: signErr } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
-      if (signErr) {
-        toast.success(t("saved"));
-        navigate({ to: "/login" });
-      } else {
-        toast.success(t("saved"));
-        navigate({ to: "/patient" });
-      }
+      // The address is confirmed by e-mail before the first sign-in (P1 / S3).
+      toast.success(t("signup_check_email"), { duration: 10_000 });
+      navigate({ to: "/login" });
     } catch (err) {
-      const msg = err instanceof Response ? await err.text() : String(err);
-      toast.error(msg || t("error"));
+      const msg = err instanceof Error ? err.message : String(err);
+      toast.error(msg ? t(msg) : t("error"));
     } finally {
       setLoading(false);
     }
@@ -68,9 +58,7 @@ function SignupPage() {
       <main className="container mx-auto px-4 py-12">
         <Card className="mx-auto max-w-md p-6">
           <h1 className="mb-2 text-2xl font-bold">{t("patient_signup")}</h1>
-          <p className="mb-6 text-sm text-muted-foreground">
-            {t("patient_register_hint")}
-          </p>
+          <p className="mb-6 text-sm text-muted-foreground">{t("patient_register_hint")}</p>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <Label htmlFor="fullName">{t("full_name")}</Label>

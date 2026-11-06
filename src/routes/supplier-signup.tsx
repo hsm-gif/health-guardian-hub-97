@@ -8,7 +8,6 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { AuthHeader } from "@/components/layout/PublicLayout";
-import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { signupSupplier } from "@/lib/supplier-account.functions";
 
@@ -55,20 +54,12 @@ function SupplierSignupPage() {
           category: category.trim() || null,
         },
       });
-      const { error: signErr } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
-      if (signErr) {
-        toast.success(t("saved"));
-        navigate({ to: "/login" });
-      } else {
-        toast.success(t("saved"));
-        navigate({ to: "/shop/manage" });
-      }
+      // The address is confirmed by e-mail before the first sign-in (P1 / S3).
+      toast.success(t("signup_check_email"), { duration: 10_000 });
+      navigate({ to: "/login" });
     } catch (err) {
-      const msg = err instanceof Response ? await err.text() : String(err);
-      toast.error(msg || t("error"));
+      const msg = err instanceof Error ? err.message : String(err);
+      toast.error(msg ? t(msg) : t("error"));
     } finally {
       setLoading(false);
     }

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { createSelfSignupUser } from "@/lib/signup.server";
 import { linkRecordsToVerifiedPhone } from "@/lib/phone-link.server";
 
 const SignupSchema = z.object({
@@ -20,20 +21,13 @@ const SignupSchema = z.object({
 export const signupPatient = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => SignupSchema.parse(d))
   .handler(async ({ data }) => {
-    const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
-      email: data.email,
-      password: data.password,
-      email_confirm: true,
-      user_metadata: {
-        full_name: data.fullName,
-        phone: data.phone,
-        role_intent: "patient",
-      },
+    const uid = await createSelfSignupUser(data.email, data.password, {
+      full_name: data.fullName,
+      phone: data.phone,
+      role_intent: "patient",
     });
-    if (error || !created.user) {
-      throw new Response(error?.message ?? "Signup failed", { status: 400 });
-    }
-    const uid = created.user.id;
+    // Address already in use: same answer as a new account (not revealed).
+    if (!uid) return { ok: true, linkedRecords: 0 };
 
     // Profile
     await supabaseAdmin.from("profiles").upsert({
@@ -67,7 +61,7 @@ export const changeOwnPassword = createServerFn({ method: "POST" })
     const { error } = await supabaseAdmin.auth.admin.updateUserById(context.userId, {
       password: data.newPassword,
     });
-    if (error) throw new Response(error.message, { status: 400 });
+    if (error) throw new Error(error.message);
 
     await supabaseAdmin
       .from("profiles")
@@ -121,6 +115,6 @@ export const requestAccountDeletion = createServerFn({ method: "POST" })
         deletion_requested_at: new Date().toISOString(),
       })
       .eq("id", context.userId);
-    if (error) throw new Response(error.message, { status: 400 });
+    if (error) throw new Error(error.message);
     return { ok: true };
   });

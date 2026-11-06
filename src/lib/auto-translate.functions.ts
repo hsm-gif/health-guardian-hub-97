@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { enforceRateLimits } from "@/lib/rate-limit.server";
 import { createHash } from "node:crypto";
 
 const LOVABLE_GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
@@ -26,11 +28,14 @@ function hashText(text: string): string {
  * - Uses translation_cache to avoid re-billing the same string twice.
  * - Falls back to the source text on gateway failure.
  */
+// Paid AI calls (P1 / S4): signed-in users only, within a per-account limit.
 export const translateText = createServerFn({ method: "POST" })
-  .inputValidator(
-    (input: { text: string; sourceLang: Lang; targetLang: Lang }) => input,
-  )
-  .handler(async ({ data }) => {
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { text: string; sourceLang: Lang; targetLang: Lang }) => input)
+  .handler(async ({ data, context }) => {
+    await enforceRateLimits([
+      { bucket: `translate:user:${context.userId}`, windowSeconds: 3_600, max: 200 },
+    ]);
     const { text, sourceLang, targetLang } = data;
     if (sourceLang === targetLang) return { translated: text, cached: true };
     const trimmed = text.trim();
@@ -92,14 +97,16 @@ export const translateText = createServerFn({ method: "POST" })
 
 /** Batch helper — translate an object of fields at once. */
 export const translateBatch = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator(
-    (input: {
-      items: Array<{ key: string; text: string }>;
-      sourceLang: Lang;
-      targetLang: Lang;
-    }) => input,
+    (input: { items: Array<{ key: string; text: string }>; sourceLang: Lang; targetLang: Lang }) =>
+      input,
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    if (data.items.length > 100) throw new Error("err_too_many_items");
+    await enforceRateLimits([
+      { bucket: `translate:user:${context.userId}`, windowSeconds: 3_600, max: 200 },
+    ]);
     const out: Record<string, string> = {};
     for (const it of data.items) {
       const source_hash = hashText(`${data.sourceLang}::${it.text.trim()}`);
