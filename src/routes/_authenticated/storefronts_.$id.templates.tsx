@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Check, ArrowLeft } from "lucide-react";
 import { listTemplates, applyTemplate } from "@/lib/storefront-templates.functions";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, errorText } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/storefronts_/$id/templates")({
   component: TemplatesPage,
@@ -47,7 +47,7 @@ function TemplatesPage() {
       await apply({ data: { storefrontId: id, slug } });
       toast.success(t("st_applied"));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("error"));
+      toast.error(errorText(e, t));
     } finally {
       setApplying(null);
     }
@@ -90,7 +90,11 @@ function TemplatesPage() {
         {filtered.map((tpl) => (
           <Card key={tpl.slug} className="overflow-hidden">
             {tpl.preview_image_url ? (
-              <img src={tpl.preview_image_url} alt={tpl.name} className="h-40 w-full object-cover" />
+              <img
+                src={tpl.preview_image_url}
+                alt={tpl.name}
+                className="h-40 w-full object-cover"
+              />
             ) : (
               <div className="h-40 w-full bg-gradient-to-br from-primary/20 to-primary/5" />
             )}

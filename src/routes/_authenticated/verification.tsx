@@ -30,7 +30,7 @@ import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { getMyVerification, submitVerification } from "@/lib/verification.functions";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 import { codeLabel } from "@/lib/status-labels";
 import { formatDateTime } from "@/lib/format";
 
@@ -158,7 +158,7 @@ function VerificationPage() {
       await reload();
       await refreshRoles();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("common_send_failed"));
+      toast.error(errorText(e, t, "common_send_failed"));
     } finally {
       setSubmitting(false);
     }

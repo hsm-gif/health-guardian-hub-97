@@ -50,7 +50,7 @@ import {
   getExperimentResults,
   declareWinner,
 } from "@/lib/storefront-experiments.functions";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 import { statusLabel } from "@/lib/status-labels";
 import { formatDate } from "@/lib/format";
 
@@ -163,7 +163,7 @@ function ExperimentsPage() {
       });
       refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("error"));
+      toast.error(errorText(e, t));
     }
   };
 

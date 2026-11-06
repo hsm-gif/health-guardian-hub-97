@@ -29,15 +29,14 @@ export const applyTemplate = createServerFn({ method: "POST" })
       .eq("slug", data.slug)
       .eq("is_active", true)
       .maybeSingle();
-    if (!tpl) throw new Response("template_not_found", { status: 404 });
+    if (!tpl) throw new Error("err_not_found");
 
     const { data: sf } = await supabaseAdmin
       .from("storefronts")
       .select("id, owner_id, template")
       .eq("id", data.storefrontId)
       .maybeSingle();
-    if (!sf || sf.owner_id !== context.userId)
-      throw new Response("forbidden", { status: 403 });
+    if (!sf || sf.owner_id !== context.userId) throw new Error("err_forbidden");
 
     const allowedTemplates = ["classic", "bold", "clinical", "pharma", "minimal"];
     const templateValue = allowedTemplates.includes(tpl.slug) ? tpl.slug : "classic";

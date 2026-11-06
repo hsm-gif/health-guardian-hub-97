@@ -125,8 +125,7 @@ export const upsertStorefront = createServerFn({ method: "POST" })
         .select("slug, owner_id")
         .eq("id", data.id)
         .maybeSingle();
-      if (!existing || existing.owner_id !== userId)
-        throw new Response("forbidden", { status: 403 });
+      if (!existing || existing.owner_id !== userId) throw new Error("err_forbidden");
       slug = existing.slug;
     } else {
       const base = slugify(data.title) || "boutique";
@@ -181,7 +180,7 @@ export const getMyStorefront = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .eq("owner_id", context.userId)
       .maybeSingle();
-    if (!row) throw new Response("not_found", { status: 404 });
+    if (!row) throw new Error("err_not_found");
     return { storefront: row };
   });
 
@@ -546,13 +545,12 @@ export const createStorefrontOrder = createServerFn({ method: "POST" })
       .select("id, owner_id, kind, price_cents, currency, stock, payment_methods, status")
       .eq("id", data.storefront_id)
       .maybeSingle();
-    if (sfErr || !sf) throw new Response("not_found", { status: 404 });
-    if (sf.status !== "published") throw new Response("not_available", { status: 400 });
+    if (sfErr || !sf) throw new Error("err_not_found");
+    if (sf.status !== "published") throw new Error("err_not_available");
     if (!(sf.payment_methods as string[]).includes(data.payment_method))
-      throw new Response("payment_not_supported", { status: 400 });
+      throw new Error("err_payment_not_supported");
     if (sf.kind === "product" && sf.stock !== null && sf.stock !== undefined) {
-      if ((sf.stock as number) < data.quantity)
-        throw new Response("insufficient_stock", { status: 400 });
+      if ((sf.stock as number) < data.quantity) throw new Error("err_insufficient_stock");
     }
 
     const unit = sf.price_cents as number;
@@ -571,7 +569,7 @@ export const createStorefrontOrder = createServerFn({ method: "POST" })
           quantity: data.quantity,
         },
       ]);
-      if (!res.ok) throw new Response(`promo_invalid:${res.reason}`, { status: 400 });
+      if (!res.ok) throw new Error("err_promo_invalid");
       promoCodeId = res.promo.id;
       promoCode = res.promo.code;
       discountCents = res.discount;
@@ -696,8 +694,8 @@ export const ownerDecideOrder = createServerFn({ method: "POST" })
       .select("*")
       .eq("id", data.order_id)
       .maybeSingle();
-    if (!order) throw new Response("not_found", { status: 404 });
-    if (order.owner_id !== context.userId) throw new Response("forbidden", { status: 403 });
+    if (!order) throw new Error("err_not_found");
+    if (order.owner_id !== context.userId) throw new Error("err_forbidden");
 
     const next = {
       confirm: "confirmed",
@@ -742,7 +740,7 @@ export const getProofSignedUrl = createServerFn({ method: "POST" })
       .eq("id", data.order_id)
       .maybeSingle();
     if (!o || o.owner_id !== context.userId || !o.payment_proof_path)
-      throw new Response("forbidden", { status: 403 });
+      throw new Error("err_forbidden");
     const { data: signed } = await supabaseAdmin.storage
       .from("storefront-proofs")
       .createSignedUrl(o.payment_proof_path, 300);

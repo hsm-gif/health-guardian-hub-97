@@ -24,7 +24,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { createStorefrontOrder } from "@/lib/storefronts.functions";
 import { createPaymentIntent } from "@/lib/payments.functions";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, errorText } from "@/lib/i18n";
 
 type Props = {
   open: boolean;
@@ -58,12 +58,7 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
     service_location: "",
     notes: "",
     payment_method: (storefront.payment_methods[0] ?? "on_site") as
-      | "on_site"
-      | "bank_transfer"
-      | "stripe"
-      | "chargily"
-      | "satim_cib"
-      | "edahabia",
+      "on_site" | "bank_transfer" | "stripe" | "chargily" | "satim_cib" | "edahabia",
     payment_proof_path: "",
   });
   const payIntent = useServerFn(createPaymentIntent);
@@ -125,7 +120,7 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
       }
       onOpenChange(false);
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(errorText(e, t));
     } finally {
       setSubmitting(false);
     }

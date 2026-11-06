@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, CheckCircle2, Upload, Sparkles } from "lucide-react";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 
 type Pkg = {
   id: string;
@@ -103,7 +103,7 @@ export function SponsorPostDialog({
       setStep("pay");
       toast.success(t("sp_created"));
     } catch (e) {
-      const msg = e instanceof Error ? e.message : t("error");
+      const msg = errorText(e, t);
       toast.error(msg);
     } finally {
       setSubmitting(false);
@@ -127,7 +127,7 @@ export function SponsorPostDialog({
       toast.success(t("sp_proof_sent"));
       setStep("done");
     } catch (e) {
-      const msg = e instanceof Error ? e.message : t("error");
+      const msg = errorText(e, t);
       toast.error(msg);
     } finally {
       setUploading(false);
@@ -143,9 +143,7 @@ export function SponsorPostDialog({
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-primary" /> {t("sp_title")}
           </DialogTitle>
-          <DialogDescription>
-            {t("sp_desc")}
-          </DialogDescription>
+          <DialogDescription>{t("sp_desc")}</DialogDescription>
         </DialogHeader>
 
         {step === "setup" && (
@@ -165,7 +163,10 @@ export function SponsorPostDialog({
                       <div>
                         <div className="font-semibold">{p.name}</div>
                         <div className="text-xs text-muted-foreground">
-                          {fmt(t("sp_days_views"), { days: p.duration_days, views: p.impressions.toLocaleString() })}
+                          {fmt(t("sp_days_views"), {
+                            days: p.duration_days,
+                            views: p.impressions.toLocaleString(),
+                          })}
                         </div>
                       </div>
                       <div className="text-end">
@@ -240,8 +241,8 @@ export function SponsorPostDialog({
               <div className="mb-2 font-semibold">{t("od_pay_transfer")}</div>
               <div className="space-y-1 text-xs">
                 <div>
-                  <span className="text-muted-foreground">{t("sp_beneficiary")}</span>{" "}
-                  Sahaty Plateforme SARL
+                  <span className="text-muted-foreground">{t("sp_beneficiary")}</span> Sahaty
+                  Plateforme SARL
                 </div>
                 <div>
                   <span className="text-muted-foreground">{t("sp_rib")}</span> 002 00 123456789 12
@@ -271,9 +272,7 @@ export function SponsorPostDialog({
               )}
             </div>
 
-            <p className="text-xs text-muted-foreground">
-              {t("sp_stripe_soon")}
-            </p>
+            <p className="text-xs text-muted-foreground">{t("sp_stripe_soon")}</p>
           </div>
         )}
 

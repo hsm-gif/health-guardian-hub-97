@@ -16,12 +16,9 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { useI18n } from "@/lib/i18n";
-import {
-  createDoctor,
-  listDoctors,
-  resetDoctorPassword,
-} from "@/lib/admin-doctors.functions";
+import { useI18n, errorText } from "@/lib/i18n";
+import { createDoctor, listDoctors, resetDoctorPassword } from "@/lib/admin-doctors.functions";
+
 import { LoadingState } from "@/components/common/PageStates";
 
 export const Route = createFileRoute("/_authenticated/admin/doctors")({
@@ -29,8 +26,7 @@ export const Route = createFileRoute("/_authenticated/admin/doctors")({
 });
 
 function genPassword() {
-  const alphabet =
-    "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
   let s = "";
   const a = new Uint32Array(12);
   crypto.getRandomValues(a);
@@ -81,8 +77,7 @@ function AdminDoctorsPage() {
       });
       qc.invalidateQueries({ queryKey: ["admin-doctors"] });
     } catch (err) {
-      const msg = err instanceof Response ? await err.text() : String(err);
-      toast.error(msg || t("error"));
+      toast.error(errorText(err, t));
     }
   };
 
@@ -94,8 +89,7 @@ function AdminDoctorsPage() {
       setResultOpen(true);
       qc.invalidateQueries({ queryKey: ["admin-doctors"] });
     } catch (err) {
-      const msg = err instanceof Response ? await err.text() : String(err);
-      toast.error(msg || t("error"));
+      toast.error(errorText(err, t));
     }
   };
 
@@ -116,9 +110,7 @@ function AdminDoctorsPage() {
       {isLoading ? (
         <LoadingState rows={3} />
       ) : data?.doctors.length === 0 ? (
-        <Card className="p-6 text-center text-muted-foreground">
-          {t("no_doctors")}
-        </Card>
+        <Card className="p-6 text-center text-muted-foreground">{t("no_doctors")}</Card>
       ) : (
         <div className="grid gap-3">
           {data?.doctors.map((d: any) => (
@@ -134,17 +126,11 @@ function AdminDoctorsPage() {
                     {d.phone ? ` · ${d.phone}` : ""}
                   </p>
                   {d.must_change_password && (
-                    <p className="text-xs text-warning-ink">
-                      {t("must_change_password")}
-                    </p>
+                    <p className="text-xs text-warning-ink">{t("must_change_password")}</p>
                   )}
                 </div>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleReset(d.id, "")}
-              >
+              <Button variant="outline" size="sm" onClick={() => handleReset(d.id, "")}>
                 <KeyRound className="h-4 w-4" /> {t("reset_password")}
               </Button>
             </Card>
@@ -164,9 +150,7 @@ function AdminDoctorsPage() {
               <Input
                 required
                 value={form.fullName}
-                onChange={(e) =>
-                  setForm({ ...form, fullName: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, fullName: e.target.value })}
               />
             </div>
             <div>
@@ -182,9 +166,7 @@ function AdminDoctorsPage() {
               <Label>{t("specialty")}</Label>
               <Input
                 value={form.specialty}
-                onChange={(e) =>
-                  setForm({ ...form, specialty: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, specialty: e.target.value })}
               />
             </div>
             <div>
@@ -200,16 +182,12 @@ function AdminDoctorsPage() {
                 <Input
                   required
                   value={form.tempPassword}
-                  onChange={(e) =>
-                    setForm({ ...form, tempPassword: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, tempPassword: e.target.value })}
                 />
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() =>
-                    setForm({ ...form, tempPassword: genPassword() })
-                  }
+                  onClick={() => setForm({ ...form, tempPassword: genPassword() })}
                 >
                   {t("generate_temp_password")}
                 </Button>
@@ -230,9 +208,7 @@ function AdminDoctorsPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("doctor_created")}</DialogTitle>
-            <DialogDescription>
-              {t("give_credentials_to_doctor")}
-            </DialogDescription>
+            <DialogDescription>{t("give_credentials_to_doctor")}</DialogDescription>
           </DialogHeader>
           {credResult && (
             <div className="space-y-3">
@@ -241,10 +217,7 @@ function AdminDoctorsPage() {
                   <Label>{t("email")}</Label>
                   <div className="flex gap-2">
                     <Input readOnly value={credResult.email} />
-                    <Button
-                      variant="outline"
-                      onClick={() => copy(credResult.email)}
-                    >
+                    <Button variant="outline" onClick={() => copy(credResult.email)}>
                       <Copy className="h-4 w-4" />
                     </Button>
                   </div>
@@ -254,10 +227,7 @@ function AdminDoctorsPage() {
                 <Label>{t("temp_password")}</Label>
                 <div className="flex gap-2">
                   <Input readOnly value={credResult.password} />
-                  <Button
-                    variant="outline"
-                    onClick={() => copy(credResult.password)}
-                  >
+                  <Button variant="outline" onClick={() => copy(credResult.password)}>
                     <Copy className="h-4 w-4" />
                   </Button>
                 </div>

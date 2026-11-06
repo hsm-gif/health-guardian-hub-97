@@ -11,7 +11,7 @@ async function assertClinicAdmin(userId: string) {
     .eq("role", "clinic_admin")
     .maybeSingle();
   if (error || !data) {
-    throw new Response("Forbidden: clinic_admin required", { status: 403 });
+    throw new Error("err_forbidden");
   }
 }
 
@@ -36,22 +36,18 @@ export const createDoctor = createServerFn({ method: "POST" })
       user_metadata: { full_name: data.fullName },
     });
     if (error || !created.user) {
-      throw new Response(error?.message ?? "Failed to create doctor", {
-        status: 400,
-      });
+      throw new Error(error?.message ?? "err_action_failed");
     }
     const newId = created.user.id;
 
     // Profile row (handle_new_user trigger may have created it; upsert specific fields)
-    const { error: profileErr } = await supabaseAdmin
-      .from("profiles")
-      .upsert({
-        id: newId,
-        full_name: data.fullName,
-        specialty: data.specialty || null,
-        phone: data.phone || null,
-        must_change_password: true,
-      });
+    const { error: profileErr } = await supabaseAdmin.from("profiles").upsert({
+      id: newId,
+      full_name: data.fullName,
+      specialty: data.specialty || null,
+      phone: data.phone || null,
+      must_change_password: true,
+    });
     if (profileErr) {
       console.error("profile upsert", profileErr);
     }
@@ -83,11 +79,10 @@ export const resetDoctorPassword = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertClinicAdmin(context.userId);
 
-    const { error } = await supabaseAdmin.auth.admin.updateUserById(
-      data.doctorId,
-      { password: data.newPassword },
-    );
-    if (error) throw new Response(error.message, { status: 400 });
+    const { error } = await supabaseAdmin.auth.admin.updateUserById(data.doctorId, {
+      password: data.newPassword,
+    });
+    if (error) throw new Error(error.message);
 
     await supabaseAdmin
       .from("profiles")

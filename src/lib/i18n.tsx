@@ -111,6 +111,15 @@ export function fmt(template: string, vars: Record<string, string | number>): st
   return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 }
 
+/**
+ * Text of a caught error: server functions throw `Error(messageKey)`, so the
+ * key is translated; any other message (a database error) is shown as is.
+ */
+export function errorText(e: unknown, t: (key: string) => string, fallbackKey = "error"): string {
+  const msg = e instanceof Error ? e.message : typeof e === "string" ? e : "";
+  return msg ? t(msg) : t(fallbackKey);
+}
+
 export function useI18n() {
   const ctx = useContext(I18nContext);
   if (!ctx) throw new Error("useI18n must be used within I18nProvider");

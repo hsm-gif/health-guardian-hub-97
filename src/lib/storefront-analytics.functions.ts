@@ -10,7 +10,7 @@ async function assertOwner(storefrontId: string, userId: string) {
     .eq("id", storefrontId)
     .eq("owner_id", userId)
     .maybeSingle();
-  if (!data) throw new Response("forbidden", { status: 403 });
+  if (!data) throw new Error("err_forbidden");
 }
 
 export const getStorefrontAnalytics = createServerFn({ method: "POST" })
@@ -29,7 +29,9 @@ export const getStorefrontAnalytics = createServerFn({ method: "POST" })
 
     const { data: events } = await supabaseAdmin
       .from("storefront_events")
-      .select("event_type, session_id, amount_cents, utm_source, utm_medium, utm_campaign, variant_id, created_at")
+      .select(
+        "event_type, session_id, amount_cents, utm_source, utm_medium, utm_campaign, variant_id, created_at",
+      )
       .eq("storefront_id", data.storefrontId)
       .gte("created_at", since)
       .limit(50000);
@@ -37,7 +39,17 @@ export const getStorefrontAnalytics = createServerFn({ method: "POST" })
     const rows = events ?? [];
 
     const uniqVisitors = new Set<string>();
-    const buckets: Record<string, { visitors: Set<string>; views: number; carts: number; checkouts: number; purchases: number; revenue: number }> = {};
+    const buckets: Record<
+      string,
+      {
+        visitors: Set<string>;
+        views: number;
+        carts: number;
+        checkouts: number;
+        purchases: number;
+        revenue: number;
+      }
+    > = {};
     const byUtm: Record<string, number> = {};
     let views = 0,
       productViews = 0,
@@ -48,7 +60,14 @@ export const getStorefrontAnalytics = createServerFn({ method: "POST" })
 
     for (const e of rows) {
       const day = (e.created_at as string).slice(0, 10);
-      buckets[day] ??= { visitors: new Set(), views: 0, carts: 0, checkouts: 0, purchases: 0, revenue: 0 };
+      buckets[day] ??= {
+        visitors: new Set(),
+        views: 0,
+        carts: 0,
+        checkouts: 0,
+        purchases: 0,
+        revenue: 0,
+      };
       if (e.event_type === "view") {
         views++;
         uniqVisitors.add(e.session_id as string);

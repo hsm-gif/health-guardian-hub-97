@@ -1,6 +1,9 @@
 // Stripe webhook signature verification and blog HTML sanitization.
 import { createHmac } from "node:crypto";
-import { loadTs, check, done } from "./load-ts.mjs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { loadTs, check, done, ROOT } from "./load-ts.mjs";
+import { computePacks } from "../../scripts/vite-i18n-packs.mjs";
 import { fakeDb } from "./fake-db.mjs";
 
 const { verifyStripeSignature } = await loadTs("src/lib/stripe-signature.server.ts");
@@ -330,6 +333,38 @@ check(
   ["+213661998877", "213661998877", "0661998877", "00213661998877", "0661 99 88 77"].every((v) =>
     variants.includes(v),
   ) && variants.every((v) => v.replace(/\D/g, "").endsWith("661998877")),
+);
+
+// Q7: a Response thrown by a server function reaches the browser as a normal
+// result (the page then shows a success). Server code throws Error(key), and
+// every err_ key it throws is translated.
+const sources = [];
+const walkSrc = (d) => {
+  for (const e of readdirSync(join(ROOT, d))) {
+    const p = `${d}/${e}`;
+    if (statSync(join(ROOT, p)).isDirectory()) walkSrc(p);
+    else if (/\.(ts|tsx)$/.test(e)) sources.push(p);
+  }
+};
+walkSrc("src");
+const thrown = sources.filter((f) =>
+  /throw new Response\b/.test(readFileSync(join(ROOT, f), "utf8")),
+);
+check(
+  `no thrown Response in src${thrown.length ? ` (${thrown.join(", ")})` : ""}`,
+  thrown.length === 0,
+);
+const packs = await computePacks();
+const errKeys = new Set();
+for (const f of sources)
+  for (const m of readFileSync(join(ROOT, f), "utf8").matchAll(
+    /new Error\((["'])(err_[a-z0-9_]+)\1\)/g,
+  ))
+    errKeys.add(m[2]);
+const untranslated = [...errKeys].filter((k) => !packs.fr[k] || !packs.ar[k] || !packs.en[k]);
+check(
+  `${errKeys.size} server error keys translated${untranslated.length ? ` (missing: ${untranslated})` : ""}`,
+  errKeys.size >= 10 && untranslated.length === 0,
 );
 
 done();

@@ -54,7 +54,7 @@ export const submitVerification = createServerFn({ method: "POST" })
       .select("id")
       .single();
     if (error || !inserted) {
-      throw new Response(error?.message ?? "Insert failed", { status: 400 });
+      throw new Error(error?.message ?? "err_action_failed");
     }
 
     await supabase.from("profiles").update({ verification_status: "pending" }).eq("id", userId);
@@ -243,7 +243,7 @@ async function assertPlatformAdmin(userId: string) {
     .eq("user_id", userId)
     .eq("role", "platform_admin")
     .maybeSingle();
-  if (!data) throw new Response("Forbidden", { status: 403 });
+  if (!data) throw new Error("err_forbidden");
 }
 
 const ListSchema = z.object({
@@ -265,7 +265,7 @@ export const adminListVerifications = createServerFn({ method: "POST" })
       .limit(100);
     if (data.status !== "all") q = q.eq("status", data.status);
     const { data: rows, error } = await q;
-    if (error) throw new Response(error.message, { status: 500 });
+    if (error) throw new Error(error.message);
 
     // Hydrate profile names
     const ids = Array.from(new Set((rows ?? []).map((r) => r.user_id)));
@@ -292,7 +292,7 @@ export const adminGetSignedUrl = createServerFn({ method: "POST" })
     const { data: signed, error } = await supabaseAdmin.storage
       .from(BUCKET)
       .createSignedUrl(data.path, 60 * 5);
-    if (error || !signed) throw new Response(error?.message ?? "Failed", { status: 400 });
+    if (error || !signed) throw new Error(error?.message ?? "err_action_failed");
     return { url: signed.signedUrl };
   });
 
@@ -314,7 +314,7 @@ export const adminDecision = createServerFn({ method: "POST" })
       .select("id, user_id, status")
       .eq("id", data.verification_id)
       .single();
-    if (fetchErr || !v) throw new Response("Not found", { status: 404 });
+    if (fetchErr || !v) throw new Error("err_not_found");
 
     const newStatus =
       data.decision === "approve"

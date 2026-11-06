@@ -96,7 +96,11 @@ export function VisitsTab({
         .from("visit_private_notes")
         .select("visit_id, note")
         .in("visit_id", visitIds);
-      return new Map((rows ?? []).map((r) => [r.visit_id, r.note]));
+      // Plain object: the query cache is persisted as JSON (src/router.tsx).
+      return Object.fromEntries((rows ?? []).map((r) => [r.visit_id, r.note])) as Record<
+        string,
+        string
+      >;
     },
   });
 
@@ -217,14 +221,14 @@ export function VisitsTab({
                   </p>
                 )}
                 {v.notes && <p className="mt-1 text-sm">{v.notes}</p>}
-                {privateNotes?.get(v.id) && isDoctor && (
+                {privateNotes?.[v.id] && isDoctor && (
                   <div className="mt-2 flex items-start gap-2 rounded-md border border-warning/30 bg-warning/10 p-2 text-sm">
                     <Lock className="h-3.5 w-3.5 mt-0.5 shrink-0 text-warning-ink" />
                     <div>
                       <p className="text-xs font-medium text-warning-ink">
                         {t("confidential_note")}
                       </p>
-                      <p className="text-sm">{privateNotes?.get(v.id)}</p>
+                      <p className="text-sm">{privateNotes?.[v.id]}</p>
                     </div>
                   </div>
                 )}

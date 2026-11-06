@@ -11,7 +11,7 @@ import {
   ownerDecideOrder,
   getProofSignedUrl,
 } from "@/lib/storefronts.functions";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, errorText } from "@/lib/i18n";
 import { statusLabel } from "@/lib/status-labels";
 import { formatDateTime } from "@/lib/format";
 
@@ -52,7 +52,7 @@ function OrdersPage() {
       toast.success(t("so_updated"));
       refresh();
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(errorText(e, t));
     }
   };
 
@@ -62,7 +62,7 @@ function OrdersPage() {
       if (url) window.open(url, "_blank");
       else toast.error(t("so_no_proof"));
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(errorText(e, t));
     }
   };
 

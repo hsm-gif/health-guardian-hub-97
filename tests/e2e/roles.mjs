@@ -31,6 +31,15 @@ export const ACCOUNTS = [
   "infirmiere@medilink.test",
   "pharmacien@medilink.test",
 ];
+// E2E_ACCOUNTS=docteur,secretaire limits the run, e.g. to keep the TOTP
+// factors of accounts enrolled by hand on a phone.
+const only = (process.env.E2E_ACCOUNTS ?? "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+const selected = only.length
+  ? ACCOUNTS.filter((a) => only.some((o) => a === o || a.startsWith(`${o}@`)))
+  : ACCOUNTS;
 
 function localEnv() {
   const env = {
@@ -119,7 +128,20 @@ const fail = (who, msg) => {
 
 async function visit(page, href, errors) {
   errors.length = 0;
-  await page.goto(`${BASE_URL}${href}`, { waitUntil: "load", timeout: 30000 });
+  // A late client-side navigation of the previous page may interrupt this one
+  // (the browser then stays on the old URL): try again once. A redirect of the
+  // page itself interrupts both attempts, and its final URL is what counts.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const ok = await page.goto(`${BASE_URL}${href}`, { waitUntil: "load", timeout: 30000 }).then(
+      () => true,
+      (e) => {
+        if (!/interrupted|ERR_ABORTED/i.test(e.message)) throw e;
+        return false;
+      },
+    );
+    if (ok) break;
+    await page.waitForLoadState("load").catch(() => {});
+  }
   await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
   await page
     .waitForFunction(() => !!document.documentElement.dataset.i18nReady, null, { timeout: 15000 })
@@ -139,10 +161,13 @@ const browser = await chromium.launch({
 });
 const homes = new Set();
 const accounts = [];
-for (const email of ACCOUNTS) accounts.push({ email, ...(await sessionFor(email)) });
+for (const email of selected) accounts.push({ email, ...(await sessionFor(email)) });
 for (const a of accounts) homes.add(getRoleHome(a.roles));
 
-for (const { email, roles, session } of accounts) {
+for (const { email, roles } of accounts) {
+  // A session opened at start-up expires (one hour) before the last accounts
+  // are walked through: each account signs in again just before its turn.
+  const { session } = await sessionFor(email);
   console.log(`\n# ${email} (${roles.join(", ") || "aucun rôle"})`);
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await context.addInitScript(

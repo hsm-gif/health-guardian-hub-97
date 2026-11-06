@@ -8,11 +8,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { Loader2, Save, ArrowLeft, ShieldCheck } from "lucide-react";
 import { updateMarketingSettings } from "@/lib/storefront-marketing.functions";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, errorText } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/storefronts_/$id/marketing")({
   component: MarketingPage,
@@ -62,7 +66,8 @@ function MarketingPage() {
               (data as Record<string, string | null>).google_ads_conversion_label ?? "",
             ga4_measurement_id: (data as Record<string, string | null>).ga4_measurement_id ?? "",
             tracking_consent_mode:
-              ((data as Record<string, string | null>).tracking_consent_mode as Form["tracking_consent_mode"]) ?? "required",
+              ((data as Record<string, string | null>)
+                .tracking_consent_mode as Form["tracking_consent_mode"]) ?? "required",
           });
         }
         setLoading(false);
@@ -85,7 +90,7 @@ function MarketingPage() {
       });
       toast.success(t("mk_saved"));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("mk_error_ids"));
+      toast.error(errorText(e, t, "mk_error_ids"));
     } finally {
       setSaving(false);
     }
@@ -146,9 +151,7 @@ function MarketingPage() {
               value={form.meta_capi_token}
               onChange={(e) => setForm({ ...form, meta_capi_token: e.target.value })}
             />
-            <p className="text-xs text-muted-foreground mt-1">
-              {t("mk_capi_note")}
-            </p>
+            <p className="text-xs text-muted-foreground mt-1">{t("mk_capi_note")}</p>
           </div>
         </CardContent>
       </Card>
@@ -198,7 +201,9 @@ function MarketingPage() {
               setForm({ ...form, tracking_consent_mode: v as Form["tracking_consent_mode"] })
             }
           >
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="required">{t("mk_consent_required")}</SelectItem>
               <SelectItem value="optional">{t("mk_consent_optional")}</SelectItem>
@@ -209,7 +214,9 @@ function MarketingPage() {
       </Card>
 
       <div className="flex justify-end gap-2 pb-8">
-        <Button variant="outline" onClick={testPixel}>{t("mk_test")}</Button>
+        <Button variant="outline" onClick={testPixel}>
+          {t("mk_test")}
+        </Button>
         <Button onClick={onSave} disabled={saving}>
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           {t("save")}

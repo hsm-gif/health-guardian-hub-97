@@ -25,7 +25,7 @@ import {
   generateCopy,
   enhanceProductImage,
 } from "@/lib/storefronts.functions";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, errorText } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/storefronts_/$id/edit")({
   component: EditorPage,
@@ -145,7 +145,7 @@ function EditorPage() {
       setImgVariants(r.variants);
       toast.success(t("sfe_variants_done"));
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : t("sfe_ai_image_error"));
+      toast.error(errorText(e, t, "sfe_ai_image_error"));
     } finally {
       setImgBusy(false);
     }
@@ -175,7 +175,7 @@ function EditorPage() {
       }));
       toast.success(t("sfe_content_done"));
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : t("sfe_ai_error"));
+      toast.error(errorText(e, t, "sfe_ai_error"));
     } finally {
       setAiBusy(false);
     }
@@ -204,7 +204,7 @@ function EditorPage() {
       const newId = (r.storefront as { id: string }).id;
       if (id === "new") navigate({ to: "/storefronts/$id/edit", params: { id: newId } });
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : t("error"));
+      toast.error(errorText(e, t));
     } finally {
       setSaving(false);
     }

@@ -26,7 +26,7 @@ import {
   adminGetSignedUrl,
   adminDecision,
 } from "@/lib/verification.functions";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 import { codeLabel, statusLabel } from "@/lib/status-labels";
 import { formatDateTime } from "@/lib/format";
 
@@ -74,7 +74,7 @@ function AdminVerificationsPage() {
       const r = await listFn({ data: { status } });
       setItems(r.items as Item[]);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("error"));
+      toast.error(errorText(e, t));
     } finally {
       setLoading(false);
     }
@@ -124,7 +124,7 @@ function AdminVerificationsPage() {
       setSelected(null);
       await reload();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("error"));
+      toast.error(errorText(e, t));
     } finally {
       setBusy(false);
     }

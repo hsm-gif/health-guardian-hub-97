@@ -8,11 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 import { requestPhoneCode, verifyPhoneCode } from "@/lib/phone-verification.functions";
-
-const errorKey = async (e: unknown) =>
-  e instanceof Response ? await e.text() : e instanceof Error ? e.message : String(e);
 
 /**
  * Patient portal: records created by a doctor are linked only once the
@@ -34,7 +31,7 @@ export function PhoneVerificationCard({
   const send = useMutation({
     mutationFn: () => requestFn(),
     onSuccess: (r) => setSent(r),
-    onError: async (e) => toast.error(t(await errorKey(e))),
+    onError: (e) => toast.error(errorText(e, t)),
   });
   const verify = useMutation({
     mutationFn: () => verifyFn({ data: { code } }),
@@ -47,7 +44,7 @@ export function PhoneVerificationCard({
       );
       onVerified();
     },
-    onError: async (e) => toast.error(t(await errorKey(e))),
+    onError: (e) => toast.error(errorText(e, t)),
   });
 
   return (

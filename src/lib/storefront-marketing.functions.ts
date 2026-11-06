@@ -5,11 +5,23 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const MarketingSchema = z.object({
   storefrontId: z.string().uuid(),
-  meta_pixel_id: z.string().regex(/^\d{15,16}$/).nullable().or(z.literal("")),
+  meta_pixel_id: z
+    .string()
+    .regex(/^\d{15,16}$/)
+    .nullable()
+    .or(z.literal("")),
   meta_capi_token: z.string().max(400).nullable().or(z.literal("")),
-  google_ads_id: z.string().regex(/^AW-\d+$/).nullable().or(z.literal("")),
+  google_ads_id: z
+    .string()
+    .regex(/^AW-\d+$/)
+    .nullable()
+    .or(z.literal("")),
   google_ads_conversion_label: z.string().max(80).nullable().or(z.literal("")),
-  ga4_measurement_id: z.string().regex(/^G-[A-Z0-9]+$/).nullable().or(z.literal("")),
+  ga4_measurement_id: z
+    .string()
+    .regex(/^G-[A-Z0-9]+$/)
+    .nullable()
+    .or(z.literal("")),
   tracking_consent_mode: z.enum(["required", "optional", "disabled"]),
 });
 
@@ -22,8 +34,7 @@ export const updateMarketingSettings = createServerFn({ method: "POST" })
       .select("owner_id")
       .eq("id", data.storefrontId)
       .maybeSingle();
-    if (!sf || sf.owner_id !== context.userId)
-      throw new Response("forbidden", { status: 403 });
+    if (!sf || sf.owner_id !== context.userId) throw new Error("err_forbidden");
 
     const nullify = (v: string | null) => (v === "" || v == null ? null : v);
     const { error } = await supabaseAdmin
@@ -58,7 +69,9 @@ export async function sendMetaCapiPurchase(args: {
     const enc = new TextEncoder();
     const sha = async (s: string) => {
       const buf = await crypto.subtle.digest("SHA-256", enc.encode(s.trim().toLowerCase()));
-      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      return Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
     };
     const user_data: Record<string, string | string[]> = {};
     if (args.email) user_data.em = [await sha(args.email)];

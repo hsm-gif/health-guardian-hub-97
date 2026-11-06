@@ -47,7 +47,11 @@ export const pickAdsFor = createServerFn({ method: "POST" })
           const [{ data: roles }, { data: profile }, { data: interest }] = await Promise.all([
             supabaseAdmin.from("user_roles").select("role").eq("user_id", userId),
             supabaseAdmin.from("profiles").select("city").eq("id", userId).maybeSingle(),
-            supabaseAdmin.from("user_interest_profile").select("interests, personalization_enabled").eq("user_id", userId).maybeSingle(),
+            supabaseAdmin
+              .from("user_interest_profile")
+              .select("interests, personalization_enabled")
+              .eq("user_id", userId)
+              .maybeSingle(),
           ]);
           userRoles = (roles ?? []).map((r) => r.role as string);
           userCity = (profile as { city?: string | null } | null)?.city ?? null;
@@ -68,7 +72,9 @@ export const pickAdsFor = createServerFn({ method: "POST" })
     // 1. Platform ads (active, in window)
     const { data: platform } = await supabaseAdmin
       .from("platform_ads")
-      .select("id, title, description, media_url, media_type, link_url, weight, priority, display_seconds, target_roles, target_cities, target_keywords, sponsored_post_id, ad_type")
+      .select(
+        "id, title, description, media_url, media_type, link_url, weight, priority, display_seconds, target_roles, target_cities, target_keywords, sponsored_post_id, ad_type",
+      )
       .eq("active", true)
       .eq("status", "active")
       .or(`starts_at.is.null,starts_at.lte.${now}`)
@@ -130,7 +136,9 @@ export const pickAdsFor = createServerFn({ method: "POST" })
     if (data.surface === "feed" || data.surface === "sidebar") {
       const { data: sponsored } = await supabaseAdmin
         .from("sponsored_posts")
-        .select("id, post_id, target_roles, target_cities, target_keywords, impressions_paid, impressions_served, social_posts:post_id(id, content, image_url)")
+        .select(
+          "id, post_id, target_roles, target_cities, target_keywords, impressions_paid, impressions_served, social_posts:post_id(id, content, image_url)",
+        )
         .eq("status", "active")
         .or(`starts_at.is.null,starts_at.lte.${now}`)
         .or(`ends_at.is.null,ends_at.gte.${now}`);
@@ -154,7 +162,11 @@ export const pickAdsFor = createServerFn({ method: "POST" })
             if (s > 0) score += s * 2;
           }
         }
-        const post = sp.social_posts as { id: string; content: string; image_url: string | null } | null;
+        const post = sp.social_posts as {
+          id: string;
+          content: string;
+          image_url: string | null;
+        } | null;
         if (!post) continue;
         candidates.push({
           id: sp.id as string,
@@ -346,8 +358,10 @@ export const refreshInterests = createServerFn({ method: "POST" })
 
     const corpus = [
       ...searches.slice(0, 30),
-      ...((posts ?? []).map((p) => `${p.content} ${(p.tags as string[])?.join(" ") ?? ""}`)),
-    ].join("\n").slice(0, 4000);
+      ...(posts ?? []).map((p) => `${p.content} ${(p.tags as string[])?.join(" ") ?? ""}`),
+    ]
+      .join("\n")
+      .slice(0, 4000);
 
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) return { skipped: true };
@@ -401,14 +415,14 @@ export const startSponsorship = createServerFn({ method: "POST" })
       .eq("id", data.post_id)
       .single();
     if (!post || post.author_id !== userId) {
-      throw new Response("forbidden", { status: 403 });
+      throw new Error("err_forbidden");
     }
 
     // Verify role eligibility
     const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
     const allowed = ["doctor", "clinic_admin", "lab_technician", "supplier", "platform_admin"];
     const ok = (roles ?? []).some((r) => allowed.includes(r.role as string));
-    if (!ok) throw new Response("ineligible", { status: 403 });
+    if (!ok) throw new Error("err_ineligible");
 
     const { data: pkg } = await supabaseAdmin
       .from("ad_packages")
@@ -416,7 +430,7 @@ export const startSponsorship = createServerFn({ method: "POST" })
       .eq("id", data.package_id)
       .eq("active", true)
       .single();
-    if (!pkg) throw new Response("invalid_package", { status: 400 });
+    if (!pkg) throw new Error("err_invalid_package");
 
     const { data: sp, error } = await supabase
       .from("sponsored_posts")
@@ -434,7 +448,7 @@ export const startSponsorship = createServerFn({ method: "POST" })
       })
       .select("id")
       .single();
-    if (error || !sp) throw new Response(error?.message ?? "insert_failed", { status: 400 });
+    if (error || !sp) throw new Error(error?.message ?? "err_action_failed");
 
     const { data: order } = await supabase
       .from("ad_orders")
@@ -469,8 +483,8 @@ export const submitPaymentProof = createServerFn({ method: "POST" })
       .select("id, sponsored_post_id, user_id, status")
       .eq("id", data.order_id)
       .single();
-    if (!order || order.user_id !== userId) throw new Response("forbidden", { status: 403 });
-    if (order.status !== "pending") throw new Response("bad_status", { status: 400 });
+    if (!order || order.user_id !== userId) throw new Error("err_forbidden");
+    if (order.status !== "pending") throw new Error("err_bad_status");
 
     await supabase
       .from("ad_orders")
@@ -498,11 +512,13 @@ export const adminListSponsored = createServerFn({ method: "GET" })
       .eq("user_id", userId)
       .eq("role", "platform_admin")
       .maybeSingle();
-    if (!role) throw new Response("forbidden", { status: 403 });
+    if (!role) throw new Error("err_forbidden");
 
     const { data } = await supabaseAdmin
       .from("sponsored_posts")
-      .select("*, social_posts:post_id(content, image_url), ad_orders(id, status, payment_proof_path, provider, amount, currency)")
+      .select(
+        "*, social_posts:post_id(content, image_url), ad_orders(id, status, payment_proof_path, provider, amount, currency)",
+      )
       .order("created_at", { ascending: false });
     return { items: data ?? [] };
   });
@@ -524,14 +540,14 @@ export const adminDecideSponsored = createServerFn({ method: "POST" })
       .eq("user_id", userId)
       .eq("role", "platform_admin")
       .maybeSingle();
-    if (!role) throw new Response("forbidden", { status: 403 });
+    if (!role) throw new Error("err_forbidden");
 
     const { data: sp } = await supabaseAdmin
       .from("sponsored_posts")
       .select("id, package_id, ad_packages:package_id(duration_days)")
       .eq("id", data.sponsored_post_id)
       .single();
-    if (!sp) throw new Response("not_found", { status: 404 });
+    if (!sp) throw new Error("err_not_found");
 
     if (data.action === "approve") {
       const duration = (sp.ad_packages as { duration_days?: number } | null)?.duration_days ?? 7;
@@ -577,7 +593,7 @@ export const adminGetProofUrl = createServerFn({ method: "POST" })
       .eq("user_id", userId)
       .eq("role", "platform_admin")
       .maybeSingle();
-    if (!role) throw new Response("forbidden", { status: 403 });
+    if (!role) throw new Error("err_forbidden");
     const { data: signed } = await supabaseAdmin.storage
       .from("ads-payment-proofs")
       .createSignedUrl(data.path, 300);
@@ -609,7 +625,10 @@ export const setAdPersonalization = createServerFn({ method: "POST" })
     const { userId } = context;
     await supabaseAdmin
       .from("user_interest_profile")
-      .upsert({ user_id: userId, personalization_enabled: data.enabled }, { onConflict: "user_id" });
+      .upsert(
+        { user_id: userId, personalization_enabled: data.enabled },
+        { onConflict: "user_id" },
+      );
     return { ok: true };
   });
 
@@ -620,7 +639,13 @@ export const clearAdInterests = createServerFn({ method: "POST" })
     await supabaseAdmin
       .from("user_interest_profile")
       .upsert(
-        { user_id: userId, interests: {}, last_searches: [], last_viewed_posts: [], top_specialties: [] },
+        {
+          user_id: userId,
+          interests: {},
+          last_searches: [],
+          last_viewed_posts: [],
+          top_specialties: [],
+        },
         { onConflict: "user_id" },
       );
     return { ok: true };
@@ -629,12 +654,16 @@ export const clearAdInterests = createServerFn({ method: "POST" })
 // ---------- Playlist fetch (public) ----------
 export const getPlaylist = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
-    z.object({ slug: z.string().max(80).optional(), clinic_id: z.string().uuid().optional() }).parse(d),
+    z
+      .object({ slug: z.string().max(80).optional(), clinic_id: z.string().uuid().optional() })
+      .parse(d),
   )
   .handler(async ({ data }) => {
     let q = supabaseAdmin
       .from("waiting_room_playlists")
-      .select("id, name, transition, loop, waiting_room_playlist_items(id, position, duration_seconds, ad_id, platform_ads:ad_id(id, title, description, media_url, media_type, link_url))")
+      .select(
+        "id, name, transition, loop, waiting_room_playlist_items(id, position, duration_seconds, ad_id, platform_ads:ad_id(id, title, description, media_url, media_type, link_url))",
+      )
       .eq("active", true)
       .order("created_at", { ascending: false });
     if (data.slug) q = q.eq("slug", data.slug);
@@ -643,9 +672,17 @@ export const getPlaylist = createServerFn({ method: "POST" })
     const { data: playlists } = await q.limit(1);
     const p = playlists?.[0];
     if (!p) return { playlist: null };
-    const items = ((p.waiting_room_playlist_items as Array<Record<string, unknown>>) ?? [])
-      .sort((a, b) => (a.position as number) - (b.position as number));
-    type AdRow = { id: string; title: string; description: string | null; media_url: string; media_type: string; link_url: string | null };
+    const items = ((p.waiting_room_playlist_items as Array<Record<string, unknown>>) ?? []).sort(
+      (a, b) => (a.position as number) - (b.position as number),
+    );
+    type AdRow = {
+      id: string;
+      title: string;
+      description: string | null;
+      media_url: string;
+      media_type: string;
+      link_url: string | null;
+    };
     return {
       playlist: {
         id: p.id as string,

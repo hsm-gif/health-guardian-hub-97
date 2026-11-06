@@ -10,7 +10,7 @@ async function assertOwner(storefrontId: string, userId: string) {
     .eq("id", storefrontId)
     .eq("owner_id", userId)
     .maybeSingle();
-  if (!data) throw new Response("forbidden", { status: 403 });
+  if (!data) throw new Error("err_forbidden");
 }
 
 export const listExperiments = createServerFn({ method: "POST" })
@@ -60,9 +60,7 @@ export const createExperiment = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     const { error: vErr } = await supabaseAdmin
       .from("storefront_experiment_variants")
-      .insert(
-        data.variants.map((v) => ({ ...v, experiment_id: exp.id })) as never,
-      );
+      .insert(data.variants.map((v) => ({ ...v, experiment_id: exp.id })) as never);
     if (vErr) throw new Error(vErr.message);
     return { experiment: exp };
   });
@@ -83,7 +81,7 @@ export const setExperimentStatus = createServerFn({ method: "POST" })
       .select("storefront_id")
       .eq("id", data.experimentId)
       .maybeSingle();
-    if (!exp) throw new Response("not_found", { status: 404 });
+    if (!exp) throw new Error("err_not_found");
     await assertOwner(exp.storefront_id as string, context.userId);
 
     const patch: Record<string, unknown> = { status: data.status };
@@ -129,7 +127,8 @@ function normalCdf(z: number) {
   // Abramowitz & Stegun 7.1.26
   const t = 1 / (1 + 0.2316419 * z);
   const d = 0.3989422804 * Math.exp((-z * z) / 2);
-  const prob = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  const prob =
+    d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
   return 1 - prob;
 }
 
@@ -142,7 +141,7 @@ export const getExperimentResults = createServerFn({ method: "POST" })
       .select("*, variants:storefront_experiment_variants(*)")
       .eq("id", data.experimentId)
       .maybeSingle();
-    if (!exp) throw new Response("not_found", { status: 404 });
+    if (!exp) throw new Error("err_not_found");
     await assertOwner(exp.storefront_id as string, context.userId);
 
     type Variant = { id: string; key: string; is_control: boolean };
@@ -152,7 +151,14 @@ export const getExperimentResults = createServerFn({ method: "POST" })
     if (!since) {
       return {
         experiment: exp,
-        results: variants.map((v) => ({ ...v, visitors: 0, purchases: 0, rate: 0, uplift: 0, p_value: null as number | null })),
+        results: variants.map((v) => ({
+          ...v,
+          visitors: 0,
+          purchases: 0,
+          rate: 0,
+          uplift: 0,
+          p_value: null as number | null,
+        })),
       };
     }
 
@@ -161,7 +167,10 @@ export const getExperimentResults = createServerFn({ method: "POST" })
       .select("variant_id, event_type, session_id")
       .eq("storefront_id", exp.storefront_id as string)
       .gte("created_at", since)
-      .in("variant_id", variants.map((v) => v.id))
+      .in(
+        "variant_id",
+        variants.map((v) => v.id),
+      )
       .limit(50000);
 
     const byVar: Record<string, { visitors: Set<string>; purchases: number }> = {};
@@ -203,7 +212,7 @@ export const declareWinner = createServerFn({ method: "POST" })
       .select("storefront_id")
       .eq("id", data.experimentId)
       .maybeSingle();
-    if (!exp) throw new Response("not_found", { status: 404 });
+    if (!exp) throw new Error("err_not_found");
     await assertOwner(exp.storefront_id as string, context.userId);
     await supabaseAdmin
       .from("storefront_experiments")

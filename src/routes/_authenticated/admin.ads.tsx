@@ -31,7 +31,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Loader2, Plus, Trash2, CheckCircle2, XCircle, ExternalLink, FileText } from "lucide-react";
 import { SmartCombobox } from "@/components/common/SmartCombobox";
 import { CURRENCY_OPTIONS } from "@/hooks/use-distinct-values";
-import { useI18n, fmt } from "@/lib/i18n";
+import { useI18n, fmt, errorText } from "@/lib/i18n";
 import { statusLabel } from "@/lib/status-labels";
 
 export const Route = createFileRoute("/_authenticated/admin/ads")({
@@ -430,7 +430,7 @@ function SponsoredTab() {
       toast.success(action === "approve" ? t("ads_post_activated") : t("cps_rejected"));
       reload();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("error"));
+      toast.error(errorText(e, t));
     } finally {
       setBusy(null);
     }

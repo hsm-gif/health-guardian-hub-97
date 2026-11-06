@@ -4,7 +4,7 @@
 > Fait suite à [PLAN-FINALISATION.md](PLAN-FINALISATION.md) (terminé côté code) et à [LABORATOIRE-PLAN.md](LABORATOIRE-PLAN.md) (L1 à L12 faits).
 > Chaque phase se termine par un commit poussé ; la ligne « Avancement » ci-dessous est mise à jour.
 
-**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 🔲 · P3 🔲 · P4 🔲 · P5 🔲 · P6 🔲
+**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 ⏳ (étapes 0 et 1 faites) · P3 🔲 · P4 🔲 · P5 🔲 · P6 🔲
 
 ## 1. Résumé
 
@@ -164,8 +164,12 @@ Avant la mise en production de P1 : passerelle SMS (décision D7), réglage « C
 
 Objectif : chaque envoi est vérifié automatiquement, sur les deux postes et dans le cloud.
 
-0. **Écrans en erreur et redirections** (Q8) : corriger les pages du médecin et les redirections de la secrétaire, puis faire passer `test:e2e` en entier ; ajouter au script un filtre de comptes (variable d'environnement) pour ne pas réinitialiser la double authentification des comptes configurés à la main.
-1. **Erreurs des fonctions serveur** (Q7) : remplacer les `throw new Response(...)` restants par des `Error` à clé de message traduite, avec un test qui interdit ce motif.
+0. ✅ **Écrans en erreur et redirections** (Q8) : corriger les pages du médecin et les redirections de la secrétaire, puis faire passer `test:e2e` en entier ; ajouter au script un filtre de comptes (variable d'environnement) pour ne pas réinitialiser la double authentification des comptes configurés à la main.
+   - Fait (6 nov.) : cause commune des cinq pages du médecin, la progression des visites guidées (`HelpProvider`) rangée dans une `Map` ; le cache des requêtes est enregistré en JSON (`src/router.tsx`), la `Map` revenait en objet vide et toute page ayant une visite guidée plantait. Même défaut corrigé pour les notes confidentielles (`VisitsTab`). `/clinic/rfq` : relation nommée (`rfq_quotes!rfq_quotes_rfq_id_fkey`). Secrétaire : pas de défaut de l'application, le script restait sur la page précédente quand une navigation tardive interrompait la suivante ; il réessaie désormais une fois.
+   - Patient : `/cart` était refusée par l’API faute de clé étrangère sur `cart_items` (migration 46). Le script ouvre désormais la session de chaque compte juste avant son passage (une session ouverte au départ expirait au bout d’une heure).
+   - `E2E_ACCOUNTS=docteur,secretaire npm run test:e2e` limite les comptes (admin@ et labo@ gardent leur double authentification).
+1. ✅ **Erreurs des fonctions serveur** (Q7) : remplacer les `throw new Response(...)` restants par des `Error` à clé de message traduite, avec un test qui interdit ce motif.
+   - Fait (6 nov.) : 44 occurrences dans 10 fichiers (middleware d'authentification, boutiques, publicité, vérification, médecins) ; clés `err_*` dans `src/i18n/common.ts` ; les pages traduisent avec `errorText(e, t)` (`src/lib/i18n.tsx`). `tests/unit/security.test.mjs` refuse le motif et vérifie que chaque clé `err_*` levée est traduite en trois langues (il a relevé `err_too_many_items`, oubliée en P1).
 2. **Fins de ligne** (Q2) : fichier `.gitattributes` (`* text=auto eol=lf`) puis renormalisation ; les 9 tests Windows repassent et `routeTree.gen.ts` cesse d'apparaître modifié.
 3. **Intégration continue GitHub Actions** (Q1) :
    - à chaque envoi : `prettier --check`, `tsc`, `eslint`, `test:unit`, `vite build`, budget du paquet, `test:connector`, tests du desktop ;

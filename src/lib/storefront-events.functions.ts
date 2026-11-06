@@ -10,7 +10,7 @@ async function assertOwner(storefrontId: string, userId: string) {
     .eq("id", storefrontId)
     .eq("owner_id", userId)
     .maybeSingle();
-  if (!data) throw new Response("forbidden", { status: 403 });
+  if (!data) throw new Error("err_forbidden");
 }
 
 export const listStorefrontEvents = createServerFn({ method: "POST" })
@@ -38,7 +38,11 @@ export const listStorefrontEvents = createServerFn({ method: "POST" })
       .gte("created_at", since)
       .order("created_at", { ascending: false })
       .limit(data.limit);
-    if (data.eventType) q = q.eq("event_type", data.eventType as "view" | "product_view" | "add_to_cart" | "checkout_start" | "purchase");
+    if (data.eventType)
+      q = q.eq(
+        "event_type",
+        data.eventType as "view" | "product_view" | "add_to_cart" | "checkout_start" | "purchase",
+      );
     if (data.utmSource) q = q.eq("utm_source", data.utmSource);
     const { data: rows, error } = await q;
     if (error) throw new Error(error.message);

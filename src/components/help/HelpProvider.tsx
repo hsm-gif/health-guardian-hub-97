@@ -61,7 +61,12 @@ export function HelpProvider({ children }: { children: ReactNode }) {
     queryFn: async () => {
       const { data, error } = await supabase.from("help_tour_progress").select("tour_id, version");
       if (error) throw error;
-      return new Map((data ?? []).map((r) => [r.tour_id, r.version]));
+      // A plain object: the query cache is persisted as JSON (src/router.tsx),
+      // where a Map would come back as {} and lose `.get`.
+      return Object.fromEntries((data ?? []).map((r) => [r.tour_id, r.version])) as Record<
+        string,
+        number
+      >;
     },
   });
 
@@ -73,7 +78,7 @@ export function HelpProvider({ children }: { children: ReactNode }) {
   // First visit: only when progress is known, so a failing query never nags.
   useEffect(() => {
     if (!pageTour || !progress.isSuccess || active) return;
-    if ((progress.data.get(pageTour.id) ?? 0) >= pageTour.version) return;
+    if ((progress.data[pageTour.id] ?? 0) >= pageTour.version) return;
     if (shownThisSession.current.has(pageTour.id)) return;
     return whenReady(pageTour, 5000, () => {
       shownThisSession.current.add(pageTour.id);
