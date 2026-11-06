@@ -4,7 +4,7 @@
 > Fait suite à [PLAN-FINALISATION.md](PLAN-FINALISATION.md) (terminé côté code) et à [LABORATOIRE-PLAN.md](LABORATOIRE-PLAN.md) (L1 à L12 faits).
 > Chaque phase se termine par un commit poussé ; la ligne « Avancement » ci-dessous est mise à jour.
 
-**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 ⏳ (étapes 0 à 3 faites) · P3 🔲 · P4 🔲 · P5 🔲 · P6 🔲
+**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 ⏳ (étapes 0 à 3 et 5 faites) · P3 🔲 · P4 🔲 · P5 🔲 · P6 🔲
 
 ## 1. Résumé
 
@@ -183,11 +183,23 @@ Objectif : chaque envoi est vérifié automatiquement, sur les deux postes et da
    - `profile-privileged.sql` et `phone-verification.sql` échouaient sur une base vide : le premier compte créé y devient administrateur de la plateforme (déclencheur d'amorçage), qui peut modifier ces colonnes. Ils créent désormais ce compte d'abord.
    - Les 10 autres tests RLS s'appuient sur les comptes de démonstration : `npm run test:rls` en local. Les rendre autonomes fait partie de l'étape 5.
 4. **Tests navigateur** (Q3) : `npx playwright install chromium`, premier passage de `npm run test:e2e`, corrections, puis exécution dans l'intégration continue avec Supabase local (service Docker).
-5. **Couverture RLS** (S6), par ordre de priorité :
+5. ✅ **Couverture RLS** (S6), par ordre de priorité :
    - lot 1 : téléconsultation (4 tables), `appointments`, `diagnoses`, `prescription_items`, `medical_files`, DICOM, `scribe_sessions` ;
    - lot 2 : `identity_verifications`, `cps_credentials`, `payment_provider_secrets`, `api_keys`, `audit_log`, `user_consents`, `lab_result_access` ;
    - lot 3 : paiements, abonnements, commandes des boutiques, messages de support ;
    - tous autonomes (comptes créés par le test), pour tourner dans l'intégration continue.
+   - Fait (7 nov.) : 5 tests autonomes (`clinical-records`, `accounts-and-secrets`, `definer-functions`, `commerce-and-support`, `operations`) ; **102 tables couvertes sur 224** (88 avant) ; `test:rls` en local 147/147 ; les 17 tests autonomes passent sur PostgreSQL 16 jetable (intégration continue).
+   - **9 failles trouvées et corrigées** (migrations 47 à 51, `src/lib/authz.server.ts`) :
+     - écriture dans le dossier du patient d'un autre médecin (11 tables : visites, diagnostics, ordonnances, fichiers, imagerie…) ;
+     - lecture OCR de la pièce d'identité de n'importe quel compte (`kyc-ocr.functions`) ;
+     - épidémiologie ouverte à tout compte (12 fonctions serveur et 5 fonctions SQL `epi_*`, diagnostics par âge et sexe sur une fenêtre libre) ;
+     - recherche d'un compte par e-mail et tâches de maintenance appelables depuis le navigateur ;
+     - vérification d'identité ou carte CPS déposée déjà « approuvée », avis de l'IA et scores falsifiables ;
+     - commande « payée » ou paiement d'abonnement « approuvé » insérés directement ;
+     - message dans le ticket de support d'un autre compte, note « interne » ;
+     - écriture dans le journal d'examen de la vérification d'un autre compte ;
+     - (défaut) le patient ne voyait jamais les rappels de ses rendez-vous.
+   - Relevé des fonctions serveur qui utilisent la clé de service sans contrôle de l'appelant : celles qui restent sont publiques par nature (blog, aide, créneaux, boutiques, jetons) ou limitées au compte appelant.
 6. **Types Supabase générés** (Q5) : `supabase gen types` depuis la base locale, comparé à `types.ts` dans l'intégration continue ; fin de l'édition à la main.
 7. **Réduction des `any`** (Q4) : règle ESLint `no-explicit-any` en erreur pour les nouveaux fichiers ; objectif de moins de 150 `any` en fin de phase, en commençant par les fonctions serveur.
 
@@ -254,7 +266,7 @@ Fin de phase : modules non médicaux désactivables sans erreur ; décisions jur
 | D6  | Sort des modules social, vidéos, direct, publicité et boutiques : garder actifs, désactiver par défaut, retirer                                                                             | P6.1                     |
 | D7  | Passerelle SMS : depuis P1, un patient ne retrouve ses dossiers qu'après vérification de son numéro par SMS ; sans passerelle en production, la vérification est impossible (démarche n° 4) | Mise en production de P1 |
 
-## 6. Annexe — Tables sans test RLS (169)
+## 6. Annexe — Tables sans test RLS (169 au 6 nov. 2026 ; 122 au 7 nov.)
 
 Lot 1 et lot 2 (priorité) : voir P2.4. Liste complète au 6 novembre 2026, obtenue en comparant les `CREATE TABLE` des migrations aux noms cités dans `tests/rls/` :
 
