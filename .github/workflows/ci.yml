@@ -2,10 +2,17 @@
 # of CLAUDE.md ("Vérifications avant chaque commit") on every push and pull
 # request. No secret is used: the RLS tests run on a throwaway PostgreSQL
 # (scripts/db-scratch.mjs), never on a Supabase project.
+#
+# Each step appends its output to $RUNNER_TEMP/ci.log; when a job fails on a
+# push, .github/scripts/push-log.sh publishes that log on the branch
+# ci-logs/<job> (read it with: git fetch origin ci-logs/app && git show
+# FETCH_HEAD:ci.log). Those branches never trigger CI.
 name: CI
 
 on:
   push:
+    branches-ignore:
+      - "ci-logs/**"
   pull_request:
   workflow_dispatch:
 
@@ -16,44 +23,58 @@ concurrency:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   app:
     name: Application (format, types, lint, tests, build)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: write # ci-logs branch only, on failure
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - name: Dépendances
+        run: npm ci 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
       - name: Formatage (Prettier)
-        run: npx prettier --check .
+        run: npx prettier --check . 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
       - name: Typage (tsc)
-        run: npx tsc --noEmit -p .
+        run: npx tsc --noEmit -p . 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
         env:
           NODE_OPTIONS: --max-old-space-size=8192
       # `any` is left out until P2 / Q4 (337 occurrences still to type).
       - name: Lint (ESLint)
         run: |
-          npx eslint . --rule '@typescript-eslint/no-explicit-any: off'
+          npx eslint . --quiet --rule '@typescript-eslint/no-explicit-any: off' 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
       - name: Tests unitaires
-        run: npm run test:unit
+        run: npm run test:unit 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
       - name: Build
-        run: npx vite build
+        run: npx vite build 2>&1 | tail -40 | tee -a "$RUNNER_TEMP/ci.log"
       - name: Arbre des routes à jour
-        run: git diff --exit-code -- src/routeTree.gen.ts
+        run: git diff --exit-code --stat -- src/routeTree.gen.ts 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
       # Shared entry over budget (304 KB for 300) since before P2: reported,
       # not blocking, until P5 / Q9 brings it back under budget.
       - name: Budget du paquet
         run: npm run size
         continue-on-error: true
+      - name: Journal de l'échec
+        if: failure() && github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/scripts/push-log.sh
 
   connector-desktop:
     name: Connecteur du laboratoire et desktop
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: write # ci-logs branch only, on failure
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -62,20 +83,27 @@ jobs:
           cache: npm
           cache-dependency-path: desktop/package-lock.json
       - name: Connecteur (lab-connector)
-        run: npm run test:connector
+        run: npm run test:connector 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
       - name: Desktop
         working-directory: desktop
         env:
           # The tests exercise desktop/src without starting Electron.
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
         run: |
-          npm ci
-          npm test
+          npm ci 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
+          npm test 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
+      - name: Journal de l'échec
+        if: failure() && github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/scripts/push-log.sh
 
   rls:
     name: Sécurité de la base (tests RLS autonomes)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    permissions:
+      contents: write # ci-logs branch only, on failure
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -83,13 +111,21 @@ jobs:
           node-version: 24
       - name: PostgreSQL 16
         run: |
-          if [ ! -d /usr/lib/postgresql/16/bin ]; then
-            sudo apt-get update -q
-            sudo apt-get install -y -q postgresql-16
-          fi
-          sudo systemctl stop postgresql || true
+          {
+            ls -d /usr/lib/postgresql/*/bin || true
+            if [ ! -d /usr/lib/postgresql/16/bin ]; then
+              sudo apt-get update -q
+              sudo apt-get install -y -q postgresql-16
+            fi
+            sudo systemctl stop postgresql || true
+          } 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
       # Replays every migration on an empty PostgreSQL, then runs the
       # tests/rls files that create their own accounts. The others need the
       # seeded local Supabase (npm run test:rls, on the project owner's machine).
       - name: Migrations et tests RLS
-        run: node scripts/db-scratch.mjs test --self-contained
+        run: node scripts/db-scratch.mjs test --self-contained 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
+      - name: Journal de l'échec
+        if: failure() && github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/scripts/push-log.sh
