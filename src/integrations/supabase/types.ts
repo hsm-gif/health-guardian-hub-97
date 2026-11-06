@@ -10981,6 +10981,7 @@ export type Database = {
         Args: { _group_id: string; _user_id: string };
         Returns: boolean;
       };
+      is_own_patient: { Args: { _patient_id: string }; Returns: boolean };
       is_patient_owner: { Args: { _patient_id: string }; Returns: boolean };
       log_audit_event: {
         Args: {
