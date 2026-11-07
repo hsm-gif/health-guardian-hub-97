@@ -40,7 +40,7 @@ export function InviteToGroupDialog({
     enabled: q.trim().length >= 2,
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("profiles")
+        .from("public_profiles")
         .select("id, full_name, avatar_url, specialty")
         .ilike("full_name", `%${q.trim()}%`)
         .limit(20);

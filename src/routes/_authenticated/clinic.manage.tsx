@@ -203,7 +203,7 @@ function ClinicManagePage() {
       if (memberRows.length) {
         const ids = memberRows.map((m) => m.user_id);
         const { data: profs } = await supabase
-          .from("profiles")
+          .from("public_profiles")
           .select("id, full_name, avatar_url")
           .in("id", ids);
         const byId = new Map((profs || []).map((p) => [p.id, p]));

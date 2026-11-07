@@ -261,7 +261,7 @@ function GroupDetailPage() {
     enabled: profileIds.length > 0,
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("profiles")
+        .from("public_profiles")
         .select("id, full_name, avatar_url, specialty")
         .in("id", profileIds);
       if (error) throw error;

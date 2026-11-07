@@ -190,7 +190,7 @@ function SocialFeedPage() {
     enabled: allAuthorIds.length > 0,
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("profiles")
+        .from("public_profiles")
         .select("id, full_name, specialty, verified_badge")
         .in("id", allAuthorIds);
       if (error) throw error;
@@ -733,7 +733,7 @@ function DirectorySidebar() {
       const ids = Array.from(new Set((roleRows ?? []).map((r) => r.user_id)));
       if (ids.length === 0) return [];
       const { data, error } = await supabase
-        .from("profiles")
+        .from("public_profiles")
         .select(
           "id, full_name, avatar_url, specialty, region, specialties, products, verified_badge",
         )

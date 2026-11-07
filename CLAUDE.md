@@ -38,6 +38,8 @@ cd desktop && npm test              # si desktop/ a changé
 npm run test:connector              # si lab-connector/ a changé
 ```
 
+Données de démonstration (base locale seulement) : `npm run db:seed:demo` après `db:seed` (10 comptes par type `demo-<type>-NN@medilink.test`, réseau social, conversations, articles ; compte administrateur du porteur `porteur@medilink.test`) ; relançable sans doublon.
+
 `npm run test:rls` (sécurité de la base) et `npm run test:e2e` (parcours par rôle) exigent Docker et la base locale (`npm run db:start`, `db:migrate`, `db:seed`) : ils ne tournent que sur le poste du porteur. **En session cloud**, écrire les tests RLS mais les signaler « à exécuter en local » dans le message de commit et dans le résumé. Les tests RLS autonomes (qui créent leurs comptes, comme `lab-security.sql`) passent aussi sans Docker : `npm run db:scratch -- test <fichiers>` rejoue toutes les migrations sur un PostgreSQL jetable du conteneur.
 
 ## Session cloud

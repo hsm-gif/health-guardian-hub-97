@@ -150,7 +150,7 @@ function MessagesPage() {
     let profiles: Record<string, { full_name: string | null; avatar_url: string | null }> = {};
     if (allOtherUserIds.length > 0) {
       const { data: profs } = await supabase
-        .from("profiles")
+        .from("public_profiles")
         .select("id, full_name, avatar_url")
         .in("id", allOtherUserIds);
       profiles = Object.fromEntries(
@@ -302,7 +302,7 @@ function MessagesPage() {
     setComposeSearching(true);
     const timer = setTimeout(async () => {
       let req = supabase
-        .from("profiles")
+        .from("public_profiles")
         .select("id, full_name, avatar_url, specialty")
         .neq("id", user?.id ?? "")
         .limit(20);
