@@ -489,6 +489,7 @@ export const admin: DictModule = {
     health_never_run: "Jamais exécutée",
     health_recent_errors: "Erreurs des 7 derniers jours",
     health_no_errors: "Aucune erreur enregistrée.",
+    ads_priority_weight: "P{p} · poids {w}",
   },
   ar: {
     adm_tile_doctors_desc: "الحسابات، الأدوار، المصادقة",
@@ -971,6 +972,7 @@ export const admin: DictModule = {
     health_never_run: "لم تُنفذ قط",
     health_recent_errors: "أخطاء آخر 7 أيام",
     health_no_errors: "لا توجد أخطاء مسجلة.",
+    ads_priority_weight: "أ{p} · الوزن {w}",
   },
   en: {
     adm_tile_doctors_desc: "Accounts, roles, approval",
@@ -1454,5 +1456,6 @@ export const admin: DictModule = {
     health_never_run: "Never run",
     health_recent_errors: "Errors of the last 7 days",
     health_no_errors: "No error recorded.",
+    ads_priority_weight: "P{p} · weight {w}",
   },
 };

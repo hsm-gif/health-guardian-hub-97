@@ -24,8 +24,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Loader2, Plus, Trash2 } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, fmt } from "@/lib/i18n";
 import type { PlatformAd } from "./types";
+
+// Role codes as stored (technical values, not interface text).
+const ROLE_CODES_EXAMPLE = "doctor, patient";
 
 export function PlatformAdsTab() {
   const { t } = useI18n();
@@ -229,7 +232,7 @@ export function PlatformAdsTab() {
               <div>
                 <Label>{t("ads_roles")}</Label>
                 <Input
-                  placeholder="doctor, patient"
+                  placeholder={ROLE_CODES_EXAMPLE}
                   value={form.target_roles}
                   onChange={(e) => setForm({ ...form, target_roles: e.target.value })}
                 />
@@ -308,8 +311,8 @@ export function PlatformAdsTab() {
               )}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Switch checked={ad.active} onCheckedChange={() => toggleActive(ad)} />P
-                  {ad.priority} · w{ad.weight}
+                  <Switch checked={ad.active} onCheckedChange={() => toggleActive(ad)} />
+                  {fmt(t("ads_priority_weight"), { p: ad.priority, w: ad.weight })}
                 </div>
                 <Button size="sm" variant="ghost" onClick={() => remove(ad.id)}>
                   <Trash2 className="h-4 w-4" />
