@@ -656,7 +656,8 @@ export const listOrdersForOwner = createServerFn({ method: "GET" })
       .from("storefront_orders")
       .select("*, storefronts:storefront_id(title, slug, kind)")
       .eq("owner_id", context.userId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(500);
     return { orders: data ?? [] };
   });
 
@@ -667,7 +668,8 @@ export const listOrdersForBuyer = createServerFn({ method: "GET" })
       .from("storefront_orders")
       .select("*, storefronts:storefront_id(title, slug, kind, hero_image_url)")
       .eq("buyer_id", context.userId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(500);
     return { orders: data ?? [] };
   });
 

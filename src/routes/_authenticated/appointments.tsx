@@ -117,7 +117,15 @@ function AppointmentsPage() {
     if (!user) return;
     setLoading(true);
     const [appts, pats] = await Promise.all([
-      supabase.from("appointments").select("*").eq("doctor_id", user.id).order("requested_at"),
+      // Last 90 days and everything ahead: read since the first appointment, the
+      // oldest-first list stopped at 1,000 rows and hid the newest ones.
+      supabase
+        .from("appointments")
+        .select("*")
+        .eq("doctor_id", user.id)
+        .gte("requested_at", new Date(Date.now() - 90 * 24 * 3600 * 1000).toISOString())
+        .order("requested_at")
+        .limit(1000),
       supabase.from("patients").select("id, full_name, phone").eq("doctor_id", user.id),
     ]);
     setItems((appts.data ?? []) as Appointment[]);

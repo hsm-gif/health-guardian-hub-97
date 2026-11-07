@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Plus, Search, User, FolderOpen, Stethoscope, Pill } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { calcAge } from "@/lib/format";
 import { PatientFormDialog } from "@/components/patients/PatientFormDialog";
+import { LoadMore, PAGE_SIZE, pageRange } from "@/components/common/LoadMore";
 
 export const Route = createFileRoute("/_authenticated/patients")({
   component: PatientsPage,
@@ -24,16 +25,27 @@ function PatientsPage() {
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const { data: patients = [], isLoading } = useQuery({
+  // Paginated: read in one request, the list would stop at 1,000 patients.
+  const list = useInfiniteQuery({
     queryKey: ["patients", search],
-    queryFn: async () => {
-      let q = supabase.from("patients").select("*").order("created_at", { ascending: false });
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => {
+      let q = supabase
+        .from("patients")
+        .select("id, full_name, gender, date_of_birth, phone", {
+          count: pageParam === 0 ? "exact" : undefined,
+        })
+        .order("created_at", { ascending: false })
+        .range(...pageRange(pageParam));
       if (search) q = q.ilike("full_name", `%${search}%`);
-      const { data, error } = await q;
+      const { data, error, count } = await q;
       if (error) throw error;
-      return data;
+      return { rows: data ?? [], count };
     },
+    getNextPageParam: (last, all) => (last.rows.length === PAGE_SIZE ? all.length : undefined),
   });
+  const patients = list.data?.pages.flatMap((p) => p.rows) ?? [];
+  const isLoading = list.isLoading;
 
   return (
     <div className="space-y-4">
@@ -120,6 +132,13 @@ function PatientsPage() {
           ))}
         </div>
       )}
+      <LoadMore
+        shown={patients.length}
+        total={list.data?.pages[0]?.count}
+        hasMore={list.hasNextPage}
+        loading={list.isFetchingNextPage}
+        onMore={() => void list.fetchNextPage()}
+      />
 
       <PatientFormDialog
         open={dialogOpen}
