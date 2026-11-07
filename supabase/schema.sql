@@ -10345,6 +10345,12 @@ CREATE INDEX idx_api_keys_owner ON public.api_keys USING btree (owner_user_id) W
 CREATE INDEX idx_appointment_reminders_due ON public.appointment_reminders USING btree (status, scheduled_at) WHERE (status = 'pending'::text);
 
 --
+-- Name: idx_appointment_reminders_sms; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_appointment_reminders_sms ON public.appointment_reminders USING btree (sms_message_id);
+
+--
 -- Name: idx_appointments_doctor_date; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -10555,6 +10561,18 @@ CREATE INDEX idx_consultation_templates_doctor ON public.consultation_templates 
 CREATE INDEX idx_content_validations_key ON public.content_validations USING btree (content_key, validated_at DESC);
 
 --
+-- Name: idx_content_validations_validator; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_content_validations_validator ON public.content_validations USING btree (validated_by);
+
+--
+-- Name: idx_conversations_clinic; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_conversations_clinic ON public.conversations USING btree (clinic_id);
+
+--
 -- Name: idx_cps_credentials_rpps; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -10601,6 +10619,12 @@ CREATE INDEX idx_diagnoses_visit ON public.diagnoses USING btree (visit_id);
 --
 
 CREATE INDEX idx_dicom_instances_study ON public.dicom_instances USING btree (study_id, series_uid);
+
+--
+-- Name: idx_dicom_studies_clinic; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_dicom_studies_clinic ON public.dicom_studies USING btree (clinic_id);
 
 --
 -- Name: idx_dicom_studies_patient; Type: INDEX; Schema: public; Owner: -
@@ -10661,6 +10685,12 @@ CREATE INDEX idx_drug_interaction_b ON public.drug_interaction_rules USING btree
 --
 
 CREATE INDEX idx_epi_alerts_detected ON public.epi_alerts USING btree (detected_at DESC);
+
+--
+-- Name: idx_epi_alerts_rule; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_epi_alerts_rule ON public.epi_alerts USING btree (rule_id);
 
 --
 -- Name: idx_epi_alerts_status; Type: INDEX; Schema: public; Owner: -
@@ -10729,6 +10759,18 @@ CREATE INDEX idx_idv_user ON public.identity_verifications USING btree (user_id)
 CREATE INDEX idx_inventory_alerts_clinic ON public.inventory_alerts USING btree (clinic_id, acknowledged);
 
 --
+-- Name: idx_inventory_lots_clinic; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_inventory_lots_clinic ON public.inventory_lots USING btree (clinic_id);
+
+--
+-- Name: idx_inventory_movements_lot; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_inventory_movements_lot ON public.inventory_movements USING btree (lot_id);
+
+--
 -- Name: idx_invitations_invited_by; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -10747,10 +10789,28 @@ CREATE INDEX idx_invoice_items_invoice ON public.invoice_items USING btree (invo
 CREATE INDEX idx_invoices_patient ON public.invoices USING btree (patient_id);
 
 --
+-- Name: idx_invoices_sample; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_invoices_sample ON public.invoices USING btree (sample_id);
+
+--
 -- Name: idx_invoices_status; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX idx_invoices_status ON public.invoices USING btree (status);
+
+--
+-- Name: idx_lab_analyzer_messages_analyzer; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lab_analyzer_messages_analyzer ON public.lab_analyzer_messages USING btree (analyzer_id, created_at DESC);
+
+--
+-- Name: idx_lab_analyzer_messages_sample; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lab_analyzer_messages_sample ON public.lab_analyzer_messages USING btree (matched_sample_id);
 
 --
 -- Name: idx_lab_bg_cards_patient; Type: INDEX; Schema: public; Owner: -
@@ -10765,10 +10825,58 @@ CREATE INDEX idx_lab_bg_cards_patient ON public.lab_blood_group_cards USING btre
 CREATE INDEX idx_lab_bg_det_patient ON public.lab_blood_group_determinations USING btree (patient_id, performed_at DESC);
 
 --
+-- Name: idx_lab_blood_group_determinations_sample; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lab_blood_group_determinations_sample ON public.lab_blood_group_determinations USING btree (sample_id);
+
+--
+-- Name: idx_lab_critical_alerts_patient; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lab_critical_alerts_patient ON public.lab_critical_alerts USING btree (patient_id);
+
+--
+-- Name: idx_lab_critical_alerts_result; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lab_critical_alerts_result ON public.lab_critical_alerts USING btree (result_id);
+
+--
+-- Name: idx_lab_critical_alerts_sample; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lab_critical_alerts_sample ON public.lab_critical_alerts USING btree (sample_id);
+
+--
 -- Name: idx_lab_critical_open; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX idx_lab_critical_open ON public.lab_critical_alerts USING btree (clinic_id, created_at DESC) WHERE (called_at IS NULL);
+
+--
+-- Name: idx_lab_micro_isolates_sample; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lab_micro_isolates_sample ON public.lab_micro_isolates USING btree (sample_id);
+
+--
+-- Name: idx_lab_micro_susceptibilities_sample; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lab_micro_susceptibilities_sample ON public.lab_micro_susceptibilities USING btree (sample_id);
+
+--
+-- Name: idx_lab_panel_tests_test; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lab_panel_tests_test ON public.lab_panel_tests USING btree (test_id);
+
+--
+-- Name: idx_lab_print_jobs_agent; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lab_print_jobs_agent ON public.lab_print_jobs USING btree (agent_id);
 
 --
 -- Name: idx_lab_print_jobs_clinic; Type: INDEX; Schema: public; Owner: -
@@ -10783,6 +10891,18 @@ CREATE INDEX idx_lab_print_jobs_clinic ON public.lab_print_jobs USING btree (cli
 CREATE INDEX idx_lab_print_jobs_queue ON public.lab_print_jobs USING btree (printer_id, created_at) WHERE (status = 'queued'::text);
 
 --
+-- Name: idx_lab_qc_materials_test; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lab_qc_materials_test ON public.lab_qc_materials USING btree (test_id);
+
+--
+-- Name: idx_lab_qc_results_clinic; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lab_qc_results_clinic ON public.lab_qc_results USING btree (clinic_id);
+
+--
 -- Name: idx_lab_qc_results_material; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -10795,10 +10915,22 @@ CREATE INDEX idx_lab_qc_results_material ON public.lab_qc_results USING btree (m
 CREATE INDEX idx_lab_reagent_lots_clinic ON public.lab_reagent_lots USING btree (clinic_id, expires_on);
 
 --
+-- Name: idx_lab_reagent_movements_clinic; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lab_reagent_movements_clinic ON public.lab_reagent_movements USING btree (clinic_id);
+
+--
 -- Name: idx_lab_reagent_movements_lot; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX idx_lab_reagent_movements_lot ON public.lab_reagent_movements USING btree (lot_id, created_at DESC);
+
+--
+-- Name: idx_lab_reagents_clinic; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lab_reagents_clinic ON public.lab_reagents USING btree (clinic_id);
 
 --
 -- Name: idx_lab_referrals_clinic; Type: INDEX; Schema: public; Owner: -
@@ -10825,10 +10957,22 @@ CREATE INDEX idx_lab_result_history_sample ON public.lab_result_history USING bt
 CREATE INDEX idx_lab_results_sample ON public.lab_results USING btree (sample_id);
 
 --
+-- Name: idx_lab_results_test; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lab_results_test ON public.lab_results USING btree (test_id);
+
+--
 -- Name: idx_lab_sample_tests_sample; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX idx_lab_sample_tests_sample ON public.lab_sample_tests USING btree (sample_id);
+
+--
+-- Name: idx_lab_sample_tests_test; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_lab_sample_tests_test ON public.lab_sample_tests USING btree (test_id);
 
 --
 -- Name: idx_lab_samples_clinic; Type: INDEX; Schema: public; Owner: -
@@ -10957,6 +11101,24 @@ CREATE INDEX idx_medical_codes_label_ar_trgm ON public.medical_codes USING gin (
 CREATE INDEX idx_medical_codes_label_fr_trgm ON public.medical_codes USING gin (label_fr public.gin_trgm_ops);
 
 --
+-- Name: idx_medical_files_doctor; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_medical_files_doctor ON public.medical_files USING btree (doctor_id);
+
+--
+-- Name: idx_medical_files_visit; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_medical_files_visit ON public.medical_files USING btree (visit_id);
+
+--
+-- Name: idx_medical_history_doctor; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_medical_history_doctor ON public.medical_history USING btree (doctor_id);
+
+--
 -- Name: idx_message_attachments_message; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -10991,6 +11153,12 @@ CREATE INDEX idx_notifications_user_unread ON public.notifications USING btree (
 --
 
 CREATE INDEX idx_ordre_lastname ON public.ordre_medecins_directory USING btree (lower(last_name));
+
+--
+-- Name: idx_patient_record_shares_granted_by; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_patient_record_shares_granted_by ON public.patient_record_shares USING btree (granted_by);
 
 --
 -- Name: idx_patient_record_shares_with; Type: INDEX; Schema: public; Owner: -
@@ -11105,6 +11273,24 @@ CREATE INDEX idx_prescription_alerts_doctor ON public.prescription_alerts USING 
 --
 
 CREATE INDEX idx_prescription_alerts_patient ON public.prescription_alerts USING btree (patient_id, created_at DESC);
+
+--
+-- Name: idx_prescription_alerts_prescription; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_prescription_alerts_prescription ON public.prescription_alerts USING btree (prescription_id);
+
+--
+-- Name: idx_prescription_items_prescription; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_prescription_items_prescription ON public.prescription_items USING btree (prescription_id);
+
+--
+-- Name: idx_prescriptions_doctor; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_prescriptions_doctor ON public.prescriptions USING btree (doctor_id);
 
 --
 -- Name: idx_product_variants_product; Type: INDEX; Schema: public; Owner: -
@@ -11243,6 +11429,12 @@ CREATE INDEX idx_rx_items_patient ON public.prescription_items USING btree (pati
 --
 
 CREATE INDEX idx_rx_items_visit ON public.prescription_items USING btree (visit_id);
+
+--
+-- Name: idx_scribe_sessions_visit; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_scribe_sessions_visit ON public.scribe_sessions USING btree (visit_id);
 
 --
 -- Name: idx_service_requests_doctor; Type: INDEX; Schema: public; Owner: -
@@ -11605,6 +11797,12 @@ CREATE INDEX idx_teleconsultations_patient ON public.teleconsultations USING btr
 CREATE INDEX idx_teleconsultations_scheduled ON public.teleconsultations USING btree (scheduled_at) WHERE (status = 'scheduled'::text);
 
 --
+-- Name: idx_ticket_messages_ticket; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_ticket_messages_ticket ON public.ticket_messages USING btree (ticket_id, created_at);
+
+--
 -- Name: idx_tickets_user; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -11641,10 +11839,28 @@ CREATE INDEX idx_user_devices_user ON public.user_devices USING btree (user_id);
 CREATE INDEX idx_vaccinations_patient ON public.vaccinations USING btree (patient_id, administered_on DESC);
 
 --
+-- Name: idx_verification_audit_log_verification; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_verification_audit_log_verification ON public.verification_audit_log USING btree (verification_id);
+
+--
 -- Name: idx_visit_codes_visit; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX idx_visit_codes_visit ON public.visit_codes USING btree (visit_id);
+
+--
+-- Name: idx_visit_private_notes_doctor; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_visit_private_notes_doctor ON public.visit_private_notes USING btree (doctor_id);
+
+--
+-- Name: idx_visits_doctor; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_visits_doctor ON public.visits USING btree (doctor_id);
 
 --
 -- Name: idx_waitlist_active; Type: INDEX; Schema: public; Owner: -
@@ -11653,10 +11869,22 @@ CREATE INDEX idx_visit_codes_visit ON public.visit_codes USING btree (visit_id);
 CREATE INDEX idx_waitlist_active ON public.waitlist_entries USING btree (doctor_id, status, priority_score DESC);
 
 --
+-- Name: idx_waitlist_entries_patient; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_waitlist_entries_patient ON public.waitlist_entries USING btree (patient_id);
+
+--
 -- Name: idx_waitlist_offers_active; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX idx_waitlist_offers_active ON public.waitlist_offers USING btree (status, expires_at);
+
+--
+-- Name: idx_waitlist_offers_entry; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_waitlist_offers_entry ON public.waitlist_offers USING btree (waitlist_entry_id);
 
 --
 -- Name: idx_webhook_deliveries_endpoint; Type: INDEX; Schema: public; Owner: -
