@@ -13,7 +13,10 @@ export const searchMedicalCodes = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const q = data.query.trim();
+    // Characters of the PostgREST filter syntax would break (or change) the
+    // .or() filter below: searched text only.
+    const q = data.query.replace(/[,()*%\\]/g, " ").trim();
+    if (!q) return { items: [] };
     const { data: rows, error } = await supabase
       .from("medical_codes")
       .select("id,system,code,label_fr,label_ar,chapter")

@@ -65,6 +65,14 @@ export const references: DictModule = {
     int_col_b: "Côté B",
     int_col_level: "Niveau",
     int_col_source: "Source",
+    imp_err_icd10: "code CIM-10 invalide « {value} » (ex. A00, A00.0)",
+    icd_import_title: "Importer la CIM-10",
+    icd_import_desc:
+      "Classification complète de l'OMS (version et licence à vérifier), utilisée pour coder chaque consultation. Le code parent est déduit s'il manque ; un code existant est mis à jour.",
+    icd_col_code: "Code",
+    icd_col_label: "Libellé",
+    icd_col_label_ar: "Libellé arabe",
+    icd_col_chapter: "Chapitre",
   },
   ar: {
     imp_template: "تنزيل النموذج",
@@ -126,6 +134,14 @@ export const references: DictModule = {
     int_col_b: "الطرف ب",
     int_col_level: "المستوى",
     int_col_source: "المصدر",
+    imp_err_icd10: "رمز CIM-10 غير صالح « {value} » (مثال A00، A00.0)",
+    icd_import_title: "استيراد التصنيف الدولي للأمراض CIM-10",
+    icd_import_desc:
+      "التصنيف الكامل لمنظمة الصحة العالمية (يجب التحقق من الإصدار والترخيص)، يُستعمل لترميز كل استشارة. يُستنتج الرمز الأصل إن غاب؛ ويُحدَّث الرمز الموجود.",
+    icd_col_code: "الرمز",
+    icd_col_label: "التسمية",
+    icd_col_label_ar: "التسمية بالعربية",
+    icd_col_chapter: "الفصل",
   },
   en: {
     imp_template: "Download the template",
@@ -188,5 +204,13 @@ export const references: DictModule = {
     int_col_b: "Side B",
     int_col_level: "Level",
     int_col_source: "Source",
+    imp_err_icd10: "invalid ICD-10 code “{value}” (e.g. A00, A00.0)",
+    icd_import_title: "Import the ICD-10",
+    icd_import_desc:
+      "Full WHO classification (version and licence to check), used to code each consultation. The parent code is derived when missing; an existing code is updated.",
+    icd_col_code: "Code",
+    icd_col_label: "Label",
+    icd_col_label_ar: "Arabic label",
+    icd_col_chapter: "Chapter",
   },
 };
