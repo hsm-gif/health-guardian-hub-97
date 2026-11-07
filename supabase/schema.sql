@@ -825,6 +825,23 @@ CREATE FUNCTION public.consent_withdrawn(_user_id uuid, _purpose text) RETURNS b
 $$;
 
 --
+-- Name: content_validation_signer(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.content_validation_signer() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+BEGIN
+  NEW.validator_name := coalesce((SELECT full_name FROM public.profiles WHERE id = NEW.validated_by), '');
+  NEW.validator_role := CASE
+    WHEN NEW.content_key LIKE 'lab_catalog:%' THEN 'lab_biologist'
+    ELSE 'doctor' END;
+  NEW.validated_at := now();
+  RETURN NEW;
+END $$;
+
+--
 -- Name: cron_hook_headers(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -4421,6 +4438,24 @@ CREATE TABLE public.consultation_templates (
     notes text DEFAULT ''::text NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT consultation_templates_name_check CHECK (((length(TRIM(BOTH FROM name)) >= 1) AND (length(TRIM(BOTH FROM name)) <= 120)))
+);
+
+--
+-- Name: content_validations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.content_validations (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    content_key text NOT NULL,
+    version text NOT NULL,
+    validated_by uuid NOT NULL,
+    validator_name text DEFAULT ''::text NOT NULL,
+    validator_role text DEFAULT ''::text NOT NULL,
+    note text,
+    validated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT content_validations_content_key_check CHECK ((content_key ~ '^[a-z_]+(:[0-9a-f-]{36})?$'::text)),
+    CONSTRAINT content_validations_note_check CHECK (((note IS NULL) OR (length(note) <= 500))),
+    CONSTRAINT content_validations_version_check CHECK (((length(version) >= 1) AND (length(version) <= 60)))
 );
 
 --
@@ -8444,6 +8479,20 @@ ALTER TABLE ONLY public.consultation_templates
     ADD CONSTRAINT consultation_templates_pkey PRIMARY KEY (id);
 
 --
+-- Name: content_validations content_validations_content_key_version_validated_by_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.content_validations
+    ADD CONSTRAINT content_validations_content_key_version_validated_by_key UNIQUE (content_key, version, validated_by);
+
+--
+-- Name: content_validations content_validations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.content_validations
+    ADD CONSTRAINT content_validations_pkey PRIMARY KEY (id);
+
+--
 -- Name: conversation_participants conversation_participants_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10500,6 +10549,12 @@ CREATE INDEX idx_consultation_reasons_doctor ON public.consultation_reasons USIN
 CREATE INDEX idx_consultation_templates_doctor ON public.consultation_templates USING btree (doctor_id);
 
 --
+-- Name: idx_content_validations_key; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_content_validations_key ON public.content_validations USING btree (content_key, validated_at DESC);
+
+--
 -- Name: idx_cps_credentials_rpps; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -12078,6 +12133,12 @@ CREATE TRIGGER trg_clinics_owner_affiliation AFTER INSERT ON public.clinics FOR 
 CREATE TRIGGER trg_clinics_updated_at BEFORE UPDATE ON public.clinics FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 --
+-- Name: content_validations trg_content_validation_signer; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_content_validation_signer BEFORE INSERT ON public.content_validations FOR EACH ROW EXECUTE FUNCTION public.content_validation_signer();
+
+--
 -- Name: cps_credentials trg_cps_credentials_audit; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -12940,6 +13001,13 @@ ALTER TABLE ONLY public.consultation_reasons
 
 ALTER TABLE ONLY public.consultation_templates
     ADD CONSTRAINT consultation_templates_doctor_id_fkey FOREIGN KEY (doctor_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+--
+-- Name: content_validations content_validations_validated_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.content_validations
+    ADD CONSTRAINT content_validations_validated_by_fkey FOREIGN KEY (validated_by) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 --
 -- Name: conversation_participants conversation_participants_conversation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
@@ -16708,6 +16776,14 @@ CREATE POLICY "Public views active variants" ON public.product_variants FOR SELE
 CREATE POLICY "Published storefronts are public" ON public.storefronts FOR SELECT USING (((status = 'published'::public.storefront_status) OR (owner_id = auth.uid()) OR public.has_role(auth.uid(), 'platform_admin'::public.app_role)));
 
 --
+-- Name: content_validations Qualified professionals validate; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "Qualified professionals validate" ON public.content_validations FOR INSERT TO authenticated WITH CHECK (((validated_by = auth.uid()) AND (((content_key !~~ '%:%'::text) AND public.has_role(auth.uid(), 'doctor'::public.app_role) AND (EXISTS ( SELECT 1
+   FROM public.profiles p
+  WHERE ((p.id = auth.uid()) AND (p.verification_status = 'verified'::text))))) OR ((content_key ~~ 'lab_catalog:%'::text) AND public.has_role(auth.uid(), 'lab_biologist'::public.app_role) AND public.is_lab_staff_of((split_part(content_key, ':'::text, 2))::uuid, auth.uid())))));
+
+--
 -- Name: social_post_poll_votes Read own votes; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -17268,6 +17344,12 @@ CREATE POLICY "Users view their own audit entries" ON public.audit_log FOR SELEC
 CREATE POLICY "Users write own comments" ON public.short_video_comments FOR INSERT TO authenticated WITH CHECK ((author_id = auth.uid()));
 
 --
+-- Name: content_validations Validations are readable; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "Validations are readable" ON public.content_validations FOR SELECT TO authenticated USING (true);
+
+--
 -- Name: billing_codes View active billing codes; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -17724,6 +17806,12 @@ ALTER TABLE public.consultation_reasons ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.consultation_templates ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: content_validations; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.content_validations ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: conversation_participants; Type: ROW SECURITY; Schema: public; Owner: -

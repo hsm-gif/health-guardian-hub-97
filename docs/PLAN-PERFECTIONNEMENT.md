@@ -4,7 +4,7 @@
 > Fait suite à [PLAN-FINALISATION.md](PLAN-FINALISATION.md) (terminé côté code) et à [LABORATOIRE-PLAN.md](LABORATOIRE-PLAN.md) (L1 à L12 faits).
 > Chaque phase se termine par un commit poussé ; la ligne « Avancement » ci-dessous est mise à jour.
 
-**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 ⏳ (tout fait sauf l'étape 4 : tests navigateur dans l'intégration continue, traitée avec le point GitHub en fin de plan) · P3 ✅ (côté code ; D2, D3, D4 ouvertes) · P4 🔲 · P5 🔲 · P6 🔲
+**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 ⏳ (tout fait sauf l'étape 4 : tests navigateur dans l'intégration continue, traitée avec le point GitHub en fin de plan) · P3 ✅ (côté code ; D2, D3, D4 ouvertes) · P4 ✅ (côté code ; référentiels officiels à fournir, D5) · P5 🔲 · P6 🔲
 
 ## 1. Résumé
 
@@ -247,7 +247,8 @@ Objectif : des ordonnances et des diagnostics structurés, fiables et sourcés.
    - Fait (7 nov.) : import de la CIM-10 dans `medical_codes` (page `/admin/diseases`) : codes normalisés (casse, point manquant, dague), parent déduit, plages et doublons écartés ; la recherche du codage était déjà côté serveur, son texte est désormais nettoyé (la syntaxe du filtre PostgREST pouvait casser ou modifier la recherche). Le codage de chaque consultation existe (onglet Codage, `visit_codes`). **Reste : la classification et sa licence (D5)** ; relier les statistiques épidémiologiques aux codes CIM-10 demandera de faire converger `standard_diseases` et `medical_codes`.
 5. ✅ **Laboratoire** (M4) : import d'intervalles de référence par le biologiste (tableau : paramètre, sexe, âge, bornes, valeurs critiques) avec contrôle et aperçu ; modèle de fichier téléchargeable.
    - Fait (7 nov.) : import des intervalles par le biologiste dans `/lab/tests` (`src/lib/lab/ranges-import.ts`, `RangesImport`) : modèle téléchargeable, sexe et âge (années, ou jours pour les nouveau-nés), bornes et valeurs critiques contrôlées (ordre, valeur critique hors intervalle, chevauchement des tranches), aperçu ; pour chaque analyse du fichier, intervalles remplacés (nouveaux écrits avant la suppression des anciens) ; codes inconnus et unités différentes signalés. Vérifié dans un navigateur avec le compte du biologiste. Aucune valeur fournie par la plateforme (choix assumé).
-6. **Traçabilité des validations** (M5) : table `content_validations` (contenu, version, validé par, date) ; badge « validé par Dr X le … » ou « à valider » sur le calendrier vaccinal, les modèles et le catalogue.
+6. ✅ **Traçabilité des validations** (M5) : table `content_validations` (contenu, version, validé par, date) ; badge « validé par Dr X le … » ou « à valider » sur le calendrier vaccinal, les modèles et le catalogue.
+   - Fait (7 nov.) : `content_validations` (migration 57, ajout seul, signature relevée dans le profil) ; composant `ContentValidation` dans l'onglet Vaccinations (médecin vérifié, version de l'arrêté) et dans `/lab/tests` (biologiste du laboratoire, version = dernière modification du catalogue). Test `content-validations.sql` ; vérifié dans un navigateur. Les modèles de documents pourront utiliser le même composant.
 
 Fin de phase : ordonnance rédigée à partir du référentiel, avec alertes d'interaction ; diagnostic codé dans la consultation ; tests unitaires et RLS des nouvelles tables.
 

@@ -92,6 +92,16 @@ export const references: DictModule = {
     ranges_both_sexes: "les deux",
     ranges_days: "{n} j",
     ranges_years: "{n} ans",
+    cv_validated_by: "Validé par {name} le {date} (version {version})",
+    cv_to_validate_doctor: "À valider par un médecin.",
+    cv_to_validate_biologist: "À valider par le biologiste.",
+    cv_previous: "Version précédente validée par {name} le {date}.",
+    cv_validate: "Je valide cette version",
+    cv_confirm:
+      "Vous attestez avoir vérifié ce contenu (version {version}). Votre nom et la date seront enregistrés, sans modification possible.",
+    cv_done: "Validation enregistrée.",
+    cv_not_allowed:
+      "Validation réservée à un médecin vérifié, ou au biologiste du laboratoire pour son catalogue.",
   },
   ar: {
     imp_template: "تنزيل النموذج",
@@ -180,6 +190,15 @@ export const references: DictModule = {
     ranges_both_sexes: "الاثنان",
     ranges_days: "{n} ي",
     ranges_years: "{n} سنة",
+    cv_validated_by: "صادق عليه {name} في {date} (الإصدار {version})",
+    cv_to_validate_doctor: "يجب أن يصادق عليه طبيب.",
+    cv_to_validate_biologist: "يجب أن يصادق عليه البيولوجي.",
+    cv_previous: "صادق {name} على الإصدار السابق في {date}.",
+    cv_validate: "أصادق على هذا الإصدار",
+    cv_confirm:
+      "تشهد بأنك راجعت هذا المحتوى (الإصدار {version}). سيُسجَّل اسمك والتاريخ دون إمكانية التعديل.",
+    cv_done: "تم تسجيل المصادقة.",
+    cv_not_allowed: "المصادقة محصورة في طبيب موثَّق، أو في بيولوجي المختبر بالنسبة لدليله.",
   },
   en: {
     imp_template: "Download the template",
@@ -269,5 +288,15 @@ export const references: DictModule = {
     ranges_both_sexes: "both",
     ranges_days: "{n} d",
     ranges_years: "{n} y",
+    cv_validated_by: "Validated by {name} on {date} (version {version})",
+    cv_to_validate_doctor: "To be validated by a doctor.",
+    cv_to_validate_biologist: "To be validated by the biologist.",
+    cv_previous: "Previous version validated by {name} on {date}.",
+    cv_validate: "I validate this version",
+    cv_confirm:
+      "You attest that you checked this content (version {version}). Your name and the date will be recorded, and cannot be changed.",
+    cv_done: "Validation recorded.",
+    cv_not_allowed:
+      "Validation is reserved to a verified doctor, or to the laboratory's biologist for its catalogue.",
   },
 };

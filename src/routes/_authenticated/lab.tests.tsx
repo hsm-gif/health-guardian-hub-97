@@ -50,6 +50,8 @@ import type { LabTest } from "@/lib/lab/types";
 import { TubeDot } from "@/components/lab/TubeDot";
 import { RangesEditor } from "@/components/lab/RangesEditor";
 import { RangesImport } from "@/components/lab/RangesImport";
+import { ContentValidation } from "@/components/common/ContentValidation";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_authenticated/lab/tests")({
   component: LabTestsPage,
@@ -123,6 +125,7 @@ const str = (n: number | null | undefined) => (n === null || n === undefined ? "
 function LabTestsPage() {
   const { t, lang } = useI18n();
   const qc = useQueryClient();
+  const { roles } = useAuth();
   const { labs, current, setCurrent, isLoading: labsLoading } = useMyLabs();
   const [form, setForm] = useState<Form | null>(null);
   const [saving, setSaving] = useState(false);
@@ -448,6 +451,20 @@ function LabTestsPage() {
 
       {current && <PanelsEditor clinicId={current.id} tests={tests} />}
       {current && <RangesImport tests={tests} />}
+      {current && tests.length > 0 && (
+        <ContentValidation
+          contentKey={`lab_catalog:${current.id}`}
+          // The catalogue as it stands: any later change needs a new validation.
+          version={tests
+            .reduce((m, x) => {
+              const u = (x as { updated_at?: string }).updated_at ?? "";
+              return u > m ? u : m;
+            }, "")
+            .slice(0, 16)}
+          canValidate={roles.includes("lab_biologist")}
+          validatorKey="biologist"
+        />
+      )}
 
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">

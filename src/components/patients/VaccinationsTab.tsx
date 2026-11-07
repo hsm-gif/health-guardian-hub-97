@@ -5,7 +5,14 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n, fmt } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
-import { vaccinationStatus, vaccinationSummary, type DoseStatus } from "@/lib/vaccination-schedule";
+import {
+  VACCINE_CALENDAR_VERSION,
+  vaccinationStatus,
+  vaccinationSummary,
+  type DoseStatus,
+} from "@/lib/vaccination-schedule";
+import { ContentValidation } from "@/components/common/ContentValidation";
+import { useAuth } from "@/lib/auth";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -55,6 +62,7 @@ export function VaccinationsTab({
   readOnly?: boolean;
 }) {
   const { t, lang } = useI18n();
+  const { isDoctor } = useAuth();
   const qc = useQueryClient();
   // Dose being recorded: a calendar dose, or "other" for a vaccine outside the calendar.
   const [recording, setRecording] = useState<CalendarRow | "other" | null>(null);
@@ -233,6 +241,12 @@ export function VaccinationsTab({
       )}
 
       <p className="text-xs text-muted-foreground">{t("vac_source")}</p>
+      <ContentValidation
+        contentKey="vaccine_calendar"
+        version={VACCINE_CALENDAR_VERSION}
+        canValidate={isDoctor && !readOnly}
+        validatorKey="doctor"
+      />
 
       <Dialog open={recording !== null} onOpenChange={(o) => !o && setRecording(null)}>
         <DialogContent className="max-w-md">

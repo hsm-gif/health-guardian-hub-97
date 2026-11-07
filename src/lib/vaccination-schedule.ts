@@ -3,6 +3,9 @@
 // tests/unit/vaccination-schedule.test.mjs. Same windows as the reminders
 // sent by send_vaccination_reminders (7 days ahead).
 
+/** Version of the calendar (date of the last ministerial order), the unit of its medical validation (content_validations). */
+export const VACCINE_CALENDAR_VERSION = "2026-04-28";
+
 export type CalendarDose = {
   code: string;
   sort: number;

@@ -1950,6 +1950,40 @@ export type Database = {
         };
         Relationships: [];
       };
+      content_validations: {
+        Row: {
+          content_key: string;
+          id: string;
+          note: string | null;
+          validated_at: string;
+          validated_by: string;
+          validator_name: string;
+          validator_role: string;
+          version: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          content_key: string;
+          id?: string;
+          note?: string | null;
+          validated_at?: string;
+          validated_by: string;
+          validator_name?: string;
+          validator_role?: string;
+          version: string;
+        };
+        Update: {
+          content_key?: string;
+          id?: string;
+          note?: string | null;
+          validated_at?: string;
+          validated_by?: string;
+          validator_name?: string;
+          validator_role?: string;
+          version?: string;
+        };
+        Relationships: [];
+      };
       conversation_participants: {
         Row: {
           conversation_id: string;
