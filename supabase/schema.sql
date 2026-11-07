@@ -7086,7 +7086,18 @@ CREATE TABLE public.standard_medications (
     requires_prescription boolean DEFAULT true NOT NULL,
     active boolean DEFAULT true NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    registration_number text,
+    holder text,
+    packaging text,
+    list_class text,
+    reimbursable boolean,
+    reference_price numeric(12,2),
+    marketed boolean DEFAULT true NOT NULL,
+    source text DEFAULT 'manuel'::text NOT NULL,
+    source_version text,
+    imported_at timestamp with time zone,
+    CONSTRAINT standard_medications_list_class_check CHECK (((list_class IS NULL) OR (list_class = ANY (ARRAY['I'::text, 'II'::text, 'stupefiant'::text]))))
 );
 
 --
@@ -11302,6 +11313,18 @@ CREATE INDEX idx_staff_shifts_clinic ON public.staff_shifts USING btree (clinic_
 CREATE INDEX idx_staff_shifts_user ON public.staff_shifts USING btree (user_id, starts_at);
 
 --
+-- Name: idx_standard_medications_atc; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_standard_medications_atc ON public.standard_medications USING btree (atc_class);
+
+--
+-- Name: idx_standard_medications_generic; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_standard_medications_generic ON public.standard_medications USING btree (lower(generic_name));
+
+--
 -- Name: idx_std_diseases_active; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -11732,6 +11755,12 @@ CREATE UNIQUE INDEX uq_patient_record_shares_live ON public.patient_record_share
 --
 
 CREATE UNIQUE INDEX uq_sgi_pending ON public.social_group_invites USING btree (group_id, invited_user_id) WHERE (status = 'pending'::public.group_invite_status);
+
+--
+-- Name: uq_standard_medications_registration; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_standard_medications_registration ON public.standard_medications USING btree (registration_number) WHERE (registration_number IS NOT NULL);
 
 --
 -- Name: visits_patient_idx; Type: INDEX; Schema: public; Owner: -

@@ -91,6 +91,7 @@ import { Route as AuthenticatedAdminFhirPartnersRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminInvitationsRouteImport } from './routes/_authenticated/admin.invitations'
 import { Route as AuthenticatedAdminKpiRouteImport } from './routes/_authenticated/admin.kpi'
 import { Route as AuthenticatedAdminLabelTemplatesRouteImport } from './routes/_authenticated/admin.label-templates'
+import { Route as AuthenticatedAdminMedicamentsRouteImport } from './routes/_authenticated/admin.medicaments'
 import { Route as AuthenticatedAdminModerationRouteImport } from './routes/_authenticated/admin.moderation'
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin.payments'
 import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin.permissions'
@@ -634,6 +635,12 @@ const AuthenticatedAdminLabelTemplatesRoute =
   AuthenticatedAdminLabelTemplatesRouteImport.update({
     id: '/admin/label-templates',
     path: '/admin/label-templates',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAdminMedicamentsRoute =
+  AuthenticatedAdminMedicamentsRouteImport.update({
+    id: '/admin/medicaments',
+    path: '/admin/medicaments',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedAdminModerationRoute =
@@ -1389,6 +1396,7 @@ export interface FileRoutesByFullPath {
   '/admin/invitations': typeof AuthenticatedAdminInvitationsRoute
   '/admin/kpi': typeof AuthenticatedAdminKpiRoute
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
+  '/admin/medicaments': typeof AuthenticatedAdminMedicamentsRoute
   '/admin/moderation': typeof AuthenticatedAdminModerationRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRouteWithChildren
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
@@ -1588,6 +1596,7 @@ export interface FileRoutesByTo {
   '/admin/invitations': typeof AuthenticatedAdminInvitationsRoute
   '/admin/kpi': typeof AuthenticatedAdminKpiRoute
   '/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
+  '/admin/medicaments': typeof AuthenticatedAdminMedicamentsRoute
   '/admin/moderation': typeof AuthenticatedAdminModerationRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRouteWithChildren
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
@@ -1789,6 +1798,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/invitations': typeof AuthenticatedAdminInvitationsRoute
   '/_authenticated/admin/kpi': typeof AuthenticatedAdminKpiRoute
   '/_authenticated/admin/label-templates': typeof AuthenticatedAdminLabelTemplatesRoute
+  '/_authenticated/admin/medicaments': typeof AuthenticatedAdminMedicamentsRoute
   '/_authenticated/admin/moderation': typeof AuthenticatedAdminModerationRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRouteWithChildren
   '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
@@ -1991,6 +2001,7 @@ export interface FileRouteTypes {
     | '/admin/invitations'
     | '/admin/kpi'
     | '/admin/label-templates'
+    | '/admin/medicaments'
     | '/admin/moderation'
     | '/admin/payments'
     | '/admin/permissions'
@@ -2190,6 +2201,7 @@ export interface FileRouteTypes {
     | '/admin/invitations'
     | '/admin/kpi'
     | '/admin/label-templates'
+    | '/admin/medicaments'
     | '/admin/moderation'
     | '/admin/payments'
     | '/admin/permissions'
@@ -2390,6 +2402,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/invitations'
     | '/_authenticated/admin/kpi'
     | '/_authenticated/admin/label-templates'
+    | '/_authenticated/admin/medicaments'
     | '/_authenticated/admin/moderation'
     | '/_authenticated/admin/payments'
     | '/_authenticated/admin/permissions'
@@ -3158,6 +3171,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/label-templates'
       fullPath: '/admin/label-templates'
       preLoaderRoute: typeof AuthenticatedAdminLabelTemplatesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/admin/medicaments': {
+      id: '/_authenticated/admin/medicaments'
+      path: '/admin/medicaments'
+      fullPath: '/admin/medicaments'
+      preLoaderRoute: typeof AuthenticatedAdminMedicamentsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/admin/moderation': {
@@ -4115,6 +4135,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminInvitationsRoute: typeof AuthenticatedAdminInvitationsRoute
   AuthenticatedAdminKpiRoute: typeof AuthenticatedAdminKpiRoute
   AuthenticatedAdminLabelTemplatesRoute: typeof AuthenticatedAdminLabelTemplatesRoute
+  AuthenticatedAdminMedicamentsRoute: typeof AuthenticatedAdminMedicamentsRoute
   AuthenticatedAdminModerationRoute: typeof AuthenticatedAdminModerationRoute
   AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRouteWithChildren
   AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
@@ -4233,6 +4254,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminInvitationsRoute: AuthenticatedAdminInvitationsRoute,
   AuthenticatedAdminKpiRoute: AuthenticatedAdminKpiRoute,
   AuthenticatedAdminLabelTemplatesRoute: AuthenticatedAdminLabelTemplatesRoute,
+  AuthenticatedAdminMedicamentsRoute: AuthenticatedAdminMedicamentsRoute,
   AuthenticatedAdminModerationRoute: AuthenticatedAdminModerationRoute,
   AuthenticatedAdminPaymentsRoute: AuthenticatedAdminPaymentsRouteWithChildren,
   AuthenticatedAdminPermissionsRoute: AuthenticatedAdminPermissionsRoute,

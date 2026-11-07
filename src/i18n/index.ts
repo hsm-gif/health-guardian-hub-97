@@ -27,6 +27,7 @@ import { sms } from "./sms";
 import { documents } from "./documents";
 import { mail } from "./mail";
 import { lis } from "./lis";
+import { references } from "./references";
 import type { DictModule } from "./types";
 
 export type { DictModule } from "./types";
@@ -59,4 +60,5 @@ export const DICT_MODULES: DictModule[] = [
   documents,
   mail,
   lis,
+  references,
 ];

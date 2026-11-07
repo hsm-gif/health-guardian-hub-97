@@ -574,6 +574,7 @@ export function getNavSections(
         { to: "/admin/blog", label: "nav_blog_admin", icon: PenSquare },
         { to: "/admin/sms", label: "nav_sms", icon: MessagesSquare },
         { to: "/admin/webhooks", label: "nav_integrations", icon: Webhook },
+        { to: "/admin/medicaments", label: "nav_medications", icon: Pill },
         { to: "/admin/sante", label: "nav_health", icon: Activity },
       ],
     });
