@@ -1137,6 +1137,18 @@ CREATE FUNCTION public.find_user_id_by_email(_email text) RETURNS uuid
 $$;
 
 --
+-- Name: fold_text(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.fold_text(_t text) RETURNS text
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    AS $$
+  SELECT lower(translate(coalesce(_t, ''),
+    'ÀÁÂÄÃÅàáâäãåÈÉÊËèéêëÌÍÎÏìíîïÒÓÔÖÕòóôöõÙÚÛÜùúûüÇçÑñ',
+    'AAAAAAaaaaaaEEEEeeeeIIIIiiiiOOOOOoooooUUUUuuuuCcNn'));
+$$;
+
+--
 -- Name: freeze_expired_trials(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -2944,6 +2956,56 @@ BEGIN
 
   RETURN NEW;
 END;
+$$;
+
+--
+-- Name: standard_medications; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.standard_medications (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    code text NOT NULL,
+    generic_name text NOT NULL,
+    brand_name text,
+    atc_class text,
+    form text,
+    strength text,
+    requires_prescription boolean DEFAULT true NOT NULL,
+    active boolean DEFAULT true NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    registration_number text,
+    holder text,
+    packaging text,
+    list_class text,
+    reimbursable boolean,
+    reference_price numeric(12,2),
+    marketed boolean DEFAULT true NOT NULL,
+    source text DEFAULT 'manuel'::text NOT NULL,
+    source_version text,
+    imported_at timestamp with time zone,
+    CONSTRAINT standard_medications_list_class_check CHECK (((list_class IS NULL) OR (list_class = ANY (ARRAY['I'::text, 'II'::text, 'stupefiant'::text]))))
+);
+
+--
+-- Name: search_medications(text, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.search_medications(_q text, _limit integer DEFAULT 30) RETURNS SETOF public.standard_medications
+    LANGUAGE sql STABLE
+    SET search_path TO 'public'
+    AS $$
+  WITH q AS (SELECT public.fold_text(trim(_q)) AS v)
+  SELECT m.*
+  FROM public.standard_medications m, q
+  WHERE m.active AND m.marketed AND length(q.v) >= 2
+    AND (public.fold_text(m.generic_name) LIKE '%' || q.v || '%'
+         OR public.fold_text(m.brand_name) LIKE '%' || q.v || '%'
+         OR public.fold_text(m.registration_number) LIKE q.v || '%')
+  ORDER BY (public.fold_text(m.generic_name) LIKE q.v || '%') DESC,
+           (public.fold_text(m.brand_name) LIKE q.v || '%') DESC,
+           m.generic_name, m.strength
+  LIMIT least(greatest(coalesce(_limit, 30), 1), 100);
 $$;
 
 --
@@ -7069,35 +7131,6 @@ CREATE TABLE public.standard_diseases (
     active boolean DEFAULT true NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL
-);
-
---
--- Name: standard_medications; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.standard_medications (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    code text NOT NULL,
-    generic_name text NOT NULL,
-    brand_name text,
-    atc_class text,
-    form text,
-    strength text,
-    requires_prescription boolean DEFAULT true NOT NULL,
-    active boolean DEFAULT true NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    registration_number text,
-    holder text,
-    packaging text,
-    list_class text,
-    reimbursable boolean,
-    reference_price numeric(12,2),
-    marketed boolean DEFAULT true NOT NULL,
-    source text DEFAULT 'manuel'::text NOT NULL,
-    source_version text,
-    imported_at timestamp with time zone,
-    CONSTRAINT standard_medications_list_class_check CHECK (((list_class IS NULL) OR (list_class = ANY (ARRAY['I'::text, 'II'::text, 'stupefiant'::text]))))
 );
 
 --

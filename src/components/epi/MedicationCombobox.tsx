@@ -1,9 +1,25 @@
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { supabase } from "@/integrations/supabase/client";
 import { SmartCombobox } from "@/components/common/SmartCombobox";
-import { listStandardMedications } from "@/lib/epidemiology.functions";
-import { useI18n } from "@/lib/i18n";
+import { fmt, useI18n } from "@/lib/i18n";
 
+type Med = {
+  id: string;
+  generic_name: string;
+  brand_name: string | null;
+  form: string | null;
+  strength: string | null;
+  list_class: string | null;
+};
+
+const label = (m: Med) => (m.brand_name ? `${m.brand_name} (${m.generic_name})` : m.generic_name);
+
+/**
+ * Medicine of the reference (standard_medications), searched on the server
+ * (search_medications: DCI, brand or registration number, accents ignored,
+ * marketed only): the reference holds the whole national nomenclature.
+ */
 export function MedicationCombobox({
   value,
   onChange,
@@ -14,30 +30,59 @@ export function MedicationCombobox({
   onMetaChange?: (meta: { generic: string; brand: string | null }) => void;
 }) {
   const { t } = useI18n();
-  const fetchMeds = useServerFn(listStandardMedications);
-  const { data = [], isLoading } = useQuery({
-    queryKey: ["std-medications"],
-    queryFn: () => fetchMeds(),
+  const [typed, setTyped] = useState("");
+  const [query, setQuery] = useState("");
+  useEffect(() => {
+    const id = window.setTimeout(() => setQuery(typed.trim()), 250);
+    return () => window.clearTimeout(id);
+  }, [typed]);
+
+  const results = useQuery({
+    queryKey: ["medication-search", query],
+    enabled: query.length >= 2,
     staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("search_medications", { _q: query, _limit: 30 });
+      if (error) throw new Error(error.message);
+      return (data ?? []) as Med[];
+    },
+  });
+  // The chosen medicine stays displayed even when it is not in the results.
+  const selected = useQuery({
+    queryKey: ["medication", value],
+    enabled: Boolean(value),
+    staleTime: Infinity,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("standard_medications")
+        .select("id, generic_name, brand_name, form, strength, list_class")
+        .eq("id", value)
+        .maybeSingle();
+      return data as Med | null;
+    },
   });
 
-  const options = (data as any[]).map((m) => ({
-    value: m.id,
-    label: m.brand_name ? `${m.brand_name} (${m.generic_name})` : m.generic_name,
-    hint: [m.form, m.strength].filter(Boolean).join(" · "),
-  }));
+  const meds = [...(results.data ?? [])];
+  if (selected.data && !meds.some((m) => m.id === selected.data!.id)) meds.unshift(selected.data);
+  const hint = (m: Med) =>
+    [m.form, m.strength, m.list_class && fmt(t("med_list_class"), { list: m.list_class })]
+      .filter(Boolean)
+      .join(" · ");
+  const options = meds.map((m) => ({ value: m.id, label: label(m), hint: hint(m) }));
 
   return (
     <SmartCombobox
       value={value}
       onChange={(id) => {
         onChange(id);
-        const m = (data as any[]).find((x) => x.id === id);
+        const m = meds.find((x) => x.id === id);
         if (m) onMetaChange?.({ generic: m.generic_name, brand: m.brand_name });
       }}
       options={options}
-      loading={isLoading}
+      loading={results.isFetching}
       allowFreeText={false}
+      filterOptions={false}
+      onSearchChange={setTyped}
       placeholder={t("med_choose")}
       searchPlaceholder={t("med_search")}
     />

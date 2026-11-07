@@ -33,6 +33,8 @@ export function SmartCombobox({
   loading,
   disabled,
   className,
+  onSearchChange,
+  filterOptions = true,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -44,6 +46,10 @@ export function SmartCombobox({
   createLabel?: string;
   loading?: boolean;
   disabled?: boolean;
+  /** The typed text, for a list searched on the server. */
+  onSearchChange?: (q: string) => void;
+  /** False when the options already come filtered (server search). */
+  filterOptions?: boolean;
   className?: string;
 }) {
   const { t } = useI18n();
@@ -56,14 +62,14 @@ export function SmartCombobox({
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return options;
+    if (!q || !filterOptions) return options;
     return options.filter(
       (o) =>
         o.value.toLowerCase().includes(q) ||
         (o.label ?? "").toLowerCase().includes(q) ||
         (o.hint ?? "").toLowerCase().includes(q),
     );
-  }, [options, search]);
+  }, [options, search, filterOptions]);
 
   const normalize = (s: string) =>
     s
@@ -150,7 +156,14 @@ export function SmartCombobox({
       </PopoverTrigger>
       <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
         <Command shouldFilter={false}>
-          <CommandInput placeholder={searchPlaceholder} value={search} onValueChange={setSearch} />
+          <CommandInput
+            placeholder={searchPlaceholder}
+            value={search}
+            onValueChange={(v) => {
+              setSearch(v);
+              onSearchChange?.(v);
+            }}
+          />
           <CommandList>
             <CommandEmpty>
               <div className="px-2 py-3 text-sm text-muted-foreground">

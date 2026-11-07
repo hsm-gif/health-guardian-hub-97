@@ -43,6 +43,7 @@ export const references: DictModule = {
     med_ref_col_form: "Forme et dosage",
     med_ref_col_list: "Liste",
     med_ref_col_atc: "ATC",
+    med_list_class: "liste {list}",
   },
   ar: {
     imp_template: "تنزيل النموذج",
@@ -82,6 +83,7 @@ export const references: DictModule = {
     med_ref_col_form: "الشكل والجرعة",
     med_ref_col_list: "القائمة",
     med_ref_col_atc: "ATC",
+    med_list_class: "القائمة {list}",
   },
   en: {
     imp_template: "Download the template",
@@ -122,5 +124,6 @@ export const references: DictModule = {
     med_ref_col_form: "Form and strength",
     med_ref_col_list: "List",
     med_ref_col_atc: "ATC",
+    med_list_class: "list {list}",
   },
 };

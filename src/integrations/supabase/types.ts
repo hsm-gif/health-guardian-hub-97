@@ -11873,6 +11873,7 @@ export type Database = {
         }[];
       };
       find_user_id_by_email: { Args: { _email: string }; Returns: string };
+      fold_text: { Args: { _t: string }; Returns: string };
       freeze_expired_trials: { Args: Record<PropertyKey, never>; Returns: number };
       generate_inventory_alerts: { Args: Record<PropertyKey, never>; Returns: number };
       generate_rfq_number: { Args: Record<PropertyKey, never>; Returns: string };
@@ -12063,6 +12064,38 @@ export type Database = {
       revoke_blood_group_card: { Args: { _card_id: string; _reason: string }; Returns: undefined };
       revoke_patient_record_share: { Args: { _share_id: string }; Returns: undefined };
       scan_inventory_expiry: { Args: Record<PropertyKey, never>; Returns: number };
+      search_medications: {
+        Args: { _limit?: number; _q: string };
+        Returns: {
+          active: boolean;
+          atc_class: string | null;
+          brand_name: string | null;
+          code: string;
+          created_at: string;
+          form: string | null;
+          generic_name: string;
+          holder: string | null;
+          id: string;
+          imported_at: string | null;
+          list_class: string | null;
+          marketed: boolean;
+          packaging: string | null;
+          reference_price: number | null;
+          registration_number: string | null;
+          reimbursable: boolean | null;
+          requires_prescription: boolean;
+          source: string;
+          source_version: string | null;
+          strength: string | null;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "standard_medications";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       send_live_gift: {
         Args: { _gift_code: string; _qty: number; _stream_id: string };
         Returns: Json;
