@@ -12,10 +12,7 @@ import { useI18n } from "@/lib/i18n";
 export const Route = createFileRoute("/p/$slug")({
   component: PublicStorefrontPage,
   head: ({ params }) => ({
-    meta: [
-      { title: `Boutique — ${params.slug}` },
-      { name: "description", content: "Landing page Lovable Santé" },
-    ],
+    meta: [{ title: `Boutique — ${params.slug}` }, { name: "description", content: "MediLink" }],
   }),
 });
 

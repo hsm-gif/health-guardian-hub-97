@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { withPublicLayout } from "@/components/layout/PublicLayout";
 import { useI18n } from "@/lib/i18n";
 import { CONTACT } from "@/lib/contact-info";
-const BASE_URL = "https://health-guardian-hub-97.lovable.app";
+import { SITE_BASE_URL } from "@/lib/seo-jsonld";
+const BASE_URL = SITE_BASE_URL;
 
 export const Route = createFileRoute("/press")({
   component: withPublicLayout(PressPage),

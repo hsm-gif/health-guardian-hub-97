@@ -1,9 +1,0 @@
-User-agent: *
-Allow: /
-
-Disallow: /admin
-Disallow: /clinic
-Disallow: /dashboard
-Disallow: /api/
-
-Sitemap: https://health-guardian-hub-97.lovable.app/sitemap.xml

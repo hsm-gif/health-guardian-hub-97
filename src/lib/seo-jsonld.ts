@@ -1,7 +1,15 @@
 // Helpers to build schema.org JSON-LD blobs for SEO-rich pages.
 // Used in TanStack route head() via the `scripts` array.
 
-export const SITE_BASE_URL = "https://health-guardian-hub-97.lovable.app";
+/**
+ * Public address of the site (canonical links, sitemap, RSS, JSON-LD), set at
+ * build time by VITE_PUBLIC_SITE_URL; the current Lovable address until the
+ * production domain is chosen (docs/PLAN-PERFECTIONNEMENT.md, P3 / A1).
+ */
+export const SITE_BASE_URL = (
+  (import.meta.env.VITE_PUBLIC_SITE_URL as string | undefined) ||
+  "https://health-guardian-hub-97.lovable.app"
+).replace(/\/+$/, "");
 
 export type JsonLd = Record<string, unknown>;
 

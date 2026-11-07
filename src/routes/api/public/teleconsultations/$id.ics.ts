@@ -40,11 +40,11 @@ export const Route = createFileRoute("/api/public/teleconsultations/$id/ics")({
         const ics = [
           "BEGIN:VCALENDAR",
           "VERSION:2.0",
-          "PRODID:-//Lovable//Teleconsultation//FR",
+          "PRODID:-//MediLink//Teleconsultation//FR",
           "CALSCALE:GREGORIAN",
           "METHOD:PUBLISH",
           "BEGIN:VEVENT",
-          `UID:tc-${tc.id}@lovable`,
+          `UID:tc-${tc.id}@medilink`,
           `DTSTAMP:${fmt(new Date())}`,
           `DTSTART:${fmt(start)}`,
           `DTEND:${fmt(end)}`,

@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { SITE_BASE_URL } from "@/lib/seo-jsonld";
 
-const BASE_URL = "https://health-guardian-hub-97.lovable.app";
+const BASE_URL = SITE_BASE_URL;
 
 interface SitemapEntry {
   path: string;

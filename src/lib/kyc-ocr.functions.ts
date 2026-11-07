@@ -1,5 +1,5 @@
 // OCR + Ordre des Médecins matching for identity verifications.
-// Uses Lovable AI Gateway (Gemini vision) — no per-user API key needed.
+// Uses the configured AI provider (src/lib/ai), vision.
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";

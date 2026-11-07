@@ -5,7 +5,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getPostBySlug, listPublishedPosts, listTrendingPosts } from "@/lib/blog.functions";
 import { PostInteractions } from "@/components/blog/PostInteractions";
-import { articleJsonLd, breadcrumbJsonLd, jsonLdScript } from "@/lib/seo-jsonld";
+import { articleJsonLd, breadcrumbJsonLd, jsonLdScript, SITE_BASE_URL } from "@/lib/seo-jsonld";
 import { ArrowLeft, Flame, Stethoscope, Building2, Clock, Eye } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +20,7 @@ import { withPublicLayout } from "@/components/layout/PublicLayout";
 import { sanitizeHtml } from "@/lib/sanitize-html";
 import { useI18n } from "@/lib/i18n";
 import { localeFor } from "@/lib/format";
-const BASE_URL = "https://health-guardian-hub-97.lovable.app";
+const BASE_URL = SITE_BASE_URL;
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {

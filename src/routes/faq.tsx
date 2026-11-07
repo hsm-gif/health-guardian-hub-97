@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import ReactMarkdown from "react-markdown";
 import { listFaq } from "@/lib/blog.functions";
-import { faqJsonLd } from "@/lib/seo-jsonld";
+import { faqJsonLd, SITE_BASE_URL } from "@/lib/seo-jsonld";
 import {
   Accordion,
   AccordionContent,
@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/accordion";
 import { withPublicLayout } from "@/components/layout/PublicLayout";
 import { useI18n } from "@/lib/i18n";
-const BASE_URL = "https://health-guardian-hub-97.lovable.app";
+const BASE_URL = SITE_BASE_URL;
 
 // Built-in questions by audience, in the three languages (src/i18n/guide.ts).
 // Entries published by the team (faq_entries, one language) follow them.

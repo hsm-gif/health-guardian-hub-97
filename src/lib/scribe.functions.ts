@@ -47,7 +47,7 @@ export const createScribeSession = createServerFn({ method: "POST" })
   });
 
 /**
- * Transcrit l'audio via Lovable AI (Gemini 2.5 Pro) et produit
+ * Transcrit l'audio via la passerelle d'IA (Gemini 2.5 Pro, src/lib/ai) et produit
  * une note SOAP structurée + codes CIM-10 suggérés.
  */
 export const transcribeAndAnalyze = createServerFn({ method: "POST" })

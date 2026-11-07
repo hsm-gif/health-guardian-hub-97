@@ -14,7 +14,8 @@ import { BlogAdBlock } from "@/components/blog/BlogAdBlock";
 
 import { withPublicLayout } from "@/components/layout/PublicLayout";
 import { useI18n, fmt } from "@/lib/i18n";
-const BASE_URL = "https://health-guardian-hub-97.lovable.app";
+import { SITE_BASE_URL } from "@/lib/seo-jsonld";
+const BASE_URL = SITE_BASE_URL;
 
 export const Route = createFileRoute("/blog/")({
   component: withPublicLayout(BlogIndex),

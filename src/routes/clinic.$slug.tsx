@@ -115,7 +115,9 @@ function ClinicPublicPage() {
     : clinic.cover_image
       ? [clinic.cover_image]
       : [];
-  const mapKey = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY;
+  const mapKey =
+    import.meta.env.VITE_GOOGLE_MAPS_BROWSER_KEY ??
+    import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY;
   const hasCoords = clinic.lat != null && clinic.lng != null;
   const mapSrc =
     hasCoords && mapKey

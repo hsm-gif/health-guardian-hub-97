@@ -434,7 +434,7 @@ export const enhanceProductImage = createServerFn({ method: "POST" })
     const origBuf = new Uint8Array(await orig.arrayBuffer());
     const origMime = orig.headers.get("content-type") || "image/jpeg";
 
-    // Call Lovable AI Gateway image endpoint (OpenAI-compatible chat-completions
+    // Call the AI gateway image endpoint (OpenAI-compatible chat-completions
     // with an image modality response) — Gemini image preview supports inline
     // base64 input and returns base64 inline image parts.
     const b64In = Buffer.from(origBuf).toString("base64");

@@ -141,7 +141,7 @@ export const signSampleResults = createServerFn({ method: "POST" })
       const baseUrl = (
         process.env.PUBLIC_SITE_URL ??
         process.env.PUBLIC_APP_URL ??
-        "https://app.lovable.app"
+        "http://localhost:8080"
       ).replace(/\/$/, "");
       // In the patient's language (profiles.ui_language), French by default.
       const lang = await recipientLanguage(supabaseAdmin, { patientId: sample.patient_id });
