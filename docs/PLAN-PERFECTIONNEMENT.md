@@ -261,7 +261,8 @@ Objectif : un code plus simple à faire évoluer, et rapide avec des volumes ré
 3. **Index** : relevé des requêtes lentes sur une base chargée de données fictives (100 000 patients, 1 million de résultats) ; index manquants par migration.
 4. ✅ **Budget par route** : mesure de chaque route au build (objectif 200 ko), découpage des espaces administration et laboratoire.
    - Fait (7 nov.) : l'entrée commune passe de 307 à **283 ko** (budget 300 ko) : `zod` (229 ko non compressés) y était tiré par une option de route (`validateSearch` des messages) et par des schémas définis au niveau du module (promotions, aide, blog) dans des fichiers importés par des pages publiques ; validation écrite à la main ou schémas construits à l'usage. Budget désormais **bloquant** dans l'intégration continue (constat Q9 résolu). Chaque route reste sous 200 ko (exceptions documentées : vidéo, graphiques).
-5. **Journalisation** (Q6) : remplacement des `console.*` par un journal structuré sans donnée médicale.
+5. ✅ **Journalisation** (Q6) : remplacement des `console.*` par un journal structuré sans donnée médicale.
+   - Fait (7 nov.) : `src/lib/log.ts`, une ligne JSON par événement (niveau, nom, date, champs), texte expurgé comme les rapports d'erreur ; les 21 `console.*` du code serveur (fonctions, routes d'API, passerelle de messagerie) remplacés par des événements nommés ; un test interdit tout nouveau `console.*` dans le code serveur.
 
 Fin de phase : aucun fichier de plus de 800 lignes ; listes paginées ; temps de réponse mesuré sur la base chargée.
 

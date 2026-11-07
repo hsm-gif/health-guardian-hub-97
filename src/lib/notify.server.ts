@@ -3,10 +3,11 @@
 import frPack from "virtual:i18n-pack/fr";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { notificationRow, type NotificationInput } from "@/lib/notifications";
+import { log } from "@/lib/log";
 
 export async function sendNotification(input: NotificationInput): Promise<void> {
   const { error } = await supabaseAdmin
     .from("notifications")
     .insert(notificationRow(input, frPack));
-  if (error) console.error("notification", input.titleKey, error.message);
+  if (error) log.error("notification_failed", error.message, { key: input.titleKey });
 }

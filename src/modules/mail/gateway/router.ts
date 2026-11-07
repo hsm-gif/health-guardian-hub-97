@@ -11,6 +11,7 @@ import {
 } from "../contract/types";
 import { MailGatewayError } from "./jmap";
 import type { MailService } from "./service";
+import { log } from "@/lib/log";
 
 export type MailAccountRow = { address: string; display_name: string; quota_bytes: number };
 
@@ -215,7 +216,7 @@ export async function dispatch(
     );
   } catch (e) {
     if (e instanceof MailGatewayError) return fail(e.status, e.key);
-    console.error("mail/v1", route.op, (e as Error).message);
+    log.error("mail_gateway_failed", e, { op: route.op });
     return fail(500, "mail_err_server");
   }
 }

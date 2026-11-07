@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { log } from "@/lib/log";
 
 async function assertClinicAdmin(userId: string) {
   const { data, error } = await supabaseAdmin
@@ -49,7 +50,7 @@ export const createDoctor = createServerFn({ method: "POST" })
       must_change_password: true,
     });
     if (profileErr) {
-      console.error("profile upsert", profileErr);
+      log.error("doctor_profile_upsert_failed", profileErr);
     }
 
     // Doctor role only

@@ -3,6 +3,7 @@
 // requests are rate-limited, and an address already in use is not revealed.
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { enforceRateLimits, ipLimit } from "@/lib/rate-limit.server";
+import { log } from "@/lib/log";
 
 /**
  * Creates an unconfirmed account and sends the confirmation e-mail. Returns
@@ -42,6 +43,6 @@ export async function createSelfSignupUser(
     email: address,
     options: { emailRedirectTo: `${site}/login` },
   });
-  if (mailErr) console.warn(`signup confirmation e-mail not sent: ${mailErr.message}`);
+  if (mailErr) log.warn("signup_confirmation_not_sent", { reason: mailErr.message });
   return data.user.id;
 }

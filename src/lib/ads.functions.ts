@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { aiAvailable, aiObject } from "@/lib/ai/provider.server";
+import { log } from "@/lib/log";
 
 // ---------- pickAdsFor ----------
 const PickSchema = z.object({
@@ -385,7 +386,7 @@ export const refreshInterests = createServerFn({ method: "POST" })
         .eq("user_id", userId);
       return { ok: true };
     } catch (e) {
-      console.error("refreshInterests AI error", e);
+      log.error("ad_interests_ai_failed", e);
       return { error: "ai_failed" };
     }
   });

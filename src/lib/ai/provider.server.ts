@@ -19,6 +19,7 @@ import {
   type AiInput,
   type GatewayConfig,
 } from "./config";
+import { log } from "@/lib/log";
 
 export type { AiInput, AiPart } from "./config";
 
@@ -47,7 +48,7 @@ export async function gatewayFetch(path: string, body: unknown): Promise<Respons
     body: JSON.stringify(body),
   });
   if (!res.ok) {
-    console.error(`[ai] gateway ${path} ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    log.error("ai_gateway_failed", (await res.text()).slice(0, 200), { path, status: res.status });
     throw new Error(aiErrorKey(res.status));
   }
   return res;
@@ -78,7 +79,7 @@ function claudeClient() {
 function claudeError(e: unknown): Error {
   if (e instanceof Error && e.message.startsWith("err_ai_")) return e;
   if (e instanceof Anthropic.RateLimitError) return new Error("err_ai_rate_limited");
-  console.error("[ai] claude", e instanceof Error ? e.message : e);
+  log.error("ai_claude_failed", e);
   return new Error("err_ai_failed");
 }
 
@@ -194,7 +195,7 @@ export async function aiObjectWithUsage<S extends z.ZodType>(
       };
     } catch (e) {
       const status = (e as { statusCode?: number }).statusCode;
-      console.error("[ai] gateway object", e instanceof Error ? e.message : e);
+      log.error("ai_gateway_object_failed", e);
       throw new Error(aiErrorKey(status ?? 500));
     }
   }

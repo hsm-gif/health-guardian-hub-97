@@ -5,6 +5,7 @@ import { recipientLanguage, sendSms, smsRemindersAllowed, type SmsLang } from "@
 import { checkCronAuth } from "@/lib/cron-auth.server";
 import { sendNotification } from "@/lib/notify.server";
 import { smsDate, smsText } from "@/lib/sms/messages.server";
+import { log } from "@/lib/log";
 
 type TC = {
   id: string;
@@ -116,7 +117,7 @@ export const Route = createFileRoute("/api/public/hooks/teleconsultation-reminde
             }));
             results.sms++;
           } catch (e) {
-            console.error("sms send failed", e);
+            log.error("teleconsultation_reminder_sms_failed", e);
           }
           await supabaseAdmin
             .from("teleconsultations")
@@ -162,7 +163,7 @@ export const Route = createFileRoute("/api/public/hooks/teleconsultation-reminde
             await sendSmsToPatient(origin, tc, "sms_tc_imminent");
             results.sms++;
           } catch (e) {
-            console.error("sms send failed", e);
+            log.error("teleconsultation_reminder_sms_failed", e);
           }
           await supabaseAdmin
             .from("teleconsultations")

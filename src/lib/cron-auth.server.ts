@@ -2,6 +2,7 @@
 // secret stored in Supabase Vault (public.cron_hook_headers(), migration
 // 20261014190000_cron_hook_secret.sql); the server compares it with CRON_SECRET.
 import { createHash, timingSafeEqual } from "crypto";
+import { log } from "@/lib/log";
 
 const digest = (s: string) => createHash("sha256").update(s).digest();
 
@@ -15,7 +16,7 @@ export function checkCronAuth(
   secret: string | undefined = process.env.CRON_SECRET,
 ): Response | null {
   if (!secret) {
-    console.warn("CRON_SECRET non configuré : endpoint cron accessible sans secret.");
+    log.warn("cron_secret_missing");
     return null;
   }
   const bearer = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];

@@ -5,6 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { aiAvailable, aiObject } from "@/lib/ai/provider.server";
 import { sendNotification } from "@/lib/notify.server";
+import { log } from "@/lib/log";
 
 const BUCKET = "verification-docs";
 
@@ -67,7 +68,7 @@ export const submitVerification = createServerFn({ method: "POST" })
     });
 
     // Fire and forget AI analysis
-    runAiAnalysis(inserted.id).catch((e) => console.error("[verif AI]", e));
+    runAiAnalysis(inserted.id).catch((e) => log.error("verification_ai_failed", e));
 
     return { ok: true, id: inserted.id };
   });
@@ -181,7 +182,7 @@ async function runAiAnalysis(verificationId: string) {
       },
     });
   } catch (e) {
-    console.error("[verif AI generate]", e);
+    log.error("verification_ai_generate_failed", e);
     await supabaseAdmin
       .from("identity_verifications")
       .update({

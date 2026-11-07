@@ -1,3 +1,4 @@
+import { log } from "@/lib/log";
 // SMS gateway abstraction (step É4, docs/PLAN-V2.md "Passerelle SMS"). Every
 // SMS of the platform (appointment and teleconsultation reminders, lab result
 // PINs, clinic campaigns) goes through an SmsProvider. Until an operator or
@@ -38,7 +39,7 @@ export function getSmsProvider(name: string | undefined = process.env.SMS_PROVID
       return logSmsProvider;
     default:
       // Unknown or not yet integrated gateway: never fail the caller, never send.
-      console.warn(`SMS_PROVIDER "${name}" inconnu : fournisseur « journal » utilisé.`);
+      log.warn("sms_provider_unknown", { name });
       return logSmsProvider;
   }
 }

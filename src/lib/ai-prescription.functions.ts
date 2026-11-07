@@ -6,6 +6,7 @@ import { aiAvailable, aiObject } from "@/lib/ai/provider.server";
 
 import { redactPII } from "@/lib/pii-redact";
 import { clinicalAiRefusal } from "@/lib/ai-policy.server";
+import { log } from "@/lib/log";
 const InputSchema = z.object({
   patient_id: z.string().uuid(),
   medication: z.string().max(300).optional(),
@@ -144,8 +145,8 @@ export const analyzePrescription = createServerFn({ method: "POST" })
 
       return { ok: true as const, result: output };
     } catch (e) {
-      const message = e instanceof Error ? e.message : "AI analysis failed";
-      console.error("[analyzePrescription] error:", message);
+      const message = e instanceof Error ? e.message : "err_ai_failed";
+      log.error("ai_prescription_failed", e);
       return { ok: false as const, error: message };
     }
   });

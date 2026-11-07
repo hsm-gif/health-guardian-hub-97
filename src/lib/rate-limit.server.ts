@@ -2,6 +2,7 @@
 // P1 / S4, S5), counted in the database (migration 20261106120000_rate_limits).
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { log } from "@/lib/log";
 
 /** Client address as seen by Cloudflare or the reverse proxy; null when unknown (local). */
 export function requestIp(): string | null {
@@ -32,7 +33,7 @@ export async function rateLimit(
     _max: max,
   });
   if (error) {
-    console.warn(`rate limit unavailable (${bucket}): ${error.message}`);
+    log.warn("rate_limit_unavailable", { bucket, reason: error.message });
     return true;
   }
   return data !== false;
