@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Loader2, Video } from "lucide-react";
 import { LiveKitRoom, VideoConference, RoomAudioRenderer } from "@livekit/components-react";
 import "@livekit/components-styles";
-import { joinAsGuest } from "@/lib/teleconsultations.functions";
+import { joinAsGuest } from "@/lib/teleconsultation-guests.functions";
 import { useI18n, fmt } from "@/lib/i18n";
 
 export const Route = createFileRoute("/g/$token")({

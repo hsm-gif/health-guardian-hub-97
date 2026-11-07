@@ -1,14 +1,14 @@
 // Files that still contain an explicit `any` (docs/PLAN-PERFECTIONNEMENT.md, P2 / Q4:
-// 147 in 48 files at the end of P2). The rule is an error everywhere
+// 144 in 47 files at the end of P2). The rule is an error everywhere
 // else: type a file, then remove it from this list.
 export const LEGACY_ANY_FILES = [
   "src/components/CpsCardSection.tsx",
   "src/components/admin/LabelTemplates.tsx",
+  "src/components/admin/ads/SponsoredTab.tsx",
   "src/components/clinic/SmsManager.tsx",
   "src/components/epi/AlertRuleDialog.tsx",
   "src/components/epi/DemographicBarChart.tsx",
   "src/components/epi/DiagnosisCombobox.tsx",
-  "src/components/epi/MedicationCombobox.tsx",
   "src/components/epi/MedicationPieChart.tsx",
   "src/components/epi/SeasonalTrendChart.tsx",
   "src/components/epi/TreatmentFailureChart.tsx",
@@ -18,18 +18,17 @@ export const LEGACY_ANY_FILES = [
   "src/components/patients/ScribeTab.tsx",
   "src/components/patients/ServiceRequestSection.tsx",
   "src/components/patients/VisitsTab.tsx",
+  "src/components/teleconsultation/RoomPanels.tsx",
   "src/hooks/use-distinct-values.ts",
   "src/integrations/supabase/server-fn-fetch.ts",
   "src/lib/accounting-export.functions.ts",
   "src/lib/accounting.functions.ts",
   "src/lib/blog.functions.ts",
   "src/lib/fhir.functions.ts",
-  "src/lib/interactions.functions.ts",
   "src/lib/inventory-lots.functions.ts",
   "src/lib/rag.functions.ts",
   "src/lib/rfq.functions.ts",
   "src/lib/scribe.functions.ts",
-  "src/routes/_authenticated/admin.ads.tsx",
   "src/routes/_authenticated/admin.api-keys.tsx",
   "src/routes/_authenticated/admin.cps.tsx",
   "src/routes/_authenticated/admin.epidemiology.tsx",

@@ -4,7 +4,7 @@
 > Fait suite à [PLAN-FINALISATION.md](PLAN-FINALISATION.md) (terminé côté code) et à [LABORATOIRE-PLAN.md](LABORATOIRE-PLAN.md) (L1 à L12 faits).
 > Chaque phase se termine par un commit poussé ; la ligne « Avancement » ci-dessous est mise à jour.
 
-**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 ⏳ (tout fait sauf l'étape 4 : tests navigateur dans l'intégration continue, traitée avec le point GitHub en fin de plan) · P3 ✅ (côté code ; D2, D3, D4 ouvertes) · P4 ✅ (côté code ; référentiels officiels à fournir, D5) · P5 🔲 · P6 🔲
+**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 ⏳ (tout fait sauf l'étape 4 : tests navigateur dans l'intégration continue, traitée avec le point GitHub en fin de plan) · P3 ✅ (côté code ; D2, D3, D4 ouvertes) · P4 ✅ (côté code ; référentiels officiels à fournir, D5) · P5 ✅ (côté code ; pagination et découpage à poursuivre au fil de l'eau) · P6 🔲
 
 ## 1. Résumé
 
@@ -256,7 +256,8 @@ Fin de phase : ordonnance rédigée à partir du référentiel, avec alertes d'i
 
 Objectif : un code plus simple à faire évoluer, et rapide avec des volumes réels.
 
-1. **Découpage des gros fichiers** (A2) : les 5 fichiers de plus de 1 000 lignes en sous-composants et crochets (`hooks`) testables, sans changement de comportement ; seuil d'alerte de 600 lignes dans l'intégration continue.
+1. ✅ **Découpage des gros fichiers** (A2) : les 5 fichiers de plus de 1 000 lignes en sous-composants et crochets (`hooks`) testables, sans changement de comportement ; seuil d'alerte de 600 lignes dans l'intégration continue.
+   - Fait (7 nov.) : déplacement mécanique des sous-composants et fonctions, sans changement de comportement (vérifié par `tsc` et dans un navigateur) : salle de téléconsultation 1 210 → 343 lignes (`src/components/teleconsultation/`), administration des publicités 1 045 → 94 (`src/components/admin/ads/`), fonctions de téléconsultation 1 003 → 722 (invités et paiements à part), groupes sociaux 1 181 → 944. `tests/unit/file-size.test.mjs` interdit tout fichier de plus de 1 000 lignes et liste ceux de plus de 600. **Reste** : `clinic.manage.tsx` (un seul composant de 1 050 lignes, exception documentée) et les 19 fichiers de plus de 600 lignes, à découper quand on y touche.
 2. ⏳ **Pagination** (A3) : pagination par curseur ou par page sur les listes (patients, échantillons, résultats, messages, journaux, commandes) ; colonnes explicites au lieu de `select("*")` sur les tables volumineuses.
    - Fait (7 nov.) : l'API plafonne à 1 000 lignes, donc une liste lue d'un bloc s'arrêtait sans message. Liste des patients paginée (`LoadMore`, pages de 60, « n sur total », colonnes explicites) ; **agenda des rendez-vous** : il lisait tout l'historique du plus ancien au plus récent, donc au-delà de 1 000 les **nouveaux** rendez-vous disparaissaient ; limité aux 90 derniers jours et à venir ; commandes des boutiques limitées aux 500 dernières. Relevé des autres lectures sans limite (`select` sur les grandes tables) fait ; restent à paginer : le sélecteur de patients de l'agenda, les commandes au-delà de 500, les listes d'administration.
 3. ✅ **Index** : relevé des requêtes lentes sur une base chargée de données fictives (100 000 patients, 1 million de résultats) ; index manquants par migration.
