@@ -167,3 +167,13 @@ Le premier exercice (7 nov. 2026) a révélé trois règles d'accès qu'une rest
 | Conservation      | 30 copies quotidiennes, 12 copies mensuelles ; les copies suivent les mêmes règles que les données (accès restreint, journalisé).                                                                                 |
 | Exercice          | Chaque trimestre : restaurer la dernière copie externe dans un projet séparé, sans données réelles exposées, et lancer la même vérification (lignes, règles d'accès, fonctions, déclencheurs). Noter le résultat. |
 | Fichiers          | Les fichiers du stockage (pièces jointes, imagerie, documents) ne sont pas dans `pg_dump` : copie du stockage à prévoir avec l'hébergeur.                                                                         |
+
+## 10. Préproduction
+
+Un environnement intermédiaire entre le poste local et la production (P3 / E4), à créer **après la décision d'hébergement (D4)**. Rien n'est en place : ces étapes reviennent au porteur du projet.
+
+1. **Projet séparé** : un second projet Supabase et un second déploiement, avec leurs propres clés (`.env` du déploiement, jamais dans le dépôt). Aucune clé de production n'y est copiée.
+2. **Données fictives uniquement** : jamais de copie de la production. Les comptes de démonstration de `npm run db:seed` servent de modèle (le script refuse une base qui n'est pas locale : l'adapter pour la préproduction, avec la même liste de comptes fictifs).
+3. **Passerelles en mode test** : paiements en mode `test`, SMS en mode `log` ou vers des numéros de test, IA avec un budget plafonné (`AI_PROVIDER`).
+4. **Promotion** : une branche validée est d'abord déployée en préproduction ; on y applique les migrations dans l'ordre (tableau du § 2), puis on y joue la recette par rôle (§ 6) et `npm run test:e2e` pointé sur la préproduction. La production ne reçoit que ce qui a passé ces étapes.
+5. **Même vérifications** que la production : page `/admin/sante`, exercice de restauration (§ 9).

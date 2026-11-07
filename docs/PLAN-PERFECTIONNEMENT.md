@@ -4,7 +4,7 @@
 > Fait suite à [PLAN-FINALISATION.md](PLAN-FINALISATION.md) (terminé côté code) et à [LABORATOIRE-PLAN.md](LABORATOIRE-PLAN.md) (L1 à L12 faits).
 > Chaque phase se termine par un commit poussé ; la ligne « Avancement » ci-dessous est mise à jour.
 
-**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 ⏳ (tout fait sauf l'étape 4 : tests navigateur dans l'intégration continue, traitée avec le point GitHub en fin de plan) · P3 🔲 · P4 🔲 · P5 🔲 · P6 🔲
+**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 ⏳ (tout fait sauf l'étape 4 : tests navigateur dans l'intégration continue, traitée avec le point GitHub en fin de plan) · P3 ✅ (côté code ; D2, D3, D4 ouvertes) · P4 🔲 · P5 🔲 · P6 🔲
 
 ## 1. Résumé
 
@@ -229,6 +229,7 @@ Objectif : la plateforme ne dépend plus de Lovable et peut être exploitée ser
    - Fait (7 nov.) : instantané `supabase/schema.sql` (schéma `public` complet : 225 tables, règles d'accès, fonctions, déclencheurs) régénéré par `npm run db:schema`, `-- --check` pour le vérifier. L'historique des migrations reste la source : c'est lui qu'une base existante ou neuve applique ; l'instantané sert à la lecture et aux revues (un diff montre ce qu'une migration change vraiment).
    - Contournement `realtime.messages` **conservé** (décision technique) : une migration Lovable pose des règles sur cette table, qui appartient au service Realtime dans l'image locale ; `db-local.mjs` ne rejoue en superutilisateur local que ce cas, et sans lui la messagerie en temps réel ne serait pas protégée en local. Sur le projet hébergé, la migration passe telle quelle.
 6. **Préproduction** (E4) : environnement séparé (projet Supabase et déploiement distincts), données fictives uniquement ; procédure de promotion. À mettre en place après la décision d'hébergement (E3).
+   - Procédure écrite (7 nov.) dans `MISE-EN-PRODUCTION.md` § 10 : projet séparé, données fictives, passerelles en mode test, promotion. Mise en place par le porteur du projet après la décision D4 (rien n'est créé sur un projet hébergé depuis ce dépôt).
 
 Fin de phase : aucune référence à Lovable dans `src/` ; IA activable et désactivable par variable ; restauration testée.
 
