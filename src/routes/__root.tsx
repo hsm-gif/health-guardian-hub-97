@@ -14,6 +14,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import { pageTitle } from "@/lib/page-titles";
+import { installClientErrorReporting, reportClientError } from "@/lib/monitoring/client";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { LanguageSync } from "@/components/LanguageSync";
 import { THEME_BOOTSTRAP, ThemeProvider } from "@/lib/theme";
@@ -82,6 +83,7 @@ function NotFoundComponent() {
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
+  useEffect(() => reportClientError(error), [error]);
   const router = useRouter();
   const txt = useRootText();
   return (
@@ -183,6 +185,7 @@ function DocumentTitle() {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => {
+    installClientErrorReporting();
     import("@/integrations/supabase/server-fn-fetch");
     // PWA: offline pages and static files (public/sw.js). Production only, so
     // the dev server never serves stale modules.

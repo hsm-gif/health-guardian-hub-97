@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { persistQueryClient } from "@tanstack/react-query-persist-client";
@@ -5,6 +6,16 @@ import { routeTree } from "./routeTree.gen";
 import { isOffline, readStoredSession } from "@/lib/offline-access";
 import { createEncryptedPersister, idbVaultStore, LEGACY_CACHE_KEY } from "@/lib/offline-vault";
 import { ErrorState, LoadingState } from "@/components/common/PageStates";
+import { reportClientError } from "@/lib/monitoring/client";
+
+/** Error screen of a page, inside its layout; the error is reported (src/lib/monitoring). */
+function RouteError({ error, reset }: { error: unknown; reset: () => void }) {
+  useEffect(() => {
+    console.error(error);
+    reportClientError(error);
+  }, [error]);
+  return <ErrorState onRetry={reset} />;
+}
 
 export const getRouter = () => {
   const queryClient = new QueryClient({
@@ -59,10 +70,7 @@ export const getRouter = () => {
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
     defaultPendingComponent: () => <LoadingState />,
-    defaultErrorComponent: ({ error, reset }) => {
-      console.error(error);
-      return <ErrorState onRetry={reset} />;
-    },
+    defaultErrorComponent: ({ error, reset }) => <RouteError error={error} reset={reset} />,
   });
 
   return router;

@@ -18,6 +18,17 @@ async function getServerEntry(): Promise<ServerEntry> {
   return serverEntryPromise;
 }
 
+// Supervision (P3 / E1): the error is cleaned and stored in error_events.
+// Loaded on the first error only, so a healthy request pays nothing.
+async function reportServerError(error: unknown, request: Request) {
+  try {
+    const { recordServerError } = await import("./lib/monitoring/report.server");
+    await recordServerError(error, request.url);
+  } catch {
+    console.error(error);
+  }
+}
+
 function brandedErrorResponse(): Response {
   return new Response(renderErrorPage(), {
     status: 500,
@@ -52,7 +63,10 @@ function isCatastrophicSsrErrorBody(body: string, responseStatus: number): boole
 
 // h3 swallows in-handler throws into a normal 500 Response with body
 // {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
-async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
+async function normalizeCatastrophicSsrResponse(
+  response: Response,
+  request: Request,
+): Promise<Response> {
   if (response.status < 500) return response;
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.includes("application/json")) return response;
@@ -62,7 +76,10 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
     return response;
   }
 
-  console.error(consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`));
+  await reportServerError(
+    consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`),
+    request,
+  );
   return brandedErrorResponse();
 }
 
@@ -71,9 +88,9 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      return await normalizeCatastrophicSsrResponse(response, request);
     } catch (error) {
-      console.error(error);
+      await reportServerError(error, request);
       return brandedErrorResponse();
     }
   },

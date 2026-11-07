@@ -2715,6 +2715,40 @@ export type Database = {
           },
         ];
       };
+      error_events: {
+        Row: {
+          fingerprint: string;
+          id: number;
+          message: string;
+          occurred_at: string;
+          route: string;
+          source: string;
+          stack: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          fingerprint: string;
+          id?: never;
+          message: string;
+          occurred_at?: string;
+          route?: string;
+          source: string;
+          stack?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          fingerprint?: string;
+          id?: never;
+          message?: string;
+          occurred_at?: string;
+          route?: string;
+          source?: string;
+          stack?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
       faq_entries: {
         Row: {
           answer_md: string;
@@ -11975,6 +12009,7 @@ export type Database = {
           signed_at: string;
         }[];
       };
+      platform_health: { Args: Record<PropertyKey, never>; Returns: Json };
       prescription_print_header: {
         Args: { _doctor_id: string };
         Returns: {

@@ -99,6 +99,7 @@ import { Route as AuthenticatedAdminPricingRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminPrivacyRegisterRouteImport } from './routes/_authenticated/admin.privacy-register'
 import { Route as AuthenticatedAdminPromoCodesRouteImport } from './routes/_authenticated/admin.promo-codes'
 import { Route as AuthenticatedAdminRagRouteImport } from './routes/_authenticated/admin.rag'
+import { Route as AuthenticatedAdminSanteRouteImport } from './routes/_authenticated/admin.sante'
 import { Route as AuthenticatedAdminSmsRouteImport } from './routes/_authenticated/admin.sms'
 import { Route as AuthenticatedAdminSsoRouteImport } from './routes/_authenticated/admin.sso'
 import { Route as AuthenticatedAdminSuppliersRouteImport } from './routes/_authenticated/admin.suppliers'
@@ -162,6 +163,7 @@ import { Route as AuthenticatedStorefrontsNewRouteImport } from './routes/_authe
 import { Route as AuthenticatedStorefrontsOrdersRouteImport } from './routes/_authenticated/storefronts_.orders'
 import { Route as AuthenticatedSuppliersOrdersRouteImport } from './routes/_authenticated/suppliers.orders'
 import { Route as AuthenticatedTeleconsultationIdRouteImport } from './routes/_authenticated/teleconsultation.$id'
+import { Route as ApiPublicClientErrorsRouteImport } from './routes/api/public/client-errors'
 import { Route as UIdSlugRouteImport } from './routes/u.$id.$slug'
 import { Route as AuthenticatedAdminBlogCommentsRouteImport } from './routes/_authenticated/admin.blog.comments'
 import { Route as AuthenticatedAdminPaymentsChargilyRouteImport } from './routes/_authenticated/admin.payments.chargily'
@@ -680,6 +682,11 @@ const AuthenticatedAdminRagRoute = AuthenticatedAdminRagRouteImport.update({
   path: '/admin/rag',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAdminSanteRoute = AuthenticatedAdminSanteRouteImport.update({
+  id: '/admin/sante',
+  path: '/admin/sante',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedAdminSmsRoute = AuthenticatedAdminSmsRouteImport.update({
   id: '/admin/sms',
   path: '/admin/sms',
@@ -1044,6 +1051,11 @@ const AuthenticatedTeleconsultationIdRoute =
     path: '/teleconsultation/$id',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const ApiPublicClientErrorsRoute = ApiPublicClientErrorsRouteImport.update({
+  id: '/api/public/client-errors',
+  path: '/api/public/client-errors',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UIdSlugRoute = UIdSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -1385,6 +1397,7 @@ export interface FileRoutesByFullPath {
   '/admin/privacy-register': typeof AuthenticatedAdminPrivacyRegisterRoute
   '/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
   '/admin/rag': typeof AuthenticatedAdminRagRoute
+  '/admin/sante': typeof AuthenticatedAdminSanteRoute
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/admin/sso': typeof AuthenticatedAdminSsoRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
@@ -1442,6 +1455,7 @@ export interface FileRoutesByFullPath {
   '/storefronts/orders': typeof AuthenticatedStorefrontsOrdersRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
   '/teleconsultation/$id': typeof AuthenticatedTeleconsultationIdRoute
+  '/api/public/client-errors': typeof ApiPublicClientErrorsRoute
   '/u/$id/$slug': typeof UIdSlugRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/lab/': typeof AuthenticatedLabIndexRoute
@@ -1582,6 +1596,7 @@ export interface FileRoutesByTo {
   '/admin/privacy-register': typeof AuthenticatedAdminPrivacyRegisterRoute
   '/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
   '/admin/rag': typeof AuthenticatedAdminRagRoute
+  '/admin/sante': typeof AuthenticatedAdminSanteRoute
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/admin/sso': typeof AuthenticatedAdminSsoRoute
   '/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
@@ -1638,6 +1653,7 @@ export interface FileRoutesByTo {
   '/storefronts/orders': typeof AuthenticatedStorefrontsOrdersRoute
   '/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
   '/teleconsultation/$id': typeof AuthenticatedTeleconsultationIdRoute
+  '/api/public/client-errors': typeof ApiPublicClientErrorsRoute
   '/u/$id/$slug': typeof UIdSlugRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/lab': typeof AuthenticatedLabIndexRoute
@@ -1781,6 +1797,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/privacy-register': typeof AuthenticatedAdminPrivacyRegisterRoute
   '/_authenticated/admin/promo-codes': typeof AuthenticatedAdminPromoCodesRoute
   '/_authenticated/admin/rag': typeof AuthenticatedAdminRagRoute
+  '/_authenticated/admin/sante': typeof AuthenticatedAdminSanteRoute
   '/_authenticated/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/_authenticated/admin/sso': typeof AuthenticatedAdminSsoRoute
   '/_authenticated/admin/suppliers': typeof AuthenticatedAdminSuppliersRoute
@@ -1838,6 +1855,7 @@ export interface FileRoutesById {
   '/_authenticated/storefronts_/orders': typeof AuthenticatedStorefrontsOrdersRoute
   '/_authenticated/suppliers/orders': typeof AuthenticatedSuppliersOrdersRoute
   '/_authenticated/teleconsultation/$id': typeof AuthenticatedTeleconsultationIdRoute
+  '/api/public/client-errors': typeof ApiPublicClientErrorsRoute
   '/u/$id/$slug': typeof UIdSlugRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/lab/': typeof AuthenticatedLabIndexRoute
@@ -1981,6 +1999,7 @@ export interface FileRouteTypes {
     | '/admin/privacy-register'
     | '/admin/promo-codes'
     | '/admin/rag'
+    | '/admin/sante'
     | '/admin/sms'
     | '/admin/sso'
     | '/admin/suppliers'
@@ -2038,6 +2057,7 @@ export interface FileRouteTypes {
     | '/storefronts/orders'
     | '/suppliers/orders'
     | '/teleconsultation/$id'
+    | '/api/public/client-errors'
     | '/u/$id/$slug'
     | '/admin/'
     | '/lab/'
@@ -2178,6 +2198,7 @@ export interface FileRouteTypes {
     | '/admin/privacy-register'
     | '/admin/promo-codes'
     | '/admin/rag'
+    | '/admin/sante'
     | '/admin/sms'
     | '/admin/sso'
     | '/admin/suppliers'
@@ -2234,6 +2255,7 @@ export interface FileRouteTypes {
     | '/storefronts/orders'
     | '/suppliers/orders'
     | '/teleconsultation/$id'
+    | '/api/public/client-errors'
     | '/u/$id/$slug'
     | '/admin'
     | '/lab'
@@ -2376,6 +2398,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/privacy-register'
     | '/_authenticated/admin/promo-codes'
     | '/_authenticated/admin/rag'
+    | '/_authenticated/admin/sante'
     | '/_authenticated/admin/sms'
     | '/_authenticated/admin/sso'
     | '/_authenticated/admin/suppliers'
@@ -2433,6 +2456,7 @@ export interface FileRouteTypes {
     | '/_authenticated/storefronts_/orders'
     | '/_authenticated/suppliers/orders'
     | '/_authenticated/teleconsultation/$id'
+    | '/api/public/client-errors'
     | '/u/$id/$slug'
     | '/_authenticated/admin/'
     | '/_authenticated/lab/'
@@ -2530,6 +2554,7 @@ export interface RootRouteChildren {
   WTokenRoute: typeof WTokenRoute
   AideIndexRoute: typeof AideIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  ApiPublicClientErrorsRoute: typeof ApiPublicClientErrorsRoute
   ApiMailV1SplatRoute: typeof ApiMailV1SplatRoute
   ApiPublicHl7IngestRoute: typeof ApiPublicHl7IngestRoute
   ApiPublicHooksInventoryExpiryScanRoute: typeof ApiPublicHooksInventoryExpiryScanRoute
@@ -3191,6 +3216,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRagRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/sante': {
+      id: '/_authenticated/admin/sante'
+      path: '/admin/sante'
+      fullPath: '/admin/sante'
+      preLoaderRoute: typeof AuthenticatedAdminSanteRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/sms': {
       id: '/_authenticated/admin/sms'
       path: '/admin/sms'
@@ -3631,6 +3663,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/teleconsultation/$id'
       preLoaderRoute: typeof AuthenticatedTeleconsultationIdRouteImport
       parentRoute: typeof AuthenticatedRoute
+    }
+    '/api/public/client-errors': {
+      id: '/api/public/client-errors'
+      path: '/api/public/client-errors'
+      fullPath: '/api/public/client-errors'
+      preLoaderRoute: typeof ApiPublicClientErrorsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/u/$id/$slug': {
       id: '/u/$id/$slug'
@@ -4084,6 +4123,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminPrivacyRegisterRoute: typeof AuthenticatedAdminPrivacyRegisterRoute
   AuthenticatedAdminPromoCodesRoute: typeof AuthenticatedAdminPromoCodesRoute
   AuthenticatedAdminRagRoute: typeof AuthenticatedAdminRagRoute
+  AuthenticatedAdminSanteRoute: typeof AuthenticatedAdminSanteRoute
   AuthenticatedAdminSmsRoute: typeof AuthenticatedAdminSmsRoute
   AuthenticatedAdminSsoRoute: typeof AuthenticatedAdminSsoRoute
   AuthenticatedAdminSuppliersRoute: typeof AuthenticatedAdminSuppliersRoute
@@ -4202,6 +4242,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
     AuthenticatedAdminPrivacyRegisterRoute,
   AuthenticatedAdminPromoCodesRoute: AuthenticatedAdminPromoCodesRoute,
   AuthenticatedAdminRagRoute: AuthenticatedAdminRagRoute,
+  AuthenticatedAdminSanteRoute: AuthenticatedAdminSanteRoute,
   AuthenticatedAdminSmsRoute: AuthenticatedAdminSmsRoute,
   AuthenticatedAdminSsoRoute: AuthenticatedAdminSsoRoute,
   AuthenticatedAdminSuppliersRoute: AuthenticatedAdminSuppliersRoute,
@@ -4350,6 +4391,7 @@ const rootRouteChildren: RootRouteChildren = {
   WTokenRoute: WTokenRoute,
   AideIndexRoute: AideIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
+  ApiPublicClientErrorsRoute: ApiPublicClientErrorsRoute,
   ApiMailV1SplatRoute: ApiMailV1SplatRoute,
   ApiPublicHl7IngestRoute: ApiPublicHl7IngestRoute,
   ApiPublicHooksInventoryExpiryScanRoute:
