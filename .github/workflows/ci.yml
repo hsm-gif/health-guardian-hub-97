@@ -3,9 +3,10 @@
 # request. No secret is used: the RLS tests run on a throwaway PostgreSQL
 # (scripts/db-scratch.mjs), never on a Supabase project.
 #
-# Each step appends its output to $RUNNER_TEMP/ci.log; when a job fails on a
-# push, .github/scripts/push-log.sh publishes that log on the branch
-# ci-logs/<job> (read it with: git fetch origin ci-logs/app && git show
+# Each step appends its output to $RUNNER_TEMP/ci.log; after each job on a
+# push, .github/scripts/push-log.sh publishes that log and the result
+# (success or failure) on the branch ci-logs/<job> (read them with:
+# git fetch origin ci-logs/app && git show FETCH_HEAD:run.txt, then
 # FETCH_HEAD:ci.log). Those branches never trigger CI.
 name: CI
 
@@ -33,7 +34,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
-      contents: write # ci-logs branch only, on failure
+      contents: write # ci-logs branch only (log and result)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -64,10 +65,11 @@ jobs:
       - name: Budget du paquet
         run: npm run size
         timeout-minutes: 3
-      - name: Journal de l'échec
-        if: failure() && github.event_name == 'push'
+      - name: Journal et résultat
+        if: always() && github.event_name == 'push'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          JOB_STATUS: ${{ job.status }}
         run: bash .github/scripts/push-log.sh
 
   connector-desktop:
@@ -75,7 +77,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      contents: write # ci-logs branch only, on failure
+      contents: write # ci-logs branch only (log and result)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -93,10 +95,11 @@ jobs:
         run: |
           npm ci 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
           npm test 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
-      - name: Journal de l'échec
-        if: failure() && github.event_name == 'push'
+      - name: Journal et résultat
+        if: always() && github.event_name == 'push'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          JOB_STATUS: ${{ job.status }}
         run: bash .github/scripts/push-log.sh
 
   rls:
@@ -104,7 +107,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
-      contents: write # ci-logs branch only, on failure
+      contents: write # ci-logs branch only (log and result)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -125,8 +128,68 @@ jobs:
       # seeded local Supabase (npm run test:rls, on the project owner's machine).
       - name: Migrations et tests RLS
         run: node scripts/db-scratch.mjs test --self-contained 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
-      - name: Journal de l'échec
-        if: failure() && github.event_name == 'push'
+      - name: Journal et résultat
+        if: always() && github.event_name == 'push'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          JOB_STATUS: ${{ job.status }}
+        run: bash .github/scripts/push-log.sh
+
+  # P2.4: the whole platform on a throwaway local Supabase (Docker on the
+  # runner, seeded test accounts, no secret): generated types and schema
+  # checked against the migrations, every RLS file (including those that need
+  # the seeded accounts), then the role walk-through in a browser.
+  # Nothing here reaches a hosted project: the scripts refuse a non-local URL.
+  e2e:
+    name: Parcours par rôle et RLS complets (Supabase local)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write # ci-logs branch only (log and result)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Dépendances
+        run: npm ci 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
+      # Same CLI as on the project owner's machine; the scripts call `npx supabase`,
+      # which then finds this copy instead of downloading the latest one.
+      - name: CLI Supabase
+        run: npm i --no-save supabase@3.0.0 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
+      - name: Supabase local (migrations comprises)
+        run: npm run db:start 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
+      # The generated files follow the migrations (CLAUDE.md, « Types Supabase »).
+      - name: Types et instantané du schéma à jour
+        run: |
+          npm run db:types -- --check 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
+          npm run db:schema -- --check 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
+      - name: Comptes de test
+        run: npm run db:seed 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
+      - name: Tests RLS (tous les fichiers)
+        run: npm run test:rls 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
+      - name: Navigateur
+        run: npx playwright install --with-deps chromium 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
+      - name: Serveur de l'application
+        run: |
+          nohup node --env-file=.env.local node_modules/vite/bin/vite.js dev --port 8080 --strictPort \
+            > "$RUNNER_TEMP/dev.log" 2>&1 &
+          for i in $(seq 1 90); do
+            # Ready, then a first render of the sign-in page (compiled on demand).
+            curl -sf -o /dev/null http://localhost:8080/ && curl -s -o /dev/null http://localhost:8080/login && exit 0
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/dev.log" | tee -a "$RUNNER_TEMP/ci.log"
+          exit 1
+      - name: Parcours par rôle
+        run: npm run test:e2e 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
+      - name: Journal du serveur
+        if: failure()
+        run: tail -200 "$RUNNER_TEMP/dev.log" >> "$RUNNER_TEMP/ci.log" || true
+      - name: Journal et résultat
+        if: always() && github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          JOB_STATUS: ${{ job.status }}
         run: bash .github/scripts/push-log.sh

@@ -4,7 +4,7 @@
 > Fait suite à [PLAN-FINALISATION.md](PLAN-FINALISATION.md) (terminé côté code) et à [LABORATOIRE-PLAN.md](LABORATOIRE-PLAN.md) (L1 à L12 faits).
 > Chaque phase se termine par un commit poussé ; la ligne « Avancement » ci-dessous est mise à jour.
 
-**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · P2 ⏳ (tout fait sauf l'étape 4 : tests navigateur dans l'intégration continue, traitée avec le point GitHub en fin de plan) · P3 ✅ (côté code ; D2, D3, D4 ouvertes) · P4 ✅ (côté code ; référentiels officiels à fournir, D5) · P5 ✅ (côté code ; pagination et découpage à poursuivre au fil de l'eau) · P6 🔲
+**Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · **P2 ✅** (étape 4 : job `e2e` de l’intégration continue, 7 nov.) · P3 ✅ (côté code ; D2, D3, D4 ouvertes) · P4 ✅ (côté code ; référentiels officiels à fournir, D5) · P5 ✅ (côté code ; pagination et découpage à poursuivre au fil de l’eau) · **P6 ✅ côté code** (7 nov. : modules non médicaux désactivables, questions au juriste, accessibilité ; signature du desktop prête, certificat à acheter ; D6 et revue juridique ouvertes)
 
 ## 1. Résumé
 
@@ -183,6 +183,7 @@ Objectif : chaque envoi est vérifié automatiquement, sur les deux postes et da
    - `profile-privileged.sql` et `phone-verification.sql` échouaient sur une base vide : le premier compte créé y devient administrateur de la plateforme (déclencheur d'amorçage), qui peut modifier ces colonnes. Ils créent désormais ce compte d'abord.
    - Les 10 autres tests RLS s'appuient sur les comptes de démonstration : `npm run test:rls` en local. Les rendre autonomes fait partie de l'étape 5.
 4. **Tests navigateur** (Q3) : `npx playwright install chromium`, premier passage de `npm run test:e2e`, corrections, puis exécution dans l'intégration continue avec Supabase local (service Docker).
+   - **Fait (7 nov. 2026)** : job `e2e` de `.github/workflows/ci.yml` : Supabase local dans Docker sur la machine de GitHub (CLI 3.0.0, comme sur le poste), migrations, vérification de `db:types` et `db:schema`, comptes de test, **tous** les tests RLS (`npm run test:rls`), puis `npm run test:e2e` dans Chromium. Aucun secret, aucune base hébergée. Chaque job publie son résultat (succès ou échec) et son journal sur la branche `ci-logs/<job>` (`git fetch origin ci-logs/e2e && git show FETCH_HEAD:run.txt`).
 5. ✅ **Couverture RLS** (S6), par ordre de priorité :
    - lot 1 : téléconsultation (4 tables), `appointments`, `diagnoses`, `prescription_items`, `medical_files`, DICOM, `scribe_sessions` ;
    - lot 2 : `identity_verifications`, `cps_credentials`, `payment_provider_secrets`, `api_keys`, `audit_log`, `user_consents`, `lab_result_access` ;
@@ -278,7 +279,9 @@ Objectif : un périmètre maîtrisé et conforme.
 2. **Revue juridique** (R1, E3) : publicité par des médecins, téléconsultation, hébergement et transfert des données (loi 18-07), registre des traitements, mentions et consentements. Le code applique ensuite les décisions.
    - **Fait (7 nov. 2026)** : questions au juriste rassemblées dans `docs/REVUE-JURIDIQUE.md` (hébergement, ANPDP, consentements, téléconsultation, publicité et boutiques, vérification, SMS), chacune rattachée à ce que fait le code. Réponses attendues du porteur du projet.
 3. **Accessibilité** : audit WCAG AA (`npm run test:a11y`) sur les parcours patient, médecin, laboratoire et pharmacie, avec corrections.
+   - **Fait (7 nov. 2026)** : pages publiques sans violation (80 pages : français et arabe, thèmes clair et sombre) ; parcours connectés audités avec axe pour six rôles (`A11Y=1 npm run test:e2e`, `E2E_PATHS` pour cibler des pages) : 23 échecs corrigés. Environ 330 champs, 90 listes déroulantes, 90 boutons-icônes et 21 interrupteurs ont reçu un nom ; calendrier dans la langue de l’interface ; filtres des vidéos et du direct en groupe de boutons (plus d’onglets sans panneau) ; deux contrastes. `tests/unit/a11y-names.test.mjs` refuse désormais un bouton-icône, une liste ou un interrupteur sans nom.
 4. **Desktop** (R2) : signature du code dès réception du certificat.
+   - **Prêt côté code (7 nov. 2026)** : `desktop/scripts/release.mjs` refuse un installeur Windows non signé (sauf `--allow-unsigned` pour une bêta interne) ; electron-builder signe dès que `CSC_LINK` et `CSC_KEY_PASSWORD` sont présents dans l'environnement du poste de publication (jamais dans le dépôt) ; electron-updater vérifie alors l'éditeur. Reste : acheter le certificat Authenticode (démarche du porteur du projet).
 
 Fin de phase : modules non médicaux désactivables sans erreur ; décisions juridiques reportées dans les « Décisions du porteur du projet ».
 
