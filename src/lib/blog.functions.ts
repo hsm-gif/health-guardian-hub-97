@@ -165,29 +165,32 @@ export const getPostById = createServerFn({ method: "POST" })
     return { post: row };
   });
 
-const UpsertSchema = z.object({
-  id: z.string().uuid().optional(),
-  slug: z
-    .string()
-    .min(1)
-    .max(120)
-    .regex(/^[a-z0-9-]+$/),
-  title: z.string().min(1).max(200),
-  excerpt: z.string().max(500).nullable().optional(),
-  cover_url: z.string().url().nullable().optional(),
-  cover_alt: z.string().max(200).nullable().optional(),
-  content_md: z.string().max(200000),
-  tags: z.array(z.string().min(1).max(40)).max(10).optional().default([]),
-  seo_title: z.string().max(120).nullable().optional(),
-  seo_description: z.string().max(200).nullable().optional(),
-  status: z.enum(["draft", "published", "archived"]),
-  reading_minutes: z.number().int().min(1).max(60).optional(),
-  clinic_id: z.string().uuid().nullable().optional(),
-});
+// Schemas built on use: a module-level z.object() would pull zod into the
+// browser entry (the public blog routes import this file for their loaders).
+const UpsertSchema = () =>
+  z.object({
+    id: z.string().uuid().optional(),
+    slug: z
+      .string()
+      .min(1)
+      .max(120)
+      .regex(/^[a-z0-9-]+$/),
+    title: z.string().min(1).max(200),
+    excerpt: z.string().max(500).nullable().optional(),
+    cover_url: z.string().url().nullable().optional(),
+    cover_alt: z.string().max(200).nullable().optional(),
+    content_md: z.string().max(200000),
+    tags: z.array(z.string().min(1).max(40)).max(10).optional().default([]),
+    seo_title: z.string().max(120).nullable().optional(),
+    seo_description: z.string().max(200).nullable().optional(),
+    status: z.enum(["draft", "published", "archived"]),
+    reading_minutes: z.number().int().min(1).max(60).optional(),
+    clinic_id: z.string().uuid().nullable().optional(),
+  });
 
 export const upsertPost = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => UpsertSchema.parse(input))
+  .inputValidator((input: unknown) => UpsertSchema().parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     // Verify author can post (doctor, supplier or platform_admin)
@@ -444,15 +447,16 @@ export const toggleCommentReaction = createServerFn({ method: "POST" })
     return { kind: data.kind };
   });
 
-const CommentSchema = z.object({
-  post_id: z.string().uuid(),
-  parent_id: z.string().uuid().nullable().optional(),
-  body: z.string().trim().min(1).max(2000),
-});
+const CommentSchema = () =>
+  z.object({
+    post_id: z.string().uuid(),
+    parent_id: z.string().uuid().nullable().optional(),
+    body: z.string().trim().min(1).max(2000),
+  });
 
 export const addComment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => CommentSchema.parse(input))
+  .inputValidator((input: unknown) => CommentSchema().parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     // basic 10s rate-limit

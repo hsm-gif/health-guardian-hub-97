@@ -19,8 +19,19 @@ const SUMMARY_COLUMNS =
   "id, slug, audience, category, route, position, updated_at, title_fr, title_ar, title_en, summary_fr, summary_ar, summary_en";
 const FULL_COLUMNS = `${SUMMARY_COLUMNS}, body_fr, body_ar, body_en`;
 
-const Audience = z.enum(HELP_AUDIENCES as [string, ...string[]]);
-const Category = z.enum(HELP_CATEGORIES as [string, ...string[]]);
+// Built on use. The two public reads below validate without zod: the public
+// help routes import this file for their loaders, and TanStack Start keeps
+// the validators in the browser bundle (zod would weigh on every page).
+const Audience = () => z.enum(HELP_AUDIENCES as [string, ...string[]]);
+const Category = () => z.enum(HELP_CATEGORIES as [string, ...string[]]);
+
+const invalid = () => new Error("err_invalid_request");
+/** Optional string, at most max characters, among the allowed values when given. */
+function optionalText(v: unknown, max: number, allowed?: readonly string[]): string | undefined {
+  if (v === undefined || v === null) return undefined;
+  if (typeof v !== "string" || v.length > max || (allowed && !allowed.includes(v))) throw invalid();
+  return v;
+}
 
 function toSummary<T extends HelpArticleSummary>(a: T): HelpArticleSummary {
   const { body_fr: _f, body_ar: _a, body_en: _e, ...rest } = a;
@@ -29,15 +40,14 @@ function toSummary<T extends HelpArticleSummary>(a: T): HelpArticleSummary {
 
 /** Published articles, optionally filtered by audience, category and a search query. */
 export const listHelpArticles = createServerFn({ method: "GET" })
-  .inputValidator((d: unknown) =>
-    z
-      .object({
-        audience: Audience.optional(),
-        category: Category.optional(),
-        q: z.string().max(100).optional(),
-      })
-      .parse(d ?? {}),
-  )
+  .inputValidator((d: unknown) => {
+    const o = (d ?? {}) as Record<string, unknown>;
+    return {
+      audience: optionalText(o.audience, 40, HELP_AUDIENCES),
+      category: optionalText(o.category, 40, HELP_CATEGORIES),
+      q: optionalText(o.q, 100),
+    };
+  })
   .handler(async ({ data }) => {
     let query = supabaseAdmin
       .from("help_articles")
@@ -59,7 +69,11 @@ export const listHelpArticles = createServerFn({ method: "GET" })
   });
 
 export const getHelpArticle = createServerFn({ method: "GET" })
-  .inputValidator((d: unknown) => z.object({ slug: z.string().max(120) }).parse(d))
+  .inputValidator((d: unknown) => {
+    const slug = optionalText((d as { slug?: unknown } | null)?.slug, 120);
+    if (slug === undefined) throw invalid();
+    return { slug };
+  })
   .handler(async ({ data }) => {
     const { data: row, error } = await supabaseAdmin
       .from("help_articles")
@@ -179,8 +193,8 @@ export const adminUpsertHelpArticle = createServerFn({ method: "POST" })
           .string()
           .max(120)
           .refine(isValidHelpSlug, "Identifiant invalide (minuscules, chiffres, tirets)"),
-        audience: Audience,
-        category: Category,
+        audience: Audience(),
+        category: Category(),
         route: z
           .string()
           .max(200)

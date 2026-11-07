@@ -1,6 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { z } from "zod";
 import {
   Loader2,
   Send,
@@ -34,11 +33,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { cn } from "@/lib/utils";
 import { useI18n, fmt } from "@/lib/i18n";
 
-const searchSchema = z.object({ c: z.string().optional() });
-
 export const Route = createFileRoute("/_authenticated/messages")({
   component: MessagesPage,
-  validateSearch: (s) => searchSchema.parse(s),
+  // Plain check: route options are in the shared browser entry, where zod
+  // would weigh on every page.
+  // A conversation id that is not a UUID is ignored (the queries would be refused).
+  validateSearch: (s: Record<string, unknown>): { c?: string } =>
+    typeof s.c === "string" && /^[0-9a-f-]{36}$/i.test(s.c) ? { c: s.c } : {},
 });
 
 type Convo = {

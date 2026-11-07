@@ -60,11 +60,9 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=6144
       - name: Arbre des routes à jour
         run: git diff --exit-code --stat -- src/routeTree.gen.ts 2>&1 | tee -a "$RUNNER_TEMP/ci.log"
-      # Shared entry over budget (304 KB for 300) since before P2: reported,
-      # not blocking, until P5 / Q9 brings it back under budget.
+      # Budget of the shared browser entry (300 KB) and of each route: blocking.
       - name: Budget du paquet
         run: npm run size
-        continue-on-error: true
         timeout-minutes: 3
       - name: Journal de l'échec
         if: failure() && github.event_name == 'push'

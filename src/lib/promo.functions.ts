@@ -3,21 +3,25 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-const CartLineSchema = z.object({
-  product_id: z.string().uuid().optional(),
-  storefront_id: z.string().uuid().optional(),
-  supplier_id: z.string().uuid().optional(),
-  unit_price_cents: z.number().int().min(0),
-  quantity: z.number().int().min(1).max(999),
-});
+// Schemas built on use: module-level z.object() calls would pull zod into the
+// browser entry (storefronts.functions imports this file for a public page).
+const CartLineSchema = () =>
+  z.object({
+    product_id: z.string().uuid().optional(),
+    storefront_id: z.string().uuid().optional(),
+    supplier_id: z.string().uuid().optional(),
+    unit_price_cents: z.number().int().min(0),
+    quantity: z.number().int().min(1).max(999),
+  });
 
-const ValidateSchema = z.object({
-  code: z.string().min(2).max(50),
-  currency: z.string().min(3).max(3),
-  lines: z.array(CartLineSchema).min(1).max(200),
-});
+const ValidateSchema = () =>
+  z.object({
+    code: z.string().min(2).max(50),
+    currency: z.string().min(3).max(3),
+    lines: z.array(CartLineSchema()).min(1).max(200),
+  });
 
-type Line = z.infer<typeof CartLineSchema>;
+type Line = z.infer<ReturnType<typeof CartLineSchema>>;
 type Promo = {
   id: string;
   code: string;
@@ -109,7 +113,7 @@ async function loadAndCheckPromo(
 
 export const validatePromo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => ValidateSchema.parse(d))
+  .inputValidator((d: unknown) => ValidateSchema().parse(d))
   .handler(async ({ data, context }) => {
     const res = await loadAndCheckPromo(data.code, context.userId, data.currency, data.lines);
     if (!res.ok) return { ok: false as const, reason: res.reason };
@@ -162,30 +166,31 @@ export async function redeemPromo(args: {
 export { loadAndCheckPromo };
 
 // ---------- Admin / Owner CRUD ----------
-const UpsertSchema = z.object({
-  id: z.string().uuid().optional(),
-  code: z.string().min(2).max(50),
-  description: z.string().max(300).optional().nullable(),
-  discount_type: z.enum(["percent", "fixed"]),
-  discount_value: z.number().int().min(1),
-  currency: z.string().length(3).optional().nullable(),
-  min_subtotal_cents: z.number().int().min(0).default(0),
-  max_discount_cents: z.number().int().min(1).optional().nullable(),
-  valid_from: z.string().datetime().optional().nullable(),
-  valid_until: z.string().datetime().optional().nullable(),
-  usage_limit_total: z.number().int().min(1).optional().nullable(),
-  usage_limit_per_user: z.number().int().min(1).default(1),
-  scope: z.enum(["global", "supplier", "storefront", "product"]).default("global"),
-  supplier_id: z.string().uuid().optional().nullable(),
-  storefront_id: z.string().uuid().optional().nullable(),
-  product_ids: z.array(z.string().uuid()).default([]),
-  active: z.boolean().default(true),
-  stackable: z.boolean().default(false),
-});
+const UpsertSchema = () =>
+  z.object({
+    id: z.string().uuid().optional(),
+    code: z.string().min(2).max(50),
+    description: z.string().max(300).optional().nullable(),
+    discount_type: z.enum(["percent", "fixed"]),
+    discount_value: z.number().int().min(1),
+    currency: z.string().length(3).optional().nullable(),
+    min_subtotal_cents: z.number().int().min(0).default(0),
+    max_discount_cents: z.number().int().min(1).optional().nullable(),
+    valid_from: z.string().datetime().optional().nullable(),
+    valid_until: z.string().datetime().optional().nullable(),
+    usage_limit_total: z.number().int().min(1).optional().nullable(),
+    usage_limit_per_user: z.number().int().min(1).default(1),
+    scope: z.enum(["global", "supplier", "storefront", "product"]).default("global"),
+    supplier_id: z.string().uuid().optional().nullable(),
+    storefront_id: z.string().uuid().optional().nullable(),
+    product_ids: z.array(z.string().uuid()).default([]),
+    active: z.boolean().default(true),
+    stackable: z.boolean().default(false),
+  });
 
 export const upsertPromoCode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => UpsertSchema.parse(d))
+  .inputValidator((d: unknown) => UpsertSchema().parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const payload = {
