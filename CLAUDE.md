@@ -21,7 +21,7 @@ Plateforme de santé algérienne (TanStack Start, React, Vite, Supabase). Le por
 ## Conventions
 
 - Traductions : modules `src/i18n/*.ts` (fr, ar, en) enregistrés dans `src/i18n/index.ts` ; aucune chaîne en dur ; une clé n'est définie que dans un module. `npm run test:unit` vérifie les clés. Le navigateur reçoit un paquet par langue (`scripts/vite-i18n-packs.mjs`) : ne pas importer `src/i18n` depuis le code de l'application, passer par `useI18n()`.
-- Types Supabase : `src/integrations/supabase/types.ts` est **généré** depuis la base locale : `npm run db:migrate` puis `npm run db:types` (`-- --check` pour vérifier). Ne plus l'éditer à la main ; en session cloud (sans base), l'éditer exceptionnellement et le signaler « à régénérer en local » dans le commit.
+- Types Supabase : `src/integrations/supabase/types.ts` est **généré** depuis la base locale : `npm run db:migrate` puis `npm run db:types` et `npm run db:schema` (instantané `supabase/schema.sql` ; `-- --check` pour vérifier l'un ou l'autre). Ne plus l'éditer à la main ; en session cloud (sans base), l'éditer exceptionnellement et le signaler « à régénérer en local » dans le commit.
 - Nouvelle valeur d'enum : migration séparée. `is_clinic_member` : passer le 3e argument `'staff'`.
 - Commits en français, se terminant par `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`, puis `git push`.
 - Fichiers contenant des antislashs : les écrire avec l'outil Write, pas avec un heredoc shell.
