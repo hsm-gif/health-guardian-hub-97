@@ -12,6 +12,8 @@
     "db:seed": "node scripts/seed-local.mjs",
     "db:scratch": "node scripts/db-scratch.mjs",
     "db:types": "node scripts/db-types.mjs",
+    "db:backup": "node scripts/db-backup.mjs backup",
+    "db:restore": "node scripts/db-backup.mjs restore",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",

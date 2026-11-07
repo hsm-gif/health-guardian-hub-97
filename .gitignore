@@ -42,3 +42,6 @@ supabase/.branches/
 # Claude Code: local worktrees and personal settings
 .claude/worktrees/
 .claude/settings.local.json
+
+# Database backups (health data, never in Git): npm run db:backup
+backups/

@@ -11873,16 +11873,14 @@ export type Database = {
         Returns: boolean;
       };
       is_assistant_of: { Args: { _doctor_id: string; _user_id: string }; Returns: boolean };
-      is_clinic_member:
-        | { Args: { _clinic_id: string; _user_id: string }; Returns: boolean }
-        | {
-            Args: {
-              _clinic_id: string;
-              _min_role?: Database["public"]["Enums"]["clinic_member_role"];
-              _user_id: string;
-            };
-            Returns: boolean;
-          };
+      is_clinic_member: {
+        Args: {
+          _clinic_id: string;
+          _min_role?: Database["public"]["Enums"]["clinic_member_role"];
+          _user_id: string;
+        };
+        Returns: boolean;
+      };
       is_conversation_participant: { Args: { _conv: string; _user: string }; Returns: boolean };
       is_group_admin_or_mod: { Args: { _group_id: string; _user_id: string }; Returns: boolean };
       is_group_member: { Args: { _group_id: string; _user_id: string }; Returns: boolean };
