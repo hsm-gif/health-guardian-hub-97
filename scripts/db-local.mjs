@@ -19,6 +19,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   copyFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -193,6 +194,9 @@ if (cmd === "start") {
     const work = mkdtempSync(join(tmpdir(), "medilink-supabase-"));
     mkdirSync(join(work, "supabase"));
     copyFileSync(join(ROOT, "supabase/config.toml"), join(work, "supabase/config.toml"));
+    // The e-mail templates named by config.toml (content_path), without which
+    // the CLI refuses to start.
+    cpSync(join(ROOT, "supabase/templates"), join(work, "supabase/templates"), { recursive: true });
     supabase(["--workdir", work, "start", ...EXCLUDE]);
   }
   migrate();
