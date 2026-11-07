@@ -268,11 +268,16 @@ for (const email of selected) {
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.goto(`${BASE_URL}/login`);
+  // Hydrated first: a click before React takes over submits the HTML form
+  // natively and stays on /login (seen on a cold CI runner).
+  await page.waitForFunction(() => !!document.documentElement.dataset.i18nReady, null, {
+    timeout: 30000,
+  });
   await page.fill("#email", "patient@medilink.test");
   await page.fill("#password", PASSWORD);
   await page.click('button[type="submit"]');
   await page
-    .waitForURL((u) => u.pathname.startsWith("/patient"), { timeout: 15000 })
+    .waitForURL((u) => u.pathname.startsWith("/patient"), { timeout: 30000 })
     .then(
       () => console.log("  ok connexion → /patient"),
       () => fail("patient", `après connexion : ${new URL(page.url()).pathname}`),
