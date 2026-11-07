@@ -149,6 +149,10 @@ check(
   aiErr.aiErrorMessage(tr, "boom") === "boom" &&
     aiErr.aiErrorMessage(tr, undefined) === "[ai_failed]",
 );
+check(
+  "ai: provider error keys translated",
+  aiErr.aiErrorMessage(tr, "err_ai_rate_limited") === "[err_ai_rate_limited]",
+);
 
 // Self-service subscriptions (É4): the Chargily webhook settles the plan payment.
 const billing = await loadTs("src/lib/subscription-billing.ts");

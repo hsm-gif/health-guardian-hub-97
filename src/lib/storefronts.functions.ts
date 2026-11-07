@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { generateText, Output } from "ai";
+
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
+import { aiAvailable, aiGateway, aiObjectWithUsage, gatewayFetch } from "@/lib/ai/provider.server";
 import { assertQuota, recordUsage, pickModel } from "@/lib/ai-quota";
 import { sendNotification } from "@/lib/notify.server";
 
@@ -335,11 +335,9 @@ export const generateCopy = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => GenerateCopySchema.parse(d))
   .handler(async ({ data, context }) => {
-    const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
+    if (!aiAvailable()) throw new Error("err_ai_disabled");
     await assertQuota(context.userId, { tokens: 4000 });
-    const model = await pickModel(context.userId, "text", TEXT_MODEL);
-    const gateway = createLovableAiGatewayProvider(apiKey);
+    const gatewayModel = await pickModel(context.userId, "text", TEXT_MODEL);
     const t0 = Date.now();
 
     const langLabel = { fr: "français", ar: "arabe", en: "anglais" }[data.language];
@@ -360,31 +358,28 @@ export const generateCopy = createServerFn({ method: "POST" })
       `4 questions/réponses FAQ pertinentes, un libellé de bouton CTA, ` +
       `un meta_title SEO (max 60) et meta_description (max 160).`;
 
-    const { output, usage } = await generateText({
-      model: gateway(model),
-      system,
-      prompt,
-      output: Output.object({
-        schema: z.object({
-          title: z.string(),
-          subtitle: z.string(),
-          description_md: z.string(),
-          benefits: z.array(z.string()).min(3).max(8),
-          faq: z
-            .array(z.object({ q: z.string(), a: z.string() }))
-            .min(2)
-            .max(8),
-          cta_label: z.string(),
-          seo: z.object({
-            meta_title: z.string(),
-            meta_description: z.string(),
-          }),
+    const { output, usage } = await aiObjectWithUsage(
+      { system, user: prompt, gatewayModel },
+      z.object({
+        title: z.string(),
+        subtitle: z.string(),
+        description_md: z.string(),
+        benefits: z.array(z.string()).min(3).max(8),
+        faq: z
+          .array(z.object({ q: z.string(), a: z.string() }))
+          .min(2)
+          .max(8),
+        cta_label: z.string(),
+        seo: z.object({
+          meta_title: z.string(),
+          meta_description: z.string(),
         }),
       }),
-    });
+    );
 
-    const tokensIn = usage?.inputTokens ?? 0;
-    const tokensOut = usage?.outputTokens ?? 0;
+    const model = usage.model;
+    const tokensIn = usage.tokensIn;
+    const tokensOut = usage.tokensOut;
     await recordUsage(context.userId, {
       feature: "storefront_copy",
       model,
@@ -417,15 +412,25 @@ export const enhanceProductImage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => EnhanceImageSchema.parse(d))
   .handler(async ({ data, context }) => {
-    const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
+    // Image generation exists on the gateway only.
+    aiGateway();
+    // The server downloads the source image: only from the project's public
+    // storefront media, never an arbitrary address (internal services).
+    const source = new URL(data.imageUrl);
+    const storage = new URL(process.env.SUPABASE_URL ?? "http://invalid");
+    if (
+      source.origin !== storage.origin ||
+      !source.pathname.startsWith("/storage/v1/object/public/storefront-media/")
+    ) {
+      throw new Error("err_forbidden");
+    }
     await assertQuota(context.userId, { images: data.variants });
     const imgModel = await pickModel(context.userId, "image", IMAGE_MODEL);
     const t0 = Date.now();
 
     // Fetch original
-    const orig = await fetch(data.imageUrl);
-    if (!orig.ok) throw new Error("Image source unreachable");
+    const orig = await fetch(source, { redirect: "error" });
+    if (!orig.ok) throw new Error("err_action_failed");
     const origBuf = new Uint8Array(await orig.arrayBuffer());
     const origMime = orig.headers.get("content-type") || "image/jpeg";
 
@@ -445,35 +450,22 @@ export const enhanceProductImage = createServerFn({ method: "POST" })
             ? " Mise en scène lifestyle clinique (cabinet médical lumineux)."
             : " Mockup d'ambiance avec accessoires médicaux discrets en arrière-plan.");
 
-      const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
-          "Lovable-API-Key": apiKey,
-        },
-        body: JSON.stringify({
-          model: imgModel,
-          modalities: ["image", "text"],
-          messages: [
-            {
-              role: "user",
-              content: [
-                { type: "text", text: promptText },
-                {
-                  type: "image_url",
-                  image_url: { url: `data:${origMime};base64,${b64In}` },
-                },
-              ],
-            },
-          ],
-        }),
+      const res = await gatewayFetch("chat/completions", {
+        model: imgModel,
+        modalities: ["image", "text"],
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "text", text: promptText },
+              {
+                type: "image_url",
+                image_url: { url: `data:${origMime};base64,${b64In}` },
+              },
+            ],
+          },
+        ],
       });
-
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`AI image error: ${res.status} ${errText.slice(0, 200)}`);
-      }
       const j = (await res.json()) as {
         choices?: Array<{
           message?: {

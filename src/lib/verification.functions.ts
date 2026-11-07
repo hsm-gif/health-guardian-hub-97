@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
-import { generateText, Output } from "ai";
+
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
+import { aiAvailable, aiObject } from "@/lib/ai/provider.server";
 import { sendNotification } from "@/lib/notify.server";
 
 const BUCKET = "verification-docs";
@@ -87,8 +87,7 @@ const AiSchema = z.object({
 });
 
 async function runAiAnalysis(verificationId: string) {
-  const apiKey = process.env.LOVABLE_API_KEY;
-  if (!apiKey) return;
+  if (!aiAvailable()) return;
 
   const { data: v } = await supabaseAdmin
     .from("identity_verifications")
@@ -131,46 +130,27 @@ async function runAiAnalysis(verificationId: string) {
   const selfie = await fetchAsBase64(selfieUrl);
   const back = backUrl ? await fetchAsBase64(backUrl) : null;
 
-  const gateway = createLovableAiGatewayProvider(apiKey);
-  const model = gateway("google/gemini-2.5-pro");
-
   try {
-    const { output } = await generateText({
-      model,
-      system:
-        "Tu es un agent de vérification d'identité. Analyse les images fournies (pièce d'identité + selfie). Extrais les informations OCR, juge la lisibilité, estime un score de correspondance faciale (0-1) entre la photo du document et le selfie, vérifie si le nom correspond au profil. Renvoie un JSON strict.",
-      messages: [
-        {
-          role: "user",
-          content: [
-            {
-              type: "text",
-              text:
-                `Type de document attendu: ${v.id_document_type}\n` +
-                `Nom complet du profil: ${profile?.full_name ?? "(inconnu)"}\n` +
-                `Évalue: lisibilité, OCR (nom, date naissance, numéro), correspondance visage document↔selfie, cohérence du nom.`,
-            },
-            {
-              type: "image",
-              image: `data:${front.ct};base64,${front.b64}`,
-            },
-            ...(back
-              ? [
-                  {
-                    type: "image" as const,
-                    image: `data:${back.ct};base64,${back.b64}`,
-                  },
-                ]
-              : []),
-            {
-              type: "image",
-              image: `data:${selfie.ct};base64,${selfie.b64}`,
-            },
-          ],
-        },
-      ],
-      output: Output.object({ schema: AiSchema }),
-    });
+    const output = await aiObject(
+      {
+        system:
+          "Tu es un agent de vérification d'identité. Analyse les images fournies (pièce d'identité + selfie). Extrais les informations OCR, juge la lisibilité, estime un score de correspondance faciale (0-1) entre la photo du document et le selfie, vérifie si le nom correspond au profil. Renvoie un JSON strict.",
+        user: [
+          {
+            type: "text",
+            text:
+              `Type de document attendu: ${v.id_document_type}\n` +
+              `Nom complet du profil: ${profile?.full_name ?? "(inconnu)"}\n` +
+              `Évalue: lisibilité, OCR (nom, date naissance, numéro), correspondance visage document↔selfie, cohérence du nom.`,
+          },
+          { type: "image", url: `data:${front.ct};base64,${front.b64}` },
+          ...(back ? [{ type: "image" as const, url: `data:${back.ct};base64,${back.b64}` }] : []),
+          { type: "image", url: `data:${selfie.ct};base64,${selfie.b64}` },
+        ],
+        gatewayModel: "google/gemini-2.5-pro",
+      },
+      AiSchema,
+    );
 
     await supabaseAdmin
       .from("identity_verifications")

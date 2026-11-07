@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
-import { generateText, Output } from "ai";
+
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
+import { aiAvailable, aiObject } from "@/lib/ai/provider.server";
 
 const BUCKET = "verification-docs";
 
@@ -85,8 +85,7 @@ export const ocrCpsDocument = createServerFn({ method: "POST" })
     if (!data.document_path.startsWith(`cps/${userId}/`)) {
       throw new Error("forbidden path");
     }
-    const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) throw new Error("LOVABLE_API_KEY not configured");
+    if (!aiAvailable()) throw new Error("err_ai_disabled");
 
     const { data: signed, error: signErr } = await supabaseAdmin.storage
       .from(BUCKET)
@@ -98,27 +97,18 @@ export const ocrCpsDocument = createServerFn({ method: "POST" })
     const b64 = Buffer.from(ab).toString("base64");
     const ct = r.headers.get("content-type") ?? "image/jpeg";
 
-    const gateway = createLovableAiGatewayProvider(apiKey);
-    const model = gateway("google/gemini-2.5-flash");
-
-    const { output } = await generateText({
-      model,
-      system:
-        "Tu es un agent d'OCR spécialisé dans les Cartes Professionnelles de Santé (CPS) françaises. Extrais le numéro RPPS (11 chiffres), le numéro de série de la carte, le nom complet du titulaire, l'autorité émettrice et les dates de validité. Renvoie un JSON strict.",
-      messages: [
-        {
-          role: "user",
-          content: [
-            {
-              type: "text",
-              text: "Analyse cette carte et extrais les informations.",
-            },
-            { type: "image", image: `data:${ct};base64,${b64}` },
-          ],
-        },
-      ],
-      output: Output.object({ schema: CpsOcrSchema }),
-    });
+    const output = await aiObject(
+      {
+        system:
+          "Tu es un agent d'OCR spécialisé dans les Cartes Professionnelles de Santé (CPS) françaises. Extrais le numéro RPPS (11 chiffres), le numéro de série de la carte, le nom complet du titulaire, l'autorité émettrice et les dates de validité. Renvoie un JSON strict.",
+        user: [
+          { type: "text", text: "Analyse cette carte et extrais les informations." },
+          { type: "image", url: `data:${ct};base64,${b64}` },
+        ],
+        gatewayModel: "google/gemini-2.5-flash",
+      },
+      CpsOcrSchema,
+    );
 
     await supabaseAdmin
       .from("cps_credentials")

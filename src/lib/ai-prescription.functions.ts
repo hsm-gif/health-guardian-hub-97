@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-import { generateText, Output } from "ai";
+
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
+import { aiAvailable, aiObject } from "@/lib/ai/provider.server";
 
 import { redactPII } from "@/lib/pii-redact";
 import { clinicalAiRefusal } from "@/lib/ai-policy.server";
@@ -56,13 +56,7 @@ export const analyzePrescription = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => InputSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) {
-      return {
-        ok: false as const,
-        error: "LOVABLE_API_KEY missing",
-      };
-    }
+    if (!aiAvailable()) return { ok: false as const, error: "err_ai_disabled" };
     const refusal = await clinicalAiRefusal(supabase, userId, data.patient_id);
     if (refusal) return { ok: false as const, error: refusal };
 
@@ -127,15 +121,10 @@ export const analyzePrescription = createServerFn({ method: "POST" })
     );
 
     try {
-      const gateway = createLovableAiGatewayProvider(apiKey);
-      const model = gateway("google/gemini-3-flash-preview");
-
-      const { output } = await generateText({
-        model,
-        system: sys,
-        prompt: userPrompt,
-        output: Output.object({ schema: ResultSchema }),
-      });
+      const output = await aiObject(
+        { system: sys, user: userPrompt, gatewayModel: "google/gemini-3-flash-preview" },
+        ResultSchema,
+      );
 
       // Persist
       await supabase.from("ai_prescription_checks").insert({

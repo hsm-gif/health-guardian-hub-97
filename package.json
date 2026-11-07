@@ -30,6 +30,7 @@
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^2.0.47",
+    "@anthropic-ai/sdk": "^1.6.0",
     "@cloudflare/vite-plugin": "^1.25.5",
     "@hookform/resolvers": "^5.2.2",
     "@livekit/components-react": "^2.9.21",

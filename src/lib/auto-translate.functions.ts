@@ -3,8 +3,8 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { enforceRateLimits } from "@/lib/rate-limit.server";
 import { createHash } from "node:crypto";
+import { aiAvailable, aiText } from "@/lib/ai/provider.server";
 
-const LOVABLE_GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const DEFAULT_MODEL = "google/gemini-2.5-flash";
 
 const SUPPORTED_LANGS = ["fr", "ar", "en", "es", "ary", "zgh"] as const;
@@ -52,33 +52,15 @@ export const translateText = createServerFn({ method: "POST" })
       return { translated: cached.translated_text, cached: true };
     }
 
-    const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) return { translated: text, cached: false };
+    if (!aiAvailable()) return { translated: text, cached: false };
 
     try {
-      const res = await fetch(LOVABLE_GATEWAY_URL, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: DEFAULT_MODEL,
-          messages: [
-            {
-              role: "system",
-              content: `You are a translation engine. Translate the user's text from ${LANG_NAMES[sourceLang]} to ${LANG_NAMES[targetLang]}. Preserve markdown formatting and punctuation. Output ONLY the translated text, nothing else.`,
-            },
-            { role: "user", content: trimmed },
-          ],
-          temperature: 0.1,
-        }),
-      });
-      if (!res.ok) return { translated: text, cached: false };
-      const json = (await res.json()) as {
-        choices?: Array<{ message?: { content?: string } }>;
-      };
-      const translated = json.choices?.[0]?.message?.content?.trim() ?? text;
+      const translated =
+        (await aiText({
+          system: `You are a translation engine. Translate the user's text from ${LANG_NAMES[sourceLang]} to ${LANG_NAMES[targetLang]}. Preserve markdown formatting and punctuation. Output ONLY the translated text, nothing else.`,
+          user: trimmed,
+          gatewayModel: DEFAULT_MODEL,
+        })) || text;
 
       await supabaseAdmin.from("translation_cache").insert({
         source_lang: sourceLang,

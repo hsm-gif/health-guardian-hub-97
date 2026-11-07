@@ -11,5 +11,7 @@ export function aiErrorMessage(
 ): string {
   if (message === AI_DISABLED_BY_CLINIC) return t("ai_disabled_by_clinic");
   if (message === AI_REFUSED_BY_PATIENT) return t("ai_refused_by_patient");
-  return message || t("ai_failed");
+  if (!message) return t("ai_failed");
+  // Server errors are message keys (err_ai_*, err_forbidden…): translated; other text as is.
+  return /^err_[a-z0-9_]+$/.test(message) ? t(message) : message;
 }

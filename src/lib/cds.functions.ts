@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 import { redactPII } from "@/lib/pii-redact";
 import { assertClinicalAiAllowed } from "@/lib/ai-policy.server";
+import { aiJsonLoose } from "@/lib/ai/provider.server";
 const draftSchema = z.object({
   medication: z.string().min(1).max(200),
   dosage: z.string().max(200).optional().default(""),
@@ -65,9 +66,6 @@ export const analyzePrescriptionSafety = createServerFn({ method: "POST" })
         )
       : null;
 
-    const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) throw new Error("LOVABLE_API_KEY manquant");
-
     const systemPrompt = `Tu es un assistant pharmacologique clinique francophone. Analyse une prescription proposée par un médecin pour un patient donné et identifie tous les risques cliniques.
 
 Tu dois vérifier :
@@ -117,34 +115,13 @@ Si aucun risque identifié, retourne overall_risk:"low" et alerts:[].`;
       proposed_prescription: data.drafts,
     };
 
-    const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: JSON.stringify(userPayload) },
-        ],
-        response_format: { type: "json_object" },
-      }),
+    const answer = await aiJsonLoose({
+      system: systemPrompt,
+      user: JSON.stringify(userPayload),
+      gatewayModel: "google/gemini-2.5-flash",
     });
 
-    if (!resp.ok) {
-      const errText = await resp.text();
-      if (resp.status === 429) throw new Error("Limite IA atteinte, réessayez plus tard");
-      if (resp.status === 402) throw new Error("Crédits IA épuisés, contactez l'admin");
-      throw new Error(`Erreur IA (${resp.status}): ${errText.slice(0, 200)}`);
-    }
-
-    const result = await resp.json();
-    const content = result.choices?.[0]?.message?.content;
-    if (!content) throw new Error("Réponse IA vide");
-
-    let parsed: {
+    const parsed = answer as {
       overall_risk: "low" | "moderate" | "high" | "critical";
       summary: string;
       alerts: Array<{
@@ -155,12 +132,8 @@ Si aucun risque identifié, retourne overall_risk:"low" et alerts:[].`;
         explanation: string;
         recommendation: string;
       }>;
-    };
-    try {
-      parsed = typeof content === "string" ? JSON.parse(content) : content;
-    } catch {
-      throw new Error("Réponse IA non-JSON");
-    }
+    } | null;
+    if (!parsed || !Array.isArray(parsed.alerts)) throw new Error("err_ai_failed");
 
     return parsed;
   });

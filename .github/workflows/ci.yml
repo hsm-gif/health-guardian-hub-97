@@ -65,6 +65,7 @@ jobs:
       - name: Budget du paquet
         run: npm run size
         continue-on-error: true
+        timeout-minutes: 3
       - name: Journal de l'échec
         if: failure() && github.event_name == 'push'
         env:

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { gatewayFetch } from "@/lib/ai/provider.server";
 import { assertClinicalAiAllowed, clinicalAiRefusal } from "@/lib/ai-policy.server";
 
 /** Why AI may not process this patient's data (clinic switch, patient consent), or null. */
@@ -95,9 +96,6 @@ export const transcribeAndAnalyze = createServerFn({ method: "POST" })
       const buf = Buffer.from(await file.arrayBuffer());
       const base64 = buf.toString("base64");
 
-      const apiKey = process.env.LOVABLE_API_KEY;
-      if (!apiKey) throw new Error("LOVABLE_API_KEY manquant");
-
       const systemPrompt = `Tu es un scribe médical expert. À partir d'un enregistrement audio d'une consultation médicale (français, arabe ou darija marocaine), tu dois :
 1. Transcrire fidèlement la conversation médecin-patient
 2. Structurer une note clinique au format SOAP (Subjectif, Objectif, Évaluation, Plan)
@@ -117,53 +115,40 @@ Réponds UNIQUEMENT en JSON valide avec ce schéma exact :
   ]
 }`;
 
-      const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "google/gemini-2.5-pro",
-          messages: [
-            { role: "system", content: systemPrompt },
-            {
-              role: "user",
-              content: [
-                {
-                  type: "text",
-                  text: "Voici l'enregistrement de la consultation. Génère la note SOAP et les codes CIM-10.",
+      // Audio input: only the gateway handles it (Claude takes text and images).
+      const resp = await gatewayFetch("chat/completions", {
+        model: "google/gemini-2.5-pro",
+        messages: [
+          { role: "system", content: systemPrompt },
+          {
+            role: "user",
+            content: [
+              {
+                type: "text",
+                text: "Voici l'enregistrement de la consultation. Génère la note SOAP et les codes CIM-10.",
+              },
+              {
+                type: "input_audio",
+                input_audio: {
+                  data: base64,
+                  format: data.mimeType.includes("webm")
+                    ? "webm"
+                    : data.mimeType.includes("mp4") || data.mimeType.includes("m4a")
+                      ? "mp4"
+                      : data.mimeType.includes("wav")
+                        ? "wav"
+                        : "webm",
                 },
-                {
-                  type: "input_audio",
-                  input_audio: {
-                    data: base64,
-                    format: data.mimeType.includes("webm")
-                      ? "webm"
-                      : data.mimeType.includes("mp4") || data.mimeType.includes("m4a")
-                        ? "mp4"
-                        : data.mimeType.includes("wav")
-                          ? "wav"
-                          : "webm",
-                  },
-                },
-              ],
-            },
-          ],
-          response_format: { type: "json_object" },
-        }),
+              },
+            ],
+          },
+        ],
+        response_format: { type: "json_object" },
       });
-
-      if (!resp.ok) {
-        const errText = await resp.text();
-        if (resp.status === 429) throw new Error("Limite IA atteinte, réessayez plus tard");
-        if (resp.status === 402) throw new Error("Crédits IA épuisés, contactez l'admin");
-        throw new Error(`Erreur IA (${resp.status}): ${errText.slice(0, 200)}`);
-      }
 
       const result = await resp.json();
       const content = result.choices?.[0]?.message?.content;
-      if (!content) throw new Error("Réponse IA vide");
+      if (!content) throw new Error("err_ai_failed");
 
       let parsed: {
         transcript?: string;
@@ -178,7 +163,7 @@ Réponds UNIQUEMENT en JSON valide avec ce schéma exact :
       try {
         parsed = typeof content === "string" ? JSON.parse(content) : content;
       } catch {
-        throw new Error("Réponse IA non-JSON");
+        throw new Error("err_ai_failed");
       }
 
       const { error: updErr } = await supabase

@@ -1,17 +1,20 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { aiText, gatewayFetch } from "@/lib/ai/provider.server";
 
+/** Embedding of a text (gateway only), or null when no provider offers it. */
 async function embed(text: string): Promise<number[] | null> {
-  const key = process.env.LOVABLE_API_KEY;
-  if (!key) return null;
-  const r = await fetch("https://ai.gateway.lovable.dev/v1/embeddings", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-    body: JSON.stringify({ model: "google/gemini-embedding-001", input: text }),
-  });
-  const j = await r.json().catch(() => null);
-  return j?.data?.[0]?.embedding ?? null;
+  try {
+    const r = await gatewayFetch("embeddings", {
+      model: "google/gemini-embedding-001",
+      input: text,
+    });
+    const j = (await r.json()) as { data?: { embedding?: number[] }[] };
+    return j.data?.[0]?.embedding ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export const ingestCorpusChunk = createServerFn({ method: "POST" })
@@ -52,7 +55,7 @@ export const ragQuery = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const e = await embed(data.question);
-    if (!e) return { answer: "IA indisponible", citations: [] };
+    if (!e) throw new Error("err_ai_unsupported");
     const { data: chunks } = await (context.supabase.rpc as any)("match_medical_chunks", {
       query_embedding: e,
       match_threshold: 0.6,
@@ -61,22 +64,10 @@ export const ragQuery = createServerFn({ method: "POST" })
     const ctx = (chunks ?? [])
       .map((c: any, i: number) => `[${i + 1}] ${c.content} (${c.citation ?? "source"})`)
       .join("\n\n");
-    const key = process.env.LOVABLE_API_KEY!;
-    const r = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          {
-            role: "system",
-            content:
-              "Tu es un assistant médical. Réponds avec citations [n]. Si l'info manque, dis-le.",
-          },
-          { role: "user", content: `Question: ${data.question}\n\nSources:\n${ctx}` },
-        ],
-      }),
+    const answer = await aiText({
+      system: "Tu es un assistant médical. Réponds avec citations [n]. Si l'info manque, dis-le.",
+      user: `Question: ${data.question}\n\nSources:\n${ctx}`,
+      gatewayModel: "google/gemini-2.5-flash",
     });
-    const j = await r.json().catch(() => null);
-    return { answer: j?.choices?.[0]?.message?.content ?? "", citations: chunks ?? [] };
+    return { answer, citations: chunks ?? [] };
   });

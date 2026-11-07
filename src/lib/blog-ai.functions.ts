@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
-import { generateText, Output } from "ai";
+
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
+import { aiAvailable, aiGateway, aiObjectWithUsage, gatewayFetch } from "@/lib/ai/provider.server";
 import { assertQuota, recordUsage, QuotaExceededError } from "@/lib/ai-quota";
 
 async function assertCanAuthor(userId: string) {
@@ -59,8 +59,7 @@ export const generateBlogArticle = createServerFn({ method: "POST" })
     const { userId } = context;
     await assertCanAuthor(userId);
 
-    const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) throw new Error("LOVABLE_API_KEY manquant côté serveur.");
+    if (!aiAvailable()) throw new Error("err_ai_disabled");
 
     const wordsTarget = data.length === "short" ? 400 : data.length === "long" ? 1200 : 750;
     // ~1.3 tokens / mot — réserve large pour la sortie
@@ -97,21 +96,16 @@ export const generateBlogArticle = createServerFn({ method: "POST" })
       `- seo_title : titre SEO (max 60 caractères)\n` +
       `- seo_description : meta description (max 160 caractères)`;
 
-    const model = "google/gemini-3-flash-preview";
-    const gateway = createLovableAiGatewayProvider(apiKey);
+    const { output, usage } = await aiObjectWithUsage(
+      { system, user: prompt, gatewayModel: "google/gemini-3-flash-preview" },
+      ArticleSchema,
+    );
 
-    const { experimental_output: output, usage } = await generateText({
-      model: gateway(model),
-      system,
-      prompt,
-      experimental_output: Output.object({ schema: ArticleSchema }),
-    });
-
-    const tokensIn = usage?.inputTokens ?? 0;
-    const tokensOut = usage?.outputTokens ?? 0;
+    const tokensIn = usage.tokensIn;
+    const tokensOut = usage.tokensOut;
     await recordUsage(userId, {
       feature: "blog_article",
-      model,
+      model: usage.model,
       tokens_in: tokensIn,
       tokens_out: tokensOut,
       metadata: { topic: data.topic, language: data.language, tone: data.tone },
@@ -135,8 +129,8 @@ export const generateBlogImage = createServerFn({ method: "POST" })
     const { userId } = context;
     await assertCanAuthor(userId);
 
-    const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) throw new Error("LOVABLE_API_KEY manquant côté serveur.");
+    // Image generation exists on the gateway only.
+    aiGateway();
 
     try {
       await assertQuota(userId, { images: 1 });
@@ -150,26 +144,11 @@ export const generateBlogImage = createServerFn({ method: "POST" })
       "haute qualité, éclairage doux, palette professionnelle, sans texte. " +
       `Sujet : ${data.prompt}`;
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Lovable-API-Key": apiKey,
-      },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: "user", content: fullPrompt }],
-        modalities: ["image", "text"],
-      }),
+    const res = await gatewayFetch("chat/completions", {
+      model,
+      messages: [{ role: "user", content: fullPrompt }],
+      modalities: ["image", "text"],
     });
-
-    if (!res.ok) {
-      const txt = await res.text().catch(() => "");
-      if (res.status === 429) throw new Error("Trop de requêtes IA, réessayez dans un instant.");
-      if (res.status === 402)
-        throw new Error("Crédits IA épuisés. Ajoutez des crédits ou changez d'abonnement.");
-      throw new Error(`Génération image échouée (${res.status}): ${txt.slice(0, 200)}`);
-    }
 
     const json = await res.json();
     // Find first image data URL in response

@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { generateText, Output } from "ai";
+
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
+import { aiAvailable, aiObject } from "@/lib/ai/provider.server";
 
 // ---------- pickAdsFor ----------
 const PickSchema = z.object({
@@ -363,21 +363,19 @@ export const refreshInterests = createServerFn({ method: "POST" })
       .join("\n")
       .slice(0, 4000);
 
-    const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) return { skipped: true };
+    if (!aiAvailable()) return { skipped: true };
 
     try {
-      const provider = createLovableAiGatewayProvider(apiKey);
-      const { experimental_output } = await generateText({
-        model: provider("google/gemini-2.5-flash"),
-        prompt: `Analyse ces recherches et publications médicales et extrais un profil d'intérêts. Mots-clés en minuscules. Score 1-5.\n\n${corpus}`,
-        experimental_output: Output.object({
-          schema: z.object({
-            interests: z.record(z.string(), z.number().min(0).max(5)),
-            top_specialties: z.array(z.string()).max(5),
-          }),
+      const experimental_output = await aiObject(
+        {
+          user: `Analyse ces recherches et publications médicales et extrais un profil d'intérêts. Mots-clés en minuscules. Score 1-5.\n\n${corpus}`,
+          gatewayModel: "google/gemini-2.5-flash",
+        },
+        z.object({
+          interests: z.record(z.string(), z.number().min(0).max(5)),
+          top_specialties: z.array(z.string()).max(5),
         }),
-      });
+      );
       await supabaseAdmin
         .from("user_interest_profile")
         .update({

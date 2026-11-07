@@ -6,19 +6,19 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { assertPlatformAdmin } from "@/lib/authz.server";
 
+import { aiText } from "@/lib/ai/provider.server";
+import { parseJsonText } from "@/lib/ai/config";
+
 // Admin tools: they read and write the identity documents of any account
 // with the service key, so only the platform admin may call them.
-const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const VISION_MODEL = "google/gemini-2.5-flash";
 
-// Run OCR on identity verification documents via Lovable AI Gateway.
+// Run OCR on identity verification documents with the configured AI provider.
 export const processIdentityDocOcr = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ verificationId: z.string().uuid() }).parse)
   .handler(async ({ data, context }) => {
     await assertPlatformAdmin(context.userId);
-    const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) throw new Error("LOVABLE_API_KEY manquante.");
 
     const { data: verif, error } = await supabaseAdmin
       .from("identity_verifications")
@@ -52,34 +52,17 @@ Réponds STRICTEMENT en JSON avec ce schéma:
   "confidence": number  // 0..1
 }`;
 
-    const res = await fetch(GATEWAY_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model: VISION_MODEL,
-        messages: [
-          { role: "system", content: systemPrompt },
-          {
-            role: "user",
-            content: [
-              { type: "text", text: "Extrais les champs depuis ces documents." },
-              ...images.map((url) => ({ type: "image_url", image_url: { url } })),
-            ],
-          },
-        ],
-      }),
+    const text = await aiText({
+      system: systemPrompt,
+      user: [
+        { type: "text", text: "Extrais les champs depuis ces documents." },
+        ...images.map((url) => ({ type: "image" as const, url })),
+      ],
+      gatewayModel: VISION_MODEL,
     });
-    if (!res.ok) {
-      const txt = await res.text();
-      throw new Error(`Gateway OCR error: ${res.status} ${txt.slice(0, 200)}`);
-    }
-    const payload = await res.json();
-    const text: string = payload?.choices?.[0]?.message?.content ?? "{}";
     let extracted: Record<string, string | number | null> = {};
     try {
-      const cleaned = text.replace(/```json|```/g, "").trim();
-      const parsed = JSON.parse(cleaned);
-      extracted = parsed as Record<string, string | number | null>;
+      extracted = parseJsonText(text) as Record<string, string | number | null>;
     } catch {
       extracted = { raw: text };
     }
