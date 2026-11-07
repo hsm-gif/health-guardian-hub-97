@@ -200,6 +200,7 @@ function SecurityPage() {
                         </Badge>
                       </div>
                       <Button
+                        aria-label={t("delete")}
                         variant="ghost"
                         size="sm"
                         onClick={() => removeFactor(f.id)}

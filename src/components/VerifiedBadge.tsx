@@ -20,7 +20,7 @@ export function VerifiedBadge({ verified, size = 16, className, title }: Props) 
   if (!verified) return null;
   const label = title ?? t("verified_identity");
   return (
-    <span title={label} aria-label={label} className="inline-flex shrink-0">
+    <span role="img" title={label} aria-label={label} className="inline-flex shrink-0">
       <BadgeCheck
         style={{ width: size, height: size }}
         className={cn("inline-block shrink-0 fill-gold-ink text-background", className)}

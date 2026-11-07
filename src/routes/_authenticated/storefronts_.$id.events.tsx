@@ -124,7 +124,7 @@ function EventsPage() {
           <div>
             <label className="text-xs text-muted-foreground">{t("type")}</label>
             <Select value={type} onValueChange={setType}>
-              <SelectTrigger className="w-40">
+              <SelectTrigger aria-label={t("type")} className="w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -139,11 +139,17 @@ function EventsPage() {
           </div>
           <div>
             <label className="text-xs text-muted-foreground">UTM source</label>
-            <Input className="w-40" value={utm} onChange={(e) => setUtm(e.target.value)} />
+            <Input
+              aria-label="UTM source"
+              className="w-40"
+              value={utm}
+              onChange={(e) => setUtm(e.target.value)}
+            />
           </div>
           <div>
             <label className="text-xs text-muted-foreground">{t("se_period")}</label>
             <Input
+              aria-label={t("se_period")}
               className="w-24"
               type="number"
               min={1}

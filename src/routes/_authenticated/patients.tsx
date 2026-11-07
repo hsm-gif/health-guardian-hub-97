@@ -114,7 +114,12 @@ function PatientsPage() {
                   </Link>
                 </Button>
                 <Button asChild size="sm" variant="ghost">
-                  <Link to="/patients/$id" params={{ id: p.id }} search={{ action: "visit" }}>
+                  <Link
+                    to="/patients/$id"
+                    params={{ id: p.id }}
+                    search={{ action: "visit" }}
+                    aria-label={t("add_visit")}
+                  >
                     <Stethoscope className="h-4 w-4" />
                   </Link>
                 </Button>
@@ -123,6 +128,7 @@ function PatientsPage() {
                     to="/patients/$id"
                     params={{ id: p.id }}
                     search={{ action: "prescription" }}
+                    aria-label={t("new_prescription")}
                   >
                     <Pill className="h-4 w-4" />
                   </Link>

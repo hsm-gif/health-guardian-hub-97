@@ -77,7 +77,7 @@ function SettingsAccountPage() {
     <div className="container mx-auto max-w-2xl p-4 space-y-4">
       <div className="flex items-center gap-2">
         <Button asChild variant="ghost" size="icon">
-          <Link to="/patient">
+          <Link to="/patient" aria-label={t("nav_back")}>
             <ChevronLeft className="h-5 w-5" />
           </Link>
         </Button>
@@ -89,7 +89,7 @@ function SettingsAccountPage() {
           <Globe className="h-5 w-5 text-primary" />
           <Label className="flex-1">{t("language")}</Label>
           <Select value={lang} onValueChange={(v) => setLang(v as any)}>
-            <SelectTrigger className="w-32">
+            <SelectTrigger aria-label={t("language")} className="w-32">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

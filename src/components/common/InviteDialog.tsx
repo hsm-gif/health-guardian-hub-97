@@ -103,7 +103,7 @@ export function InviteDialog({
             <div>
               <Label>{t("inv_role")}</Label>
               <Select value={role} onValueChange={(v) => setRole(v as InviteRole)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("inv_role")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -106,6 +106,7 @@ export function GroupComposer({
           <div className="relative">
             <img src={imageUrl} alt="" className="max-h-60 w-full rounded-lg border object-cover" />
             <Button
+              aria-label={t("a11y_remove")}
               size="icon"
               variant="secondary"
               className="absolute right-2 top-2 h-7 w-7"
@@ -239,7 +240,7 @@ export function GroupSettingsForm({
         <div className="space-y-1.5">
           <Label>{t("grp_privacy")}</Label>
           <Select value={privacy} onValueChange={(v) => setPrivacy(v as Group["privacy"])}>
-            <SelectTrigger>
+            <SelectTrigger aria-label={t("grp_privacy")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -254,7 +255,11 @@ export function GroupSettingsForm({
             <Label>{t("grp_approval")}</Label>
             <p className="text-xs text-muted-foreground">{t("grp_approval_desc")}</p>
           </div>
-          <Switch checked={postApproval} onCheckedChange={setPostApproval} />
+          <Switch
+            aria-label={t("grp_approval")}
+            checked={postApproval}
+            onCheckedChange={setPostApproval}
+          />
         </div>
         <div className="flex justify-end">
           <Button onClick={() => mut.mutate()} disabled={mut.isPending || name.trim().length < 3}>

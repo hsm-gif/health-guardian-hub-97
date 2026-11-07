@@ -35,7 +35,7 @@ function TransactionsPage() {
     <div className="space-y-4">
       <div className="flex items-center gap-3">
         <Button asChild size="sm" variant="ghost">
-          <Link to="/admin/payments">
+          <Link to="/admin/payments" aria-label={t("nav_back")}>
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>

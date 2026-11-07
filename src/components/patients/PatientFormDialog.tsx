@@ -83,6 +83,7 @@ export function PatientFormDialog({
           <div>
             <Label>{t("full_name")} *</Label>
             <Input
+              aria-label={t("full_name")}
               required
               value={form.full_name}
               onChange={(e) => set("full_name", e.target.value)}
@@ -92,6 +93,7 @@ export function PatientFormDialog({
             <div>
               <Label>{t("date_of_birth")}</Label>
               <Input
+                aria-label={t("date_of_birth")}
                 type="date"
                 value={form.date_of_birth ?? ""}
                 onChange={(e) => set("date_of_birth", e.target.value || null)}
@@ -100,7 +102,7 @@ export function PatientFormDialog({
             <div>
               <Label>{t("gender")}</Label>
               <Select value={form.gender ?? ""} onValueChange={(v) => set("gender", v)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("gender")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -113,12 +115,16 @@ export function PatientFormDialog({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label>{t("phone")}</Label>
-              <Input value={form.phone ?? ""} onChange={(e) => set("phone", e.target.value)} />
+              <Input
+                aria-label={t("phone")}
+                value={form.phone ?? ""}
+                onChange={(e) => set("phone", e.target.value)}
+              />
             </div>
             <div>
               <Label>{t("blood_type")}</Label>
               <Select value={form.blood_type ?? ""} onValueChange={(v) => set("blood_type", v)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("blood_type")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -133,11 +139,16 @@ export function PatientFormDialog({
           </div>
           <div>
             <Label>{t("address")}</Label>
-            <Input value={form.address ?? ""} onChange={(e) => set("address", e.target.value)} />
+            <Input
+              aria-label={t("address")}
+              value={form.address ?? ""}
+              onChange={(e) => set("address", e.target.value)}
+            />
           </div>
           <div>
             <Label>{t("allergies")}</Label>
             <Textarea
+              aria-label={t("allergies")}
               rows={2}
               value={form.allergies ?? ""}
               onChange={(e) => set("allergies", e.target.value)}
@@ -146,6 +157,7 @@ export function PatientFormDialog({
           <div>
             <Label>{t("notes")}</Label>
             <Textarea
+              aria-label={t("notes")}
               rows={2}
               value={form.notes ?? ""}
               onChange={(e) => set("notes", e.target.value)}

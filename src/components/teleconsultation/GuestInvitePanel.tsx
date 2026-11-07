@@ -138,7 +138,7 @@ export function GuestInvitePanel({
             <div className="space-y-2">
               <Label>{t("tc_guest_role")}</Label>
               <Select value={guestRole} onValueChange={(v) => setGuestRole(v as typeof guestRole)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("tc_guest_role")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -194,10 +194,20 @@ export function GuestInvitePanel({
                   <Badge variant={s.variant}>{s.label}</Badge>
                   {s.label === "Actif" && (
                     <>
-                      <Button size="sm" variant="outline" onClick={() => copy(i.token)}>
+                      <Button
+                        aria-label={t("a11y_copy")}
+                        size="sm"
+                        variant="outline"
+                        onClick={() => copy(i.token)}
+                      >
                         <Copy className="h-3 w-3" />
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => handleRevoke(i.id)}>
+                      <Button
+                        aria-label={t("a11y_remove")}
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleRevoke(i.id)}
+                      >
                         <X className="h-3 w-3" />
                       </Button>
                     </>

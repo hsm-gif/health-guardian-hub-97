@@ -278,7 +278,7 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
                     value={reqForm.billing_mode}
                     onValueChange={(v) => setReqForm({ ...reqForm, billing_mode: v })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("sms_billing_mode")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -290,6 +290,7 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
                 <div>
                   <Label>{t("sms_volume")}</Label>
                   <Input
+                    aria-label={t("sms_volume")}
                     type="number"
                     min={50}
                     value={reqForm.monthly_quota}
@@ -301,6 +302,7 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
                 <div>
                   <Label>{t("sms_sender_name")}</Label>
                   <Input
+                    aria-label={t("sms_sender_name")}
                     maxLength={11}
                     value={reqForm.sender_name}
                     onChange={(e) => setReqForm({ ...reqForm, sender_name: e.target.value })}
@@ -387,7 +389,12 @@ export function SmsManager({ clinicId, clinicName }: { clinicId: string; clinicN
           <div className="space-y-3">
             <div>
               <Label>{t("sms_content")}</Label>
-              <Textarea value={bodyEdit} onChange={(e) => setBodyEdit(e.target.value)} rows={3} />
+              <Textarea
+                aria-label={t("sms_content")}
+                value={bodyEdit}
+                onChange={(e) => setBodyEdit(e.target.value)}
+                rows={3}
+              />
               <p className="text-[11px] text-muted-foreground mt-1">
                 {t("sms_variables")} {"{patient}, {clinic}, {date}, {heure}"}
               </p>
@@ -516,6 +523,7 @@ function TemplateEditor({
           </div>
         </div>
         <Textarea
+          aria-label={t("a11y_message_text")}
           value={body}
           rows={2}
           onChange={(e) => {

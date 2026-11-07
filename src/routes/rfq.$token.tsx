@@ -130,6 +130,7 @@ function SupplierRFQPortal() {
                 <div className="col-span-3">
                   <Label className="text-xs">{t("unit_price")}</Label>
                   <Input
+                    aria-label={t("unit_price")}
                     type="number"
                     min={0}
                     step="0.01"
@@ -148,6 +149,7 @@ function SupplierRFQPortal() {
                 <div className="col-span-2">
                   <Label className="text-xs">{t("rfqp_lead_days")}</Label>
                   <Input
+                    aria-label={t("rfqp_lead_days")}
                     type="number"
                     min={0}
                     value={prices[it.id]?.lead_time_days ?? ""}
@@ -178,6 +180,7 @@ function SupplierRFQPortal() {
             <div>
               <Label>{t("cps_valid_until")}</Label>
               <Input
+                aria-label={t("cps_valid_until")}
                 type="date"
                 value={meta.valid_until}
                 onChange={(e) => setMeta({ ...meta, valid_until: e.target.value })}
@@ -186,6 +189,7 @@ function SupplierRFQPortal() {
             <div>
               <Label>{t("rfqp_global_lead")}</Label>
               <Input
+                aria-label={t("rfqp_global_lead")}
                 type="number"
                 min={0}
                 value={meta.delivery_days}
@@ -196,6 +200,7 @@ function SupplierRFQPortal() {
           <div>
             <Label>{t("notes")}</Label>
             <Textarea
+              aria-label={t("notes")}
               value={meta.notes}
               onChange={(e) => setMeta({ ...meta, notes: e.target.value })}
             />

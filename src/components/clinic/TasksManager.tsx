@@ -168,6 +168,7 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
               <div>
                 <Label>{t("admin_help_title_field")}</Label>
                 <Input
+                  aria-label={t("admin_help_title_field")}
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   placeholder={t("task_title_placeholder")}
@@ -176,6 +177,7 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
               <div>
                 <Label>{t("description")}</Label>
                 <Textarea
+                  aria-label={t("description")}
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   rows={2}
@@ -185,7 +187,7 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
                 <div>
                   <Label>{t("type")}</Label>
                   <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v })}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("type")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -203,7 +205,7 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
                     value={form.priority}
                     onValueChange={(v) => setForm({ ...form, priority: v })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("task_priority")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -221,7 +223,7 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
                   value={form.assigned_to || "_none"}
                   onValueChange={(v) => setForm({ ...form, assigned_to: v === "_none" ? "" : v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("task_assign_to")}>
                     <SelectValue placeholder={t("task_unassigned")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -239,6 +241,7 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
                 <div>
                   <Label>{t("task_due")}</Label>
                   <Input
+                    aria-label={t("task_due")}
                     type="datetime-local"
                     value={form.due_at}
                     onChange={(e) => setForm({ ...form, due_at: e.target.value })}
@@ -250,7 +253,7 @@ export function TasksManager({ clinicId, members }: { clinicId: string; members:
                     value={form.recurrence}
                     onValueChange={(v) => setForm({ ...form, recurrence: v })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("task_recurrence")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

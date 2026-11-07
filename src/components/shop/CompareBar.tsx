@@ -17,7 +17,13 @@ export function CompareBar() {
       <Button asChild size="sm">
         <Link to="/compare">{t("nav_compare")}</Link>
       </Button>
-      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={clear}>
+      <Button
+        size="icon"
+        variant="ghost"
+        className="h-7 w-7"
+        onClick={clear}
+        aria-label={t("a11y_clear_compare")}
+      >
         <X className="h-3 w-3" />
       </Button>
     </div>

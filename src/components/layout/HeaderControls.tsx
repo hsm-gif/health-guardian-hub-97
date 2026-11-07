@@ -142,8 +142,10 @@ export function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="px-2" aria-label={t("nav_profile")}>
-          <UserCircle2 className="h-5 w-5" />
+        <Button variant="ghost" size="sm" className="px-2">
+          <UserCircle2 className="h-5 w-5" aria-hidden="true" />
+          {/* Name = visible text + "Profile" (WCAG 2.5.3, label in name). */}
+          <span className="sr-only">{t("nav_profile")}</span>
           <span className="hidden max-w-[140px] truncate lg:inline">{user.email}</span>
         </Button>
       </DropdownMenuTrigger>

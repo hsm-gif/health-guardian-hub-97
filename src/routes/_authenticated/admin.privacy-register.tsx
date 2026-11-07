@@ -221,6 +221,7 @@ function PrivacyRegisterPage() {
                 <div>
                   <Label>{t("reg_f_code")}</Label>
                   <Input
+                    aria-label={t("reg_f_code")}
                     value={edit.code}
                     onChange={(e) => setEdit({ ...edit, code: e.target.value })}
                   />
@@ -228,6 +229,7 @@ function PrivacyRegisterPage() {
                 <div>
                   <Label>{t("reg_f_name")}</Label>
                   <Input
+                    aria-label={t("reg_f_name")}
                     value={edit.name}
                     onChange={(e) => setEdit({ ...edit, name: e.target.value })}
                   />
@@ -235,6 +237,7 @@ function PrivacyRegisterPage() {
                 <div>
                   <Label>{t("sort_order")}</Label>
                   <Input
+                    aria-label={t("sort_order")}
                     type="number"
                     value={edit.sort_order}
                     onChange={(e) => setEdit({ ...edit, sort_order: Number(e.target.value) || 0 })}
@@ -245,6 +248,7 @@ function PrivacyRegisterPage() {
                 <div key={f}>
                   <Label>{t(`reg_f_${f}`)}</Label>
                   <Textarea
+                    aria-label={t(`reg_f_${f}`)}
                     rows={2}
                     value={edit[f]}
                     onChange={(e) => setEdit({ ...edit, [f]: e.target.value })}

@@ -236,7 +236,7 @@ function VerificationPage() {
       )}
 
       {verifiedBadge && (
-        <Card className="p-5 border-success/30 bg-success/40">
+        <Card className="p-5 border-success/30 bg-success/10">
           <div className="flex items-center gap-3">
             <CheckCircle2 className="h-6 w-6 text-success" />
             <div>
@@ -261,7 +261,7 @@ function VerificationPage() {
             <div className="space-y-3">
               <Label>{t("verif_doc_type")}</Label>
               <Select value={docType} onValueChange={(v) => setDocType(v as DocType)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("verif_doc_type")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

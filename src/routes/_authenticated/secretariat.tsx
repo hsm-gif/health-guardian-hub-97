@@ -182,6 +182,7 @@ function SecretariatPage() {
         <div className="flex items-center gap-2">
           <span className="font-medium capitalize">{dayLabel}</span>
           <Input
+            aria-label={t("a11y_day")}
             type="date"
             className="w-40"
             value={day}
@@ -298,7 +299,7 @@ function SecretariatPage() {
                     value={form.reasonId}
                     onValueChange={(v) => setForm({ ...form, reasonId: v, slot: "" })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("slots_reason")}>
                       <SelectValue placeholder={t("slots_reason_pick")} />
                     </SelectTrigger>
                     <SelectContent>

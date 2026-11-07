@@ -201,7 +201,7 @@ function MarketingPage() {
               setForm({ ...form, tracking_consent_mode: v as Form["tracking_consent_mode"] })
             }
           >
-            <SelectTrigger>
+            <SelectTrigger aria-label={t("mk_consent_title")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

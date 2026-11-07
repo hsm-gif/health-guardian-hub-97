@@ -217,6 +217,7 @@ function ExperimentsPage() {
                 <div>
                   <Label>{t("common_name")}</Label>
                   <Input
+                    aria-label={t("common_name")}
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                   />
@@ -224,6 +225,7 @@ function ExperimentsPage() {
                 <div>
                   <Label>{t("exp_hypothesis")}</Label>
                   <Textarea
+                    aria-label={t("exp_hypothesis")}
                     rows={2}
                     placeholder={t("exp_hypothesis_placeholder")}
                     value={form.hypothesis}
@@ -236,7 +238,7 @@ function ExperimentsPage() {
                     value={form.blockType}
                     onValueChange={(v) => setForm({ ...form, blockType: v })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("exp_element")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -251,6 +253,7 @@ function ExperimentsPage() {
                 <div>
                   <Label>{t("exp_variant_a")}</Label>
                   <Input
+                    aria-label={t("exp_variant_a")}
                     value={form.valueA}
                     onChange={(e) => setForm({ ...form, valueA: e.target.value })}
                   />
@@ -258,6 +261,7 @@ function ExperimentsPage() {
                 <div>
                   <Label>{t("exp_variant_b")}</Label>
                   <Input
+                    aria-label={t("exp_variant_b")}
                     value={form.valueB}
                     onChange={(e) => setForm({ ...form, valueB: e.target.value })}
                   />
@@ -267,6 +271,10 @@ function ExperimentsPage() {
                     {fmt(t("exp_traffic_split"), { a: form.weightA, b: 100 - form.weightA })}
                   </Label>
                   <Input
+                    aria-label={fmt(t("exp_traffic_split"), {
+                      a: form.weightA,
+                      b: 100 - form.weightA,
+                    })}
                     type="range"
                     min={10}
                     max={90}
@@ -323,6 +331,7 @@ function ExperimentsPage() {
                   <TableCell className="text-end space-x-1">
                     {e.status === "draft" && (
                       <Button
+                        aria-label={t("common_start_action")}
                         size="sm"
                         variant="outline"
                         onClick={() => changeStatus(e.id, "running")}
@@ -333,6 +342,7 @@ function ExperimentsPage() {
                     {e.status === "running" && (
                       <>
                         <Button
+                          aria-label={t("a11y_pause")}
                           size="sm"
                           variant="outline"
                           onClick={() => changeStatus(e.id, "paused")}
@@ -340,6 +350,7 @@ function ExperimentsPage() {
                           <Pause className="h-3 w-3" />
                         </Button>
                         <Button
+                          aria-label={t("a11y_end")}
                           size="sm"
                           variant="outline"
                           onClick={() => changeStatus(e.id, "ended")}
@@ -350,6 +361,7 @@ function ExperimentsPage() {
                     )}
                     {e.status === "paused" && (
                       <Button
+                        aria-label={t("a11y_resume")}
                         size="sm"
                         variant="outline"
                         onClick={() => changeStatus(e.id, "running")}
@@ -357,10 +369,20 @@ function ExperimentsPage() {
                         <Play className="h-3 w-3" />
                       </Button>
                     )}
-                    <Button size="sm" variant="outline" onClick={() => openResults(e.id)}>
+                    <Button
+                      aria-label={t("exp_results")}
+                      size="sm"
+                      variant="outline"
+                      onClick={() => openResults(e.id)}
+                    >
                       <BarChart3 className="h-3 w-3" />
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => onDelete(e.id)}>
+                    <Button
+                      aria-label={t("delete")}
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => onDelete(e.id)}
+                    >
                       <Trash2 className="h-3 w-3 text-destructive" />
                     </Button>
                   </TableCell>

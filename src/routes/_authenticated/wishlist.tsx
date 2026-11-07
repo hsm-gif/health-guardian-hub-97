@@ -123,7 +123,12 @@ function WishlistPage() {
                         </Button>
                       )
                     )}
-                    <Button size="icon" variant="ghost" onClick={() => removeMut.mutate(it.id)}>
+                    <Button
+                      aria-label={t("delete")}
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => removeMut.mutate(it.id)}
+                    >
                       <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
                   </div>

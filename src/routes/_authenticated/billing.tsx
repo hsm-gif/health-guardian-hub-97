@@ -281,7 +281,7 @@ function QuotaRow({
             : `${new Intl.NumberFormat().format(used)} / ${new Intl.NumberFormat().format(max)}`}
         </span>
       </div>
-      <Progress value={max ? pct : 0} />
+      <Progress value={max ? pct : 0} aria-label={label} />
     </div>
   );
 }
@@ -393,7 +393,7 @@ function UpgradeDialog({
           <div>
             <Label>{t("tc_pay_method")}</Label>
             <Select value={method} onValueChange={(v) => setMethod(v as Method)}>
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("tc_pay_method")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -418,7 +418,12 @@ function UpgradeDialog({
           {!isCard && (
             <div>
               <Label>{t("notes")}</Label>
-              <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
+              <Textarea
+                aria-label={t("notes")}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                rows={2}
+              />
             </div>
           )}
         </div>

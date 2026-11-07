@@ -243,7 +243,12 @@ export function VisitsTab({
                 )}
               </div>
               {!readOnly && (
-                <Button variant="ghost" size="icon" onClick={() => handleDelete(v.id)}>
+                <Button
+                  aria-label={t("delete")}
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => handleDelete(v.id)}
+                >
                   <Trash2 className="h-4 w-4 text-destructive" />
                 </Button>
               )}
@@ -270,7 +275,12 @@ export function VisitsTab({
             )}
             <div>
               <Label>{t("symptoms")}</Label>
-              <Textarea rows={3} value={symptoms} onChange={(e) => setSymptoms(e.target.value)} />
+              <Textarea
+                aria-label={t("symptoms")}
+                rows={3}
+                value={symptoms}
+                onChange={(e) => setSymptoms(e.target.value)}
+              />
             </div>
             <div>
               <Label>{t("diagnosis")}</Label>
@@ -283,6 +293,7 @@ export function VisitsTab({
                 }}
               />
               <Textarea
+                aria-label={t("diagnosis")}
                 rows={2}
                 value={diagnosis}
                 onChange={(e) => setDiagnosis(e.target.value)}
@@ -292,7 +303,12 @@ export function VisitsTab({
             </div>
             <div>
               <Label>{t("notes")}</Label>
-              <Textarea rows={5} value={notes} onChange={(e) => setNotes(e.target.value)} />
+              <Textarea
+                aria-label={t("notes")}
+                rows={5}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
             </div>
 
             {isDoctor && (

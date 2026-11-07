@@ -208,6 +208,7 @@ function CartPage() {
                   </div>
                   <div className="flex items-center gap-1">
                     <Button
+                      aria-label={t("a11y_decrease")}
                       size="icon"
                       variant="outline"
                       className="h-8 w-8"
@@ -217,6 +218,7 @@ function CartPage() {
                     </Button>
                     <span className="w-8 text-center">{it.quantity}</span>
                     <Button
+                      aria-label={t("a11y_increase")}
                       size="icon"
                       variant="outline"
                       className="h-8 w-8"
@@ -225,7 +227,12 @@ function CartPage() {
                       <Plus className="h-3 w-3" />
                     </Button>
                   </div>
-                  <Button size="icon" variant="ghost" onClick={() => removeItem(it.id)}>
+                  <Button
+                    aria-label={t("delete")}
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => removeItem(it.id)}
+                  >
                     <Trash2 className="h-4 w-4 text-destructive" />
                   </Button>
                 </div>
@@ -243,6 +250,7 @@ function CartPage() {
             <div>
               <Label>{t("cart_full_name")}</Label>
               <Input
+                aria-label={t("cart_full_name")}
                 value={checkout.buyer_name}
                 onChange={(e) => setCheckout({ ...checkout, buyer_name: e.target.value })}
               />
@@ -250,6 +258,7 @@ function CartPage() {
             <div>
               <Label>{t("cart_phone")}</Label>
               <Input
+                aria-label={t("cart_phone")}
                 value={checkout.buyer_phone}
                 onChange={(e) => setCheckout({ ...checkout, buyer_phone: e.target.value })}
               />
@@ -257,6 +266,7 @@ function CartPage() {
             <div>
               <Label>{t("common_email")}</Label>
               <Input
+                aria-label={t("common_email")}
                 type="email"
                 value={checkout.buyer_email}
                 onChange={(e) => setCheckout({ ...checkout, buyer_email: e.target.value })}
@@ -265,6 +275,7 @@ function CartPage() {
             <div>
               <Label>{t("cart_address")}</Label>
               <Textarea
+                aria-label={t("cart_address")}
                 value={checkout.shipping_address}
                 onChange={(e) => setCheckout({ ...checkout, shipping_address: e.target.value })}
               />
@@ -273,6 +284,7 @@ function CartPage() {
               <div>
                 <Label>{t("cart_city")}</Label>
                 <Input
+                  aria-label={t("cart_city")}
                   value={checkout.shipping_city}
                   onChange={(e) => setCheckout({ ...checkout, shipping_city: e.target.value })}
                 />
@@ -280,6 +292,7 @@ function CartPage() {
               <div>
                 <Label>{t("cart_country")}</Label>
                 <Input
+                  aria-label={t("cart_country")}
                   value={checkout.shipping_country}
                   onChange={(e) => setCheckout({ ...checkout, shipping_country: e.target.value })}
                 />
@@ -288,6 +301,7 @@ function CartPage() {
             <div>
               <Label>{t("notes")}</Label>
               <Textarea
+                aria-label={t("notes")}
                 value={checkout.notes}
                 onChange={(e) => setCheckout({ ...checkout, notes: e.target.value })}
               />
@@ -303,6 +317,7 @@ function CartPage() {
                     <Check className="h-3 w-3 text-success" /> {promo.code}
                   </span>
                   <button
+                    aria-label={t("a11y_remove")}
                     onClick={() => {
                       setPromo(null);
                       setPromoInput("");

@@ -204,6 +204,7 @@ export function SponsorPostDialog({
             <div>
               <Label>{t("sp_cities")}</Label>
               <Input
+                aria-label={t("sp_cities")}
                 value={cities}
                 onChange={(e) => setCities(e.target.value)}
                 placeholder={t("sp_cities_placeholder")}
@@ -213,6 +214,7 @@ export function SponsorPostDialog({
             <div>
               <Label>{t("sp_keywords")}</Label>
               <Input
+                aria-label={t("sp_keywords")}
                 value={keywords}
                 onChange={(e) => setKeywords(e.target.value)}
                 placeholder={t("sp_keywords_placeholder")}

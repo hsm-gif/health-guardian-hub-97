@@ -398,7 +398,7 @@ function NewReleaseDialog({
             <div className="space-y-1.5">
               <Label>{t("landing_footer_col_platform")}</Label>
               <Select value={platform} onValueChange={(v) => setPlatform(v as DesktopPlatform)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("landing_footer_col_platform")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -459,7 +459,7 @@ function NewReleaseDialog({
           <div className="space-y-1.5">
             <Label>{t("dr_initial_status")}</Label>
             <Select value={status} onValueChange={(v) => setStatus(v as "draft" | "beta")}>
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("dr_initial_status")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -382,8 +382,13 @@ function ProfilePage() {
           <CardContent className="space-y-3 p-4">
             <div className="text-sm font-semibold">{t("prof_share_title")}</div>
             <div className="flex items-center gap-2">
-              <Input value={profileUrl} readOnly className="font-mono text-xs" />
-              <Button size="sm" variant="outline" onClick={copyLink}>
+              <Input
+                aria-label={t("a11y_profile_link")}
+                value={profileUrl}
+                readOnly
+                className="font-mono text-xs"
+              />
+              <Button size="sm" variant="outline" onClick={copyLink} aria-label={t("a11y_copy")}>
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
@@ -414,6 +419,7 @@ function ProfilePage() {
               <p className="text-xs text-muted-foreground">{t("prof_messages_desc")}</p>
             </div>
             <Switch
+              aria-label={t("prof_messages_in")}
               checked={acceptMessages}
               disabled={savingMsg}
               onCheckedChange={toggleAcceptMessages}
@@ -434,7 +440,12 @@ function ProfilePage() {
                 </div>
                 <p className="text-xs text-muted-foreground">{t("prof_ads_perso_desc")}</p>
               </div>
-              <Switch checked={adPerso} disabled={savingPerso} onCheckedChange={togglePerso} />
+              <Switch
+                aria-label={t("prof_ads_perso")}
+                checked={adPerso}
+                disabled={savingPerso}
+                onCheckedChange={togglePerso}
+              />
             </div>
             {adPerso && adInterests.length > 0 && (
               <div className="space-y-2 rounded-md border bg-muted/30 p-3">
@@ -495,6 +506,7 @@ function ProfilePage() {
           <div>
             <Label>{t("prof_short_bio")}</Label>
             <Textarea
+              aria-label={t("prof_short_bio")}
               value={form.bio}
               onChange={(e) => set("bio", e.target.value)}
               rows={3}
@@ -522,7 +534,7 @@ function ProfilePage() {
                 value={form.phone_country_code}
                 onValueChange={(v) => set("phone_country_code", v)}
               >
-                <SelectTrigger className="w-[140px]">
+                <SelectTrigger aria-label={t("phone")} className="w-[140px]">
                   <SelectValue placeholder={t("prof_dial_code")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -755,6 +767,7 @@ function Field({
     <div>
       <Label>{label}</Label>
       <Input
+        aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
@@ -791,7 +804,7 @@ function CountryField({
     <div>
       <Label>{label}</Label>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger>
+        <SelectTrigger aria-label={label}>
           <SelectValue placeholder={t("prof_select_country")} />
         </SelectTrigger>
         <SelectContent>
@@ -893,7 +906,7 @@ function TagsField({
             }
           }}
         />
-        <Button type="button" variant="outline" onClick={add}>
+        <Button type="button" variant="outline" onClick={add} aria-label={t("common_add")}>
           +
         </Button>
       </div>

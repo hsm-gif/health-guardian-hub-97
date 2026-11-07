@@ -235,7 +235,12 @@ function LiveRoom() {
             placeholder={t("live_message_placeholder")}
             maxLength={300}
           />
-          <Button size="icon" onClick={onSendChat} disabled={!msg.trim()}>
+          <Button
+            size="icon"
+            onClick={onSendChat}
+            disabled={!msg.trim()}
+            aria-label={t("common_send")}
+          >
             <Send className="h-4 w-4" />
           </Button>
         </div>

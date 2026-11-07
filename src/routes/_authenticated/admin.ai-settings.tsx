@@ -179,15 +179,24 @@ function SettingDialog({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <Label>{t("ai_provider")}</Label>
-            <Input value={form.provider} onChange={(e) => upd({ provider: e.target.value })} />
+            <Input
+              aria-label={t("ai_provider")}
+              value={form.provider}
+              onChange={(e) => upd({ provider: e.target.value })}
+            />
           </div>
           <div>
             <Label>{t("ai_model_code")}</Label>
-            <Input value={form.model_code} onChange={(e) => upd({ model_code: e.target.value })} />
+            <Input
+              aria-label={t("ai_model_code")}
+              value={form.model_code}
+              onChange={(e) => upd({ model_code: e.target.value })}
+            />
           </div>
           <div>
             <Label>{t("ai_display_name")}</Label>
             <Input
+              aria-label={t("ai_display_name")}
               value={form.display_name ?? ""}
               onChange={(e) => upd({ display_name: e.target.value })}
             />
@@ -198,7 +207,7 @@ function SettingDialog({
               value={form.kind}
               onValueChange={(v) => upd({ kind: v as "text" | "image" | "video" })}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("type")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -211,6 +220,7 @@ function SettingDialog({
           <div>
             <Label>{t("ai_cost_in")}</Label>
             <Input
+              aria-label={t("ai_cost_in")}
               type="number"
               step="0.01"
               value={form.input_cost_per_1k_cents}
@@ -220,6 +230,7 @@ function SettingDialog({
           <div>
             <Label>{t("ai_cost_out")}</Label>
             <Input
+              aria-label={t("ai_cost_out")}
               type="number"
               step="0.01"
               value={form.output_cost_per_1k_cents}
@@ -229,6 +240,7 @@ function SettingDialog({
           <div>
             <Label>{t("ai_cost_image")}</Label>
             <Input
+              aria-label={t("ai_cost_image")}
               type="number"
               value={form.image_cost_cents}
               onChange={(e) => upd({ image_cost_cents: Number(e.target.value) })}
@@ -237,6 +249,7 @@ function SettingDialog({
           <div>
             <Label>{t("ai_cost_video")}</Label>
             <Input
+              aria-label={t("ai_cost_video")}
               type="number"
               value={form.video_cost_per_sec_cents}
               onChange={(e) => upd({ video_cost_per_sec_cents: Number(e.target.value) })}
@@ -248,7 +261,7 @@ function SettingDialog({
               value={form.default_for_plan ?? "none"}
               onValueChange={(v) => upd({ default_for_plan: v === "none" ? null : v })}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("ai_default_plan")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -260,7 +273,11 @@ function SettingDialog({
             </Select>
           </div>
           <div className="flex items-center gap-2 pt-6">
-            <Switch checked={form.active} onCheckedChange={(c) => upd({ active: c })} />
+            <Switch
+              aria-label={t("active")}
+              checked={form.active}
+              onCheckedChange={(c) => upd({ active: c })}
+            />
             <Label>{t("active")}</Label>
           </div>
         </div>

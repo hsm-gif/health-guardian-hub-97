@@ -331,6 +331,7 @@ function SessionCard({
               </Button>
               {showTranscript && (
                 <Textarea
+                  aria-label={t("a11y_transcript")}
                   readOnly
                   value={session.transcript}
                   className="mt-2 min-h-[160px] text-sm font-mono"

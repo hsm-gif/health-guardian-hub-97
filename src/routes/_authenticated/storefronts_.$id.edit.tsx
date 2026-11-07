@@ -224,7 +224,7 @@ function EditorPage() {
               value={form.kind}
               onValueChange={(v) => setForm({ ...form, kind: v as "product" | "service" })}
             >
-              <SelectTrigger className="w-40">
+              <SelectTrigger aria-label={t("verif_type_label")} className="w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -300,6 +300,7 @@ function EditorPage() {
           <div>
             <Label>{t("admin_help_title_field")}</Label>
             <Input
+              aria-label={t("admin_help_title_field")}
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
@@ -307,6 +308,7 @@ function EditorPage() {
           <div>
             <Label>{t("sfe_subtitle")}</Label>
             <Input
+              aria-label={t("sfe_subtitle")}
               value={form.subtitle}
               onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
             />
@@ -314,6 +316,7 @@ function EditorPage() {
           <div>
             <Label>{t("sfe_description_md")}</Label>
             <Textarea
+              aria-label={t("sfe_description_md")}
               rows={6}
               value={form.description_md}
               onChange={(e) => setForm({ ...form, description_md: e.target.value })}
@@ -322,6 +325,7 @@ function EditorPage() {
           <div>
             <Label>{t("sfe_benefits")}</Label>
             <Textarea
+              aria-label={t("sfe_benefits")}
               rows={4}
               value={form.benefits.join("\n")}
               onChange={(e) =>
@@ -336,6 +340,7 @@ function EditorPage() {
                 <Card key={i} className="bg-muted/30">
                   <CardContent className="space-y-1 p-3 text-sm">
                     <Input
+                      aria-label={t("sfe_faq_generated")}
                       value={q.q}
                       onChange={(e) => {
                         const next = [...form.faq];
@@ -344,6 +349,7 @@ function EditorPage() {
                       }}
                     />
                     <Textarea
+                      aria-label={t("a11y_answer")}
                       rows={2}
                       value={q.a}
                       onChange={(e) => {
@@ -365,6 +371,7 @@ function EditorPage() {
           <div>
             <Label>{t("sfe_price_dzd")}</Label>
             <Input
+              aria-label={t("sfe_price_dzd")}
               type="number"
               value={form.price_cents / 100}
               onChange={(e) =>
@@ -376,6 +383,7 @@ function EditorPage() {
             <div>
               <Label>{t("stock")}</Label>
               <Input
+                aria-label={t("stock")}
                 type="number"
                 value={form.stock ?? ""}
                 onChange={(e) =>
@@ -388,6 +396,7 @@ function EditorPage() {
               <div>
                 <Label>{t("tc_duration_min")}</Label>
                 <Input
+                  aria-label={t("tc_duration_min")}
                   type="number"
                   value={form.service_duration_minutes ?? ""}
                   onChange={(e) =>
@@ -406,7 +415,7 @@ function EditorPage() {
                     setForm({ ...form, service_location: v as FormState["service_location"] })
                   }
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("sfe_place")}>
                     <SelectValue placeholder={t("sfe_select")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -459,6 +468,13 @@ function EditorPage() {
                     : t("sfe_pm_chargily")}
               </span>
               <Switch
+                aria-label={
+                  m === "on_site"
+                    ? t("sfe_pm_on_site")
+                    : m === "bank_transfer"
+                      ? t("sfe_pm_transfer")
+                      : t("sfe_pm_chargily")
+                }
                 checked={form.payment_methods.includes(m)}
                 onCheckedChange={(v) =>
                   setForm({

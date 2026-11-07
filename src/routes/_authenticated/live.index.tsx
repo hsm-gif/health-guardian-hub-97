@@ -7,7 +7,7 @@ import { listLiveStreams } from "@/lib/live.functions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { CoinBalance } from "@/components/live/CoinBalance";
 import { useI18n } from "@/lib/i18n";
 
@@ -42,13 +42,18 @@ function LiveIndex() {
         </div>
       </div>
 
-      <Tabs value={category} onValueChange={(v) => setCategory(v as typeof category)}>
-        <TabsList>
-          <TabsTrigger value="all">{t("cat_all")}</TabsTrigger>
-          <TabsTrigger value="social">{t("cat_social")}</TabsTrigger>
-          <TabsTrigger value="medical">{t("cat_medical")}</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      {/* A filter, not tabs: no panel to point to (aria-controls). */}
+      <ToggleGroup
+        type="single"
+        value={category}
+        onValueChange={(v) => v && setCategory(v as typeof category)}
+        aria-label={t("category")}
+        className="justify-start"
+      >
+        <ToggleGroupItem value="all">{t("cat_all")}</ToggleGroupItem>
+        <ToggleGroupItem value="social">{t("cat_social")}</ToggleGroupItem>
+        <ToggleGroupItem value="medical">{t("cat_medical")}</ToggleGroupItem>
+      </ToggleGroup>
 
       {isLoading && <p className="text-sm text-muted-foreground">{t("state_loading")}</p>}
 

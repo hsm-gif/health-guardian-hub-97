@@ -70,7 +70,7 @@ function MyDataPage() {
     <div className="container mx-auto max-w-2xl space-y-4 p-4">
       <div className="flex items-center gap-2">
         <Button asChild variant="ghost" size="icon">
-          <Link to="/settings/account">
+          <Link to="/settings/account" aria-label={t("nav_back")}>
             <ChevronLeft className="h-5 w-5 rtl:rotate-180" />
           </Link>
         </Button>

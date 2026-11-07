@@ -72,7 +72,7 @@ function PatientRequestsPage() {
     <div className="container mx-auto max-w-3xl p-4 space-y-4">
       <div className="flex items-center gap-2">
         <Button asChild variant="ghost" size="icon">
-          <Link to="/patient">
+          <Link to="/patient" aria-label={t("nav_back")}>
             <ChevronLeft className="h-5 w-5" />
           </Link>
         </Button>

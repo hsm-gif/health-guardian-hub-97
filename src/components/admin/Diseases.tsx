@@ -88,8 +88,17 @@ export function AdminDiseasesPage() {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <Switch checked={d.active} onCheckedChange={(v) => toggle(d.id, v)} />
-              <Button variant="ghost" size="icon" onClick={() => remove(d.id)}>
+              <Switch
+                aria-label={t("active")}
+                checked={d.active}
+                onCheckedChange={(v) => toggle(d.id, v)}
+              />
+              <Button
+                aria-label={t("delete")}
+                variant="ghost"
+                size="icon"
+                onClick={() => remove(d.id)}
+              >
                 <Trash2 className="h-4 w-4 text-destructive" />
               </Button>
             </div>
@@ -106,6 +115,7 @@ export function AdminDiseasesPage() {
             <div>
               <Label>{t("name_ar")}</Label>
               <Input
+                aria-label={t("name_ar")}
                 required
                 value={form.name_ar}
                 onChange={(e) => setForm({ ...form, name_ar: e.target.value })}
@@ -114,6 +124,7 @@ export function AdminDiseasesPage() {
             <div>
               <Label>{t("name_fr")}</Label>
               <Input
+                aria-label={t("name_fr")}
                 required
                 value={form.name_fr}
                 onChange={(e) => setForm({ ...form, name_fr: e.target.value })}
@@ -122,6 +133,7 @@ export function AdminDiseasesPage() {
             <div>
               <Label>{t("sort_order")}</Label>
               <Input
+                aria-label={t("sort_order")}
                 type="number"
                 value={form.sort_order}
                 onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })}

@@ -94,13 +94,18 @@ export function AdminPricingPage() {
                   <span className="text-xs text-muted-foreground">
                     {r.active ? t("active") : t("inactive")}
                   </span>
-                  <Switch checked={r.active} onCheckedChange={(v) => update(st, { active: v })} />
+                  <Switch
+                    aria-label={t("active")}
+                    checked={r.active}
+                    onCheckedChange={(v) => update(st, { active: v })}
+                  />
                 </div>
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 <div>
                   <Label className="text-xs">{t("base_fee")}</Label>
                   <Input
+                    aria-label={t("base_fee")}
                     type="number"
                     value={r.base_fee}
                     onChange={(e) => update(st, { base_fee: Number(e.target.value) })}
@@ -109,6 +114,7 @@ export function AdminPricingPage() {
                 <div>
                   <Label className="text-xs">{t("fee_per_km")}</Label>
                   <Input
+                    aria-label={t("fee_per_km")}
                     type="number"
                     value={r.fee_per_km}
                     onChange={(e) => update(st, { fee_per_km: Number(e.target.value) })}
@@ -117,6 +123,7 @@ export function AdminPricingPage() {
                 <div>
                   <Label className="text-xs">{t("fee_per_minute")}</Label>
                   <Input
+                    aria-label={t("fee_per_minute")}
                     type="number"
                     value={r.fee_per_minute}
                     onChange={(e) => update(st, { fee_per_minute: Number(e.target.value) })}
@@ -125,6 +132,7 @@ export function AdminPricingPage() {
                 <div>
                   <Label className="text-xs">{t("emergency_multiplier")}</Label>
                   <Input
+                    aria-label={t("emergency_multiplier")}
                     type="number"
                     step="0.1"
                     value={r.emergency_multiplier}
@@ -138,6 +146,7 @@ export function AdminPricingPage() {
                 <div>
                   <Label className="text-xs">{t("currency")}</Label>
                   <Input
+                    aria-label={t("currency")}
                     value={r.currency}
                     onChange={(e) => update(st, { currency: e.target.value })}
                   />

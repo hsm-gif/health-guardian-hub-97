@@ -199,6 +199,7 @@ export function DoctorReviews({ doctorId, ar = false }: Props) {
                         </span>
                         {canDelete && (
                           <Button
+                            aria-label={t("delete")}
                             size="icon"
                             variant="ghost"
                             className="h-6 w-6"

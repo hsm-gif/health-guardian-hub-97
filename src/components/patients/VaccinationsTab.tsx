@@ -31,7 +31,8 @@ import {
 // the record is shared with and by the patient (readOnly).
 
 const STATUS_STYLE: Record<DoseStatus, string> = {
-  done: "bg-success/15 text-success border-success/30",
+  // Text in the foreground colour: green text on its own tint stays under 4.5:1.
+  done: "bg-success/15 text-foreground border-success/40",
   overdue: "bg-destructive/10 text-destructive border-destructive/30",
   due_soon: "bg-warning/15 text-warning-ink border-warning/30",
   upcoming: "bg-muted text-muted-foreground",

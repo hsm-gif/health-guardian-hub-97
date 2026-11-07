@@ -714,7 +714,7 @@ function BookSection(props: {
       <div>
         <Label>{t("choose_doctor")}</Label>
         <Select value={doctorId} onValueChange={setDoctorId}>
-          <SelectTrigger>
+          <SelectTrigger aria-label={t("choose_doctor")}>
             <SelectValue placeholder={t("choose_doctor")} />
           </SelectTrigger>
           <SelectContent>
@@ -737,7 +737,7 @@ function BookSection(props: {
             {t("disease")} <span className="text-xs text-muted-foreground">({t("optional")})</span>
           </Label>
           <Select value={diseaseId} onValueChange={setDiseaseId}>
-            <SelectTrigger>
+            <SelectTrigger aria-label={t("disease")}>
               <SelectValue placeholder={t("choose_disease")} />
             </SelectTrigger>
             <SelectContent>
@@ -778,7 +778,7 @@ function BookSection(props: {
         <div>
           <Label>{t("pick_time")}</Label>
           <Select value={time} onValueChange={setTime}>
-            <SelectTrigger>
+            <SelectTrigger aria-label={t("pick_time")}>
               <SelectValue placeholder={t("pick_time")} />
             </SelectTrigger>
             <SelectContent>
@@ -796,7 +796,12 @@ function BookSection(props: {
         <Label>
           {t("reason")} <span className="text-xs text-muted-foreground">({t("optional")})</span>
         </Label>
-        <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} />
+        <Textarea
+          aria-label={t("reason")}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          rows={3}
+        />
       </div>
 
       <Button type="submit" disabled={submitting}>

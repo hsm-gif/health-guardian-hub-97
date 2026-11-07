@@ -183,7 +183,7 @@ function QueueManagementPage() {
         </div>
         <div className="flex items-center gap-2">
           <Select value={clinicId} onValueChange={setClinicId}>
-            <SelectTrigger className="w-[220px]">
+            <SelectTrigger aria-label={t("common_clinic")} className="w-[220px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -209,11 +209,19 @@ function QueueManagementPage() {
           <div className="flex flex-wrap items-end gap-2">
             <div className="flex-1 min-w-[180px]">
               <Label>{t("patient_name")}</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} />
+              <Input
+                aria-label={t("patient_name")}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
             </div>
             <div className="flex-1 min-w-[160px]">
               <Label>{t("phone")}</Label>
-              <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <Input
+                aria-label={t("phone")}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
             </div>
             <Button onClick={addTicket}>
               <Plus className="h-4 w-4" /> {t("q_add_ticket")}
@@ -273,10 +281,20 @@ function QueueManagementPage() {
                         <CheckCircle2 className="h-4 w-4" /> {t("q_finish")}
                       </Button>
                     )}
-                    <Button size="sm" variant="ghost" onClick={() => skipPatient(q)}>
+                    <Button
+                      aria-label={t("a11y_skip")}
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => skipPatient(q)}
+                    >
                       <SkipForward className="h-4 w-4" />
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => removeTicket(q.id)}>
+                    <Button
+                      aria-label={t("delete")}
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => removeTicket(q.id)}
+                    >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </TableCell>

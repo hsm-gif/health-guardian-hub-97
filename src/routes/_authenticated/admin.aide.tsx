@@ -304,7 +304,7 @@ function ArticleDialog({
           <div className="space-y-1.5">
             <Label>{t("admin_help_audience")}</Label>
             <Select value={d.audience} onValueChange={(v) => set("audience", v as HelpAudience)}>
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("admin_help_audience")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -319,7 +319,7 @@ function ArticleDialog({
           <div className="space-y-1.5">
             <Label>{t("admin_help_category")}</Label>
             <Select value={d.category} onValueChange={(v) => set("category", v as HelpCategory)}>
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("admin_help_category")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -360,7 +360,7 @@ function ArticleDialog({
             <div className="space-y-1.5">
               <Label>{t("admin_help_status")}</Label>
               <Select value={d.status} onValueChange={(v) => set("status", v as Draft["status"])}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("admin_help_status")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

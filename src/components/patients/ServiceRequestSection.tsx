@@ -197,7 +197,7 @@ export function ServiceRequestSection({
           <div>
             <Label>{t("choose_doctor")}</Label>
             <Select value={doctorId} onValueChange={setDoctorId}>
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("choose_doctor")}>
                 <SelectValue placeholder={t("choose_doctor")} />
               </SelectTrigger>
               <SelectContent>
@@ -225,7 +225,7 @@ export function ServiceRequestSection({
                 <span className="text-xs text-muted-foreground">({t("optional")})</span>
               </Label>
               <Select value={diseaseId} onValueChange={setDiseaseId}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("disease")}>
                   <SelectValue placeholder={t("choose_disease")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -243,14 +243,23 @@ export function ServiceRequestSection({
             <Label>
               {t("reason")} <span className="text-xs text-muted-foreground">({t("optional")})</span>
             </Label>
-            <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} />
+            <Textarea
+              aria-label={t("reason")}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              rows={2}
+            />
           </div>
 
           {serviceType !== "clinic_visit" && (
             <>
               <div>
                 <Label>{t("patient_address")}</Label>
-                <Input value={address} onChange={(e) => setAddress(e.target.value)} />
+                <Input
+                  aria-label={t("patient_address")}
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                />
               </div>
 
               <div className="space-y-2">

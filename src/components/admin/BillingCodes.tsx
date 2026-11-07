@@ -139,10 +139,19 @@ export function AdminBillingCodes() {
                       {Number(c.unit_price).toFixed(2)} {c.currency}
                     </TableCell>
                     <TableCell>
-                      <Switch checked={c.active} onCheckedChange={(v) => toggle(c.id, v)} />
+                      <Switch
+                        aria-label={t("active")}
+                        checked={c.active}
+                        onCheckedChange={(v) => toggle(c.id, v)}
+                      />
                     </TableCell>
                     <TableCell>
-                      <Button size="sm" variant="ghost" onClick={() => remove(c.id)}>
+                      <Button
+                        aria-label={t("delete")}
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => remove(c.id)}
+                      >
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </TableCell>
@@ -162,6 +171,7 @@ export function AdminBillingCodes() {
             <div>
               <Label>{t("rs_code")}</Label>
               <Input
+                aria-label={t("rs_code")}
                 value={form.code}
                 onChange={(e) => setForm({ ...form, code: e.target.value })}
                 placeholder="B-XXX"
@@ -170,6 +180,7 @@ export function AdminBillingCodes() {
             <div>
               <Label>{t("bc_label_fr")}</Label>
               <Input
+                aria-label={t("bc_label_fr")}
                 value={form.label_fr}
                 onChange={(e) => setForm({ ...form, label_fr: e.target.value })}
               />
@@ -177,6 +188,7 @@ export function AdminBillingCodes() {
             <div>
               <Label>{t("bc_label_ar")}</Label>
               <Input
+                aria-label={t("bc_label_ar")}
                 value={form.label_ar}
                 onChange={(e) => setForm({ ...form, label_ar: e.target.value })}
                 dir="rtl"
@@ -196,6 +208,7 @@ export function AdminBillingCodes() {
               <div>
                 <Label>{t("sfe_price_dzd")}</Label>
                 <Input
+                  aria-label={t("sfe_price_dzd")}
                   type="number"
                   value={form.unit_price}
                   onChange={(e) => setForm({ ...form, unit_price: e.target.value })}

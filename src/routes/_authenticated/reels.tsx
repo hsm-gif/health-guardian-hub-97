@@ -6,7 +6,7 @@ import { Upload } from "lucide-react";
 import { listReelsFeed } from "@/lib/reels.functions";
 import { ReelPlayer, type ReelItem } from "@/components/reels/ReelPlayer";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/reels")({
@@ -71,13 +71,33 @@ function ReelsPage() {
   return (
     <div className="fixed inset-0 top-14 flex flex-col bg-black text-white">
       <div className="absolute left-0 right-0 top-0 z-10 flex items-center justify-between p-3">
-        <Tabs value={category} onValueChange={(v) => setCategory(v as typeof category)}>
-          <TabsList className="bg-black/40">
-            <TabsTrigger value="all">{t("cat_all")}</TabsTrigger>
-            <TabsTrigger value="social">{t("cat_social")}</TabsTrigger>
-            <TabsTrigger value="medical">{t("cat_medical")}</TabsTrigger>
-          </TabsList>
-        </Tabs>
+        {/* A filter, not tabs: no panel to point to (aria-controls). */}
+        <ToggleGroup
+          type="single"
+          value={category}
+          onValueChange={(v) => v && setCategory(v as typeof category)}
+          aria-label={t("category")}
+          className="rounded-md bg-black/60 p-1"
+        >
+          <ToggleGroupItem
+            value="all"
+            className="text-white hover:bg-white/20 hover:text-white data-[state=on]:bg-white data-[state=on]:text-black"
+          >
+            {t("cat_all")}
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value="social"
+            className="text-white hover:bg-white/20 hover:text-white data-[state=on]:bg-white data-[state=on]:text-black"
+          >
+            {t("cat_social")}
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value="medical"
+            className="text-white hover:bg-white/20 hover:text-white data-[state=on]:bg-white data-[state=on]:text-black"
+          >
+            {t("cat_medical")}
+          </ToggleGroupItem>
+        </ToggleGroup>
         <Button asChild size="sm" variant="secondary">
           <Link to="/reels/upload">
             <Upload className="me-1 h-4 w-4" /> {t("grp_publish")}

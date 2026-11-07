@@ -297,6 +297,7 @@ function BookPage() {
               <div className="space-y-2">
                 <Label>{t("patient_name")} *</Label>
                 <Input
+                  aria-label={t("patient_name")}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
@@ -306,6 +307,7 @@ function BookPage() {
               <div className="space-y-2">
                 <Label>{t("patient_phone")} *</Label>
                 <Input
+                  aria-label={t("patient_phone")}
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   required
@@ -317,6 +319,7 @@ function BookPage() {
             <div className="space-y-2">
               <Label>{t("email")}</Label>
               <Input
+                aria-label={t("email")}
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -399,7 +402,7 @@ function BookPage() {
                       setReason(lang === "ar" ? r.label_ar || r.label : r.label);
                   }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("slots_reason")}>
                     <SelectValue placeholder={t("slots_reason_pick")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -416,6 +419,7 @@ function BookPage() {
             <div className="space-y-2">
               <Label>{t("reason")}</Label>
               <Textarea
+                aria-label={t("reason")}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 maxLength={500}
@@ -428,6 +432,7 @@ function BookPage() {
                 <div className="space-y-2">
                   <Label>{t("patient_address")}</Label>
                   <Input
+                    aria-label={t("patient_address")}
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     maxLength={200}

@@ -201,6 +201,7 @@ export function DoctorClinicAffiliations({ doctorId }: { doctorId: string }) {
                   <div>
                     <Label>{t("aff_specialty")}</Label>
                     <Input
+                      aria-label={t("aff_specialty")}
                       value={specialty}
                       onChange={(e) => setSpecialty(e.target.value)}
                       placeholder={t("prof_eg_cardiology")}
@@ -268,13 +269,22 @@ export function DoctorClinicAffiliations({ doctorId }: { doctorId: string }) {
                 </div>
                 {a.clinic?.slug && (
                   <Button asChild size="icon" variant="ghost">
-                    <Link to="/clinic/$slug" params={{ slug: a.clinic.slug }}>
+                    <Link
+                      to="/clinic/$slug"
+                      params={{ slug: a.clinic.slug }}
+                      aria-label={t("a11y_open_clinic")}
+                    >
                       <ExternalLink className="h-4 w-4" />
                     </Link>
                   </Button>
                 )}
                 {!a.is_owner && (
-                  <Button size="icon" variant="ghost" onClick={() => remove(a.id)}>
+                  <Button
+                    aria-label={t("delete")}
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => remove(a.id)}
+                  >
                     <Trash2 className="h-4 w-4 text-destructive" />
                   </Button>
                 )}

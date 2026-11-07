@@ -125,6 +125,7 @@ export function AiAnalysisPanel({
       <div>
         <Label className="text-xs">{t("symptoms_label")}</Label>
         <Textarea
+          aria-label={t("symptoms_label")}
           rows={3}
           value={symptoms}
           onChange={(e) => setSymptoms(e.target.value)}

@@ -142,11 +142,16 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
           <div className="grid grid-cols-2 gap-2">
             <div>
               <Label>{t("full_name")}</Label>
-              <Input value={form.buyer_name} onChange={(e) => upd("buyer_name", e.target.value)} />
+              <Input
+                aria-label={t("full_name")}
+                value={form.buyer_name}
+                onChange={(e) => upd("buyer_name", e.target.value)}
+              />
             </div>
             <div>
               <Label>{t("phone")}</Label>
               <Input
+                aria-label={t("phone")}
                 value={form.buyer_phone}
                 onChange={(e) => upd("buyer_phone", e.target.value)}
               />
@@ -155,6 +160,7 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
           <div>
             <Label>{t("od_email_optional")}</Label>
             <Input
+              aria-label={t("od_email_optional")}
               type="email"
               value={form.buyer_email}
               onChange={(e) => upd("buyer_email", e.target.value)}
@@ -167,6 +173,7 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
                 <div>
                   <Label>{t("quantity")}</Label>
                   <Input
+                    aria-label={t("quantity")}
                     type="number"
                     min={1}
                     max={storefront.stock ?? 50}
@@ -184,6 +191,7 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
               <div>
                 <Label>{t("od_delivery_address")}</Label>
                 <Textarea
+                  aria-label={t("od_delivery_address")}
                   rows={2}
                   value={form.delivery_address}
                   onChange={(e) => upd("delivery_address", e.target.value)}
@@ -197,6 +205,7 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
               <div>
                 <Label>{t("od_datetime")}</Label>
                 <Input
+                  aria-label={t("od_datetime")}
                   type="datetime-local"
                   value={form.scheduled_at}
                   onChange={(e) => upd("scheduled_at", e.target.value)}
@@ -205,6 +214,7 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
               <div>
                 <Label>{t("od_place")}</Label>
                 <Input
+                  aria-label={t("od_place")}
                   value={form.service_location}
                   onChange={(e) => upd("service_location", e.target.value)}
                   placeholder={storefront.service_location ?? ""}
@@ -215,7 +225,12 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
 
           <div>
             <Label>{t("od_notes_optional")}</Label>
-            <Textarea rows={2} value={form.notes} onChange={(e) => upd("notes", e.target.value)} />
+            <Textarea
+              aria-label={t("od_notes_optional")}
+              rows={2}
+              value={form.notes}
+              onChange={(e) => upd("notes", e.target.value)}
+            />
           </div>
 
           <div>
@@ -224,7 +239,7 @@ export function OrderDialog({ open, onOpenChange, storefront, bankDetails }: Pro
               value={form.payment_method}
               onValueChange={(v) => upd("payment_method", v as typeof form.payment_method)}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("payment_method")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

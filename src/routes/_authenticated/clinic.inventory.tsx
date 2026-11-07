@@ -282,7 +282,7 @@ function ClinicInventoryPage() {
         <div className="flex flex-wrap items-center gap-2">
           {clinics.length > 1 && (
             <Select value={clinicId} onValueChange={setClinicId}>
-              <SelectTrigger className="w-[220px]">
+              <SelectTrigger aria-label={t("common_clinic")} className="w-[220px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -416,10 +416,20 @@ function ClinicInventoryPage() {
                         </div>
                       </TableCell>
                       <TableCell className="text-end">
-                        <Button variant="ghost" size="icon" onClick={() => openEdit(it)}>
+                        <Button
+                          aria-label={t("edit")}
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => openEdit(it)}
+                        >
                           <Pencil className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" onClick={() => remove(it.id)}>
+                        <Button
+                          aria-label={t("delete")}
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => remove(it.id)}
+                        >
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       </TableCell>
@@ -441,6 +451,7 @@ function ClinicInventoryPage() {
             <div className="md:col-span-2">
               <Label>{t("common_name_required")}</Label>
               <Input
+                aria-label={t("common_name_required")}
                 value={editing.name ?? ""}
                 onChange={(e) => setEditing({ ...editing, name: e.target.value })}
               />
@@ -448,6 +459,7 @@ function ClinicInventoryPage() {
             <div>
               <Label>{t("inv_sku")}</Label>
               <Input
+                aria-label={t("inv_sku")}
                 value={editing.sku ?? ""}
                 onChange={(e) => setEditing({ ...editing, sku: e.target.value })}
               />
@@ -487,6 +499,7 @@ function ClinicInventoryPage() {
             <div>
               <Label>{t("quantity")}</Label>
               <Input
+                aria-label={t("quantity")}
                 type="number"
                 value={editing.quantity ?? 0}
                 onChange={(e) => setEditing({ ...editing, quantity: Number(e.target.value) })}
@@ -495,6 +508,7 @@ function ClinicInventoryPage() {
             <div>
               <Label>{t("inv_min_qty")}</Label>
               <Input
+                aria-label={t("inv_min_qty")}
                 type="number"
                 value={editing.min_quantity ?? 0}
                 onChange={(e) => setEditing({ ...editing, min_quantity: Number(e.target.value) })}
@@ -503,6 +517,7 @@ function ClinicInventoryPage() {
             <div>
               <Label>{t("inv_purchase_price")}</Label>
               <Input
+                aria-label={t("inv_purchase_price")}
                 type="number"
                 step="0.01"
                 value={editing.purchase_price ?? 0}
@@ -512,6 +527,7 @@ function ClinicInventoryPage() {
             <div>
               <Label>{t("inv_sale_price")}</Label>
               <Input
+                aria-label={t("inv_sale_price")}
                 type="number"
                 step="0.01"
                 value={editing.sale_price ?? 0}
@@ -521,6 +537,7 @@ function ClinicInventoryPage() {
             <div>
               <Label>{t("inv_expiry_date")}</Label>
               <Input
+                aria-label={t("inv_expiry_date")}
                 type="date"
                 value={editing.expiry_date ?? ""}
                 onChange={(e) => setEditing({ ...editing, expiry_date: e.target.value })}
@@ -529,6 +546,7 @@ function ClinicInventoryPage() {
             <div>
               <Label>{t("lot_number")}</Label>
               <Input
+                aria-label={t("lot_number")}
                 value={editing.batch_number ?? ""}
                 onChange={(e) => setEditing({ ...editing, batch_number: e.target.value })}
               />
@@ -560,6 +578,7 @@ function ClinicInventoryPage() {
             <div className="md:col-span-2">
               <Label>{t("notes")}</Label>
               <Input
+                aria-label={t("notes")}
                 value={editing.notes ?? ""}
                 onChange={(e) => setEditing({ ...editing, notes: e.target.value })}
               />

@@ -53,11 +53,21 @@ function AccExportPage() {
           onChange={(e) => setClinicId(e.target.value)}
         />
         <div className="grid grid-cols-2 gap-2">
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          <Input
+            aria-label={t("common_from")}
+            type="date"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+          />
+          <Input
+            aria-label={t("common_to")}
+            type="date"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+          />
         </div>
         <Select value={format} onValueChange={(v) => setFormat(v as any)}>
-          <SelectTrigger>
+          <SelectTrigger aria-label={t("acc_format")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

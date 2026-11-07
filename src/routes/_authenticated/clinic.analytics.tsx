@@ -359,7 +359,7 @@ function ClinicAnalyticsPage() {
         <div>
           <Label className="text-xs">{t("common_clinic")}</Label>
           <Select value={clinicId} onValueChange={setClinicId}>
-            <SelectTrigger className="w-[220px]">
+            <SelectTrigger aria-label={t("common_clinic")} className="w-[220px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -373,11 +373,21 @@ function ClinicAnalyticsPage() {
         </div>
         <div>
           <Label className="text-xs">{t("common_from")}</Label>
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <Input
+            aria-label={t("common_from")}
+            type="date"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+          />
         </div>
         <div>
           <Label className="text-xs">{t("common_to")}</Label>
-          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          <Input
+            aria-label={t("common_to")}
+            type="date"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+          />
         </div>
         <Button variant="outline" onClick={loadData} disabled={loading}>
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -523,6 +533,7 @@ function ClinicAnalyticsPage() {
                     <div className="sm:col-span-2">
                       <Label>{t("common_label_required")}</Label>
                       <Input
+                        aria-label={t("common_label_required")}
                         value={revForm.label || ""}
                         onChange={(e) => setRevForm({ ...revForm, label: e.target.value })}
                       />
@@ -533,7 +544,7 @@ function ClinicAnalyticsPage() {
                         value={revForm.category}
                         onValueChange={(v) => setRevForm({ ...revForm, category: v })}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label={t("category")}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -547,6 +558,7 @@ function ClinicAnalyticsPage() {
                     <div>
                       <Label>{t("ca_amount_dzd")}</Label>
                       <Input
+                        aria-label={t("ca_amount_dzd")}
                         type="number"
                         value={revForm.amount || 0}
                         onChange={(e) => setRevForm({ ...revForm, amount: Number(e.target.value) })}
@@ -555,6 +567,7 @@ function ClinicAnalyticsPage() {
                     <div>
                       <Label>{t("date")}</Label>
                       <Input
+                        aria-label={t("date")}
                         type="date"
                         value={revForm.revenue_date || today()}
                         onChange={(e) => setRevForm({ ...revForm, revenue_date: e.target.value })}
@@ -566,7 +579,7 @@ function ClinicAnalyticsPage() {
                         value={revForm.payment_method}
                         onValueChange={(v) => setRevForm({ ...revForm, payment_method: v })}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label={t("common_mode")}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -588,6 +601,7 @@ function ClinicAnalyticsPage() {
                         />
                       ) : (
                         <Input
+                          aria-label={t("dash_patient")}
                           value={revForm.patient_name || ""}
                           onChange={(e) => setRevForm({ ...revForm, patient_name: e.target.value })}
                         />
@@ -596,6 +610,7 @@ function ClinicAnalyticsPage() {
                     <div className="sm:col-span-2">
                       <Label>{t("notes")}</Label>
                       <Textarea
+                        aria-label={t("notes")}
                         value={revForm.notes || ""}
                         onChange={(e) => setRevForm({ ...revForm, notes: e.target.value })}
                       />
@@ -644,7 +659,12 @@ function ClinicAnalyticsPage() {
                         {fmt(Number(r.amount))} {r.currency}
                       </TableCell>
                       <TableCell>
-                        <Button size="icon" variant="ghost" onClick={() => deleteRevenue(r.id)}>
+                        <Button
+                          aria-label={t("delete")}
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => deleteRevenue(r.id)}
+                        >
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       </TableCell>
@@ -674,6 +694,7 @@ function ClinicAnalyticsPage() {
                     <div className="sm:col-span-2">
                       <Label>{t("common_label_required")}</Label>
                       <Input
+                        aria-label={t("common_label_required")}
                         value={expForm.label || ""}
                         onChange={(e) => setExpForm({ ...expForm, label: e.target.value })}
                       />
@@ -684,7 +705,7 @@ function ClinicAnalyticsPage() {
                         value={expForm.category}
                         onValueChange={(v) => setExpForm({ ...expForm, category: v })}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label={t("category")}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -702,6 +723,7 @@ function ClinicAnalyticsPage() {
                     <div>
                       <Label>{t("ca_amount_dzd")}</Label>
                       <Input
+                        aria-label={t("ca_amount_dzd")}
                         type="number"
                         value={expForm.amount || 0}
                         onChange={(e) => setExpForm({ ...expForm, amount: Number(e.target.value) })}
@@ -710,6 +732,7 @@ function ClinicAnalyticsPage() {
                     <div>
                       <Label>{t("date")}</Label>
                       <Input
+                        aria-label={t("date")}
                         type="date"
                         value={expForm.expense_date || today()}
                         onChange={(e) => setExpForm({ ...expForm, expense_date: e.target.value })}
@@ -721,7 +744,7 @@ function ClinicAnalyticsPage() {
                         value={expForm.payment_method}
                         onValueChange={(v) => setExpForm({ ...expForm, payment_method: v })}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label={t("common_mode")}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -762,6 +785,7 @@ function ClinicAnalyticsPage() {
                     <div className="sm:col-span-2">
                       <Label>{t("common_reference")}</Label>
                       <Input
+                        aria-label={t("common_reference")}
                         value={expForm.reference || ""}
                         onChange={(e) => setExpForm({ ...expForm, reference: e.target.value })}
                       />
@@ -769,6 +793,7 @@ function ClinicAnalyticsPage() {
                     <div className="sm:col-span-2">
                       <Label>{t("notes")}</Label>
                       <Textarea
+                        aria-label={t("notes")}
                         value={expForm.notes || ""}
                         onChange={(e) => setExpForm({ ...expForm, notes: e.target.value })}
                       />
@@ -817,7 +842,12 @@ function ClinicAnalyticsPage() {
                         {fmt(Number(e.amount))} {e.currency}
                       </TableCell>
                       <TableCell>
-                        <Button size="icon" variant="ghost" onClick={() => deleteExpense(e.id)}>
+                        <Button
+                          aria-label={t("delete")}
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => deleteExpense(e.id)}
+                        >
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       </TableCell>

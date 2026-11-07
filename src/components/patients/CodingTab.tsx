@@ -160,7 +160,7 @@ function AddCodeButton({ visitId }: { visitId: string }) {
     <div className="w-full md:w-[480px] space-y-2 border rounded-md p-3 bg-muted/30">
       <div className="flex gap-2">
         <Select value={system} onValueChange={(v: any) => setSystem(v)}>
-          <SelectTrigger className="w-32">
+          <SelectTrigger aria-label={t("a11y_code_system")} className="w-32">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -170,7 +170,7 @@ function AddCodeButton({ visitId }: { visitId: string }) {
         </Select>
         {system === "icd10" && (
           <Select value={kind} onValueChange={(v: any) => setKind(v)}>
-            <SelectTrigger className="w-44">
+            <SelectTrigger aria-label={t("a11y_code_kind")} className="w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -179,7 +179,12 @@ function AddCodeButton({ visitId }: { visitId: string }) {
             </SelectContent>
           </Select>
         )}
-        <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => setOpen(false)}
+          aria-label={t("a11y_close")}
+        >
           ×
         </Button>
       </div>

@@ -396,7 +396,11 @@ function TeleconsultationsPage() {
                 <Label className="text-sm">{t("tc_waiting_room")}</Label>
                 <p className="text-xs text-muted-foreground">{t("tc_waiting_room_desc")}</p>
               </div>
-              <Switch checked={waitingRoom} onCheckedChange={setWaitingRoom} />
+              <Switch
+                aria-label={t("tc_waiting_room")}
+                checked={waitingRoom}
+                onCheckedChange={setWaitingRoom}
+              />
             </div>
           </div>
           <DialogFooter>
@@ -429,6 +433,7 @@ function TeleconsultationsPage() {
             <div>
               <Label>{t("date")}</Label>
               <Input
+                aria-label={t("date")}
                 type="date"
                 value={reschedDate}
                 onChange={(e) => setReschedDate(e.target.value)}
@@ -437,6 +442,7 @@ function TeleconsultationsPage() {
             <div>
               <Label>{t("common_time")}</Label>
               <Input
+                aria-label={t("common_time")}
                 type="time"
                 value={reschedTime}
                 onChange={(e) => setReschedTime(e.target.value)}
@@ -447,6 +453,7 @@ function TeleconsultationsPage() {
             <div>
               <Label>{t("tc_reason_optional")}</Label>
               <Input
+                aria-label={t("tc_reason_optional")}
                 value={reschedNote}
                 onChange={(e) => setReschedNote(e.target.value)}
                 placeholder={t("tc_reason_placeholder")}

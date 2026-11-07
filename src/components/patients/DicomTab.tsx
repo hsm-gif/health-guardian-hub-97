@@ -149,6 +149,7 @@ function UploadDicom({
           onChange={(e) => setMeta({ ...meta, modality: e.target.value })}
         />
         <Input
+          aria-label={t("a11y_study_date")}
           type="date"
           value={meta.studyDate}
           onChange={(e) => setMeta({ ...meta, studyDate: e.target.value })}

@@ -163,7 +163,7 @@ function RFQPage() {
         </div>
         <div className="flex gap-2">
           <Select value={clinicId} onValueChange={setClinicId}>
-            <SelectTrigger className="w-[220px]">
+            <SelectTrigger aria-label={t("common_clinic")} className="w-[220px]">
               <SelectValue placeholder={t("common_clinic")} />
             </SelectTrigger>
             <SelectContent>
@@ -188,6 +188,7 @@ function RFQPage() {
                 <div>
                   <Label>{t("admin_help_title_field")}</Label>
                   <Input
+                    aria-label={t("admin_help_title_field")}
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
                   />
@@ -196,6 +197,7 @@ function RFQPage() {
                   <div>
                     <Label>{t("rfq_deadline")}</Label>
                     <Input
+                      aria-label={t("rfq_deadline")}
                       type="datetime-local"
                       value={form.deadline}
                       onChange={(e) => setForm({ ...form, deadline: e.target.value })}
@@ -214,6 +216,7 @@ function RFQPage() {
                 <div>
                   <Label>{t("notes")}</Label>
                   <Textarea
+                    aria-label={t("notes")}
                     value={form.notes}
                     onChange={(e) => setForm({ ...form, notes: e.target.value })}
                   />
@@ -223,6 +226,7 @@ function RFQPage() {
                   {form.items.map((it, idx) => (
                     <div key={idx} className="grid grid-cols-12 gap-2 mt-2">
                       <Input
+                        aria-label={t("rfq_items_requested")}
                         className="col-span-4"
                         placeholder={t("common_name")}
                         value={it.name}
@@ -243,6 +247,7 @@ function RFQPage() {
                         }}
                       />
                       <Input
+                        aria-label={t("rfq_qty")}
                         className="col-span-2"
                         type="number"
                         min={1}
@@ -271,6 +276,7 @@ function RFQPage() {
                         className="col-span-2"
                         variant="ghost"
                         size="icon"
+                        aria-label={t("a11y_remove")}
                         onClick={() => {
                           const v = form.items.filter((_, i) => i !== idx);
                           setForm({

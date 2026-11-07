@@ -91,8 +91,18 @@ function FhirPartnersPage() {
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground">{t("fhir_copy_now")}</p>
                 <div className="flex gap-2">
-                  <Input value={newKey} readOnly className="font-mono text-xs" />
-                  <Button size="icon" variant="outline" onClick={() => copy(newKey)}>
+                  <Input
+                    aria-label={t("a11y_api_key")}
+                    value={newKey}
+                    readOnly
+                    className="font-mono text-xs"
+                  />
+                  <Button
+                    aria-label={t("a11y_copy")}
+                    size="icon"
+                    variant="outline"
+                    onClick={() => copy(newKey)}
+                  >
                     <Copy className="h-4 w-4" />
                   </Button>
                 </div>

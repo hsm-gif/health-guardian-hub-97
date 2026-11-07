@@ -140,7 +140,7 @@ function AdminVerificationsPage() {
         </div>
         <div className="ms-auto flex items-center gap-2">
           <Select value={status} onValueChange={(v) => setStatus(v as typeof status)}>
-            <SelectTrigger className="w-48">
+            <SelectTrigger aria-label={t("admin_help_status")} className="w-48">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -152,7 +152,7 @@ function AdminVerificationsPage() {
               <SelectItem value="all">{t("all")}</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline" size="sm" onClick={reload}>
+          <Button variant="outline" size="sm" onClick={reload} aria-label={t("common_refresh")}>
             <RefreshCw className="h-4 w-4" />
           </Button>
         </div>

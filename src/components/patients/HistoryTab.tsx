@@ -111,7 +111,12 @@ export function HistoryTab({
               <p className="text-sm">{h.description}</p>
             </div>
             {!readOnly && (
-              <Button variant="ghost" size="icon" onClick={() => handleDelete(h.id)}>
+              <Button
+                aria-label={t("delete")}
+                variant="ghost"
+                size="icon"
+                onClick={() => handleDelete(h.id)}
+              >
                 <Trash2 className="h-4 w-4 text-destructive" />
               </Button>
             )}
@@ -128,7 +133,7 @@ export function HistoryTab({
             <div>
               <Label>{t("type")}</Label>
               <Select value={type} onValueChange={setType}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("type")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -142,6 +147,7 @@ export function HistoryTab({
             <div>
               <Label>{t("description")} *</Label>
               <Textarea
+                aria-label={t("description")}
                 required
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -150,6 +156,7 @@ export function HistoryTab({
             <div>
               <Label>{t("occurred_at")}</Label>
               <Input
+                aria-label={t("occurred_at")}
                 type="date"
                 value={occurredAt}
                 onChange={(e) => setOccurredAt(e.target.value)}

@@ -402,7 +402,10 @@ function AppointmentsPage() {
                           ) : (
                             <div className="flex items-center gap-2">
                               <Select onValueChange={(pid) => linkPatient(a.id, pid)}>
-                                <SelectTrigger className="h-9 w-[180px] text-xs">
+                                <SelectTrigger
+                                  aria-label={t("link_to_patient")}
+                                  className="h-9 w-[180px] text-xs"
+                                >
                                   <SelectValue placeholder={t("link_to_patient")} />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -421,7 +424,7 @@ function AppointmentsPage() {
                                 </SelectContent>
                               </Select>
                               <Button asChild size="sm" variant="ghost" title={t("add_to_records")}>
-                                <Link to="/patients">
+                                <Link aria-label={t("link_to_patient")} to="/patients">
                                   <UserPlus className="h-4 w-4" />
                                 </Link>
                               </Button>
@@ -440,6 +443,7 @@ function AppointmentsPage() {
                           {a.status === "pending" && (
                             <>
                               <Button
+                                aria-label={t("approve")}
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => updateStatus(a.id, "approved")}
@@ -447,6 +451,7 @@ function AppointmentsPage() {
                                 <Check className="h-4 w-4 text-success" />
                               </Button>
                               <Button
+                                aria-label={t("reject")}
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => updateStatus(a.id, "rejected")}
@@ -457,6 +462,7 @@ function AppointmentsPage() {
                           )}
                           {a.status === "approved" && (
                             <Button
+                              aria-label={t("mark_completed")}
                               size="sm"
                               variant="ghost"
                               onClick={() => updateStatus(a.id, "completed")}
@@ -464,7 +470,12 @@ function AppointmentsPage() {
                               <CheckCheck className="h-4 w-4 text-info" />
                             </Button>
                           )}
-                          <Button size="sm" variant="ghost" onClick={() => remove(a.id)}>
+                          <Button
+                            aria-label={t("delete")}
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => remove(a.id)}
+                          >
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         </div>

@@ -172,7 +172,7 @@ function LotsPage() {
         </div>
         <div className="flex gap-2 items-center">
           <Select value={clinicId} onValueChange={setClinicId}>
-            <SelectTrigger className="w-[200px]">
+            <SelectTrigger aria-label={t("common_clinic")} className="w-[200px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -184,7 +184,7 @@ function LotsPage() {
             </SelectContent>
           </Select>
           <Select value={itemId || "all"} onValueChange={(v) => setItemId(v === "all" ? "" : v)}>
-            <SelectTrigger className="w-[240px]">
+            <SelectTrigger aria-label={t("rfq_item")} className="w-[240px]">
               <SelectValue placeholder={t("rfq_item")} />
             </SelectTrigger>
             <SelectContent>
@@ -207,7 +207,7 @@ function LotsPage() {
             <Scan className="h-4 w-4 me-1" />
             {t("lot_scan")}
           </Button>
-          <Button variant="outline" onClick={reload}>
+          <Button variant="outline" onClick={reload} aria-label={t("common_refresh")}>
             <RefreshCcw className="h-4 w-4" />
           </Button>
           <Dialog open={openAdd} onOpenChange={setOpenAdd}>
@@ -225,6 +225,7 @@ function LotsPage() {
                 <div>
                   <Label>{t("lot_number")}</Label>
                   <Input
+                    aria-label={t("lot_number")}
                     value={addForm.lot_number}
                     onChange={(e) => setAddForm({ ...addForm, lot_number: e.target.value })}
                   />
@@ -233,6 +234,7 @@ function LotsPage() {
                   <div>
                     <Label>{t("lot_expiry")}</Label>
                     <Input
+                      aria-label={t("lot_expiry")}
                       type="date"
                       value={addForm.expiry_date}
                       onChange={(e) => setAddForm({ ...addForm, expiry_date: e.target.value })}
@@ -241,6 +243,7 @@ function LotsPage() {
                   <div>
                     <Label>{t("quantity")}</Label>
                     <Input
+                      aria-label={t("quantity")}
                       type="number"
                       min={0.01}
                       step="0.01"
@@ -252,6 +255,7 @@ function LotsPage() {
                 <div>
                   <Label>{t("lot_unit_cost")}</Label>
                   <Input
+                    aria-label={t("lot_unit_cost")}
                     type="number"
                     min={0}
                     step="0.01"
@@ -262,6 +266,7 @@ function LotsPage() {
                 <div>
                   <Label>{t("notes")}</Label>
                   <Input
+                    aria-label={t("notes")}
                     value={addForm.notes}
                     onChange={(e) => setAddForm({ ...addForm, notes: e.target.value })}
                   />
@@ -286,6 +291,7 @@ function LotsPage() {
               <div>
                 <Label>{t("quantity")}</Label>
                 <Input
+                  aria-label={t("quantity")}
                   type="number"
                   min={0.01}
                   step="0.01"

@@ -179,10 +179,15 @@ function PatientDetail() {
           </div>
           {isOwner && (
             <div className="flex gap-1">
-              <Button variant="ghost" size="icon" onClick={() => setEditOpen(true)}>
+              <Button
+                aria-label={t("edit")}
+                variant="ghost"
+                size="icon"
+                onClick={() => setEditOpen(true)}
+              >
                 <Edit className="h-4 w-4" />
               </Button>
-              <Button variant="ghost" size="icon" onClick={handleDelete}>
+              <Button variant="ghost" size="icon" onClick={handleDelete} aria-label={t("delete")}>
                 <Trash2 className="h-4 w-4 text-destructive" />
               </Button>
             </div>

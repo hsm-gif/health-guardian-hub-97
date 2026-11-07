@@ -191,7 +191,7 @@ function AdminPlansPage() {
         <TabsContent value="payments" className="space-y-3">
           <div className="flex gap-2">
             <Select value={payStatus} onValueChange={(v) => setPayStatus(v as typeof payStatus)}>
-              <SelectTrigger className="w-48">
+              <SelectTrigger aria-label={t("tx_status")} className="w-48">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -300,19 +300,32 @@ function PlanEditDialog({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <Label>{t("rs_code")}</Label>
-            <Input value={form.code} onChange={(e) => upd({ code: e.target.value })} />
+            <Input
+              aria-label={t("rs_code")}
+              value={form.code}
+              onChange={(e) => upd({ code: e.target.value })}
+            />
           </div>
           <div>
             <Label>{t("common_name")}</Label>
-            <Input value={form.name} onChange={(e) => upd({ name: e.target.value })} />
+            <Input
+              aria-label={t("common_name")}
+              value={form.name}
+              onChange={(e) => upd({ name: e.target.value })}
+            />
           </div>
           <div>
             <Label>{t("pl_name_ar")}</Label>
-            <Input value={form.name_ar ?? ""} onChange={(e) => upd({ name_ar: e.target.value })} />
+            <Input
+              aria-label={t("pl_name_ar")}
+              value={form.name_ar ?? ""}
+              onChange={(e) => upd({ name_ar: e.target.value })}
+            />
           </div>
           <div>
             <Label>{t("pl_price_cents")}</Label>
             <Input
+              aria-label={t("pl_price_cents")}
               type="number"
               value={form.price_cents}
               onChange={(e) => upd({ price_cents: Number(e.target.value) })}
@@ -321,6 +334,7 @@ function PlanEditDialog({
           <div>
             <Label>{t("pl_tokens_month")}</Label>
             <Input
+              aria-label={t("pl_tokens_month")}
               type="number"
               value={form.text_tokens_monthly ?? ""}
               onChange={(e) =>
@@ -331,6 +345,7 @@ function PlanEditDialog({
           <div>
             <Label>{t("pl_images_month")}</Label>
             <Input
+              aria-label={t("pl_images_month")}
               type="number"
               value={form.image_count_monthly ?? ""}
               onChange={(e) =>
@@ -341,6 +356,7 @@ function PlanEditDialog({
           <div>
             <Label>{t("pl_video_month")}</Label>
             <Input
+              aria-label={t("pl_video_month")}
               type="number"
               value={form.video_seconds_monthly ?? ""}
               onChange={(e) =>
@@ -353,6 +369,7 @@ function PlanEditDialog({
           <div>
             <Label>{t("pl_shops_max")}</Label>
             <Input
+              aria-label={t("pl_shops_max")}
               type="number"
               value={form.max_storefronts ?? ""}
               onChange={(e) =>

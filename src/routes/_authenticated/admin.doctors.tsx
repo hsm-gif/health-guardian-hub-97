@@ -148,6 +148,7 @@ function AdminDoctorsPage() {
             <div>
               <Label>{t("full_name")}</Label>
               <Input
+                aria-label={t("full_name")}
                 required
                 value={form.fullName}
                 onChange={(e) => setForm({ ...form, fullName: e.target.value })}
@@ -156,6 +157,7 @@ function AdminDoctorsPage() {
             <div>
               <Label>{t("email")}</Label>
               <Input
+                aria-label={t("email")}
                 type="email"
                 required
                 value={form.email}
@@ -165,6 +167,7 @@ function AdminDoctorsPage() {
             <div>
               <Label>{t("specialty")}</Label>
               <Input
+                aria-label={t("specialty")}
                 value={form.specialty}
                 onChange={(e) => setForm({ ...form, specialty: e.target.value })}
               />
@@ -172,6 +175,7 @@ function AdminDoctorsPage() {
             <div>
               <Label>{t("phone")}</Label>
               <Input
+                aria-label={t("phone")}
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
               />
@@ -180,6 +184,7 @@ function AdminDoctorsPage() {
               <Label>{t("temp_password")}</Label>
               <div className="flex gap-2">
                 <Input
+                  aria-label={t("temp_password")}
                   required
                   value={form.tempPassword}
                   onChange={(e) => setForm({ ...form, tempPassword: e.target.value })}
@@ -216,8 +221,12 @@ function AdminDoctorsPage() {
                 <div>
                   <Label>{t("email")}</Label>
                   <div className="flex gap-2">
-                    <Input readOnly value={credResult.email} />
-                    <Button variant="outline" onClick={() => copy(credResult.email)}>
+                    <Input aria-label={t("email")} readOnly value={credResult.email} />
+                    <Button
+                      aria-label={t("a11y_copy")}
+                      variant="outline"
+                      onClick={() => copy(credResult.email)}
+                    >
                       <Copy className="h-4 w-4" />
                     </Button>
                   </div>
@@ -226,8 +235,12 @@ function AdminDoctorsPage() {
               <div>
                 <Label>{t("temp_password")}</Label>
                 <div className="flex gap-2">
-                  <Input readOnly value={credResult.password} />
-                  <Button variant="outline" onClick={() => copy(credResult.password)}>
+                  <Input aria-label={t("temp_password")} readOnly value={credResult.password} />
+                  <Button
+                    aria-label={t("a11y_copy")}
+                    variant="outline"
+                    onClick={() => copy(credResult.password)}
+                  >
                     <Copy className="h-4 w-4" />
                   </Button>
                 </div>

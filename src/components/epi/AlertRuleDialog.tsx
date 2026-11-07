@@ -82,7 +82,7 @@ export function AlertRuleDialog({
               value={form.disease_id}
               onValueChange={(v) => setForm({ ...form, disease_id: v })}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("disease")}>
                 <SelectValue placeholder={t("choose_disease")} />
               </SelectTrigger>
               <SelectContent>
@@ -98,6 +98,7 @@ export function AlertRuleDialog({
             <div>
               <Label>{t("epi_window")}</Label>
               <Input
+                aria-label={t("epi_window")}
                 type="number"
                 min={1}
                 value={form.window_days}
@@ -107,6 +108,7 @@ export function AlertRuleDialog({
             <div>
               <Label>{t("epi_min_cases")}</Label>
               <Input
+                aria-label={t("epi_min_cases")}
                 type="number"
                 min={1}
                 value={form.min_cases}
@@ -116,6 +118,7 @@ export function AlertRuleDialog({
             <div>
               <Label>{t("epi_increase")}</Label>
               <Input
+                aria-label={t("epi_increase")}
                 type="number"
                 min={0}
                 value={form.pct_spike}
@@ -126,7 +129,7 @@ export function AlertRuleDialog({
           <div>
             <Label>{t("epi_scope")}</Label>
             <Select value={form.scope} onValueChange={(v) => setForm({ ...form, scope: v })}>
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("epi_scope")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -142,6 +145,7 @@ export function AlertRuleDialog({
               <p className="text-xs text-muted-foreground">{t("epi_report_note")}</p>
             </div>
             <Switch
+              aria-label={t("epi_notify_authority")}
               checked={form.notify_authority}
               onCheckedChange={(v) => setForm({ ...form, notify_authority: v })}
             />
@@ -149,6 +153,7 @@ export function AlertRuleDialog({
           <div className="flex items-center justify-between rounded-md border p-3">
             <p className="text-sm font-medium">{t("epi_rule_active")}</p>
             <Switch
+              aria-label={t("epi_rule_active")}
               checked={form.active}
               onCheckedChange={(v) => setForm({ ...form, active: v })}
             />

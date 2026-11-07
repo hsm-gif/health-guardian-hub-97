@@ -90,6 +90,7 @@ function AdminApiKeys() {
           <div className="space-y-1.5">
             <Label>{t("common_name")}</Label>
             <Input
+              aria-label={t("common_name")}
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={t("apik_name_ph")}
@@ -119,6 +120,7 @@ function AdminApiKeys() {
               <div className="flex items-center gap-2">
                 <code className="flex-1 text-xs break-all">{newToken}</code>
                 <Button
+                  aria-label={t("a11y_copy")}
                   size="sm"
                   variant="outline"
                   onClick={() => {

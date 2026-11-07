@@ -161,6 +161,7 @@ export function PlatformAdsTab() {
               <div>
                 <Label>{t("admin_help_title_field")}</Label>
                 <Input
+                  aria-label={t("admin_help_title_field")}
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                 />
@@ -168,6 +169,7 @@ export function PlatformAdsTab() {
               <div>
                 <Label>{t("description")}</Label>
                 <Textarea
+                  aria-label={t("description")}
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                 />
@@ -191,6 +193,7 @@ export function PlatformAdsTab() {
               <div>
                 <Label>{t("common_link")}</Label>
                 <Input
+                  aria-label={t("common_link")}
                   placeholder="https://..."
                   value={form.link_url}
                   onChange={(e) => setForm({ ...form, link_url: e.target.value })}
@@ -203,7 +206,7 @@ export function PlatformAdsTab() {
                     value={form.media_type}
                     onValueChange={(v) => setForm({ ...form, media_type: v })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("type")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -215,6 +218,7 @@ export function PlatformAdsTab() {
                 <div>
                   <Label>{t("ads_weight")}</Label>
                   <Input
+                    aria-label={t("ads_weight")}
                     type="number"
                     value={form.weight}
                     onChange={(e) => setForm({ ...form, weight: Number(e.target.value) })}
@@ -223,6 +227,7 @@ export function PlatformAdsTab() {
                 <div>
                   <Label>{t("task_priority")}</Label>
                   <Input
+                    aria-label={t("task_priority")}
                     type="number"
                     value={form.priority}
                     onChange={(e) => setForm({ ...form, priority: Number(e.target.value) })}
@@ -232,6 +237,7 @@ export function PlatformAdsTab() {
               <div>
                 <Label>{t("ads_roles")}</Label>
                 <Input
+                  aria-label={t("ads_roles")}
                   placeholder={ROLE_CODES_EXAMPLE}
                   value={form.target_roles}
                   onChange={(e) => setForm({ ...form, target_roles: e.target.value })}
@@ -240,6 +246,7 @@ export function PlatformAdsTab() {
               <div>
                 <Label>{t("ads_cities")}</Label>
                 <Input
+                  aria-label={t("ads_cities")}
                   placeholder={t("sp_cities_placeholder")}
                   value={form.target_cities}
                   onChange={(e) => setForm({ ...form, target_cities: e.target.value })}
@@ -248,6 +255,7 @@ export function PlatformAdsTab() {
               <div>
                 <Label>{t("ads_keywords")}</Label>
                 <Input
+                  aria-label={t("ads_keywords")}
                   placeholder={t("sp_keywords_placeholder")}
                   value={form.target_keywords}
                   onChange={(e) => setForm({ ...form, target_keywords: e.target.value })}
@@ -311,10 +319,19 @@ export function PlatformAdsTab() {
               )}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Switch checked={ad.active} onCheckedChange={() => toggleActive(ad)} />
+                  <Switch
+                    aria-label={t("active")}
+                    checked={ad.active}
+                    onCheckedChange={() => toggleActive(ad)}
+                  />
                   {fmt(t("ads_priority_weight"), { p: ad.priority, w: ad.weight })}
                 </div>
-                <Button size="sm" variant="ghost" onClick={() => remove(ad.id)}>
+                <Button
+                  aria-label={t("delete")}
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => remove(ad.id)}
+                >
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>

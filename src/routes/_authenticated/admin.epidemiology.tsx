@@ -147,7 +147,7 @@ function EpidemiologyPage() {
         </div>
         <div className="flex items-center gap-2">
           <Select value={String(rangeDays)} onValueChange={(v) => setRangeDays(Number(v))}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger aria-label={t("ind_period")} className="w-[180px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -172,7 +172,12 @@ function EpidemiologyPage() {
           </Button>
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="outline" size="icon" className="relative">
+              <Button
+                variant="outline"
+                size="icon"
+                className="relative"
+                aria-label={t("a11y_alerts")}
+              >
                 <Bell className="h-4 w-4" />
                 {openAlerts.length > 0 && (
                   <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground">
@@ -332,7 +337,7 @@ function EpidemiologyPage() {
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="font-semibold">{t("epi_seasonal")}</h2>
             <Select value={diseaseId} onValueChange={setDiseaseId}>
-              <SelectTrigger className="w-[260px]">
+              <SelectTrigger aria-label={t("epi_choose_disease")} className="w-[260px]">
                 <SelectValue placeholder={t("epi_choose_disease")} />
               </SelectTrigger>
               <SelectContent>

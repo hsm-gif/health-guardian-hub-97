@@ -134,6 +134,7 @@ function PromoCodesAdmin() {
               <div>
                 <Label>{t("promo_code_upper")}</Label>
                 <Input
+                  aria-label={t("promo_code_upper")}
                   value={form.code}
                   onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
                 />
@@ -141,6 +142,7 @@ function PromoCodesAdmin() {
               <div>
                 <Label>{t("description")}</Label>
                 <Input
+                  aria-label={t("description")}
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                 />
@@ -154,7 +156,7 @@ function PromoCodesAdmin() {
                       setForm({ ...form, discount_type: v as "percent" | "fixed" })
                     }
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("type")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -166,6 +168,7 @@ function PromoCodesAdmin() {
                 <div>
                   <Label>{t("res_value")}</Label>
                   <Input
+                    aria-label={t("res_value")}
                     type="number"
                     value={form.discount_value}
                     onChange={(e) =>
@@ -178,6 +181,7 @@ function PromoCodesAdmin() {
                 <div>
                   <Label>{t("promo_min_cart")}</Label>
                   <Input
+                    aria-label={t("promo_min_cart")}
                     type="number"
                     value={form.min_subtotal_cents}
                     onChange={(e) =>
@@ -188,6 +192,7 @@ function PromoCodesAdmin() {
                 <div>
                   <Label>{t("promo_max_uses")}</Label>
                   <Input
+                    aria-label={t("promo_max_uses")}
                     type="number"
                     value={form.usage_limit_total ?? ""}
                     onChange={(e) =>
@@ -202,6 +207,7 @@ function PromoCodesAdmin() {
               <div className="flex items-center justify-between">
                 <Label>{t("active")}</Label>
                 <Switch
+                  aria-label={t("active")}
                   checked={form.active}
                   onCheckedChange={(v) => setForm({ ...form, active: v })}
                 />

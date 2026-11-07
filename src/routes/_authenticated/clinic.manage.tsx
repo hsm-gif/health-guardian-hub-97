@@ -380,6 +380,7 @@ function ClinicManagePage() {
             <div className="space-y-2">
               <Label>{t("cm_name")}</Label>
               <Input
+                aria-label={t("cm_name")}
                 value={newName}
                 onChange={(e) => {
                   setNewName(e.target.value);
@@ -393,6 +394,7 @@ function ClinicManagePage() {
               <div className="flex items-center gap-1 text-sm">
                 <span className="text-muted-foreground">/clinic/</span>
                 <Input
+                  aria-label={t("cm_slug")}
                   value={newSlug}
                   onChange={(e) => setNewSlug(slugify(e.target.value))}
                   placeholder="cabinet-ahmed"
@@ -516,6 +518,7 @@ function ClinicManagePage() {
                 <div>
                   <Label>{t("common_name")}</Label>
                   <Input
+                    aria-label={t("common_name")}
                     value={clinic.name}
                     onChange={(e) => setClinic({ ...clinic, name: e.target.value })}
                   />
@@ -523,6 +526,7 @@ function ClinicManagePage() {
                 <div>
                   <Label>{t("cm_slug_label")}</Label>
                   <Input
+                    aria-label={t("cm_slug_label")}
                     value={clinic.slug}
                     onChange={(e) => setClinic({ ...clinic, slug: slugify(e.target.value) })}
                   />
@@ -531,12 +535,14 @@ function ClinicManagePage() {
                   <Label>{t("phone")}</Label>
                   <div className="flex gap-2">
                     <Input
+                      aria-label={t("phone")}
                       className="w-20"
                       placeholder="+213"
                       value={clinic.phone_country_code || ""}
                       onChange={(e) => setClinic({ ...clinic, phone_country_code: e.target.value })}
                     />
                     <Input
+                      aria-label={t("phone")}
                       value={clinic.phone || ""}
                       onChange={(e) => setClinic({ ...clinic, phone: e.target.value })}
                     />
@@ -545,6 +551,7 @@ function ClinicManagePage() {
                 <div>
                   <Label>{t("common_email")}</Label>
                   <Input
+                    aria-label={t("common_email")}
                     type="email"
                     value={clinic.email || ""}
                     onChange={(e) => setClinic({ ...clinic, email: e.target.value })}
@@ -553,6 +560,7 @@ function ClinicManagePage() {
                 <div className="sm:col-span-2">
                   <Label>{t("cm_website")}</Label>
                   <Input
+                    aria-label={t("cm_website")}
                     value={clinic.website || ""}
                     onChange={(e) => setClinic({ ...clinic, website: e.target.value })}
                   />
@@ -560,6 +568,7 @@ function ClinicManagePage() {
                 <div className="sm:col-span-2">
                   <Label>{t("landing_nav_about")}</Label>
                   <Textarea
+                    aria-label={t("landing_nav_about")}
                     rows={4}
                     value={clinic.bio || ""}
                     onChange={(e) => setClinic({ ...clinic, bio: e.target.value })}
@@ -659,6 +668,7 @@ function ClinicManagePage() {
                     >
                       <img src={url} alt="" className="h-full w-full object-cover" />
                       <button
+                        aria-label={t("a11y_remove")}
                         onClick={() => removeImage(url)}
                         className="absolute right-1 top-1 rounded-full bg-destructive/90 p-1 text-destructive-foreground opacity-0 transition group-hover:opacity-100"
                       >
@@ -682,7 +692,10 @@ function ClinicManagePage() {
                   {clinic.specialties?.map((s) => (
                     <Badge key={s} variant="secondary" className="gap-1">
                       {s}
-                      <button onClick={() => removeTag("specialties", s)}>
+                      <button
+                        aria-label={t("a11y_remove")}
+                        onClick={() => removeTag("specialties", s)}
+                      >
                         <X className="h-3 w-3" />
                       </button>
                     </Badge>
@@ -690,6 +703,7 @@ function ClinicManagePage() {
                 </div>
                 <div className="mt-2 flex gap-2">
                   <Input
+                    aria-label={t("cm_tab_specialties")}
                     value={tagInput.spec}
                     onChange={(e) => setTagInput({ ...tagInput, spec: e.target.value })}
                     onKeyDown={(e) => {
@@ -717,7 +731,10 @@ function ClinicManagePage() {
                   {clinic.equipment?.map((s) => (
                     <Badge key={s} variant="outline" className="gap-1">
                       {s}
-                      <button onClick={() => removeTag("equipment", s)}>
+                      <button
+                        aria-label={t("a11y_remove")}
+                        onClick={() => removeTag("equipment", s)}
+                      >
                         <X className="h-3 w-3" />
                       </button>
                     </Badge>
@@ -725,6 +742,7 @@ function ClinicManagePage() {
                 </div>
                 <div className="mt-2 flex gap-2">
                   <Input
+                    aria-label={t("cm_equipment")}
                     value={tagInput.eq}
                     onChange={(e) => setTagInput({ ...tagInput, eq: e.target.value })}
                     onKeyDown={(e) => {
@@ -775,6 +793,7 @@ function ClinicManagePage() {
                       <div>
                         <Label>{t("common_name")}</Label>
                         <Input
+                          aria-label={t("common_name")}
                           value={svcEdit?.name || ""}
                           onChange={(e) => setSvcEdit({ ...svcEdit, name: e.target.value })}
                         />
@@ -782,6 +801,7 @@ function ClinicManagePage() {
                       <div>
                         <Label>{t("description")}</Label>
                         <Textarea
+                          aria-label={t("description")}
                           value={svcEdit?.description || ""}
                           onChange={(e) => setSvcEdit({ ...svcEdit, description: e.target.value })}
                         />
@@ -790,6 +810,7 @@ function ClinicManagePage() {
                         <div>
                           <Label>{t("common_price")}</Label>
                           <Input
+                            aria-label={t("common_price")}
                             type="number"
                             value={svcEdit?.price ?? ""}
                             onChange={(e) =>
@@ -800,6 +821,7 @@ function ClinicManagePage() {
                         <div>
                           <Label>{t("currency")}</Label>
                           <Input
+                            aria-label={t("currency")}
                             value={svcEdit?.currency || "DZD"}
                             onChange={(e) => setSvcEdit({ ...svcEdit, currency: e.target.value })}
                           />
@@ -807,6 +829,7 @@ function ClinicManagePage() {
                         <div>
                           <Label>{t("tc_duration_min")}</Label>
                           <Input
+                            aria-label={t("tc_duration_min")}
                             type="number"
                             value={svcEdit?.duration_minutes ?? ""}
                             onChange={(e) =>
@@ -817,6 +840,7 @@ function ClinicManagePage() {
                       </div>
                       <div className="flex items-center gap-2">
                         <Switch
+                          aria-label={t("active")}
                           checked={svcEdit?.active ?? true}
                           onCheckedChange={(v) => setSvcEdit({ ...svcEdit, active: v })}
                         />
@@ -874,7 +898,12 @@ function ClinicManagePage() {
                         >
                           {t("edit")}
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => deleteService(s.id)}>
+                        <Button
+                          aria-label={t("delete")}
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => deleteService(s.id)}
+                        >
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       </TableCell>
@@ -920,6 +949,7 @@ function ClinicManagePage() {
               <div>
                 <Label>{t("address")}</Label>
                 <Input
+                  aria-label={t("address")}
                   value={clinic.address || ""}
                   onChange={(e) => setClinic({ ...clinic, address: e.target.value })}
                 />
@@ -945,6 +975,7 @@ function ClinicManagePage() {
                 <div>
                   <Label>{t("cm_city")}</Label>
                   <Input
+                    aria-label={t("cm_city")}
                     value={clinic.city || ""}
                     onChange={(e) => setClinic({ ...clinic, city: e.target.value })}
                   />
@@ -952,6 +983,7 @@ function ClinicManagePage() {
                 <div>
                   <Label>{t("cart_country")}</Label>
                   <Input
+                    aria-label={t("cart_country")}
                     value={clinic.country || ""}
                     onChange={(e) => setClinic({ ...clinic, country: e.target.value })}
                   />
@@ -959,6 +991,7 @@ function ClinicManagePage() {
                 <div>
                   <Label>{t("cm_latitude")}</Label>
                   <Input
+                    aria-label={t("cm_latitude")}
                     type="number"
                     step="0.000001"
                     value={clinic.lat ?? ""}
@@ -970,6 +1003,7 @@ function ClinicManagePage() {
                 <div>
                   <Label>{t("cm_longitude")}</Label>
                   <Input
+                    aria-label={t("cm_longitude")}
                     type="number"
                     step="0.000001"
                     value={clinic.lng ?? ""}
@@ -1048,6 +1082,7 @@ function ClinicManagePage() {
                         <div>
                           <Label>{t("cm_member_email")}</Label>
                           <Input
+                            aria-label={t("cm_member_email")}
                             value={memberEmail}
                             onChange={(e) => setMemberEmail(e.target.value)}
                             placeholder="membre@exemple.com"
@@ -1062,7 +1097,7 @@ function ClinicManagePage() {
                             value={memberRole}
                             onValueChange={(v) => setMemberRole(v as Member["role"])}
                           >
-                            <SelectTrigger>
+                            <SelectTrigger aria-label={t("tc_guest_role")}>
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -1102,6 +1137,7 @@ function ClinicManagePage() {
                       <TableCell className="text-end">
                         {m.role !== "super_admin" && (
                           <Button
+                            aria-label={t("delete")}
                             variant="ghost"
                             size="sm"
                             onClick={() => removeMember(m.id, m.user_id)}

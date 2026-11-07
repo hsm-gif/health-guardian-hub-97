@@ -488,7 +488,7 @@ function LabSamplesPage() {
                         <Badge variant="outline">{t("lab_st_validated")}</Badge>
                       ) : (
                         <Select value={s.status} onValueChange={(v) => updateStatus(s.id, v)}>
-                          <SelectTrigger className="h-8 w-40">
+                          <SelectTrigger aria-label={t("tx_status")} className="h-8 w-40">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -519,7 +519,12 @@ function LabSamplesPage() {
                       >
                         <Microscope className="h-4 w-4" />
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => showQr(s)}>
+                      <Button
+                        aria-label={t("a11y_qr_code")}
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => showQr(s)}
+                      >
                         <QrCode className="h-4 w-4" />
                       </Button>
                       <Button
@@ -565,7 +570,7 @@ function LabSamplesPage() {
                     setForm({ ...form, patient_id: v, patient_name: p?.full_name ?? "" });
                   }}
                 >
-                  <SelectTrigger className="flex-1">
+                  <SelectTrigger aria-label={t("patient_name")} className="flex-1">
                     <SelectValue placeholder={t("lab_select_patient_placeholder")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -601,7 +606,7 @@ function LabSamplesPage() {
                   value={form.test_type}
                   onValueChange={(v) => setForm({ ...form, test_type: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("test_type")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -620,7 +625,7 @@ function LabSamplesPage() {
                   value={form.tube_color}
                   onValueChange={(v) => setForm({ ...form, tube_color: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("tube_color")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -636,7 +641,7 @@ function LabSamplesPage() {
             <div>
               <Label>{t("urgency")}</Label>
               <Select value={form.urgency} onValueChange={(v) => setForm({ ...form, urgency: v })}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("urgency")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -669,6 +674,7 @@ function LabSamplesPage() {
             <div>
               <Label>{t("notes")}</Label>
               <Textarea
+                aria-label={t("notes")}
                 value={form.notes}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
               />
@@ -707,6 +713,7 @@ function LabSamplesPage() {
             <div>
               <Label>{t("cart_full_name")}</Label>
               <Input
+                aria-label={t("cart_full_name")}
                 value={newPatient.full_name}
                 onChange={(e) => setNewPatient({ ...newPatient, full_name: e.target.value })}
               />
@@ -715,6 +722,7 @@ function LabSamplesPage() {
               <div>
                 <Label>{t("phone")}</Label>
                 <Input
+                  aria-label={t("phone")}
                   value={newPatient.phone}
                   onChange={(e) => setNewPatient({ ...newPatient, phone: e.target.value })}
                 />
@@ -722,6 +730,7 @@ function LabSamplesPage() {
               <div>
                 <Label>{t("date_of_birth")}</Label>
                 <Input
+                  aria-label={t("date_of_birth")}
                   type="date"
                   value={newPatient.date_of_birth}
                   onChange={(e) => setNewPatient({ ...newPatient, date_of_birth: e.target.value })}
@@ -734,7 +743,7 @@ function LabSamplesPage() {
                 value={newPatient.gender}
                 onValueChange={(v) => setNewPatient({ ...newPatient, gender: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("lab_gender")}>
                   <SelectValue placeholder="--" />
                 </SelectTrigger>
                 <SelectContent>
@@ -746,6 +755,7 @@ function LabSamplesPage() {
             <div>
               <Label>{t("address")}</Label>
               <Textarea
+                aria-label={t("address")}
                 value={newPatient.address}
                 onChange={(e) => setNewPatient({ ...newPatient, address: e.target.value })}
               />

@@ -303,7 +303,12 @@ export function PrescriptionsTab({
                       </>
                     )}
                     {!readOnly && (
-                      <Button variant="ghost" size="icon" onClick={() => handleDelete(p.id)}>
+                      <Button
+                        aria-label={t("delete")}
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleDelete(p.id)}
+                      >
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     )}
@@ -342,6 +347,7 @@ export function PrescriptionsTab({
                 <div>
                   <Label>{t("dosage")}</Label>
                   <Input
+                    aria-label={t("dosage")}
                     value={form.dosage}
                     onChange={(e) => setForm({ ...form, dosage: e.target.value })}
                   />
@@ -349,6 +355,7 @@ export function PrescriptionsTab({
                 <div>
                   <Label>{t("frequency")}</Label>
                   <Input
+                    aria-label={t("frequency")}
                     value={form.frequency}
                     onChange={(e) => setForm({ ...form, frequency: e.target.value })}
                   />
@@ -356,6 +363,7 @@ export function PrescriptionsTab({
                 <div>
                   <Label>{t("duration")}</Label>
                   <Input
+                    aria-label={t("duration")}
                     value={form.duration}
                     onChange={(e) => setForm({ ...form, duration: e.target.value })}
                   />
@@ -364,6 +372,7 @@ export function PrescriptionsTab({
               <div>
                 <Label>{t("notes")}</Label>
                 <Textarea
+                  aria-label={t("notes")}
                   rows={2}
                   value={form.notes}
                   onChange={(e) => setForm({ ...form, notes: e.target.value })}
@@ -452,6 +461,7 @@ export function PrescriptionsTab({
           <div className="space-y-2">
             <Label>{t("rx_reason_required")}</Label>
             <Textarea
+              aria-label={t("rx_reason_required")}
               rows={3}
               value={revokeReason}
               onChange={(e) => setRevokeReason(e.target.value)}

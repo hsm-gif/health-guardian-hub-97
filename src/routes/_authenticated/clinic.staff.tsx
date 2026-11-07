@@ -255,7 +255,7 @@ function StaffPage() {
                   value={leaveForm.kind}
                   onValueChange={(v) => setLeaveForm({ ...leaveForm, kind: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("type")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -269,6 +269,7 @@ function StaffPage() {
               <div>
                 <Label>{t("common_start")}</Label>
                 <Input
+                  aria-label={t("common_start")}
                   type="datetime-local"
                   value={leaveForm.startsAt}
                   onChange={(e) => setLeaveForm({ ...leaveForm, startsAt: e.target.value })}
@@ -277,6 +278,7 @@ function StaffPage() {
               <div>
                 <Label>{t("common_end")}</Label>
                 <Input
+                  aria-label={t("common_end")}
                   type="datetime-local"
                   value={leaveForm.endsAt}
                   onChange={(e) => setLeaveForm({ ...leaveForm, endsAt: e.target.value })}
@@ -285,6 +287,7 @@ function StaffPage() {
               <div>
                 <Label>{t("common_reason")}</Label>
                 <Input
+                  aria-label={t("common_reason")}
                   value={leaveForm.reason}
                   onChange={(e) => setLeaveForm({ ...leaveForm, reason: e.target.value })}
                 />

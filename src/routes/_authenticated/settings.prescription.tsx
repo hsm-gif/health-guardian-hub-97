@@ -112,15 +112,23 @@ function PrescriptionSettingsPage() {
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <Label>{t("full_name")}</Label>
-                <Input value={form.full_name} onChange={update("full_name")} />
+                <Input
+                  aria-label={t("full_name")}
+                  value={form.full_name}
+                  onChange={update("full_name")}
+                />
               </div>
               <div className="space-y-2">
                 <Label>{t("specialty")}</Label>
-                <Input value={form.specialty} onChange={update("specialty")} />
+                <Input
+                  aria-label={t("specialty")}
+                  value={form.specialty}
+                  onChange={update("specialty")}
+                />
               </div>
               <div className="space-y-2">
                 <Label>{t("phone")}</Label>
-                <Input value={form.phone} onChange={update("phone")} />
+                <Input aria-label={t("phone")} value={form.phone} onChange={update("phone")} />
               </div>
             </CardContent>
           </Card>
@@ -132,11 +140,19 @@ function PrescriptionSettingsPage() {
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <Label>{t("clinic_name")}</Label>
-                <Input value={form.clinic_name} onChange={update("clinic_name")} />
+                <Input
+                  aria-label={t("clinic_name")}
+                  value={form.clinic_name}
+                  onChange={update("clinic_name")}
+                />
               </div>
               <div className="space-y-2">
                 <Label>{t("clinic_address")}</Label>
-                <Input value={form.clinic_address} onChange={update("clinic_address")} />
+                <Input
+                  aria-label={t("clinic_address")}
+                  value={form.clinic_address}
+                  onChange={update("clinic_address")}
+                />
               </div>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -178,6 +194,7 @@ function PrescriptionSettingsPage() {
             </CardHeader>
             <CardContent>
               <Textarea
+                aria-label={t("prescription_header")}
                 rows={4}
                 value={form.prescription_header}
                 onChange={update("prescription_header")}
@@ -192,6 +209,7 @@ function PrescriptionSettingsPage() {
             </CardHeader>
             <CardContent>
               <Textarea
+                aria-label={t("prescription_footer")}
                 rows={4}
                 value={form.prescription_footer}
                 onChange={update("prescription_footer")}

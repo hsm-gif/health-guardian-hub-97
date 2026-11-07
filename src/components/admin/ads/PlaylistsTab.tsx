@@ -122,7 +122,7 @@ export function PlaylistsTab() {
             <div className="font-semibold">{t("ads_playlists")}</div>
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
-                <Button size="sm">
+                <Button size="sm" aria-label={t("common_add")}>
                   <Plus className="h-4 w-4" />
                 </Button>
               </DialogTrigger>
@@ -134,6 +134,7 @@ export function PlaylistsTab() {
                   <div>
                     <Label>{t("common_name")}</Label>
                     <Input
+                      aria-label={t("common_name")}
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                     />
@@ -141,6 +142,7 @@ export function PlaylistsTab() {
                   <div>
                     <Label>{t("ads_playlist_slug")}</Label>
                     <Input
+                      aria-label={t("ads_playlist_slug")}
                       value={form.slug}
                       onChange={(e) => setForm({ ...form, slug: e.target.value })}
                       placeholder="default"
@@ -152,7 +154,7 @@ export function PlaylistsTab() {
                       value={form.transition}
                       onValueChange={(v) => setForm({ ...form, transition: v })}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label={t("ads_transition")}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -183,6 +185,7 @@ export function PlaylistsTab() {
                 <div className="text-xs text-muted-foreground">{p.slug ?? "—"}</div>
               </div>
               <Switch
+                aria-label={t("active")}
                 checked={p.active}
                 onCheckedChange={() => togglePlaylist(p)}
                 onClick={(e) => e.stopPropagation()}
@@ -203,7 +206,7 @@ export function PlaylistsTab() {
               <div className="flex items-center justify-between">
                 <div className="font-semibold">{fmt(t("ui_items_n"), { n: items.length })}</div>
                 <Select onValueChange={addItem}>
-                  <SelectTrigger className="w-60">
+                  <SelectTrigger aria-label={t("ads_add_ad")} className="w-60">
                     <SelectValue placeholder={t("ads_add_ad")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -240,7 +243,12 @@ export function PlaylistsTab() {
                     >
                       ↓
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => removeItem(it.id)}>
+                    <Button
+                      aria-label={t("delete")}
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => removeItem(it.id)}
+                    >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>

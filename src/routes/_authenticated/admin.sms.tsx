@@ -155,11 +155,17 @@ function SmsRow({
         <div className="grid gap-2 sm:grid-cols-3">
           <div>
             <Label className="text-xs">{t("asms_quota")}</Label>
-            <Input type="number" value={quota} onChange={(e) => setQuota(Number(e.target.value))} />
+            <Input
+              aria-label={t("asms_quota")}
+              type="number"
+              value={quota}
+              onChange={(e) => setQuota(Number(e.target.value))}
+            />
           </div>
           <div>
             <Label className="text-xs">{t("unit_price")}</Label>
             <Input
+              aria-label={t("unit_price")}
               type="number"
               value={unitCost}
               onChange={(e) => setUnitCost(Number(e.target.value))}
@@ -168,7 +174,7 @@ function SmsRow({
           <div>
             <Label className="text-xs">{t("asms_billing")}</Label>
             <Select value={billing} onValueChange={(v) => setBilling(v as Row["billing_mode"])}>
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("asms_billing")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

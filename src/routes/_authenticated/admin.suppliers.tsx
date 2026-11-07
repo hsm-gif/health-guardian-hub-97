@@ -229,10 +229,19 @@ function AdminSuppliers() {
                         {s.phone || s.email || s.contact_name}
                       </TableCell>
                       <TableCell onClick={(e) => e.stopPropagation()}>
-                        <Switch checked={s.active} onCheckedChange={(v) => toggleSup(s.id, v)} />
+                        <Switch
+                          aria-label={t("active")}
+                          checked={s.active}
+                          onCheckedChange={(v) => toggleSup(s.id, v)}
+                        />
                       </TableCell>
                       <TableCell onClick={(e) => e.stopPropagation()}>
-                        <Button size="sm" variant="ghost" onClick={() => removeSup(s.id)}>
+                        <Button
+                          aria-label={t("delete")}
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => removeSup(s.id)}
+                        >
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </TableCell>
@@ -283,10 +292,19 @@ function AdminSuppliers() {
                       </TableCell>
                       <TableCell>{p.stock}</TableCell>
                       <TableCell>
-                        <Switch checked={p.active} onCheckedChange={(v) => toggleProd(p.id, v)} />
+                        <Switch
+                          aria-label={t("active")}
+                          checked={p.active}
+                          onCheckedChange={(v) => toggleProd(p.id, v)}
+                        />
                       </TableCell>
                       <TableCell>
-                        <Button size="sm" variant="ghost" onClick={() => removeProd(p.id)}>
+                        <Button
+                          aria-label={t("delete")}
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => removeProd(p.id)}
+                        >
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </TableCell>
@@ -308,6 +326,7 @@ function AdminSuppliers() {
             <div>
               <Label>{t("name")}</Label>
               <Input
+                aria-label={t("name")}
                 value={supForm.name}
                 onChange={(e) => setSupForm({ ...supForm, name: e.target.value })}
               />
@@ -316,6 +335,7 @@ function AdminSuppliers() {
               <div>
                 <Label>{t("category")}</Label>
                 <Input
+                  aria-label={t("category")}
                   value={supForm.category}
                   onChange={(e) => setSupForm({ ...supForm, category: e.target.value })}
                   placeholder={t("sup_category_ph")}
@@ -324,6 +344,7 @@ function AdminSuppliers() {
               <div>
                 <Label>{t("contact")}</Label>
                 <Input
+                  aria-label={t("contact")}
                   value={supForm.contact_name}
                   onChange={(e) => setSupForm({ ...supForm, contact_name: e.target.value })}
                 />
@@ -331,6 +352,7 @@ function AdminSuppliers() {
               <div>
                 <Label>{t("common_email")}</Label>
                 <Input
+                  aria-label={t("common_email")}
                   type="email"
                   value={supForm.email}
                   onChange={(e) => setSupForm({ ...supForm, email: e.target.value })}
@@ -339,6 +361,7 @@ function AdminSuppliers() {
               <div>
                 <Label>{t("phone")}</Label>
                 <Input
+                  aria-label={t("phone")}
                   value={supForm.phone}
                   onChange={(e) => setSupForm({ ...supForm, phone: e.target.value })}
                 />
@@ -346,6 +369,7 @@ function AdminSuppliers() {
               <div className="col-span-2">
                 <Label>{t("city")}</Label>
                 <Input
+                  aria-label={t("city")}
                   value={supForm.city}
                   onChange={(e) => setSupForm({ ...supForm, city: e.target.value })}
                 />
@@ -370,6 +394,7 @@ function AdminSuppliers() {
             <div>
               <Label>{t("product")}</Label>
               <Input
+                aria-label={t("product")}
                 value={prodForm.name}
                 onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })}
               />
@@ -378,6 +403,7 @@ function AdminSuppliers() {
               <div>
                 <Label>SKU</Label>
                 <Input
+                  aria-label="SKU"
                   value={prodForm.sku}
                   onChange={(e) => setProdForm({ ...prodForm, sku: e.target.value })}
                 />
@@ -385,6 +411,7 @@ function AdminSuppliers() {
               <div>
                 <Label>{t("category")}</Label>
                 <Input
+                  aria-label={t("category")}
                   value={prodForm.category}
                   onChange={(e) => setProdForm({ ...prodForm, category: e.target.value })}
                 />
@@ -395,7 +422,7 @@ function AdminSuppliers() {
                   value={prodForm.unit}
                   onValueChange={(v) => setProdForm({ ...prodForm, unit: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("sup_unit")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -411,6 +438,7 @@ function AdminSuppliers() {
               <div>
                 <Label>{t("unit_price")} (DZD)</Label>
                 <Input
+                  aria-label={t("unit_price")}
                   type="number"
                   value={prodForm.unit_price}
                   onChange={(e) => setProdForm({ ...prodForm, unit_price: e.target.value })}
@@ -419,6 +447,7 @@ function AdminSuppliers() {
               <div className="col-span-2">
                 <Label>{t("stock")}</Label>
                 <Input
+                  aria-label={t("stock")}
                   type="number"
                   value={prodForm.stock}
                   onChange={(e) => setProdForm({ ...prodForm, stock: e.target.value })}

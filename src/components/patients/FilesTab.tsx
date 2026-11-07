@@ -147,6 +147,7 @@ export function FilesTab({
                 </p>
               </div>
               <Button
+                aria-label={t("download")}
                 variant="ghost"
                 size="icon"
                 onClick={() => handleDownload(f.storage_path, f.file_name)}
@@ -155,6 +156,7 @@ export function FilesTab({
               </Button>
               {!readOnly && (
                 <Button
+                  aria-label={t("delete")}
                   variant="ghost"
                   size="icon"
                   onClick={() => handleDelete(f.id, f.storage_path)}

@@ -88,6 +88,7 @@ export function AiArticleDialog({
           <div>
             <Label>{t("ai_article_brief")}</Label>
             <Textarea
+              aria-label={t("ai_article_brief")}
               rows={4}
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
@@ -100,7 +101,7 @@ export function AiArticleDialog({
             <div>
               <Label>{t("language")}</Label>
               <Select value={language} onValueChange={(v) => setLanguage(v as "fr" | "ar")}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("language")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -112,7 +113,7 @@ export function AiArticleDialog({
             <div>
               <Label>{t("ai_tone")}</Label>
               <Select value={tone} onValueChange={(v) => setTone(v as typeof tone)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("ai_tone")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -126,7 +127,7 @@ export function AiArticleDialog({
             <div>
               <Label>{t("ai_length")}</Label>
               <Select value={length} onValueChange={(v) => setLength(v as typeof length)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("ai_length")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

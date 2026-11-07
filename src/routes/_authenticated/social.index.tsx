@@ -405,7 +405,10 @@ function SocialFeedPage() {
               )}
 
               <Select value={audience} onValueChange={(v) => setAudience(v as Audience)}>
-                <SelectTrigger className="h-8 w-auto gap-1 border-dashed text-xs">
+                <SelectTrigger
+                  aria-label={t("admin_help_audience")}
+                  className="h-8 w-auto gap-1 border-dashed text-xs"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -887,6 +890,7 @@ function CommentComposer({
   pending: boolean;
   placeholder: string;
 }) {
+  const { t } = useI18n();
   const [text, setText] = useState("");
   const submit = () => {
     if (!text.trim()) return;
@@ -907,7 +911,12 @@ function CommentComposer({
           }
         }}
       />
-      <Button size="sm" onClick={submit} disabled={!text.trim() || pending}>
+      <Button
+        size="sm"
+        onClick={submit}
+        disabled={!text.trim() || pending}
+        aria-label={t("common_send")}
+      >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
       </Button>
     </div>

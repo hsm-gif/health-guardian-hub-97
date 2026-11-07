@@ -105,7 +105,7 @@ export function ProviderConfigForm({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Button asChild size="sm" variant="ghost">
-            <Link to="/admin/payments">
+            <Link to="/admin/payments" aria-label={t("nav_back")}>
               <ArrowLeft className="h-4 w-4" />
             </Link>
           </Button>
@@ -132,7 +132,7 @@ export function ProviderConfigForm({
                 updateProv.mutate({ data: { code, mode: v as "test" | "live" } })
               }
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label={t("pay_mode")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -144,6 +144,7 @@ export function ProviderConfigForm({
           <div>
             <Label>{t("currency")}</Label>
             <Input
+              aria-label={t("currency")}
               defaultValue={provider.currency}
               onBlur={(e) =>
                 e.target.value !== provider.currency &&
@@ -185,6 +186,7 @@ export function ProviderConfigForm({
                 </div>
                 {isSet && (
                   <Button
+                    aria-label={t("delete")}
                     variant="ghost"
                     size="icon"
                     className="self-end"
@@ -220,6 +222,7 @@ export function ProviderConfigForm({
                 <Button
                   size="icon"
                   variant="ghost"
+                  aria-label={t("a11y_copy")}
                   onClick={() => {
                     navigator.clipboard.writeText(webhookUrl);
                     toast.success(t("pcf_url_copied"));

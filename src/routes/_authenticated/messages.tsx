@@ -610,6 +610,7 @@ function MessagesPage() {
                       )}
                       <span className="max-w-[140px] truncate">{a.name}</span>
                       <button
+                        aria-label={t("a11y_remove")}
                         type="button"
                         onClick={() => setPending((p) => p.filter((_, j) => j !== i))}
                         className="text-muted-foreground hover:text-foreground"
@@ -670,6 +671,7 @@ function MessagesPage() {
                 <Button
                   type="submit"
                   size="icon"
+                  aria-label={t("common_send")}
                   disabled={sending || (!draft.trim() && pending.length === 0)}
                 >
                   {sending ? (

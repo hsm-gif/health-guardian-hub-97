@@ -52,11 +52,17 @@ function NewLive() {
       <Card className="space-y-4 p-4">
         <div>
           <Label>{t("admin_help_title_field")}</Label>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
+          <Input
+            aria-label={t("admin_help_title_field")}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            maxLength={200}
+          />
         </div>
         <div>
           <Label>{t("description")}</Label>
           <Textarea
+            aria-label={t("description")}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             maxLength={2000}
@@ -65,7 +71,7 @@ function NewLive() {
         <div>
           <Label>{t("category")}</Label>
           <Select value={category} onValueChange={(v) => setCategory(v as "social" | "medical")}>
-            <SelectTrigger>
+            <SelectTrigger aria-label={t("category")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

@@ -70,10 +70,11 @@ export function CommandPalette() {
         size="sm"
         className="gap-2 px-2 text-muted-foreground"
         onClick={() => setOpen(true)}
-        aria-label={t("cmdk_open")}
         aria-keyshortcuts="Control+K Meta+K"
       >
-        <Search className="h-5 w-5" />
+        <Search className="h-5 w-5" aria-hidden="true" />
+        {/* Name = "Search" + the visible shortcut (WCAG 2.5.3, label in name). */}
+        <span className="sr-only">{t("cmdk_open")}</span>
         <kbd className="hidden rounded border bg-muted px-1.5 font-mono text-[10px] lg:inline">
           {isMac ? "⌘" : "Ctrl"} K
         </kbd>

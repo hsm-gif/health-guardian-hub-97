@@ -6,6 +6,7 @@
 //   npm run db:start && npm run db:seed      # Docker; local base only
 //   npm run dev:local                        # app on http://localhost:8080
 //   npm run test:e2e                         # A11Y=1 also runs axe on each page
+//   (E2E_PATHS=/a,/b limits the walk to these menu entries)
 //
 // Second factor: the script removes the test account's TOTP factors (local
 // admin API), enrols a new one and answers with a computed code, so the
@@ -212,7 +213,11 @@ for (const email of selected) {
   else console.log(`  ok accueil ${first.path} (accueil du rôle : ${home})`);
 
   // 2. Every menu entry opens, without error or redirect.
-  const items = getNavSections(roles).flatMap((s) => s.items);
+  // E2E_PATHS=/appointments,/clinic/queue limits the walk to these menu entries.
+  const paths = (process.env.E2E_PATHS ?? "").split(",").filter(Boolean);
+  const items = getNavSections(roles)
+    .flatMap((s) => s.items)
+    .filter((i) => !paths.length || paths.includes(i.to));
   const seen = new Set();
   for (const item of items) {
     const href = hrefOf(item);
@@ -230,8 +235,14 @@ for (const email of selected) {
           runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
         }),
       );
-      for (const v of res.violations)
+      for (const v of res.violations) {
         fail(email, `${href} accessibilité ${v.id} (${v.nodes.length})`);
+        // Where: selector and start of the element, to find it in the code.
+        for (const n of v.nodes.slice(0, Number(process.env.SHOW ?? 3))) {
+          const html = n.html.replace(/\s+/g, " ").slice(0, 140);
+          console.log(`      ${n.target.join(" ")}  ${html}`);
+        }
+      }
     }
   }
 

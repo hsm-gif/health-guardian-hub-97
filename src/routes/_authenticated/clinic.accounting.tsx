@@ -155,16 +155,26 @@ function AccountingPage() {
               <CardContent className="grid grid-cols-1 md:grid-cols-4 gap-3">
                 <div>
                   <Label>{t("common_from")}</Label>
-                  <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+                  <Input
+                    aria-label={t("common_from")}
+                    type="date"
+                    value={from}
+                    onChange={(e) => setFrom(e.target.value)}
+                  />
                 </div>
                 <div>
                   <Label>{t("common_to")}</Label>
-                  <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+                  <Input
+                    aria-label={t("common_to")}
+                    type="date"
+                    value={to}
+                    onChange={(e) => setTo(e.target.value)}
+                  />
                 </div>
                 <div>
                   <Label>{t("acc_format")}</Label>
                   <Select value={format} onValueChange={(v) => setFormat(v as any)}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("acc_format")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -237,6 +247,7 @@ function AccountingPage() {
                   <div key={k}>
                     <Label>{l}</Label>
                     <Input
+                      aria-label={l}
                       value={s[k] ?? ""}
                       onChange={(e) => setS({ ...s, [k]: e.target.value })}
                     />
@@ -245,6 +256,7 @@ function AccountingPage() {
                 <div>
                   <Label>{t("acc_default_vat")}</Label>
                   <Input
+                    aria-label={t("acc_default_vat")}
                     type="number"
                     step="0.01"
                     value={s.vat_rate_default}
@@ -254,6 +266,7 @@ function AccountingPage() {
                 <div>
                   <Label>{t("acc_fiscal_start")}</Label>
                   <Input
+                    aria-label={t("acc_fiscal_start")}
                     type="number"
                     min={1}
                     max={12}

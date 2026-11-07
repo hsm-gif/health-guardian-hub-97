@@ -111,6 +111,7 @@ function UploadReel() {
         <div>
           <Label>{t("reel_caption")}</Label>
           <Textarea
+            aria-label={t("reel_caption")}
             value={caption}
             onChange={(e) => setCaption(e.target.value)}
             maxLength={500}
@@ -120,7 +121,7 @@ function UploadReel() {
         <div>
           <Label>{t("category")}</Label>
           <Select value={category} onValueChange={(v) => setCategory(v as "social" | "medical")}>
-            <SelectTrigger>
+            <SelectTrigger aria-label={t("category")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

@@ -91,6 +91,7 @@ export function PackagesTab() {
               <div>
                 <Label>{t("common_name")}</Label>
                 <Input
+                  aria-label={t("common_name")}
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                 />
@@ -98,6 +99,7 @@ export function PackagesTab() {
               <div>
                 <Label>{t("description")}</Label>
                 <Textarea
+                  aria-label={t("description")}
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                 />
@@ -106,6 +108,7 @@ export function PackagesTab() {
                 <div>
                   <Label>{t("ads_duration_days")}</Label>
                   <Input
+                    aria-label={t("ads_duration_days")}
                     type="number"
                     value={form.duration_days}
                     onChange={(e) => setForm({ ...form, duration_days: Number(e.target.value) })}
@@ -114,6 +117,7 @@ export function PackagesTab() {
                 <div>
                   <Label>{t("ads_views_included")}</Label>
                   <Input
+                    aria-label={t("ads_views_included")}
                     type="number"
                     value={form.impressions}
                     onChange={(e) => setForm({ ...form, impressions: Number(e.target.value) })}
@@ -122,6 +126,7 @@ export function PackagesTab() {
                 <div>
                   <Label>{t("common_price")}</Label>
                   <Input
+                    aria-label={t("common_price")}
                     type="number"
                     value={form.price}
                     onChange={(e) => setForm({ ...form, price: Number(e.target.value) })}
@@ -166,8 +171,17 @@ export function PackagesTab() {
                 })}
               </div>
               <div className="flex items-center justify-between pt-2">
-                <Switch checked={p.active} onCheckedChange={() => toggle(p)} />
-                <Button size="sm" variant="ghost" onClick={() => remove(p.id)}>
+                <Switch
+                  aria-label={t("active")}
+                  checked={p.active}
+                  onCheckedChange={() => toggle(p)}
+                />
+                <Button
+                  aria-label={t("delete")}
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => remove(p.id)}
+                >
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>

@@ -323,13 +323,19 @@ function LabInvoicesPage() {
                     </TableCell>
                     <TableCell className="text-xs">{formatDate(inv.created_at, lang)}</TableCell>
                     <TableCell className="space-x-1 text-end">
-                      <Button size="sm" variant="ghost" onClick={() => downloadInvoice(inv)}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => downloadInvoice(inv)}
+                        aria-label={t("download")}
+                      >
                         <Download className="h-4 w-4" />
                       </Button>
                       {inv.status !== "paid" && (
                         <Button
                           size="sm"
                           variant="ghost"
+                          aria-label={t("common_payment")}
                           onClick={() => {
                             setPayOpen(inv);
                             setPay({
@@ -378,6 +384,7 @@ function LabInvoicesPage() {
                   />
                 ) : (
                   <Input
+                    aria-label={t("patient_name")}
                     value={form.patient_name}
                     onChange={(e) => setForm({ ...form, patient_name: e.target.value })}
                   />
@@ -386,6 +393,7 @@ function LabInvoicesPage() {
               <div>
                 <Label>{t("phone")}</Label>
                 <Input
+                  aria-label={t("phone")}
                   value={form.patient_phone}
                   onChange={(e) => setForm({ ...form, patient_phone: e.target.value })}
                 />
@@ -394,7 +402,7 @@ function LabInvoicesPage() {
             <div>
               <Label>{t("add_item")}</Label>
               <Select onValueChange={addItem}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("add_item")}>
                   <SelectValue placeholder={t("lab_choose_act")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -426,6 +434,7 @@ function LabInvoicesPage() {
                         <TableCell className="text-xs">{it.label}</TableCell>
                         <TableCell>
                           <Input
+                            aria-label={t("rfq_qty")}
                             type="number"
                             min={1}
                             value={it.quantity}
@@ -436,7 +445,12 @@ function LabInvoicesPage() {
                         <TableCell>{it.unit_price.toFixed(2)}</TableCell>
                         <TableCell>{it.line_total.toFixed(2)}</TableCell>
                         <TableCell>
-                          <Button size="sm" variant="ghost" onClick={() => removeItem(i)}>
+                          <Button
+                            aria-label={t("delete")}
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => removeItem(i)}
+                          >
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </TableCell>
@@ -483,6 +497,7 @@ function LabInvoicesPage() {
                 {t("amount")} ({payOpen?.currency})
               </Label>
               <Input
+                aria-label={t("amount")}
                 type="number"
                 value={pay.amount}
                 onChange={(e) => setPay({ ...pay, amount: e.target.value })}
@@ -491,7 +506,7 @@ function LabInvoicesPage() {
             <div>
               <Label>{t("payment_method")}</Label>
               <Select value={pay.method} onValueChange={(v) => setPay({ ...pay, method: v })}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("payment_method")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -506,6 +521,7 @@ function LabInvoicesPage() {
             <div>
               <Label>{t("common_reference")}</Label>
               <Input
+                aria-label={t("common_reference")}
                 value={pay.reference}
                 onChange={(e) => setPay({ ...pay, reference: e.target.value })}
                 placeholder={t("lab_payment_ref_placeholder")}

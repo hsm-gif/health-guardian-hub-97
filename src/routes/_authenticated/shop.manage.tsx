@@ -308,7 +308,7 @@ function ShopManagePage() {
                 value={newShop.supplier_id}
                 onValueChange={(v) => setNewShop({ ...newShop, supplier_id: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("sm_supplier_profile")}>
                   <SelectValue placeholder={t("common_choose")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -326,6 +326,7 @@ function ShopManagePage() {
             <div>
               <Label>{t("sm_shop_name")}</Label>
               <Input
+                aria-label={t("sm_shop_name")}
                 value={newShop.shop_name}
                 onChange={(e) => setNewShop({ ...newShop, shop_name: e.target.value })}
               />
@@ -333,6 +334,7 @@ function ShopManagePage() {
             <div>
               <Label>{t("sm_slug")}</Label>
               <Input
+                aria-label={t("sm_slug")}
                 value={newShop.slug}
                 onChange={(e) => setNewShop({ ...newShop, slug: e.target.value })}
                 placeholder="ma-boutique"
@@ -341,6 +343,7 @@ function ShopManagePage() {
             <div>
               <Label>{t("sm_bio")}</Label>
               <Textarea
+                aria-label={t("sm_bio")}
                 value={newShop.bio}
                 onChange={(e) => setNewShop({ ...newShop, bio: e.target.value })}
               />
@@ -406,6 +409,7 @@ function ShopManagePage() {
                     <div className="sm:col-span-2">
                       <Label>{t("common_name_required")}</Label>
                       <Input
+                        aria-label={t("common_name_required")}
                         value={pForm.name || ""}
                         onChange={(e) => setPForm({ ...pForm, name: e.target.value })}
                       />
@@ -413,6 +417,7 @@ function ShopManagePage() {
                     <div className="sm:col-span-2">
                       <Label>{t("description")}</Label>
                       <Textarea
+                        aria-label={t("description")}
                         value={pForm.description || ""}
                         onChange={(e) => setPForm({ ...pForm, description: e.target.value })}
                       />
@@ -420,6 +425,7 @@ function ShopManagePage() {
                     <div>
                       <Label>{t("common_price")}</Label>
                       <Input
+                        aria-label={t("common_price")}
                         type="number"
                         value={pForm.unit_price || 0}
                         onChange={(e) => setPForm({ ...pForm, unit_price: Number(e.target.value) })}
@@ -428,6 +434,7 @@ function ShopManagePage() {
                     <div>
                       <Label>{t("stock")}</Label>
                       <Input
+                        aria-label={t("stock")}
                         type="number"
                         value={pForm.stock || 0}
                         onChange={(e) => setPForm({ ...pForm, stock: Number(e.target.value) })}
@@ -436,6 +443,7 @@ function ShopManagePage() {
                     <div>
                       <Label>SKU</Label>
                       <Input
+                        aria-label="SKU"
                         value={pForm.sku || ""}
                         onChange={(e) => setPForm({ ...pForm, sku: e.target.value })}
                       />
@@ -471,6 +479,7 @@ function ShopManagePage() {
                               alt=""
                             />
                             <button
+                              aria-label={t("delete")}
                               onClick={() =>
                                 setPForm({
                                   ...pForm,
@@ -496,6 +505,7 @@ function ShopManagePage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <Switch
+                        aria-label={t("sm_featured")}
                         checked={!!pForm.featured}
                         onCheckedChange={(v) => setPForm({ ...pForm, featured: v })}
                       />
@@ -503,6 +513,7 @@ function ShopManagePage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <Switch
+                        aria-label={t("active")}
                         checked={pForm.active !== false}
                         onCheckedChange={(v) => setPForm({ ...pForm, active: v })}
                       />
@@ -570,7 +581,12 @@ function ShopManagePage() {
                         >
                           {t("edit")}
                         </Button>
-                        <Button size="icon" variant="ghost" onClick={() => deleteProduct(p.id)}>
+                        <Button
+                          aria-label={t("delete")}
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => deleteProduct(p.id)}
+                        >
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       </TableCell>
@@ -621,7 +637,7 @@ function ShopManagePage() {
                       </TableCell>
                       <TableCell>
                         <Select value={o.status} onValueChange={(v) => updateOrderStatus(o.id, v)}>
-                          <SelectTrigger className="w-[140px] h-8">
+                          <SelectTrigger aria-label={t("tx_status")} className="w-[140px] h-8">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -657,6 +673,7 @@ function ShopManagePage() {
               <div className="sm:col-span-2">
                 <Label>{t("common_name")}</Label>
                 <Input
+                  aria-label={t("common_name")}
                   value={shop.shop_name}
                   onChange={(e) => setShop({ ...shop, shop_name: e.target.value })}
                 />
@@ -664,6 +681,7 @@ function ShopManagePage() {
               <div className="sm:col-span-2">
                 <Label>{t("sm_bio")}</Label>
                 <Textarea
+                  aria-label={t("sm_bio")}
                   value={shop.bio || ""}
                   onChange={(e) => setShop({ ...shop, bio: e.target.value })}
                 />
@@ -692,6 +710,7 @@ function ShopManagePage() {
               </div>
               <div className="flex items-center gap-2">
                 <Switch
+                  aria-label={t("sm_shop_active")}
                   checked={shop.active}
                   onCheckedChange={(v) => setShop({ ...shop, active: v })}
                 />

@@ -97,7 +97,7 @@ function ResourcesPage() {
               <div>
                 <Label>{t("type")}</Label>
                 <Select value={form.kind} onValueChange={(v) => setForm({ ...form, kind: v })}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("type")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -109,6 +109,7 @@ function ResourcesPage() {
               <div>
                 <Label>{t("common_name")}</Label>
                 <Input
+                  aria-label={t("common_name")}
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                 />
@@ -116,6 +117,7 @@ function ResourcesPage() {
               <div>
                 <Label>{t("rs_code")}</Label>
                 <Input
+                  aria-label={t("rs_code")}
                   value={form.code}
                   onChange={(e) => setForm({ ...form, code: e.target.value })}
                 />
@@ -123,6 +125,7 @@ function ResourcesPage() {
               <div>
                 <Label>{t("rs_capacity")}</Label>
                 <Input
+                  aria-label={t("rs_capacity")}
                   type="number"
                   min={1}
                   value={form.capacity}
@@ -132,6 +135,7 @@ function ResourcesPage() {
               <div>
                 <Label>{t("rs_color")}</Label>
                 <Input
+                  aria-label={t("rs_color")}
                   type="color"
                   value={form.color}
                   onChange={(e) => setForm({ ...form, color: e.target.value })}

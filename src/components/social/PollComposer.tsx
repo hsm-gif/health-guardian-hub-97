@@ -99,6 +99,7 @@ export function PollComposer({
           <div>
             <Label className="text-xs">{t("poll_post")}</Label>
             <Textarea
+              aria-label={t("poll_post")}
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder={t("poll_context_placeholder")}
@@ -110,6 +111,7 @@ export function PollComposer({
           <div>
             <Label className="text-xs">{t("poll_question")}</Label>
             <Input
+              aria-label={t("poll_question")}
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder={t("poll_question_placeholder")}
@@ -135,6 +137,7 @@ export function PollComposer({
                 />
                 {options.length > 2 && (
                   <Button
+                    aria-label={t("delete")}
                     variant="ghost"
                     size="icon"
                     type="button"
@@ -161,7 +164,7 @@ export function PollComposer({
             <div className="flex-1">
               <Label className="text-xs">{t("duration")}</Label>
               <Select value={duration} onValueChange={setDuration}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("duration")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

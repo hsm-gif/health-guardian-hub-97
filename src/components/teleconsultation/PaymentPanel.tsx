@@ -195,7 +195,7 @@ export function PaymentPanel({
             <div className="col-span-2 space-y-2">
               <Label>{t("tc_pay_method")}</Label>
               <Select value={provider} onValueChange={(v) => setProvider(v as typeof provider)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("tc_pay_method")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

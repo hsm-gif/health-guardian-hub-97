@@ -162,6 +162,7 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
                 <div>
                   <Label>{t("common_name")}</Label>
                   <Input
+                    aria-label={t("common_name")}
                     value={roomForm.name}
                     onChange={(e) => setRoomForm({ ...roomForm, name: e.target.value })}
                     placeholder={t("rooms_name_placeholder")}
@@ -173,7 +174,7 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
                     value={roomForm.type}
                     onValueChange={(v) => setRoomForm({ ...roomForm, type: v })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("type")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -188,6 +189,7 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
                 <div>
                   <Label>{t("rs_capacity")}</Label>
                   <Input
+                    aria-label={t("rs_capacity")}
                     type="number"
                     min={1}
                     value={roomForm.capacity}
@@ -230,7 +232,12 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
                         </p>
                       </div>
                     </div>
-                    <Button variant="ghost" size="icon" onClick={() => deleteRoom(r.id)}>
+                    <Button
+                      aria-label={t("delete")}
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => deleteRoom(r.id)}
+                    >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </CardContent>
@@ -262,7 +269,7 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
                     value={bookingForm.room_id}
                     onValueChange={(v) => setBookingForm({ ...bookingForm, room_id: v })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("rs_room")}>
                       <SelectValue placeholder={t("common_choose")} />
                     </SelectTrigger>
                     <SelectContent>
@@ -284,6 +291,7 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
                     />
                   ) : (
                     <Input
+                      aria-label={t("dash_patient")}
                       value={bookingForm.patient_name}
                       onChange={(e) =>
                         setBookingForm({ ...bookingForm, patient_name: e.target.value })
@@ -294,6 +302,7 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
                 <div>
                   <Label>{t("dash_reason")}</Label>
                   <Input
+                    aria-label={t("dash_reason")}
                     value={bookingForm.purpose}
                     onChange={(e) => setBookingForm({ ...bookingForm, purpose: e.target.value })}
                     placeholder={t("rooms_reason_placeholder")}
@@ -303,6 +312,7 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
                   <div>
                     <Label>{t("common_start")}</Label>
                     <Input
+                      aria-label={t("common_start")}
                       type="datetime-local"
                       value={bookingForm.starts_at}
                       onChange={(e) =>
@@ -313,6 +323,7 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
                   <div>
                     <Label>{t("common_end")}</Label>
                     <Input
+                      aria-label={t("common_end")}
                       type="datetime-local"
                       value={bookingForm.ends_at}
                       onChange={(e) => setBookingForm({ ...bookingForm, ends_at: e.target.value })}
@@ -361,7 +372,12 @@ export function RoomsManager({ clinicId }: { clinicId: string }) {
                           <span className="text-muted-foreground text-xs">— {b.purpose}</span>
                         )}
                       </div>
-                      <Button variant="ghost" size="icon" onClick={() => deleteBooking(b.id)}>
+                      <Button
+                        aria-label={t("delete")}
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => deleteBooking(b.id)}
+                      >
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>

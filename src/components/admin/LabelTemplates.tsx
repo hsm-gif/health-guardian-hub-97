@@ -149,7 +149,11 @@ export function AdminLabelTemplates() {
                   {fmt(t("lbl_fields_count"), { count: (tpl.fields as any[]).length })}
                 </div>
                 <div className="flex items-center gap-2">
-                  <Switch checked={tpl.is_default} onCheckedChange={() => setDefault(tpl.id)} />
+                  <Switch
+                    aria-label={t("default_template")}
+                    checked={tpl.is_default}
+                    onCheckedChange={() => setDefault(tpl.id)}
+                  />
                   <span className="text-sm">{t("default_template")}</span>
                 </div>
                 <div className="flex gap-2">
@@ -160,7 +164,12 @@ export function AdminLabelTemplates() {
                   >
                     <Eye className="h-4 w-4" /> {t("label_preview")}
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => remove(tpl.id)}>
+                  <Button
+                    aria-label={t("delete")}
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => remove(tpl.id)}
+                  >
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
@@ -178,6 +187,7 @@ export function AdminLabelTemplates() {
             <div>
               <Label>{t("common_name")}</Label>
               <Input
+                aria-label={t("common_name")}
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
@@ -186,6 +196,7 @@ export function AdminLabelTemplates() {
               <div>
                 <Label>{t("width_mm")}</Label>
                 <Input
+                  aria-label={t("width_mm")}
                   type="number"
                   value={form.width_mm}
                   onChange={(e) => setForm({ ...form, width_mm: e.target.value })}
@@ -194,6 +205,7 @@ export function AdminLabelTemplates() {
               <div>
                 <Label>{t("height_mm")}</Label>
                 <Input
+                  aria-label={t("height_mm")}
                   type="number"
                   value={form.height_mm}
                   onChange={(e) => setForm({ ...form, height_mm: e.target.value })}
@@ -203,6 +215,7 @@ export function AdminLabelTemplates() {
             <div>
               <Label>{t("fields")} (JSON)</Label>
               <Textarea
+                aria-label={t("fields")}
                 rows={10}
                 className="font-mono text-xs"
                 value={form.fields}
@@ -217,6 +230,7 @@ export function AdminLabelTemplates() {
             </div>
             <div className="flex items-center gap-2">
               <Switch
+                aria-label={t("default_template")}
                 checked={form.is_default}
                 onCheckedChange={(v) => setForm({ ...form, is_default: v })}
               />

@@ -167,7 +167,7 @@ function SuppliersCatalog() {
           <Card>
             <CardContent className="flex flex-wrap gap-3 pt-6">
               <Select value={supId} onValueChange={setSupId}>
-                <SelectTrigger className="w-[220px]">
+                <SelectTrigger aria-label={t("supplier")} className="w-[220px]">
                   <SelectValue placeholder={t("supplier")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -251,6 +251,7 @@ function SuppliersCatalog() {
                       <div key={i.product.id} className="flex items-center gap-2 text-sm">
                         <span className="flex-1 truncate">{i.product.name}</span>
                         <Button
+                          aria-label={t("a11y_decrease")}
                           size="icon"
                           variant="ghost"
                           className="h-6 w-6"
@@ -260,6 +261,7 @@ function SuppliersCatalog() {
                         </Button>
                         <span className="w-6 text-center">{i.qty}</span>
                         <Button
+                          aria-label={t("a11y_increase")}
                           size="icon"
                           variant="ghost"
                           className="h-6 w-6"
@@ -268,6 +270,7 @@ function SuppliersCatalog() {
                           <Plus className="h-3 w-3" />
                         </Button>
                         <Button
+                          aria-label={t("delete")}
                           size="icon"
                           variant="ghost"
                           className="h-6 w-6"
@@ -288,6 +291,7 @@ function SuppliersCatalog() {
                 <div>
                   <Label className="text-xs">{t("expected_at")}</Label>
                   <Input
+                    aria-label={t("expected_at")}
                     type="date"
                     value={expectedAt}
                     onChange={(e) => setExpectedAt(e.target.value)}
@@ -295,7 +299,11 @@ function SuppliersCatalog() {
                 </div>
                 <div>
                   <Label className="text-xs">{t("notes")}</Label>
-                  <Input value={notes} onChange={(e) => setNotes(e.target.value)} />
+                  <Input
+                    aria-label={t("notes")}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                  />
                 </div>
                 <Button className="w-full" onClick={submitOrders} disabled={submitting}>
                   {submitting && <Loader2 className="h-4 w-4 animate-spin" />}

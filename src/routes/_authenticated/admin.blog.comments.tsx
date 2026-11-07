@@ -71,7 +71,7 @@ function BlogCommentsModeration() {
           </div>
         </div>
         <Select value={status} onValueChange={(v) => setStatus(v as typeof status)}>
-          <SelectTrigger className="w-44">
+          <SelectTrigger aria-label={t("admin_help_status")} className="w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

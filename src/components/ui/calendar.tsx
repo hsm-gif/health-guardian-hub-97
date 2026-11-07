@@ -3,8 +3,10 @@
 import * as React from "react";
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { DayButton, DayPicker, getDefaultClassNames } from "react-day-picker";
+import { arDZ, enUS, fr } from "react-day-picker/locale";
 
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n";
 import { Button, buttonVariants } from "@/components/ui/button";
 
 function Calendar({
@@ -20,9 +22,15 @@ function Calendar({
   buttonVariant?: React.ComponentProps<typeof Button>["variant"];
 }) {
   const defaultClassNames = getDefaultClassNames();
+  // Days, months and their spoken names in the interface language (the day
+  // buttons are named "dimanche 1 novembre 2026", not "Sunday, November 1st").
+  const { lang } = useI18n();
+  const locale = lang === "ar" ? arDZ : lang === "en" ? enUS : fr;
 
   return (
     <DayPicker
+      locale={locale}
+      dir={lang === "ar" ? "rtl" : "ltr"}
       showOutsideDays={showOutsideDays}
       className={cn(
         "bg-background group/calendar p-3 [--cell-size:2rem] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent",
@@ -32,7 +40,7 @@ function Calendar({
       )}
       captionLayout={captionLayout}
       formatters={{
-        formatMonthDropdown: (date) => date.toLocaleString("default", { month: "short" }),
+        formatMonthDropdown: (date) => date.toLocaleString(locale.code, { month: "short" }),
         ...formatters,
       }}
       classNames={{

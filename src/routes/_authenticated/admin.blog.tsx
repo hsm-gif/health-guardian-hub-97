@@ -173,6 +173,7 @@ function AdminBlog() {
                 <div>
                   <Label>{t("admin_help_title_field")}</Label>
                   <Input
+                    aria-label={t("admin_help_title_field")}
                     value={editing.title}
                     onChange={(e) => setEditing({ ...editing, title: e.target.value })}
                   />
@@ -180,6 +181,7 @@ function AdminBlog() {
                 <div>
                   <Label>{t("cm_slug_label")}</Label>
                   <Input
+                    aria-label={t("cm_slug_label")}
                     value={editing.slug}
                     onChange={(e) =>
                       setEditing({
@@ -193,6 +195,7 @@ function AdminBlog() {
               <div>
                 <Label>{t("blog_excerpt")}</Label>
                 <Textarea
+                  aria-label={t("blog_excerpt")}
                   rows={2}
                   value={editing.excerpt}
                   onChange={(e) => setEditing({ ...editing, excerpt: e.target.value })}
@@ -258,6 +261,7 @@ function AdminBlog() {
                 <div>
                   <Label>{t("blog_tags")}</Label>
                   <Input
+                    aria-label={t("blog_tags")}
                     value={editing.tags}
                     onChange={(e) => setEditing({ ...editing, tags: e.target.value })}
                   />
@@ -273,7 +277,7 @@ function AdminBlog() {
                       })
                     }
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("dash_status")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -288,6 +292,7 @@ function AdminBlog() {
                 <div>
                   <Label>{t("blog_seo_title")}</Label>
                   <Input
+                    aria-label={t("blog_seo_title")}
                     value={editing.seo_title}
                     onChange={(e) => setEditing({ ...editing, seo_title: e.target.value })}
                   />
@@ -295,6 +300,7 @@ function AdminBlog() {
                 <div>
                   <Label>{t("blog_seo_desc")}</Label>
                   <Input
+                    aria-label={t("blog_seo_desc")}
                     value={editing.seo_description}
                     onChange={(e) =>
                       setEditing({
@@ -392,12 +398,18 @@ function AdminBlog() {
                     {formatDate(p.updated_at, lang)}
                   </td>
                   <td className="p-3 text-end">
-                    <Button variant="ghost" size="icon" onClick={() => startEdit(p.slug)}>
+                    <Button
+                      aria-label={t("edit")}
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => startEdit(p.slug)}
+                    >
                       <Edit3 className="h-4 w-4" />
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label={t("delete")}
                       onClick={() => {
                         if (confirm(t("blog_confirm_delete"))) delMut.mutate(p.id);
                       }}

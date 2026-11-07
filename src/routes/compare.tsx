@@ -72,6 +72,7 @@ function ComparePage() {
                       </div>
                       <div className="font-semibold text-start">{p.name}</div>
                       <Button
+                        aria-label={t("a11y_remove")}
                         size="icon"
                         variant="ghost"
                         className="h-6 w-6"
