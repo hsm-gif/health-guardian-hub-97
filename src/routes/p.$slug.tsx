@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { isPathAvailable } from "@/modules/registry";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2 } from "lucide-react";
@@ -10,6 +11,10 @@ import { track, getSessionId } from "@/lib/storefront-tracker";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/p/$slug")({
+  // Storefronts are an optional area (P6 / R1): no page when switched off.
+  beforeLoad: ({ location }) => {
+    if (!isPathAvailable(location.pathname)) throw notFound();
+  },
   component: PublicStorefrontPage,
   head: ({ params }) => ({
     meta: [{ title: `Boutique — ${params.slug}` }, { name: "description", content: "MediLink" }],

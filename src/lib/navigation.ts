@@ -68,6 +68,10 @@ import type { AppRole } from "@/lib/auth";
 import {
   currentModuleFlags,
   enabledModules,
+  featureForPath,
+  isFeatureOn,
+  isPathAvailable,
+  FEATURES,
   moduleForPath,
   type ModuleFlags,
 } from "../modules/registry";
@@ -136,7 +140,10 @@ export function isPatientOnly(roles: readonly AppRole[]): boolean {
 }
 
 /** Landing page of the user's space after login / MFA / "home" fallback. */
-export function getRoleHome(roles: readonly AppRole[]): string {
+export function getRoleHome(
+  roles: readonly AppRole[],
+  flags: ModuleFlags = currentModuleFlags(),
+): string {
   const f = roleFlags(roles);
   if (f.isPlatformAdmin && !f.isClinicAdmin && !f.isDoctor) return "/admin";
   if (f.isClinicAdmin || f.isDoctor) return "/dashboard";
@@ -147,7 +154,9 @@ export function getRoleHome(roles: readonly AppRole[]): string {
   if (f.isAssistant) return "/secretariat";
   if (f.isPatient) return "/patient";
   if (f.isPlatformAdmin) return "/admin";
-  return "/social";
+  // The social network may be switched off (optional area, P6 / R1).
+  const social = FEATURES.find((x) => x.id === "social");
+  return social && isFeatureOn(social, flags) ? "/social" : "/profile";
 }
 
 /** Segment-aware prefix match: "/patient" matches "/patient/results" but not "/patients". */
@@ -282,7 +291,7 @@ export function resolveRedirect(
 ): string | null {
   const f = roleFlags(roles);
   const pro = isProRole(roles);
-  const home = getRoleHome(roles);
+  const home = getRoleHome(roles, flags);
   const redirect = (to: string) => (matchesPath(pathname, to) ? null : to);
 
   // Frozen account (expired trial)
@@ -307,6 +316,10 @@ export function resolveRedirect(
   ) {
     return matchesAny(pathname, DOCTOR_UNVERIFIED_ALLOWED) ? null : "/verification";
   }
+
+  // Optional areas switched off (social, reels, live, ads, storefronts): home.
+  const area = featureForPath(pathname);
+  if (area && !isFeatureOn(area, flags)) return home;
 
   // Optional modules (src/modules/registry.ts): reachable only when switched
   // on and allowed for the role; an unverified pharmacist waits like for the rest.
@@ -389,10 +402,17 @@ const COMMUNITY: NavSection = {
 
 const BLOG_ITEM: NavItem = { to: "/admin/blog", label: "nav_write_article", icon: BookOpen };
 
+/** Menu of the roles, without the entries of optional areas switched off. */
 export function getNavSections(
   roles: readonly AppRole[],
   flags: ModuleFlags = currentModuleFlags(),
 ): NavSection[] {
+  return buildNavSections(roles, flags)
+    .map((s) => ({ ...s, items: s.items.filter((i) => isPathAvailable(i.to, flags)) }))
+    .filter((s) => s.items.length > 0);
+}
+
+function buildNavSections(roles: readonly AppRole[], flags: ModuleFlags): NavSection[] {
   const f = roleFlags(roles);
   const sections: NavSection[] = [];
 
@@ -629,7 +649,14 @@ export function getNavSections(
 }
 
 /** Up to 4 primary destinations for the mobile bottom bar. */
-export function getMobileTabs(roles: readonly AppRole[]): NavItem[] {
+export function getMobileTabs(
+  roles: readonly AppRole[],
+  flags: ModuleFlags = currentModuleFlags(),
+): NavItem[] {
+  return buildMobileTabs(roles).filter((i) => isPathAvailable(i.to, flags));
+}
+
+function buildMobileTabs(roles: readonly AppRole[]): NavItem[] {
   const f = roleFlags(roles);
   if (isPatientOnly(roles)) {
     return [

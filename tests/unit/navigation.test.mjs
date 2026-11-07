@@ -168,4 +168,46 @@ check(
       "/lab",
 );
 
+// Optional areas (P6 / R1): on by default, switched off by VITE_FEATURE_<AREA>=off.
+const off = {
+  VITE_FEATURE_SOCIAL: "off",
+  VITE_FEATURE_ADS: "off",
+  VITE_FEATURE_STOREFRONTS: "off",
+};
+const doc = as("doctor");
+check("areas on by default: /social opens", !nav.resolveRedirect("/social", ["doctor"], doc, {}));
+check(
+  "area off: /social and /admin/ads lead home",
+  nav.resolveRedirect("/social/groups", ["doctor"], doc, off) === "/dashboard" &&
+    nav.resolveRedirect(
+      "/admin/ads",
+      ["platform_admin"],
+      { ...ok, primaryRole: "platform_admin" },
+      off,
+    ) === "/admin",
+);
+check(
+  "area off: storefronts closed, clinic shop kept",
+  nav.resolveRedirect("/storefronts", ["doctor"], doc, off) === "/dashboard" &&
+    !nav.resolveRedirect("/shop", ["doctor"], doc, off),
+);
+check(
+  "social off: home without role is /profile",
+  nav.getRoleHome([], off) === "/profile" && nav.getRoleHome([], {}) === "/social",
+);
+for (const roles of [["doctor"], ["platform_admin"], ["patient"], []]) {
+  const shown = [
+    ...nav.getNavSections(roles, off).flatMap((s) => s.items),
+    ...nav.getMobileTabs(roles, off),
+  ].map((i) => i.to);
+  check(
+    `${roles.join("+") || "no role"}: no menu entry of a disabled area`,
+    !shown.some((p) => /^\/(social|ads|admin\/ads|storefronts)(\/|$)/.test(p)),
+  );
+  check(
+    `${roles.join("+") || "no role"}: no empty menu section`,
+    nav.getNavSections(roles, off).every((s) => s.items.length > 0),
+  );
+}
+
 done();

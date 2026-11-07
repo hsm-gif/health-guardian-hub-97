@@ -274,6 +274,7 @@ Fin de phase : aucun fichier de plus de 800 lignes ; listes paginées ; temps de
 Objectif : un périmètre maîtrisé et conforme.
 
 1. **Modules optionnels** (R1) : réseau social, vidéos courtes, direct, publicité et boutiques passent dans le registre de modules (`src/modules/registry.ts`, comme la messagerie), **désactivés par défaut** et activables par l'administrateur. Le cœur médical ne les importe jamais.
+   - **Fait (7 nov. 2026)** : `FEATURES` dans `src/modules/registry.ts` (social, reels, live, ads, storefronts), drapeaux `VITE_FEATURE_<DOMAINE>=off` ; menus, onglets mobiles et adresses filtrés par `src/lib/navigation.ts`, vitrine publique `/p/<vitrine>` introuvable quand le domaine est coupé ; tests dans `tests/unit/navigation.test.mjs`. **Actifs par défaut** tant que D6 est ouverte : passer à « désactivés par défaut » ne demande que d’inverser la valeur par défaut d’`isFeatureOn`. Activation par l’administrateur depuis l’interface : à faire après D6 (aujourd’hui au build).
 2. **Revue juridique** (R1, E3) : publicité par des médecins, téléconsultation, hébergement et transfert des données (loi 18-07), registre des traitements, mentions et consentements. Le code applique ensuite les décisions.
 3. **Accessibilité** : audit WCAG AA (`npm run test:a11y`) sur les parcours patient, médecin, laboratoire et pharmacie, avec corrections.
 4. **Desktop** (R2) : signature du code dès réception du certificat.

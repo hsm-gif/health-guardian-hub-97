@@ -75,3 +75,49 @@ export function enabledModules(
 export function moduleForPath(pathname: string): ModuleManifest | undefined {
   return MODULES.find((m) => m.routes.some((p) => pathname === p || pathname.startsWith(`${p}/`)));
 }
+
+// ---------------------------------------------------------------------------
+// Optional areas of the platform (docs/PLAN-PERFECTIONNEMENT.md, P6 / R1):
+// non-medical features that can be switched off without touching the core.
+// On by default (decision D6 of the project owner: keep, switch off by
+// default, or remove); VITE_FEATURE_<AREA>=off switches one off. When off,
+// its menu entries disappear and its addresses lead to the role's home page.
+
+export type FeatureId = "social" | "reels" | "live" | "ads" | "storefronts";
+
+export type FeatureArea = {
+  id: FeatureId;
+  /** Build-time flag; "off" switches the area off. */
+  flag: string;
+  /** Path prefixes owned by the area. */
+  routes: readonly string[];
+};
+
+export const FEATURES: readonly FeatureArea[] = [
+  { id: "social", flag: "VITE_FEATURE_SOCIAL", routes: ["/social"] },
+  { id: "reels", flag: "VITE_FEATURE_REELS", routes: ["/reels"] },
+  { id: "live", flag: "VITE_FEATURE_LIVE", routes: ["/live"] },
+  { id: "ads", flag: "VITE_FEATURE_ADS", routes: ["/ads", "/admin/ads"] },
+  // Doctors' and suppliers' storefronts with their A/B experiments; the supply
+  // marketplace of clinics (/shop, /cart) belongs to the core.
+  { id: "storefronts", flag: "VITE_FEATURE_STOREFRONTS", routes: ["/storefronts", "/p"] },
+];
+
+export function isFeatureOn(f: FeatureArea, flags: ModuleFlags = currentModuleFlags()): boolean {
+  const v = flags[f.flag];
+  return !(v === false || v === "off" || v === "false" || v === "0");
+}
+
+/** The optional area that owns a path, if any. */
+export function featureForPath(pathname: string): FeatureArea | undefined {
+  return FEATURES.find((f) => f.routes.some((p) => pathname === p || pathname.startsWith(`${p}/`)));
+}
+
+/** False when the path belongs to an optional area switched off. */
+export function isPathAvailable(
+  pathname: string,
+  flags: ModuleFlags = currentModuleFlags(),
+): boolean {
+  const f = featureForPath(pathname);
+  return !f || isFeatureOn(f, flags);
+}

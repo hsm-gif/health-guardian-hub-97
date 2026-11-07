@@ -25,12 +25,17 @@ function transpile(relPath, imports, auto = false) {
     imports = [...new Set([...imports, ...bare.filter((b) => !b.startsWith("@/"))])];
   }
   // Relative imports are followed at any depth (print-document -> letterhead -> html-escape).
-  const relative = [...js.matchAll(/from "(\.{1,2}\/[^"]*)"/g)].map((m) => m[1]);
+  // The "@/" alias (src/) is followed the same way (provider -> @/lib/log).
+  const relative = [...js.matchAll(/from "((?:\.{1,2}|@)\/[^"]*)"/g)].map((m) => m[1]);
   imports = [...new Set([...imports, ...relative])];
   for (const name of imports) {
-    const target = name.startsWith(".")
-      ? (transpiled.get(posix.join(posix.dirname(relPath), name)) ??
-        transpile(posix.join(posix.dirname(relPath), `${name}.ts`), [], true))
+    const local = name.startsWith("@/")
+      ? posix.join("src", name.slice(2))
+      : name.startsWith(".")
+        ? posix.join(posix.dirname(relPath), name)
+        : null;
+    const target = local
+      ? (transpiled.get(local) ?? transpile(`${local}.ts`, [], true))
       : require.resolve(name);
     js = js.replaceAll(`from "${name}"`, `from ${JSON.stringify(pathToFileURL(target).href)}`);
   }
