@@ -4670,6 +4670,12 @@ CREATE TABLE public.drug_interaction_rules (
     source text,
     active boolean DEFAULT true NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
+    level text,
+    atc_a text,
+    atc_b text,
+    source_version text,
+    imported_at timestamp with time zone,
+    CONSTRAINT drug_interaction_rules_level_check CHECK (((level IS NULL) OR (level = ANY (ARRAY['contraindication'::text, 'not_recommended'::text, 'precaution'::text, 'consider'::text])))),
     CONSTRAINT drug_interaction_rules_severity_check CHECK ((severity = ANY (ARRAY['contraindicated'::text, 'major'::text, 'moderate'::text, 'minor'::text])))
 );
 

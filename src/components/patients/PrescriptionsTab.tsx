@@ -25,6 +25,7 @@ import { PrescriptionPrintDialog } from "./PrescriptionPrintDialog";
 import { AiAnalysisPanel } from "./AiAnalysisPanel";
 import { CdsPanel } from "./CdsPanel";
 import { MedicationCombobox } from "@/components/epi/MedicationCombobox";
+import { PrescriptionAlerts, useInteractionCheck } from "@/components/patients/PrescriptionAlerts";
 import { signPrescription, revokePrescription } from "@/lib/prescriptions.functions";
 
 type Patient = {
@@ -48,6 +49,7 @@ export function PrescriptionsTab({
 }) {
   const { t, lang } = useI18n();
   const qc = useQueryClient();
+  const checkInteractions = useInteractionCheck(patient.id);
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (autoOpen) setOpen(true);
@@ -187,6 +189,7 @@ export function PrescriptionsTab({
       });
     }
     toast.success(t("saved"));
+    await checkInteractions(visit.id);
     setOpen(false);
     setForm({
       medication: "",
@@ -212,6 +215,7 @@ export function PrescriptionsTab({
 
   return (
     <div className="space-y-3 mt-4">
+      <PrescriptionAlerts patientId={patient.id} readOnly={readOnly} />
       {!readOnly && (
         <Button onClick={() => setOpen(true)}>
           <Plus className="h-4 w-4" /> {t("add_prescription")}

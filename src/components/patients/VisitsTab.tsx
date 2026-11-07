@@ -21,6 +21,7 @@ import { formatDateTime } from "@/lib/format";
 import { Lock } from "lucide-react";
 import { DiagnosisCombobox } from "@/components/epi/DiagnosisCombobox";
 import { MedicationCombobox } from "@/components/epi/MedicationCombobox";
+import { useInteractionCheck } from "@/components/patients/PrescriptionAlerts";
 import { ConsultationTemplatePicker } from "@/components/patients/ConsultationTemplatePicker";
 import { applyTemplate } from "@/lib/consultation-templates";
 
@@ -39,6 +40,7 @@ export function VisitsTab({
   const { t, lang } = useI18n();
   const { isDoctor } = useAuth();
   const qc = useQueryClient();
+  const checkInteractions = useInteractionCheck(patientId);
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (autoOpen) setOpen(true);
@@ -180,6 +182,7 @@ export function VisitsTab({
       }
     }
     toast.success(t("saved"));
+    if (meds.some((m) => m.medication.trim() || m.medication_id)) await checkInteractions(visit.id);
     setOpen(false);
     reset();
     qc.invalidateQueries({ queryKey: ["visits", patientId] });
