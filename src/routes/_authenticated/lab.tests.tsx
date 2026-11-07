@@ -49,6 +49,7 @@ import { testName } from "@/lib/lab/names";
 import type { LabTest } from "@/lib/lab/types";
 import { TubeDot } from "@/components/lab/TubeDot";
 import { RangesEditor } from "@/components/lab/RangesEditor";
+import { RangesImport } from "@/components/lab/RangesImport";
 
 export const Route = createFileRoute("/_authenticated/lab/tests")({
   component: LabTestsPage,
@@ -446,6 +447,7 @@ function LabTestsPage() {
       )}
 
       {current && <PanelsEditor clinicId={current.id} tests={tests} />}
+      {current && <RangesImport tests={tests} />}
 
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
