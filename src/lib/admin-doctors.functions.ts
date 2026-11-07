@@ -100,23 +100,37 @@ export const resetDoctorPassword = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+// A page of doctors at a time (P5 / A3): every doctor id went into one
+// request, which stopped at 1,000 rows and grew past the URL limit.
+const DOCTORS_PAGE = 60;
+
 export const listDoctors = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((d: unknown) => {
+    const page = Number((d as { page?: unknown } | undefined)?.page ?? 0);
+    if (!Number.isInteger(page) || page < 0 || page > 100_000)
+      throw new Error("err_invalid_request");
+    return { page };
+  })
+  .handler(async ({ data: input, context }) => {
     await assertClinicAdmin(context.userId);
 
-    const { data: roleRows } = await supabaseAdmin
+    const from = input.page * DOCTORS_PAGE;
+    const { data: roleRows, count } = await supabaseAdmin
       .from("user_roles")
-      .select("user_id")
-      .eq("role", "doctor");
+      .select("user_id", { count: "exact" })
+      .eq("role", "doctor")
+      .order("user_id")
+      .range(from, from + DOCTORS_PAGE - 1);
 
     const ids = (roleRows ?? []).map((r) => r.user_id);
-    if (ids.length === 0) return { doctors: [] };
+    if (ids.length === 0) return { doctors: [], total: count ?? 0, page: input.page };
 
     const { data: profiles } = await supabaseAdmin
       .from("profiles")
       .select("id, full_name, specialty, phone, must_change_password, created_at")
-      .in("id", ids);
+      .in("id", ids)
+      .order("full_name");
 
-    return { doctors: profiles ?? [] };
+    return { doctors: profiles ?? [], total: count ?? ids.length, page: input.page };
   });

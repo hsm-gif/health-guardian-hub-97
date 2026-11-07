@@ -23,13 +23,6 @@ import {
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { startTeleconsultationFromAppointment } from "@/lib/teleconsultations.functions";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Calendar } from "@/components/ui/calendar";
@@ -42,6 +35,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
 import { LoadingState } from "@/components/common/PageStates";
+import { PatientPicker, type PatientPickerValue } from "@/components/patients/PatientPicker";
 import { statusLabel } from "@/lib/status-labels";
 
 export const Route = createFileRoute("/_authenticated/appointments")({
@@ -86,6 +80,41 @@ const STATUS_VARIANTS: Record<string, string> = {
 const normalizePhone = (p: string | null | undefined) =>
   (p || "").replace(/\D/g, "").replace(/^0+/, "");
 
+const chunks = <T,>(list: T[], size: number): T[][] =>
+  Array.from({ length: Math.ceil(list.length / size) }, (_, i) =>
+    list.slice(i * size, i * size + size),
+  );
+
+/**
+ * Patients that may match the appointments shown: by id, by phone (digits
+ * only, without leading zeros) and by exact name. Reading every patient of the
+ * doctor stopped at 1,000 rows (P5 / A3); here only the candidates are read.
+ */
+async function loadMatchingPatients(
+  doctorId: string,
+  appts: Appointment[],
+): Promise<PatientLite[]> {
+  const ids = [...new Set(appts.map((a) => a.patient_id).filter((v): v is string => !!v))];
+  const phones = [
+    ...new Set(appts.map((a) => normalizePhone(a.patient_phone)).filter((n) => n.length >= 6)),
+  ];
+  const names = [
+    ...new Set(appts.map((a) => (a.patient_name ?? "").trim()).filter((n) => n.length > 0)),
+  ];
+  const base = () =>
+    supabase.from("patients").select("id, full_name, phone").eq("doctor_id", doctorId);
+  const queries = [
+    ...chunks(ids, 100).map((c) => base().in("id", c)),
+    // Digits only: safe inside the .or() filter.
+    ...chunks(phones, 40).map((c) => base().or(c.map((n) => `phone.ilike.%${n}%`).join(","))),
+    ...chunks(names, 100).map((c) => base().in("full_name", c)),
+  ];
+  const results = await Promise.all(queries.map((q) => q.limit(1000)));
+  const byId = new Map<string, PatientLite>();
+  for (const r of results) for (const p of (r.data ?? []) as PatientLite[]) byId.set(p.id, p);
+  return [...byId.values()];
+}
+
 function AppointmentsPage() {
   const { t } = useI18n();
   const { user } = useAuth();
@@ -116,7 +145,7 @@ function AppointmentsPage() {
   const load = async () => {
     if (!user) return;
     setLoading(true);
-    const [appts, pats] = await Promise.all([
+    const [appts] = await Promise.all([
       // Last 90 days and everything ahead: read since the first appointment, the
       // oldest-first list stopped at 1,000 rows and hid the newest ones.
       supabase
@@ -126,10 +155,10 @@ function AppointmentsPage() {
         .gte("requested_at", new Date(Date.now() - 90 * 24 * 3600 * 1000).toISOString())
         .order("requested_at")
         .limit(1000),
-      supabase.from("patients").select("id, full_name, phone").eq("doctor_id", user.id),
     ]);
-    setItems((appts.data ?? []) as Appointment[]);
-    setPatients((pats.data ?? []) as PatientLite[]);
+    const rows = (appts.data ?? []) as Appointment[];
+    setItems(rows);
+    setPatients(await loadMatchingPatients(user.id, rows));
     setLoading(false);
   };
 
@@ -155,7 +184,7 @@ function AppointmentsPage() {
     });
   }, [items, patients]);
 
-  const linkPatient = async (apptId: string, patientId: string) => {
+  const linkPatient = async (apptId: string, patientId: string, picked?: PatientPickerValue) => {
     const { error } = await supabase
       .from("appointments")
       .update({ patient_id: patientId })
@@ -163,6 +192,12 @@ function AppointmentsPage() {
     if (error) return toast.error(error.message);
     toast.success(t("saved"));
     setItems((prev) => prev.map((a) => (a.id === apptId ? { ...a, patient_id: patientId } : a)));
+    // The picked patient may not be among those already read.
+    if (picked && !patients.some((p) => p.id === patientId))
+      setPatients((prev) => [
+        ...prev,
+        { id: patientId, full_name: picked.name, phone: picked.phone ?? null },
+      ]);
   };
 
   const unlinkPatient = async (apptId: string) => {
@@ -401,28 +436,16 @@ function AppointmentsPage() {
                             </>
                           ) : (
                             <div className="flex items-center gap-2">
-                              <Select onValueChange={(pid) => linkPatient(a.id, pid)}>
-                                <SelectTrigger
-                                  aria-label={t("link_to_patient")}
-                                  className="h-9 w-[180px] text-xs"
-                                >
-                                  <SelectValue placeholder={t("link_to_patient")} />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {patients.length === 0 ? (
-                                    <div className="px-2 py-1.5 text-xs text-muted-foreground">
-                                      {t("no_patients")}
-                                    </div>
-                                  ) : (
-                                    patients.map((p) => (
-                                      <SelectItem key={p.id} value={p.id} className="text-xs">
-                                        {p.full_name}
-                                        {p.phone ? ` · ${p.phone}` : ""}
-                                      </SelectItem>
-                                    ))
-                                  )}
-                                </SelectContent>
-                              </Select>
+                              <div className="w-[200px] text-xs">
+                                <PatientPicker
+                                  doctorId={user?.id ?? ""}
+                                  value={{ name: "" }}
+                                  placeholder={t("link_to_patient")}
+                                  allowFreeText={false}
+                                  allowCreate={false}
+                                  onChange={(v) => v.id && linkPatient(a.id, v.id, v)}
+                                />
+                              </div>
                               <Button asChild size="sm" variant="ghost" title={t("add_to_records")}>
                                 <Link aria-label={t("link_to_patient")} to="/patients">
                                   <UserPlus className="h-4 w-4" />

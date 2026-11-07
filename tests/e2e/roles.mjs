@@ -248,7 +248,9 @@ for (const email of selected) {
 
   // 3. Other roles' home pages: redirected away when the guard forbids them.
   for (const other of homes) {
-    if (seen.has(other) || resolveRedirect(other, roles, okState) === null) continue;
+    // The role's own home is never "another role's page" (also when E2E_PATHS skips it).
+    if (other === home || seen.has(other) || resolveRedirect(other, roles, okState) === null)
+      continue;
     const r = await visit(page, other, errors);
     if (matchesPath(r.path, other))
       fail(email, `${other} reste accessible (réservé à un autre rôle)`);

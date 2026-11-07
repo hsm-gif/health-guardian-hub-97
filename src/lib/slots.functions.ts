@@ -3,14 +3,12 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { computeFreeSlots, DEFAULT_AVAILABILITY, type Availability, type Busy } from "@/lib/slots";
 import { SPOKEN_LANGUAGES, speaksLanguage } from "@/lib/directory";
+import { filterText } from "@/lib/search-filter";
 
 // Public slot and directory queries (É5 / 3.1–3.2). No login needed: they only
 // expose a doctor's public profile and free times, never appointment details.
 
 const HORIZON_DAYS = 14;
-
-/** Free text placed inside a PostgREST filter: letters, digits, spaces, - and ' only. */
-const filterText = (v: string) => v.replace(/[^\p{L}\p{N} '-]/gu, " ").trim();
 
 async function availabilityByDoctor(ids: string[]) {
   const { data } = await supabaseAdmin

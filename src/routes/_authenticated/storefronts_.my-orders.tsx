@@ -6,7 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, Package } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { listOrdersForBuyer } from "@/lib/storefronts.functions";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, errorText } from "@/lib/i18n";
+import { toast } from "sonner";
+import { LoadMore } from "@/components/common/LoadMore";
 import { paymentMethodLabel, statusLabel } from "@/lib/status-labels";
 import { formatDateTime } from "@/lib/format";
 
@@ -30,12 +32,30 @@ function BuyerOrdersPage() {
   const list = useServerFn(listOrdersForBuyer);
   const [orders, setOrders] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState<number | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   useEffect(() => {
-    list({})
-      .then((r) => setOrders(r.orders as Row[]))
+    list({ data: { page: 0 } })
+      .then((r) => {
+        setOrders(r.orders as Row[]);
+        setTotal(r.total);
+      })
       .finally(() => setLoading(false));
   }, [list]);
+
+  const loadMore = () => {
+    setLoadingMore(true);
+    list({ data: { page: page + 1 } })
+      .then((r) => {
+        setOrders((prev) => [...prev, ...(r.orders as Row[])]);
+        setTotal(r.total);
+        setPage(page + 1);
+      })
+      .catch((e) => toast.error(errorText(e, t)))
+      .finally(() => setLoadingMore(false));
+  };
 
   if (loading)
     return (
@@ -108,6 +128,13 @@ function BuyerOrdersPage() {
           </Card>
         );
       })}
+      <LoadMore
+        shown={orders.length}
+        total={total}
+        hasMore={total != null && orders.length < total}
+        loading={loadingMore}
+        onMore={loadMore}
+      />
     </div>
   );
 }

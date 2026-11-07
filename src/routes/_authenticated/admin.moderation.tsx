@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { LoadMore, PAGE_SIZE } from "@/components/common/LoadMore";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,17 +13,26 @@ export const Route = createFileRoute("/_authenticated/admin/moderation")({
 
 function ModerationPage() {
   const { t } = useI18n();
-  const { data, refetch } = useQuery({
-    queryKey: ["reports"],
+  // Pages of 60 (P5 / A3): the whole queue was read in one request.
+  const [pages, setPages] = useState(1);
+  const {
+    data: result,
+    refetch,
+    isFetching,
+  } = useQuery({
+    queryKey: ["reports", pages],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, count } = await supabase
         .from("post_reports")
-        .select("*")
+        .select("*", { count: "exact" })
         .eq("status", "pending")
-        .order("created_at", { ascending: false });
-      return data ?? [];
+        .order("created_at", { ascending: false })
+        .range(0, pages * PAGE_SIZE - 1);
+      return { rows: data ?? [], total: count ?? 0 };
     },
+    placeholderData: (prev) => prev,
   });
+  const data = result?.rows;
   const decide = async (id: string, status: "resolved" | "rejected") => {
     await supabase.from("post_reports").update({ status }).eq("id", id);
     refetch();
@@ -49,6 +60,13 @@ function ModerationPage() {
       {(data ?? []).length === 0 && (
         <p className="text-sm text-muted-foreground">{t("mod_none")}</p>
       )}
+      <LoadMore
+        shown={data?.length ?? 0}
+        total={result?.total}
+        hasMore={(data?.length ?? 0) < (result?.total ?? 0)}
+        loading={isFetching}
+        onMore={() => setPages((p) => p + 1)}
+      />
     </div>
   );
 }

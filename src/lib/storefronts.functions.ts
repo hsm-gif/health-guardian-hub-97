@@ -649,28 +649,46 @@ export const createStorefrontOrder = createServerFn({ method: "POST" })
     return { order };
   });
 
+// Orders are read a page at a time (P5 / A3): the last 500 only, before.
+const ORDERS_PAGE = 60;
+const orderPage = (d: unknown): { page: number } => {
+  const page = Number((d as { page?: unknown } | undefined)?.page ?? 0);
+  if (!Number.isInteger(page) || page < 0 || page > 100_000) throw new Error("err_invalid_request");
+  return { page };
+};
+const orderRange = (page: number): [number, number] => [
+  page * ORDERS_PAGE,
+  page * ORDERS_PAGE + ORDERS_PAGE - 1,
+];
+
 export const listOrdersForOwner = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { data } = await supabaseAdmin
+  .inputValidator(orderPage)
+  .handler(async ({ data: input, context }) => {
+    const { data, count } = await supabaseAdmin
       .from("storefront_orders")
-      .select("*, storefronts:storefront_id(title, slug, kind)")
+      .select("*, storefronts:storefront_id(title, slug, kind)", { count: "exact" })
       .eq("owner_id", context.userId)
       .order("created_at", { ascending: false })
-      .limit(500);
-    return { orders: data ?? [] };
+      .range(...orderRange(input.page));
+    const orders = data ?? [];
+    return { orders, total: count ?? orders.length, pageSize: ORDERS_PAGE };
   });
 
 export const listOrdersForBuyer = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { data } = await supabaseAdmin
+  .inputValidator(orderPage)
+  .handler(async ({ data: input, context }) => {
+    const { data, count } = await supabaseAdmin
       .from("storefront_orders")
-      .select("*, storefronts:storefront_id(title, slug, kind, hero_image_url)")
+      .select("*, storefronts:storefront_id(title, slug, kind, hero_image_url)", {
+        count: "exact",
+      })
       .eq("buyer_id", context.userId)
       .order("created_at", { ascending: false })
-      .limit(500);
-    return { orders: data ?? [] };
+      .range(...orderRange(input.page));
+    const orders = data ?? [];
+    return { orders, total: count ?? orders.length, pageSize: ORDERS_PAGE };
   });
 
 const DecideSchema = z.object({

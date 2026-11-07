@@ -87,9 +87,18 @@ function AdminSuppliers() {
 
   const load = async () => {
     setLoading(true);
+    // Products of the selected supplier only (P5 / A3): the whole catalogue
+    // of every supplier was read at once and stopped at 1,000 rows.
     const [{ data: s }, { data: p }] = await Promise.all([
-      supabase.from("suppliers").select("*").order("name"),
-      supabase.from("supplier_products").select("*").order("name"),
+      supabase.from("suppliers").select("*").order("name").limit(1000),
+      selected
+        ? supabase
+            .from("supplier_products")
+            .select("*")
+            .eq("supplier_id", selected)
+            .order("name")
+            .limit(1000)
+        : Promise.resolve({ data: [] }),
     ]);
     setSuppliers((s ?? []) as Supplier[]);
     setProducts((p ?? []) as Product[]);
@@ -97,7 +106,7 @@ function AdminSuppliers() {
   };
   useEffect(() => {
     load();
-  }, []);
+  }, [selected]);
 
   const createSupplier = async () => {
     if (!supForm.name.trim()) {

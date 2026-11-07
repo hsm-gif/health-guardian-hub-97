@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronsUpDown, Plus, UserPlus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,6 +16,7 @@ import {
 import { cn } from "@/lib/utils";
 import { PatientFormDialog } from "./PatientFormDialog";
 import { useI18n, fmt } from "@/lib/i18n";
+import { filterText, SEARCH_PAGE } from "@/lib/search-filter";
 
 export type PatientPickerValue = {
   id?: string | null;
@@ -53,28 +54,31 @@ export function PatientPicker({
   const [createOpen, setCreateOpen] = useState(false);
   const qc = useQueryClient();
 
-  const { data: patients = [] } = useQuery({
-    queryKey: ["patients-picker", doctorId],
+  // Searched on the server (P5 / A3): a list read in one go stopped at 500
+  // patients, and the others could not be found. Typing waits 250 ms.
+  const [term, setTerm] = useState("");
+  useEffect(() => {
+    const id = setTimeout(() => setTerm(filterText(search)), 250);
+    return () => clearTimeout(id);
+  }, [search]);
+
+  const { data: filtered = [] } = useQuery({
+    queryKey: ["patients-picker", doctorId, term],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let q = supabase
         .from("patients")
         .select("id, full_name, phone")
         .eq("doctor_id", doctorId)
         .order("full_name", { ascending: true })
-        .limit(500);
+        .limit(SEARCH_PAGE);
+      if (term) q = q.or(`full_name.ilike.%${term}%,phone.ilike.%${term}%`);
+      const { data, error } = await q;
       if (error) throw error;
       return (data ?? []) as PatientRow[];
     },
     enabled: !!doctorId,
   });
-
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return patients;
-    return patients.filter(
-      (p) => p.full_name.toLowerCase().includes(q) || (p.phone ?? "").toLowerCase().includes(q),
-    );
-  }, [patients, search]);
+  const more = !term && filtered.length === SEARCH_PAGE;
 
   const selectPatient = (p: PatientRow) => {
     onChange({ id: p.id, name: p.full_name, phone: p.phone });
@@ -123,7 +127,7 @@ export function PatientPicker({
               </CommandEmpty>
               {filtered.length > 0 && (
                 <CommandGroup heading={t("picker_existing")}>
-                  {filtered.slice(0, 50).map((p) => (
+                  {filtered.map((p) => (
                     <CommandItem key={p.id} value={p.id} onSelect={() => selectPatient(p)}>
                       <Check
                         className={cn(
@@ -140,6 +144,11 @@ export function PatientPicker({
                     </CommandItem>
                   ))}
                 </CommandGroup>
+              )}
+              {more && (
+                <div className="px-3 py-2 text-xs text-muted-foreground">
+                  {t("picker_type_to_search")}
+                </div>
               )}
               {(allowFreeText || allowCreate) && (
                 <>

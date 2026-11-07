@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
+import { LoadMore } from "@/components/common/LoadMore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,14 +38,33 @@ function OrdersPage() {
   const proof = useServerFn(getProofSignedUrl);
   const [orders, setOrders] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState<number | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   const refresh = () => {
     setLoading(true);
-    list({})
-      .then((r) => setOrders(r.orders as Row[]))
+    list({ data: { page: 0 } })
+      .then((r) => {
+        setOrders(r.orders as Row[]);
+        setTotal(r.total);
+        setPage(0);
+      })
       .finally(() => setLoading(false));
   };
   useEffect(refresh, []);
+
+  const loadMore = () => {
+    setLoadingMore(true);
+    list({ data: { page: page + 1 } })
+      .then((r) => {
+        setOrders((prev) => [...prev, ...(r.orders as Row[])]);
+        setTotal(r.total);
+        setPage(page + 1);
+      })
+      .catch((e) => toast.error(errorText(e, t)))
+      .finally(() => setLoadingMore(false));
+  };
 
   const act = async (id: string, d: "confirm" | "mark_paid" | "fulfill" | "cancel" | "refund") => {
     try {
@@ -176,6 +196,13 @@ function OrdersPage() {
           </Card>
         );
       })}
+      <LoadMore
+        shown={orders.length}
+        total={total}
+        hasMore={total != null && orders.length < total}
+        loading={loadingMore}
+        onMore={loadMore}
+      />
     </div>
   );
 }

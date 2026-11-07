@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { LoadMore } from "@/components/common/LoadMore";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Plus, KeyRound, Copy, Stethoscope } from "lucide-react";
@@ -41,10 +42,22 @@ function AdminDoctorsPage() {
   const create = useServerFn(createDoctor);
   const reset = useServerFn(resetDoctorPassword);
 
-  const { data, isLoading } = useQuery({
+  const pages = useInfiniteQuery({
     queryKey: ["admin-doctors"],
-    queryFn: () => list(),
+    queryFn: ({ pageParam }) => list({ data: { page: pageParam } }),
+    initialPageParam: 0,
+    getNextPageParam: (last, all) => {
+      const shown = all.reduce((n, p) => n + p.doctors.length, 0);
+      return shown < last.total && last.doctors.length > 0 ? last.page + 1 : undefined;
+    },
   });
+  const isLoading = pages.isLoading;
+  const data = pages.data
+    ? {
+        doctors: pages.data.pages.flatMap((p) => p.doctors),
+        total: pages.data.pages[0]?.total ?? 0,
+      }
+    : undefined;
 
   const [open, setOpen] = useState(false);
   const [resultOpen, setResultOpen] = useState(false);
@@ -137,6 +150,13 @@ function AdminDoctorsPage() {
           ))}
         </div>
       )}
+      <LoadMore
+        shown={data?.doctors.length ?? 0}
+        total={data?.total}
+        hasMore={!!pages.hasNextPage}
+        loading={pages.isFetchingNextPage}
+        onMore={() => pages.fetchNextPage()}
+      />
 
       {/* Create dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
