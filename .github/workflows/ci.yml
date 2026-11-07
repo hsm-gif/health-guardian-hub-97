@@ -143,9 +143,9 @@ jobs:
   e2e:
     name: Parcours par rôle et RLS complets (Supabase local)
     runs-on: ubuntu-24.04
-    # Docker images (registry rate limits slow the pulls down) and pages
-    # compiled on demand by the dev server: about an hour on a cold runner.
-    timeout-minutes: 90
+    # Docker images (registry rate limits can slow the pulls down), then about
+    # 3 s per page for the eight accounts.
+    timeout-minutes: 60
     permissions:
       contents: write # ci-logs branch only (log and result)
     steps:

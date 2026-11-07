@@ -154,10 +154,13 @@ async function visit(page, href, errors) {
   await page
     .waitForFunction(() => !!document.documentElement.dataset.i18nReady, null, { timeout: 15000 })
     .catch(() => {});
+  // Error and not-found screens only (PageStates, __root): shown once the
+  // failed request has returned, i.e. by now. Waiting the default 30 s for an
+  // element a healthy page never has made each visit 30 s longer.
   const state = await page
     .locator("[data-page-state]")
     .first()
-    .getAttribute("data-page-state")
+    .getAttribute("data-page-state", { timeout: 1500 })
     .catch(() => null);
   const path = new URL(page.url()).pathname;
   return { path, state, errors: [...errors] };
