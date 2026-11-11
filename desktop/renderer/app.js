@@ -114,7 +114,10 @@ const T = {
       MFA_ENROLLMENT_REQUIRED:
         "Activez d'abord la double authentification sur la plateforme en ligne (Compte › Sécurité).",
       REVERIFY_REQUIRED:
-        "Vérification en ligne requise : plus de 30 jours sans connexion. Connectez-vous à Internet.",
+        "Vérification en ligne requise (plus de 30 jours sans connexion, ou trop d'essais). Connectez-vous à Internet puis identifiez-vous.",
+      REAUTH_REQUIRED:
+        "Votre session a été fermée en ligne (mot de passe modifié ou compte désactivé). Identifiez-vous de nouveau en ligne.",
+      TOO_MANY_ATTEMPTS: "Trop d'essais. Patientez quelques minutes avant de réessayer.",
       DEVICE_REVOKED:
         "Cet ordinateur a été révoqué depuis votre compte. Les données locales ont été effacées.",
       LOCAL_PASSWORD_MISMATCH:
@@ -230,7 +233,11 @@ const T = {
       INVALID_MFA_CODE: "رمز التحقق غير صحيح.",
       MFA_ENROLLMENT_REQUIRED:
         "فعّل أولاً المصادقة الثنائية على المنصة عبر الإنترنت (الحساب › الأمان).",
-      REVERIFY_REQUIRED: "يلزم التحقق عبر الإنترنت: أكثر من 30 يوماً دون اتصال.",
+      REVERIFY_REQUIRED:
+        "يلزم التحقق عبر الإنترنت (أكثر من 30 يوماً دون اتصال، أو محاولات كثيرة). اتصل بالإنترنت ثم سجّل الدخول.",
+      REAUTH_REQUIRED:
+        "أُغلقت جلستك عبر الإنترنت (تغيير كلمة المرور أو تعطيل الحساب). سجّل الدخول من جديد عبر الإنترنت.",
+      TOO_MANY_ATTEMPTS: "محاولات كثيرة. انتظر بضع دقائق قبل إعادة المحاولة.",
       DEVICE_REVOKED: "تم إلغاء هذا الحاسوب من حسابك. تم حذف البيانات المحلية.",
       LOCAL_PASSWORD_MISMATCH:
         "تغيّرت كلمة المرور. افتح أولاً بكلمة المرور القديمة لإرسال التعديلات المعلّقة.",
@@ -590,12 +597,20 @@ async function boot() {
   setNetBadge(info.online);
   show("#auth");
   show("#app", false);
-  show("#activate-form", !info.activated);
-  show("#unlock-form", info.activated);
+  // Activated and still inside its offline period: the password unlocks.
+  // Otherwise (new computer, or online verification required) sign in online;
+  // the local data of the same account is kept.
+  const canUnlock = info.activated && !info.reverify;
+  show("#activate-form", !canUnlock);
+  show("#unlock-form", canUnlock);
   show("#mfa-form", false);
   $("#unlock-email").textContent = info.email ?? "";
-  $("#auth-error").textContent = "";
-  (info.activated ? $("#unlock-form [name=password]") : $("#activate-form [name=email]")).focus();
+  if (info.reverify && info.email) $("#activate-form [name=email]").value = info.email;
+  $("#auth-error").textContent = info.reverify ? T[lang].errors.REVERIFY_REQUIRED : "";
+  (canUnlock
+    ? $("#unlock-form [name=password]")
+    : $(info.reverify ? "#activate-form [name=password]" : "#activate-form [name=email]")
+  ).focus();
 }
 
 let netOnline = navigator.onLine;
@@ -653,7 +668,8 @@ $("#unlock-form").addEventListener("submit", (e) => {
     const res = await api.unlock({ password: f.password.value });
     if (!res.ok) {
       $("#auth-error").textContent = errText(res);
-      if (res.code === "DEVICE_REVOKED" || res.code === "REVERIFY_REQUIRED") setTimeout(boot, 2500);
+      if (["DEVICE_REVOKED", "REVERIFY_REQUIRED", "REAUTH_REQUIRED"].includes(res.code))
+        setTimeout(boot, 2500);
       return;
     }
     f.reset();

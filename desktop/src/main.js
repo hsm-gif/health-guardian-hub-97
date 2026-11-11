@@ -4,7 +4,16 @@
 const path = require("node:path");
 const os = require("node:os");
 const crypto = require("node:crypto");
-const { app, BrowserWindow, ipcMain, net, shell, Menu, safeStorage } = require("electron");
+const {
+  app,
+  BrowserWindow,
+  ipcMain,
+  net,
+  shell,
+  Menu,
+  safeStorage,
+  session: electronSession,
+} = require("electron");
 const fs = require("node:fs/promises");
 const { createClient } = require("@supabase/supabase-js");
 const { LocalStore } = require("./core/store");
@@ -21,9 +30,21 @@ const {
 } = require("./core/sync");
 const { DesktopUpdater } = require("./core/updater");
 const { DesktopPrintAgent, isAgentKey } = require("./core/print-agent");
+const { isSafeExternalUrl, isPermissionAllowed, isTrustedSender } = require("./core/guard");
 const config = require("../config.json");
 
 const IDLE_LOCK_MS = 15 * 60 * 1000;
+const RENDERER_DIR = path.join(__dirname, "..", "renderer");
+
+/** Links leave for the browser, the mail or the phone application, nothing else. */
+function openExternal(url) {
+  if (isSafeExternalUrl(url)) void shell.openExternal(url);
+}
+
+// No page embeds another page with its own privileges (<webview>).
+app.on("web-contents-created", (_event, contents) => {
+  contents.on("will-attach-webview", (e) => e.preventDefault());
+});
 
 let store;
 let session;
@@ -81,12 +102,12 @@ function createWindow() {
       spellcheck: false,
     },
   });
-  mainWindow.loadFile(path.join(__dirname, "..", "renderer", "index.html"));
+  mainWindow.loadFile(path.join(RENDERER_DIR, "index.html"));
 
   // The local UI never navigates away; external links open in the browser.
   mainWindow.webContents.on("will-navigate", (e) => e.preventDefault());
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith("https://")) shell.openExternal(url);
+    openExternal(url);
     return { action: "deny" };
   });
 }
@@ -104,14 +125,24 @@ function openOnlinePlatform(pathname = "/") {
     title: "MediLink — en ligne",
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
-  win.webContents.on("will-navigate", (e, url) => {
-    if (new URL(url).origin !== origin) {
-      e.preventDefault();
-      shell.openExternal(url);
+  // The window stays on the platform: any other address (a link, a redirect)
+  // leaves for the browser.
+  const stayOnPlatform = (e, url) => {
+    let same = false;
+    try {
+      same = new URL(url).origin === origin;
+    } catch {
+      same = false;
     }
-  });
+    if (!same) {
+      e.preventDefault();
+      openExternal(url);
+    }
+  };
+  win.webContents.on("will-navigate", stayOnPlatform);
+  win.webContents.on("will-redirect", stayOnPlatform);
   win.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
+    openExternal(url);
     return { action: "deny" };
   });
   win.loadURL(new URL(pathname, origin).toString());
@@ -177,7 +208,11 @@ async function startPrintAgent() {
 
 // ----------------------------------------------------------------------- IPC
 function handle(channel, fn) {
-  ipcMain.handle(channel, async (_event, ...args) => {
+  ipcMain.handle(channel, async (event, ...args) => {
+    // Only the local interface: never a page of the online window.
+    if (!isTrustedSender(event.senderFrame?.url, RENDERER_DIR)) {
+      return { ok: false, code: "FORBIDDEN_SENDER", message: "FORBIDDEN_SENDER" };
+    }
     resetIdleTimer();
     try {
       return { ok: true, data: await fn(...args) };
@@ -201,6 +236,9 @@ function registerIpc() {
       version: app.getVersion(),
       online: isOnline(),
       activated: Boolean(device),
+      // Offline unlock closed (30 days, clock set back, session refused): the
+      // interface asks for the online verification again.
+      reverify: await session.reverifyRequired(),
       email: device?.email ?? null,
       fullName: device?.full_name ?? null,
       verifiedAt: device?.verified_at ?? null,
@@ -221,6 +259,8 @@ function registerIpc() {
     if (isOnline()) connection = await session.resumeOnline().catch(() => "offline");
     if (connection === "revoked")
       throw Object.assign(new Error("DEVICE_REVOKED"), { code: "DEVICE_REVOKED" });
+    if (connection === "reauth")
+      throw Object.assign(new Error("REAUTH_REQUIRED"), { code: "REAUTH_REQUIRED" });
     return { ...res, connection };
   });
 
@@ -338,6 +378,17 @@ function registerIpc() {
 // ---------------------------------------------------------------- lifecycle
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
+  // Electron grants every permission by default: camera, microphone,
+  // notifications… only for the pages of the online platform.
+  const allowed = (url, permission) => isPermissionAllowed(config.webUrl, url, permission);
+  electronSession.defaultSession.setPermissionRequestHandler(
+    (contents, permission, callback, details) =>
+      callback(allowed(details?.requestingUrl || contents?.getURL(), permission)),
+  );
+  electronSession.defaultSession.setPermissionCheckHandler(
+    (contents, permission, requestingOrigin) =>
+      allowed(requestingOrigin || contents?.getURL(), permission),
+  );
   store = await new LocalStore(path.join(app.getPath("userData"), "medilink-db")).open();
   session = new DesktopSession({
     store,

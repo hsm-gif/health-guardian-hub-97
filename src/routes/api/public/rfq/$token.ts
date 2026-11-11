@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { ipRateLimitResponse } from "@/lib/rate-limit.server";
 
 const quoteSchema = z.object({
   total: z.number().min(0),
@@ -18,7 +19,8 @@ const quoteSchema = z.object({
         notes: z.string().max(500).optional().nullable(),
       }),
     )
-    .min(1),
+    .min(1)
+    .max(500),
 });
 
 export const Route = createFileRoute("/api/public/rfq/$token")({
@@ -26,6 +28,9 @@ export const Route = createFileRoute("/api/public/rfq/$token")({
     handlers: {
       GET: async ({ params }) => {
         const token = params.token;
+        if (!token || token.length > 128) return new Response("Not found", { status: 404 });
+        const limited = await ipRateLimitResponse("rfq-token", 600, 60);
+        if (limited) return limited;
         const { data: inv } = await supabaseAdmin
           .from("rfq_invitations")
           .select("*, rfq_requests(*), suppliers(id,name)")
@@ -61,14 +66,33 @@ export const Route = createFileRoute("/api/public/rfq/$token")({
       },
       POST: async ({ params, request }) => {
         const token = params.token;
-        const body = quoteSchema.parse(await request.json());
+        if (!token || token.length > 128) return new Response("Not found", { status: 404 });
+        const limited = await ipRateLimitResponse("rfq-quote", 600, 20);
+        if (limited) return limited;
+        const parsed = quoteSchema.safeParse(await request.json().catch(() => null));
+        if (!parsed.success) return new Response("Invalid quote", { status: 400 });
+        const body = parsed.data;
         const { data: inv } = await supabaseAdmin
           .from("rfq_invitations")
-          .select("id, rfq_id, supplier_id, status")
+          .select("id, rfq_id, supplier_id, status, rfq_requests(status)")
           .eq("access_token", token)
           .maybeSingle();
         if (!inv) return new Response("Not found", { status: 404 });
         if (inv.status === "submitted") return new Response("Already submitted", { status: 409 });
+        // Same rule as the GET: no quote on a closed or cancelled request.
+        const rfqStatus = inv.rfq_requests?.status;
+        if (!rfqStatus || rfqStatus === "cancelled" || rfqStatus === "closed") {
+          return new Response("RFQ closed", { status: 410 });
+        }
+        // Every quoted line belongs to this request (not to another clinic's).
+        const { data: ownItems } = await supabaseAdmin
+          .from("rfq_items")
+          .select("id")
+          .eq("rfq_id", inv.rfq_id);
+        const allowed = new Set((ownItems ?? []).map((i) => i.id));
+        if (!body.items.every((i) => allowed.has(i.rfq_item_id))) {
+          return new Response("Invalid quote", { status: 400 });
+        }
 
         const { data: quote, error } = await supabaseAdmin
           .from("rfq_quotes")

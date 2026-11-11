@@ -29,7 +29,11 @@ Application de bureau MediLink : base de données locale **chiffrée**, utilisat
 4. **Sécurité** :
    - données chiffrées en AES-256-GCM sur le disque ;
    - verrouillage automatique après 15 minutes d'inactivité ;
-   - révocation à distance depuis la plateforme web (_Sécurité › Ordinateurs_), qui efface la base locale à la reconnexion suivante.
+   - révocation à distance depuis la plateforme web (_Sécurité › Ordinateurs_), qui efface la base locale à la reconnexion suivante ;
+   - mot de passe local : délai croissant après 5 erreurs, vérification en ligne obligatoire après 10 (les données restent chiffrées) ;
+   - session fermée en ligne (mot de passe modifié, compte désactivé) ou horloge reculée : l'usage hors ligne s'arrête jusqu'à une nouvelle identification en ligne, sans rien effacer ;
+   - caméra, micro et notifications réservés aux pages de la plateforme ; seuls les liens `https:`, `mailto:` et `tel:` sortent vers le système (`src/core/guard.js`).
+5. **Synchronisation** : les tables sont lues par pages de 1 000 lignes ; une fois par jour, chaque table est relue en entier et ce que le serveur ne montre plus (fiche supprimée, partage retiré) quitte le poste.
 
 ## Aide
 
@@ -108,6 +112,7 @@ src/core/store.js    base locale PGlite (records chiffrés, outbox, état de syn
 src/core/session.js  activation vérifiée, déverrouillage hors ligne, révocation
 src/core/sync.js     jeux de données par rôle, téléchargement / envoi
 src/core/updater.js  mises à jour automatiques (electron-updater, canal, version obligatoire)
+src/core/guard.js    règles de la coque : liens externes, permissions, appels à l'interface
 scripts/release.mjs  génération + publication d'une release sur le serveur de mises à jour
 renderer/            interface locale (FR / AR, clair / sombre)
 test/                tests Node (faux Supabase en mémoire + vraie base PGlite)

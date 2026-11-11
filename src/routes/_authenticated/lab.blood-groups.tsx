@@ -312,7 +312,11 @@ function BloodGroupsPage() {
   };
 
   const biologistName = async (id: string) => {
-    const { data } = await supabase.from("profiles").select("full_name").eq("id", id).maybeSingle();
+    const { data } = await supabase
+      .from("public_profiles")
+      .select("full_name")
+      .eq("id", id)
+      .maybeSingle();
     return data?.full_name ?? "";
   };
 

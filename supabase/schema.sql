@@ -3505,6 +3505,44 @@ END;
 $$;
 
 --
+-- Name: throttle_public_booking(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.throttle_public_booking() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+DECLARE
+  _claims jsonb := nullif(current_setting('request.jwt.claims', true), '')::jsonb;
+  _headers jsonb := nullif(current_setting('request.headers', true), '')::jsonb;
+  _ip text;
+  _phone text;
+BEGIN
+  -- Only a request of the API made without an account.
+  IF auth.uid() IS NOT NULL OR coalesce(_claims ->> 'role', '') <> 'anon' THEN
+    RETURN NEW;
+  END IF;
+
+  _ip := nullif(btrim(coalesce(_headers ->> 'cf-connecting-ip',
+                               split_part(coalesce(_headers ->> 'x-forwarded-for', ''), ',', 1))), '');
+  IF _ip IS NOT NULL THEN
+    IF NOT public.hit_rate_limit('booking:ip:' || _ip, 3600, 10)
+       OR NOT public.hit_rate_limit('booking:ip-day:' || _ip, 86400, 30) THEN
+      RAISE EXCEPTION 'err_rate_limited' USING ERRCODE = 'P0001';
+    END IF;
+  END IF;
+
+  _phone := regexp_replace(coalesce(NEW.patient_phone, ''), '\D', '', 'g');
+  IF _phone <> '' THEN
+    IF NOT public.hit_rate_limit('booking:phone:' || NEW.doctor_id || ':' || md5(_phone), 86400, 3) THEN
+      RAISE EXCEPTION 'err_rate_limited' USING ERRCODE = 'P0001';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+--
 -- Name: touch_doctor_reviews_updated_at(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -6542,6 +6580,17 @@ CREATE TABLE public.promo_redemptions (
 );
 
 --
+-- Name: user_roles; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.user_roles (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    user_id uuid NOT NULL,
+    role public.app_role NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+--
 -- Name: public_profiles; Type: VIEW; Schema: public; Owner: -
 --
 
@@ -6570,7 +6619,10 @@ CREATE VIEW public.public_profiles WITH (security_invoker='false') AS
     verification_status,
     accept_messages,
     created_at
-   FROM public.profiles;
+   FROM public.profiles p
+  WHERE ((CURRENT_USER <> 'anon'::name) OR (EXISTS ( SELECT 1
+           FROM public.user_roles r
+          WHERE ((r.user_id = p.id) AND (r.role <> 'patient'::public.app_role)))));
 
 --
 -- Name: purchase_order_items; Type: TABLE; Schema: public; Owner: -
@@ -7764,17 +7816,6 @@ CREATE TABLE public.user_interest_profile (
     last_viewed_posts uuid[] DEFAULT '{}'::uuid[] NOT NULL,
     personalization_enabled boolean DEFAULT true NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL
-);
-
---
--- Name: user_roles; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.user_roles (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    user_id uuid NOT NULL,
-    role public.app_role NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
 --
@@ -12245,6 +12286,12 @@ CREATE TRIGGER trg_appointments_promote_waitlist AFTER UPDATE OF status ON publi
 --
 
 CREATE TRIGGER trg_appointments_schedule_reminders AFTER INSERT OR UPDATE OF status, requested_at ON public.appointments FOR EACH ROW EXECUTE FUNCTION public.schedule_appointment_reminders();
+
+--
+-- Name: appointments trg_appointments_throttle_public; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_appointments_throttle_public BEFORE INSERT ON public.appointments FOR EACH ROW EXECUTE FUNCTION public.throttle_public_booking();
 
 --
 -- Name: billing_codes trg_billing_codes_updated; Type: TRIGGER; Schema: public; Owner: -
@@ -16955,12 +17002,6 @@ CREATE POLICY "Public reads active playlists" ON public.waiting_room_playlists F
 CREATE POLICY "Public reads active sponsored" ON public.sponsored_posts FOR SELECT USING (((status = 'active'::text) AND ((starts_at IS NULL) OR (starts_at <= now())) AND ((ends_at IS NULL) OR (ends_at >= now()))));
 
 --
--- Name: promo_codes Public reads active valid promo codes; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY "Public reads active valid promo codes" ON public.promo_codes FOR SELECT USING (((active = true) AND ((valid_until IS NULL) OR (valid_until > now())) AND ((valid_from IS NULL) OR (valid_from <= now()))));
-
---
 -- Name: waiting_room_playlist_items Public reads playlist items; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -17090,12 +17131,6 @@ CREATE POLICY "Self leave or admin removes" ON public.social_group_members FOR D
 --
 
 CREATE POLICY "Sender inserts own gifts" ON public.live_gifts_sent FOR INSERT TO authenticated WITH CHECK ((sender_id = auth.uid()));
-
---
--- Name: promo_redemptions Service writes redemptions; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY "Service writes redemptions" ON public.promo_redemptions FOR INSERT TO authenticated WITH CHECK ((user_id = auth.uid()));
 
 --
 -- Name: diagnoses Shared doctor reads diagnoses; Type: POLICY; Schema: public; Owner: -

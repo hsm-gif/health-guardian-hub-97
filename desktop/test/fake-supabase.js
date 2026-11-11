@@ -8,6 +8,7 @@ const crypto = require("node:crypto");
 function createBackend() {
   return {
     users: new Map(), // email -> { id, email, password, roles, totp?: { id, code } }
+    maxRows: 1000, // like the API: never more rows than this in one response
     tables: new Map(), // name -> Map(id -> row)
     /** RLS-like visibility: (tbl, row, userId) => boolean */
     canSee: (tbl, row, userId) =>
@@ -79,6 +80,8 @@ function createClientFactory(backend) {
       let op = { kind: "select" };
       let single = null;
       let limit = Infinity;
+      let offset = 0;
+      const orders = [];
       const builder = {
         select() {
           return builder;
@@ -93,10 +96,22 @@ function createClientFactory(backend) {
           return builder;
         },
         gt(col, val) {
-          filters.push((r) => r[col] != null && r[col] > val);
+          filters.push((r) =>
+            r[col] == null
+              ? false
+              : col.endsWith("_at")
+                ? Date.parse(r[col]) > Date.parse(val)
+                : r[col] > val,
+          );
           return builder;
         },
-        order() {
+        order(col, { ascending = true } = {}) {
+          orders.push({ col, ascending });
+          return builder;
+        },
+        range(from, to) {
+          offset = from;
+          limit = to - from + 1;
           return builder;
         },
         limit(n) {
@@ -151,7 +166,14 @@ function createClientFactory(backend) {
           rows = rows.filter((r) => !(tbl === "user_devices" && r.revoked_at));
           rows.forEach((r) => Object.assign(r, op.patch, { updated_at: new Date().toISOString() }));
         }
-        rows = rows.slice(0, limit);
+        for (const { col, ascending } of [...orders].reverse()) {
+          rows.sort((x, y) => {
+            const a = col.endsWith("_at") ? Date.parse(x[col] ?? 0) : String(x[col] ?? "");
+            const b = col.endsWith("_at") ? Date.parse(y[col] ?? 0) : String(y[col] ?? "");
+            return (a < b ? -1 : a > b ? 1 : 0) * (ascending ? 1 : -1);
+          });
+        }
+        rows = rows.slice(offset, offset + Math.min(limit, backend.maxRows));
         if (single === "maybe") return { data: rows[0] ?? null, error: null };
         if (single === "one")
           return rows[0]

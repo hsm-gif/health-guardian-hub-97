@@ -3,6 +3,7 @@
 > Version 1.0 — 6 novembre 2026. Branche `feat/roadmap-phases-0-2-desktop`, commit `014d4fb`.
 > Fait suite à [PLAN-FINALISATION.md](PLAN-FINALISATION.md) (terminé côté code) et à [LABORATOIRE-PLAN.md](LABORATOIRE-PLAN.md) (L1 à L12 faits).
 > Chaque phase se termine par un commit poussé ; la ligne « Avancement » ci-dessous est mise à jour.
+> Suite : [PLAN-RENFORCEMENT.md](PLAN-RENFORCEMENT.md) (11 nov. 2026, renforcement du web et du desktop) et [PLAN-MOBILE.md](PLAN-MOBILE.md).
 
 **Avancement** : **P1 ✅** (6 nov. 2026, bilan en fin de section P1) · **P2 ✅** (étape 4 : job `e2e` de l’intégration continue, 7 nov.) · P3 ✅ (côté code ; D2, D3, D4 ouvertes) · P4 ✅ (côté code ; référentiels officiels à fournir, D5) · P5 ✅ (côté code ; pagination et découpage à poursuivre au fil de l’eau) · **P6 ✅ côté code** (7 nov. : modules non médicaux désactivables, questions au juriste, accessibilité ; signature du desktop prête, certificat à acheter ; D6 et revue juridique ouvertes)
 

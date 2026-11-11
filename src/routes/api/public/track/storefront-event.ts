@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { ipRateLimitResponse } from "@/lib/rate-limit.server";
 
 const Schema = z.object({
   storefront_id: z.string().uuid(),
@@ -46,6 +47,9 @@ export const Route = createFileRoute("/api/public/track/storefront-event")({
           const ua = request.headers.get("user-agent") ?? "";
           if (BOT_RE.test(ua))
             return new Response(JSON.stringify({ skipped: "bot" }), { headers: cors });
+          // A visitor produces a few events per page: 120 per 10 minutes is ample.
+          const limited = await ipRateLimitResponse("storefront-event", 600, 120, cors);
+          if (limited) return limited;
           const body = Schema.parse(await request.json());
           const ip =
             request.headers.get("cf-connecting-ip") ??

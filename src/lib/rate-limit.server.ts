@@ -52,3 +52,28 @@ export async function enforceRateLimits(
     }
   }
 }
+
+/**
+ * For the public API routes: a 429 response when the caller's address went
+ * over `max` requests per `windowSeconds`, null otherwise.
+ */
+export async function ipRateLimitResponse(
+  prefix: string,
+  windowSeconds: number,
+  max: number,
+  headers: Record<string, string> = {},
+): Promise<Response | null> {
+  for (const l of ipLimit(prefix, windowSeconds, max)) {
+    if (!(await rateLimit(l.bucket, l.windowSeconds, l.max))) {
+      return new Response(JSON.stringify({ error: RATE_LIMITED }), {
+        status: 429,
+        headers: {
+          "Content-Type": "application/json",
+          "Retry-After": String(windowSeconds),
+          ...headers,
+        },
+      });
+    }
+  }
+  return null;
+}

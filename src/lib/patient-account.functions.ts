@@ -81,23 +81,38 @@ export const linkMyPatientRecords = createServerFn({ method: "POST" })
   .handler(async ({ context }) => linkRecordsToVerifiedPhone(context.userId));
 
 /**
- * Returns public info about doctors so a logged-in patient can pick one when booking.
+ * Doctors a signed-in patient can book with: active accounts only, public
+ * fields only (the doctor's own phone number is not one of them).
  */
-export const listDoctorsPublic = createServerFn({ method: "GET" }).handler(async () => {
-  const { data: roleRows } = await supabaseAdmin
-    .from("user_roles")
-    .select("user_id")
-    .eq("role", "doctor");
-  const ids = (roleRows ?? []).map((r) => r.user_id);
-  if (ids.length === 0) return { doctors: [] };
+const DOCTOR_LIST_MAX = 1000;
+export const listDoctorsPublic = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
+    const { data: roleRows } = await supabaseAdmin
+      .from("user_roles")
+      .select("user_id")
+      .eq("role", "doctor")
+      .limit(DOCTOR_LIST_MAX);
+    const ids = (roleRows ?? []).map((r) => r.user_id);
+    if (ids.length === 0) return { doctors: [] };
 
-  const { data: profiles } = await supabaseAdmin
-    .from("profiles")
-    .select("id, full_name, specialty, clinic_name, clinic_address, phone, clinic_lat, clinic_lng")
-    .in("id", ids);
-
-  return { doctors: profiles ?? [] };
-});
+    // By chunks: a long list of ids does not fit in one request address.
+    const chunks: string[][] = [];
+    for (let i = 0; i < ids.length; i += 200) chunks.push(ids.slice(i, i + 200));
+    const pages = await Promise.all(
+      chunks.map((chunk) =>
+        supabaseAdmin
+          .from("profiles")
+          .select("id, full_name, specialty, clinic_name, clinic_address, clinic_lat, clinic_lng")
+          .in("id", chunk)
+          .in("account_status", ["active", "trialing"]),
+      ),
+    );
+    const doctors = pages
+      .flatMap((p) => p.data ?? [])
+      .sort((x, y) => (x.full_name ?? "").localeCompare(y.full_name ?? ""));
+    return { doctors };
+  });
 
 /**
  * Soft-deletes the current user's account: marks profile as pending_deletion

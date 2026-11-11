@@ -3,7 +3,12 @@
 // desktop app never gets more than the web platform would show.
 "use strict";
 
-const MAX_ROWS = 5000;
+// The API returns at most 1 000 rows per request: tables are read by pages.
+const PAGE_SIZE = 1000;
+const MAX_ROWS = 50000;
+// A table read incrementally is downloaded in full once a day: a record the
+// server no longer shows (deleted, sharing withdrawn) then leaves this computer.
+const FULL_REFRESH_MS = 24 * 60 * 60 * 1000;
 
 /** Tables available offline, per role. `incremental` = has an updated_at column. */
 const DATASETS = {
@@ -18,6 +23,12 @@ const DATASETS = {
   ],
   clinic_admin: [{ tbl: "clinic_inventory", incremental: true }],
   lab_technician: [
+    { tbl: "lab_samples", incremental: true },
+    { tbl: "lab_results", incremental: false },
+  ],
+  // The biologist reads the same samples and results; validation and
+  // signature are done online.
+  lab_biologist: [
     { tbl: "lab_samples", incremental: true },
     { tbl: "lab_results", incremental: false },
   ],
@@ -63,6 +74,7 @@ function datasetsFor(roles) {
   if (roles.includes("doctor") || roles.includes("clinic_admin")) add("doctor");
   if (roles.includes("clinic_admin")) add("clinic_admin");
   if (roles.includes("lab_technician")) add("lab_technician");
+  if (roles.includes("lab_biologist")) add("lab_biologist");
   if (roles.includes("supplier")) add("supplier");
   // Patient datasets only when the user has no professional role.
   if (roles.includes("patient") && out.size === 0) add("patient");
@@ -94,31 +106,85 @@ function editableTables(roles) {
   );
 }
 
+/** Reads every page of a query; `complete` is false when MAX_ROWS stopped it. */
+async function fetchAll(build, pageSize = PAGE_SIZE, maxRows = MAX_ROWS) {
+  const rows = [];
+  for (let from = 0; from < maxRows; from += pageSize) {
+    const { data, error } = await build().range(from, from + pageSize - 1);
+    if (error) throw new Error(error.message);
+    rows.push(...(data ?? []));
+    if ((data ?? []).length < pageSize) return { rows, complete: true };
+  }
+  return { rows, complete: false };
+}
+
+function readCursor(state) {
+  try {
+    return JSON.parse(state?.cursor ?? "") ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/** Latest updated_at of the rows (server clock), or the previous mark. */
+function latestMark(rows, previous) {
+  let mark = previous ?? null;
+  for (const r of rows) {
+    if (r.updated_at && (!mark || Date.parse(r.updated_at) > Date.parse(mark))) mark = r.updated_at;
+  }
+  return mark;
+}
+
 /**
  * Downloads every dataset of the user's roles.
- * @returns {Promise<Array<{tbl:string, ok:boolean, count?:number, error?:string}>>}
+ * Incremental tables are read from the latest change already received (a
+ * mark taken from the server's rows, not from this computer's clock) and in
+ * full once a day; the other tables are always read in full. A full read
+ * removes the local records the server no longer returns.
+ * @param {{now?: () => Date, pageSize?: number, maxRows?: number}} [opts]
+ * @returns {Promise<Array<{tbl:string, ok:boolean, count?:number, full?:boolean, truncated?:boolean, error?:string}>>}
  */
-async function pull(supabase, store, roles) {
+async function pull(supabase, store, roles, opts = {}) {
+  const now = opts.now ?? (() => new Date());
   const report = [];
   for (const ds of datasetsFor(roles)) {
     try {
       const state = await store.getSyncState(ds.tbl);
-      const startedAt = new Date().toISOString();
-      let q = supabase.from(ds.tbl).select("*").limit(MAX_ROWS);
-      const incremental = ds.incremental && state?.last_sync;
-      if (incremental) q = q.gt("updated_at", new Date(state.last_sync).toISOString());
-      if (ds.incremental) q = q.order("updated_at", { ascending: true });
-      const { data, error } = await q;
-      if (error) throw new Error(error.message);
+      const cursor = readCursor(state);
+      const startedAt = now().toISOString();
+      const fullAge = cursor.full ? now().getTime() - Date.parse(cursor.full) : Infinity;
+      const incremental = Boolean(
+        ds.incremental && cursor.mark && fullAge >= 0 && fullAge < FULL_REFRESH_MS,
+      );
+      const { rows: fetched, complete } = await fetchAll(
+        () => {
+          let q = supabase.from(ds.tbl).select("*");
+          if (incremental) q = q.gt("updated_at", new Date(cursor.mark).toISOString());
+          if (ds.incremental) q = q.order("updated_at", { ascending: true });
+          return q.order("id", { ascending: true });
+        },
+        opts.pageSize,
+        opts.maxRows,
+      );
       // A record changed locally and not sent yet keeps its local version;
       // the push decides (sent, or conflict shown to the user).
       const waiting = await store.pendingIds(ds.tbl);
-      const rows = (data ?? []).filter((r) => !waiting.has(String(r.id)));
-      if (incremental) await store.upsertRecords(ds.tbl, rows);
-      else await store.replaceTable(ds.tbl, rows, waiting);
+      const rows = fetched.filter((r) => !waiting.has(String(r.id)));
+      // Nothing is removed on a partial read (more rows than MAX_ROWS).
+      const full = !incremental && complete;
+      if (full) await store.replaceTable(ds.tbl, rows, waiting);
+      else await store.upsertRecords(ds.tbl, rows);
       const total = (await store.counts())[ds.tbl] ?? 0;
-      await store.setSyncState(ds.tbl, startedAt, total);
-      report.push({ tbl: ds.tbl, ok: true, count: rows.length });
+      await store.setSyncState(
+        ds.tbl,
+        startedAt,
+        total,
+        JSON.stringify({
+          full: full ? startedAt : (cursor.full ?? null),
+          mark: ds.incremental ? latestMark(fetched, cursor.mark) : null,
+        }),
+      );
+      report.push({ tbl: ds.tbl, ok: true, count: rows.length, full, truncated: !complete });
     } catch (e) {
       report.push({ tbl: ds.tbl, ok: false, error: e.message });
     }
@@ -215,5 +281,8 @@ module.exports = {
   pull,
   push,
   resolveConflict,
+  fetchAll,
   MAX_ROWS,
+  PAGE_SIZE,
+  FULL_REFRESH_MS,
 };

@@ -212,6 +212,8 @@ function BookPage() {
         toast.error(t("slot_just_taken"));
         setSlot("");
         slotsQ.refetch();
+      } else if (error.message.includes("err_rate_limited")) {
+        toast.error(t("err_rate_limited"));
       } else toast.error(error.message);
       return;
     }

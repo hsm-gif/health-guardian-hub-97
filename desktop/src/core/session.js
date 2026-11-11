@@ -5,13 +5,48 @@
 //   unlock(password)           → offline: opens the local vault, no network needed
 //   resumeOnline()             → refreshes the stored session, re-checks the device,
 //                                 wipes local data if the device was revoked
+//
+// Hardening (docs/PLAN-RENFORCEMENT.md, R10 to R12):
+//   - wrong passwords: a growing delay after 5 in a row, online verification
+//     required after 10 (the data stays encrypted on disk);
+//   - a clock set back more than a day does not extend the 30 offline days;
+//   - a session refused by the server (password changed, account disabled,
+//     sessions closed) ends the offline use until a new online verification.
 "use strict";
 
 const crypto = require("node:crypto");
-const { createVault, openVault, encrypt, decrypt } = require("./vault");
+const { createVault, openVault, rewrapVault, needsRewrap, encrypt, decrypt } = require("./vault");
 
 const OFFLINE_VALIDITY_DAYS = 30;
-const PRO_ROLES = ["doctor", "clinic_admin", "lab_technician", "supplier", "platform_admin"];
+// Same list as isProRole of the web platform (src/lib/navigation.ts): these
+// accounts must have two-factor authentication.
+const PRO_ROLES = [
+  "doctor",
+  "clinic_admin",
+  "lab_technician",
+  "lab_biologist",
+  "supplier",
+  "assistant",
+  "nurse",
+  "pharmacist",
+  "platform_admin",
+];
+const FAILS_BEFORE_DELAY = 5;
+const FAILS_BEFORE_REVERIFY = 10;
+const FIRST_DELAY_MS = 30 * 1000;
+const MAX_DELAY_MS = 15 * 60 * 1000;
+const CLOCK_TOLERANCE_MS = 24 * 60 * 60 * 1000;
+const EPOCH = new Date(0).toISOString();
+
+/** The server refused the stored session (not a network failure). */
+function isAuthRejection(error) {
+  if (!error) return false;
+  if (error.name === "AuthRetryableFetchError") return false;
+  if ([400, 401, 403].includes(error.status)) return true;
+  return /refresh token|invalid_grant|session.?not.?found|user.*banned|jwt/i.test(
+    `${error.code ?? ""} ${error.message ?? ""}`,
+  );
+}
 
 class SessionError extends Error {
   constructor(code, message) {
@@ -87,11 +122,13 @@ class DesktopSession {
     if (existing && existing.user_id === user.id) {
       deviceId = existing.device_id;
       try {
-        dataKey = openVault(password, {
+        const stored = {
           salt: existing.vault_salt,
           wrappedKey: existing.vault_key,
-        });
-        vault = { salt: existing.vault_salt, wrappedKey: existing.vault_key };
+          kdf: existing.vault_kdf,
+        };
+        dataKey = openVault(password, stored);
+        vault = needsRewrap(stored) ? rewrapVault(dataKey, password) : stored;
       } catch {
         // Password changed online since last activation: the local vault can't
         // be opened. Re-create it unless unsent offline changes would be lost.
@@ -121,6 +158,7 @@ class DesktopSession {
       full_name: fullName,
       vault_salt: vault.salt,
       vault_key: vault.wrappedKey,
+      vault_kdf: vault.kdf ?? null,
       session_blob: session ? encrypt(dataKey, JSON.stringify(session)) : null,
       verified_at: this.now().toISOString(),
     });
@@ -131,17 +169,57 @@ class DesktopSession {
   }
 
   // ------------------------------------------------------------ offline unlock
+  /** Why this computer must be verified online again, or null. */
+  #reverifyReason(device) {
+    const now = this.now().getTime();
+    const ageDays = (now - new Date(device.verified_at).getTime()) / 86_400_000;
+    if (ageDays > OFFLINE_VALIDITY_DAYS) return "expired";
+    if (device.last_seen_at && now < new Date(device.last_seen_at).getTime() - CLOCK_TOLERANCE_MS)
+      return "clock";
+    return null;
+  }
+
+  /** True when the offline unlock is closed until an online verification. */
+  async reverifyRequired() {
+    const device = await this.store.getDevice();
+    return Boolean(device && this.#reverifyReason(device));
+  }
+
   async unlock(password) {
     const device = await this.store.getDevice();
     if (!device) throw new SessionError("NOT_ACTIVATED");
-    const ageDays = (this.now().getTime() - new Date(device.verified_at).getTime()) / 86_400_000;
-    if (ageDays > OFFLINE_VALIDITY_DAYS) throw new SessionError("REVERIFY_REQUIRED");
+    const now = this.now();
+    if (this.#reverifyReason(device)) throw new SessionError("REVERIFY_REQUIRED");
+    if (device.locked_until && new Date(device.locked_until).getTime() > now.getTime())
+      throw new SessionError("TOO_MANY_ATTEMPTS");
+    const stored = { salt: device.vault_salt, wrappedKey: device.vault_key, kdf: device.vault_kdf };
     let dataKey;
     try {
-      dataKey = openVault(password, { salt: device.vault_salt, wrappedKey: device.vault_key });
+      dataKey = openVault(password, stored);
     } catch {
+      const failed = (device.failed_unlocks ?? 0) + 1;
+      const patch = { failed_unlocks: failed };
+      if (failed >= FAILS_BEFORE_REVERIFY) {
+        // Too many: only an online verification (password and second factor) reopens.
+        patch.verified_at = EPOCH;
+        patch.locked_until = null;
+      } else if (failed >= FAILS_BEFORE_DELAY) {
+        const delay = Math.min(MAX_DELAY_MS, FIRST_DELAY_MS * 2 ** (failed - FAILS_BEFORE_DELAY));
+        patch.locked_until = new Date(now.getTime() + delay).toISOString();
+      }
+      await this.store.updateDevice(patch);
       throw new SessionError("INVALID_PASSWORD");
     }
+    const patch = { failed_unlocks: 0, locked_until: null, last_seen_at: now.toISOString() };
+    if (needsRewrap(stored)) {
+      const next = rewrapVault(dataKey, password);
+      Object.assign(patch, {
+        vault_salt: next.salt,
+        vault_key: next.wrappedKey,
+        vault_kdf: next.kdf,
+      });
+    }
+    await this.store.updateDevice(patch);
     this.store.unlock(dataKey);
     this.profile = {
       user_id: device.user_id,
@@ -154,7 +232,7 @@ class DesktopSession {
 
   /**
    * Once unlocked, reconnects to the online account with the stored session.
-   * @returns {Promise<"online"|"offline"|"revoked">}
+   * @returns {Promise<"online"|"offline"|"revoked"|"reauth">}
    */
   async resumeOnline() {
     const device = await this.store.getDevice();
@@ -170,6 +248,14 @@ class DesktopSession {
       access_token: session.access_token,
       refresh_token: session.refresh_token,
     });
+    if (isAuthRejection(error)) {
+      // Password changed, account disabled or sessions closed online: the
+      // offline use stops here. The data stays, encrypted, for the next
+      // online verification of the same account.
+      await this.store.updateDevice({ verified_at: EPOCH, session_blob: null });
+      this.lock();
+      return "reauth";
+    }
     if (error || !data?.session) return "offline";
 
     const { data: dev } = await supabase
@@ -189,6 +275,7 @@ class DesktopSession {
       roles,
       session_blob: encrypt(this.store.key, JSON.stringify(data.session)),
       verified_at: this.now().toISOString(),
+      last_seen_at: this.now().toISOString(),
     });
     await supabase
       .from("user_devices")
@@ -261,4 +348,12 @@ class DesktopSession {
   }
 }
 
-module.exports = { DesktopSession, SessionError, OFFLINE_VALIDITY_DAYS };
+module.exports = {
+  DesktopSession,
+  SessionError,
+  isAuthRejection,
+  OFFLINE_VALIDITY_DAYS,
+  PRO_ROLES,
+  FAILS_BEFORE_DELAY,
+  FAILS_BEFORE_REVERIFY,
+};

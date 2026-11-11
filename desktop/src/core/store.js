@@ -19,6 +19,13 @@ CREATE TABLE IF NOT EXISTS device (
   verified_at   timestamptz NOT NULL,
   created_at    timestamptz NOT NULL DEFAULT now()
 );
+-- Hardening (docs/PLAN-RENFORCEMENT.md, R10 to R12): cost of the password
+-- derivation, wrong passwords in a row, and the latest date seen (a clock set
+-- back must not extend the offline period).
+ALTER TABLE device ADD COLUMN IF NOT EXISTS vault_kdf text;
+ALTER TABLE device ADD COLUMN IF NOT EXISTS failed_unlocks integer NOT NULL DEFAULT 0;
+ALTER TABLE device ADD COLUMN IF NOT EXISTS locked_until timestamptz;
+ALTER TABLE device ADD COLUMN IF NOT EXISTS last_seen_at timestamptz;
 CREATE TABLE IF NOT EXISTS records (
   tbl         text NOT NULL,
   id          text NOT NULL,
@@ -98,12 +105,14 @@ class LocalStore {
 
   async saveDevice(d) {
     await this.db.query(
-      `INSERT INTO device (id, device_id, user_id, email, roles, full_name, vault_salt, vault_key, session_blob, verified_at)
-       VALUES ('this', $1, $2, $3, $4, $5, $6, $7, $8, $9)
+      `INSERT INTO device (id, device_id, user_id, email, roles, full_name, vault_salt, vault_key, session_blob, verified_at, vault_kdf, last_seen_at)
+       VALUES ('this', $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $9)
        ON CONFLICT (id) DO UPDATE SET
          device_id = EXCLUDED.device_id, user_id = EXCLUDED.user_id, email = EXCLUDED.email,
          roles = EXCLUDED.roles, full_name = EXCLUDED.full_name, vault_salt = EXCLUDED.vault_salt,
-         vault_key = EXCLUDED.vault_key, session_blob = EXCLUDED.session_blob, verified_at = EXCLUDED.verified_at`,
+         vault_key = EXCLUDED.vault_key, session_blob = EXCLUDED.session_blob, verified_at = EXCLUDED.verified_at,
+         vault_kdf = EXCLUDED.vault_kdf, last_seen_at = EXCLUDED.last_seen_at,
+         failed_unlocks = 0, locked_until = NULL`,
       [
         d.device_id,
         d.user_id,
@@ -114,6 +123,7 @@ class LocalStore {
         d.vault_key,
         d.session_blob ?? null,
         d.verified_at,
+        d.vault_kdf ?? null,
       ],
     );
   }
@@ -126,6 +136,10 @@ class LocalStore {
       "verified_at",
       "vault_salt",
       "vault_key",
+      "vault_kdf",
+      "failed_unlocks",
+      "locked_until",
+      "last_seen_at",
     ];
     const keys = Object.keys(patch).filter((k) => allowed.includes(k));
     if (!keys.length) return;
@@ -287,11 +301,13 @@ class LocalStore {
     return rows[0] ?? null;
   }
 
-  async setSyncState(tbl, lastSync, rowCount) {
+  /** `fullAt`: date of the last complete download of the table (kept when omitted). */
+  async setSyncState(tbl, lastSync, rowCount, fullAt = null) {
     await this.db.query(
-      `INSERT INTO sync_state (tbl, last_sync, row_count) VALUES ($1, $2, $3)
-       ON CONFLICT (tbl) DO UPDATE SET last_sync = EXCLUDED.last_sync, row_count = EXCLUDED.row_count`,
-      [tbl, lastSync, rowCount],
+      `INSERT INTO sync_state (tbl, last_sync, row_count, cursor) VALUES ($1, $2, $3, $4)
+       ON CONFLICT (tbl) DO UPDATE SET last_sync = EXCLUDED.last_sync, row_count = EXCLUDED.row_count,
+         cursor = COALESCE(EXCLUDED.cursor, sync_state.cursor)`,
+      [tbl, lastSync, rowCount, fullAt],
     );
   }
 

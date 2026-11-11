@@ -4,6 +4,11 @@ project_id = "ohwvfbionaxjwwccgslk"
 # (e-mails readable in Mailpit, http://127.0.0.1:54324).
 site_url = "http://localhost:8080"
 additional_redirect_urls = ["http://localhost:8080/**"]
+# Same minimum as the sign-up and reset forms (the default of the auth server
+# is 6, which the API accepted when called directly). On the hosted project:
+# Authentication > Policies > minimum password length = 8 and "leaked
+# password protection" on (docs/MISE-EN-PRODUCTION.md).
+minimum_password_length = 8
 
 # Professional accounts must enrol a TOTP factor (/settings/security);
 # the local stack leaves TOTP enrolment off unless it is enabled here.

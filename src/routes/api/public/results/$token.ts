@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { ipRateLimitResponse } from "@/lib/rate-limit.server";
 
 export const Route = createFileRoute("/api/public/results/$token")({
   server: {
@@ -7,6 +8,8 @@ export const Route = createFileRoute("/api/public/results/$token")({
       GET: async ({ params }) => {
         const token = params.token;
         if (!token || token.length > 64) return new Response("Bad token", { status: 400 });
+        const limited = await ipRateLimitResponse("results-token", 600, 60);
+        if (limited) return limited;
         const { data: access } = await supabaseAdmin
           .from("lab_result_access")
           .select("sample_id,expires_at,revoked_at")

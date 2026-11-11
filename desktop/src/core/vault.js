@@ -8,11 +8,23 @@
 
 const crypto = require("node:crypto");
 
-const SCRYPT = { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+// Cost of the password derivation, by name (stored next to the vault so a
+// vault made with an older cost still opens, then is wrapped again with the
+// current one). "scrypt-n15" is the cost of the first versions; "scrypt-n17"
+// follows the OWASP recommendation for scrypt (N = 2^17, r = 8, p = 1): a
+// stolen disk costs four times more per password tried.
+const KDFS = {
+  "scrypt-n15": { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 },
+  "scrypt-n17": { N: 1 << 17, r: 8, p: 1, maxmem: 256 * 1024 * 1024 },
+};
+const LEGACY_KDF = "scrypt-n15";
+const CURRENT_KDF = "scrypt-n17";
 const KEY_LEN = 32;
 
-function deriveKey(password, salt) {
-  return crypto.scryptSync(String(password).normalize("NFKC"), salt, KEY_LEN, SCRYPT);
+function deriveKey(password, salt, kdf = LEGACY_KDF) {
+  const params = KDFS[kdf];
+  if (!params) throw new Error("UNKNOWN_KDF");
+  return crypto.scryptSync(String(password).normalize("NFKC"), salt, KEY_LEN, params);
 }
 
 /** AES-256-GCM: returns base64(iv | tag | ciphertext). */
@@ -30,20 +42,31 @@ function decrypt(key, b64) {
   return Buffer.concat([decipher.update(all.subarray(28)), decipher.final()]).toString("utf8");
 }
 
+function wrap(dataKey, password, kdf) {
+  const salt = crypto.randomBytes(16);
+  return {
+    salt: salt.toString("base64"),
+    wrappedKey: encrypt(deriveKey(password, salt, kdf), dataKey.toString("base64")),
+    kdf,
+  };
+}
+
 /**
  * Creates a new vault for `password`. Returns the in-memory data key and the
  * material to persist (never contains the plaintext key or password).
  */
-function createVault(password) {
+function createVault(password, kdf = CURRENT_KDF) {
   const dataKey = crypto.randomBytes(KEY_LEN);
-  const salt = crypto.randomBytes(16);
-  const wrapped = encrypt(deriveKey(password, salt), dataKey.toString("base64"));
-  return { dataKey, persisted: { salt: salt.toString("base64"), wrappedKey: wrapped } };
+  return { dataKey, persisted: wrap(dataKey, password, kdf) };
 }
 
 /** Unwraps the data key with the password. Throws on a wrong password. */
 function openVault(password, persisted) {
-  const kek = deriveKey(password, Buffer.from(persisted.salt, "base64"));
+  const kek = deriveKey(
+    password,
+    Buffer.from(persisted.salt, "base64"),
+    persisted.kdf || LEGACY_KDF,
+  );
   try {
     return Buffer.from(decrypt(kek, persisted.wrappedKey), "base64");
   } catch {
@@ -51,13 +74,23 @@ function openVault(password, persisted) {
   }
 }
 
-/** Re-wraps an open data key with a new password (password change). */
-function rewrapVault(dataKey, newPassword) {
-  const salt = crypto.randomBytes(16);
-  return {
-    salt: salt.toString("base64"),
-    wrappedKey: encrypt(deriveKey(newPassword, salt), dataKey.toString("base64")),
-  };
+/** Re-wraps an open data key with a password (password change, stronger derivation). */
+function rewrapVault(dataKey, newPassword, kdf = CURRENT_KDF) {
+  return wrap(dataKey, newPassword, kdf);
 }
 
-module.exports = { encrypt, decrypt, createVault, openVault, rewrapVault };
+/** True when the vault was wrapped with an older, cheaper derivation. */
+function needsRewrap(persisted) {
+  return (persisted.kdf || LEGACY_KDF) !== CURRENT_KDF;
+}
+
+module.exports = {
+  encrypt,
+  decrypt,
+  createVault,
+  openVault,
+  rewrapVault,
+  needsRewrap,
+  CURRENT_KDF,
+  LEGACY_KDF,
+};
