@@ -1,0 +1,1272 @@
+
+added 746 packages, and audited 747 packages in 1m
+
+230 packages are looking for funding
+  run `npm fund` for details
+
+13 vulnerabilities (7 moderate, 5 high, 1 critical)
+
+To address all issues, run:
+  npm audit fix
+
+Run `npm audit` for details.
+npm warn install-scripts 3 packages have install scripts not yet covered by allowScripts:
+npm warn install-scripts   core-js@3.50.0 (postinstall: node -e "try{require('./postinstall')}catch(e){}")
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts   workerd@1.20261101.1 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+Checking formatting...
+All matched files use Prettier code style!
+
+> test:unit
+> node tests/unit/run.mjs
+
+
+# a11y-names.test.mjs
+PASS every Switch has a name
+PASS every SelectTrigger has a name
+PASS every icon button has a name
+
+All checks passed
+
+# ai-provider.test.mjs
+PASS no key: AI disabled
+PASS LOVABLE_API_KEY still selects the gateway, at its default address
+PASS another OpenAI-compatible gateway: its address, no Lovable header
+PASS only ANTHROPIC_API_KEY: Claude, default model
+PASS AI_PROVIDER=anthropic wins over the gateway key, gateway kept for audio and images
+PASS AI_PROVIDER=anthropic without its key: disabled, not a silent fallback
+PASS AI_PROVIDER=disabled turns AI off even with keys
+PASS AI_MODEL chooses the Claude model
+PASS gateway body: model, system, text and image parts, JSON mode
+PASS gateway body: plain text stays a string, no JSON mode by default
+PASS Claude content: text block, image by URL, data: URL as base64
+PASS JSON in a fence is read
+PASS provider errors become message keys
+PASS aiText (gateway): chat/completions, bearer key, model kept, answer returned
+PASS aiJsonLoose (gateway): JSON mode asked, fenced answer parsed
+{"level":"error","event":"ai_gateway_failed","at":"2026-12-05T07:31:50.120Z","path":"chat/completions","status":429,"error":"slow down"}
+PASS gateway 429 becomes err_ai_rate_limited
+PASS no provider: err_ai_disabled, and the gateway-only features say so too
+PASS Claude without a gateway: audio and images are err_ai_unsupported
+PASS aiText (Claude): Messages API, claude-opus-5-5, refusal fallback, image as base64
+PASS AI calls go through src/lib/ai
+
+All checks passed
+
+# bundle-budget.test.mjs
+PASS entry = client entry + root preloads
+PASS page cost includes its layout, counted once
+PASS shared entry files are not counted again
+PASS layouts and API routes are not pages
+PASS sorted heaviest first
+PASS default budget is 200 KB
+PASS LiveKit page has its own budget
+
+All checks passed
+
+# care-journey.test.mjs
+PASS 69 wilaya seats
+PASS every seat inside the map
+PASS outline is a light SVG path (< 4 KB)
+PASS Alger is north of Tamanrasset on the map
+PASS Alger near 36.7°N 3.1°E
+PASS Tamanrasset–Alger à vol d'oiseau : 1570 km
+PASS round trip avoided = 2 × distance
+PASS arc path
+PASS French grouping, no narrow space
+PASS Arabic unit
+
+All checks passed
+
+# command-palette.test.mjs
+PASS duplicates removed, tabs kept
+PASS section kept for grouping
+PASS doctor palette offers the patient list
+PASS patient palette never offers the patient list
+PASS patient palette offers the vaccination record
+PASS no platform administration for a doctor
+PASS Ctrl+K
+PASS ⌘K (caps lock)
+PASS K alone ignored
+PASS AltGr+K ignored
+PASS one letter: no search
+PASS pattern
+PASS wildcards escaped
+
+All checks passed
+
+# communes.test.mjs
+PASS csv: BOM, CRLF, quoted commas and escaped quotes
+PASS csv: alternative headers mapped (official file)
+PASS csv: wilaya code padded, empty postal code -> null
+PASS csv: semicolon separator accepted
+PASS corrections: applied
+PASS corrections: a fix that matches nothing stops the import
+PASS checks: unknown wilaya, missing name, duplicate, empty wilaya, wrong count
+PASS data: 1541 communes over the 69 wilayas, consistent
+PASS data: generated migration is up to date (rerun scripts/import-communes.mjs)
+
+All checks passed
+
+# consultation-templates.test.mjs
+PASS every template is complete in the three languages
+PASS template ids are unique
+PASS no template prescribes a treatment
+PASS French specialty with accents first
+PASS Arabic specialty
+PASS several specialties
+PASS gastro-enterology does not match ENT
+PASS all templates always offered
+PASS empty form takes the template
+PASS doctor's text stays first
+
+All checks passed
+
+# design-tokens.test.mjs
+PASS parses oklch
+PASS white on black is 21:1
+PASS hex conversion
+PASS light: styles.css matches the chosen track
+PASS light: foreground sur background = 15.73:1 (AA 4.5)
+PASS light: card-foreground sur card = 16.28:1 (AA 4.5)
+PASS light: popover-foreground sur popover = 16.28:1 (AA 4.5)
+PASS light: primary-foreground sur primary = 7.05:1 (AA 4.5)
+PASS light: primary sur background = 6.93:1 (AA 4.5)
+PASS light: primary sur card = 7.17:1 (AA 4.5)
+PASS light: primary sur primary-soft = 6.18:1 (AA 4.5)
+PASS light: secondary-foreground sur secondary = 13.65:1 (AA 4.5)
+PASS light: muted-foreground sur background = 5.73:1 (AA 4.5)
+PASS light: muted-foreground sur muted = 5.26:1 (AA 4.5)
+PASS light: muted-foreground sur card = 5.93:1 (AA 4.5)
+PASS light: accent-foreground sur accent = 13.61:1 (AA 4.5)
+PASS light: destructive-foreground sur destructive = 5.69:1 (AA 4.5)
+PASS light: success-foreground sur success = 5.51:1 (AA 4.5)
+PASS light: warning-foreground sur warning = 8.70:1 (AA 4.5)
+PASS light: info-foreground sur info = 5.69:1 (AA 4.5)
+PASS light: gold-ink sur background = 5.35:1 (AA 4.5)
+PASS light: emerald-ink sur background = 5.43:1 (AA 4.5)
+PASS light: terracotta-ink sur background = 5.57:1 (AA 4.5)
+PASS light: sidebar-foreground sur sidebar = 15.12:1 (AA 4.5)
+PASS light: sidebar-primary-foreground sur sidebar-primary = 7.05:1 (AA 4.5)
+PASS light: sidebar-accent-foreground sur sidebar-accent = 13.65:1 (AA 4.5)
+PASS dark: styles.css matches the chosen track
+PASS dark: foreground sur background = 17.04:1 (AA 4.5)
+PASS dark: card-foreground sur card = 15.79:1 (AA 4.5)
+PASS dark: popover-foreground sur popover = 15.79:1 (AA 4.5)
+PASS dark: primary-foreground sur primary = 8.31:1 (AA 4.5)
+PASS dark: primary sur background = 8.31:1 (AA 4.5)
+PASS dark: primary sur card = 7.70:1 (AA 4.5)
+PASS dark: primary sur primary-soft = 6.15:1 (AA 4.5)
+PASS dark: secondary-foreground sur secondary = 14.26:1 (AA 4.5)
+PASS dark: muted-foreground sur background = 8.30:1 (AA 4.5)
+PASS dark: muted-foreground sur muted = 6.94:1 (AA 4.5)
+PASS dark: muted-foreground sur card = 7.69:1 (AA 4.5)
+PASS dark: accent-foreground sur accent = 11.03:1 (AA 4.5)
+PASS dark: destructive-foreground sur destructive = 5.64:1 (AA 4.5)
+PASS dark: success-foreground sur success = 8.77:1 (AA 4.5)
+PASS dark: warning-foreground sur warning = 10.09:1 (AA 4.5)
+PASS dark: info-foreground sur info = 8.46:1 (AA 4.5)
+PASS dark: gold-ink sur background = 10.17:1 (AA 4.5)
+PASS dark: emerald-ink sur background = 9.35:1 (AA 4.5)
+PASS dark: terracotta-ink sur background = 8.00:1 (AA 4.5)
+PASS dark: sidebar-foreground sur sidebar = 16.46:1 (AA 4.5)
+PASS dark: sidebar-primary-foreground sur sidebar-primary = 8.31:1 (AA 4.5)
+PASS dark: sidebar-accent-foreground sur sidebar-accent = 14.26:1 (AA 4.5)
+
+All checks passed
+
+# desktop-updates.test.mjs
+PASS semver: patch ordering
+PASS semver: equal
+PASS semver: pre-release before release
+PASS semver: numeric pre-release ids
+PASS semver: invalid version rejected
+PASS stable channel: latest stable only
+PASS beta channel: beta and stable
+PASS suspended and draft never offered
+PASS platforms are separate
+PASS mandatory below min version
+PASS not mandatory at min version
+PASS not mandatory without min version
+PASS manifest: electron-updater fields
+PASS manifest: staged rollout
+PASS manifest: full rollout has no staging
+PASS manifest: mandatory release goes to everyone
+PASS manifest: JSON is serializable
+PASS transitions: beta to stable
+PASS transitions: stable cannot go back to beta
+PASS transitions: suspended can be re-tested in beta
+
+All checks passed
+
+# email-templates.test.mjs
+PASS invite.html à jour (node scripts/build-email-templates.mjs)
+PASS invite : lien de l'e-mail présent
+PASS invite : trois langues
+PASS invite : déclaré dans config.toml avec le même objet
+PASS confirmation.html à jour (node scripts/build-email-templates.mjs)
+PASS confirmation : lien de l'e-mail présent
+PASS confirmation : trois langues
+PASS confirmation : déclaré dans config.toml avec le même objet
+PASS recovery.html à jour (node scripts/build-email-templates.mjs)
+PASS recovery : lien de l'e-mail présent
+PASS recovery : trois langues
+PASS recovery : déclaré dans config.toml avec le même objet
+PASS magic_link.html à jour (node scripts/build-email-templates.mjs)
+PASS magic_link : lien de l'e-mail présent
+PASS magic_link : trois langues
+PASS magic_link : déclaré dans config.toml avec le même objet
+
+All checks passed
+
+# file-size.test.mjs
+PASS no source file above 1000 lines
+  19 file(s) above 600 lines, to split when touched: routes/_authenticated/social.groups.$slug.tsx (948), routes/_authenticated/profile.tsx (932), routes/_authenticated/social.index.tsx (925), routes/_authenticated/patient.index.tsx (906), routes/_authenticated/clinic.analytics.tsx (865), routes/_authenticated/messages.tsx (809), routes/_authenticated/lab.printers.tsx (808), routes/_authenticated/lab.blood-groups.tsx (795), routes/_authenticated/lab.samples.tsx (789), lib/storefronts.functions.ts (761), components/ui/sidebar.tsx (745), components/lab/LabResultsDialog.tsx (741), lib/navigation.ts (733), routes/_authenticated/shop.manage.tsx (729), modules/mail/ui/MailApp.tsx (724), lib/teleconsultations.functions.ts (723), lib/ads.functions.ts (698), routes/_authenticated/lab.analyzers.tsx (672), routes/_authenticated/lab.reagents.tsx (610)
+
+All checks passed
+
+# guide.test.mjs
+PASS Comment ça marche : 55 clés
+PASS FAQ sections read from the page
+PASS FAQ patients : 4 questions affichées sur 4 écrites
+PASS FAQ patients traduite
+PASS FAQ doctors : 3 questions affichées sur 3 écrites
+PASS FAQ doctors traduite
+PASS FAQ pharmacies : 2 questions affichées sur 2 écrites
+PASS FAQ pharmacies traduite
+PASS FAQ labs : 2 questions affichées sur 2 écrites
+PASS FAQ labs traduite
+PASS FAQ security : 3 questions affichées sur 3 écrites
+PASS FAQ security traduite
+
+All checks passed
+
+# hardcoded-text.test.mjs
+PASS finds JSX text, attributes, toasts and inline ternaries
+PASS ignores classes, keys and brand names
+PASS technical tokens are not text
+PASS aucun texte d'interface en dur
+PASS dette serveur 0 ≤ 0
+PASS aucune clé définie dans deux modules
+
+All checks passed
+
+# help.test.mjs
+PASS route: exact page
+PASS route: sub-page
+PASS route: segment-aware
+PASS route: trailing slash
+PASS context: most specific route wins
+PASS context: parent route for detail pages
+PASS context: none
+PASS lang: arabic when present
+PASS lang: french fallback for blank arabic
+PASS lang: french fallback for english
+PASS lang: tamazight reads french
+PASS search: accents ignored
+PASS search: arabic diacritics and alef forms
+PASS search: HTML stripped
+PASS search: all words, any language
+PASS search: arabic query
+PASS search: missing word
+PASS slug: valid
+PASS slug: reserved route
+PASS slug: invalid characters
+PASS audiences: clinic admin sees clinic and doctor guides
+PASS audiences: patient
+PASS tours: unique ids
+PASS tours: ids fit the database check
+PASS tours: every text is translated
+PASS tours: appointments tour for doctors
+PASS tours: not for patients
+PASS tours: patient record pattern
+PASS tours: patient list is not the record
+PASS tours: steps without their element are skipped
+
+All checks passed
+
+# i18n-packs.test.mjs
+PASS four packs
+PASS French pack
+PASS English pack
+PASS Arabic pack
+PASS Tamazight keeps its own text
+PASS ar: 4422 clés résolues comme avant
+PASS fr: 4422 clés résolues comme avant
+PASS en: 4422 clés résolues comme avant
+PASS ber: 4422 clés résolues comme avant
+PASS the Arabic pack holds no French fallback
+
+All checks passed
+
+# i18n.test.mjs
+PASS admin.ts: exports a dictionary module
+PASS admin.ts: ar has every key
+PASS admin.ts: ar has no unknown key
+PASS admin.ts: ar keeps the {placeholders}
+PASS admin.ts: en has every key
+PASS admin.ts: en has no unknown key
+PASS admin.ts: en keeps the {placeholders}
+PASS admin.ts: no empty text
+PASS booking.ts: exports a dictionary module
+PASS booking.ts: ar has every key
+PASS booking.ts: ar has no unknown key
+PASS booking.ts: ar keeps the {placeholders}
+PASS booking.ts: en has every key
+PASS booking.ts: en has no unknown key
+PASS booking.ts: en keeps the {placeholders}
+PASS booking.ts: no empty text
+PASS clinic.ts: exports a dictionary module
+PASS clinic.ts: ar has every key
+PASS clinic.ts: ar has no unknown key
+PASS clinic.ts: ar keeps the {placeholders}
+PASS clinic.ts: en has every key
+PASS clinic.ts: en has no unknown key
+PASS clinic.ts: en keeps the {placeholders}
+PASS clinic.ts: no empty text
+PASS clinical.ts: exports a dictionary module
+PASS clinical.ts: ar has every key
+PASS clinical.ts: ar has no unknown key
+PASS clinical.ts: ar keeps the {placeholders}
+PASS clinical.ts: en has every key
+PASS clinical.ts: en has no unknown key
+PASS clinical.ts: en keeps the {placeholders}
+PASS clinical.ts: no empty text
+PASS common.ts: exports a dictionary module
+PASS common.ts: ar has every key
+PASS common.ts: ar has no unknown key
+PASS common.ts: ar keeps the {placeholders}
+PASS common.ts: en has every key
+PASS common.ts: en has no unknown key
+PASS common.ts: en keeps the {placeholders}
+PASS common.ts: no empty text
+PASS design.ts: exports a dictionary module
+PASS design.ts: ar has every key
+PASS design.ts: ar has no unknown key
+PASS design.ts: ar keeps the {placeholders}
+PASS design.ts: en has every key
+PASS design.ts: en has no unknown key
+PASS design.ts: en keeps the {placeholders}
+PASS design.ts: no empty text
+PASS documents.ts: exports a dictionary module
+PASS documents.ts: ar has every key
+PASS documents.ts: ar has no unknown key
+PASS documents.ts: ar keeps the {placeholders}
+PASS documents.ts: en has every key
+PASS documents.ts: en has no unknown key
+PASS documents.ts: en keeps the {placeholders}
+PASS documents.ts: no empty text
+PASS guide.ts: exports a dictionary module
+PASS guide.ts: ar has every key
+PASS guide.ts: ar has no unknown key
+PASS guide.ts: ar keeps the {placeholders}
+PASS guide.ts: en has every key
+PASS guide.ts: en has no unknown key
+PASS guide.ts: en keeps the {placeholders}
+PASS guide.ts: no empty text
+PASS help.ts: exports a dictionary module
+PASS help.ts: ar has every key
+PASS help.ts: ar has no unknown key
+PASS help.ts: ar keeps the {placeholders}
+PASS help.ts: en has every key
+PASS help.ts: en has no unknown key
+PASS help.ts: en keeps the {placeholders}
+PASS help.ts: no empty text
+PASS invitations.ts: exports a dictionary module
+PASS invitations.ts: ar has every key
+PASS invitations.ts: ar has no unknown key
+PASS invitations.ts: ar keeps the {placeholders}
+PASS invitations.ts: en has every key
+PASS invitations.ts: en has no unknown key
+PASS invitations.ts: en keeps the {placeholders}
+PASS invitations.ts: no empty text
+PASS lab.ts: exports a dictionary module
+PASS lab.ts: ar has every key
+PASS lab.ts: ar has no unknown key
+PASS lab.ts: ar keeps the {placeholders}
+PASS lab.ts: en has every key
+PASS lab.ts: en has no unknown key
+PASS lab.ts: en keeps the {placeholders}
+PASS lab.ts: no empty text
+PASS landing.ts: exports a dictionary module
+PASS landing.ts: ar has every key
+PASS landing.ts: ar has no unknown key
+PASS landing.ts: ar keeps the {placeholders}
+PASS landing.ts: en has every key
+PASS landing.ts: en has no unknown key
+PASS landing.ts: en keeps the {placeholders}
+PASS landing.ts: no empty text
+PASS lis.ts: exports a dictionary module
+PASS lis.ts: ar has every key
+PASS lis.ts: ar has no unknown key
+PASS lis.ts: ar keeps the {placeholders}
+PASS lis.ts: en has every key
+PASS lis.ts: en has no unknown key
+PASS lis.ts: en keeps the {placeholders}
+PASS lis.ts: no empty text
+PASS mail.ts: exports a dictionary module
+PASS mail.ts: ar has every key
+PASS mail.ts: ar has no unknown key
+PASS mail.ts: ar keeps the {placeholders}
+PASS mail.ts: en has every key
+PASS mail.ts: en has no unknown key
+PASS mail.ts: en keeps the {placeholders}
+PASS mail.ts: no empty text
+PASS notifications.ts: exports a dictionary module
+PASS notifications.ts: ar has every key
+PASS notifications.ts: ar has no unknown key
+PASS notifications.ts: ar keeps the {placeholders}
+PASS notifications.ts: en has every key
+PASS notifications.ts: en has no unknown key
+PASS notifications.ts: en keeps the {placeholders}
+PASS notifications.ts: no empty text
+PASS patient.ts: exports a dictionary module
+PASS patient.ts: ar has every key
+PASS patient.ts: ar has no unknown key
+PASS patient.ts: ar keeps the {placeholders}
+PASS patient.ts: en has every key
+PASS patient.ts: en has no unknown key
+PASS patient.ts: en keeps the {placeholders}
+PASS patient.ts: no empty text
+PASS pharmacy.ts: exports a dictionary module
+PASS pharmacy.ts: ar has every key
+PASS pharmacy.ts: ar has no unknown key
+PASS pharmacy.ts: ar keeps the {placeholders}
+PASS pharmacy.ts: en has every key
+PASS pharmacy.ts: en has no unknown key
+PASS pharmacy.ts: en keeps the {placeholders}
+PASS pharmacy.ts: no empty text
+PASS privacy.ts: exports a dictionary module
+PASS privacy.ts: ar has every key
+PASS privacy.ts: ar has no unknown key
+PASS privacy.ts: ar keeps the {placeholders}
+PASS privacy.ts: en has every key
+PASS privacy.ts: en has no unknown key
+PASS privacy.ts: en keeps the {placeholders}
+PASS privacy.ts: no empty text
+PASS pro.ts: exports a dictionary module
+PASS pro.ts: ar has every key
+PASS pro.ts: ar has no unknown key
+PASS pro.ts: ar keeps the {placeholders}
+PASS pro.ts: en has every key
+PASS pro.ts: en has no unknown key
+PASS pro.ts: en keeps the {placeholders}
+PASS pro.ts: no empty text
+PASS quality.ts: exports a dictionary module
+PASS quality.ts: ar has every key
+PASS quality.ts: ar has no unknown key
+PASS quality.ts: ar keeps the {placeholders}
+PASS quality.ts: en has every key
+PASS quality.ts: en has no unknown key
+PASS quality.ts: en keeps the {placeholders}
+PASS quality.ts: no empty text
+PASS references.ts: exports a dictionary module
+PASS references.ts: ar has every key
+PASS references.ts: ar has no unknown key
+PASS references.ts: ar keeps the {placeholders}
+PASS references.ts: en has every key
+PASS references.ts: en has no unknown key
+PASS references.ts: en keeps the {placeholders}
+PASS references.ts: no empty text
+PASS shop.ts: exports a dictionary module
+PASS shop.ts: ar has every key
+PASS shop.ts: ar has no unknown key
+PASS shop.ts: ar keeps the {placeholders}
+PASS shop.ts: en has every key
+PASS shop.ts: en has no unknown key
+PASS shop.ts: en keeps the {placeholders}
+PASS shop.ts: no empty text
+PASS site.ts: exports a dictionary module
+PASS site.ts: ar has every key
+PASS site.ts: ar has no unknown key
+PASS site.ts: ar keeps the {placeholders}
+PASS site.ts: en has every key
+PASS site.ts: en has no unknown key
+PASS site.ts: en keeps the {placeholders}
+PASS site.ts: no empty text
+PASS sms.ts: exports a dictionary module
+PASS sms.ts: ar has every key
+PASS sms.ts: ar has no unknown key
+PASS sms.ts: ar keeps the {placeholders}
+PASS sms.ts: en has every key
+PASS sms.ts: en has no unknown key
+PASS sms.ts: en keeps the {placeholders}
+PASS sms.ts: no empty text
+PASS social.ts: exports a dictionary module
+PASS social.ts: ar has every key
+PASS social.ts: ar has no unknown key
+PASS social.ts: ar keeps the {placeholders}
+PASS social.ts: en has every key
+PASS social.ts: en has no unknown key
+PASS social.ts: en keeps the {placeholders}
+PASS social.ts: no empty text
+PASS status.ts: exports a dictionary module
+PASS status.ts: ar has every key
+PASS status.ts: ar has no unknown key
+PASS status.ts: ar keeps the {placeholders}
+PASS status.ts: en has every key
+PASS status.ts: en has no unknown key
+PASS status.ts: en keeps the {placeholders}
+PASS status.ts: no empty text
+PASS teleconsult.ts: exports a dictionary module
+PASS teleconsult.ts: ar has every key
+PASS teleconsult.ts: ar has no unknown key
+PASS teleconsult.ts: ar keeps the {placeholders}
+PASS teleconsult.ts: en has every key
+PASS teleconsult.ts: en has no unknown key
+PASS teleconsult.ts: en keeps the {placeholders}
+PASS teleconsult.ts: no empty text
+PASS ui.ts: exports a dictionary module
+PASS ui.ts: ar has every key
+PASS ui.ts: ar has no unknown key
+PASS ui.ts: ar keeps the {placeholders}
+PASS ui.ts: en has every key
+PASS ui.ts: en has no unknown key
+PASS ui.ts: en keeps the {placeholders}
+PASS ui.ts: no empty text
+PASS every t("key") of the code is translated
+
+All checks passed
+
+# icd10-import.test.mjs
+PASS codes normalised: case, missing dot, dagger and asterisk
+PASS valid codes kept
+PASS parent derived from the code when the column is absent
+PASS range, missing label and duplicate reported on their lines
+PASS the template reads without problem
+
+All checks passed
+
+# import-table.test.mjs
+PASS delimiter detected (; , tab) and quotes handled
+PASS BOM, Windows line ends, blank lines and line breaks inside quotes
+PASS headers compared without accents, case or punctuation
+PASS numbers with a comma, booleans in French
+PASS valid lines kept, others set aside
+PASS fields mapped: code from the registration number, list, ATC, price, prescription
+PASS withdrawn medicine kept as not marketed, no list: no prescription required
+PASS line without registration number: stable code from DCI, form and strength
+PASS every problem of a line reported by key (list, ATC, number, boolean, status)
+PASS duplicate registration number reported with its first line
+PASS missing DCI reported on its file line, after a blank line (line 8)
+PASS file without a DCI column: required column reported, nothing read
+PASS the downloadable template reads without problem
+
+All checks passed
+
+# interactions.test.mjs
+PASS DCI from the reference, accents and case ignored
+PASS a DCI inside a longer word does not match
+PASS an ATC class matches every medicine of the class, never a name
+PASS with current treatments: by DCI and by class; the level gives the severity
+PASS between two lines of the same prescription, severity of an older rule kept
+PASS B then A found the same as A then B, and each pair once
+PASS nothing in common: no alert
+PASS the four ANSM levels, as usually written
+PASS valid lines read: class side stored as [ATC …], level and severity
+PASS reversed pair, missing side, unknown level and bad ATC reported on their lines
+PASS the template reads without problem
+
+All checks passed
+
+# invitations.test.mjs
+PASS platform admin invites clinic_admin
+PASS doctor cannot invite clinic_admin
+PASS clinic admin cannot invite clinic_admin
+PASS platform admin invites lab_technician
+PASS doctor cannot invite lab_technician
+PASS clinic admin cannot invite lab_technician
+PASS platform admin invites pharmacist
+PASS doctor cannot invite pharmacist
+PASS clinic admin cannot invite pharmacist
+PASS clinic admin invites nurse
+PASS platform admin alone cannot invite nurse into a clinic
+PASS clinic admin invites clinic_staff
+PASS platform admin alone cannot invite clinic_staff into a clinic
+PASS doctor invites a secretary
+PASS clinic admin cannot invite a secretary
+PASS nobody invites nothing
+PASS doctor owning a clinic: secretary, nurse, staff
+
+All checks passed
+
+# lab.test.mjs
+PASS net: no rule allows every address
+PASS net: exact IPv4
+PASS net: other IPv4 refused
+PASS net: IPv4 inside a /24
+PASS net: IPv4 outside a /24
+PASS net: IPv4-mapped IPv6 counts as IPv4
+PASS net: empty address refused when a rule exists
+PASS net: malformed address refused
+PASS net: exact IPv6
+PASS net: IPv6 prefix other than /128 refused
+PASS net: client address is the first X-Forwarded-For entry
+PASS astm: sender read from H.5
+PASS astm: specimen ID is O.3, not the instrument ID
+PASS astm: repeated tests of an order
+PASS astm: test code, value and unit
+PASS astm: reference range bounds
+PASS astm: 'to' range and decimal comma
+PASS astm: abnormal flag and status
+PASS astm: completion time in local time (UTC+1)
+PASS astm: comment attached to the result
+PASS astm: several orders in one message
+PASS astm: delimiters read from the header
+PASS astm: escaped field delimiter decoded
+PASS astm: escape round trip
+PASS astm: host query lists the tubes
+PASS astm: worklist header in local time
+PASS astm: worklist parses back (tube, tests, priority)
+PASS astm: worklist patient name in P.6, birth date in P.8
+PASS astm: worklist action code N and report type O
+PASS astm: nothing to send answers 'no information'
+PASS hl7: message type and control ID
+PASS hl7: one specimen per OBR (filler OBR-3)
+PASS hl7: observation code, value, unit, range
+PASS hl7: NTE comment with escaped subcomponent
+PASS hl7: explicit time zone kept
+PASS hl7: ACK accepts the message
+PASS hl7: ACK error carries ERR
+PASS hl7: QBP query reads the tube code
+PASS hl7: OML^O33 with escaped name and one OBR per test
+PASS hl7: escape round trip
+PASS ingest: stored on the analyzer's own lab sample
+PASS ingest: another lab's sample with the same code is never reached
+PASS ingest: signed sample refused
+PASS ingest: empty or 'cannot be done' result ignored
+PASS ingest: analyzer code mapped and unit converted (5.5 mmol/L -> 0.99 g/L)
+PASS ingest: catalogue range used after conversion, no flag inside it
+PASS ingest: test found by catalogue code without mapping
+PASS ingest: unknown code kept and reported
+PASS ingest: requested tests marked resulted
+PASS ingest: sample moves to analyzed
+PASS ingest: results held for validation (autoverification off by default)
+PASS ingest: a rerun supersedes the previous result
+PASS worklist: tests of the tube with this analyzer's codes
+PASS worklist: identity only, sex and priority converted
+PASS worklist: another lab's tube and a signed tube get nothing
+PASS worklist: sent tests marked
+PASS raster: rows padded to whole bytes, MSB first
+PASS raster: ZPL graphic field
+PASS raster: dark pixel black, light pixel white
+PASS raster: ESC/POS image in bands of 255 rows
+PASS raster: trim keeps the inked area
+PASS zpl: label size in dots (50x25 mm at 203 dpi)
+PASS zpl: sample code as a Code 128 barcode
+PASS zpl: UTF-8 and one label
+PASS zpl: urgency printed reversed
+PASS zpl: narrow bars reported on a 50 mm label at 203 dpi
+PASS zpl: wider label at 300 dpi reads well
+PASS zpl: ^ and ~ in a name cannot inject commands
+PASS zpl: Latin names use the printer font, Arabic ones a bitmap
+PASS zpl: Arabic name sent as a graphic field
+PASS zpl: test label
+PASS escpos: reset, image, feed, cut
+PASS escpos: paper widths
+PASS escpos: base64 of bytes and of UTF-8 text
+PASS bg: short group
+PASS bg: phenotype in C c E e K order, untested antigens left out
+PASS bg: concordance on ABO, RH1 and phenotype
+PASS bg: CR80 page size
+PASS bg: patient name escaped
+PASS bg: definitive card says so and reminds the bedside check
+PASS bg: provisional card is marked and explained
+PASS bg: revoked card is struck
+PASS bg: only a PNG data URL is accepted for the QR
+PASS bg: A4 lists the determinations
+PASS val: age in days
+PASS val: sex-specific interval, test's critical limits kept
+PASS val: newborn interval by age
+PASS val: no matching row falls back to the test
+PASS val: flags L, H, LL, HH
+PASS val: delta over the limit fails
+PASS val: small change passes, with its percentage
+PASS val: old previous result is ignored
+PASS val: clean analyzer result is autoverified
+PASS val: analyzer flag, critical, delta and rejected QC each hold the result
+PASS val: manual entry is never autoverified
+PASS eval: patient sex and age read
+PASS eval: previous result from the same lab only
+PASS eval: today's rejected QC known
+PASS eval: critical value flagged HH, analyzer flag kept apart
+PASS eval: held with delta and QC reasons
+PASS eval: normal result autoverified and technically validated
+PASS eval: unknown test keeps the analyzer's flag
+PASS ingest: critical result reported for the alert
+PASS signature: the hashed text covers nested values, in a stable order
+PASS qc: z-score
+PASS qc: inside 2 SD accepted
+PASS qc: 1-2s is a warning
+PASS qc: 1-3s rejects
+PASS qc: 2-2s rejects two consecutive beyond 2 SD on the same side
+PASS qc: R-4s rejects a range over 4 SD
+PASS qc: 4-1s rejects four beyond 1 SD on the same side
+PASS qc: 10x rejects ten on the same side
+PASS qc: mean, SD and CV of a series
+PASS qc: analyzer control recognised by its code, converted, not stored as a patient result
+PASS qc: analyzer control judged by Westgard (1.116 g/L, z 2.32 after 2.2: 2-2s)
+PASS micro: MIC read S <= S, R > R
+PASS micro: zone read S >= S, I between, R < R
+PASS micro: the most specific organism group wins, accents and case ignored
+PASS micro: report loaded with isolates in order and antibiograms sorted
+PASS micro: antibiogram matrix, one row per antibiotic, a cell per organism
+PASS micro: printed report escaped, right-to-left, resistant cells marked
+PASS micro: no report, null
+PASS referral: statuses move forward only
+PASS referral: a test already in an open referral is not offered again
+PASS stock: expired lots are not available
+PASS stock: first expired, first out
+PASS stock: low stock, expired lot to discard, lot expiring within 30 days
+PASS indicators: percentile by nearest rank
+PASS indicators: turnaround from reception, median and urgent
+PASS indicators: within the longest promised turnaround of the requested tests
+PASS indicators: rejected samples, critical calls, QC, autoverification
+PASS billing: one line per test, CNAS 80 % split
+PASS billing: the patient alone pays all, the rate is bounded
+PASS catalogue: codes are unique
+PASS catalogue: every family of the report is used, every row in a known family
+PASS catalogue: LOINC codes well formed, choices consistent
+PASS catalogue: no reference interval nor price shipped (set by the lab's biologist)
+PASS panels: every parameter exists in the catalogue (NFS, ionogramme, EPS, spermogramme…)
+PASS catalogue L12: every family has parameters in three languages, panel codes unique
+PASS import: only missing parameters, the lab's own kept, panel with its parameters in order
+PASS import: a second import adds nothing
+PASS import: missing count
+PASS order: family of the report, then position
+PASS selection: panel parameters carry the panel, single tests do not, no duplicate
+PASS qualitative: an answer other than the normal ones is flagged A
+PASS qualitative: evaluation flags a positive HBs antigen
+PASS billing: a panel is one act at its price, single tests at theirs
+
+All checks passed
+
+# letterhead.test.mjs
+PASS accents: every colour at 4.5:1 or more on white
+PASS accents: same list in the table constraint
+PASS logo: http(s) image kept
+PASS logo: javascript:, data: and quotes refused
+PASS header: typed text escaped
+PASS header: unsafe logo replaced by the MediLink mark
+PASS header: footer keeps line breaks
+PASS css: accent colour applied
+PASS clean: trimmed, empty to null, bounded, unsafe logo dropped
+PASS prescription: without clinic letterhead, the doctor's settings
+PASS prescription: clinic letterhead, doctor's texts fill the gaps
+PASS prescription: Arabic, A5, clinic then doctor
+PASS prescription: patient escaped, only PNG data URIs as QR
+PASS slip: pharmacy letterhead and partial status
+PASS sample prescription: shows the letterhead
+PASS sample lab: shows the letterhead
+PASS sample pharmacy: shows the letterhead
+PASS labels: translated in fr, ar, en
+PASS row: known position and accent kept
+PASS row: unknown position and accent dropped
+PASS row: no row, no letterhead
+
+All checks passed
+
+# log.test.mjs
+PASS one JSON line: level, event, time, fields, cleaned error
+PASS no console.* in server code
+
+All checks passed
+
+# mail-gateway.test.mjs
+PASS contract: OpenAPI and TypeScript list the same operations
+PASS contract: every operation has a handler
+PASS contract: no operation takes a mailbox owner or account id
+PASS search: operators and free text
+PASS search: English and Arabic aliases
+PASS search: invalid date kept as text, empty query is no filter
+PASS search: always inside the mailbox
+PASS mailboxes: standard roles first, then custom ones
+PASS mailboxes: counts
+PASS jmap: master-user login of the account's mailbox
+PASS jmap: server URLs kept on the configured host
+PASS threads: one line per conversation, newest first, with size
+PASS threads: search operators reach the server
+PASS thread: messages oldest first, bodies and flags
+PASS update: read and starred
+PASS update: move to archive
+PASS delete: first to the trash
+PASS delete: from the trash, for good
+PASS send: in Sent, not a draft, submitted once
+PASS send: signature appended, threading headers set
+PASS draft: saved in Drafts, not submitted
+PASS send: no recipient refused
+PASS quota: from the server
+PASS quota: account's limit when the server has no quota extension
+PASS signature: separator added once
+PASS router: no mailbox yet -> 404 mail_err_no_account
+PASS router: provisioning returns the account
+PASS router: second mailbox refused
+PASS router: mailboxes
+PASS router: threads with search
+PASS router: unknown fields refused
+PASS router: invalid recipient refused
+PASS router: invalid JSON refused
+PASS router: outside the domain refused while external mail is off
+PASS router: unknown message -> 404
+PASS router: unknown route -> 404
+PASS router: attachments above 25 MB refused
+PASS router: upload
+PASS router: downloads never rendered by the portal
+PASS address: from the name, accents removed, title dropped
+PASS address: Arabic-only name falls back
+PASS address: first free one
+PASS address: accepted by the table constraint
+PASS provision: individual principal with quota and random secret
+PASS registry: mail off without its flag
+PASS registry: on for professionals only
+PASS navigation: /mail closed while the module is off
+PASS navigation: /mail open to a verified pharmacist when on
+PASS navigation: not before verification
+PASS navigation: menu entry only when on
+PASS isolation: the core never imports the mail module
+
+All checks passed
+
+# mail-html.test.mjs
+PASS html: scripts, styles, forms, frames, svg and handlers removed
+PASS html: javascript: links removed, others open in a new tab without referrer
+PASS html: remote images blocked and counted, inline (cid:) kept
+PASS html: CSS url() removed
+PASS html: remote images shown once allowed
+PASS addresses: split, lower-cased, de-duplicated, brackets removed
+PASS subject: one prefix, whatever the language of the original
+PASS quote: every line quoted
+
+All checks passed
+
+# monitoring.test.mjs
+PASS route: query string, record ids and link tokens removed
+PASS message: e-mail, phone, national number, ids and tokens removed
+PASS stack cleaned the same way
+PASS same error on another record: same fingerprint
+PASS length capped
+PASS non-Error values reported too
+
+All checks passed
+
+# my-data.test.mjs
+PASS export: secret columns removed
+PASS export: own profile only
+PASS export: medical records of linked patients only
+PASS export: account tables filtered on the user
+PASS export: tokens stripped inside tables
+PASS export: every declared source present (empty when no data)
+PASS export: consents included
+PASS export: account without patient record
+PASS sms consent: withdrawn via linked patient record
+PASS sms consent: withdrawn via account
+PASS sms consent: no choice recorded -> allowed
+PASS sms consent: walk-in patient without account -> allowed
+
+All checks passed
+
+# navigation.test.mjs
+PASS patient: home /patient is allowed
+PASS patient: all 23 menu links reachable
+PASS patient: no redirect loops
+PASS doctor: home /dashboard is allowed
+PASS doctor: all 34 menu links reachable
+PASS doctor: no redirect loops
+PASS clinic_admin: home /dashboard is allowed
+PASS clinic_admin: all 44 menu links reachable
+PASS clinic_admin: no redirect loops
+PASS lab: home /lab is allowed
+PASS lab: all 28 menu links reachable
+PASS lab: no redirect loops
+PASS supplier: home /shop is allowed
+PASS supplier: all 21 menu links reachable
+PASS supplier: no redirect loops
+PASS platform_admin: home /admin is allowed
+PASS platform_admin: all 24 menu links reachable
+PASS platform_admin: no redirect loops
+PASS assistant: home /secretariat is allowed
+PASS assistant: all 16 menu links reachable
+PASS assistant: no redirect loops
+PASS assistant_patient: home /secretariat is allowed
+PASS assistant_patient: all 16 menu links reachable
+PASS assistant_patient: no redirect loops
+PASS nurse: home /ordonnances is allowed
+PASS nurse: all 14 menu links reachable
+PASS nurse: no redirect loops
+PASS pharmacist: home /pharmacy is allowed
+PASS pharmacist: all 14 menu links reachable
+PASS pharmacist: no redirect loops
+PASS patient cannot open /patients
+PASS doctor cannot open clinic admin pages
+PASS doctor cannot open /admin
+PASS doctor can open /admin/blog
+PASS pro without MFA goes to /security
+PASS MFA enrollment page reachable for lab
+PASS unverified doctor goes to /verification
+PASS frozen pro goes to /account/frozen
+PASS pro is sent away from patient portal
+PASS matchesPath is segment-aware
+PASS assistant: /patients redirected
+PASS assistant: /patients/x redirected
+PASS assistant: /appointments redirected
+PASS assistant: /dashboard redirected
+PASS assistant: /lab/samples redirected
+PASS assistant: /teleconsultations redirected
+PASS assistant: /clinic/medical-audit redirected
+PASS assistant: MFA required like other professionals
+PASS assistant + patient keeps the patient portal
+PASS nurse: /patients redirected to /ordonnances
+PASS nurse: /patients/x redirected to /ordonnances
+PASS nurse: /appointments redirected to /ordonnances
+PASS nurse: /lab/samples redirected to /ordonnances
+PASS pharmacist: /patients redirected to /pharmacy
+PASS pharmacist: /patients/x redirected to /pharmacy
+PASS pharmacist: /appointments redirected to /pharmacy
+PASS pharmacist: /lab/samples redirected to /pharmacy
+PASS pharmacist: unverified account sent to /verification
+PASS pharmacist: MFA required like other professionals
+PASS biologist: home is the lab
+PASS biologist: lab pages open, medical record closed
+PASS areas on by default: /social opens
+PASS area off: /social and /admin/ads lead home
+PASS area off: storefronts closed, clinic shop kept
+PASS social off: home without role is /profile
+PASS doctor: no menu entry of a disabled area
+PASS doctor: no empty menu section
+PASS platform_admin: no menu entry of a disabled area
+PASS platform_admin: no empty menu section
+PASS patient: no menu entry of a disabled area
+PASS patient: no empty menu section
+PASS no role: no menu entry of a disabled area
+PASS no role: no empty menu section
+
+All checks passed
+
+# notifications.test.mjs
+PASS stores the keys
+PASS French fallback title
+PASS French fallback body: nested key, date, URL
+PASS ar: title in the reader's language
+PASS ar: no placeholder left
+PASS en: title in the reader's language
+PASS en: no placeholder left
+PASS fr: title in the reader's language
+PASS fr: no placeholder left
+PASS ar: nested key translated
+PASS per-language value picked for the reader
+PASS free body kept, no body key
+PASS free body shown as is
+PASS rows without key keep their text
+PASS unknown status code shown as the code
+PASS 88 clés envoyées par le serveur, toutes traduites
+
+All checks passed
+
+# offline-vault.test.mjs
+PASS ciphertext does not contain the plain text
+PASS decrypts for the same user
+PASS refuses to decrypt for another user
+PASS refuses an altered record
+PASS key is not extractable
+PASS keeps only the most recent queries
+PASS cache stored encrypted
+PASS restored for the owner
+PASS not restored for another user
+PASS and the other user's data is erased
+PASS nothing saved without a session
+PASS still readable once the session is back
+PASS removeClient drops the cache
+PASS snapshot merges successive answers
+PASS snapshot is per user
+PASS snapshot expires after 24 h
+PASS snapshot cleared
+PASS stored Supabase session found
+
+All checks passed
+
+# page-titles.test.mjs
+PASS pricing in French
+PASS trailing slash
+PASS home reads brand first
+PASS pages with their own document keep their title
+PASS every public title is translated
+
+All checks passed
+
+# patient-record.test.mjs
+PASS record: identity from the most recent record, gaps filled
+PASS record: allergies merged without duplicates
+PASS record: only the account's own records
+PASS record: confidential note never requested nor returned
+PASS record: prescription codes never returned
+PASS record: doctor named
+PASS record: treatments most recent first, cancelled flagged
+PASS record: only validated lab samples, without preliminary results
+PASS record: a shared link carries only its sections
+PASS record: no record for an account without patient file
+PASS sections: canonical order, unknown dropped
+PASS link: active
+PASS link: revoked wins
+PASS link: expired
+PASS link: locked after 5 wrong codes
+PASS link: validity clamped to 1..90 days
+PASS print: Arabic document right to left
+PASS print: one numbered section per part, with contents
+PASS print: patient data escaped
+PASS print: abnormal result highlighted
+PASS print: allergies on the first page
+PASS print: every label translated in fr, ar, en
+
+All checks passed
+
+# patient-timeline.test.mjs
+PASS most recent first
+PASS invalid dates dropped
+PASS history uses creation date when undated
+PASS revoked prescription flagged
+PASS unvalidated lab flagged pending
+PASS confidential note never included
+PASS each event opens its tab
+PASS grouped by year, most recent first
+PASS year 2026 holds 3 events
+
+All checks passed
+
+# pharmacy.test.mjs
+PASS code: raw code typed or sent by a USB scanner
+PASS code: verification link printed in the QR
+PASS code: base64url token of a signed line
+PASS code: anything else rejected
+
+All checks passed
+
+# print-document.test.mjs
+PASS Arabic invoice is RTL with Arabic labels
+PASS names are escaped
+PASS amounts isolated left-to-right
+PASS French invoice
+PASS every invoice label translated
+PASS label page size from the template
+PASS template values cannot inject CSS
+PASS label text isolated (Arabic name)
+PASS sample report
+
+All checks passed
+
+# ranges-import.test.mjs
+PASS sex: M, H, homme, F, femme, empty or tous for both
+PASS ages in years or days
+PASS valid bands kept with ages in days and decimal commas
+PASS overlap, sex, bounds, critical inside, age order and empty bounds reported on their lines
+PASS the template reads without problem
+
+All checks passed
+
+# search-filter.test.mjs
+PASS names kept, accents and Arabic too
+PASS phone numbers kept
+PASS filter syntax removed (comma, parentheses, star, percent, dot)
+PASS spaces collapsed and trimmed
+PASS 80 characters at most
+
+All checks passed
+
+# security-headers.test.mjs
+PASS no other site frames the platform
+PASS base and plugins locked
+PASS content type never guessed
+PASS HTTPS remembered in production
+PASS camera, microphone, screen and location for the platform only
+PASS no HSTS on plain HTTP (local)
+PASS local pages are protected from framing too
+PASS the Lovable editor may frame its own preview, nothing else
+PASS a look-alike host gets no exception
+PASS headers added to a response
+PASS a stricter header set by the route is kept
+PASS body and content type untouched
+PASS immutable response copied, status kept
+PASS browser code reads other accounts through public_profiles (ok)
+
+All checks passed
+
+# security.test.mjs
+PASS stripe: valid signature accepted
+PASS stripe: any matching v1 accepted (secret rotation)
+PASS stripe: tampered body rejected
+PASS stripe: replay older than 5 min rejected
+PASS stripe: missing header rejected
+PASS stripe: malformed header rejected
+PASS sanitize: scripts, handlers and javascript: URLs removed
+PASS sanitize: allowed embeds kept
+PASS chargily: valid signature accepted
+PASS chargily: uppercase hex accepted
+PASS chargily: tampered body rejected
+PASS chargily: wrong key rejected
+PASS chargily: missing signature rejected
+PASS chargily: paid -> captured
+PASS chargily: failed -> failed
+PASS chargily: unknown event ignored
+PASS chargily: test vs live base URL
+PASS chargily: POST /checkouts with Bearer secret
+PASS chargily: amount in DZD, currency dzd, method cib
+PASS chargily: returns checkout_url
+PASS cron: right secret in x-cron-secret accepted
+PASS cron: right secret as Bearer accepted
+PASS cron: wrong or missing secret -> 401
+PASS cron: public anon apikey no longer enough
+PASS cron: transition mode (no CRON_SECRET) still accepts
+PASS ai: disabled-by-clinic code translated
+PASS ai: other errors kept, empty -> generic
+PASS ai: provider error keys translated
+PASS subscription: renewal extends from the current end
+PASS subscription: plan change starts now
+PASS subscription: expired plan restarts now
+PASS subscription: paid webhook activates the plan
+PASS subscription: payment marked approved with its period
+PASS subscription: retried webhook is a no-op (idempotent)
+PASS subscription: late failure does not undo an approved payment
+PASS subscription: failed payment is rejected, plan unchanged
+PASS subscription: unknown payment ignored
+PASS subscription: concurrent deliveries settle once
+PASS redact: phones removed
+PASS redact: email removed
+PASS redact: NIN removed
+PASS redact: known name removed
+PASS redact: clinical content kept
+  -> Patient [nom] [nom], tél [téléphone] / [téléphone], mail [email], NIN [identifiant]. Allergie pénicilline, 500 mg 3x/j depuis 2024-03-01.
+PASS fhir: no consent, no access
+PASS fhir: scopes = partner key ∩ patient consent
+PASS fhir: withdrawn or expired consent closes access
+PASS fhir: nothing readable without Patient.read on both sides
+PASS fhir: stored consent keeps Patient.read and drops unknown scopes
+PASS phone: codes are 6 digits and vary
+PASS phone: hash bound to account, number and code
+PASS phone: exact spellings of the same number only
+PASS no thrown Response in src
+PASS 18 server error keys translated
+
+All checks passed
+
+# slots.test.mjs
+PASS slots: 09:00 local is 08:00 UTC (UTC+1, no DST)
+PASS slots: window 09:00-10:30 gives 3 slots of 30 min
+PASS slots: a booked slot is removed
+PASS slots: a partial overlap blocks both touched slots
+PASS slots: no slot within the lead time (1 h by default)
+PASS slots: a 60-min reason only starts where 60 min fit
+PASS slots: default hours skip Friday
+PASS slots: default hours keep the former times (09:00 … 17:00)
+PASS slots: local date across UTC midnight
+PASS slots: nothing when the doctor has no window that day
+PASS directory: 'Français' and 'francais' both match fr
+PASS directory: Arabic script and darija match ar
+PASS directory: Kabyle counts as Tamazight
+PASS directory: no false match
+
+All checks passed
+
+# sms-language.test.mjs
+PASS account in Arabic
+PASS account in English
+PASS never saved (profiles.language default ignored): French
+PASS Tamazight: French SMS
+PASS patient record linked to an account
+PASS phone-only patient: French
+PASS nobody: French
+PASS 9 SMS texts
+PASS sms_lab_ready: three languages, Arabic ≤ 210 characters
+PASS sms_tc_reminder: three languages, Arabic ≤ 210 characters
+PASS sms_tc_imminent: three languages, Arabic ≤ 210 characters
+PASS sms_appt_day_before: three languages, Arabic ≤ 210 characters
+PASS sms_appt_day_before_visio: three languages, Arabic ≤ 210 characters
+PASS sms_appt_2h: three languages, Arabic ≤ 210 characters
+PASS sms_appt_2h_visio: three languages, Arabic ≤ 210 characters
+PASS sms_waitlist_offer: three languages, Arabic ≤ 210 characters
+PASS sms_lab_results: three languages, Arabic ≤ 210 characters
+
+All checks passed
+
+# sms.test.mjs
+PASS phone: 0661 23 45 67 -> +213661234567
+PASS phone: 00213 / +213 (0) forms
+PASS phone: landline kept (021 …)
+PASS phone: foreign or short numbers rejected
+PASS provider: log by default
+{"level":"warn","event":"sms_provider_unknown","at":"2026-12-05T07:32:08.967Z","name":"acme"}
+PASS provider: unknown name falls back to log, never throws
+PASS send: log provider records a simulated message
+PASS send: body capped at two segments
+PASS send: provider receives the E.164 number
+PASS send: invalid number logged as failed, provider not called
+PASS send: provider exception becomes a failed row
+PASS dispatch: each queued SMS sent exactly once across overlapping runs
+PASS dispatch: rows end as sent, other statuses untouched
+
+All checks passed
+
+# totp.test.mjs
+PASS base32 decoding
+PASS T = 59 s
+PASS T = 1111111109 s
+PASS T = 2000000000 s
+PASS 6 digits by default
+
+All checks passed
+
+# vaccination-schedule.test.mjs
+PASS addMonths: simple
+PASS addMonths: end of month clamped
+PASS addMonths: across years
+PASS given dose is done with its date
+PASS missed 2-month dose is overdue
+PASS 4-month dose within 7 days is due soon
+PASS 11-month dose is upcoming
+PASS dose outside the calendar does not count
+PASS old childhood dose is not_recorded, not overdue
+PASS booster: next due 10 years after the last
+PASS booster older than 10 years is overdue
+PASS summary counts
+
+All checks passed
+[2m.output/server/[22m[36m_libs/lucide-react.mjs                                             [39m[1m[2m   85.44 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/ai-sdk__provider-utils.mjs                                   [39m[1m[2m   88.28 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/react-day-picker.mjs                                         [39m[1m[2m   95.73 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/supabase__storage-js.mjs                                     [39m[1m[2m   97.00 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/tailwind-merge.mjs                                           [39m[1m[2m   99.21 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/prosemirror-model.mjs                                        [39m[1m[2m  103.38 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/seroval.mjs                                                  [39m[1m[2m  103.43 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/clinic.manage-B93_Wbsh.mjs                                    [39m[1m[2m  108.14 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/lodash.mjs                                                   [39m[1m[2m  114.30 kB[22m[1m[22m
+[2m.output/server/[22m[36mindex.mjs                                                          [39m[1m[2m  118.72 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/supabase__postgrest-js.mjs                                   [39m[1m[2m  132.59 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/tanstack__query-core.mjs                                     [39m[1m[2m  137.62 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/patients_._id-DxfursAG.mjs                                    [39m[1m[2m  142.24 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/server-CyeVCTyq.mjs                                           [39m[1m[2m  144.20 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/ai.mjs                                                       [39m[1m[2m  145.99 kB[22m[1m[22m
+[2m.output/server/[22m[36m_tanstack-start-manifest_v-D-TCaI5H.mjs                            [39m[1m[2m  162.68 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/tanstack__router-core.mjs                                    [39m[1m[2m  184.70 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/livekit__components-react.mjs                                [39m[1m[2m  187.35 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/prosemirror-view.mjs                                         [39m[1m[2m  195.53 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/zod.mjs                                                      [39m[1m[2m  203.35 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/motion-dom.mjs                                               [39m[1m[2m  207.01 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/tiptap__core.mjs                                             [39m[1m[2m  212.11 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/ber-BFmpdpW_.mjs                                              [39m[1m[2m  218.19 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/fr-D1Xm2D36.mjs                                               [39m[1m[2m  218.60 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/supabase__auth-js.mjs                                        [39m[1m[2m  297.81 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/leaflet.mjs                                                  [39m[1m[2m  387.09 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/router-CN9HHGBx.mjs                                           [39m[1m[2m  447.94 kB[22m[1m[22m
+[2m.output/server/[22m[36m_ssr/messages.server-BbFE7QZp.mjs                                  [39m[1m[2m  464.22 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/react-dom.mjs                                                [39m[1m[2m  499.25 kB[22m[1m[22m
+[2m.output/server/[22m[36m_libs/recharts.mjs                                                 [39m[1m[33m  559.15 kB[39m[22m
+[2m.output/server/[22m[36m_libs/anthropic-ai__sdk.mjs                                        [39m[1m[33m1,056.82 kB[39m[22m
+[2m.output/server/[22m[36m_libs/livekit-client.mjs                                           [39m[1m[33m1,139.56 kB[39m[22m
+[32m✓ built in 23.56s[39m
+[warn] [nitro] [cloudflare] Wrangler config `main` is overridden and will be ignored.
+[info] Generated [36m.output/server/wrangler.json[39m
+[info] Generated [36m.wrangler/deploy/config.json[39m
+[info] Generated [36m.output/public/_headers[39m
+[info] Generated [36m.output/nitro.json[39m
+[success] [nitro] You can preview this build using `npx vite preview`
+[success] [nitro] You can deploy this build using `npx nitro deploy --prebuilt`
