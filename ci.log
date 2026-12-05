@@ -1,0 +1,149 @@
+/usr/lib/postgresql/16/bin
+Migrations : toutes appliquées.
+
+# accounts-and-secrets.sql
+PASS doctor: submits and completes their verification, cannot approve it nor forge its analysis or a CPS status
+PASS doctor: own keys, audit entries and consents; no payment secret
+PASS other doctor: nothing of another account, no result access token
+PASS admin: approves verifications and CPS cards, manages payment secrets
+PASS doctor: a verified CPS card can no longer be changed by its owner
+
+# clinical-records.sql
+PASS treating doctor: whole record: sees [vi1 dg1 rx1 ri1 pa1 ai1 mf1 mh1 sc1 ds1 di1 sr1 tc1 ts1 tr1 tg1 ap1]
+PASS shared doctor: clinical record, not the doctor's working data: sees [vi1 dg1 rx1 ri1 pa0 ai0 mf1 mh1 sc0 ds1 di1 sr0 tc0 ts0 tr0 tg0 ap0]
+PASS patient: own record, not the AI checks nor the guest links: sees [vi1 dg1 rx1 ri1 pa1 ai0 mf1 mh1 sc1 ds1 di1 sr1 tc1 ts1 tr1 tg0 ap1]
+PASS assistant: the appointment only: sees [vi0 dg0 rx0 ri0 pa0 ai0 mf0 mh0 sc0 ds0 di0 sr0 tc0 ts0 tr0 tg0 ap1]
+PASS other doctor: nothing: sees [vi0 dg0 rx0 ri0 pa0 ai0 mf0 mh0 sc0 ds0 di0 sr0 tc0 ts0 tr0 tg0 ap0]
+PASS pharmacist: nothing here (prescriptions through prescription-access.sql): sees [vi0 dg0 rx0 ri0 pa0 ai0 mf0 mh0 sc0 ds0 di0 sr0 tc0 ts0 tr0 tg0 ap0]
+PASS nurse: nothing here: sees [vi0 dg0 rx0 ri0 pa0 ai0 mf0 mh0 sc0 ds0 di0 sr0 tc0 ts0 tr0 tg0 ap0]
+PASS platform admin: nothing (medical secrecy): sees [vi0 dg0 rx0 ri0 pa0 ai0 mf0 mh0 sc0 ds0 di0 sr0 tc0 ts0 tr0 tg0 ap0]
+PASS other patient: nothing: sees [vi0 dg0 rx0 ri0 pa0 ai0 mf0 mh0 sc0 ds0 di0 sr0 tc0 ts0 tr0 tg0 ap0]
+PASS other doctor: no visit, file, diagnosis or prescription in a record that is not theirs
+PASS shared doctor: reads, neither adds nor changes
+PASS patient: reads their record, cannot write medical data in it
+PASS treating doctor: writes in their patient's record, not in another one
+
+# commerce-and-support.sql
+PASS buyer: own order, invoice, transactions and ticket: sees [order1 pay0 invoice1 txn1 ticket1]
+PASS seller: the order of their shop and their own subscription payment: sees [order1 pay1 invoice0 txn0 ticket0]
+PASS other account: nothing: sees [order0 pay0 invoice0 txn0 ticket0]
+PASS lab A: the invoice it issued: sees [order0 pay0 invoice1 txn0 ticket0]
+PASS lab B: not the invoice of lab A: sees [order0 pay0 invoice0 txn0 ticket0]
+PASS platform admin: orders, payments, transactions and tickets; not the lab invoice: sees [order1 pay1 invoice0 txn1 ticket1]
+PASS account: no direct order or subscription payment, no ticket or cart for someone else
+PASS lab B: cannot change the invoice of lab A
+
+# content-validations.sql
+PASS verified doctor: validates platform content, signed by the profile
+PASS unverified doctor: cannot validate, nor in the name of someone else
+PASS patient: reads the validation, cannot validate; the validation was neither changed nor deleted
+PASS biologist: validates the catalogue of their laboratory only
+
+# definer-functions.sql
+PASS signed-in account: no epidemiology, no account lookup by e-mail, no maintenance job
+PASS server: epidemiology and account lookup still available
+
+# fhir-grants.sql
+PASS patient: lists partners, grants, withdraws and grants again
+PASS patient A: cannot consent for someone else, Patient.read always kept
+PASS other patient, doctor, admin: no read, no change of the consent
+PASS anon: no access to the partner list
+
+# lab-blood-groups.sql
+PASS technician: records with two readers, cannot validate nor write a card
+PASS biologist: provisional with one determination, definitive with two on distinct samples
+PASS discordance blocks the card; cancelling the wrong determination is traced
+PASS another lab: sees and issues nothing
+PASS patient: reads their cards and validated determinations only
+PASS treating doctor: reads the cards of their patient
+
+# lab-catalog.sql
+PASS catalogue: each lab sees and writes only its own
+PASS requested tests: only from the sample's own catalogue
+PASS analyzer codes: only between an analyzer and a test of the same lab
+PASS lab B: sees nothing of lab A's requests and codes
+PASS doctor: reads the tests requested for their patient, nothing else
+
+# lab-management.sql
+PASS lab A: stock by logged movements only, shares recomputed, a sample billed once
+PASS lab B: no access to the stock of lab A
+
+# lab-micro.sql
+PASS lab A: report, isolate, antibiogram and referral in its own lab
+PASS lab B: no access to the microbiology or referrals of lab A
+PASS treating doctor: reads the microbiology, writes nothing
+PASS other doctor: no access
+PASS lab A: signed microbiology locked
+
+# lab-panels.sql
+PASS lab A: new families, list of answers checked, panel of its own tests
+PASS lab B: no access to the panels of lab A, none mixed into its own
+
+# lab-printing.sql
+PASS printers and agents: each lab its own, keys never readable
+PASS jobs: queued only on the lab's own printers, as waiting
+PASS claim reserved to the server; waiting tickets numbered per lab
+PASS lab B: sees and cancels none of lab A's jobs
+PASS claim: each job once, only by the agent of its printer
+
+# lab-qc.sql
+PASS lab B: no access to the controls of lab A
+PASS doctor: no access to quality control
+PASS lab A: reads its controls, verdict unforgeable, review with action
+
+# lab-security.sql
+PASS lab B: cannot declare an analyzer in another lab
+PASS lab B: cannot attach a sample to another lab
+PASS lab A: manages its analyzer without reading the key hash
+PASS status: only the harmonised statuses are accepted
+PASS correction: requires a reason and keeps the previous value
+PASS lab B: sees no analyzer, result or history of lab A
+PASS lock: a signed sample can neither change, lose nor gain a result
+
+# lab-validation.sql
+PASS lab B: no interval, validation, alert or call on lab A
+PASS lab A: intervals, validation reset by a correction, call recorded with its author
+PASS treating doctor: reads the critical alert of their patient
+
+# monitoring.sql
+PASS doctor: no error report, no platform health
+PASS admin: reads the error reports and the platform health (counts only)
+
+# operations.sql
+PASS doctor: reminders, codes, waiting list, own webhooks, devices and AI usage: sees [rem1 code1 wait1 offer1 room0 sms0 token0 hook1 deliv1 dev1 consent0 ai1 note0]
+PASS patient: own reminders, codes, waiting list, consents; not the internal note: sees [rem1 code1 wait1 offer1 room0 sms0 token0 hook0 deliv0 dev0 consent1 ai0 note0]
+PASS clinic admin: waiting room, SMS and API tokens of the clinic: sees [rem0 code0 wait0 offer0 room1 sms1 token1 hook0 deliv0 dev0 consent0 ai0 note0]
+PASS clinic staff: waiting room and SMS, not the API tokens: sees [rem0 code0 wait0 offer0 room1 sms1 token0 hook0 deliv0 dev0 consent0 ai0 note0]
+PASS outsider: nothing: sees [rem0 code0 wait0 offer0 room0 sms0 token0 hook0 deliv0 dev0 consent0 ai0 note0]
+PASS other doctor: nothing: sees [rem0 code0 wait0 offer0 room0 sms0 token0 hook0 deliv0 dev0 consent0 ai0 note0]
+PASS other patient: no message in a ticket, review trail or clinic SMS of someone else
+PASS patient: answers in their own ticket, no internal note
+PASS doctor: records the submission of their own verification
+
+# phone-verification.sql
+PASS user: no self-verified number, no access to codes nor to the rate counter
+PASS server: counts hits (2 allowed, third refused) and records a verified number
+
+# profile-privileged.sql
+PASS user: no self-verification, badge, unfreezing or trial extension; name editable
+PASS user: moves their verification to pending
+PASS trial trigger: starts the trial of a new professional
+PASS service role: verifies an account
+
+# public-booking-and-promo.sql
+PASS visitor: three requests per phone number and doctor a day
+PASS visitor: ten requests per address an hour
+PASS visitor: promo codes are not listable
+PASS signed-in account: booking is not limited by the visitor counters
+PASS signed-in account: no promo list, no redemption written from the browser
+PASS owner: reads their own promo codes
+
+# views-read-only.sql
+PASS catalogue: no view of the public schema is writable by anon or authenticated
+PASS visitor: no write through a view, no read of the reserved views
+PASS visitor: professional profiles and waiting room readable, patients invisible
+PASS signed-in account: no write through a view
+PASS signed-in account: the names of other accounts stay readable
+PASS profiles unchanged
+
+RLS : toutes les vérifications passent
